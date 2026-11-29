@@ -680,8 +680,8 @@ class Masks internal constructor(private val c: DarkroomController) {
         if (d.rotation == b || readOnly) return
         val rot = d.rotation
         c.launch {
-            edit { e ->
-                val f = _state.value.forms.firstOrNull { it.id == id } ?: return@edit
+            this@Masks.edit { e ->
+                val f = this@Masks._state.value.forms.firstOrNull { it.id == id } ?: return@edit
                 e.maskUpdate(id, JsonObject(f.geometry + ("rotation" to JsonPrimitive(rot))))
                 e.historySeal()
             }

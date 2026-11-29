@@ -99,6 +99,9 @@ fun ModulePanel(ctx: PanelContext, modifier: Modifier = Modifier) {
         if (ctx.module.op == app.dtandroid.darkroom.RETOUCH_OP) {
             // brief P3m: retouch's and the colour look up table's editors are hand-built, inside the module as desktop
             RetouchPanel(ctx)
+        } else if (ctx.module.op == app.dtandroid.darkroom.LIQUIFY_OP) {
+            // brief P6i: liquify's tools and the selected node (its parameters are the nodes drawn on the photo)
+            LiquifyPanel(ctx)
         } else if (ctx.module.op == app.dtandroid.darkroom.LUT_OP) {
             LutPanel(ctx)
         } else if (ctx.module.op == app.dtandroid.darkroom.LUT3D_OP) {

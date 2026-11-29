@@ -637,6 +637,21 @@ class FakeEngine(
             "borders" to "pick", "watermark" to "pick", "satcurvergb" to "pick",
             "colorbalance" to "pick", "spektrafilm" to "pick", "negadoctor" to "pick" ->
                 fakePickAction(s, op, priority, action, args)
+            // brief P6i: liquify's nodes (FakeLiquify: no distortions, nothing rendered); kept in the history items
+            "liquify" to "nodes", "liquify" to "add_point", "liquify" to "add_path", "liquify" to "move",
+            "liquify" to "warp_type", "liquify" to "node_type", "liquify" to "segment", "liquify" to "add_node",
+            "liquify" to "delete" -> {
+                val cur = s.live()[op to priority]!!
+                val nodes = (cur.params[FakeLiquify.KEY] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
+                if (action == "nodes") FakeLiquify.answer(nodes, -1)
+                else {
+                    requireWritable()
+                    val (next, index) = FakeLiquify.apply(nodes, action, args)
+                    s.beginChange()
+                    s.addItem(op, priority, true, JsonObject(cur.params + (FakeLiquify.KEY to JsonArray(next))))
+                    FakeLiquify.answer(next, index)
+                }
+            }
             // brief P6h: color calibration's colour checker; the stand-in places the box and its patches without a
             // homography (a straight grid between the corners) and answers a fixed profile (the solver is the engine's:
             // C51, C53)
