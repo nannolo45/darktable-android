@@ -128,7 +128,9 @@ private fun Controls(controls: List<Control>, ctx: PanelContext) {
         if (!Rules.isVisible(ctx.module, c, ctx.inputs) || BandHost.hides(ctx.module, c)) continue
         ControlView(c, ctx)
         // brief P2j: a control that waits for a later tool says so in one line (brief P6f: not under a slider the app now drives)
-        if (!app.dtandroid.darkroom.ui.graph.GraphViews.isScaleSlider(ctx.module.op, c)) ctx.module.notes[c.id]?.let { ControlNote(it) }
+        // (brief P6h: nor under the colour checker's hand-built section)
+        val handBuilt = ctx.module.op == app.dtandroid.darkroom.CHANNELMIXERRGB_OP && app.dtandroid.darkroom.CheckerNodes.handles(c.id)
+        if (!handBuilt && !app.dtandroid.darkroom.ui.graph.GraphViews.isScaleSlider(ctx.module.op, c)) ctx.module.notes[c.id]?.let { ControlNote(it) }
     }
 }
 
@@ -137,6 +139,11 @@ private fun ControlView(c: Control, ctx: PanelContext) {
     // brief P6d: lens correction's camera, lens and value rows are hand-built (desktop's menus and editable lists)
     if (ctx.module.op == app.dtandroid.darkroom.LENS_OP && app.dtandroid.darkroom.LensNodes.handles(c.id)) {
         LensRows(c.id, ctx)
+        return
+    }
+    // brief P6h: color calibration's colour checker section (chart, optimize for, patch scale, its buttons and report)
+    if (ctx.module.op == app.dtandroid.darkroom.CHANNELMIXERRGB_OP && app.dtandroid.darkroom.CheckerNodes.handles(c.id)) {
+        CheckerRows(c.id, ctx)
         return
     }
     // brief P6e: framing's colour rows, watermark's marker/text/font/colour grid and its alignment are hand-built

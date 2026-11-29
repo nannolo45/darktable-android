@@ -289,7 +289,7 @@ JSON of one style (`dtb_styles_list`):
     (profiled)) need no action: they are parameter arrays written with `params_set` (test C47).
   - Brief P6g (`engine/src/p6g_actions.c`, tests C48 against darktable's own functions compiled from the source,
     C49 through the API with darktable-cli parity). Each writes one history item; a module that is off is switched on
-    first (one more item, as rgb levels' auto).
+    in the same item (brief P6h, below).
     - `levels: auto` → `{values, histogram_pixels, histogram_bins, changed}`: the histogram the pipe collects for the
       module (`_histogram_collect` of pixelpipe_hb.c, copied, with the bins `commit_params` asks for: 256) on its input
       in the bridge's preview pipe, then `dt_iop_levels_compute_levels_manual` (copied). Refused in automatic mode.
@@ -308,6 +308,28 @@ JSON of one style (`dtb_styles_list`):
     - `graduatednd: get_line` → `{line}`, `set_line {line, whole?}` → `{values, line, solved, changed}`: desktop's
       `_set_points_from_grad` and `_set_grad_from_points` (copied) on the bridge's preview pipe; `whole` keeps the
       rotation as `button_released` does after dragging the whole line.
+  - Brief P6h (`engine/src/p6h_actions.c`; tests C50 to C54).
+    - Every module action is one undo step and, for its module, one history item (`dtb__action_group_begin/_end`
+      around `dtb_module_action`: an internal history group unless the app has one open): an auto, analyze or picker
+      that switches its module on writes one item, as desktop's single `dt_dev_add_history_item(..., TRUE)`; a failed
+      action leaves nothing behind (C50).
+    - `channelmixerrgb: checker_list` → `{charts: [{name, patches}], chart, optimization, safety}` (darktable's charts
+      and desktop's preferences); `checker_box {chart?, box?, safety?}` → `{chart, box, stored, patches}` (the box: the
+      four corners top left, top right, bottom right, bottom left as fractions of the picture, from the arguments, the
+      parameters' `checker_box` or desktop's first box; `patches`: each patch's sampling square through desktop's
+      homography); `checker_calibrate {chart?, box?, optimization?, safety?}` → `{chart, box, report, profile: {ready,
+      x, y, mix[9]}}` (desktop's "recompute": the box kept in the parameters, one item when it changed, the module on;
+      `_extract_color_checker` on the module's input); `checker_validate {..}` → `{chart, box, report}`
+      (`_validate_color_checker` on the module's output); `checker_accept {profile}` → `{temperature}` (desktop's
+      "accept", `_commit_profile_callback`'s parameter part, one item). `report` is desktop's label text (Pango
+      markup). The file compiles iop/channelmixerrgb.c and chart/common.c itself (as perspective.c does with ashift.c)
+      and calls desktop's functions; C53 compares with desktop's own process() run with its "calibrate"/"validate"
+      interface data.
+    - `negadoctor: pick {which, area | point}` → `{picked, values}`: which is `film_material`, `D_max`, `offset`,
+      `shadows`, `illuminant`, `black` or `exposure` (desktop's seven pickers); `apply_auto_*` copied; one item (C52,
+      C53).
+    - `graduatednd: set_line` with both ends new is desktop's right-button drag (a new line); the app's gesture is a
+      long press, then a drag.
   *Why module actions and not an unchecked `param_set` (P2j question 1):* the out-of-range values are fixed values one
   desktop callback writes, not a range; an action writes exactly those values and nothing else, while a flag on
   `param_set` would open every field to any value and remove the range check that protects the XMP.

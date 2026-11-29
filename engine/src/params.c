@@ -516,7 +516,13 @@ int dtb_module_action(const char *op, int prio, const char *action, const char *
   }
   JsonObject *o = args ? json_node_get_object(args) : NULL;
   JsonObject *empty = o ? NULL : json_object_new();
+  // P6h: everything one action changes is one step and, for one module, one
+  // history item (the "switch on" an analyze or picker needs included), as
+  // desktop's single dt_dev_add_history_item(..., TRUE); a failed action
+  // leaves no half change behind
+  const gboolean own = !dtb_S.read_only && dtb__action_group_begin();
   const int r = dtb__module_action(m, action, o ? o : empty, result_json);
+  if(own) dtb__action_group_end(r == DTB_OK);
   if(args) json_node_unref(args);
   if(empty) json_object_unref(empty);
   return r;

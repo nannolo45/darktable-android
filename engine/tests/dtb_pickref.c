@@ -9,6 +9,9 @@
  *                                                    split-toning, colorize, unbreak input profile, basic adjustments,
  *                                                    color equalizer, AgX (pickers and buttons), white balance presets'
  *                                                    temperature and tint
+ *   dtb_pickref <workdir> <raw> <xmp> <outdir> p6h   brief P6h (test C53): color calibration's colour checker
+ *                                                    (calibrate, validate) against darktable's process(),
+ *                                                    negadoctor's seven pickers against its callback
  *   dtb_pickref <workdir> <raw> <xmp> <outdir> p6g   brief P6g (test C48): levels and basic adjustments auto, colour
  *                                                    harmonizer analyze, color balance's pickers with their patches,
  *                                                    spektrafilm's pickers, graduated density's line drags
@@ -821,16 +824,161 @@ static int run_p6g(const char *raw, const char *xmp)
   return failures;
 }
 
+/* ================================================================== */
+/* brief P6h (test C53): color calibration's colour checker against desktop's process() with its "calibrate" and
+ * "validate" interface data; negadoctor's seven pickers against its color_picker_apply */
+
+/* the largest relative difference of a validation report's numbers (when the texts differ) */
+static double p6h_report_worst = 0.0;
+
+/* the numbers of a report, in order */
+static int p6h_numbers(const char *t, double *out, const int max)
+{
+  int n = 0;
+  while(t && *t && n < max)
+  {
+    if((*t == '-' || *t == '+') && t[1] >= '0' && t[1] <= '9') { char *e; out[n++] = strtod(t, &e); t = e; }
+    else if(*t >= '0' && *t <= '9') { char *e; out[n++] = strtod(t, &e); t = e; }
+    else t++;
+  }
+  return n;
+}
+
+typedef struct p6h_ref_t
+{
+  int chart, optimization, validate, rc;
+  float safety;
+  float mix[9], xy[2];
+  char *label;
+} p6h_ref_t;
+
+static void p6h_checker_ref(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const float *in, const dt_iop_roi_t *roi,
+                            void *user)
+{
+  p6h_ref_t *r = user;
+  if(r->label) return;
+  r->rc = pickref_checker_p6h(self, piece, in, roi, r->chart, r->optimization, r->safety, r->validate, r->mix, r->xy, &r->label);
+}
+
+static double p6h_checker_case(const char *name, const int chart, const int optimization, const float safety, const char *box)
+{
+  double worst = 0.0;
+  for(int validate = 0; validate < 2; validate++)
+  {
+    gchar *args = g_strdup_printf("{\"chart\": %d, \"optimization\": %d, \"safety\": %g, \"box\": %s}", chart, optimization,
+                                  safety, box);
+    char *s = NULL;
+    const int rc = dtb_module_action("channelmixerrgb", 0, validate ? "checker_validate" : "checker_calibrate", args, &s);
+    g_free(args);
+    if(rc) { fprintf(stdout, "FAIL %s: %d %s\n", name, rc, dtb_last_error()); failures++; return INFINITY; }
+    JsonNode *keep;
+    JsonObject *res = parse(s, &keep);
+    const char *report = json_object_get_string_member(res, "report");
+    p6h_ref_t r = { chart, optimization, validate, -1, safety, { 0 }, { 0 }, NULL };
+    dt_iop_module_t *m = dtb__find("channelmixerrgb", 0);
+    // desktop's process() on the module's input: it calibrates on that input, and validates its own output (the
+    // bridge validates the module's output in the pipe)
+    MUST(dtb__module_input(m, p6h_checker_ref, &r));
+    double w = r.rc == 0 ? 0.0 : INFINITY;
+    GString *diff = g_string_new(NULL);
+    if(!validate)
+    {
+      JsonObject *pr = json_object_get_object_member(res, "profile");
+      JsonArray *mix = json_object_get_array_member(pr, "mix");
+      for(int i = 0; i < 9; i++)
+      {
+        const double a = json_array_get_double_element(mix, i), b = r.mix[i];
+        w = fmax(w, fabs(a - b) / fmax(1.0, fabs(b)));
+        g_string_append_printf(diff, " %.6f", a);
+      }
+      w = fmax(w, fabs(json_object_get_double_member(pr, "x") - r.xy[0]));
+      w = fmax(w, fabs(json_object_get_double_member(pr, "y") - r.xy[1]));
+      g_string_append_printf(diff, " xy %.6f %.6f", json_object_get_double_member(pr, "x"), json_object_get_double_member(pr, "y"));
+    }
+    gboolean same = report && r.label && !strcmp(report, r.label);
+    if(!same && validate && report && r.label)
+    {
+      // validation: the bridge reads the module's output in the pipe, desktop's process() its own output buffer;
+      // the report's numbers (printed to 2 and 4 decimals) are compared, relative 1e-3
+      double a[32], b[32];
+      const int na = p6h_numbers(report, a, 32), nb = p6h_numbers(r.label, b, 32);
+      double d = na == nb ? 0.0 : INFINITY;
+      for(int i = 0; i < na && i < nb; i++) d = fmax(d, fabs(a[i] - b[i]) / fmax(1.0, fabs(b[i])));
+      g_string_append_printf(diff, " report numbers differ by %.3g (relative)", d);
+      p6h_report_worst = fmax(p6h_report_worst, d);
+      if(d <= 1e-3) same = TRUE;
+    }
+    if(!same) w = INFINITY;
+    // the report's ΔE line, for the log
+    const char *o = report ? strstr(report, "output ΔE") : NULL;
+    gchar *line = o ? g_strndup(o, strcspn(o, "\n")) : g_strdup("(none)");
+    fprintf(stdout, "RESULT %s %s: max difference %.3g, report %s; %s;%s\n", name, validate ? "validate" : "calibrate", w,
+            same ? "identical" : "DIFFERS", line, diff->str);
+    if(!same) fprintf(stdout, "RESULT %s darktable's report: %s\nRESULT %s the bridge's report: %s\n", name,
+                      r.label ? r.label : "(none)", name, report ? report : "(none)");
+    if(!(w <= 1e-6)) { fprintf(stdout, "FAIL %s %s: differs from darktable's process()\n", name, validate ? "validate" : "calibrate"); failures++; }
+    g_free(line);
+    g_string_free(diff, TRUE);
+    g_free(r.label);
+    json_node_unref(keep);
+    worst = fmax(worst, w);
+  }
+  return worst;
+}
+
+static int run_p6h(const char *raw, const char *xmp)
+{
+  MUST(dtb_open(raw, xmp));
+  MUST(dtb_set_enabled("channelmixerrgb", 0, 1));
+  MUST(dtb_history_seal());
+  double worst = 0.0;
+  const char *B1 = "[0.2, 0.25, 0.8, 0.25, 0.8, 0.75, 0.2, 0.75]";
+  const char *B2 = "[0.12, 0.2, 0.7, 0.15, 0.75, 0.8, 0.1, 0.7]";  // a turned, skewed frame
+  worst = fmax(worst, p6h_checker_case("checker_2014_none", 1, 0, 0.5f, B1));
+  worst = fmax(worst, p6h_checker_case("checker_2014_skin_skewed", 1, 3, 0.5f, B2));
+  worst = fmax(worst, p6h_checker_case("checker_spyder48_avgdE", 3, 6, 0.3f, B1));
+  worst = fmax(worst, p6h_checker_case("checker_2000_maxdE", 0, 7, 0.8f, B2));
+  // negadoctor's pickers, in desktop's order of use (each on the parameters the previous one left)
+  MUST(dtb_set_enabled("negadoctor", 0, 1));
+  MUST(dtb_history_seal());
+  static const char *const which[7] = { "film_material", "D_max", "offset", "shadows", "illuminant", "black", "exposure" };
+  static const char *const areas[7] = { "[0.02,0.02,0.08,0.08]", "[0.1,0.1,0.9,0.9]", "[0.1,0.1,0.9,0.9]", "[0.40,0.35,0.62,0.55]",
+                                        "[0.05,0.05,0.25,0.30]", "[0.1,0.1,0.9,0.9]", "[0.1,0.1,0.9,0.9]" };
+  static const char *const np[] = { "Dmin[0]", "Dmin[1]", "Dmin[2]", "Dmin[3]", "wb_high[0]", "wb_high[1]", "wb_high[2]",
+                                    "wb_low[0]", "wb_low[1]", "wb_low[2]", "D_max", "offset", "black", "exposure" };
+  for(int k = 0; k < 7; k++)
+  {
+    pickref_widgets_t w = { 0 };
+    w.which = k;
+    gchar *n = g_strdup_printf("negadoctor_%s", which[k]);
+    gchar *a = g_strdup_printf("{\"which\": \"%s\", \"area\": %s}", which[k], areas[k]);
+    worst = fmax(worst, run_case(n, "negadoctor", "pick", a, pickref_negadoctor_p6h, w, np, 14, NULL, 1e-6));
+    g_free(n);
+    g_free(a);
+  }
+  MUST(dtb_close());
+  fprintf(stdout, "RESULT p6h worst %.3g (validation reports: numbers within %.3g relative), failures %d\n", worst,
+          p6h_report_worst, failures);
+  return failures;
+}
+
 int main(int argc, char **argv)
 {
-  if(argc != 5 && !(argc == 6 && (!strcmp(argv[5], "p6a") || !strcmp(argv[5], "p6g"))))
+  if(argc != 5 && !(argc == 6 && (!strcmp(argv[5], "p6a") || !strcmp(argv[5], "p6g") || !strcmp(argv[5], "p6h"))))
   {
-    fprintf(stderr, "usage: dtb_pickref <workdir> <raw> <xmp> <outdir> [p6a|p6g]\n");
+    fprintf(stderr, "usage: dtb_pickref <workdir> <raw> <xmp> <outdir> [p6a|p6g|p6h]\n");
     return 2;
   }
   setvbuf(stdout, NULL, _IOLBF, 0);
   engine_start(argv[1]);
   const char *raw = argv[2], *xmp = argv[3];
+  if(argc == 6 && !strcmp(argv[5], "p6h"))
+  {
+    // brief P6h (test C53)
+    const int f = run_p6h(raw, xmp);
+    dtb_shutdown();
+    return f ? 1 : 0;
+  }
   if(argc == 6 && !strcmp(argv[5], "p6g"))
   {
     // brief P6g (test C48)

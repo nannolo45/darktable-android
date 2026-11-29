@@ -318,7 +318,8 @@ class P2jComputedTest {
     @Test fun controlsThatWaitSayWhat() {
         // brief P3c: exposure's and color calibration's area mapping controls are picker settings now (changed on
         // purpose: they waited for the colour picker); the colour checker's controls still wait
-        assertEquals("needs the colour checker tool (a later package)", m("channelmixerrgb").notes[59])
+        // brief P6h: the colour checker rows are built by hand (CheckerPanel.kt)
+        assertEquals("built by hand in the colour checker section (brief P6h, CheckerPanel.kt)", m("channelmixerrgb").notes[59])
         assertNotNull(m("colorzones").notes[16])
         assertNull(m("exposure").notes[14])
         assertNull(m("channelmixerrgb").notes[16])

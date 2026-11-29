@@ -404,7 +404,7 @@ Gate G3: checklist of these modules on the phone, and on the tablet layout in th
 - **P6a** (PR #15): white balance settings list and fine-tuning, graduated density offset slider, pickers and auto buttons for rgb levels, AgX, colour equalizer, colour zones, colour harmonizer hues, split-toning, colorize, unbreak input profile, basic adjustments middle grey, fill light, invert, levels (test C43 against desktop's callbacks).
 - **P6b / R19 LUT 3D files** (PR #16; LPL PR #3): section 4.6; LUT folder on the phone and on the PCs through LPL; test C44.
 - **P6c** (PR #17; LPL PR #4): phone download option, off by default; only missing files; changed files offered, never replaced by a pass. Owner: no limit on LPL's LUT history for now.
-- Audit counts now (current modules): works 54, partly 15, missing 4 (liquify, external raster masks, composite, color mapping).
+- Audit counts now (current modules): works 57, partly 12, missing 5 (P6h, 29 Nov 2026; all modules: works 64, partly 16).
 
 **Dropped or deferred:**
 - **P5b engine bump** to the current darktable development version: deferred by the owner (25 Nov 2026), not needed for now. Brief on branch `p5b-engine-bump` (owner's PCs: 5.7.0+1090). When it happens: `UPDATE.md` proven by a real bump, schema-diff, `patches/` re-applied, C40 and C43 re-run, the P6a verbatim blocks refreshed.
@@ -415,7 +415,7 @@ Gate G3: checklist of these modules on the phone, and on the tablet layout in th
 2. **Colour dialog** used by framing and watermark (and watermark's text/fonts on Android).
 3. **Graph editors** reusing the curve and band editors: base curve, saturation curve (rgb), lowlight, raw denoise, the wavelet curves of denoise (profiled); curve graph zoom and "scale for graph".
 4. **Leftovers of P6a:** graduated density on-photo line; color balance and spektrafilm pickers; colour harmonizer analyze/import; basic adjustments and levels "auto".
-5. **Larger, if the owner wants them:** liquify; color calibration's colour checker; negadoctor pickers (only if he scans film); retouch wavelet decompose; rotation gesture for shapes; 8-thread diffuse test; a real tablet.
+5. **Larger, if the owner wants them:** liquify (P6i, next). Done in P6h (owner asked 29 Nov 2026): one history item per action; graduated density's new line (long press, then drag); rotation gesture for shapes (two fingers: mask ellipse and gradient while drawn or edited, retouch's selected ellipse); retouch's wavelet scale bar (its "display wavelet scale" and "preview single scale" are not built: they need desktop's interface data in process()); color calibration's colour checker; negadoctor's seven pickers; the 8-thread diffuse switch in "measure speed" (the owner measures on the phone). Dropped: a real tablet (no tablet).
 6. **The owner's G2 and G3 checks** on the phone (any time; findings go before the list above).
 7. **LightPhotoLibrary:** repeat-safe export upload; per-device tokens (R7, optional).
 8. **darktable 5.8.0** when released (with the P5b routine).

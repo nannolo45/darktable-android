@@ -441,6 +441,7 @@ class DarkroomController(
         retouchOrNull?.reset() // brief P3m: the same for retouch's tools
         perspectiveOrNull?.reset() // brief P3n: the same for rotate and perspective's structure
         gradLineOrNull?.reset() // brief P6g: graduated density's line
+        checkerOrNull?.reset() // brief P6h: the colour checker's frame
         // told after the state says no photo is open, so the source sees the photo as closed
         if (left != null) source?.left(left)
     }
@@ -504,6 +505,7 @@ class DarkroomController(
             retouchOrNull?.reset()
             perspectiveOrNull?.reset()
             gradLineOrNull?.reset()
+            checkerOrNull?.reset()
             if (left != null) source?.left(left)
         }
     }
@@ -2926,6 +2928,14 @@ class DarkroomController(
 
     /** Rotate and perspective's structure, fit and the finger on the photo (Perspective.kt). */
     val perspective: Perspective get() = perspectiveLazy.value
+
+    // ------------------------------------------------------------------ brief P6h: color calibration's colour checker
+
+    private val checkerLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { ColorChecker(this) }
+    private val checkerOrNull: ColorChecker? get() = if (checkerLazy.isInitialized()) checkerLazy.value else null
+
+    /** Color calibration's colour checker frame and buttons (ColorChecker.kt). */
+    val checker: ColorChecker get() = checkerLazy.value
 
     // ------------------------------------------------------------------ brief P6g: graduated density's line on the photo
 

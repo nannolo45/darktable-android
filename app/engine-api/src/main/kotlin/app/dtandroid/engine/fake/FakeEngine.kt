@@ -220,6 +220,8 @@ class FakeEngine(
         /** 6.9 history group: open; index of the first item made inside it (-1: no change yet) */
         var histGroup = false
         var histGroupFirst = -1
+        /** brief P6h: the colour checker's box per instance, as the engine keeps it in the parameters */
+        val checkerBox = HashMap<Pair<String, Int>, List<Double>>()
     }
 
     private var initialised = false
@@ -633,8 +635,55 @@ class FakeEngine(
             "temperature" to "wb_from_area", "exposure" to "spot", "rgblevels" to "pick", "rgbcurve" to "set_nodes_from_area",
             "channelmixerrgb" to "illuminant_from_area", "channelmixerrgb" to "spot",
             "borders" to "pick", "watermark" to "pick", "satcurvergb" to "pick",
-            "colorbalance" to "pick", "spektrafilm" to "pick" ->
+            "colorbalance" to "pick", "spektrafilm" to "pick", "negadoctor" to "pick" ->
                 fakePickAction(s, op, priority, action, args)
+            // brief P6h: color calibration's colour checker; the stand-in places the box and its patches without a
+            // homography (a straight grid between the corners) and answers a fixed profile (the solver is the engine's:
+            // C51, C53)
+            "channelmixerrgb" to "checker_list" -> buildJsonObject {
+                put("charts", JsonArray(listOf("Xrite ColorChecker 24 before 2014", "Xrite ColorChecker 24 after 2014",
+                    "Datacolor SpyderCheckr 24", "Datacolor SpyderCheckr 48", "Datacolor SpyderCheckr Photo").map { n ->
+                    buildJsonObject { put("name", n); put("patches", if (n.contains("48")) 48 else 24) } }))
+                put("chart", 1); put("optimization", 0); put("safety", 0.5)
+            }
+            "channelmixerrgb" to "checker_box", "channelmixerrgb" to "checker_calibrate", "channelmixerrgb" to "checker_validate" -> {
+                val box = (args["box"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }?.takeIf { it.size == 8 }
+                    ?: s.checkerBox[op to priority] ?: listOf(0.02, 0.02, 0.98, 0.02, 0.98, 0.98, 0.02, 0.98)
+                val safety = (args["safety"] as? JsonPrimitive)?.doubleOrNull ?: 0.5
+                if (action != "checker_box") {
+                    requireWritable()
+                    if (s.checkerBox[op to priority] != box || s.live()[op to priority]?.enabled != true) {
+                        s.checkerBox[op to priority] = box
+                        s.setParams(op, priority, emptyMap(), merge = false)
+                    }
+                }
+                fun lerp(a: Double, b: Double, t: Double) = a + (b - a) * t
+                fun at(u: Double, v: Double) = listOf(lerp(lerp(box[0], box[2], u), lerp(box[6], box[4], u), v), lerp(lerp(box[1], box[3], u), lerp(box[7], box[5], u), v))
+                buildJsonObject {
+                    put("chart", (args["chart"] as? JsonPrimitive)?.intOrNull ?: 1)
+                    put("box", JsonArray(box.map { JsonPrimitive(it) }))
+                    put("stored", s.checkerBox.containsKey(op to priority))
+                    if (action == "checker_box") put("patches", JsonArray((0 until 24).map { k ->
+                        val cu = (k % 6 + 0.5) / 6; val cv = (k / 6 + 0.5) / 4; val r = 0.06 * safety
+                        JsonArray(listOf(at(cu - r, cv - r * 1.5), at(cu + r, cv - r * 1.5), at(cu + r, cv + r * 1.5), at(cu - r, cv + r * 1.5)).flatten().map { JsonPrimitive(it) })
+                    }))
+                    if (action == "checker_calibrate") {
+                        put("report", "\n<b>Profile quality report: good</b>\ninput ΔE: \tavg. 7.39 ; \tmax. 15.20\nWB ΔE: \tavg. 3.10; \tmax. 8.00\noutput ΔE: \tavg. 1.90; \tmax. 4.10\n\n<b>Profile data</b>\nilluminant:  \t4600 K \t(daylight)")
+                        put("profile", buildJsonObject { put("ready", true); put("x", 0.36); put("y", 0.37)
+                            put("mix", JsonArray(listOf(1.02, -0.01, -0.01, 0.0, 0.98, 0.02, 0.01, 0.0, 0.99).map { JsonPrimitive(it) })) })
+                    }
+                    if (action == "checker_validate") put("report", "\n<b>Profile quality report: good</b>\noutput ΔE: \tavg. 2.10; \tmax. 4.50")
+                }
+            }
+            "channelmixerrgb" to "checker_accept" -> {
+                requireWritable()
+                val p = args["profile"] as? JsonObject ?: fail(EngineError.ARG, "profile: {x, y, mix}")
+                val mix = (p["mix"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }?.takeIf { it.size == 9 } ?: fail(EngineError.ARG, "mix: nine numbers")
+                val rows = listOf("red", "green", "blue")
+                s.setParams(op, priority, (0 until 9).associate { i -> "${rows[i / 3]}[${i % 3}]" to JsonPrimitive(mix[i]) } +
+                    mapOf("x" to (p["x"] as JsonPrimitive), "y" to (p["y"] as JsonPrimitive)), merge = false)
+                buildJsonObject { put("temperature", 4600.0) }
+            }
             // brief P6g: the stand-in's "auto" and "analyze": fixed, recognisable results (the computations are the
             // engine's; engine tests C48, C49), one history item each
             "levels" to "auto" -> {
@@ -1837,6 +1886,23 @@ class FakeEngine(
                     })
                     put("changed", true)
                 }
+            }
+            // brief P6h: negadoctor's pickers: the stand-in writes the picked mean (film material) or a value from it
+            "negadoctor" to "pick" -> {
+                val which = (args["which"] as? JsonPrimitive)?.content
+                val m = input.mean.take(3).map { it ?: 0.0 }
+                val set: Map<String, Double> = when (which) {
+                    "film_material" -> (0..2).associate { "Dmin[$it]" to m[it].coerceIn(0.00001, 1.5) }
+                    "D_max" -> mapOf("D_max" to 1.5)
+                    "offset" -> mapOf("offset" to -0.05)
+                    "shadows" -> (0..2).associate { "wb_low[$it]" to (1.0 - 0.1 * it) }
+                    "illuminant" -> (0..2).associate { "wb_high[$it]" to (1.0 + 0.1 * it) }
+                    "black" -> mapOf("black" to 0.1)
+                    "exposure" -> mapOf("exposure" to 0.9)
+                    else -> fail(EngineError.ARG, "which: film_material, D_max, offset, shadows, illuminant, black or exposure")
+                }
+                s.setParams(op, priority, set.mapValues { JsonPrimitive(it.value) }, merge = false)
+                buildJsonObject { put("picked", picked); put("values", buildJsonObject { set.forEach { (k, v) -> put(k, v) } }) }
             }
             // brief P6g: spektrafilm's pickers: the stand-in has no film simulation; 1 / the brightest picked value
             "spektrafilm" to "pick" -> {

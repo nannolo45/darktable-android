@@ -28,7 +28,17 @@ class SpeedBenchmark(
     private val header: List<String> = emptyList(),
     /** brief P4e: one more (untimed) render per case with darktable's per-module log caught ([PerfLog]) */
     private val trace: Boolean = gpu,
+    /** brief P6h item 6: also diffuse or sharpen alone, on the CPU, with the app's threads and with [ThreadsCheck.many] */
+    private val threadsCheck: ThreadsCheck? = null,
 ) {
+    /**
+     * Brief P6h item 6: PLAN 2 pins the engine to the fast cores (as many threads as fast cores) because 8 threads were
+     * slower at G0; diffuse or sharpen is the slowest module, so the owner can measure it again on the phone. [pinned]:
+     * the CPUs the app pins the engine to now (empty: not pinned); [many] threads on every CPU the app may use for the
+     * second half. The app's setting is put back afterwards; the default is not changed.
+     */
+    class ThreadsCheck(val pinned: List<Int>, val many: Int = 8)
+
     data class Row(val device: String, val edit: String, val view: String, val firstMs: Long, val runsMs: List<Long>, val ranOn: String,
                    /** brief P4e: the per-module table of one render after an exposure change; null = not traced */
                    val perf: String? = null) {
@@ -54,7 +64,27 @@ class SpeedBenchmark(
                     }
                 }
             }
+            threadsCheck?.let { tc ->
+                setGpu(false, notes)
+                // the app's threads (pinned to the fast cores, or unpinned), then [many] threads on every CPU
+                for (many in listOf(false, true)) {
+                    if (many) { engine.setThreadCpus(emptyList()); engine.setThreads(tc.many) }
+                    val n = engine.engineInfo().threads
+                    val label = "cpu ${n}t" + if (!many && tc.pinned.isNotEmpty()) " pinned" else ""
+                    for (view in listOf("fit", "100%")) {
+                        progress("$label, diffuse, $view")
+                        rows += measure(label, "diffuse", view, notes)
+                    }
+                }
+            }
         } finally {
+            // brief P6h: the app's threads and pinning back
+            threadsCheck?.let { tc ->
+                runCatching {
+                    if (tc.pinned.isEmpty()) { engine.setThreads(0) }
+                    else { engine.setThreads(tc.pinned.size); engine.setThreadCpus(tc.pinned) }
+                }.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            }
             runCatching { engine.close() }.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             // the GPU as the setting says
             if (gpu) runCatching { engine.openclSet(true) }.exceptionOrNull()?.let { if (it is CancellationException) throw it }
@@ -74,6 +104,7 @@ class SpeedBenchmark(
         engine.cacheDrop()
         engine.open(testRaw, null)
         if (edit == "heavy") heavy()
+        if (edit == "diffuse") heavy(listOf("diffuse"))
         val info = engine.imageInfo()
         val fit = min(FIT_W.toDouble() / info.width, FIT_H.toDouble() / info.height)
         val fs = engine.renderSize(fit)
@@ -89,7 +120,7 @@ class SpeedBenchmark(
             engine.historySeal()
             timed { render() }
         }
-        val ranOn = engine.openclInfo().lastRender.takeIf { it != "none" } ?: "cpu"
+        val ranOn = (engine.openclInfo().lastRender.takeIf { it != "none" } ?: "cpu").let { if (it == "cpu" && device.startsWith("cpu")) device else it }
         if (device == "gpu" && ranOn != "gpu") notes += "$edit, $view: asked for the GPU, ran as \"$ranOn\""
         // brief P4e: one more render after an exposure change, not timed, with darktable's per-module log caught
         val perf = if (!trace) null else {
@@ -108,14 +139,14 @@ class SpeedBenchmark(
      * init_presets; set as parameters, so the edit is the same whatever presets the phone's database holds), local
      * contrast, color calibration and sigmoid with their defaults.
      */
-    private suspend fun heavy() {
+    private suspend fun heavy(ops: List<String> = HEAVY) {
         // brief P4c: darktable's built-in preset by the name desktop shows (stored as "_builtin_lens deblur | medium");
         // its parameters directly only if this engine has no such preset
         val stored = app.dtandroid.darkroom.DtNames.storedName(engine.presets("diffuse", 0).filter { it.builtin && it.usable }.map { it.name }, HEAVY_DIFFUSE_PRESET)
         if (stored != null) engine.presetApply("diffuse", 0, stored)
         else engine.paramsSet("diffuse", 0, HEAVY_DIFFUSE)
         engine.setEnabled("diffuse", 0, true)
-        for (op in HEAVY.drop(1)) engine.setEnabled(op, 0, true)
+        for (op in ops.drop(1)) engine.setEnabled(op, 0, true)
         engine.historySeal()
     }
 
@@ -130,6 +161,7 @@ class SpeedBenchmark(
         for (h in header) append(h).append('\n')
         append("fit = whole photo in $FIT_W x $FIT_H; 100% = $REGION x $REGION at 100 %; heavy = default + ${HEAVY.joinToString(" + ")} (diffuse as its preset \"lens deblur | medium\")\n")
         append("times in ms: first render after opening (RAW decode included) | $RUNS renders after an exposure change | median\n")
+        if (threadsCheck != null) append("diffuse = default + diffuse or sharpen alone (preset \"lens deblur | medium\"), CPU, with the app's threads, then ${threadsCheck.many} threads on every CPU (brief P6h)\n")
         for (r in rows) {
             append(String.format(Locale.ROOT, "%-3s %-7s %-4s first %6d | %s | median %d", r.device, r.edit, r.view, r.firstMs,
                 r.runsMs.joinToString(" "), r.medianMs))

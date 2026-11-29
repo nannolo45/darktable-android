@@ -78,7 +78,7 @@ are found by search on desktop and on the phone.
 | demosaic (`demosaic`) | yes (T1) | works | nothing (tests: C9) | - |
 | exposure (`exposure`) | yes (T1) | works | nothing (tests: T2, C19) | - |
 | highlight reconstruction (`highlights`) | yes (T1) | works | nothing | - |
-| negadoctor (`negadoctor`) | yes (C40, identical) | partly | the seven colour pickers are not built (film base colour, D max, scan exposure, shadows, illuminant, paper black, print exposure); scanning negatives starts with "pick the film base", so the module is hard to use without them | medium |
+| negadoctor (`negadoctor`) | yes (C40, identical) | works | nothing (tests: C52, C53) | - |
 | orientation (`flip`) | yes (T1) | works | nothing | - |
 | raw black/white point (`rawprepare`) | yes (T1) | works | nothing | - |
 | rotate and perspective (`ashift`) | yes (C40, identical); with input: C33 | works | nothing (tests: C33) | - |
@@ -105,7 +105,7 @@ are found by search on desktop and on the phone.
 | module | renders as desktop | editing on the phone | what is missing and why | size |
 |---|---|---|---|---|
 | color balance rgb (`colorbalancergb`) | yes (C40, identical) | works | nothing (tests: C9) | - |
-| color calibration (`channelmixerrgb`) | yes (Bayer C40, identical; X-Trans T1) | partly | the colour checker calibration (chart, optimize for, patch scale, compute/check/accept buttons) needs a chart frame drawn on the photo, not built; everything else, the illuminant picker included, works (tests: C19) | large |
+| color calibration (`channelmixerrgb`) | yes (Bayer C40, identical; X-Trans T1) | works | nothing (tests: C19, C51, C53) | - |
 | color contrast (`colorcontrast`) | yes (C40, identical) | works | nothing | - |
 | color correction (`colorcorrection`) | yes (C40, identical) | partly | the colour grid where desktop drags the two split-toning points is not built, so the four colour parameters cannot be changed; only saturation works | medium |
 | color equalizer (`colorequal`) | yes (C40, identical) | works | the node placement picker shows the picked values only (desktop marks the hue on its graph) (tests: C43) | - |
@@ -136,7 +136,7 @@ are found by search on desktop and on the phone.
 | liquify (`liquify`) | yes (C40, identical); with input: not checked | missing | liquify is drawn on the photo (points, lines, curves with strength and radius handles); the on-photo tool is not built, the panel has no controls of its own | large |
 | raw chromatic aberrations (`cacorrect`) | Bayer yes (C40, identical); X-Trans not checked: no on/off switch for this image class | works | nothing | - |
 | raw denoise (`rawdenoise`) | yes (C40, identical) | partly | the per-frequency curves (graph) are not built; the noise threshold works | medium |
-| retouch (`retouch`) | yes (C40, identical); with input: C32 | works | wavelet decompose cannot be edited (the picture shows it); shapes have no rotation gesture (a slider instead) (tests: C32, C37) | small |
+| retouch (`retouch`) | yes (C40, identical); with input: C32 | works | wavelet decompose: "display wavelet scale" and "preview single scale" are not built (they need desktop's interface data in process()); the scale bar is (P6h) (tests: C32, C37) | small |
 | scale pixels (`scalepixels`) | yes (C40, identical) | works | nothing | - |
 | sharpen (`sharpen`) | yes (C40, identical) | works | nothing | - |
 | surface blur (`bilateral`) | yes (C40, identical) | works | nothing | - |
