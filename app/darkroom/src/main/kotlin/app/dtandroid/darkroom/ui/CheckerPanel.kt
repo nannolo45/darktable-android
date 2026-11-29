@@ -27,7 +27,8 @@ import kotlinx.coroutines.launch
 
 /*
  * Brief P6h item 4: color calibration's "calibrate with a color checker" section, hand-built at the schema's "chart" row
- * (nodes 59 to 61: chart, optimize for, patch scale), as desktop's collapsible section: its switch shows the chart's frame
+ * (nodes 59 to 61 inside the collapsible "calibrate with a color checker": chart, optimize for, patch scale); its switch
+ * "chart frame on the photo" (desktop starts profiling when the section opens) shows the chart's frame
  * on the photo; the chart and "optimize for" as choice rows, "patch scale" as a slider, then desktop's three buttons
  * (recompute, validate, accept) and its report.
  */
@@ -44,7 +45,7 @@ fun CheckerRows(id: Int, ctx: PanelContext) {
     val c = DtTheme.colors
     val sp = DtTheme.space
     val on = u.started && u.key == ctx.key
-    ToggleControl("calibrate with a color checker", on, !ctx.readOnly) { scope.launch { ck.setStarted(ctx.key, !on) } }
+    ToggleControl("chart frame on the photo", on, !ctx.readOnly) { scope.launch { ck.setStarted(ctx.key, !on) } }
     if (!on) return
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "color checker" }) {
         DtText("chart", DtTheme.type.label, c.textMuted, Modifier.padding(top = sp.xs))

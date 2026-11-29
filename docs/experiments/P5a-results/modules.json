@@ -740,20 +740,20 @@
      {
       "label": "chart",
       "kind": "combobox",
-      "note": "needs the colour checker tool (a later package)",
-      "built_in_app_panel": false
+      "note": "built by hand in the colour checker section (brief P6h, CheckerPanel.kt)",
+      "built_in_app_panel": true
      },
      {
       "label": "optimize for",
       "kind": "combobox",
-      "note": "needs the colour checker tool (a later package)",
-      "built_in_app_panel": false
+      "note": "built by hand in the colour checker section (brief P6h, CheckerPanel.kt)",
+      "built_in_app_panel": true
      },
      {
       "label": "patch scale",
       "kind": "slider",
-      "note": "needs the colour checker tool (a later package)",
-      "built_in_app_panel": false
+      "note": "built by hand in the colour checker section (brief P6h, CheckerPanel.kt)",
+      "built_in_app_panel": true
      }
     ],
     "pickers_marked": 1,
@@ -789,10 +789,10 @@
     "result": "yes",
     "detail": "on in the test edit (T1)"
    },
-   "editing": "partly",
-   "size": "large",
-   "gap": "the colour checker calibration (chart, optimize for, patch scale, compute/check/accept buttons) needs a chart frame drawn on the photo, not built; everything else, the illuminant picker included, works",
-   "tests": "C19"
+   "editing": "works",
+   "size": "-",
+   "gap": "",
+   "tests": "C19, C51, C53"
   },
   {
    "op": "clahe",
@@ -3481,15 +3481,7 @@
     "usable": 16,
     "unbound_open": [],
     "pickers_marked": 7,
-    "pickers_missing": [
-     "pick color of film material from image",
-     "D max",
-     "scan exposure bias",
-     "pick shadows color from image",
-     "pick illuminant color from image",
-     "paper black (density correction)",
-     "print exposure adjustment"
-    ],
+    "pickers_missing": [],
     "graphs": [],
     "buttons": [
      "",
@@ -3513,10 +3505,10 @@
     "result": "yes",
     "detail": "max 0, mean 0.00000, PSNR inf"
    },
-   "editing": "partly",
-   "size": "medium",
-   "gap": "the seven colour pickers are not built (film base colour, D max, scan exposure, shadows, illuminant, paper black, print exposure); scanning negatives starts with \"pick the film base\", so the module is hard to use without them",
-   "tests": ""
+   "editing": "works",
+   "size": "-",
+   "gap": "",
+   "tests": "C52, C53"
   },
   {
    "op": "nlmeans",
@@ -4068,7 +4060,7 @@
    "needs_input": "C32",
    "editing": "works",
    "size": "small",
-   "gap": "wavelet decompose cannot be edited (the picture shows it); shapes have no rotation gesture (a slider instead)",
+   "gap": "wavelet decompose: \"display wavelet scale\" and \"preview single scale\" are not built (they need desktop's interface data in process()); the scale bar is (P6h)",
    "tests": "C32, C37"
   },
   {
@@ -5120,14 +5112,14 @@
   "hidden": 7,
   "deprecated": 16,
   "editing": {
-   "works": 62,
-   "partly": 18,
+   "works": 64,
+   "partly": 16,
    "missing": 10,
    "n/a": 7
   },
   "editing_current": {
-   "works": 55,
-   "partly": 14,
+   "works": 57,
+   "partly": 12,
    "missing": 5
   },
   "renders": {
