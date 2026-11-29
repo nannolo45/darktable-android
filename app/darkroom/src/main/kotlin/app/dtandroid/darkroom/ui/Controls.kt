@@ -128,7 +128,9 @@ private fun Controls(controls: List<Control>, ctx: PanelContext) {
         if (!Rules.isVisible(ctx.module, c, ctx.inputs) || BandHost.hides(ctx.module, c)) continue
         ControlView(c, ctx)
         // brief P2j: a control that waits for a later tool says so in one line (brief P6f: not under a slider the app now drives)
-        if (!app.dtandroid.darkroom.ui.graph.GraphViews.isScaleSlider(ctx.module.op, c)) ctx.module.notes[c.id]?.let { ControlNote(it) }
+        // (brief P6h: nor under the colour checker's hand-built section)
+        val handBuilt = ctx.module.op == app.dtandroid.darkroom.CHANNELMIXERRGB_OP && app.dtandroid.darkroom.CheckerNodes.handles(c.id)
+        if (!handBuilt && !app.dtandroid.darkroom.ui.graph.GraphViews.isScaleSlider(ctx.module.op, c)) ctx.module.notes[c.id]?.let { ControlNote(it) }
     }
 }
 

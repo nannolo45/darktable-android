@@ -24,7 +24,7 @@ import kotlin.math.hypot
  * frame on the photo (desktop's is_profiling_started): four corners (desktop's box, top left, top right, bottom right,
  * bottom left) a finger moves one at a time (mouse_moved: the node near the pointer), and the patches' sampling squares
  * the engine places through desktop's homography. "chart", "optimize for" and "patch scale" are desktop's preferences
- * (darkroom/modules/channelmixerrgb/*), kept here for the app's run. "recompute" (desktop's calibrate) keeps the frame
+ * (darkroom/modules/channelmixerrgb/...), kept here for the app's run. "recompute" (desktop's calibrate) keeps the frame
  * in the parameters and solves the profile on the module's input (engine checker_calibrate, desktop's
  * _extract_color_checker); "validate" measures the output (checker_validate); "accept" writes the solved profile
  * (checker_accept: one history item). The report is desktop's own text.
