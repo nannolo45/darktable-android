@@ -172,9 +172,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     val glu by controller.gradLine.state.collectAsState()
     val gradKey = controller.gradLine.wanted(s)
     LaunchedEffect(gradKey, s.modules) { controller.gradLine.sync(gradKey) }
-    val gradOn = controller.gradLine.active(s) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn
+    val gradOn = controller.gradLine.active(s, glu) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn
     val currentGrad by rememberUpdatedState(gradOn)
-    val gradWhy by rememberUpdatedState("active ${controller.gradLine.active(s)}, crop tool ${tool != null}, draw $drawOn, picker ${s.picker != null}, retouch $retouchOn, perspective $perspOn")
+    val gradWhy by rememberUpdatedState("active ${controller.gradLine.active(s, glu)}, crop tool ${tool != null}, draw $drawOn, picker ${s.picker != null}, retouch $retouchOn, perspective $perspOn")
     val guideLook = guideLook()
     // brief P3e: the tone equalizer's panel is open: a vertical one-finger drag on the photo edits the band under the finger
     // (not zoomed in, so that a drag there still pans; not with a picker armed, a shape drawn or the crop tool)

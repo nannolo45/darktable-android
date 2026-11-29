@@ -52,8 +52,7 @@ class GraduatedLine internal constructor(private val c: DarkroomController) {
         s.expanded?.takeIf { it.op == GRADUATEDND_OP && s.info != null && !s.loading && !s.readOnly }
 
     /** Whether the photo shows the line and takes one finger near it. */
-    fun active(s: DarkroomState): Boolean {
-        val u = _state.value
+    fun active(s: DarkroomState, u: GradLineUi = _state.value): Boolean {
         return u.key != null && u.key == wanted(s) && u.line != null && !s.before && s.cropTool == null
     }
 
