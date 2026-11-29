@@ -11,6 +11,10 @@ device checklist. Checks that belong to particular bridge files:
   against the previous pin and refresh each marked block from the new source; test C43 compiles desktop's own picker
   and button callbacks from the new source and compares them field by field with the bridge's actions (bound 1e-6), so
   a stale copy fails there.
+- `engine/src/p6g_actions.c` (brief P6g) carries verbatim blocks from levels, basicadj, colorharmonizer, colorbalance,
+  graduatednd and the pipe's histogram code, refreshed the same way and guarded by test C48. It also reads spektrafilm's
+  private data struct (`d->sim`) by its layout: on every bump, diff `spektrafilm.c`'s data struct against the previous
+  pin and update the mirror in `p6g_actions.c` before running C48 (a silent layout change would read garbage).
 - `engine/src/perspective.c` (brief P3n) compiles `upstream/darktable/src/iop/ashift.c` unmodified and answers its
   GUI calls with macros defined before the include (widgets and toggles, click button and modifiers,
   `dt_dev_add_history_item`, `dt_control_log`, `dt_toast_log`, `dt_conf_get_float` for `near_delta`,
