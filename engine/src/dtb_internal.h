@@ -246,6 +246,10 @@ int dtb__pick_cst(dt_iop_module_t *m, const float area[4], gboolean denoise, int
 typedef void (*dtb_input_fn)(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const float *in,
                              const dt_iop_roi_t *roi_in, void *user);
 int dtb__module_input(dt_iop_module_t *m, dtb_input_fn fn, void *user);
+/* brief P6h: the same with fn called on its output buffer (in = the output, roi = roi_out) */
+int dtb__module_output(dt_iop_module_t *m, dtb_input_fn fn, void *user);
+/* brief P6h (p6h_actions.c): color calibration's colour checker, negadoctor's pickers; 1 = no such action */
+int dtb__module_action_p6h(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
 /* brief P6a: an area of the picture mapped back to the pipe's input (normalised), as desktop's picker box */
 void dtb__area_to_input(const float area[4], float box[4]);
 /* brief P6a: module actions added by P6a (p6a_actions.c, p6a_agx.c); 1 = no such action here */

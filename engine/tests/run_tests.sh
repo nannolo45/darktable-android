@@ -490,6 +490,27 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     drv C50 p6hhistory "P6h: rgb levels, levels, basic adjustments auto and colour harmonizer analyze on a module that is off are one item and one undo step; an action in the app's group; graduated density's new line one item"
     for x in "$D"/p6h_*.xmp; do [ -f "$x" ] && parity C50 "$(basename "$x" .xmp)"; done
   fi
+  # brief P6h: the colour checker and negadoctor's pickers, also on the synthetic pictures of
+  # tools/p6h-synthetic-images.py (made once per run)
+  p6h_images() { # made once per run
+    if [ ! -f "$OUT/p6h-images/corners.txt" ]; then
+      # the darktable source the bridge was built against (its chart definitions)
+      p6h_src=$(sed -n 's/^DT_SOURCE_DIR:PATH=//p' "$BRIDGE_BUILD/CMakeCache.txt")
+      python3 -I "$HERE/../../tools/p6h-synthetic-images.py" "$p6h_src" "$OUT/p6h-images" > "$OUT/p6h-corners.txt" 2>&1 \
+        && mv "$OUT/p6h-corners.txt" "$OUT/p6h-images/corners.txt"
+    fi
+    export DTB_P6H_IMAGES="$OUT/p6h-images"
+  }
+  if want C51; then
+    p6h_images
+    drv C51 p6hchecker "P6h colour checker: chart list, box, calibrate (one item), accept (one item, matrix as answered), validate; synthetic chart dE lowered"
+    for x in "$D"/p6h_checker*.xmp; do [ -f "$x" ] && parity C51 "$(basename "$x" .xmp)"; done
+  fi
+  if want C52; then
+    p6h_images
+    drv C52 p6hnega "P6h negadoctor's seven pickers: one item each, values read back, render changes; synthetic negative"
+    for x in "$D"/p6h_nega_raw.xmp; do [ -f "$x" ] && parity C52 "$(basename "$x" .xmp)"; done
+  fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops
@@ -609,6 +630,14 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
   if want C31 && [ -z "${C31_DONE:-}" ]; then
     C31_DONE=1
     DTB_TEST_R11="$HERE/../../docs/design/R11-hash-vectors.json" drv C31 shared "R11: hash vectors, snapshot, apply, refuse, delete"
+  fi
+  # brief P6h: the colour checker against darktable's process(), negadoctor's pickers against its callback
+  if want C53; then
+    if timeout 1800 "$BRIDGE_BUILD/tests/dtb_pickref" "$W-pickref8" "$RAW" "$XMP" "$D" p6h > "$D/C53.log" 2>&1; then
+      pass C53 "$C" "P6h checker and negadoctor vs darktable's own code: $(grep '^RESULT p6h worst' "$D/C53.log" | cut -d' ' -f3-)"
+    else
+      fail C53 "$C" "$(grep '^FAIL' "$D/C53.log" | head -5 | cut -c1-300 | tr '\n' ';') see $D/C53.log"
+    fi
   fi
   # brief P3c deliverable 6: the picker actions' arithmetic against darktable's own callbacks, compiled verbatim
   # brief P6a: the new pickers and buttons against darktable's own callbacks (dtb_pickref p6a)

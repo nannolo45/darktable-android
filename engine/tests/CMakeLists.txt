@@ -13,14 +13,15 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 pkg_check_modules(PICKREF_GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
 set(PICKREF_OPS temperature exposure rgblevels rgbcurve channelmixerrgb
     levels invert splittoning colorize profile_gamma basicadj colorequal colorzones colorharmonizer agx  # brief P6a: test C43
-    levels_p6g basicadj_p6g colorharmonizer_p6g colorbalance_p6g spektrafilm_p6g graduatednd_p6g)  # brief P6g: test C48
+    levels_p6g basicadj_p6g colorharmonizer_p6g colorbalance_p6g spektrafilm_p6g graduatednd_p6g  # brief P6g: test C48
+    negadoctor_p6h)  # brief P6h: test C53
 set(PICKREF_GEN "${CMAKE_CURRENT_BINARY_DIR}/pickref-gen")
 set(PICKREF_INC "")
 set(PICKREF_UPSTREAM "")
 set(PICKREF_SRC "")
 foreach(op ${PICKREF_OPS})
   list(APPEND PICKREF_INC "${PICKREF_GEN}/pickref_up_${op}_types.inc" "${PICKREF_GEN}/pickref_up_${op}_funcs.inc")
-  string(REGEX REPLACE "_p6g$" "" src_op "${op}")
+  string(REGEX REPLACE "_p6[gh]$" "" src_op "${op}")
   list(APPEND PICKREF_UPSTREAM "${DT_SOURCE_DIR}/src/iop/${src_op}.c")
   list(APPEND PICKREF_SRC "pickref_${op}.c")
 endforeach()
@@ -29,6 +30,10 @@ add_custom_command(
   COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/pickref_extract.py" "${DT_SOURCE_DIR}" "${PICKREF_GEN}"
   DEPENDS pickref_extract.py ${PICKREF_UPSTREAM} "${DT_SOURCE_DIR}/src/develop/pixelpipe_hb.c"
   COMMENT "copying darktable's picker callbacks for test C25")
+# brief P6h (C53): color calibration's colour checker against darktable's own process() (pickref_checker_p6h.c
+# compiles iop/channelmixerrgb.c itself, as the bridge's p6h_actions.c does)
+list(APPEND PICKREF_SRC pickref_checker_p6h.c)
+list(APPEND PICKREF_UPSTREAM "${DT_SOURCE_DIR}/src/iop/channelmixerrgb.c")
 add_executable(dtb_pickref dtb_pickref.c ${PICKREF_SRC} ${PICKREF_INC})
 target_include_directories(dtb_pickref PRIVATE "${PICKREF_GEN}" "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/src" ${DT_INCS})
 target_include_directories(dtb_pickref SYSTEM PRIVATE ${DT_SYS_INCS})

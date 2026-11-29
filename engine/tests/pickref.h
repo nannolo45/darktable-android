@@ -58,3 +58,10 @@ int pickref_colorbalance(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_t
 int pickref_spektrafilm(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_t *pipe, int is_scale, void *sim);
 int pickref_graduatednd_line(struct dt_iop_module_t *self, float line[4]);
 int pickref_graduatednd_drag(struct dt_iop_module_t *self, const float line[4], const float grab[2], const float to[2]);
+/* brief P6h (C53) */
+int pickref_negadoctor_p6h(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_t *pipe, pickref_widgets_t *w);
+struct dt_dev_pixelpipe_iop_t;
+struct dt_iop_roi_t;
+int pickref_checker_p6h(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_iop_t *piece, const float *in,
+                        const struct dt_iop_roi_t *roi, int chart, int optimization, float safety, int validate,
+                        float mix[9], float xy[2], char **label);

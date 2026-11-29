@@ -165,11 +165,15 @@ MODULES = {
     "graduatednd_p6g": ([], ["dt_iop_graduatednd_params_t", "dt_iop_graduatednd_gui_data_t"],
                         ["_dist_seg", "_set_grad_from_points", "_set_points_from_grad", "mouse_moved", "button_pressed",
                          "button_released"]),
+    # brief P6h (test C53): negadoctor's seven pickers
+    "negadoctor_p6h": ([], ["dt_iop_negadoctor_filmstock_t", "dt_iop_negadoctor_params_t", "dt_iop_negadoctor_gui_data_t"],
+                       ["apply_auto_Dmin", "apply_auto_Dmax", "apply_auto_offset", "apply_auto_WB_low", "apply_auto_WB_high",
+                        "apply_auto_black", "apply_auto_exposure", "color_picker_apply"]),
 }
 
 
 def source_of(op):
-    return "src/iop/%s.c" % (op[:-4] if op.endswith("_p6g") else op)
+    return "src/iop/%s.c" % (op[:-4] if op.endswith("_p6g") or op.endswith("_p6h") else op)
 
 
 def main():

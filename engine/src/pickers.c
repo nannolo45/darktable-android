@@ -101,6 +101,7 @@ typedef struct _pick_t
   dtb_input_fn fn;                 // brief P6a: called with the module's input instead of sampling
   void *user;
   int calls;                       // brief P6g: how often fn was called in the render
+  gboolean output;                 // brief P6h: fn gets the module's output (and roi_out) instead
 } _pick_t;
 
 static _pick_t *g_pick = NULL;
@@ -183,7 +184,8 @@ void dtb__pick_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const 
   {
     // brief P6a: the module's input as its process() gets it (a module's own computation on it, as desktop's
     // process() does on the preview pipe: rgb levels' auto levels)
-    p->fn(self, piece, (const float *)i, roi_in, p->user);
+    if(p->output) p->fn(self, piece, (const float *)o, roi_out, p->user);
+    else p->fn(self, piece, (const float *)i, roi_in, p->user);
     p->calls++;
     return;
   }
@@ -389,7 +391,21 @@ int dtb__pick(dt_iop_module_t *m, const float area[4], const gboolean denoise, c
 
 /* brief P6a: one render of the bridge's preview pipe at scale 1 in which module m runs (as dtb__pick), with fn
  * called on its input buffer for every tile process() gets (the preview pipe gets one) */
+static int _module_run(dt_iop_module_t *m, dtb_input_fn fn, void *user, const gboolean output);
+
 int dtb__module_input(dt_iop_module_t *m, dtb_input_fn fn, void *user)
+{
+  return _module_run(m, fn, user, FALSE);
+}
+
+/* brief P6h: the same render, fn called on the module's output buffer (with roi_out), as desktop's code that runs at
+ * the end of process() (color calibration's checker validation) */
+int dtb__module_output(dt_iop_module_t *m, dtb_input_fn fn, void *user)
+{
+  return _module_run(m, fn, user, TRUE);
+}
+
+static int _module_run(dt_iop_module_t *m, dtb_input_fn fn, void *user, const gboolean output)
 {
   dtb_pipe_t *p = NULL;
   int r = dtb__pipe_ready(FALSE, &p);
@@ -410,6 +426,7 @@ int dtb__module_input(dt_iop_module_t *m, dtb_input_fn fn, void *user)
   pick.pipe = &p->pipe;
   pick.fn = fn;
   pick.user = user;
+  pick.output = output;
   static guint64 serial = 0;
   serial++;
   const dt_hash_t h0 = piece->hash;

@@ -74,6 +74,9 @@ Brief: the brief (`docs/briefs/`) that introduced it.
 | C48 | dtb_pickref p6g (tool) | dtb_pickref.c, pickref_*.c | P6g | P6g actions (levels and basic adjustments auto, colour harmonizer analyze, color balance pickers and optimizers, spektrafilm pickers, graduated density line) against darktable's own functions |
 | C49 | p6gactions | dtb_test_p6g.c | P6g | P6g actions through the API: one history item, answered values read back, render changes, repeatable, XMP round trip; darktable-cli parity per case |
 | C50 | p6hhistory | dtb_test_p6h.c | P6h | one history item and one undo step per action that switches its module on (rgb levels, levels, basic adjustments auto; colour harmonizer analyze); action inside the app's group; graduated density's new line; darktable-cli parity |
+| C51 | p6hchecker | dtb_test_p6h.c | P6h | color calibration's colour checker: chart list, box, calibrate (one item), accept (one item, matrix as answered), validate (no item); synthetic chart (tools/p6h-synthetic-images.py) dE lowered, a box off the chart worse; darktable-cli parity |
+| C52 | p6hnega | dtb_test_p6h.c | P6h | negadoctor's seven pickers: one item each, values read back, render changes; synthetic negative's film base; darktable-cli parity |
+| C53 | dtb_pickref p6h (tool) | dtb_pickref.c, pickref_checker_p6h.c, pickref_negadoctor_p6h.c | P6h | color calibration's colour checker (calibrate, validate; four charts, optimisations, boxes) against darktable's own process(); negadoctor's seven pickers against its callback |
 
 ## Shared ids
 
