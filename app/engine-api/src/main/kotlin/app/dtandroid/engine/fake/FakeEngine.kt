@@ -653,7 +653,7 @@ class FakeEngine(
             }
             "colorharmonizer" to "analyze" -> {
                 requireWritable()
-                s.setParams(op, priority, mapOf("rule" to JsonPrimitive(3), "anchor_hue" to JsonPrimitive(0.25)), merge = false)
+                s.setParams(op, priority, mapOf("rule" to JsonPrimitive("DT_COLORHARMONIZER_COMPLEMENTARY"), "anchor_hue" to JsonPrimitive(0.25)), merge = false)
                 buildJsonObject { put("values", buildJsonObject { put("anchor_hue", 0.25) }); put("rule", 3); put("anchor_hue", 0.25); put("changed", true) }
             }
             // brief P6g item 2: graduated density's line, desktop's _set_points_from_grad / _set_grad_from_points on a
