@@ -115,6 +115,9 @@ class GraduatedLine internal constructor(private val c: DarkroomController) {
         }
     }
 
+    /** A finger landed on the photo but did not reach the line (for the tests' diagnosis). */
+    fun seen(why: String) = _state.update { it.copy(lastDown = why) }
+
     /** A second finger: the drag is dropped (desktop has no second pointer; the picture is panned instead). */
     fun touchCancel() {
         from = null

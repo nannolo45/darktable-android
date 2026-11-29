@@ -174,6 +174,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     LaunchedEffect(gradKey, s.modules) { controller.gradLine.sync(gradKey) }
     val gradOn = controller.gradLine.active(s) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn
     val currentGrad by rememberUpdatedState(gradOn)
+    val gradWhy by rememberUpdatedState("active ${controller.gradLine.active(s)}, crop tool ${tool != null}, draw $drawOn, picker ${s.picker != null}, retouch $retouchOn, perspective $perspOn")
     val guideLook = guideLook()
     // brief P3e: the tone equalizer's panel is open: a vertical one-finger drag on the photo edits the band under the finger
     // (not zoomed in, so that a drag there still pans; not with a picker armed, a shape drawn or the crop tool)
@@ -324,6 +325,10 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         }
                         // brief P6g: the finger goes to graduated density's line when it lands on it
                         var gl = false
+                        if (!currentGrad && controller.gradLine.state.value.line != null)
+                            controller.gradLine.seen("photo touched with the line tool off: $gradWhy")
+                        else if (currentGrad && (currentTool != null || draw || rt || ps || currentPicker != null))
+                            controller.gradLine.seen("photo touched, taken by another tool: tool ${currentTool != null}, draw $draw, retouch $rt, perspective $ps, picker ${currentPicker != null}")
                         if (currentGrad && currentTool == null && !draw && !rt && !ps && currentPicker == null) {
                             val ds = currentFit * zoom
                             val (gx, gy) = picturePoint(down.position)
