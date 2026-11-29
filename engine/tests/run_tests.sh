@@ -475,6 +475,16 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     drv C47 graphs "graph editors' curves: base curve, saturation curve, lowlight, raw denoise, denoise (profiled) wavelets: one item, read back, render differs from the default curve, XMP round trip"
     for m in basecurve satcurvergb lowlight rawdenoise denoiseprofile; do parity C47 "p6f_$m"; done
   fi
+  # brief P6g: the auto, analyze and picker actions and graduated density's line through the API, each against
+  # darktable-cli. spektrafilm's pickers need its data pack: DTA_SF_XDG (a data dir with darktable/spektrafilm) is
+  # given to the bridge and to darktable-cli for this test only
+  if want C49; then
+    sf_old="${XDG_DATA_HOME-__unset__}"
+    if [ -n "${DTA_SF_XDG:-}" ]; then export XDG_DATA_HOME="$DTA_SF_XDG"; fi
+    drv C49 p6gactions "P6g actions: levels and basic adjustments auto, colour harmonizer analyze, color balance pickers with patches, spektrafilm pickers, graduated density line: one item, values read back, render changes, repeatable, XMP round trip"
+    for x in "$D"/p6g_*.xmp; do [ -f "$x" ] && parity C49 "$(basename "$x" .xmp)"; done
+    if [ "$sf_old" = __unset__ ]; then unset XDG_DATA_HOME; else export XDG_DATA_HOME="$sf_old"; fi
+  fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops
@@ -603,6 +613,17 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     else
       fail C43 "$C" "$(grep '^FAIL' "$D/C43.log" | head -5 | cut -c1-300 | tr '\n' ';') see $D/C43.log"
     fi
+  fi
+  # brief P6g: the P6g actions against darktable's own functions (dtb_pickref p6g)
+  if want C48; then
+    sf_old="${XDG_DATA_HOME-__unset__}"
+    if [ -n "${DTA_SF_XDG:-}" ]; then export XDG_DATA_HOME="$DTA_SF_XDG"; fi
+    if timeout 1800 "$BRIDGE_BUILD/tests/dtb_pickref" "$W-pickref7" "$RAW" "$XMP" "$D" p6g > "$D/C48.log" 2>&1; then
+      pass C48 "$C" "P6g actions vs darktable's functions: $(grep '^RESULT all' "$D/C48.log" | cut -d' ' -f3-)"
+    else
+      fail C48 "$C" "$(grep '^FAIL' "$D/C48.log" | head -5 | cut -c1-300 | tr '\n' ';') see $D/C48.log"
+    fi
+    if [ "$sf_old" = __unset__ ]; then unset XDG_DATA_HOME; else export XDG_DATA_HOME="$sf_old"; fi
   fi
   if want C25; then
     if timeout 900 "$BRIDGE_BUILD/tests/dtb_pickref" "$W-pickref" "$RAW" "$XMP" "$D" > "$D/C25.log" 2>&1; then

@@ -9,6 +9,9 @@
  *                                                    split-toning, colorize, unbreak input profile, basic adjustments,
  *                                                    color equalizer, AgX (pickers and buttons), white balance presets'
  *                                                    temperature and tint
+ *   dtb_pickref <workdir> <raw> <xmp> <outdir> p6g   brief P6g (test C48): levels and basic adjustments auto, colour
+ *                                                    harmonizer analyze, color balance's pickers with their patches,
+ *                                                    spektrafilm's pickers, graduated density's line drags
  *
  * Each case: the module's parameters before; the bridge's action on an area or a point; then darktable's callback
  * on a copy of the module whose parameters are those from before and whose picked_color, picked_color_min and
@@ -20,6 +23,8 @@
  */
 #include "dtb_internal.h"
 #include "pickref.h"
+
+#include "common/spektra_sim.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -540,16 +545,299 @@ static int run_p6a(const char *raw, const char *xmp)
   return failures;
 }
 
+/* ================================================================== */
+/* brief P6g (test C48): the P6g actions against darktable's own functions                                         */
+
+typedef struct p6g_ref_t
+{
+  int kind;  // 0 levels, 1 basicadj, 2 colorharmonizer
+  float box_cood[4];
+  void *params;
+} p6g_ref_t;
+
+static void p6g_input_ref(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const float *in, const dt_iop_roi_t *roi_in,
+                          void *user)
+{
+  p6g_ref_t *r = user;
+  if(r->kind == 0) pickref_levels_auto(self, piece, in, roi_in, r->params);
+  else if(r->kind == 1) pickref_basicadj_auto(self, piece, in, roi_in, r->box_cood, r->params);
+  else pickref_colorharmonizer_analyze(self, piece, in, roi_in, r->params);
+}
+
+static double p6g_compare(const char *name, dt_iop_module_t *m, const void *a, const void *b, const void *before,
+                          const char *const *paths, const int n, const double bound)
+{
+  double worst = 0.0;
+  GString *diff = g_string_new(NULL);
+  for(int i = 0; i < n; i++)
+  {
+    const double x = field(m, (void *)a, paths[i]), y = field(m, (void *)b, paths[i]), y0 = field(m, (void *)before, paths[i]);
+    const double d = isnan(x) && isnan(y) ? 0.0 : fabs(x - y) / fmax(1.0, fabs(y));
+    worst = fmax(worst, isnan(d) ? INFINITY : d);
+    g_string_append_printf(diff, " %s %.9g%s%.9g (was %.9g)", paths[i], x, d > 0.0 ? " vs darktable " : " = ", y, y0);
+  }
+  fprintf(stdout, "RESULT %s: max difference %.3g:%s\n", name, worst, diff->str);
+  if(!(worst <= bound)) { fprintf(stdout, "FAIL %s: differs from darktable's by %.3g\n", name, worst); failures++; }
+  g_string_free(diff, TRUE);
+  return worst;
+}
+
+/* an action computed from the module's input: the bridge's, then darktable's on the same input buffer */
+static double p6g_input_case(const char *name, const char *op, const char *action, const char *args, const int kind,
+                             const float *area, const char *const *paths, const int n, const double bound)
+{
+  dt_iop_module_t *m = dtb__find(op, 0);
+  void *before = dtb__memdup(m->params, m->params_size);
+  char *s = NULL;
+  const int rc = dtb_module_action(op, 0, action, args, &s);
+  dtb_free(s);
+  if(rc) { fprintf(stdout, "FAIL %s: %s %s: %d %s\n", name, op, action, rc, dtb_last_error()); failures++; g_free(before); return INFINITY; }
+  m = dtb__find(op, 0);
+  p6g_ref_t r = { kind, { 0 }, dtb__memdup(before, m->params_size) };
+  if(area) dtb__area_to_input(area, r.box_cood);
+  MUST(dtb__module_input(m, p6g_input_ref, &r));
+  const double w = p6g_compare(name, m, m->params, r.params, before, paths, n, bound);
+  g_free(r.params);
+  g_free(before);
+  return w;
+}
+
+static void p6g_patches(JsonObject *res, float out[18])
+{
+  JsonObject *p = json_object_get_object_member(res, "patches");
+  const char *k[6] = { "luma", "luma_flags", "color_lift", "color_gamma", "color_gain", "color_flags" };
+  for(int i = 0; i < 6; i++)
+  {
+    JsonArray *a = json_object_get_array_member(p, k[i]);
+    for(int j = 0; j < 3; j++) out[3 * i + j] = (float)json_array_get_double_element(a, j);
+  }
+}
+
+/* color balance: one pick by the bridge (with the patches of its previous answer) and by darktable's
+ * color_picker_apply (with its own panel, kept across picks); the parameters and the patches compared */
+static double p6g_cb_step(const char *which, const int wi, const char *area, float patches[18], const double bound)
+{
+  dt_iop_module_t *m = dtb__find("colorbalance", 0);
+  void *before = dtb__memdup(m->params, m->params_size);
+  GString *ps = g_string_new("{");
+  const char *k[6] = { "luma", "luma_flags", "color_lift", "color_gamma", "color_gain", "color_flags" };
+  for(int i = 0; i < 6; i++)
+    g_string_append_printf(ps, "%s\"%s\":[%.9g,%.9g,%.9g]", i ? "," : "", k[i], patches[3 * i], patches[3 * i + 1], patches[3 * i + 2]);
+  g_string_append(ps, "}");
+  gchar *args = g_strdup_printf("{\"which\":\"%s\",%s,\"patches\":%s}", which, area, ps->str);
+  g_string_free(ps, TRUE);
+  char *s = NULL;
+  const int rc = dtb_module_action("colorbalance", 0, "pick", args, &s);
+  g_free(args);
+  gchar *name = g_strdup_printf("colorbalance_%s", which);
+  if(rc) { fprintf(stdout, "FAIL %s: %d %s\n", name, rc, dtb_last_error()); failures++; g_free(before); g_free(name); return INFINITY; }
+  JsonNode *keep;
+  JsonObject *res = parse(s, &keep);
+  JsonObject *io = json_object_get_object_member(json_object_get_object_member(res, "picked"), "input");
+  m = dtb__find("colorbalance", 0);
+  dt_iop_module_t copy = *m;
+  copy.params = dtb__memdup(before, m->params_size);
+  vec4(io, "mean", copy.picked_color);
+  vec4(io, "min", copy.picked_color_min);
+  vec4(io, "max", copy.picked_color_max);
+  dtb_pipe_t *pp = NULL;
+  MUST(dtb__pipe_ready(FALSE, &pp));
+  float ref[18];
+  pickref_colorbalance(&copy, &pp->pipe, wi, ref);
+  static const char *const paths[13] = { "lift[0]", "lift[1]", "lift[2]", "lift[3]", "gamma[0]", "gamma[1]", "gamma[2]",
+                                         "gamma[3]", "gain[0]", "gain[1]", "gain[2]", "gain[3]", "grey" };
+  double w = p6g_compare(name, m, m->params, copy.params, before, paths, 13, bound);
+  p6g_patches(res, patches);
+  double pw = 0.0;
+  for(int i = 0; i < 18; i++) pw = fmax(pw, fabs(patches[i] - ref[i]) / fmax(1.0, fabs(ref[i])));
+  fprintf(stdout, "RESULT %s patches: max difference %.3g (flags luma %g %g %g, color %g %g %g)\n", name, pw, patches[3],
+          patches[4], patches[5], patches[15], patches[16], patches[17]);
+  if(!(pw <= bound)) { fprintf(stdout, "FAIL %s: patches differ by %.3g\n", name, pw); failures++; }
+  json_node_unref(keep);
+  g_free(copy.params);
+  g_free(before);
+  g_free(name);
+  return fmax(w, pw);
+}
+
+static sf_sim_t *p6g_sf_sim(dt_iop_module_t *m, dtb_pipe_t *pp)
+{
+  // the module's d->sim after its parameters and lock (see p6g_actions.c, _act_spektrafilm_pick)
+  for(GList *n = pp->pipe.nodes; n; n = g_list_next(n))
+  {
+    dt_dev_pixelpipe_iop_t *piece = n->data;
+    if(piece->module != m || !piece->data) continue;
+    typedef struct { dt_pthread_mutex_t lock; sf_sim_t *sim; } head_t;
+    const size_t al = _Alignof(head_t);
+    return ((head_t *)((char *)piece->data + (((size_t)m->params_size + al - 1) / al) * al))->sim;
+  }
+  return NULL;
+}
+
+static int p6g_sf_ref(dt_iop_module_t *self, dt_dev_pixelpipe_t *pipe, pickref_widgets_t *w)
+{
+  dtb_pipe_t *pp = NULL;
+  MUST(dtb__pipe_ready(FALSE, &pp));
+  sf_sim_t *sim = p6g_sf_sim(dtb__find("spektrafilm", 0), pp);
+  if(!sim) return 1;
+  return pickref_spektrafilm(self, pipe, w->which, sim);
+}
+
+static double p6g_grad(const char *name, const float grab[2], const float to[2], const double bound)
+{
+  // desktop: the line drawn for the parameters, grabbed at [grab], dragged to [to], released
+  dt_iop_module_t *m = dtb__find("graduatednd", 0);
+  void *before = dtb__memdup(m->params, m->params_size);
+  dtb_pipe_t *pp = NULL;
+  MUST(dtb__pipe_ready(FALSE, &pp));
+  dt_dev_pixelpipe_t *old = m->dev->preview_pipe;
+  m->dev->preview_pipe = &pp->pipe;
+  // the module itself (its functions find its pipe piece by the module's address), with a copy of its parameters
+  dt_iop_module_t copy = *m;
+  copy.params = dtb__memdup(before, m->params_size);
+  dt_iop_params_t *own = m->params;
+  m->params = copy.params;
+  float line[4] = { 0 };
+  const int drawn = pickref_graduatednd_line(m, line);
+  const int dragging = pickref_graduatednd_drag(m, line, grab, to);
+  m->params = own;
+  m->dev->preview_pipe = old;
+  // the bridge: get_line gives the same line; set_line with the line as desktop's drag left it
+  char *s = NULL;
+  MUST(dtb_module_action("graduatednd", 0, "get_line", "{}", &s));
+  JsonNode *keep;
+  JsonArray *bl = json_object_get_array_member(parse(s, &keep), "line");
+  double ld = 0.0;
+  for(int k = 0; k < 4; k++) ld = fmax(ld, fabs(json_array_get_double_element(bl, k) - line[k]));
+  json_node_unref(keep);
+  float l2[4] = { line[0], line[1], line[2], line[3] };
+  if(dragging == 1) { l2[0] = to[0]; l2[1] = to[1]; }
+  else if(dragging == 2) { l2[2] = to[0]; l2[3] = to[1]; }
+  else if(dragging == 3) for(int k = 0; k < 4; k += 2) { l2[k] += to[0] - grab[0]; l2[k + 1] += to[1] - grab[1]; }
+  gchar *args = g_strdup_printf("{\"line\":[%.9g,%.9g,%.9g,%.9g],\"whole\":%s}", l2[0], l2[1], l2[2], l2[3],
+                                dragging == 3 ? "true" : "false");
+  MUST(dtb_module_action("graduatednd", 0, "set_line", args, &s));
+  dtb_free(s);
+  g_free(args);
+  m = dtb__find("graduatednd", 0);
+  fprintf(stdout, "RESULT %s: desktop's line drawn %d %.6f %.6f - %.6f %.6f, get_line differs by %.3g; grabbed %d\n", name,
+          drawn, line[0], line[1], line[2], line[3], ld, dragging);
+  if(!(ld <= 1e-6) || dragging == 0) { fprintf(stdout, "FAIL %s: line or grab (%g, %d)\n", name, ld, dragging); failures++; }
+  static const char *const paths[2] = { "rotation", "offset" };
+  const double w = p6g_compare(name, m, m->params, copy.params, before, paths, 2, bound);
+  g_free(copy.params);
+  g_free(before);
+  return fmax(w, ld);
+}
+
+static int run_p6g(const char *raw, const char *xmp)
+{
+  MUST(dtb_open(raw, xmp));
+  static const char *const on[] = { "levels", "basicadj", "colorharmonizer", "colorbalance", "graduatednd" };
+  for(size_t i = 0; i < G_N_ELEMENTS(on); i++) MUST(dtb_set_enabled(on[i], 0, 1));
+  MUST(dtb_history_seal());
+  const int end0 = history_end();
+  const double bound = 1e-6;
+  double worst = 0.0;
+
+  // levels "auto"
+  static const char *const lv[] = { "levels[0]", "levels[1]", "levels[2]" };
+  worst = fmax(worst, p6g_input_case("levels_auto", "levels", "auto", "{}", 0, NULL, lv, 3, bound));
+  MUST(dtb_history_goto(end0));
+  // basic adjustments "auto": the whole picture and two areas
+  static const char *const ba[] = { "exposure", "brightness", "contrast", "black_point", "hlcompr", "hlcomprthresh" };
+  worst = fmax(worst, p6g_input_case("basicadj_auto", "basicadj", "auto", "{}", 1, NULL, ba, 6, bound));
+  MUST(dtb_history_goto(end0));
+  worst = fmax(worst, p6g_input_case("basicadj_auto_area", "basicadj", "auto", "{\"area\":[0.40,0.35,0.62,0.55]}", 1,
+                                     (const float[4]){ 0.40f, 0.35f, 0.62f, 0.55f }, ba, 6, bound));
+  MUST(dtb_history_goto(end0));
+  worst = fmax(worst, p6g_input_case("basicadj_auto_area2", "basicadj", "auto", "{\"area\":[0.05,0.05,0.25,0.30]}", 1,
+                                     (const float[4]){ 0.05f, 0.05f, 0.25f, 0.30f }, ba, 6, bound));
+  MUST(dtb_history_goto(end0));
+  // colour harmonizer "analyze"
+  static const char *const ch[] = { "rule", "anchor_hue" };
+  worst = fmax(worst, p6g_input_case("colorharmonizer_analyze", "colorharmonizer", "analyze", "{}", 2, NULL, ch, 2, bound));
+  MUST(dtb_history_goto(end0));
+
+  // color balance: every picker, then the optimizers on the patches kept (slope, offset, power: its default mode)
+  {
+    pickref_colorbalance_reset();
+    float patches[18] = { 0 };
+    const char *A = "\"area\":[0.40,0.35,0.62,0.55]", *B = "\"area\":[0.05,0.05,0.25,0.30]", *W = "\"area\":[0.02,0.02,0.98,0.98]";
+    worst = fmax(worst, p6g_cb_step("grey", 0, A, patches, bound));
+    worst = fmax(worst, p6g_cb_step("gain_factor", 3, A, patches, bound));
+    worst = fmax(worst, p6g_cb_step("lift_factor", 1, B, patches, bound));
+    worst = fmax(worst, p6g_cb_step("gamma_factor", 2, A, patches, bound));
+    worst = fmax(worst, p6g_cb_step("gamma_hue", 5, B, patches, bound));
+    worst = fmax(worst, p6g_cb_step("optimize_luma", 7, W, patches, bound));
+    worst = fmax(worst, p6g_cb_step("neutralize_colors", 8, W, patches, bound));
+    worst = fmax(worst, p6g_cb_step("lift_hue", 4, B, patches, bound));
+    worst = fmax(worst, p6g_cb_step("gain_hue", 6, A, patches, bound));
+    // a fresh panel: the optimizers alone take every patch from their area
+    MUST(dtb_history_goto(end0));
+    pickref_colorbalance_reset();
+    memset(patches, 0, sizeof(patches));
+    worst = fmax(worst, p6g_cb_step("neutralize_colors", 8, A, patches, bound));
+    worst = fmax(worst, p6g_cb_step("optimize_luma", 7, A, patches, bound));
+    MUST(dtb_history_goto(end0));
+  }
+
+  // graduated density: an end dragged, the other end, the whole line
+  worst = fmax(worst, p6g_grad("graduatednd_end_b", (const float[2]){ 0.9f, 0.5f }, (const float[2]){ 0.85f, 0.72f }, bound));
+  worst = fmax(worst, p6g_grad("graduatednd_end_a", (const float[2]){ 0.1f, 0.5f }, (const float[2]){ 0.2f, 0.2f }, 2e-6));
+  MUST(dtb_history_goto(end0));
+  worst = fmax(worst, p6g_grad("graduatednd_whole", (const float[2]){ 0.5f, 0.5f }, (const float[2]){ 0.55f, 0.35f }, 2e-6));
+  MUST(dtb_history_goto(end0));
+
+  // spektrafilm's pickers, when its film simulation is there (the data pack)
+  {
+    MUST(dtb_set_enabled("spektrafilm", 0, 1));
+    MUST(dtb_history_seal());
+    char *s = NULL;
+    const int rc = dtb_module_action("spektrafilm", 0, "pick", "{\"which\":\"boost\",\"area\":[0.40,0.35,0.62,0.55]}", &s);
+    dtb_free(s);
+    if(rc == DTB_E_STATE)
+      fprintf(stdout, "RESULT spektrafilm: no film simulation on this image (%s): its pickers are not compared\n", dtb_last_error());
+    else
+    {
+      static const char *const sb[] = { "output_luminance_boost", "output_scale" };
+      const char *which[2] = { "boost", "scale" };
+      const char *areas[2] = { "\"area\":[0.40,0.35,0.62,0.55]", "\"area\":[0.05,0.05,0.25,0.30]" };
+      for(int k = 0; k < 2; k++)
+        for(int a = 0; a < 2; a++)
+        {
+          pickref_widgets_t w = { 0 };
+          w.which = k;
+          char args[160];
+          snprintf(args, sizeof(args), "{\"which\":\"%s\",%s}", which[k], areas[a]);
+          gchar *n = g_strdup_printf("spektrafilm_%s_%d", which[k], a);
+          worst = fmax(worst, run_case(n, "spektrafilm", "pick", args, p6g_sf_ref, w, sb, 2, NULL, bound));
+          g_free(n);
+        }
+    }
+  }
+  fprintf(stdout, "RESULT all P6g cases: largest difference %.3g (bound %.1g), %d failures\n", worst, bound, failures);
+  dtb_close();
+  return failures;
+}
+
 int main(int argc, char **argv)
 {
-  if(argc != 5 && !(argc == 6 && !strcmp(argv[5], "p6a")))
+  if(argc != 5 && !(argc == 6 && (!strcmp(argv[5], "p6a") || !strcmp(argv[5], "p6g"))))
   {
-    fprintf(stderr, "usage: dtb_pickref <workdir> <raw> <xmp> <outdir> [p6a]\n");
+    fprintf(stderr, "usage: dtb_pickref <workdir> <raw> <xmp> <outdir> [p6a|p6g]\n");
     return 2;
   }
   setvbuf(stdout, NULL, _IOLBF, 0);
   engine_start(argv[1]);
   const char *raw = argv[2], *xmp = argv[3];
+  if(argc == 6 && !strcmp(argv[5], "p6g"))
+  {
+    // brief P6g (test C48)
+    const int f = run_p6g(raw, xmp);
+    dtb_shutdown();
+    return f ? 1 : 0;
+  }
   if(argc == 6)
   {
     // brief P6a (test C43)

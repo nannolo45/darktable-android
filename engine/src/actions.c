@@ -1656,6 +1656,9 @@ int dtb__module_action(dt_iop_module_t *m, const char *action, JsonObject *args,
   // brief P6f: saturation curve's picker
   const int r8 = dtb__module_action_p6f(m, action, args, result);
   if(r8 != 1) return r8;
+  // brief P6g: auto and analyze actions, color balance's and spektrafilm's pickers
+  const int r9 = dtb__module_action_p6g(m, action, args, result);
+  if(r9 != 1) return r9;
   const int r2 = dtb__module_action2(m, action, args, result);
   if(r2 != 1) return r2;
   const int r3 = dtb__module_action3(m, action, args, result);

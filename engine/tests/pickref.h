@@ -45,3 +45,16 @@ struct dt_iop_roi_t;
 void pickref_rgblevels_auto(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_iop_t *piece, const float *in,
                             const struct dt_iop_roi_t *roi_in, const float box_cood[4], int channel, void *params);
 void pickref_temperature_mul2temp(struct dt_iop_module_t *self, float *temp, float *tint);
+
+/* brief P6g (C48) */
+void pickref_levels_auto(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_iop_t *piece, const float *in,
+                         const struct dt_iop_roi_t *roi_in, void *params);
+void pickref_basicadj_auto(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_iop_t *piece, const float *in,
+                           const struct dt_iop_roi_t *roi_in, const float box_cood[4], void *params);
+void pickref_colorharmonizer_analyze(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_iop_t *piece, const float *in,
+                                     const struct dt_iop_roi_t *roi_in, void *params);
+void pickref_colorbalance_reset(void);
+int pickref_colorbalance(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_t *pipe, int which, float patches[18]);
+int pickref_spektrafilm(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_t *pipe, int is_scale, void *sim);
+int pickref_graduatednd_line(struct dt_iop_module_t *self, float line[4]);
+int pickref_graduatednd_drag(struct dt_iop_module_t *self, const float line[4], const float grab[2], const float to[2]);
