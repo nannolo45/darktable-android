@@ -14,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
@@ -79,19 +78,18 @@ fun DrawScope.drawChecker(u: CheckerUi, left: Float, top: Float, w: Float, h: Fl
     val b = u.live ?: u.box ?: return
     fun at(x: Double, y: Double) = Offset(left + x.toFloat() * w, top + y.toFloat() * h)
     val lw = look.frameLine.toPx()
-    for ((col, t) in listOf(look.dim to lw * 3, look.frame to lw)) {
-        val p = Path()
-        p.moveTo(at(b[0], b[1]).x, at(b[0], b[1]).y)
-        for (k in 1..4) { val q = at(b[2 * (k % 4)], b[2 * (k % 4) + 1]); p.lineTo(q.x, q.y) }
-        drawPath(p, col, style = Stroke(t))
+    // a closed outline of four corners as four lines (screen rules: no free paths outside ui-icons)
+    fun quad(q: List<Double>, col: androidx.compose.ui.graphics.Color, t: Float) {
+        for (k in 0 until 4) {
+            val a = at(q[2 * k], q[2 * k + 1]); val e = at(q[2 * ((k + 1) % 4)], q[2 * ((k + 1) % 4) + 1])
+            segment(a.x, a.y, e.x, e.y, t, col)
+        }
     }
+    for ((col, t) in listOf(look.dim to lw * 3, look.frame to lw)) quad(b, col, t)
     // the squares only for the frame the engine placed them in (not while a corner moves)
     if (u.live == null) for (sq in u.patches) {
         if (sq.size < 8) continue
-        val p = Path()
-        p.moveTo(at(sq[0], sq[1]).x, at(sq[0], sq[1]).y)
-        for (k in 1..4) { val q = at(sq[2 * (k % 4)], sq[2 * (k % 4) + 1]); p.lineTo(q.x, q.y) }
-        drawPath(p, look.grid, style = Stroke(look.gridLine.toPx()))
+        quad(sq, look.grid, look.gridLine.toPx())
     }
     val hs = look.handleSize.toPx()
     for (k in 0 until 4) {
