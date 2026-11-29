@@ -270,6 +270,7 @@ void dtb__change_end(const dtb_change_t kind, dt_iop_module_t *m)
   {
     // the item stays open for the group's next change
     dtb_S.merge_module = NULL;
+    dtb_S.group_params_module = kind == DTB_CHANGE_PARAMS ? m : NULL;
     return;
   }
   if(kind == DTB_CHANGE_PARAMS)
@@ -301,6 +302,42 @@ static void _group_close(const gboolean keep)
     }
   }
   dt_dev_history_seal(&dtb_S.dev, TRUE);
+}
+
+gboolean dtb__action_group_begin(void)
+{
+  // inside the app's own group the action is part of that group already.
+  // Unlike dtb_history_group_begin nothing is sealed here: an action that
+  // changes nothing leaves an open slider item open, as before P6h; the
+  // first change seals (dtb__change_begin)
+  if(dtb_S.group_open) return FALSE;
+  dtb_S.group_open = TRUE;
+  dtb_S.group_changed = FALSE;
+  dtb_S.group_action = TRUE;
+  dtb_S.group_params_module = NULL;
+  return TRUE;
+}
+
+void dtb__action_group_end(const gboolean keep)
+{
+  if(!dtb_S.group_open || !dtb_S.group_action) return;
+  dt_iop_module_t *pm = dtb_S.group_params_module;
+  const gboolean changed = dtb_S.group_changed;
+  dtb_S.group_action = FALSE;
+  dtb_S.group_params_module = NULL;
+  if(changed && !keep)
+  {
+    _group_close(FALSE);
+    return;
+  }
+  dtb_S.group_open = FALSE;
+  dtb_S.group_changed = FALSE;
+  dtb_S.merge_module = NULL;
+  if(!changed) return;
+  // a last change of the parameters only stays open for the next slider
+  // move of the instance, as it did outside a group
+  if(pm) dtb_S.merge_module = pm;
+  else dt_dev_history_seal(&dtb_S.dev, TRUE);
 }
 
 void dtb__group_commit(void)

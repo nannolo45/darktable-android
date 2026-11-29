@@ -73,6 +73,7 @@ Brief: the brief (`docs/briefs/`) that introduced it.
 | C47 | graphs | dtb_test_p6f.c | P6f | the graph editors' curves (base curve, saturation curve, lowlight, raw denoise, denoise (profiled) wavelets): one params_set is one item and reads back, render differs from the default curve, XMP round trip (parameters and render identical); darktable-cli parity per module |
 | C48 | dtb_pickref p6g (tool) | dtb_pickref.c, pickref_*.c | P6g | P6g actions (levels and basic adjustments auto, colour harmonizer analyze, color balance pickers and optimizers, spektrafilm pickers, graduated density line) against darktable's own functions |
 | C49 | p6gactions | dtb_test_p6g.c | P6g | P6g actions through the API: one history item, answered values read back, render changes, repeatable, XMP round trip; darktable-cli parity per case |
+| C50 | p6hhistory | dtb_test_p6h.c | P6h | one history item and one undo step per action that switches its module on (rgb levels, levels, basic adjustments auto; colour harmonizer analyze); action inside the app's group; graduated density's new line; darktable-cli parity |
 
 ## Shared ids
 

@@ -485,6 +485,11 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     for x in "$D"/p6g_*.xmp; do [ -f "$x" ] && parity C49 "$(basename "$x" .xmp)"; done
     if [ "$sf_old" = __unset__ ]; then unset XDG_DATA_HOME; else export XDG_DATA_HOME="$sf_old"; fi
   fi
+  # brief P6h: one history item per action (module off), graduated density's new line
+  if want C50; then
+    drv C50 p6hhistory "P6h: rgb levels, levels, basic adjustments auto and colour harmonizer analyze on a module that is off are one item and one undo step; an action in the app's group; graduated density's new line one item"
+    for x in "$D"/p6h_*.xmp; do [ -f "$x" ] && parity C50 "$(basename "$x" .xmp)"; done
+  fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops

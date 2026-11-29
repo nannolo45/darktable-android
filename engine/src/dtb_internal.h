@@ -76,6 +76,10 @@ typedef struct dtb_session_t
   // change inside it recorded the undo state it started from
   gboolean group_open;
   gboolean group_changed;
+  // P6h: the group is a module action's own (dtb__action_group_begin), and
+  // the instance whose parameter change (DTB_CHANGE_PARAMS) came last in it
+  gboolean group_action;
+  dt_iop_module_t *group_params_module;
 } dtb_session_t;
 
 /* speed.c (brief P4b) */
@@ -335,6 +339,13 @@ float dtb__boost_min(int csp, int index);
 /* history.c: the open history group (dtb_history_group_begin), if any, is
  * closed and kept; undo, redo, history_goto and compress call it first */
 void dtb__group_commit(void);
+/* P6h: a module action's changes are one step, as desktop records an
+ * "auto"/analyze/picker that switches its module on as one history item:
+ * begin opens an internal group unless one is open (returns whether it did);
+ * end closes it, keeping the changes when [keep] and going back to the state
+ * before the action otherwise */
+gboolean dtb__action_group_begin(void);
+void dtb__action_group_end(gboolean keep);
 
 /* P3j (engine-api.md 9): session.c's default edit for an image of the
  * library; output.c's atomic XMP write of any image of the library (no
