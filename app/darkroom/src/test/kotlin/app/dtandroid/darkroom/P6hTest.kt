@@ -125,7 +125,7 @@ class P6hTest {
         assertEquals(0.7, p.second, 1e-9)
     }
 
-    @Test fun maskEllipseTurnedIsWrittenWithDoneAsOneItem() = runBlocking {
+    @Test fun maskEllipseTurnedIsWrittenOnLiftAsOneItem() = runBlocking {
         val (c, _) = hooked()
         val exposure = InstanceKey("exposure", 0)
         c.setView(BottomView.MASKS)
@@ -144,13 +144,21 @@ class P6hTest {
         assertTrue(c.masks.spinnable())
         assertTrue(c.masks.spinBegin())
         c.masks.spinTo(10.0); c.masks.spinTo(25.0)
+        assertEquals("nothing written while the fingers turn", n0, c.state.value.history.items.size)
         c.masks.spinEnd()
         assertEquals(ShapeRotate.wrap(r0 + 25.0), c.masks.state.value.draw!!.rotation, 1e-9)
-        assertEquals("nothing written before done", n0, c.state.value.history.items.size)
-        c.masks.finishDraw()
-        waitFor("one item") { c.state.value.history.items.size == n0 + 1 }
+        // brief P6i item 3.2: written when the fingers lift, one item, the edit still open
+        waitFor("one item on the lift") { c.state.value.history.items.size == n0 + 1 }
+        waitFor("the form turned") {
+            ((c.masks.state.value.forms.first { it.id == id }.geometry["rotation"] as? JsonPrimitive)?.doubleOrNull ?: 0.0)
+                .let { kotlin.math.abs(it - ShapeRotate.wrap(r0 + 25.0)) < 1e-6 }
+        }
+        assertTrue("the edit stays open", c.masks.state.value.draw?.editing == id)
+        // leaving the edit keeps the turn
+        c.masks.cancelDraw()
         val r1 = (c.masks.state.value.forms.first { it.id == id }.geometry["rotation"] as JsonPrimitive).doubleOrNull!!
         assertEquals(ShapeRotate.wrap(r0 + 25.0), r1, 1e-6)
+        assertEquals(n0 + 1, c.state.value.history.items.size)
     }
 
     @Test fun retouchEllipseTurnedIsOneItemCircleIgnores() = runBlocking {

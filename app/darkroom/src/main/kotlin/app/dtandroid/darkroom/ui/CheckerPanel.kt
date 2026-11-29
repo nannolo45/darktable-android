@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,10 +28,10 @@ import kotlinx.coroutines.launch
 
 /*
  * Brief P6h item 4: color calibration's "calibrate with a color checker" section, hand-built at the schema's "chart" row
- * (nodes 59 to 61 inside the collapsible "calibrate with a color checker": chart, optimize for, patch scale); its switch
- * "chart frame on the photo" (desktop starts profiling when the section opens) shows the chart's frame
- * on the photo; the chart and "optimize for" as choice rows, "patch scale" as a slider, then desktop's three buttons
- * (recompute, validate, accept) and its report.
+ * (nodes 59 to 61 inside the collapsible "calibrate with a color checker": chart, optimize for, patch scale). As on
+ * desktop (profiling starts when the section opens), the chart's frame is on the photo while the section is open
+ * (brief P6i item 3.1: the P6h switch "chart frame on the photo" is gone); the chart and "optimize for" as choice rows,
+ * "patch scale" as a slider, then desktop's three buttons (recompute, validate, accept) and its report.
  */
 private const val SL_SAFETY = 9601
 private val safetySlider = maskSlider(SL_SAFETY, "patch scale", 0.0, 1.0, 0.5, 100.0, 0, "%")
@@ -44,8 +46,13 @@ fun CheckerRows(id: Int, ctx: PanelContext) {
     val c = DtTheme.colors
     val sp = DtTheme.space
     val on = u.started && u.key == ctx.key
-    ToggleControl("chart frame on the photo", on, !ctx.readOnly) { scope.launch { ck.setStarted(ctx.key, !on) } }
-    if (!on) return
+    // the section is open while these rows are composed: the frame starts with them and goes with them
+    LaunchedEffect(ctx.key, ctx.readOnly) { if (!ctx.readOnly) ck.setStarted(ctx.key, true) }
+    DisposableEffect(ctx.key) { onDispose { ck.stop(ctx.key) } }
+    if (!on) {
+        u.note?.let { DtText(it, DtTheme.type.small, c.textStrong, maxLines = 3) }
+        return
+    }
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "color checker" }) {
         DtText("chart", DtTheme.type.label, c.textMuted, Modifier.padding(top = sp.xs))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.xs)) {

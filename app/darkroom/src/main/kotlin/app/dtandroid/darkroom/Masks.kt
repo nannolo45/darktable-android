@@ -651,7 +651,7 @@ class Masks internal constructor(private val c: DarkroomController) {
     /** Whether the shape being drawn or edited turns (ellipse, gradient). */
     fun spinnable(): Boolean = _state.value.draw?.let { ShapeRotate.turns(it.type.key) } ?: false
 
-    /** Two fingers began to turn: the rotation they start from (the tool's; written on "done" as the slider's). */
+    /** Two fingers began to turn: the rotation they start from (the tool's). */
     fun spinBegin(): Boolean {
         val d = _state.value.draw ?: return false
         if (!ShapeRotate.turns(d.type.key)) return false
@@ -667,8 +667,26 @@ class Masks internal constructor(private val c: DarkroomController) {
         updateDraw { it.copy(rotation = ShapeRotate.rotated(it.type.key, b, screenDelta, spinMirrored)) }
     }
 
-    /** The fingers lifted: the turn stays in the tool (one history item with "done", as the rotation slider). */
-    fun spinEnd() { spinBase = null }
+    /**
+     * The fingers lifted. A shape being edited (already in the edit): the turn is written now, one history item, as
+     * retouch's ellipse (brief P6i item 3.2; desktop writes a scroll's turn at once); the tool's other changes still wait
+     * for "done". A shape being drawn is not in the edit yet: its turn goes with "done".
+     */
+    fun spinEnd() {
+        val b = spinBase ?: return
+        spinBase = null
+        val d = _state.value.draw ?: return
+        val id = d.editing ?: return
+        if (d.rotation == b || readOnly) return
+        val rot = d.rotation
+        c.launch {
+            edit { e ->
+                val f = _state.value.forms.firstOrNull { it.id == id } ?: return@edit
+                e.maskUpdate(id, JsonObject(f.geometry + ("rotation" to JsonPrimitive(rot))))
+                e.historySeal()
+            }
+        }
+    }
 
     /**
      * "done": the shape (a brush: one form per stroke, as desktop's brush tool makes one per stroke) goes to the

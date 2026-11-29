@@ -41,8 +41,8 @@ import java.io.File
  *     right-button drag), one history item, the rotation from the new line, the preview changes;
  *  t2 retouch: an ellipse placed and selected, then two fingers turned on the photo by 40 degrees: one history item,
  *     the ellipse's rotation changed by the turn (desktop's ellipse.c rule; that a circle ignores it: JVM P6hTest);
- *  t3 color calibration: the section "calibrate with a color checker" opened, its "chart frame on the photo" switched
- *     on by taps, "recompute" tapped: desktop's report appears, the box kept (one item); "accept": one more item and
+ *  t3 color calibration: the section "calibrate with a color checker" opened by a tap (brief P6i: the frame is on the
+ *     photo while the section is open, no switch), "recompute" tapped: desktop's report appears, the box kept (one item); "accept": one more item and
  *     the matrix written.
  * Every wait is on a real condition (the history, the parameters, the preview's pixels). Results go to
  * files/p2b-test/p6h-results.txt; a missing node leaves the semantic tree in files/p2b-test/p6h-tree-<test>.txt.
@@ -248,7 +248,6 @@ class P6hTapTest {
         runBlocking { c.setEnabled(key, true) }
         openModule("t3", c, "color calibration", key)
         tapText("t3", "calibrate with a color checker")
-        tapText("t3", "chart frame on the photo")
         until("t3", "the frame on the photo") { c.checker.active(c.state.value) && c.checker.state.value.patches.isNotEmpty() }
         until("t3", "a preview") { c.state.value.preview != null && c.state.value.working == null }
         val n0 = items(c)
