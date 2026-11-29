@@ -1,0 +1,67 @@
+== cr2: mire1.cr2 with exposure.xmp
+PASS C14 cr2: colorin profiles, denoise current, WB tuning, framing aspect, lens md: colorin profiles: 28 entries; current input DT_COLORSPACE_ENHANCED_MATRIX, current work DT_COLORSPACE_LIN_REC2020;colorin set input profile DT_COLORSPACE_STANDARD_MATRIX;denoiseprofile: 15 entries, current index 0;get_wb before: preset as shot, preset_index set;get_wb after 'daylight' tuning 0: tuning set, preset_index 2 (expected 2);lens use_latest_md: md_version DT_IOP_LENS_EMBEDDED_METADATA_VERSION_2, scale_md_v1 0;list_lenses: 288 of 302 lenses with min_aperture;
+PASS C14 cr2: size 4342x2891 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 cr2: P6h: rgb levels, levels, basic adjustments auto and colour harmonizer analyze on a module that is off are one item and one undo step; an action in the app's group; graduated density's new line one item: rgblevels_auto: module off, history 9 -> 10, one undo -> 9 (module off);levels_auto: module off, history 9 -> 10, one undo -> 9 (module off);basicadj_auto: module off, history 9 -> 10, one undo -> 9 (module off);colorharmonizer_analyze: module off, history 9 -> 10, one undo -> 9 (module off);action in the app's group: history 9 -> 10;graduatednd new line 0.3,0.2 - 0.7,0.7: history 11 -> 12, rotation -51.3401 offset 46.8765;
+PASS C50 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 cr2: P6i liquify: add point, line, curve, move every handle, warp and node types, segments, add and delete nodes and paths: one item each, read back, render changes, 100-node limit, XMP round trip: add_point: history 9 -> 10;point: centre 0.5000 0.5000, radius 390.8 px, strength 278.5 px;point render vs no liquify: max 255;add_path line: history 10 -> 11;add_path curve: history 11 -> 12;curve node 5: ctrl1 0.6517 0.6583 ctrl2 0.6833 0.6167; label 3 | 7;move strength: history 12 -> 13;strength moved: render max 255;move center: history 13 -> 14;move radius: history 14 -> 15;move hardness1: history 15 -> 16;move hardness2 beyond the radius: history 16 -> 17;warp_type cycle: history 17 -> 18;warp_type set: history 18 -> 19;node_type cycle: history 19 -> 20;move ctrl2 of a cusp node: history 20 -> 21;segment line -> curve: history 21 -> 22;segment curve -> line: history 22 -> 23;add_node on a line: history 23 -> 24;add_node on a curve: history 24 -> 25;spaces: centres after an image-space write 0.00e+00 from before;delete node: history 25 -> 26;delete path: history 26 -> 27;XMP round trip: nodes identical;the last two nodes: history 58 -> 59;
+PASS C55 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C57 cr2: P6i hand-written liquify XMP: hand-written XMP: label 3 | 7;
+PASS C57 cr2: liquify parameters after the bridge's XMP write: liquify parameters: 7600 and 7600 bytes, 0 bytes differ
+PASS C57 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C57 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C56 cr2: P6i liquify vs desktop's callbacks: worst 0.000732 px, failures 0
+PASS C43 cr2: P6a picker and button actions vs darktable's callbacks: largest difference 0 (bound 1e-06), 0 failures; 6 preset tunings, temperature largest difference 0 K, tint 0
+== raf: xtransIV.raf with lens-metadata-xtransIV-modversion-7.xmp
+PASS C14 raf: colorin profiles, denoise current, WB tuning, framing aspect, lens md: colorin profiles: 27 entries; current input DT_COLORSPACE_STANDARD_MATRIX, current work DT_COLORSPACE_LIN_REC2020;colorin set input profile DT_COLORSPACE_SRGB;denoiseprofile: 23 entries, current index 0;get_wb before: preset camera reference, preset_index set;get_wb after 'daylight' tuning 0: tuning set, preset_index 2 (expected 2);lens use_latest_md: md_version DT_IOP_LENS_EMBEDDED_METADATA_VERSION_2, scale_md_v1 0;list_lenses: 83 of 90 lenses with min_aperture;
+PASS C14 raf: size 6944x4631 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 raf: P6h: rgb levels, levels, basic adjustments auto and colour harmonizer analyze on a module that is off are one item and one undo step; an action in the app's group; graduated density's new line one item: rgblevels_auto: module off, history 12 -> 13, one undo -> 12 (module off);levels_auto: module off, history 12 -> 13, one undo -> 12 (module off);basicadj_auto: module off, history 12 -> 13, one undo -> 12 (module off);colorharmonizer_analyze: module off, history 12 -> 13, one undo -> 12 (module off);action in the app's group: history 12 -> 13;graduatednd new line 0.3,0.2 - 0.7,0.7: history 14 -> 15, rotation -51.3401 offset 46.8765;
+PASS C50 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 raf: P6i liquify: add point, line, curve, move every handle, warp and node types, segments, add and delete nodes and paths: one item each, read back, render changes, 100-node limit, XMP round trip: add_point: history 12 -> 13;point: centre 0.5000 0.5000, radius 641.3 px, strength 457.9 px;point render vs no liquify: max 121;add_path line: history 13 -> 14;add_path curve: history 14 -> 15;curve node 5: ctrl1 0.6519 0.6585 ctrl2 0.6840 0.6172; label 3 | 7;move strength: history 15 -> 16;strength moved: render max 120;move center: history 16 -> 17;move radius: history 17 -> 18;move hardness1: history 18 -> 19;move hardness2 beyond the radius: history 19 -> 20;warp_type cycle: history 20 -> 21;warp_type set: history 21 -> 22;node_type cycle: history 22 -> 23;move ctrl2 of a cusp node: history 23 -> 24;segment line -> curve: history 24 -> 25;segment curve -> line: history 25 -> 26;add_node on a line: history 26 -> 27;add_node on a curve: history 27 -> 28;spaces: centres after an image-space write 0.00e+00 from before;delete node: history 28 -> 29;delete path: history 29 -> 30;XMP round trip: nodes identical;the last two nodes: history 61 -> 62;
+PASS C55 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C57 raf: P6i hand-written liquify XMP: hand-written XMP: label 3 | 7;
+PASS C57 raf: liquify parameters after the bridge's XMP write: liquify parameters: 7600 and 7600 bytes, 0 bytes differ
+PASS C57 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C57 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C56 raf: P6i liquify vs desktop's callbacks: worst 0.000488 px, failures 0
+PASS C43 raf: P6a picker and button actions vs darktable's callbacks: largest difference 0 (bound 1e-06), 0 failures; 7 preset tunings, temperature largest difference 0 K, tint 0
+== arw: hlrecovery.arw with spektrafilm.xmp
+PASS C14 arw: colorin profiles, denoise current, WB tuning, framing aspect, lens md: colorin profiles: 27 entries; current input DT_COLORSPACE_STANDARD_MATRIX, current work DT_COLORSPACE_LIN_REC2020;colorin set input profile DT_COLORSPACE_SRGB;denoiseprofile: 25 entries, current index 0;get_wb before: preset as shot, preset_index set;get_wb after 'daylight' tuning -6: tuning set, preset_index 2 (expected 2);lens use_latest_md: md_version DT_IOP_LENS_EMBEDDED_METADATA_VERSION_2, scale_md_v1 0;list_lenses: 1 of 1 lenses with min_aperture;
+PASS C14 arw: size 6102x4080 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 arw: P6h: rgb levels, levels, basic adjustments auto and colour harmonizer analyze on a module that is off are one item and one undo step; an action in the app's group; graduated density's new line one item: rgblevels_auto: module off, history 14 -> 15, one undo -> 14 (module off);levels_auto: module off, history 14 -> 15, one undo -> 14 (module off);basicadj_auto: module off, history 14 -> 15, one undo -> 14 (module off);colorharmonizer_analyze: module off, history 14 -> 15, one undo -> 14 (module off);action in the app's group: history 14 -> 15;graduatednd new line 0.3,0.2 - 0.7,0.7: history 16 -> 17, rotation -51.3401 offset 46.8765;
+PASS C50 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C50 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 arw: P6i liquify: add point, line, curve, move every handle, warp and node types, segments, add and delete nodes and paths: one item each, read back, render changes, 100-node limit, XMP round trip: add_point: history 14 -> 15;point: centre 0.5000 0.5000, radius 549.2 px, strength 391.4 px;point render vs no liquify: max 201;add_path line: history 15 -> 16;add_path curve: history 16 -> 17;curve node 5: ctrl1 0.6517 0.6583 ctrl2 0.6833 0.6167; label 3 | 7;move strength: history 17 -> 18;strength moved: render max 204;move center: history 18 -> 19;move radius: history 19 -> 20;move hardness1: history 20 -> 21;move hardness2 beyond the radius: history 21 -> 22;warp_type cycle: history 22 -> 23;warp_type set: history 23 -> 24;node_type cycle: history 24 -> 25;move ctrl2 of a cusp node: history 25 -> 26;segment line -> curve: history 26 -> 27;segment curve -> line: history 27 -> 28;add_node on a line: history 28 -> 29;add_node on a curve: history 29 -> 30;spaces: centres after an image-space write 0.00e+00 from before;delete node: history 30 -> 31;delete path: history 31 -> 32;XMP round trip: nodes identical;the last two nodes: history 63 -> 64;
+PASS C55 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C55 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C57 arw: P6i hand-written liquify XMP: hand-written XMP: label 3 | 7;
+PASS C57 arw: liquify parameters after the bridge's XMP write: liquify parameters: 7600 and 7600 bytes, 0 bytes differ
+PASS C57 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C57 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C56 arw: P6i liquify vs desktop's callbacks: worst 0.000732 px, failures 0
+PASS C43 arw: P6a picker and button actions vs darktable's callbacks: largest difference 0 (bound 1e-06), 0 failures; 141 preset tunings, temperature largest difference 0 K, tint 0
+PASS safety: RAW files unchanged
