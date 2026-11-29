@@ -185,8 +185,8 @@
      {
       "label": "scale for graph",
       "kind": "slider",
-      "note": "not built: the curve editor (P3e) draws the graph linear (P4c)",
-      "built_in_app_panel": false
+      "note": "built by hand (brief P6f, CurveEditor.kt GraphScaleSlider): display scale of the curve graph, no parameter",
+      "built_in_app_panel": true
      }
     ],
     "pickers_marked": 0,
@@ -201,7 +201,7 @@
     "array_values_bound": 0
    },
    "app": {
-    "graph_editor": null,
+    "graph_editor": "curve editor (P3e)",
     "tool": null
    },
    "render_bayer": {
@@ -238,9 +238,7 @@
     "usable": 10,
     "unbound_open": [],
     "pickers_marked": 2,
-    "pickers_missing": [
-     "apply auto exposure based on a region de"
-    ],
+    "pickers_missing": [],
     "graphs": [],
     "buttons": [
      "auto"
@@ -265,9 +263,9 @@
     "detail": "max 0, mean 0.00000, PSNR inf"
    },
    "editing": "works",
-   "size": "small",
-   "gap": "\"auto\" and its area picker are not built (auto exposure from a histogram of the module's input); the middle gray picker works",
-   "tests": "C43"
+   "size": "-",
+   "gap": "\"auto\" and its area tool (P6g) and the middle gray picker work",
+   "tests": "C43, C48, C49"
   },
   {
    "op": "bilat",
@@ -478,10 +476,7 @@
     "usable": 11,
     "unbound_open": [],
     "pickers_marked": 2,
-    "pickers_missing": [
-     "pick border color from image",
-     "pick frame line color from image"
-    ],
+    "pickers_missing": [],
     "graphs": [],
     "buttons": [
      "",
@@ -1003,7 +998,7 @@
    "schema": {
     "status": "ok",
     "controls": 26,
-    "usable": 17,
+    "usable": 22,
     "unbound_open": [
      {
       "label": "color control sliders",
@@ -1012,7 +1007,7 @@
       "built_in_app_panel": false
      },
      {
-      "label": "hue",
+      "label": "saturation",
       "kind": "slider",
       "note": "no override says",
       "built_in_app_panel": false
@@ -1024,54 +1019,14 @@
       "built_in_app_panel": false
      },
      {
-      "label": "hue",
-      "kind": "slider",
-      "note": "no override says",
-      "built_in_app_panel": false
-     },
-     {
       "label": "saturation",
       "kind": "slider",
-      "note": "no override says",
-      "built_in_app_panel": false
-     },
-     {
-      "label": "hue",
-      "kind": "slider",
-      "note": "no override says",
-      "built_in_app_panel": false
-     },
-     {
-      "label": "saturation",
-      "kind": "slider",
-      "note": "no override says",
-      "built_in_app_panel": false
-     },
-     {
-      "label": "optimize luma",
-      "kind": "combobox",
-      "note": "no override says",
-      "built_in_app_panel": false
-     },
-     {
-      "label": "neutralize colors",
-      "kind": "combobox",
       "note": "no override says",
       "built_in_app_panel": false
      }
     ],
     "pickers_marked": 9,
-    "pickers_missing": [
-     "contrast fulcrum",
-     "factor",
-     "hue",
-     "factor",
-     "hue",
-     "factor",
-     "hue",
-     "optimize luma",
-     "neutralize colors"
-    ],
+    "pickers_missing": [],
     "graphs": [],
     "buttons": [],
     "on_photo_on_desktop": false,
@@ -1093,8 +1048,8 @@
    },
    "editing": "partly",
    "size": "small",
-   "gap": "desktop's HSL view of lift/gamma/gain (hue and saturation sliders) and the pickers are not built: \"optimize luma\" and \"neutralize colors\" use the patches its other pickers kept in the panel (left out by P6a); the RGB factor sliders work; desktop lists it in no module group (search only)",
-   "tests": ""
+   "gap": "desktop's HSL view of lift/gamma/gain (hue and saturation sliders) is not built; the nine pickers (contrast fulcrum, factors, the neutralize pickers on the hue rows, \"optimize luma\", \"neutralize colors\") are built with the patches kept per instance (P6g); the RGB factor sliders work; desktop lists it in no module group (search only)",
+   "tests": "C48, C49"
   },
   {
    "op": "colorbalancergb",
@@ -1448,10 +1403,10 @@
     "result": "yes",
     "detail": "max 0, mean 0.00000, PSNR inf"
    },
-   "editing": "partly",
-   "size": "small",
-   "gap": "the \"analyze\" and \"import\" buttons are not built (analyze reads a hue histogram that desktop's process() collects); the sliders, lists and hue pickers work",
-   "tests": "C43"
+   "editing": "works",
+   "size": "-",
+   "gap": "\"analyze\" is built (P6g); \"import\" is hidden: it reads desktop's vectorscope guide, which the app does not have; the sliders, lists and hue pickers work",
+   "tests": "C43, C48, C49"
   },
   {
    "op": "colorin",
@@ -2088,7 +2043,7 @@
     "array_values_bound": 0
    },
    "app": {
-    "graph_editor": null,
+    "graph_editor": "band editor (P3e-b)",
     "tool": null
    },
    "render_bayer": {
@@ -2789,8 +2744,8 @@
    },
    "editing": "works",
    "size": "small",
-   "gap": "the filter line is not drawn on the photo (its position is a slider, 0..100 %, where desktop drags the line); the hue picker is not built",
-   "tests": "C42"
+   "gap": "the filter line is drawn on the photo and dragged by its ends or as a whole (P6g; desktop's right-button drag that draws a new line has no gesture); the offset slider stays; the hue picker is not built",
+   "tests": "C42, C48, C49"
   },
   {
    "op": "grain",
@@ -3098,20 +3053,20 @@
      {
       "label": "mm",
       "kind": "combobox",
-      "note": "not available yet on the phone",
-      "built_in_app_panel": false
+      "note": "built by hand in the lens panel (brief P6d, LensPanel.kt)",
+      "built_in_app_panel": true
      },
      {
       "label": "f/",
       "kind": "combobox",
-      "note": "not available yet on the phone",
-      "built_in_app_panel": false
+      "note": "built by hand in the lens panel (brief P6d, LensPanel.kt)",
+      "built_in_app_panel": true
      },
      {
       "label": "d",
       "kind": "combobox",
-      "note": "not available yet on the phone",
-      "built_in_app_panel": false
+      "note": "built by hand in the lens panel (brief P6d, LensPanel.kt)",
+      "built_in_app_panel": true
      }
     ],
     "pickers_marked": 0,
@@ -3200,8 +3155,8 @@
    },
    "editing": "partly",
    "size": "small",
-   "gap": "the levels graph and \"auto\" are not built (rgb levels replaces it); the three pickers work",
-   "tests": "C43"
+   "gap": "the levels graph is not built (rgb levels replaces it); \"auto\" (P6g) and the three pickers work",
+   "tests": "C43, C48, C49"
   },
   {
    "op": "liquify",
@@ -3282,7 +3237,7 @@
     "array_values_bound": 0
    },
    "app": {
-    "graph_editor": null,
+    "graph_editor": "band editor (P3e-b)",
     "tool": null
    },
    "render_bayer": {
@@ -3888,7 +3843,7 @@
     "array_values_bound": 0
    },
    "app": {
-    "graph_editor": null,
+    "graph_editor": "band editor (P3e-b)",
     "tool": null
    },
    "render_bayer": {
@@ -4281,9 +4236,7 @@
     "usable": 7,
     "unbound_open": [],
     "pickers_marked": 1,
-    "pickers_missing": [
-     "pick saturation from image"
-    ],
+    "pickers_missing": [],
     "graphs": [
      ""
     ],
@@ -4297,7 +4250,7 @@
     "array_values_bound": 0
    },
    "app": {
-    "graph_editor": null,
+    "graph_editor": "curve editor (P3e)",
     "tool": null
    },
    "render_bayer": {
@@ -4569,10 +4522,7 @@
     "usable": 71,
     "unbound_open": [],
     "pickers_marked": 2,
-    "pickers_missing": [
-     "pre-compression boost",
-     "post-compression scale"
-    ],
+    "pickers_missing": [],
     "graphs": [],
     "buttons": [
      "download data pack",
@@ -4612,9 +4562,9 @@
     "detail": "max 0, mean 0.00000, PSNR inf"
    },
    "editing": "works",
-   "size": "small",
-   "gap": "two pickers (pre-compression boost, post-compression scale) are not built: desktop solves its film simulation for the picked highlight (_solve_boost_for_lightness, _solve_scale_for_lightness), which the engine cannot call without a copy of the simulation; \"download data pack\" is not needed (the app carries the pack)",
-   "tests": ""
+   "size": "-",
+   "gap": "the two pickers (pre-compression boost, post-compression scale) solve the module's own film simulation for the picked highlight (P6g); \"download data pack\" is not needed (the app carries the pack)",
+   "tests": "C48, C49"
   },
   {
    "op": "splittoning",
@@ -4783,8 +4733,8 @@
      {
       "label": "scale for graph",
       "kind": "slider",
-      "note": "not built: the curve editor (P3e) draws the graph linear (P4c)",
-      "built_in_app_panel": false
+      "note": "built by hand (brief P6f, CurveEditor.kt GraphScaleSlider): display scale of the curve graph, no parameter",
+      "built_in_app_panel": true
      }
     ],
     "pickers_marked": 1,
@@ -5077,14 +5027,12 @@
      {
       "label": "",
       "kind": "combobox",
-      "note": "not available yet on the phone",
-      "built_in_app_panel": false
+      "note": "built by hand (brief P6e, FramingWatermark.kt): marker list",
+      "built_in_app_panel": true
      }
     ],
     "pickers_marked": 1,
-    "pickers_missing": [
-     "pick color from image"
-    ],
+    "pickers_missing": [],
     "graphs": [],
     "buttons": [
      "",
@@ -5172,14 +5120,14 @@
   "hidden": 7,
   "deprecated": 16,
   "editing": {
-   "works": 61,
-   "partly": 19,
+   "works": 62,
+   "partly": 18,
    "missing": 10,
    "n/a": 7
   },
   "editing_current": {
-   "works": 54,
-   "partly": 15,
+   "works": 55,
+   "partly": 14,
    "missing": 5
   },
   "renders": {
