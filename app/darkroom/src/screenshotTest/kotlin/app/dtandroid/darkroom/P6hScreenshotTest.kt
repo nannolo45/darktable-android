@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom
 
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.performScrollTo
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.ui.theme.DtTokens
 import app.dtandroid.ui.theme.Skin
@@ -37,6 +39,9 @@ abstract class P6hScreens : ScreenshotBase() {
         settle(c)
         waitUntil("retouch read") { c.retouch.state.value.st?.numScales == 5 }
         c.goToModule(r)
+        settle(c)
+        // the bar is below the tools: scrolled into view
+        compose.onAllNodesWithContentDescription("wavelet scales")[0].performScrollTo()
         settle(c)
         capture("phone-${skin.key}-p6h-01-wavelet-bar")
     }
