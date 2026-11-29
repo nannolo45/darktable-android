@@ -105,6 +105,7 @@ add_library(dtbridge SHARED
   src/p6f_actions.c # saturation curve's picker (P6f)
   src/p6g_actions.c # auto and analyze actions, color balance's and spektrafilm's pickers (P6g)
   src/p6h_actions.c # color calibration's colour checker, negadoctor's pickers (P6h)
+  src/p6i_liquify.c # liquify's nodes (P6i)
   src/coords.c      # coordinates original <-> processed (P1b part 2, 6.5)
   src/blend.c       # blending of an instance (P1b part 2, 6.6)
   src/masks.c       # drawn masks (P1b part 2, 6.7)
@@ -122,6 +123,8 @@ set_source_files_properties(src/perspective.c PROPERTIES COMPILE_OPTIONS "-fvisi
 # brief P6h: p6h_actions.c compiles iop/channelmixerrgb.c (and chart/common.c) itself in the same way, to call its
 # colour checker functions; nothing of it leaves the library
 set_source_files_properties(src/p6h_actions.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
+# brief P6i: p6i_liquify.c compiles iop/liquify.c in the same way, to call its node functions
+set_source_files_properties(src/p6i_liquify.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
 pkg_check_modules(DTB_GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
 # brief P6e: watermark's font list and the Android fontconfig set-up (both darktable dependencies already)
 pkg_check_modules(DTB_FONTS REQUIRED IMPORTED_TARGET fontconfig pangocairo)

@@ -78,6 +78,9 @@ Brief: the brief (`docs/briefs/`) that introduced it.
 | C52 | p6hnega | dtb_test_p6h.c | P6h | negadoctor's seven pickers: one item each, values read back, render changes; synthetic negative's film base; darktable-cli parity |
 | C53 | dtb_pickref p6h (tool) | dtb_pickref.c, pickref_checker_p6h.c, pickref_negadoctor_p6h.c | P6h | color calibration's colour checker (calibrate, validate; four charts, optimisations, boxes) against darktable's own process(); negadoctor's seven pickers against its callback |
 | C54 | p6hdiffuse | dtb_test_p6h.c | P6h | diffuse (lens deblur, medium) render time with 4 and 8 threads asked; a measurement (clamped to the machine's cores) |
+| C55 | p6iliquify | dtb_test_p6i.c | P6i | liquify through the API: nodes, add_point, add_path (line, curve), move (every handle), warp_type, node_type, segment, add_node, delete (node, path): one history item each, read back, render changes, refusals leave nothing, one undo per gesture, 100-node limit, processed/image spaces agree, XMP round trip; darktable-cli parity per case |
+| C56 | dtb_pickref p6i (tool) | dtb_pickref.c, pickref_liquify_p6i.c | P6i | liquify's actions against desktop's own button_pressed / mouse_moved / button_released (iop/liquify.c compiled with a stand-in view) driven through the same gestures: parameters compared |
+| C57 | p6ihand | dtb_test_p6i.c, tools/p6i-liquify-xmp.py | P6i | a liquify history written outside the bridge (hand-packed parameters appended to the test edit): nodes read as written, parameters byte for byte after the bridge's XMP write, darktable-cli on both files equals the bridge |
 
 ## Shared ids
 

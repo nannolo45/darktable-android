@@ -262,7 +262,12 @@ int dtb_module_reset(const char *op, int priority);
  *   denoiseprofile: list_profiles -> [ {index, name, auto, iso, current} ], index = position
  *                   in desktop's profile list, 0 = the automatic entry;
  *                   set_profile {index} or {name} [M] (a name selects the first
- *                   entry of that name; names can repeat, indices do not) */
+ *                   entry of that name; names can repeat, indices do not)
+ *   liquify (brief P6i, engine-api.md 5.4): nodes {space?}; add_point
+ *                   {point, radius?, strength?} [M]; add_path {kind, points,
+ *                   radius?, strength?} [M]; move {index, handle, to} [M];
+ *                   warp_type, node_type {index, type?} [M]; segment {index}
+ *                   [M]; add_node {index, at} [M]; delete {index, path?} [M] */
 int dtb_module_action(const char *op, int priority, const char *action, const char *args_json,
                       char **result_json);
 
