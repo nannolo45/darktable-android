@@ -118,9 +118,15 @@ class P6hTapTest {
             compose.onAllNodesWithContentDescription("search modules")[0].performTextReplacement(name)
             TestFiles.record(res, "${tag}_module", "found by search")
             val shown = System.currentTimeMillis() + 90_000
-            while (!has(name) && System.currentTimeMillis() < shown) { hideKeyboard(); compose.waitForIdle(); Thread.sleep(200) }
-            until(tag, "a node described \"$name\"") { has(name) }
-            compose.onAllNodesWithContentDescription(name)[0].let { runCatching { it.performScrollTo() }; it.performClick() }
+            // the module's row: described by its name, or its name and the instance's label (color calibration on a
+            // raw carries "_builtin_scene-referred default"); not its power button ("Turn off ...")
+            val row = SemanticsMatcher("described \"$name...\"") { n ->
+                n.config.getOrElseNullable(SemanticsProperties.ContentDescription) { null }?.any { it == name || it.startsWith("$name ") } == true
+            }
+            fun hasRow() = compose.onAllNodes(row).fetchSemanticsNodes().isNotEmpty()
+            while (!hasRow() && System.currentTimeMillis() < shown) { hideKeyboard(); compose.waitForIdle(); Thread.sleep(200) }
+            until(tag, "a node described \"$name\"") { hasRow() }
+            compose.onAllNodes(row)[0].let { runCatching { it.performScrollTo() }; it.performClick() }
         } else {
             TestFiles.record(res, "${tag}_module", "no search field in this layout: controller.goToModule")
             c.goToModule(key)
