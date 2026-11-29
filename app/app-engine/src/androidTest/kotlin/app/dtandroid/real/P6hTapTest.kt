@@ -179,6 +179,9 @@ class P6hTapTest {
         val n0 = items(c)
         val r0 = (mod(c, key).params["rotation"] as JsonPrimitive).doubleOrNull
         val p0 = c.state.value.preview!!.image
+        // the search field's keyboard gone before touches are injected (a window above the app refuses them:
+        // "Failed to inject touch input", p2b 46292118905)
+        settleKeyboard()
         val photo = compose.onAllNodesWithContentDescription("photo")[0]
         photo.performTouchInput {
             // away from the default line (0.1 .. 0.9 at half the height): held for the long-press time, then dragged
@@ -202,7 +205,12 @@ class P6hTapTest {
         TestFiles.record(res, "t1", "passed")
     }
 
+    private fun settleKeyboard() {
+        for (i in 0 until 5) { hideKeyboard(); compose.waitForIdle(); Thread.sleep(200) }
+    }
+
     private fun turnOnPhoto(c: DarkroomController, cx: Double, cy: Double, degrees: Float) {
+        settleKeyboard()
         compose.onAllNodesWithContentDescription("photo")[0].performTouchInput {
             val centre = photoAt(c, width, height, cx, cy)
             val r = minOf(width, height) * 0.2f
