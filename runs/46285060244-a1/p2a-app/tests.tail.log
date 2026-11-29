@@ -1,0 +1,249 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :engine-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-api:processResources NO-SOURCE
+> Task :engine-api:processTestFixturesResources NO-SOURCE
+> Task :engine-api:processTestResources NO-SOURCE
+> Task :schema:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :schema:packSchema
+> Task :schema:processResources
+> Task :schema:processTestResources
+> Task :ui-theme:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:preBuild UP-TO-DATE
+> Task :ui-theme:preDebugBuild UP-TO-DATE
+> Task :ui-theme:generateDebugResValues
+> Task :ui-theme:generateDebugResources
+> Task :ui-theme:packageDebugResources
+> Task :ui-theme:processDebugNavigationResources
+> Task :ui-theme:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui-theme:javaPreCompileDebug
+> Task :ui-theme:javaPreCompileDebugUnitTest
+> Task :ui-theme:packTokens
+> Task :lpl:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:parseDebugLocalResources
+> Task :lpl:packShared
+> Task :lpl:processResources
+> Task :darkroom:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:generateDebugRFile
+> Task :checkScreenRules UP-TO-DATE
+> Task :ui-theme:generateDebugUnitTestStubRFile
+> Task :darkroom:preBuild UP-TO-DATE
+> Task :darkroom:preDebugBuild UP-TO-DATE
+> Task :darkroom:generateDebugResValues
+> Task :darkroom:generateDebugResources
+> Task :darkroom:packageDebugResources
+> Task :darkroom:processDebugNavigationResources
+> Task :darkroom:parseDebugLocalResources
+> Task :darkroom:generateDebugRFile
+> Task :ui-icons:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-icons:convertIcons
+> Task :ui-icons:preBuild UP-TO-DATE
+> Task :ui-icons:preDebugBuild UP-TO-DATE
+> Task :ui-icons:generateDebugResValues
+> Task :ui-icons:generateDebugResources
+> Task :ui-icons:packageDebugResources
+> Task :ui-icons:processDebugNavigationResources
+> Task :ui-icons:parseDebugLocalResources
+> Task :ui-icons:generateDebugRFile
+> Task :ui-icons:compileDebugKotlin
+> Task :ui-icons:javaPreCompileDebug
+> Task :ui-icons:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-icons:bundleLibCompileToJarDebug
+> Task :darkroom:javaPreCompileDebug
+> Task :darkroom:preDebugUnitTestBuild UP-TO-DATE
+> Task :darkroom:writeDebugAarMetadata
+> Task :ui-icons:writeDebugAarMetadata
+> Task :ui-theme:writeDebugAarMetadata
+
+> Task :ui-theme:compileDebugKotlin
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:293:70 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:300:82 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+
+> Task :ui-theme:compileDebugJavaWithJavac NO-SOURCE
+> Task :darkroom:checkDebugUnitTestAarMetadata
+> Task :ui-theme:bundleLibRuntimeToJarDebug
+> Task :ui-theme:bundleLibCompileToJarDebug
+> Task :ui-theme:processDebugJavaRes
+> Task :darkroom:compileDebugLibraryResources
+> Task :darkroom:generateDebugUnitTestResValues
+> Task :darkroom:mapDebugUnitTestSourceSetPaths
+> Task :darkroom:generateDebugUnitTestResources
+> Task :darkroom:mergeDebugUnitTestResources
+> Task :ui-theme:compileDebugUnitTestKotlin
+> Task :darkroom:extractDeepLinksDebug
+> Task :ui-theme:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui-theme:processDebugUnitTestJavaRes
+> Task :ui-theme:testDebugUnitTest
+> Task :ui-icons:extractDeepLinksDebug
+> Task :ui-icons:processDebugManifest
+> Task :darkroom:processDebugManifest
+> Task :ui-theme:extractDeepLinksDebug
+> Task :ui-theme:processDebugManifest
+> Task :ui-icons:compileDebugLibraryResources
+> Task :darkroom:processDebugUnitTestManifest
+> Task :ui-theme:compileDebugLibraryResources
+> Task :darkroom:javaPreCompileDebugUnitTest
+> Task :darkroom:generateDebugUnitTestAssets UP-TO-DATE
+> Task :darkroom:mergeDebugShaders
+> Task :darkroom:compileDebugShaders NO-SOURCE
+> Task :darkroom:generateDebugAssets UP-TO-DATE
+> Task :darkroom:mergeDebugAssets
+> Task :ui-icons:mergeDebugShaders
+> Task :ui-icons:compileDebugShaders NO-SOURCE
+> Task :ui-icons:generateDebugAssets UP-TO-DATE
+> Task :ui-icons:mergeDebugAssets
+> Task :ui-theme:mergeDebugShaders
+> Task :ui-theme:compileDebugShaders NO-SOURCE
+> Task :ui-theme:generateDebugAssets UP-TO-DATE
+> Task :ui-theme:mergeDebugAssets
+> Task :darkroom:mergeDebugUnitTestAssets
+> Task :ui-icons:bundleLibRuntimeToJarDebug
+> Task :ui-icons:processDebugJavaRes
+> Task :darkroom:processDebugUnitTestResources
+> Task :darkroom:packageDebugUnitTestForUnitTest
+> Task :darkroom:generateDebugUnitTestConfig
+> Task :engine-api:compileKotlin
+> Task :lpl:compileKotlin
+> Task :lpl:compileJava NO-SOURCE
+> Task :lpl:classes
+> Task :lpl:jar
+> Task :engine-api:compileJava NO-SOURCE
+> Task :engine-api:classes UP-TO-DATE
+> Task :engine-api:jar
+> Task :engine-api:compileTestFixturesKotlin
+> Task :engine-api:compileTestFixturesJava NO-SOURCE
+> Task :engine-api:testFixturesClasses UP-TO-DATE
+> Task :engine-api:testFixturesJar
+> Task :engine-api:compileTestKotlin
+> Task :engine-api:compileTestJava NO-SOURCE
+> Task :engine-api:testClasses UP-TO-DATE
+> Task :schema:compileKotlin
+> Task :engine-api:test
+> Task :schema:compileJava NO-SOURCE
+> Task :schema:classes
+> Task :schema:jar
+> Task :schema:compileTestKotlin
+> Task :schema:compileTestJava NO-SOURCE
+> Task :schema:testClasses
+
+> Task :schema:test
+
+P2jComputedTest > controlsThatWaitSayWhat FAILED
+    org.junit.ComparisonFailure at P2jComputedTest.kt:321
+
+79 tests completed, 1 failed
+
+> Task :schema:test FAILED
+
+> Task :darkroom:compileDebugKotlin FAILED
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ColorChecker.kt:221:1 Syntax error: Unclosed comment.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/DarkroomController.kt:444:24 Unresolved reference 'reset'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/DarkroomController.kt:508:28 Unresolved reference 'reset'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/DarkroomController.kt:2934:31 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/DarkroomController.kt:2934:73 Unresolved reference 'ColorChecker'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/DarkroomController.kt:2935:32 Unresolved reference 'ColorChecker'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/DarkroomController.kt:2938:18 Unresolved reference 'ColorChecker'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:21:31 Unresolved reference 'CheckerNodes'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:22:31 Unresolved reference 'CheckerUi'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:23:31 Unresolved reference 'ColorChecker'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:40:15 Unresolved reference 'CheckerNodes'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:42:11 Property delegate must have a 'getValue(Nothing?, KProperty0<ERROR CLASS: Cannot infer argument for type parameter T>)' method. None of the following functions is applicable:
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:42:14 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:42:17 Unresolved reference 'state'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:42:23 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:46:16 Unresolved reference 'started'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:46:29 Unresolved reference 'key'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:47:86 Unresolved reference 'setStarted'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:52:15 Unresolved reference 'charts'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:52:39 Cannot infer type for value parameter 'i'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:52:42 Cannot infer type for value parameter 'name'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:53:17 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:53:56 Unresolved reference 'setChart'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:53:91 Unresolved reference 'chart'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:53:111 Unresolved reference 'busy'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:58:13 Unresolved reference 'CheckerNodes'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:58:57 Cannot infer type for value parameter 'i'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:58:60 Cannot infer type for value parameter 'name'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:59:17 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:59:41 Unresolved reference 'setOptimization'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:59:81 Unresolved reference 'optimization'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:59:108 Unresolved reference 'busy'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:62:36 Unresolved reference 'safety'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:62:47 Unresolved reference 'busy'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:62:92 Unresolved reference 'setSafety'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:65:59 Unresolved reference 'calibrate'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:65:89 Unresolved reference 'busy'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:65:99 Unresolved reference 'box'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:66:58 Unresolved reference 'validate'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:66:87 Unresolved reference 'busy'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:66:97 Unresolved reference 'box'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:67:56 Unresolved reference 'accept'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:67:83 Unresolved reference 'busy'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:67:93 Unresolved reference 'profile'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:69:11 Unresolved reference 'report'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:69:19 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:69:19 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:69:23 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:70:20 Unresolved reference 'ColorChecker'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:72:11 Unresolved reference 'note'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:72:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:72:17 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:72:21 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:77:30 Unresolved reference 'CheckerUi'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:78:15 Unresolved reference 'live'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:78:25 Unresolved reference 'box'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:90:11 Unresolved reference 'live'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:90:38 Method 'iterator()' is ambiguous for this expression. Applicable candidates:
+fun <T> Enumeration<T>.iterator(): Iterator<T>
+fun <T> Iterator<T>.iterator(): Iterator<T>
+fun <K, V> Map<out K, V>.iterator(): Iterator<Map.Entry<K, V>>
+fun <K, V> MutableMap<K, V>.iterator(): MutableIterator<MutableMap.MutableEntry<K, V>>
+fun CharSequence.iterator(): CharIterator
+fun BufferedInputStream.iterator(): ByteIterator
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:90:38 Unresolved reference 'patches'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:96:20 Argument type mismatch: actual type is 'V? (of fun <K, V> Map<out K, V>.get)', but 'Double' was expected.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:96:20 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:96:30 Argument type mismatch: actual type is 'V? (of fun <K, V> Map<out K, V>.get)', but 'Double' was expected.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/CheckerPanel.kt:96:30 Cannot infer type for type parameter 'V'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Controls.kt:143:49 Unresolved reference 'CHANNELMIXERRGB_OP'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Controls.kt:143:94 Unresolved reference 'CheckerNodes'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:179:13 Property delegate must have a 'getValue(Nothing?, KProperty0<ERROR CLASS: Cannot infer argument for type parameter T>)' method. None of the following functions is applicable:
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:179:16 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:179:35 Unresolved reference 'state'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:179:41 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:180:40 Unresolved reference 'active'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:337:52 Unresolved reference 'touchDown'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:470:56 Unresolved reference 'touchCancel'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:477:60 Unresolved reference 'touchMove'.
+e: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:634:54 Unresolved reference 'touchUp'.
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':schema:test'.
+> There were failing tests. See the report at: file:///home/runner/work/darktable-android/darktable-android/app/schema/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights.
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':darkroom:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+BUILD FAILED in 1m 12s
+84 actionable tasks: 83 executed, 1 up-to-date
