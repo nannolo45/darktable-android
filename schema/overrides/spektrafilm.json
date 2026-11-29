@@ -1,6 +1,6 @@
 {
   "op": "spektrafilm",
-  "reason": "brief P2j. spektrafilm's film stock, print paper and spectral upsampling lists are filled from the data pack at run time and write hashes (_film_changed, _paper_changed, _upsampling_changed in src/iop/spektrafilm.c); stock_list is the pack the app carries, as tools/spektrafilm-stock-table.py reads it (checked against the pack in CI), and app/schema SpektrafilmStocks repeats the callbacks and gui_update. The format list is a fixed table (_format_presets, _format_changed, _format_mm_to_preset: a preset within 0.01 mm, otherwise custom); the millimetre slider shows only on custom, as _format_changed does.",
+  "reason": "brief P2j. spektrafilm's film stock, print paper and spectral upsampling lists are filled from the data pack at run time and write hashes (_film_changed, _paper_changed, _upsampling_changed in src/iop/spektrafilm.c); stock_list is the pack the app carries, as tools/spektrafilm-stock-table.py reads it (checked against the pack in CI), and app/schema SpektrafilmStocks repeats the callbacks and gui_update. The format list is a fixed table (_format_presets, _format_changed, _format_mm_to_preset: a preset within 0.01 mm, otherwise custom); the millimetre slider shows only on custom, as _format_changed does. Brief P6g: the pickers of the pre-compression boost and the post-compression scale solve the module's own film simulation for the brightest picked value as color_picker_apply (module action pick {which: boost | scale}).",
   "stock_list": {
     "film_node": 2,
     "paper_node": 3,
@@ -431,6 +431,36 @@
           ]
         }
       ]
+    }
+  ],
+  "picker": [
+    {
+      "node": 100,
+      "expect_label": "pre-compression boost",
+      "label": "boost from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "boost"
+        }
+      }
+    },
+    {
+      "node": 101,
+      "expect_label": "post-compression scale",
+      "label": "scale from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "scale"
+        }
+      }
     }
   ]
 }

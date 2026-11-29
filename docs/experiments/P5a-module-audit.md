@@ -97,7 +97,7 @@ are found by search on desktop and on the phone.
 | rgb curve (`rgbcurve`) | yes (C40, identical) | works | nothing (tests: C19, C38) | - |
 | rgb levels (`rgblevels`) | yes (C40, identical) | works | nothing (tests: C19, C43) | - |
 | sigmoid (`sigmoid`) | yes (C40, identical) | works | nothing (tests: C9) | - |
-| spektrafilm (`spektrafilm`) | yes (C40, identical) | works | two pickers (pre-compression boost, post-compression scale) are not built: desktop solves its film simulation for the picked highlight (_solve_boost_for_lightness, _solve_scale_for_lightness), which the engine cannot call without a copy of the simulation; "download data pack" is not needed (the app carries the pack) | small |
+| spektrafilm (`spektrafilm`) | yes (C40, identical) | works | the two pickers (pre-compression boost, post-compression scale) solve the module's own film simulation for the picked highlight (P6g); "download data pack" is not needed (the app carries the pack) (tests: C48, C49) | - |
 | tone curve (`tonecurve`) | yes (C40, identical) | works | "scale for graph" (a display zoom of the graph) is not built | small |
 
 ### color
@@ -109,7 +109,7 @@ are found by search on desktop and on the phone.
 | color contrast (`colorcontrast`) | yes (C40, identical) | works | nothing | - |
 | color correction (`colorcorrection`) | yes (C40, identical) | partly | the colour grid where desktop drags the two split-toning points is not built, so the four colour parameters cannot be changed; only saturation works | medium |
 | color equalizer (`colorequal`) | yes (C40, identical) | works | the node placement picker shows the picked values only (desktop marks the hue on its graph) (tests: C43) | - |
-| color harmonizer (`colorharmonizer`) | yes (C40, identical) | partly | the "analyze" and "import" buttons are not built (analyze reads a hue histogram that desktop's process() collects); the sliders, lists and hue pickers work (tests: C43) | small |
+| color harmonizer (`colorharmonizer`) | yes (C40, identical) | works | "analyze" is built (P6g); "import" is hidden: it reads desktop's vectorscope guide, which the app does not have; the sliders, lists and hue pickers work (tests: C43, C48, C49) | - |
 | color look up table (`colorchecker`) | yes (C40, identical); with input: C32 | works | nothing (tests: C32) | - |
 | color zones (`colorzones`) | yes (C40, identical) | works | nothing (tests: C43) | - |
 | input color profile (`colorin`) | yes (T1) | works | your own ICC profile files cannot be added (desktop reads them from its color/in folder); the built-in and embedded profiles work (tests: C14) | - |
@@ -154,7 +154,7 @@ are found by search on desktop and on the phone.
 | diffuse or sharpen (`diffuse`) | yes (C40, identical) | works | nothing (tests: C39) | - |
 | enlarge canvas (`enlargecanvas`) | yes (C40, identical) | works | nothing | - |
 | framing (`borders`) | yes (C40, identical) | partly | border and frame line colours cannot be chosen: desktop's colour buttons and their pickers are not built (needs a colour dialog); sizes, aspect and position work (tests: C14) | medium |
-| graduated density (`graduatednd`) | yes (C40, identical) | works | the filter line is not drawn on the photo (its position is a slider, 0..100 %, where desktop drags the line); the hue picker is not built (tests: C42) | small |
+| graduated density (`graduatednd`) | yes (C40, identical) | works | the filter line is drawn on the photo and dragged by its ends or as a whole (P6g; desktop's right-button drag that draws a new line has no gesture); the offset slider stays; the hue picker is not built (tests: C42, C48, C49) | small |
 | grain (`grain`) | yes (C40, identical) | works | nothing | - |
 | highpass (`highpass`) | yes (C40, identical) | works | nothing | - |
 | lowlight vision (`lowlight`) | yes (C40, identical) | partly | the lowlight curve (graph), the module's main control, is not built; only blue shift works | medium |
@@ -168,7 +168,7 @@ are found by search on desktop and on the phone.
 
 | module | renders as desktop | editing on the phone | what is missing and why | size |
 |---|---|---|---|---|
-| color balance (`colorbalance`) | yes (C40, identical) | partly | desktop's HSL view of lift/gamma/gain (hue and saturation sliders) and the pickers are not built: "optimize luma" and "neutralize colors" use the patches its other pickers kept in the panel (left out by P6a); the RGB factor sliders work; desktop lists it in no module group (search only) | small |
+| color balance (`colorbalance`) | yes (C40, identical) | partly | desktop's HSL view of lift/gamma/gain (hue and saturation sliders) is not built; the nine pickers (contrast fulcrum, factors, the neutralize pickers on the hue rows, "optimize luma", "neutralize colors") are built with the patches kept per instance (P6g); the RGB factor sliders work; desktop lists it in no module group (search only) (tests: C48, C49) | small |
 | defringe (`defringe`) | yes (Bayer C40, identical; X-Trans C40, max 1, mean 0.00000, PSNR 121.04) | works | desktop shows it as deprecated in its message but not in its flags (see the report's upstream notes); listed in no module group (search only) | - |
 | unbreak input profile (`profile_gamma`) | yes (C40, identical) | works | desktop lists it in no module group (search only) (tests: C43) | - |
 
@@ -176,7 +176,7 @@ are found by search on desktop and on the phone.
 
 | module | renders as desktop | editing on the phone | what is missing and why | size |
 |---|---|---|---|---|
-| basic adjustments (`basicadj`) | yes (C40, identical) | works | "auto" and its area picker are not built (auto exposure from a histogram of the module's input); the middle gray picker works (tests: C43) | small |
+| basic adjustments (`basicadj`) | yes (C40, identical) | works | "auto" and its area tool (P6g) and the middle gray picker work (tests: C43, C48, C49) | - |
 | channel mixer (`channelmixer`) | yes (C40, identical) | partly | the destination list and its red/green/blue sliders are interface-only on desktop and not built | small |
 | color transfer (`colortransfer`) | yes (C40, identical) | missing | no controls on desktop either (deprecated); renders and keeps its values | - |
 | contrast brightness saturation (`colisa`) | yes (C40, identical) | works | nothing | - |
@@ -186,7 +186,7 @@ are found by search on desktop and on the phone.
 | global tonemap (`globaltonemap`) | yes (C40, identical) | works | nothing | - |
 | invert (`invert`) | yes (C40, identical) | works | nothing (tests: C43) | - |
 | legacy equalizer (`equalizer`) | yes (C40, identical) | missing | no controls on desktop either (deprecated); renders and keeps its values | - |
-| levels (`levels`) | yes (C40, identical) | partly | the levels graph and "auto" are not built (rgb levels replaces it); the three pickers work (tests: C43) | small |
+| levels (`levels`) | yes (C40, identical) | partly | the levels graph is not built (rgb levels replaces it); "auto" (P6g) and the three pickers work (tests: C43, C48, C49) | small |
 | old local contrast (`clahe`) | yes (C40, identical) | partly | radius and amount are interface-only on desktop: not built | small |
 | spot removal (`spots`) | yes (C40, identical); with input: not checked | missing | shapes are drawn on the photo; retouch replaces it; an old edit renders and keeps its spots | large |
 | tone mapping (`tonemap`) | yes (C40, identical) | works | nothing | - |

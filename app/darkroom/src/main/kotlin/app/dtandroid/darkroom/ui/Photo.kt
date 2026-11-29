@@ -167,6 +167,14 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     val perspOn = controller.perspective.active(s) && tool == null && !drawOn && s.picker == null && !retouchOn
     val currentPersp by rememberUpdatedState(perspOn)
     val psTake = perspOn && psu.st != null && controller.perspective.takesFinger()
+    // brief P6g: graduated density's panel is open: its filter line over the photo; a finger near an end or on the line
+    // drags it (desktop's mouse), elsewhere one finger pans as before
+    val glu by controller.gradLine.state.collectAsState()
+    val gradKey = controller.gradLine.wanted(s)
+    LaunchedEffect(gradKey, s.modules) { controller.gradLine.sync(gradKey) }
+    val gradOn = controller.gradLine.active(s, glu) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn
+    val currentGrad by rememberUpdatedState(gradOn)
+    val gradWhy by rememberUpdatedState("active ${controller.gradLine.active(s, glu)}, crop tool ${tool != null}, draw $drawOn, picker ${s.picker != null}, retouch $retouchOn, perspective $perspOn")
     val guideLook = guideLook()
     // brief P3e: the tone equalizer's panel is open: a vertical one-finger drag on the photo edits the band under the finger
     // (not zoomed in, so that a drag there still pans; not with a picker armed, a shape drawn or the crop tool)
@@ -315,6 +323,20 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 ps = true
                             }
                         }
+                        // brief P6g: the finger goes to graduated density's line when it lands on it
+                        var gl = false
+                        if (!currentGrad && controller.gradLine.state.value.line != null)
+                            controller.gradLine.seen("photo touched with the line tool off: $gradWhy")
+                        else if (currentGrad && (currentTool != null || draw || rt || ps || currentPicker != null))
+                            controller.gradLine.seen("photo touched, taken by another tool: tool ${currentTool != null}, draw $draw, retouch $rt, perspective $ps, picker ${currentPicker != null}")
+                        if (currentGrad && currentTool == null && !draw && !rt && !ps && currentPicker == null) {
+                            val ds = currentFit * zoom
+                            val (gx, gy) = picturePoint(down.position)
+                            if (controller.gradLine.touchDown(gx.toDouble(), gy.toDouble(), (touch.toPx() / 2 / (iw * ds)).toDouble(), (touch.toPx() / 2 / (ih * ds)).toDouble())) {
+                                down.consume()
+                                gl = true
+                            }
+                        }
                         var pick = false
                         var pickPending = false
                         var pickMoved = 0f
@@ -416,6 +438,21 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                     continue
                                 }
                             }
+                            if (gl) {
+                                if (pressed >= 2) {
+                                    controller.gradLine.touchCancel()
+                                    gl = false
+                                    maxPointers = max(maxPointers, pressed)
+                                } else {
+                                    val ch = ev.changes.firstOrNull { it.id == down.id }
+                                    if (ch != null && ch.pressed && ch.positionChanged()) {
+                                        val (gx, gy) = picturePoint(ch.position)
+                                        controller.gradLine.touchMove(gx.toDouble(), gy.toDouble())
+                                    }
+                                    ev.changes.forEach { it.consume() }
+                                    continue
+                                }
+                            }
                             if (pick) {
                                 if (pressed >= 2 && pickMoved < slop) {
                                     controller.pickerDragCancel()
@@ -502,6 +539,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         if (eq) { controller.toneEqEnd(); return@awaitEachGesture }
                         if (draw) { controller.masks.touchUp(); return@awaitEachGesture }
                         if (ps) { controller.perspective.touchUp(psLast.first.toDouble(), psLast.second.toDouble(), upTime); return@awaitEachGesture }
+                        if (gl) { controller.gradLine.touchUp(); return@awaitEachGesture }
                         if (rt) {
                             val ds = currentFit * zoom
                             controller.retouch.touchUp(rtLast.first.toDouble(), rtLast.second.toDouble(), (touch.toPx() / 2 / (iw * ds)).toDouble(), (touch.toPx() / 2 / (ih * ds)).toDouble())
@@ -615,6 +653,8 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
             if (retouchOn) drawRetouch(rtu, left, top, imgW, imgH, maskLook, retouchSourceColor)
             // brief P3n: rotate and perspective's crop outline, lines and corners
             if (perspOn) drawPerspective(psu, left, top, imgW, imgH, guideLook)
+            // brief P6g: graduated density's filter line with its two ends (moving under the finger while dragged)
+            if (gradOn) (glu.live ?: glu.line)?.let { l -> drawGradLine(l, left, top, imgW, imgH, cropLook) }
             tool?.line?.let { l -> drawStraightenLine(left + l[0] * imgW, top + l[1] * imgH, left + l[2] * imgW, top + l[3] * imgH, cropLook) }
         }
         // brief P2i: at fit nothing is said after a change; zoomed in, "rendering…" while the sharp region comes
@@ -773,6 +813,21 @@ fun DrawScope.drawCropFrame(g: CropTool.Clip, left: Float, top: Float, w: Float,
 }
 
 private const val THIRDS = 3
+
+/**
+ * Brief P6g: graduated density's filter line [l] (xa, ya, xb, yb as fractions of the picture drawn at [left], [top],
+ * [w] x [h]) as the crop tool's straightening line, with square handles on its two ends (desktop draws two circles).
+ */
+fun DrawScope.drawGradLine(l: List<Double>, left: Float, top: Float, w: Float, h: Float, look: CropLook) {
+    val x0 = left + l[0].toFloat() * w; val y0 = top + l[1].toFloat() * h
+    val x1 = left + l[2].toFloat() * w; val y1 = top + l[3].toFloat() * h
+    drawStraightenLine(x0, y0, x1, y1, look)
+    val s = look.handleSize.toPx()
+    for ((x, y) in listOf(x0 to y0, x1 to y1)) {
+        drawRect(look.handleFill, Offset(x - s / 2, y - s / 2), Size(s, s))
+        drawRect(look.handle, Offset(x - s / 2, y - s / 2), Size(s, s), style = androidx.compose.ui.graphics.drawscope.Stroke(look.handleLine.toPx()))
+    }
+}
 
 /** Brief P3a deliverable 4: the straightening line being drawn, from ([x0], [y0]) to ([x1], [y1]) on the screen. */
 fun DrawScope.drawStraightenLine(x0: Float, y0: Float, x1: Float, y1: Float, look: CropLook) {

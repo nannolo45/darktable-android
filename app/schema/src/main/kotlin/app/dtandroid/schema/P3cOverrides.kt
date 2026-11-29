@@ -104,6 +104,7 @@ internal object P3cOverrides {
                     name = a.str("name") ?: throw SchemaException("$file: picker action without name"),
                     args = (a["args"] as? JsonObject) ?: JsonObject(emptyMap()),
                     settings = settingsMap, tabArgs = tabs, results = results, instead = instead,
+                    panelState = a.str("panel_state"),
                 )
             }
             val slider = (e["set_slider"] as? JsonObject)?.let { s ->

@@ -78,6 +78,8 @@ data class ModuleSchema(
     val actionLists: Map<Int, ActionList> = emptyMap(),
     /** brief P6a: desktop buttons whose callbacks the engine does as module actions (override `action_button`) */
     val actionButtons: Map<Int, ActionButton> = emptyMap(),
+    /** Brief P6g: stacks whose page desktop chooses by the image (raw or not) in reload_defaults, by stack id */
+    val rawPages: Map<Int, RawPages> = emptyMap(),
 ) {
     /** Every control in tree order. */
     fun allControls(): Sequence<Control> = sequence {

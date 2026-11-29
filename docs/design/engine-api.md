@@ -287,6 +287,27 @@ JSON of one style (`dtb_styles_list`):
     working profile. Writes nothing (desktop only marks the values on the graph). `gamut_lut` says whether the pipe's
     LUT was used. The curves of the P6f graph editors (base curve, saturation curve, lowlight, raw denoise, denoise
     (profiled)) need no action: they are parameter arrays written with `params_set` (test C47).
+  - Brief P6g (`engine/src/p6g_actions.c`, tests C48 against darktable's own functions compiled from the source,
+    C49 through the API with darktable-cli parity). Each writes one history item; a module that is off is switched on
+    first (one more item, as rgb levels' auto).
+    - `levels: auto` → `{values, histogram_pixels, histogram_bins, changed}`: the histogram the pipe collects for the
+      module (`_histogram_collect` of pixelpipe_hb.c, copied, with the bins `commit_params` asks for: 256) on its input
+      in the bridge's preview pipe, then `dt_iop_levels_compute_levels_manual` (copied). Refused in automatic mode.
+    - `basicadj: auto {area? | point?}` → `{values, changed}`: process()'s `_auto_exposure` (copied with its helpers)
+      on the module's input; with an area, desktop's region tool's box (`dtb__area_to_input`, as rgb levels).
+    - `colorharmonizer: analyze` → `{values, rule, anchor_hue, histogram_total, changed}`: `_update_histogram`'s
+      chroma-weighted hue histogram of the module's input, `_auto_detect_harmony` (copied, with the RYB tables of
+      `_build_hue_luts`). "import" (set from vectorscope) is not built: it reads desktop's vectorscope guide.
+    - `colorbalance: pick {which, area | point, patches?}` → `{picked, values, patches, changed}`: color_picker_apply
+      (the `apply_*` functions copied); the patches desktop keeps in its panel come in and go out, the app keeps them
+      per instance.
+    - `spektrafilm: pick {which: boost | scale, area | point}` → `{picked, values, target_lightness,
+      reached_lightness, changed}`: color_picker_apply's solvers (copied, 30 lines) on the film simulation the module
+      built for its piece of the bridge's pipe (`d->sim`, behind its parameters and lock), not a copy of `_ensure_sim`.
+      `DTB_E_STATE` when there is no simulation (no data pack).
+    - `graduatednd: get_line` → `{line}`, `set_line {line, whole?}` → `{values, line, solved, changed}`: desktop's
+      `_set_points_from_grad` and `_set_grad_from_points` (copied) on the bridge's preview pipe; `whole` keeps the
+      rotation as `button_released` does after dragging the whole line.
   *Why module actions and not an unchecked `param_set` (P2j question 1):* the out-of-range values are fixed values one
   desktop callback writes, not a range; an action writes exactly those values and nothing else, while a flag on
   `param_set` would open every field to any value and remove the range check that protects the XMP.

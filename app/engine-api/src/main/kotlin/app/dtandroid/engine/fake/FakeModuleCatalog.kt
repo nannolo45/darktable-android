@@ -176,10 +176,14 @@ class FakeModuleCatalog private constructor(val darktableVersion: String, val mo
                             if (field.type == FieldType.BOOL) out[param] = JsonPrimitive(it)
                         }
                         "combobox" -> {
-                            val pos = (c["default_pos"] as? JsonPrimitive)?.intOrNull
+                            // brief P6g: the extractor's default_pos is bauhaus' combobox defpos, which for a combobox
+                            // from parameters holds the default *value* (dt_bauhaus_combobox_from_params:
+                            // dt_bauhaus_combobox_set_default with the field's default; dt_bauhaus_widget_reset:
+                            // dt_bauhaus_combobox_set_from_value(defpos)), not a list position: denoise (profiled)'s
+                            // mode has default_pos 1 = MODE_WAVELETS, the third entry
+                            val def = (c["default_pos"] as? JsonPrimitive)?.intOrNull
                             val entries = c["entries"] as? JsonArray
-                            val v = if (pos != null && entries != null && pos in entries.indices)
-                                entries[pos].jsonObject["value"]?.jsonPrimitive?.intOrNull else null
+                            val v = if (def != null && entries != null && entries.any { it.jsonObject["value"]?.jsonPrimitive?.intOrNull == def }) def else null
                             if (v != null) when (field.type) {
                                 FieldType.ENUM -> field.enumName(v)?.let { out[param] = JsonPrimitive(it) }
                                 FieldType.BOOL -> out[param] = JsonPrimitive(v != 0)

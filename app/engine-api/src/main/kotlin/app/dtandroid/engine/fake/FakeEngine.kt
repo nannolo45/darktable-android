@@ -621,6 +621,10 @@ class FakeEngine(
         lutFolder = dir
     }
 
+    /** brief P6g: the processed picture's size, which graduated density's line is drawn on */
+    private fun gw(s: Session) = FakeRenderer(s.variant).processedSize(orientation(s), 1.0).first.toDouble()
+    private fun gh(s: Session) = FakeRenderer(s.variant).processedSize(orientation(s), 1.0).second.toDouble()
+
     override suspend fun moduleAction(op: String, priority: Int, action: String, args: JsonObject): JsonElement = onEngine {
         val s = requireSession()
         def(op)
@@ -628,8 +632,53 @@ class FakeEngine(
         when (op to action) {
             "temperature" to "wb_from_area", "exposure" to "spot", "rgblevels" to "pick", "rgbcurve" to "set_nodes_from_area",
             "channelmixerrgb" to "illuminant_from_area", "channelmixerrgb" to "spot",
-            "borders" to "pick", "watermark" to "pick", "satcurvergb" to "pick" ->
+            "borders" to "pick", "watermark" to "pick", "satcurvergb" to "pick",
+            "colorbalance" to "pick", "spektrafilm" to "pick" ->
                 fakePickAction(s, op, priority, action, args)
+            // brief P6g: the stand-in's "auto" and "analyze": fixed, recognisable results (the computations are the
+            // engine's; engine tests C48, C49), one history item each
+            "levels" to "auto" -> {
+                requireWritable()
+                if (((s.live()[op to priority]!!.params["mode"] as? JsonPrimitive)?.content ?: "0") !in listOf("0", "LEVELS_MODE_MANUAL"))
+                    fail(EngineError.ARG, "levels' auto is in its manual mode only")
+                val lv = listOf(0.0117, 0.5, 0.9883)
+                s.setParams(op, priority, (0..2).associate { "levels[$it]" to JsonPrimitive(lv[it]) }, merge = false)
+                buildJsonObject { put("values", buildJsonObject { lv.forEachIndexed { k, v -> put("levels[$k]", v) } }); put("changed", true) }
+            }
+            "basicadj" to "auto" -> {
+                requireWritable()
+                val e = if (args.containsKey("area") || args.containsKey("point")) 0.25 else 0.5
+                s.setParams(op, priority, mapOf("exposure" to JsonPrimitive(e), "contrast" to JsonPrimitive(0.08)), merge = false)
+                buildJsonObject { put("values", buildJsonObject { put("exposure", e); put("contrast", 0.08) }); put("changed", true) }
+            }
+            "colorharmonizer" to "analyze" -> {
+                requireWritable()
+                s.setParams(op, priority, mapOf("rule" to JsonPrimitive("DT_COLORHARMONIZER_COMPLEMENTARY"), "anchor_hue" to JsonPrimitive(0.25)), merge = false)
+                buildJsonObject { put("values", buildJsonObject { put("anchor_hue", 0.25) }); put("rule", 3); put("anchor_hue", 0.25); put("changed", true) }
+            }
+            // brief P6g item 2: graduated density's line, desktop's _set_points_from_grad / _set_grad_from_points on a
+            // picture without distortions (the stand-in has none)
+            "graduatednd" to "get_line" -> {
+                val p = s.live()[op to priority]!!.params
+                val line = FakeGraduatedLine.pointsFromGrad((p["rotation"] as? JsonPrimitive)?.doubleOrNull ?: 0.0,
+                    (p["offset"] as? JsonPrimitive)?.doubleOrNull ?: 50.0, gw(s), gh(s))
+                buildJsonObject { put("line", JsonArray(line.map { JsonPrimitive(it) })) }
+            }
+            "graduatednd" to "set_line" -> {
+                requireWritable()
+                val l = (args["line"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }?.takeIf { it.size == 4 }
+                    ?: fail(EngineError.ARG, "line: [xa, ya, xb, yb]")
+                val whole = (args["whole"] as? JsonPrimitive)?.booleanOrNull == true
+                val w = gw(s); val h = gh(s)
+                val (r0, o) = FakeGraduatedLine.gradFromPoints(l[0], l[1], l[2], l[3], w, h)
+                val r = if (whole) (s.live()[op to priority]!!.params["rotation"] as? JsonPrimitive)?.doubleOrNull ?: 0.0 else r0
+                s.setParams(op, priority, mapOf("rotation" to JsonPrimitive(r), "offset" to JsonPrimitive(o)), merge = false)
+                buildJsonObject {
+                    put("values", buildJsonObject { put("rotation", r); put("offset", o) })
+                    put("line", JsonArray(FakeGraduatedLine.pointsFromGrad(r, o, w, h).map { JsonPrimitive(it) }))
+                    put("solved", 1); put("changed", true)
+                }
+            }
             // brief P6e: darktable's watermarks folder as the APK carries it (upstream data/watermarks)
             "watermark" to "list_files" -> {
                 val cur = (s.live()[op to priority]!!.params["filename"] as? JsonPrimitive)?.content ?: ""
@@ -1757,6 +1806,45 @@ class FakeEngine(
                     put("color", JsonArray((if (changed) pickedRgb else col(target)).map { JsonPrimitive(it) }))
                     put("changed", changed)
                 }
+            }
+            // brief P6g: color balance's pickers: the patches as desktop's panel keeps them (flags 1 picked, 2 from
+            // the area for the optimizers), a stand-in parameter change per picker
+            "colorbalance" to "pick" -> {
+                val names = listOf("grey", "lift_factor", "gamma_factor", "gain_factor", "lift_hue", "gamma_hue", "gain_hue", "optimize_luma", "neutralize_colors")
+                val which = names.indexOf((args["which"] as? JsonPrimitive)?.content)
+                if (which < 0) fail(EngineError.ARG, "which: ${names.joinToString()}")
+                val pin = args["patches"] as? JsonObject
+                fun arr(k: String) = (pin?.get(k) as? JsonArray)?.map { (it as JsonPrimitive).double }?.toMutableList() ?: MutableList(3) { 0.0 }
+                val luma = arr("luma"); val lf = arr("luma_flags"); val cl = arr("color_lift"); val cg = arr("color_gamma"); val cn = arr("color_gain"); val cf = arr("color_flags")
+                val y = lum(input.mean)
+                val vals = linkedMapOf<String, JsonPrimitive>()
+                when (which) {
+                    0 -> vals["grey"] = JsonPrimitive(y * 100.0)
+                    in 1..3 -> { luma[which - 1] = y; lf[which - 1] = 1.0; vals[listOf("lift", "gamma", "gain")[which - 1] + "[0]"] = JsonPrimitive(1.0 + (0.5 - y) / 4) }
+                    in 4..6 -> { listOf(cl, cg, cn)[which - 4].indices.forEach { k -> listOf(cl, cg, cn)[which - 4][k] = m[k] }; cf[which - 4] = 1.0
+                                 vals[listOf("lift", "gamma", "gain")[which - 4] + "[1]"] = JsonPrimitive(1.0 + (m[1] - m[0]) / 4) }
+                    7 -> { for (k in 0..2) if (lf[k] == 0.0) { luma[k] = y; lf[k] = 2.0 }; vals["gamma[0]"] = JsonPrimitive(1.0 + (0.5 - luma[1]) / 4) }
+                    else -> { for (k in 0..2) if (cf[k] == 0.0) { listOf(cl, cg, cn)[k].indices.forEach { c -> listOf(cl, cg, cn)[k][c] = m[c] }; cf[k] = 2.0 }
+                              vals["gain[3]"] = JsonPrimitive(1.0 + (m[1] - m[2]) / 4) }
+                }
+                s.setParams(op, priority, vals, merge = false)
+                buildJsonObject {
+                    put("picked", picked)
+                    put("values", JsonObject(vals))
+                    put("patches", buildJsonObject {
+                        fun a(k: String, v: List<Double>, int: Boolean = false) = put(k, JsonArray(v.map { if (int) JsonPrimitive(it.toInt()) else JsonPrimitive(it) }))
+                        a("luma", luma); a("luma_flags", lf, true); a("color_lift", cl); a("color_gamma", cg); a("color_gain", cn); a("color_flags", cf, true)
+                    })
+                    put("changed", true)
+                }
+            }
+            // brief P6g: spektrafilm's pickers: the stand-in has no film simulation; 1 / the brightest picked value
+            "spektrafilm" to "pick" -> {
+                val which = (args["which"] as? JsonPrimitive)?.content
+                val path = when (which) { "boost" -> "output_luminance_boost"; "scale" -> "output_scale"; else -> fail(EngineError.ARG, "which: boost or scale") }
+                val v = (1.0 / (input.max.take(3).maxOf { it ?: 0.0 }).coerceAtLeast(0.25)).coerceIn(0.5, 4.0)
+                s.setParams(op, priority, mapOf(path to JsonPrimitive(v)), merge = false)
+                buildJsonObject { put("picked", picked); put("values", buildJsonObject { put(path, v) }); put("changed", true) }
             }
             // brief P6f: saturation curve's picker writes nothing; the stand-in's saturation is (max - min) / max of the picked RGB
             "satcurvergb" to "pick" -> {

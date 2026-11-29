@@ -127,7 +127,9 @@ internal object Overrides {
         val p3c = P3cOverrides.apply(p2j, o, file)
         // brief P6a: buttons done by module actions
         val p6a = P6aOverrides.apply(p3c, o, file)
-        return p6a.copy(overrides = m.overrides + file, aspect = aspect)
+        // brief P6g: stack pages chosen by the image
+        val p6g = P6gOverrides.apply(p6a, o, file)
+        return p6g.copy(overrides = m.overrides + file, aspect = aspect)
     }
 
     /** brief P6a: [c] after the control [id], in the same list */

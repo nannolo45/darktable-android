@@ -234,6 +234,24 @@ int dtb_module_reset(const char *op, int priority);
  *   satcurvergb:    P6f (engine-api.md 5.4): pick {point|area} -> {picked, saturation, saturation_min,
  *                   saturation_max, gamut_lut}: color_picker_apply's picked saturation (pixel_s_in_norm with the
  *                   module's formula, the pipe's gamut LUT, the working profile); writes nothing.
+ *   P6g (engine-api.md 5.4), one history item each [M]; a module that is off is switched on first (its own item):
+ *   levels:         auto -> {values: levels[0..2], histogram_pixels, histogram_bins, changed}
+ *                   (dt_iop_levels_autoadjust_callback on the histogram the pipe collects; manual mode only);
+ *   basicadj:       auto {area?|point?} -> {values: exposure, brightness, contrast, black_point, hlcompr,
+ *                   hlcomprthresh, changed} (process()'s _auto_exposure; the area = desktop's region tool);
+ *   colorharmonizer: analyze -> {values: anchor_hue, rule, anchor_hue, histogram_total, changed}
+ *                   (_auto_detect_callback on the hue histogram of the module's input);
+ *   colorbalance:   pick {which: "grey"|"lift_factor"|"gamma_factor"|"gain_factor"|"lift_hue"|"gamma_hue"|
+ *                   "gain_hue"|"optimize_luma"|"neutralize_colors", area|point, patches?} -> {picked, values,
+ *                   patches, changed}; patches = desktop's panel memory {luma[3], luma_flags[3], color_lift[3],
+ *                   color_gamma[3], color_gain[3], color_flags[3]} (flags 0 none, 1 picked, 2 taken from the
+ *                   area), passed back by the caller with the next pick;
+ *   spektrafilm:    pick {which: "boost"|"scale", area|point} -> {picked, values, target_lightness,
+ *                   reached_lightness, changed} (color_picker_apply on the module's own film simulation;
+ *                   DTB_E_STATE when it has none: no data pack);
+ *   graduatednd:    get_line -> {line: [xa, ya, xb, yb] | null} (the line desktop draws, normalised in the
+ *                   processed picture); set_line {line: [xa, ya, xb, yb], whole?} -> {values: rotation, offset,
+ *                   line, solved, changed} (button_released after a drag of an end, or of the whole line).
  *   P1b part 2 (engine-api.md 6.3), each picks an "area" or "point" first:
  *   temperature:     wb_from_area {area} [M];
  *   exposure:        spot {area, mode: "correction"|"measure", lightness?} [M];

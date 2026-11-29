@@ -1,6 +1,6 @@
 {
   "op": "levels",
-  "reason": "brief P6a: the black, grey and white pickers set the levels from the picked lightness as levels.c color_picker_apply (module action pick). \"auto\" (the automatic levels from the histogram desktop's process() computes on the preview pipe) is not built.",
+  "reason": "brief P6a: the black, grey and white pickers set the levels from the picked lightness as levels.c color_picker_apply (module action pick). Brief P6g: \"auto\" sets the levels from the histogram the pipe collects for the module, as dt_iop_levels_autoadjust_callback (module action auto).",
   "picker": [
     {
       "node": 6,
@@ -39,6 +39,16 @@
         "args": {
           "which": "white"
         }
+      }
+    }
+  ],
+  "action_button": [
+    {
+      "node": 5,
+      "expect_label": "auto",
+      "label": "auto",
+      "action": {
+        "name": "auto"
       }
     }
   ]

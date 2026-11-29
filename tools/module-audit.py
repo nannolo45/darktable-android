@@ -55,7 +55,7 @@ FINDINGS = {
     "rgbcurve": ("works", "-", "", "C19, C38"),
     "rgblevels": ("works", "-", "", "C19, C43"),
     "sigmoid": ("works", "-", "", "C9"),
-    "spektrafilm": ("works", "small", "two pickers (pre-compression boost, post-compression scale) are not built: desktop solves its film simulation for the picked highlight (_solve_boost_for_lightness, _solve_scale_for_lightness), which the engine cannot call without a copy of the simulation; \"download data pack\" is not needed (the app carries the pack)", ""),
+    "spektrafilm": ("works", "-", "the two pickers (pre-compression boost, post-compression scale) solve the module's own film simulation for the picked highlight (P6g); \"download data pack\" is not needed (the app carries the pack)", "C48, C49"),
     "tonecurve": ("works", "small", "\"scale for graph\" (a display zoom of the graph) is not built", ""),
     # --- color
     "channelmixerrgb": ("partly", "large", "the colour checker calibration (chart, optimize for, patch scale, compute/check/accept buttons) needs a chart frame drawn on the photo, not built; everything else, the illuminant picker included, works", "C19"),
@@ -67,14 +67,14 @@ FINDINGS = {
     "colorout": ("works", "-", "your own ICC profile files cannot be added (desktop's color/out folder); the built-in profiles work", ""),
     "colorzones": ("works", "-", "", "C43"),
     "colorequal": ("works", "-", "the node placement picker shows the picked values only (desktop marks the hue on its graph)", "C43"),
-    "colorharmonizer": ("partly", "small", "the \"analyze\" and \"import\" buttons are not built (analyze reads a hue histogram that desktop's process() collects); the sliders, lists and hue pickers work", "C43"),
+    "colorharmonizer": ("works", "-", "\"analyze\" is built (P6g); \"import\" is hidden: it reads desktop's vectorscope guide, which the app does not have; the sliders, lists and hue pickers work", "C43, C48, C49"),
     "lut3d": ("missing", "medium", "no way to choose a LUT file: desktop lists the files of its LUT folder (a preference the phone does not have); needs a file chooser and an answer to where the .cube/.3dl/.png files come from (phone storage, or synced from the PC through LightPhotoLibrary); with no file the module does nothing", ""),
     "monochrome": ("partly", "medium", "the colour filter position (the round a/b graph you drag on desktop) is not built, so only the neutral filter and \"highlights\" are available", ""),
     "profile_gamma": ("works", "-", "desktop lists it in no module group (search only)", "C43"),
     "primaries": ("works", "-", "", ""),
     "satcurvergb": ("partly", "medium", "the saturation curve itself (graph) cannot be edited, nor its picker; the protect sliders work", ""),
     "velvia": ("works", "-", "", ""),
-    "colorbalance": ("partly", "small", "desktop's HSL view of lift/gamma/gain (hue and saturation sliders) and the pickers are not built: \"optimize luma\" and \"neutralize colors\" use the patches its other pickers kept in the panel (left out by P6a); the RGB factor sliders work; desktop lists it in no module group (search only)", ""),
+    "colorbalance": ("partly", "small", "desktop's HSL view of lift/gamma/gain (hue and saturation sliders) is not built; the nine pickers (contrast fulcrum, factors, the neutralize pickers on the hue rows, \"optimize luma\", \"neutralize colors\") are built with the patches kept per instance (P6g); the RGB factor sliders work; desktop lists it in no module group (search only)", "C48, C49"),
     # --- correct
     "atrous": ("works", "-", "", ""),
     "bilateral": ("works", "-", "", ""),
@@ -99,7 +99,7 @@ FINDINGS = {
     "colorize": ("works", "-", "", "C43"),
     "colormapping": ("missing", "medium", "needs \"acquire as source\" and \"acquire as target\" (two images' colours), not built; with nothing acquired the module does nothing", ""),
     "enlargecanvas": ("works", "-", "", ""),
-    "graduatednd": ("works", "small", "the filter line is not drawn on the photo (its position is a slider, 0..100 %, where desktop drags the line); the hue picker is not built", "C42"),
+    "graduatednd": ("works", "small", "the filter line is drawn on the photo and dragged by its ends or as a whole (P6g; desktop's right-button drag that draws a new line has no gesture); the offset slider stays; the hue picker is not built", "C42, C48, C49"),
     "grain": ("works", "-", "", ""),
     "highpass": ("works", "-", "", ""),
     "lowlight": ("partly", "medium", "the lowlight curve (graph), the module's main control, is not built; only blue shift works", ""),
@@ -120,7 +120,7 @@ FINDINGS = {
     "equalizer": ("missing", "-", "no controls on desktop either (deprecated); renders and keeps its values", ""),
     "colortransfer": ("missing", "-", "no controls on desktop either (deprecated); renders and keeps its values", ""),
     "channelmixer": ("partly", "small", "the destination list and its red/green/blue sliders are interface-only on desktop and not built", ""),
-    "basicadj": ("works", "small", "\"auto\" and its area picker are not built (auto exposure from a histogram of the module's input); the middle gray picker works", "C43"),
+    "basicadj": ("works", "-", "\"auto\" and its area tool (P6g) and the middle gray picker work", "C43, C48, C49"),
     "filmic": ("missing", "medium", "all its sliders are interface-only on desktop (none bound to a parameter): not built; renders and keeps its values", ""),
     "zonesystem": ("missing", "medium", "the zone bar (graph) is its only control: not built", ""),
     "globaltonemap": ("works", "-", "", ""),
@@ -128,7 +128,7 @@ FINDINGS = {
     "vibrance": ("works", "-", "", ""),
     "clahe": ("partly", "small", "radius and amount are interface-only on desktop: not built", ""),
     "colisa": ("works", "-", "", ""),
-    "levels": ("partly", "small", "the levels graph and \"auto\" are not built (rgb levels replaces it); the three pickers work", "C43"),
+    "levels": ("partly", "small", "the levels graph is not built (rgb levels replaces it); \"auto\" (P6g) and the three pickers work", "C43, C48, C49"),
 }
 
 # modules that do nothing until given input: the default render only shows that switching them on changes nothing

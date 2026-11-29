@@ -100,6 +100,7 @@ typedef struct _pick_t
   _side_t side[2];                 // input, output
   dtb_input_fn fn;                 // brief P6a: called with the module's input instead of sampling
   void *user;
+  int calls;                       // brief P6g: how often fn was called in the render
 } _pick_t;
 
 static _pick_t *g_pick = NULL;
@@ -183,6 +184,7 @@ void dtb__pick_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const 
     // brief P6a: the module's input as its process() gets it (a module's own computation on it, as desktop's
     // process() does on the preview pipe: rgb levels' auto levels)
     p->fn(self, piece, (const float *)i, roi_in, p->user);
+    p->calls++;
     return;
   }
   dt_dev_pixelpipe_t *pipe = piece->pipe;
@@ -415,6 +417,15 @@ int dtb__module_input(dt_iop_module_t *m, dtb_input_fn fn, void *user)
   g_pick = &pick;
   uint8_t *tmp = g_try_malloc((size_t)4 * MAX(1, pw) * MAX(1, ph));
   r = tmp ? dtb__pipe_run(p, 0, 0, pw, ph, 1.0f, tmp) : dtb__err(DTB_E_ENGINE, "out of memory");
+  // brief P6g: a render right after a change can take the module's output from the pipe's cache (the hash set
+  // above is recomputed when the pipe syncs the history): then the cache from the module on is dropped and the
+  // render repeated, so that the module's process() runs
+  if(!r && tmp && pick.calls == 0)
+  {
+    dt_dev_pixelpipe_cache_invalidate_later(&p->pipe, m->iop_order, "dtb module input");
+    piece->hash = dt_hash(piece->hash, &serial, sizeof(serial));
+    r = dtb__pipe_run(p, 0, 0, pw, ph, 1.0f, tmp);
+  }
   g_free(tmp);
   g_pick = NULL;
   piece->hash = h0;
