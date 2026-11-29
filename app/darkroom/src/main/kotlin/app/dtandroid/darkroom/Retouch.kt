@@ -113,6 +113,8 @@ data class RetouchUi(
      * picture in it, drawn as a guide. Null while the panel is closed.
      */
     val focus: RetouchFocus? = null,
+    /** brief P6h: two fingers turning the selected ellipse: its id, the fingers' turn on the screen and the rotation */
+    val spin: RetouchSpin? = null,
 ) {
     val selectedShape: RetouchShape? get() = selected?.let { id -> st?.shapes?.firstOrNull { it.id == id } }
     val wavelet: Boolean get() = (st?.numScales ?: 0) > 0
@@ -445,6 +447,63 @@ class Retouch internal constructor(private val c: DarkroomController) {
         change { e, k -> e.retouchShapeSet(k.op, k.priority, s.id, buildJsonObject { put("geometry", ng) }) }
     }
 
+    // ------------------------------------------------------------------ P6h item 3: the wavelet decompose bar
+
+    /**
+     * Desktop's wavelet decompose bar (retouch.c rt_num_scales_update, rt_curr_scale_update,
+     * rt_merge_from_scale_update): the number of scales, the current scale (the shapes shown and new shapes' scale)
+     * and "merge from"; one history item each, none when the value does not change.
+     */
+    suspend fun setScales(num: Int? = null, curr: Int? = null, merge: Int? = null) {
+        val st = _state.value.st ?: return
+        val now = WaveletBar(st.numScales, st.currScale, st.mergeFromScale)
+        val next = now.with(num, curr, merge)
+        if (next == now) return
+        change { e, k ->
+            e.paramsSet(k.op, k.priority, buildMap {
+                if (next.num != now.num) put("num_scales", JsonPrimitive(next.num))
+                if (next.curr != now.curr) put("curr_scale", JsonPrimitive(next.curr))
+                if (next.merge != now.merge) put("merge_from_scale", JsonPrimitive(next.merge))
+            })
+        }
+    }
+
+    // ------------------------------------------------------------------ P6h item 2: two fingers turn the shape
+
+    private var spinMirrored = false
+
+    /** Whether the selected shape turns (retouch's ellipse; circles, paths and brushes have no rotation). */
+    fun spinnable(): Boolean {
+        val u = _state.value
+        return !readOnly && u.key != null && u.tool == null && u.showShapes && u.selectedShape?.type == "ellipse"
+    }
+
+    fun spinBegin(): Boolean {
+        if (!spinnable()) return false
+        val s = _state.value.selectedShape ?: return false
+        val r0 = (s.geometry["rotation"] as? JsonPrimitive)?.doubleOrNull ?: 0.0
+        spinMirrored = false
+        c.launch { spinMirrored = runCatching { engineRead { e -> ShapeRotate.mirroredIn(e) } }.getOrDefault(false) }
+        _state.update { it.copy(spin = RetouchSpin(s.id, r0, 0.0, r0), drag = null) }
+        return true
+    }
+
+    fun spinTo(screenDelta: Double) = _state.update { u ->
+        val sp = u.spin ?: return@update u
+        u.copy(spin = sp.copy(screen = screenDelta, rotation = ShapeRotate.rotated("ellipse", sp.start, screenDelta, spinMirrored)))
+    }
+
+    /** The fingers lifted: the new rotation written (one history item, as the rotation slider). */
+    fun spinEnd() {
+        val sp = _state.value.spin ?: return
+        if (sp.rotation == sp.start) { _state.update { it.copy(spin = null) }; return }
+        c.launch {
+            try { setShapeValue("rotation", sp.rotation) } finally { _state.update { if (it.spin == sp) it.copy(spin = null) else it } }
+        }
+    }
+
+    fun spinCancel() = _state.update { it.copy(spin = null) }
+
     /** Desktop's right-click on a shape: removed for good (one history item). */
     suspend fun removeSelected() {
         val s = _state.value.selectedShape ?: return
@@ -709,3 +768,41 @@ private fun JsonObject.pair(k: String): Pair<Double, Double>? {
     return if (a.size >= 2) a[0] to a[1] else null
 }
 private fun firstPoint(g: JsonObject): JsonObject? = (g["points"] as? JsonArray)?.firstOrNull() as? JsonObject
+
+/** Brief P6h: retouch's selected ellipse while two fingers turn it ([screen]: the fingers' turn in degrees). */
+data class RetouchSpin(val id: Int, val start: Double, val screen: Double, val rotation: Double)
+
+/**
+ * Brief P6h item 3: retouch's wavelet decompose bar as desktop's (retouch.c): boxes 0 (the image) .. 16 (RETOUCH_NO_SCALES
+ * - 1); [num] scales (0 .. RETOUCH_MAX_SCALES 15), the residual box after them; the current scale [curr] (0 .. 16); merge
+ * from [merge] (0 .. num; 0 = off).
+ */
+data class WaveletBar(val num: Int, val curr: Int, val merge: Int) {
+    enum class Box { ORIGINAL, ACTIVE, MERGE, RESIDUAL, INACTIVE }
+
+    /** desktop's three updates, clamped as there; a lower number of scales pulls "merge from" down with it */
+    fun with(num: Int? = null, curr: Int? = null, merge: Int? = null): WaveletBar {
+        var r = this
+        if (num != null) {
+            val n = num.coerceIn(0, MAX_SCALES)
+            if (n != r.num) r = r.copy(num = n, merge = if (n < r.merge) n else r.merge)
+        }
+        if (curr != null) r = r.copy(curr = curr.coerceIn(0, MAX_SCALES + 1))
+        if (merge != null) r = r.copy(merge = merge.coerceIn(0, r.num))
+        return r
+    }
+
+    /** the colour class of box [i] (rt_wdbar_draw) */
+    fun box(i: Int): Box = when {
+        i == 0 -> Box.ORIGINAL
+        i == num + 1 -> Box.RESIDUAL
+        i in merge..num && merge > 0 -> Box.MERGE
+        i <= num -> Box.ACTIVE
+        else -> Box.INACTIVE
+    }
+
+    companion object {
+        const val MAX_SCALES = 15
+        const val BOXES = MAX_SCALES + 2
+    }
+}

@@ -643,6 +643,33 @@ class Masks internal constructor(private val c: DarkroomController) {
         }
     }
 
+    // ------------------------------------------------------------------ P6h item 2: two fingers turn the shape
+
+    private var spinBase: Double? = null
+    private var spinMirrored = false
+
+    /** Whether the shape being drawn or edited turns (ellipse, gradient). */
+    fun spinnable(): Boolean = _state.value.draw?.let { ShapeRotate.turns(it.type.key) } ?: false
+
+    /** Two fingers began to turn: the rotation they start from (the tool's; written on "done" as the slider's). */
+    fun spinBegin(): Boolean {
+        val d = _state.value.draw ?: return false
+        if (!ShapeRotate.turns(d.type.key)) return false
+        spinBase = d.rotation
+        spinMirrored = false
+        c.launch { spinMirrored = runCatching { engineRead { e -> ShapeRotate.mirroredIn(e) } }.getOrDefault(false) }
+        return true
+    }
+
+    /** The fingers' line turned by [screenDelta] degrees since [spinBegin]. */
+    fun spinTo(screenDelta: Double) {
+        val b = spinBase ?: return
+        updateDraw { it.copy(rotation = ShapeRotate.rotated(it.type.key, b, screenDelta, spinMirrored)) }
+    }
+
+    /** The fingers lifted: the turn stays in the tool (one history item with "done", as the rotation slider). */
+    fun spinEnd() { spinBase = null }
+
     /**
      * "done": the shape (a brush: one form per stroke, as desktop's brush tool makes one per stroke) goes to the
      * engine in original-image coordinates and joins the module's mask.

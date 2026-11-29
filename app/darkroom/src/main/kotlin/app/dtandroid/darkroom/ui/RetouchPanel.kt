@@ -69,11 +69,16 @@ private const val SL_OPACITY = 9108
 private const val SL_R = 9109
 private const val SL_G = 9110
 private const val SL_B = 9111
+private const val SL_SCALES = 9112
+private const val SL_MERGE = 9113
 
 private val sizeSlider = maskSlider(SL_SIZE, "size", 0.005, 0.5, 0.03, 100.0, 1, "%")
 private val featherSlider = maskSlider(SL_FEATHER, "feather", 0.0, 0.5, 0.01, 100.0, 1, "%")
 private val flatSlider = maskSlider(SL_FLAT, "flatness", 0.1, 1.0, 0.6, 100.0, 0, "%")
 private val rotSlider = maskSlider(SL_ROT, "rotation", -180.0, 180.0, 0.0, 1.0, 0, "°")
+// brief P6h: retouch.c's bar: 0 .. RETOUCH_MAX_SCALES scales, merge from 0 (off) .. the scales
+private val scalesSlider = maskSlider(SL_SCALES, "scales", 0.0, app.dtandroid.darkroom.WaveletBar.MAX_SCALES.toDouble(), 0.0, 1.0, 0, "")
+private val mergeSlider = maskSlider(SL_MERGE, "merge from", 0.0, app.dtandroid.darkroom.WaveletBar.MAX_SCALES.toDouble(), 0.0, 1.0, 0, "")
 private val hardSlider = maskSlider(SL_HARD, "hardness", 0.0, 1.0, 0.66, 100.0, 0, "%")
 // retouch.c: blur radius 0.1 .. 200 px (default 10), brightness -1 .. 1 shown as % with 4 digits, mask opacity 0 .. 1 as %
 private val blurSlider = maskSlider(SL_BLUR, "blur radius", 0.1, 200.0, 10.0, 1.0, 1, " px")
@@ -134,11 +139,18 @@ fun RetouchPanel(ctx: PanelContext) {
     // the tool that is on: how to use it, and the new shape's size
     u.tool?.let { t -> ToolSection(rt, u, t, ro) }
 
-    // brief P3m item 3: wavelet decompose is edited on desktop; the engine renders it and its settings stay
-    if (st != null && st.numScales > 0) {
+    // brief P6h item 3: desktop's wavelet decompose bar: a tap on a box is the current scale (its shapes are shown and
+    // new shapes go to it); the scales and merge from as sliders (desktop drags the bar's two triangles). Desktop's
+    // "display wavelet scale" and "preview single scale" need its interface data in process() (g->display_wavelet_scale
+    // on the full pipe with the module focused): not available here (report P6h)
+    if (st != null) {
         Section("wavelet decompose")
-        DtText("wavelet decompose: ${st.numScales} scales · edit on desktop", DtTheme.type.label, c.textStrong, maxLines = 2)
-        DtText("shapes of scale ${st.currScale} are shown and edited", DtTheme.type.small, c.textMuted, maxLines = 2)
+        val bar = app.dtandroid.darkroom.WaveletBar(st.numScales, st.currScale, st.mergeFromScale)
+        WaveletBarRow(bar, !ro) { i -> scope.launch { rt.setScales(curr = i) } }
+        DtText("scales: ${bar.num} · current: ${scaleName(bar, bar.curr)} · merge from: ${if (bar.merge > 0) bar.merge else "off"}",
+            DtTheme.type.small, c.textMuted, maxLines = 2)
+        MaskSlider(scalesSlider, bar.num.toDouble(), !ro, live = false) { v -> scope.launch { rt.setScales(num = Math.round(v).toInt()) } }
+        MaskSlider(mergeSlider, bar.merge.toDouble(), !ro && bar.num > 0, live = false) { v -> scope.launch { rt.setScales(merge = Math.round(v).toInt()) } }
     }
 
     Section("shapes")
@@ -184,6 +196,40 @@ fun RetouchPanel(ctx: PanelContext) {
         DtText("tap a shape on the photo to select it; drag its target or source to move it", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xs), maxLines = 2)
     }
     u.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.xs).semantics { contentDescription = "retouch note: $it" }, maxLines = 3) }
+}
+
+private fun scaleName(b: app.dtandroid.darkroom.WaveletBar, i: Int): String = when {
+    i == 0 -> "image"
+    i == b.num + 1 -> "residual"
+    else -> "$i"
+}
+
+/** Desktop's wavelet decompose bar: one box per scale, coloured as rt_wdbar_draw; the current scale outlined. */
+@Composable
+private fun WaveletBarRow(bar: app.dtandroid.darkroom.WaveletBar, enabled: Boolean, onTap: (Int) -> Unit) {
+    val c = DtTheme.colors
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).semantics { contentDescription = "wavelet scales" },
+        verticalAlignment = Alignment.CenterVertically) {
+        for (i in 0 until app.dtandroid.darkroom.WaveletBar.BOXES) {
+            val fill = when (bar.box(i)) {
+                app.dtandroid.darkroom.WaveletBar.Box.ORIGINAL -> c.textDim
+                app.dtandroid.darkroom.WaveletBar.Box.RESIDUAL -> c.textMuted
+                app.dtandroid.darkroom.WaveletBar.Box.MERGE -> c.accent
+                app.dtandroid.darkroom.WaveletBar.Box.ACTIVE -> c.sliderFill
+                app.dtandroid.darkroom.WaveletBar.Box.INACTIVE -> c.sliderTrack
+            }
+            val cur = i == bar.curr
+            Box(Modifier.weight(1f).height(DtTheme.sizes.checkbox)
+                .background(fill)
+                .border(DtTheme.sizes.border * (if (cur) 2 else 1), if (cur) c.textBright else c.panel)
+                .semantics {
+                    contentDescription = "scale $i"
+                    stateDescription = (if (cur) "current, " else "") + bar.box(i).name.lowercase()
+                    role = Role.Button
+                }
+                .pointerInput(enabled, i) { if (enabled) detectTapGestures { onTap(i) } })
+        }
+    }
 }
 
 @Composable
@@ -302,7 +348,10 @@ fun DrawScope.drawRetouch(u: RetouchUi, left: Float, top: Float, w: Float, h: Fl
                 for (i in 1 until pts.size) segment(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, 2 * r, look.fill, look.fillAlpha)
             }
         }
-        if (u.showShapes) for (o in u.outlines) {
+        if (u.showShapes) for (o0 in u.outlines) {
+            // brief P6h: the ellipse two fingers turn follows them on the screen until the rotation is written
+            val o = u.spin?.takeIf { it.id == o0.id && it.screen != 0.0 }
+                ?.let { sp -> o0.copy(target = app.dtandroid.darkroom.ShapeRotate.turnPoints(o0.target, o0.targetAt, sp.screen, w.toDouble(), h.toDouble())) } ?: o0
             val d = u.drag?.takeIf { it.id == o.id && it.moved }
             val tdx = if (d?.part == RetouchPart.TARGET) d.dx else 0.0
             val tdy = if (d?.part == RetouchPart.TARGET) d.dy else 0.0

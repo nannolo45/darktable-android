@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import app.dtandroid.darkroom.ShapeRotate
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.PhotoLayer
@@ -213,6 +214,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     }
 
     val slop = LocalViewConfiguration.current.touchSlop
+    val longPress = LocalViewConfiguration.current.longPressTimeoutMillis
     Box(
         modifier.background(surround ?: c.surround).padding(inset)
             .semantics { contentDescription = "photo" },
@@ -325,6 +327,10 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         }
                         // brief P6g: the finger goes to graduated density's line when it lands on it
                         var gl = false
+                        // brief P6h 1.2: away from the line, a finger held still for the long-press time draws a new
+                        // line (desktop's right-button drag); decided on the first event after that time
+                        var glPending = false
+                        val glFrom = down.position
                         if (!currentGrad && controller.gradLine.state.value.line != null)
                             controller.gradLine.seen("photo touched with the line tool off: $gradWhy")
                         else if (currentGrad && (currentTool != null || draw || rt || ps || currentPicker != null))
@@ -335,7 +341,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                             if (controller.gradLine.touchDown(gx.toDouble(), gy.toDouble(), (touch.toPx() / 2 / (iw * ds)).toDouble(), (touch.toPx() / 2 / (ih * ds)).toDouble())) {
                                 down.consume()
                                 gl = true
-                            }
+                            } else glPending = true
                         }
                         var pick = false
                         var pickPending = false
@@ -350,6 +356,13 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 pick = true
                             } else pickPending = true
                         }
+                        // brief P6h item 2: two fingers that turn (more than ShapeRotate.START_DEGREES before they
+                        // pinch) turn the selected shape that has a rotation; 0 not yet seen, 1 watching, 2 turning,
+                        // -1 a pinch. spinWho: 1 the mask being drawn or edited, 2 retouch's selected ellipse
+                        var spin = 0
+                        var spinWho = 0
+                        var spinA0 = 0.0
+                        var spinSpan0 = 0f
                         var eqPending = currentEq != null && currentTool == null && !draw && !pick && !pickPending && !frame && !line && zoom <= 1.001f
                         var eq = false
                         val eqFrom = down.position
@@ -438,6 +451,25 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                     continue
                                 }
                             }
+                            if (glPending) {
+                                val ch = ev.changes.firstOrNull { it.id == down.id }
+                                if (pressed >= 2 || ch == null || !ch.pressed) glPending = false
+                                else if (ch.uptimeMillis - down.uptimeMillis >= longPress) {
+                                    glPending = false
+                                    val (sx, sy) = picturePoint(glFrom)
+                                    if (controller.gradLine.newLineStart(sx.toDouble(), sy.toDouble())) {
+                                        gl = true
+                                        val (gx, gy) = picturePoint(ch.position)
+                                        controller.gradLine.touchMove(gx.toDouble(), gy.toDouble())
+                                        ev.changes.forEach { it.consume() }
+                                        continue
+                                    }
+                                } else {
+                                    val dx = ch.position.x - glFrom.x
+                                    val dy = ch.position.y - glFrom.y
+                                    if (dx * dx + dy * dy > slop * slop) glPending = false
+                                }
+                            }
                             if (gl) {
                                 if (pressed >= 2) {
                                     controller.gradLine.touchCancel()
@@ -520,6 +552,35 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                     continue
                                 }
                             }
+                            val two = ev.changes.filter { it.pressed }.take(2)
+                            if (spin == 0 && two.size == 2) {
+                                spinWho = when {
+                                    currentTool != null -> 0
+                                    currentDraw != null && controller.masks.spinnable() -> 1
+                                    currentRetouch && controller.retouch.spinnable() -> 2
+                                    else -> 0
+                                }
+                                spin = if (spinWho == 0) -1 else 1
+                                spinA0 = ShapeRotate.angle(two[0].position.x.toDouble(), two[0].position.y.toDouble(), two[1].position.x.toDouble(), two[1].position.y.toDouble())
+                                spinSpan0 = (two[0].position - two[1].position).getDistance()
+                            }
+                            if (spin == 1 && two.size == 2) {
+                                val a = ShapeRotate.angle(two[0].position.x.toDouble(), two[0].position.y.toDouble(), two[1].position.x.toDouble(), two[1].position.y.toDouble())
+                                val span = (two[0].position - two[1].position).getDistance()
+                                if (abs(ShapeRotate.delta(spinA0, a)) > ShapeRotate.START_DEGREES) {
+                                    val began = if (spinWho == 1) controller.masks.spinBegin() else controller.retouch.spinBegin()
+                                    spin = if (began) 2 else -1
+                                } else if (abs(span - spinSpan0) > 2 * slop) spin = -1
+                            }
+                            if (spin == 2) {
+                                maxPointers = max(maxPointers, pressed)
+                                if (two.size == 2) {
+                                    val a = ShapeRotate.angle(two[0].position.x.toDouble(), two[0].position.y.toDouble(), two[1].position.x.toDouble(), two[1].position.y.toDouble())
+                                    if (spinWho == 1) controller.masks.spinTo(ShapeRotate.delta(spinA0, a)) else controller.retouch.spinTo(ShapeRotate.delta(spinA0, a))
+                                }
+                                ev.changes.forEach { it.consume() }
+                                continue
+                            }
                             maxPointers = max(maxPointers, pressed)
                             val z = ev.calculateZoom()
                             val pan = ev.calculatePan()
@@ -536,6 +597,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 if (z != 1f || (pan != Offset.Zero && zoom > 1f)) ev.changes.forEach { it.consume() }
                             }
                         } while (ev.changes.any { it.pressed })
+                        if (spin == 2) { if (spinWho == 1) controller.masks.spinEnd() else controller.retouch.spinEnd(); return@awaitEachGesture }
                         if (eq) { controller.toneEqEnd(); return@awaitEachGesture }
                         if (draw) { controller.masks.touchUp(); return@awaitEachGesture }
                         if (ps) { controller.perspective.touchUp(psLast.first.toDouble(), psLast.second.toDouble(), upTime); return@awaitEachGesture }
