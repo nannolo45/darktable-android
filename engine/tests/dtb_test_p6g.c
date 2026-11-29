@@ -216,8 +216,15 @@ static int cmd_p6gactions(const char *raw, const char *xmp, const char *outdir)
     for(JsonNode **n = (JsonNode *[]){ a1, a2, a3, a4 }, **e = n + 4; n < e; n++)
       if(*n) json_node_unref(*n);
   }
-  r = p6g_case("colorbalance_grey", "colorbalance", "{\"contrast\": 1.3}", "pick", "{\"which\": \"grey\", \"area\": [0.40, 0.35, 0.62, 0.55]}", FALSE, raw, xmp, outdir);
-  if(r) json_node_unref(r);
+  // the contrast fulcrum alone may move the picture by less than the 8-bit threshold (cr2 and raf: 18 -> 17.4, g0
+  // 46245587728): the parameter must leave its default, the picture need not change
+  r = p6g_case("colorbalance_grey", "colorbalance", "{\"contrast\": 1.3}", "pick", "{\"which\": \"grey\", \"area\": [0.40, 0.35, 0.62, 0.55]}", TRUE, raw, xmp, outdir);
+  if(r)
+  {
+    const double grey = json_object_get_double_member(json_object_get_object_member(json_node_get_object(r), "values"), "grey");
+    CHECK(fabs(grey - 18.0) > 1e-4, "the contrast fulcrum stayed at its default (%g)", grey);
+    json_node_unref(r);
+  }
 
   // ---- item 1.5: spektrafilm's pickers (on the XMP's film; the simulation needs the data pack)
   {
