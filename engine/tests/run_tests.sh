@@ -496,6 +496,8 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     if [ ! -f "$OUT/p6h-images/corners.txt" ]; then
       # the darktable source the bridge was built against (its chart definitions)
       p6h_src=$(sed -n 's/^DT_SOURCE_DIR:PATH=//p' "$BRIDGE_BUILD/CMakeCache.txt")
+      # a cached build without its source: the pinned submodule, if checked out
+      [ -f "$p6h_src/src/common/colorchecker.h" ] || p6h_src="$HERE/../../upstream/darktable"
       python3 -I "$HERE/../../tools/p6h-synthetic-images.py" "$p6h_src" "$OUT/p6h-images" > "$OUT/p6h-corners.txt" 2>&1 \
         && mv "$OUT/p6h-corners.txt" "$OUT/p6h-images/corners.txt"
     fi
