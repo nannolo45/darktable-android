@@ -1,0 +1,42 @@
+what: dt-android timings (briefs P2b, P2f); numbers measured on this device
+app: test
+engine package: fb17053887bbbdb3
+darktable: 04477d3-dirty
+engine api: 1
+threads: 4 of 4 at start; pinned to CPUs none
+cores: 4 CPUs, max clocks 0.00 GHz
+pinning: not pinned: all CPUs are equally fast; the engine uses every CPU it may
+engine thread CPUs at start: 0-3
+last return to the foreground: the engine was not pinned; the app may use CPUs 0-3; now not pinned: all CPUs are equally fast; the engine uses every CPU it may
+android api: 33
+photo: 15 MB RAW, CR2
+photo source: ?
+edit: 9 history items (current position 9)
+modules on (13): rawprepare, temperature, highlights, demosaic, demosaicscale, exposure, flip, colorin, colorout, finalscale, overexposed, rawoverexposed, gamma
+open ms: 118.1
+image info (loads the full image) ms: 64.3
+image: 3908 x 2602 processed, 3944 x 2622 sensor, bayer
+per module, first preview, every module (ms, slowest first): sum 47.1 ms over 7 modules: demosaic 24.1; colorin 7.0; highlights 6.3; colorout 4.9; rawprepare 2.6; exposure 1.5; temperature 0.7
+first preview 1024x681 ms: 109.6
+image info again ms (the darkroom reads it after every change): 0.4
+preview again, nothing changed ms: 4.9
+preview after a late module change (color balance rgb) ms: 116.9
+per module, preview after an exposure change (ms, slowest first): sum 178.7 ms over 8 modules: colorbalancergb 126.2; demosaic 25.8; colorout 8.6; colorin 8.6; highlights 4.3; exposure 2.3; rawprepare 2.2; temperature 0.7
+preview after an early module change (exposure) ms: 209.6
+per module, preview at the darkroom's fit size after an exposure change (ms, slowest first): sum 167.9 ms over 8 modules: colorbalancergb 114.1; demosaic 23.0; colorin 9.1; rawprepare 5.9; colorout 4.6; temperature 4.4; highlights 4.4; exposure 2.3
+preview at the darkroom's fit size (asked 1080 px, got 1080x719, this screen) after an exposure change ms: 198.0
+per module, drag picture 320 px after an exposure step (ms, slowest first): sum 43.1 ms over 8 modules: demosaic 24.2; colorbalancergb 10.2; highlights 4.2; rawprepare 2.1; colorout 0.8; colorin 0.7; temperature 0.7; exposure 0.2
+drag picture (chosen size 320 px), 6 steps: median ms: 14.6 (min 12.0, max 24.7)
+drag picture by size, median of 3 after an exposure step (ms): 256 px 12.5; 384 px 35.4; 512 px 45.3; 640 px 89.9; 768 px 303.4; 1024 px 246.0
+drag picture chosen now: fit: 0.0 ms fixed + 538.9 ns per pixel; drag picture 320 px for a 50 ms target
+per module, sharp region at fit after an exposure change (ms, slowest first): sum 345.4 ms over 7 modules: demosaic 260.5; highlights 40.2; rawprepare 16.6; temperature 10.2; colorin 9.1; colorout 5.7; exposure 3.1
+sharp region at fit 1080x719 after a change ms: 356.8
+per module, sharp region at 100 % after an exposure change (ms, slowest first): sum 86.2 ms over 8 modules: demosaic 26.9; colorin 18.3; colorout 12.5; exposure 8.6; rawprepare 7.6; highlights 6.6; finalscale 4.2; temperature 1.4
+sharp region at 100 % 1080x1500 after a change ms: 112.2
+region rendered in place (no JNI copy): true
+modules() size bytes: 185219
+modules() bridge call ms (median of 5): 18.0
+modules() JNI string ms (median of 5): 0.9
+modules() Kotlin parse ms (median of 5): 10.6
+export full-size JPEG ms: 2527.4
+export size bytes: 7091148
