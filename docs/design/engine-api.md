@@ -330,6 +330,33 @@ JSON of one style (`dtb_styles_list`):
       C53).
     - `graduatednd: set_line` with both ends new is desktop's right-button drag (a new line); the app's gesture is a
       long press, then a drag.
+  - Brief P6i (`engine/src/p6i_liquify.c`; tests C55, C56, C57): liquify's nodes. Points are `[x, y]` fractions of
+    the processed picture on the bridge's full pipe (`"space": "processed"`, default) or pixels of the full image, the
+    space the parameters keep (`"space": "image"`); the mapping is desktop's (`get_point_scale`: every module but
+    liquify, back; `gui_post_expose`: forward). The file compiles iop/liquify.c (as perspective.c does with ashift.c) and
+    calls its node functions (`node_alloc`, `alloc_*_to`, `node_delete`, `path_delete`, `smooth_paths_linsys`,
+    `mix_warps`, `find_nearest_on_*_t`, `casteljau`, `_distort_paths_locked`); the parameter code of its mouse
+    callbacks is copied (marked). Every writing action is desktop's `sync_pipe(TRUE)`: `smooth_paths_linsys`, then one
+    history item (the module switched on). C56 drives desktop's own callbacks through the same gestures.
+    - `liquify: nodes {space?}` → `{space, warps, count, max: 100, label: "warps | nodes", image_size: [w, h], nodes:
+      [{index, kind: move | line | curve, prev, next, node_type: cusp | smooth | symmetrical | autosmooth, warp_type:
+      linear | radial_grow | radial_shrink, center, radius, strength, ctrl1?, ctrl2? (curve nodes), control1,
+      control2, radius_px, strength_px}]}`: the parameters smoothed as desktop draws them; `radius` and `strength` are
+      the handles' points; `control1`/`control2` the two feathering handles (fractions of the radius).
+    - `add_point {point, radius?, strength?, space?}` → the answer of `nodes` with `index`: desktop's point tool (a
+      press at `point`, the strength handle dragged to `strength`); without `radius`/`strength`: 0.09 of the image's
+      shorter side and 1.5 times that to the right (desktop's stamp at the "fit" view).
+    - `add_path {kind: line | curve, points: [[x, y], ...] (two or more), radius?, strength?, space?}`: desktop's line
+      and curve tools (a click per node, the right click that ends the path); the first node's radius and strength
+      vector go to every node (button_released); curve nodes are autosmooth.
+    - `move {index, handle: center | radius | strength | ctrl1 | ctrl2 | hardness1 | hardness2, to, space?}`: one
+      finished drag (mouse_moved's drag, copied). A centre drag moves its handles and the neighbouring control points.
+    - `warp_type {index, type?}` (a path's first node only; without `type` desktop's ctrl+click cycle), `node_type
+      {index, type?}` (curve nodes; ctrl+click cycle), `segment {index}` (ctrl+alt+click: the segment ending at the
+      node, line <-> curve), `add_node {index, at, space?}` (ctrl+click on the segment ending at the node; desktop
+      writes no history item for a node added to a line, the bridge does), `delete {index, path?}` (right click on a
+      node, or on a path: the whole path).
+    - Refusals (`ARG`: no such node, a handle or type the node does not have; `RANGE`: past 100 nodes) write nothing.
   *Why module actions and not an unchecked `param_set` (P2j question 1):* the out-of-range values are fixed values one
   desktop callback writes, not a range; an action writes exactly those values and nothing else, while a flag on
   `param_set` would open every field to any value and remove the range check that protects the XMP.

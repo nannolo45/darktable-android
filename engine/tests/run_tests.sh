@@ -514,6 +514,35 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     for x in "$D"/p6h_nega_raw.xmp; do [ -f "$x" ] && parity C52 "$(basename "$x" .xmp)"; done
   fi
   # brief P6h item 6: diffuse's render time with 4 and 8 threads (clamped to the machine's cores); a measurement
+  # brief P6i: liquify's nodes through the API (C55); a liquify history written outside the bridge (C57)
+  if want C55; then
+    drv C55 p6iliquify "P6i liquify: add point, line, curve, move every handle, warp and node types, segments, add and delete nodes and paths: one item each, read back, render changes, 100-node limit, XMP round trip"
+    for x in "$D"/p6i_*.xmp; do
+      case "$(basename "$x")" in p6i_roundtrip.xmp|p6i_hand.xmp) ;; *) [ -f "$x" ] && parity C55 "$(basename "$x" .xmp)" ;; esac
+    done
+  fi
+  if want C57; then
+    # tools/p6i-liquify-xmp.py: the test edit with one liquify item (a point, a line, a curve) appended
+    if python3 -I "$HERE/../../tools/p6i-liquify-xmp.py" write "$XMP" "$D/p6i_handwritten.xmp" > "$D/C57-gen.log" 2>&1; then
+      if DTB_TEST_CLASS="$CLASS" "$DTB" "$W" p6ihand "$RAW" "$D/p6i_handwritten.xmp" "$D" > "$D/C57.log" 2>&1; then
+        pass C57 "$C" "P6i hand-written liquify XMP: $(grep '^RESULT' "$D/C57.log" | grep -v 'RESULT engine\|RESULT exit' | cut -d' ' -f2- | tr '\n' ';')"
+      else
+        fail C57 "$C" "$(grep '^FAIL' "$D/C57.log" | head -5 | tr '\n' ';') see $D/C57.log"
+      fi
+      # the bridge's XMP keeps liquify's parameters byte for byte
+      if python3 -I "$HERE/../../tools/p6i-liquify-xmp.py" compare "$D/p6i_handwritten.xmp" "$D/p6i_hand.xmp" >> "$D/C57.log" 2>&1; then
+        pass C57 "$C" "liquify parameters after the bridge's XMP write: $(tail -1 "$D/C57.log")"
+      else
+        fail C57 "$C" "liquify parameters changed by the round trip: $(tail -1 "$D/C57.log")"
+      fi
+      # darktable-cli on the hand-written file and on the bridge's file: both equal the bridge's render
+      cli "$RAW" "$D/p6i_handwritten.xmp" "$D/p6i_handwritten_cli.png" "$D/cli.log"
+      cmp_rec C57 "$C" "$D/p6i_hand_bridge.ppm" "$D/p6i_handwritten_cli.png"
+      parity C57 p6i_hand
+    else
+      fail C57 "$C" "tools/p6i-liquify-xmp.py failed: $(tail -2 "$D/C57-gen.log" | tr '\n' ';')"
+    fi
+  fi
   if want C54; then drv C54 p6hdiffuse "P6h diffuse with 4 and 8 threads asked (times of this machine)"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
@@ -641,6 +670,14 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
       pass C53 "$C" "P6h checker and negadoctor vs darktable's own code: $(grep '^RESULT p6h worst' "$D/C53.log" | cut -d' ' -f3-)"
     else
       fail C53 "$C" "$(grep '^FAIL' "$D/C53.log" | head -5 | cut -c1-300 | tr '\n' ';') see $D/C53.log"
+    fi
+  fi
+  # brief P6i: liquify's actions against desktop's own mouse callbacks
+  if want C56; then
+    if timeout 1800 "$BRIDGE_BUILD/tests/dtb_pickref" "$W-pickref9" "$RAW" "$XMP" "$D" p6i > "$D/C56.log" 2>&1; then
+      pass C56 "$C" "P6i liquify vs desktop's callbacks: $(grep '^RESULT p6i worst' "$D/C56.log" | cut -d' ' -f3-)"
+    else
+      fail C56 "$C" "$(grep '^FAIL' "$D/C56.log" | head -5 | cut -c1-300 | tr '\n' ';') see $D/C56.log"
     fi
   fi
   # brief P3c deliverable 6: the picker actions' arithmetic against darktable's own callbacks, compiled verbatim

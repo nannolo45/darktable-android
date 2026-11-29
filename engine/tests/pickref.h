@@ -65,3 +65,18 @@ struct dt_iop_roi_t;
 int pickref_checker_p6h(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_iop_t *piece, const float *in,
                         const struct dt_iop_roi_t *roi, int chart, int optimization, float safety, int validate,
                         float mix[9], float xy[2], char **label);
+/* brief P6i (C56): liquify's mouse callbacks (pickref_liquify_p6i.c) */
+enum { PICKREF_LIQ_TOOL, PICKREF_LIQ_MOVE, PICKREF_LIQ_PRESS, PICKREF_LIQ_RELEASE };
+typedef struct pickref_liq_ev_t
+{
+  int kind;        // PICKREF_LIQ_*
+  float x, y;      // the point, in the parameters' space (full-image pixels)
+  int which;       // mouse button (1 primary, 3 secondary)
+  unsigned state;  // GDK modifier mask
+  int tool;        // PICKREF_LIQ_TOOL: 0 none, 1 point, 2 line, 3 curve, 4 node
+} pickref_liq_ev_t;
+void pickref_liquify_conf(float radius, float strength, float angle);
+/* runs the events on the parameters (in place); returns the number of history items desktop wrote (the parameters
+ * at the last one in at_item, if given), -1 on error */
+int pickref_liquify_p6i(void *params, size_t size, int width, int height, const pickref_liq_ev_t *ev, int n,
+                        void *at_item);

@@ -3199,11 +3199,11 @@
     "result": "yes",
     "detail": "max 0, mean 0.00000, PSNR inf"
    },
-   "needs_input": "no test",
-   "editing": "missing",
-   "size": "large",
-   "gap": "liquify is drawn on the photo (points, lines, curves with strength and radius handles); the on-photo tool is not built, the panel has no controls of its own",
-   "tests": ""
+   "needs_input": "C55",
+   "editing": "works",
+   "size": "-",
+   "gap": "points, lines and curves on the photo with desktop's handles (P6i); the phone's gestures replace desktop's modifier clicks (panel buttons for warp type, node type, line/curve, add node, delete path); desktop's scroll on the new node's stamp is a pinch on the selected node",
+   "tests": "C55, C56, C57"
   },
   {
    "op": "lowlight",
@@ -5112,15 +5112,15 @@
   "hidden": 7,
   "deprecated": 16,
   "editing": {
-   "works": 64,
+   "works": 65,
    "partly": 16,
-   "missing": 10,
+   "missing": 9,
    "n/a": 7
   },
   "editing_current": {
-   "works": 57,
+   "works": 58,
    "partly": 12,
-   "missing": 5
+   "missing": 4
   },
   "renders": {
    "bayer": {

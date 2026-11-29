@@ -179,6 +179,15 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     val cku by controller.checker.state.collectAsState()
     val checkerOn = controller.checker.active(s, cku) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn
     val currentChecker by rememberUpdatedState(checkerOn)
+    // brief P6i: liquify's panel is open with a tool on: its nodes over the photo; the tool (a new node) and the node
+    // tool's handles take one finger, two fingers on a selected node pinch its radius
+    val lqu by controller.liquify.state.collectAsState()
+    val liqKey = controller.liquify.wanted(s)
+    LaunchedEffect(liqKey, s.modules) { controller.liquify.sync(liqKey) }
+    LaunchedEffect(iw, ih) { controller.liquify.setPictureSize(iw, ih) }
+    val liqOn = controller.liquify.active(s, lqu) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn && !checkerOn
+    val currentLiq by rememberUpdatedState(liqOn)
+    val liqLook = liquifyLook()
     val gradWhy by rememberUpdatedState("active ${controller.gradLine.active(s, glu)}, crop tool ${tool != null}, draw $drawOn, picker ${s.picker != null}, retouch $retouchOn, perspective $perspOn")
     val guideLook = guideLook()
     // brief P3e: the tone equalizer's panel is open: a vertical one-finger drag on the photo edits the band under the finger
@@ -339,6 +348,22 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 ck = true
                             }
                         }
+                        // brief P6i: liquify takes the finger with a tool on (a new node) or on a handle (node tool)
+                        var lq = false
+                        var lqLong = false
+                        var lqDone = false
+                        var lqMoved = 0f
+                        var lqLast = picturePoint(down.position)
+                        var lqPinch = 0
+                        var lqSpan0 = 0f
+                        if (currentLiq && currentTool == null && !draw && !rt && !ps && !ck && currentPicker == null) {
+                            val ds = currentFit * zoom
+                            if (controller.liquify.touchDown(lqLast.first.toDouble(), lqLast.second.toDouble(), (touch.toPx() / 2 / (iw * ds)).toDouble(), (touch.toPx() / 2 / (ih * ds)).toDouble())) {
+                                down.consume()
+                                lq = true
+                                lqLong = controller.liquify.holdsCentre()
+                            }
+                        }
                         // brief P6g: the finger goes to graduated density's line when it lands on it
                         var gl = false
                         // brief P6h 1.2: away from the line, a finger held still for the long-press time draws a new
@@ -347,9 +372,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         val glFrom = down.position
                         if (!currentGrad && controller.gradLine.state.value.line != null)
                             controller.gradLine.seen("photo touched with the line tool off: $gradWhy")
-                        else if (currentGrad && (currentTool != null || draw || rt || ps || currentPicker != null))
+                        else if (currentGrad && (currentTool != null || draw || rt || ps || lq || currentPicker != null))
                             controller.gradLine.seen("photo touched, taken by another tool: tool ${currentTool != null}, draw $draw, retouch $rt, perspective $ps, picker ${currentPicker != null}")
-                        if (currentGrad && currentTool == null && !draw && !rt && !ps && currentPicker == null) {
+                        if (currentGrad && currentTool == null && !draw && !rt && !ps && !lq && currentPicker == null) {
                             val ds = currentFit * zoom
                             val (gx, gy) = picturePoint(down.position)
                             if (controller.gradLine.touchDown(gx.toDouble(), gy.toDouble(), (touch.toPx() / 2 / (iw * ds)).toDouble(), (touch.toPx() / 2 / (ih * ds)).toDouble())) {
@@ -480,6 +505,34 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                     continue
                                 }
                             }
+                            if (lqDone) { ev.changes.forEach { it.consume() }; continue }
+                            if (lq) {
+                                if (pressed >= 2) {
+                                    controller.liquify.touchCancel()
+                                    lq = false
+                                    lqLong = false
+                                    maxPointers = max(maxPointers, pressed)
+                                } else {
+                                    val ch = ev.changes.firstOrNull { it.id == down.id }
+                                    if (ch != null && ch.pressed) {
+                                        lqMoved = max(lqMoved, (ch.position - down.position).getDistance())
+                                        if (lqMoved > slop) lqLong = false
+                                        if (lqLong && ch.uptimeMillis - down.uptimeMillis >= longPress) {
+                                            // a long press on a node's centre: the node deleted (desktop's right click)
+                                            lqLong = false
+                                            lq = false
+                                            lqDone = true
+                                            controller.liquify.longPress()
+                                        } else if (ch.positionChanged()) {
+                                            lqLast = picturePoint(ch.position)
+                                            val ds = currentFit * zoom
+                                            controller.liquify.touchMove(lqLast.first.toDouble(), lqLast.second.toDouble(), (slop / (iw * ds)).toDouble())
+                                        }
+                                    }
+                                    ev.changes.forEach { it.consume() }
+                                    continue
+                                }
+                            }
                             if (glPending) {
                                 val ch = ev.changes.firstOrNull { it.id == down.id }
                                 if (pressed >= 2 || ch == null || !ch.pressed) glPending = false
@@ -582,6 +635,17 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 }
                             }
                             val two = ev.changes.filter { it.pressed }.take(2)
+                            // brief P6i: two fingers with a liquify node selected (node tool) pinch its radius
+                            if (lqPinch == 0 && two.size == 2 && currentLiq && currentTool == null) {
+                                lqPinch = if (controller.liquify.pinchBegin()) 1 else -1
+                                lqSpan0 = (two[0].position - two[1].position).getDistance()
+                            }
+                            if (lqPinch == 1) {
+                                maxPointers = max(maxPointers, pressed)
+                                if (two.size == 2 && lqSpan0 > 0f) controller.liquify.pinchTo(((two[0].position - two[1].position).getDistance() / lqSpan0).toDouble())
+                                ev.changes.forEach { it.consume() }
+                                continue
+                            }
                             if (spin == 0 && two.size == 2) {
                                 spinWho = when {
                                     currentTool != null -> 0
@@ -626,6 +690,14 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 if (z != 1f || (pan != Offset.Zero && zoom > 1f)) ev.changes.forEach { it.consume() }
                             }
                         } while (ev.changes.any { it.pressed })
+                        if (lqPinch == 1) { controller.liquify.pinchEnd(); return@awaitEachGesture }
+                        if (lqDone) return@awaitEachGesture
+                        if (lq) {
+                            // a centre held still for the long-press time and lifted without an event between: deleted
+                            if (lqLong && upTime - down.uptimeMillis >= longPress) controller.liquify.longPress()
+                            else controller.liquify.touchUp(lqLast.first.toDouble(), lqLast.second.toDouble(), lqMoved > slop)
+                            return@awaitEachGesture
+                        }
                         if (spin == 2) { if (spinWho == 1) controller.masks.spinEnd() else controller.retouch.spinEnd(); return@awaitEachGesture }
                         if (eq) { controller.toneEqEnd(); return@awaitEachGesture }
                         if (draw) { controller.masks.touchUp(); return@awaitEachGesture }
@@ -749,6 +821,8 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
             if (gradOn) (glu.live ?: glu.line)?.let { l -> drawGradLine(l, left, top, imgW, imgH, cropLook) }
             // brief P6h: the colour checker's frame, corners and patch squares
             if (checkerOn) drawChecker(cku, left, top, imgW, imgH, cropLook)
+            // brief P6i: liquify's nodes (with the handle a finger holds where it is)
+            if (liqOn) drawLiquify(lqu, controller.liquify.shown(lqu), left, top, imgW, imgH, liqLook)
             tool?.line?.let { l -> drawStraightenLine(left + l[0] * imgW, top + l[1] * imgH, left + l[2] * imgW, top + l[3] * imgH, cropLook) }
         }
         // brief P2i: at fit nothing is said after a change; zoomed in, "rendering…" while the sharp region comes

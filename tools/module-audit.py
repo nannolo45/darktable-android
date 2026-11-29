@@ -85,7 +85,7 @@ FINDINGS = {
     "hazeremoval": ("works", "-", "", ""),
     "hotpixels": ("works", "-", "", ""),
     "lens": ("partly", "medium", "camera and lens cannot be chosen by hand (desktop's searchable camera and lens lists; the bridge already sets a lens, C14) and the focal length, aperture and distance lists are not built; with a lens the lensfun database knows, automatic detection from Exif works; the lensfun database is in the APK", "C14"),
-    "liquify": ("missing", "large", "liquify is drawn on the photo (points, lines, curves with strength and radius handles); the on-photo tool is not built, the panel has no controls of its own", ""),
+    "liquify": ("works", "-", "points, lines and curves on the photo with desktop's handles (P6i); the phone's gestures replace desktop's modifier clicks (panel buttons for warp type, node type, line/curve, add node, delete path); desktop's scroll on the new node's stamp is a pinch on the selected node", "C55, C56, C57"),
     "nlmeans": ("works", "-", "", ""),
     "rasterfile": ("missing", "medium", "needs a PNG or PFM mask file chosen with a file chooser, not built; with no file the module does nothing", ""),
     "rawdenoise": ("partly", "medium", "the per-frequency curves (graph) are not built; the noise threshold works", ""),
@@ -132,7 +132,7 @@ FINDINGS = {
 }
 
 # modules that do nothing until given input: the default render only shows that switching them on changes nothing
-NEEDS_INPUT = {"retouch": "C32", "liquify": "", "spots": "", "colorchecker": "C32", "lut3d": "", "rasterfile": "",
+NEEDS_INPUT = {"retouch": "C32", "liquify": "C55", "spots": "", "colorchecker": "C32", "lut3d": "", "rasterfile": "",
                "overlay": "", "colormapping": "", "ashift": "C33", "crop": "C20"}
 
 # controls the schema marks unbound that a hand-built panel of the app provides (or leaves out on purpose): the override

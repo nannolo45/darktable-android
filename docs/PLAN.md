@@ -393,7 +393,7 @@ Gate G3: checklist of these modules on the phone, and on the tablet layout in th
 
 **Phase 5: maintenance.** `UPDATE.md` proven by a real version bump, remaining modules by demand, optional nightly-following build.
 
-### 6.1 Status and remaining work (updated 26 Nov 2026)
+### 6.1 Status and remaining work (updated 29 Nov 2026)
 
 **Done:** Phases 0–3 (gates G0 and G1 passed; G2 and G3 wait for the owner's checks), R11 shared styles/presets/layouts, Phase 4 robustness (P4a) and speed (P4b: benchmark, memory by RAM). **GPU (OpenCL):** works on the Adreno 650 after a kernel patch (P4e, `patches/0001`), but measured 2–3× slower than the CPU per module and without darktable's pipeline cache reuse (owner's phone, 25 Nov); it stays an opt-in that switches itself off when slower. GPU work is closed unless drivers or darktable change.
 
@@ -404,7 +404,10 @@ Gate G3: checklist of these modules on the phone, and on the tablet layout in th
 - **P6a** (PR #15): white balance settings list and fine-tuning, graduated density offset slider, pickers and auto buttons for rgb levels, AgX, colour equalizer, colour zones, colour harmonizer hues, split-toning, colorize, unbreak input profile, basic adjustments middle grey, fill light, invert, levels (test C43 against desktop's callbacks).
 - **P6b / R19 LUT 3D files** (PR #16; LPL PR #3): section 4.6; LUT folder on the phone and on the PCs through LPL; test C44.
 - **P6c** (PR #17; LPL PR #4): phone download option, off by default; only missing files; changed files offered, never replaced by a pass. Owner: no limit on LPL's LUT history for now.
-- Audit counts now (current modules): works 57, partly 12, missing 5 (P6h, 29 Nov 2026; all modules: works 64, partly 16).
+- **P6i liquify** (29 Nov 2026): points, lines and curves on the photo with desktop's handles and tools; bridge actions
+  on desktop's own node code (C55, C56 against desktop's mouse callbacks, C57 a liquify XMP written outside the bridge);
+  the colour checker's frame opens with its section; a mask shape's two-finger turn is written on the lift.
+- Audit counts now (current modules): works 58, partly 12, missing 4 (P6i, 29 Nov 2026; all modules: works 65, partly 16).
 
 **Dropped or deferred:**
 - **P5b engine bump** to the current darktable development version: deferred by the owner (25 Nov 2026), not needed for now. Brief on branch `p5b-engine-bump` (owner's PCs: 5.7.0+1090). When it happens: `UPDATE.md` proven by a real bump, schema-diff, `patches/` re-applied, C40 and C43 re-run, the P6a verbatim blocks refreshed.
@@ -415,7 +418,7 @@ Gate G3: checklist of these modules on the phone, and on the tablet layout in th
 2. **Colour dialog** used by framing and watermark (and watermark's text/fonts on Android).
 3. **Graph editors** reusing the curve and band editors: base curve, saturation curve (rgb), lowlight, raw denoise, the wavelet curves of denoise (profiled); curve graph zoom and "scale for graph".
 4. **Leftovers of P6a:** graduated density on-photo line; color balance and spektrafilm pickers; colour harmonizer analyze/import; basic adjustments and levels "auto".
-5. **Larger, if the owner wants them:** liquify (P6i, next). Done in P6h (owner asked 29 Nov 2026): one history item per action; graduated density's new line (long press, then drag); rotation gesture for shapes (two fingers: mask ellipse and gradient while drawn or edited, retouch's selected ellipse); retouch's wavelet scale bar (its "display wavelet scale" and "preview single scale" are not built: they need desktop's interface data in process()); color calibration's colour checker; negadoctor's seven pickers; the 8-thread diffuse switch in "measure speed" (the owner measures on the phone). Dropped: a real tablet (no tablet).
+5. **Larger, if the owner wants them:** done. Liquify in P6i (29 Nov 2026). Done in P6h (owner asked 29 Nov 2026): one history item per action; graduated density's new line (long press, then drag); rotation gesture for shapes (two fingers: mask ellipse and gradient while drawn or edited, retouch's selected ellipse); retouch's wavelet scale bar (its "display wavelet scale" and "preview single scale" are not built: they need desktop's interface data in process()); color calibration's colour checker; negadoctor's seven pickers; the 8-thread diffuse switch in "measure speed" (the owner measures on the phone). Dropped: a real tablet (no tablet); retouch's "display wavelet scale" and "preview single scale" (owner: no patch, 29 Nov 2026); keeping the colour checker's chart settings across restarts (owner: no). Left of item 5: nothing.
 6. **The owner's G2 and G3 checks** on the phone (any time; findings go before the list above).
 7. **LightPhotoLibrary:** repeat-safe export upload; per-device tokens (R7, optional).
 8. **darktable 5.8.0** when released (with the P5b routine).

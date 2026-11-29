@@ -442,6 +442,7 @@ class DarkroomController(
         perspectiveOrNull?.reset() // brief P3n: the same for rotate and perspective's structure
         gradLineOrNull?.reset() // brief P6g: graduated density's line
         checkerOrNull?.reset() // brief P6h: the colour checker's frame
+        liquifyOrNull?.reset() // brief P6i: liquify's tools and nodes
         // told after the state says no photo is open, so the source sees the photo as closed
         if (left != null) source?.left(left)
     }
@@ -506,6 +507,7 @@ class DarkroomController(
             perspectiveOrNull?.reset()
             gradLineOrNull?.reset()
             checkerOrNull?.reset()
+            liquifyOrNull?.reset()
             if (left != null) source?.left(left)
         }
     }
@@ -2936,6 +2938,14 @@ class DarkroomController(
 
     /** Color calibration's colour checker frame and buttons (ColorChecker.kt). */
     val checker: ColorChecker get() = checkerLazy.value
+
+    // ------------------------------------------------------------------ brief P6i: liquify's nodes on the photo
+
+    private val liquifyLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { Liquify(this) }
+    private val liquifyOrNull: Liquify? get() = if (liquifyLazy.isInitialized()) liquifyLazy.value else null
+
+    /** Liquify's tools, its nodes and the fingers on the photo (Liquify.kt). */
+    val liquify: Liquify get() = liquifyLazy.value
 
     // ------------------------------------------------------------------ brief P6g: graduated density's line on the photo
 

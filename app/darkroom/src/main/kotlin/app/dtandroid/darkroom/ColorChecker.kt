@@ -20,8 +20,8 @@ import kotlin.math.hypot
 
 /*
  * Brief P6h item 4: color calibration's "calibrate with a color checker" (the manual's color calibration page, section
- * "extracting settings using a color checker"; darktable's channelmixerrgb.c). The section's switch shows the chart's
- * frame on the photo (desktop's is_profiling_started): four corners (desktop's box, top left, top right, bottom right,
+ * "extracting settings using a color checker"; darktable's channelmixerrgb.c). While the section is open the chart's
+ * frame is on the photo (desktop's is_profiling_started, set when the section opens; brief P6i: no switch): four corners (desktop's box, top left, top right, bottom right,
  * bottom left) a finger moves one at a time (mouse_moved: the node near the pointer), and the patches' sampling squares
  * the engine places through desktop's homography. "chart", "optimize for" and "patch scale" are desktop's preferences
  * (darkroom/modules/channelmixerrgb/...), kept here for the app's run. "recompute" (desktop's calibrate) keeps the frame
@@ -46,7 +46,7 @@ object CheckerNodes {
 
 data class CheckerUi(
     val key: InstanceKey? = null,
-    /** the section's switch: the frame on the photo */
+    /** the section is open: the frame on the photo */
     val started: Boolean = false,
     val charts: List<String> = emptyList(),
     val chart: Int = 1,
@@ -82,7 +82,12 @@ class ColorChecker internal constructor(private val c: DarkroomController) {
 
     private fun noteOf(x: Exception) = (x as? EngineException)?.detail ?: x.message
 
-    /** The section's switch (desktop's "calibrate with a color checker" toggle). */
+    /** The section closed (its rows left the panel): the frame goes. */
+    fun stop(key: InstanceKey) {
+        if (_state.value.key == key) { from = null; _state.update { it.copy(started = false, dragging = -1, live = null) } }
+    }
+
+    /** The section opened (desktop starts profiling when "calibrate with a color checker" opens). */
     suspend fun setStarted(key: InstanceKey, on: Boolean) {
         if (!on) { _state.update { it.copy(started = false, dragging = -1, live = null) }; return }
         if (_state.value.key != key) _state.value = CheckerUi(key = key)

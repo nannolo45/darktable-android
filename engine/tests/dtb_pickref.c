@@ -12,6 +12,8 @@
  *   dtb_pickref <workdir> <raw> <xmp> <outdir> p6h   brief P6h (test C53): color calibration's colour checker
  *                                                    (calibrate, validate) against darktable's process(),
  *                                                    negadoctor's seven pickers against its callback
+ *   dtb_pickref <workdir> <raw> <xmp> <outdir> p6i   brief P6i (test C56): liquify's actions against desktop's own
+ *                                                    button_pressed / mouse_moved / button_released
  *   dtb_pickref <workdir> <raw> <xmp> <outdir> p6g   brief P6g (test C48): levels and basic adjustments auto, colour
  *                                                    harmonizer analyze, color balance's pickers with their patches,
  *                                                    spektrafilm's pickers, graduated density's line drags
@@ -962,16 +964,275 @@ static int run_p6h(const char *raw, const char *xmp)
   return failures;
 }
 
+/* ================================================================== */
+/* brief P6i (test C56): liquify's actions against desktop's callbacks */
+
+/* the layout of liquify.c's dt_liquify_path_data_t (version 1), as tools/p6i-liquify-xmp.py packs it */
+typedef struct p6i_node_t
+{
+  int32_t type, node_type, selected, hovered;
+  int8_t prev, idx, next, pad;
+  float point[2], strength[2], radius[2], control1, control2;
+  int32_t warp_type, status;
+  float ctrl1[2], ctrl2[2];
+} p6i_node_t;
+#define P6I_N 100
+
+static double p6i_worst = 0.0;
+
+/* compares two parameter sets; ignores the interface's selected / hovered flags (desktop's callbacks write them
+ * into the parameters while the pointer moves) */
+static double p6i_compare(const char *name, const p6i_node_t *a, const p6i_node_t *b)
+{
+  double worst = 0.0;
+  int bad = 0;
+  for(int k = 0; k < P6I_N; k++)
+  {
+    if(a[k].type != b[k].type) bad++;
+    if(!a[k].type && !b[k].type) continue;
+    if(a[k].node_type != b[k].node_type || a[k].prev != b[k].prev || a[k].idx != b[k].idx || a[k].next != b[k].next
+       || a[k].warp_type != b[k].warp_type || a[k].status != b[k].status)
+    {
+      bad++;
+      fprintf(stdout, "INFO %s node %d: type %d/%d node_type %d/%d prev %d/%d idx %d/%d next %d/%d warp %d/%d\n", name, k,
+              a[k].type, b[k].type, a[k].node_type, b[k].node_type, a[k].prev, b[k].prev, a[k].idx, b[k].idx, a[k].next,
+              b[k].next, a[k].warp_type, b[k].warp_type);
+    }
+    const float *fa = a[k].point, *fb = b[k].point;
+    for(int i = 0; i < 8; i++) worst = fmax(worst, fabs(fa[i] - fb[i]));
+    if(a[k].type == 3)
+      for(int i = 0; i < 2; i++)
+        worst = fmax(worst, fmax(fabs(a[k].ctrl1[i] - b[k].ctrl1[i]), fabs(a[k].ctrl2[i] - b[k].ctrl2[i])));
+  }
+  // full-image pixels; desktop's drags add the pointer's moves one by one, the bridge sets the end point
+  const double bound = 2e-3;
+  if(bad || worst > bound)
+  {
+    fprintf(stdout, "FAIL %s: %d structural differences, worst point %.3g px (bound %.3g)\n", name, bad, worst, bound);
+    failures++;
+  }
+  return worst;
+}
+
+static p6i_node_t *p6i_params(void)
+{
+  dt_iop_module_t *m = dtb__find("liquify", 0);
+  if(!m || m->params_size != (int)sizeof(p6i_node_t) * P6I_N)
+  {
+    fprintf(stdout, "FAIL liquify's parameters are %d bytes, %d expected\n", m ? m->params_size : -1,
+            (int)sizeof(p6i_node_t) * P6I_N);
+    exit(1);
+  }
+  return (p6i_node_t *)m->params;
+}
+
+/* one case: desktop's events on the parameters before, the bridge's action, both compared */
+static void p6i_case(const char *name, const pickref_liq_ev_t *ev, const int n, const int items_expected, const char *act,
+                     const char *args, const int W, const int H)
+{
+  const size_t size = sizeof(p6i_node_t) * P6I_N;
+  p6i_node_t *ref = g_malloc(size), *at = g_malloc0(size);
+  memcpy(ref, p6i_params(), size);
+  const int items = pickref_liquify_p6i(ref, size, W, H, ev, n, at);
+  if(items != items_expected)
+  {
+    fprintf(stdout, "FAIL %s: desktop wrote %d history items, %d expected\n", name, items, items_expected);
+    failures++;
+  }
+  // the parameters desktop's history item holds (or, without one, the parameters desktop left)
+  const p6i_node_t *want = items > 0 ? at : ref;
+  char *res = NULL;
+  const int r = dtb_module_action("liquify", 0, act, args, &res);
+  dtb_free(res);
+  if(r)
+  {
+    fprintf(stdout, "FAIL %s: the bridge's %s %s: %d %s\n", name, act, args, r, dtb_last_error());
+    failures++;
+  }
+  else
+  {
+    const double w = p6i_compare(name, want, p6i_params());
+    p6i_worst = fmax(p6i_worst, w);
+    fprintf(stdout, "RESULT %s: desktop %d item(s), worst %.3g px\n", name, items, w);
+  }
+  g_free(ref);
+  g_free(at);
+}
+
+#define EV_TOOL(t) { PICKREF_LIQ_TOOL, 0, 0, 0, 0, (t) }
+#define EV_MOVE(x, y) { PICKREF_LIQ_MOVE, (x), (y), 0, 0, 0 }
+#define EV_PRESS(x, y, b, s) { PICKREF_LIQ_PRESS, (x), (y), (b), (s), 0 }
+#define EV_RELEASE(x, y, b, s) { PICKREF_LIQ_RELEASE, (x), (y), (b), (s), 0 }
+#define EV_CLICK(x, y, b, s) EV_MOVE(x, y), EV_PRESS(x, y, b, s), EV_RELEASE(x, y, b, s)
+#define EV_DRAG(fx, fy, tx, ty) EV_TOOL(4), EV_MOVE(fx, fy), EV_PRESS(fx, fy, 1, 0), EV_MOVE(tx, ty), EV_MOVE(tx, ty), \
+                                EV_MOVE(tx, ty), EV_RELEASE(tx, ty, 1, 0)
+
+static float p6i_bez(const float p0, const float c1, const float c2, const float p1, const float t)
+{
+  const float u = 1.0f - t;
+  return u * u * u * p0 + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * p1;
+}
+
+static int run_p6i(const char *raw, const char *xmp)
+{
+  MUST(dtb_open(raw, xmp));
+  char *res = NULL;
+  MUST(dtb_module_action("liquify", 0, "nodes", "{\"space\": \"image\"}", &res));
+  JsonNode *keep = NULL;
+  JsonObject *o = parse(res, &keep);
+  JsonArray *is = json_object_get_array_member(o, "image_size");
+  const int W = (int)json_array_get_double_element(is, 0), H = (int)json_array_get_double_element(is, 1);
+  json_node_unref(keep);
+  fprintf(stdout, "RESULT p6i image %d x %d\n", W, H);
+  // desktop's stamp: radius R, strength S at angle A (within get_stamp_params' limits for this view)
+  const float R = 100.0f, S = 150.0f, A = 0.3f;
+  pickref_liquify_conf(R, S, A);
+  const float sx = S * cosf(A), sy = S * sinf(A);
+  const int SEC = 3;
+  const unsigned CTRL = GDK_CONTROL_MASK, CTRLALT = GDK_CONTROL_MASK | GDK_MOD1_MASK;
+  char a[1024];
+
+  // point: the tool, the pointer to the centre, a press, a drag of the strength handle, the release
+  const float x0 = 0.5f * W, y0 = 0.5f * H, x1 = x0 + 120, y1 = y0 - 60;
+  {
+    const pickref_liq_ev_t ev[] = { EV_TOOL(1), EV_MOVE(x0, y0), EV_PRESS(x0, y0, 1, 0), EV_MOVE(x1, y1),
+                                    EV_RELEASE(x1, y1, 1, 0) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"point\": [%.3f, %.3f], \"strength\": [%.3f, %.3f], \"radius\": [%.3f, %.3f]}",
+             x0, y0, x1, y1, x0 + R, y0);
+    p6i_case("point", ev, G_N_ELEMENTS(ev), 1, "add_point", a, W, H);
+  }
+  // line and curve: a click per node, a right click to end
+  const float lx = 0.2f * W, ly = 0.2f * H, cx = 0.7f * W, cy = 0.2f * H;
+  for(int curve = 0; curve < 2; curve++)
+  {
+    // desktop keeps the last drag's strength and angle (CONF_STRENGTH, CONF_ANGLE): back to the stamp
+    pickref_liquify_conf(R, S, A);
+    const float X = curve ? cx : lx, Y = curve ? cy : ly;
+    const float px[3] = { X, X, X + 300 }, py[3] = { Y, Y + 400, Y + (curve ? 800 : 700) };
+    const pickref_liq_ev_t ev[] = { EV_TOOL(curve ? 3 : 2), EV_CLICK(px[0], py[0], 1, 0), EV_CLICK(px[1], py[1], 1, 0),
+                                    EV_CLICK(px[2], py[2], 1, 0), EV_MOVE(px[2] + 50, py[2] + 50),
+                                    EV_PRESS(px[2] + 50, py[2] + 50, SEC, 0), EV_RELEASE(px[2] + 50, py[2] + 50, SEC, 0) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"kind\": \"%s\", \"points\": [[%.3f, %.3f], [%.3f, %.3f], [%.3f, %.3f]], "
+             "\"radius\": [%.3f, %.3f], \"strength\": [%.3f, %.3f]}", curve ? "curve" : "line", px[0], py[0], px[1], py[1],
+             px[2], py[2], px[0] + R, py[0], px[0] + sx, py[0] + sy);
+    p6i_case(curve ? "curve" : "line", ev, G_N_ELEMENTS(ev), 1, "add_path", a, W, H);
+  }
+  // the handles, as the parameters hold them now
+  p6i_node_t *p = p6i_params();
+#define HX(k, f) p[k].f[0]
+#define HY(k, f) p[k].f[1]
+  {
+    // the strength handle is hit 5 pixels from its tip, towards the centre (_hit_paths)
+    const float dx = p[0].point[0] - p[0].strength[0], dy = p[0].point[1] - p[0].strength[1], l = hypotf(dx, dy);
+    const float fx = HX(0, strength) + 5 * dx / l, fy = HY(0, strength) + 5 * dy / l, tx = x0 - 80, ty = y0 + 140;
+    const pickref_liq_ev_t ev[] = { EV_DRAG(fx, fy, tx, ty) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"index\": 0, \"handle\": \"strength\", \"to\": [%.3f, %.3f]}", tx, ty);
+    p6i_case("drag strength", ev, G_N_ELEMENTS(ev), 1, "move", a, W, H);
+  }
+  {
+    const float fx = HX(2, point), fy = HY(2, point), tx = fx + 90, ty = fy - 40;
+    const pickref_liq_ev_t ev[] = { EV_DRAG(fx, fy, tx, ty) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"index\": 2, \"handle\": \"center\", \"to\": [%.3f, %.3f]}", tx, ty);
+    p6i_case("drag line centre", ev, G_N_ELEMENTS(ev), 1, "move", a, W, H);
+  }
+  {
+    const float fx = HX(5, point), fy = HY(5, point), tx = fx - 70, ty = fy + 30;
+    const pickref_liq_ev_t ev[] = { EV_DRAG(fx, fy, tx, ty) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"index\": 5, \"handle\": \"center\", \"to\": [%.3f, %.3f]}", tx, ty);
+    p6i_case("drag curve centre", ev, G_N_ELEMENTS(ev), 1, "move", a, W, H);
+  }
+  {
+    const float fx = HX(0, radius), fy = HY(0, radius), tx = fx + 60, ty = fy + 20;
+    const pickref_liq_ev_t ev[] = { EV_DRAG(fx, fy, tx, ty) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"index\": 0, \"handle\": \"radius\", \"to\": [%.3f, %.3f]}", tx, ty);
+    p6i_case("drag radius", ev, G_N_ELEMENTS(ev), 1, "move", a, W, H);
+  }
+  {
+    const float dx = p[0].point[0] - p[0].strength[0], dy = p[0].point[1] - p[0].strength[1], l = hypotf(dx, dy);
+    const float fx = HX(0, strength) + 5 * dx / l, fy = HY(0, strength) + 5 * dy / l;
+    const pickref_liq_ev_t ev[] = { EV_TOOL(4), EV_CLICK(fx, fy, 1, CTRL) };
+    p6i_case("ctrl+click strength (warp type)", ev, G_N_ELEMENTS(ev), 1, "warp_type", "{\"index\": 0}", W, H);
+  }
+  {
+    const pickref_liq_ev_t ev[] = { EV_TOOL(4), EV_CLICK(HX(5, point), HY(5, point), 1, CTRL) };
+    p6i_case("ctrl+click curve node (node type)", ev, G_N_ELEMENTS(ev), 1, "node_type", "{\"index\": 5}", W, H);
+  }
+  {
+    // node 5 is a cusp now: its ctrl2 is a handle
+    const float fx = HX(5, ctrl2), fy = HY(5, ctrl2), tx = fx - 40, ty = fy - 90;
+    const pickref_liq_ev_t ev[] = { EV_DRAG(fx, fy, tx, ty) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"index\": 5, \"handle\": \"ctrl2\", \"to\": [%.3f, %.3f]}", tx, ty);
+    p6i_case("drag ctrl2 of a cusp node", ev, G_N_ELEMENTS(ev), 1, "move", a, W, H);
+  }
+  {
+    // ctrl+alt+click on the line segment 1 -> 2 (its middle)
+    const float mx = 0.5f * (HX(1, point) + HX(2, point)), my = 0.5f * (HY(1, point) + HY(2, point));
+    const pickref_liq_ev_t ev[] = { EV_TOOL(4), EV_CLICK(mx, my, 1, CTRLALT) };
+    p6i_case("ctrl+alt+click line (segment to curve)", ev, G_N_ELEMENTS(ev), 1, "segment", "{\"index\": 2}", W, H);
+  }
+  {
+    // ctrl+click on the curve 1 -> 2 at t = 0.4: a node added
+    const float t = 0.4f;
+    const float mx = p6i_bez(HX(1, point), HX(2, ctrl1), HX(2, ctrl2), HX(2, point), t);
+    const float my = p6i_bez(HY(1, point), HY(2, ctrl1), HY(2, ctrl2), HY(2, point), t);
+    const pickref_liq_ev_t ev[] = { EV_TOOL(4), EV_CLICK(mx, my, 1, CTRL) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"index\": 2, \"at\": [%.4f, %.4f]}", mx, my);
+    p6i_case("ctrl+click curve (add node)", ev, G_N_ELEMENTS(ev), 1, "add_node", a, W, H);
+  }
+  {
+    // ctrl+click on the line 2 -> 3 at a third: desktop adds the node without a history item (button_released's line
+    // branch leaves handled at 0); the bridge writes one
+    const float mx = HX(2, point) + (HX(3, point) - HX(2, point)) / 3, my = HY(2, point) + (HY(3, point) - HY(2, point)) / 3;
+    const pickref_liq_ev_t ev[] = { EV_TOOL(4), EV_CLICK(mx, my, 1, CTRL) };
+    snprintf(a, sizeof(a), "{\"space\": \"image\", \"index\": 3, \"at\": [%.4f, %.4f]}", mx, my);
+    p6i_case("ctrl+click line (add node)", ev, G_N_ELEMENTS(ev), 0, "add_node", a, W, H);
+  }
+  {
+    const pickref_liq_ev_t ev[] = { EV_TOOL(4), EV_CLICK(HX(3, point), HY(3, point), SEC, 0) };
+    p6i_case("right click node (delete)", ev, G_N_ELEMENTS(ev), 1, "delete", "{\"index\": 3}", W, H);
+  }
+  {
+    // right click on the curve 5 -> 6 (the path of nodes 4, 5, 6; slots compacted by the delete before)
+    int k6 = -1;
+    for(int k = 0; k < P6I_N && p[k].type; k++)
+      if(p[k].type == 3 && p[k].prev >= 0 && p[p[k].prev].prev >= 0 && p[p[p[k].prev].prev].type == 1 && p[k].next == -1
+         && p[p[k].prev].type == 3 && fabsf(p[k].point[0] - (cx + 300)) < 1)
+        k6 = k;
+    if(k6 < 0) { fprintf(stdout, "FAIL the curve's last node not found\n"); failures++; }
+    else
+    {
+      const int k5 = p[k6].prev;
+      const float mx = p6i_bez(HX(k5, point), HX(k6, ctrl1), HX(k6, ctrl2), HX(k6, point), 0.5f);
+      const float my = p6i_bez(HY(k5, point), HY(k6, ctrl1), HY(k6, ctrl2), HY(k6, point), 0.5f);
+      const pickref_liq_ev_t ev[] = { EV_TOOL(4), EV_CLICK(mx, my, SEC, 0) };
+      snprintf(a, sizeof(a), "{\"index\": %d, \"path\": true}", k6);
+      p6i_case("right click path (delete path)", ev, G_N_ELEMENTS(ev), 1, "delete", a, W, H);
+    }
+  }
+#undef HX
+#undef HY
+  MUST(dtb_close());
+  fprintf(stdout, "RESULT p6i worst %.3g px, failures %d\n", p6i_worst, failures);
+  return failures;
+}
+
 int main(int argc, char **argv)
 {
-  if(argc != 5 && !(argc == 6 && (!strcmp(argv[5], "p6a") || !strcmp(argv[5], "p6g") || !strcmp(argv[5], "p6h"))))
+  if(argc != 5 && !(argc == 6 && (!strcmp(argv[5], "p6a") || !strcmp(argv[5], "p6g") || !strcmp(argv[5], "p6h") || !strcmp(argv[5], "p6i"))))
   {
-    fprintf(stderr, "usage: dtb_pickref <workdir> <raw> <xmp> <outdir> [p6a|p6g|p6h]\n");
+    fprintf(stderr, "usage: dtb_pickref <workdir> <raw> <xmp> <outdir> [p6a|p6g|p6h|p6i]\n");
     return 2;
   }
   setvbuf(stdout, NULL, _IOLBF, 0);
   engine_start(argv[1]);
   const char *raw = argv[2], *xmp = argv[3];
+  if(argc == 6 && !strcmp(argv[5], "p6i"))
+  {
+    // brief P6i (test C56)
+    const int f = run_p6i(raw, xmp);
+    dtb_shutdown();
+    return f ? 1 : 0;
+  }
   if(argc == 6 && !strcmp(argv[5], "p6h"))
   {
     // brief P6h (test C53)

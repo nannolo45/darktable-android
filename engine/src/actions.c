@@ -1659,6 +1659,9 @@ int dtb__module_action(dt_iop_module_t *m, const char *action, JsonObject *args,
   // brief P6h: color calibration's colour checker, negadoctor's pickers
   const int r10 = dtb__module_action_p6h(m, action, args, result);
   if(r10 != 1) return r10;
+  // brief P6i: liquify's nodes
+  const int r11 = dtb__module_action_p6i(m, action, args, result);
+  if(r11 != 1) return r11;
   // brief P6g: auto and analyze actions, color balance's and spektrafilm's pickers
   const int r9 = dtb__module_action_p6g(m, action, args, result);
   if(r9 != 1) return r9;
