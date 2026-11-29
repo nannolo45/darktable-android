@@ -139,6 +139,11 @@ private fun ControlView(c: Control, ctx: PanelContext) {
         LensRows(c.id, ctx)
         return
     }
+    // brief P6h: color calibration's colour checker section (chart, optimize for, patch scale, its buttons and report)
+    if (ctx.module.op == app.dtandroid.darkroom.CHANNELMIXERRGB_OP && app.dtandroid.darkroom.CheckerNodes.handles(c.id)) {
+        CheckerRows(c.id, ctx)
+        return
+    }
     // brief P6e: framing's colour rows, watermark's marker/text/font/colour grid and its alignment are hand-built
     if (app.dtandroid.darkroom.FramingWatermarkNodes.handles(ctx.module.op, c.id)) {
         FramingWatermarkRows(c.id, ctx)

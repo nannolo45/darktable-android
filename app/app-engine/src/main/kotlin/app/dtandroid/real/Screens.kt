@@ -420,6 +420,7 @@ fun ProcessingPage(vm: AppViewModel, appVersion: String, onCopy: (String) -> Uni
         onBack = { vm.show(Screen.LIBRARY) },
         onCopyGpu = { ui.gpuDetails?.let(onCopy) },
         onGpuForce = { Processing.forceGpu(vm.controller) },
+        onDiffuseThreads = { Processing.setDiffuseThreads(it) },
     )
 }
 

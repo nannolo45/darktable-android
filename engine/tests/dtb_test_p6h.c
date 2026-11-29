@@ -343,3 +343,59 @@ static int cmd_p6hnega(const char *raw, const char *xmp, const char *outdir)
   g_free(neg);
   return g_fail;
 }
+
+/* ------------------------------------------------------------------ */
+/* C54: diffuse with the engine's threads and with 8 (brief P6h item 6, a measurement for the owner's phone: on the  */
+/* build workspace the thread count is clamped to its cores, so the numbers there are x86_64, 2 cores)              */
+
+static double p6h_diffuse_ms(const int round)
+{
+  int w = 0, h = 0;
+  MUST(dtb_render_size(0.25f, &w, &h));
+  uint8_t *buf = malloc((size_t)4 * w * h);
+  double best = INFINITY;
+  for(int run = 0; run < 3; run++)
+  {
+    // a small exposure change before each render: the pipe recomputes from exposure on (diffuse included)
+    char *e = g_strdup_printf("{\"exposure\": %g}", 0.5 + 0.1 * round + 0.02 * run);  // never a cached state
+    MUST(dtb_params_set("exposure", 0, e));
+    g_free(e);
+    MUST(dtb_history_seal());
+    const double t0 = now();
+    MUST(dtb_render_region(0, 0, w, h, 0.25f, buf));
+    best = fmin(best, (now() - t0) * 1000.0);
+  }
+  free(buf);
+  return best;
+}
+
+static int cmd_p6hdiffuse(const char *raw, const char *xmp, const char *outdir)
+{
+  (void)outdir;
+  MUST(dtb_open(raw, xmp));
+  if(dtb_preset_apply("diffuse", 0, "_builtin_lens deblur | medium") != DTB_OK)
+    MUST(dtb_preset_apply("diffuse", 0, "lens deblur | medium"));
+  MUST(dtb_set_enabled("diffuse", 0, 1));
+  MUST(dtb_history_seal());
+  JsonNode *info = jparse_owned(({ char *s = NULL; MUST(dtb_engine_info(&s)); s; }));
+  const int start = (int)json_object_get_int_member(json_node_get_object(info), "threads");
+  json_node_unref(info);
+  const int asked[2] = { 4, 8 };
+  for(int k = 0; k < 2; k++)
+  {
+    MUST(dtb_set_threads(asked[k]));
+    char *s = NULL;
+    MUST(dtb_engine_info(&s));
+    JsonNode *n = jparse_owned(s);
+    const int eff = (int)json_object_get_int_member(json_node_get_object(n), "threads");
+    json_node_unref(n);
+    const double ms = p6h_diffuse_ms(k);
+    fprintf(stdout, "RESULT diffuse (lens deblur | medium) at scale 0.25, best of 3 after an exposure change: %d threads asked, %d used: %.0f ms (this machine, not a phone)\n",
+            asked[k], eff, ms);
+    CHECK(isfinite(ms) && ms > 0, "no time");
+  }
+  MUST(dtb_set_threads(0));
+  fprintf(stdout, "RESULT engine started with %d threads\n", start);
+  MUST(dtb_close());
+  return g_fail;
+}

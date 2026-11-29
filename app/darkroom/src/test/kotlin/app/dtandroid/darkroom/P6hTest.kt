@@ -112,7 +112,7 @@ class P6hTest {
         assertEquals(40.0, ShapeRotate.rotated("gradient", 10.0, 30.0, true), 1e-9)
         assertEquals(10.0, ShapeRotate.rotated("circle", 10.0, 30.0, false), 1e-9)
         // across the -180/180 seam: the shortest turn, kept in the sliders' range
-        assertEquals(-20.0, ShapeRotate.delta(170.0, -170.0), 1e-9)
+        assertEquals(20.0, ShapeRotate.delta(170.0, -170.0), 1e-9)
         assertEquals(-170.0, ShapeRotate.rotated("ellipse", 170.0, 20.0, false), 1e-9)
         assertEquals(180.0, ShapeRotate.wrap(-180.0), 1e-9)
         // the axes taken back unchanged: not mirrored; x flipped (a mirror): mirrored; a quarter turn: not mirrored
@@ -229,5 +229,19 @@ class P6hTest {
         c.retouch.setScales(num = 2)
         waitFor("merge follows") { c.retouch.state.value.st!!.numScales == 2 && c.retouch.state.value.st!!.mergeFromScale == 2 }
         assertEquals(n0 + 4, c.state.value.history.items.size)
+    }
+
+    @Test fun checkerCornerMathsAsDesktop() {
+        val b = listOf(0.2, 0.25, 0.8, 0.25, 0.8, 0.75, 0.2, 0.75)
+        // the corner within the touch box, the nearest when two are; none elsewhere (desktop: 15 px of the preview)
+        assertEquals(0, ColorChecker.corner(b, 0.21, 0.26, 0.03, 0.04))
+        assertEquals(2, ColorChecker.corner(b, 0.79, 0.76, 0.03, 0.04))
+        assertEquals(-1, ColorChecker.corner(b, 0.5, 0.5, 0.03, 0.04))
+        val tight = listOf(0.5, 0.5, 0.52, 0.5, 0.52, 0.52, 0.5, 0.52)
+        assertEquals(1, ColorChecker.corner(tight, 0.519, 0.501, 0.05, 0.05))
+        // _update_bounding_box on the active node only
+        assertEquals(listOf(0.2, 0.25, 0.8, 0.25, 0.85, 0.7, 0.2, 0.75), ColorChecker.moved(b, 2, 0.05, -0.05).map { Math.round(it * 1e9) / 1e9 })
+        // desktop's report without its markup
+        assertEquals("Profile quality report: good\noutput ΔE: \tavg. 1.20", ColorChecker.plain("\n<b>Profile quality report: good</b>\noutput ΔE: \tavg. 1.20"))
     }
 }

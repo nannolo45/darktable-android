@@ -1,0 +1,101 @@
+{
+  "op": "negadoctor",
+  "reason": "brief P6h: desktop's seven pickers (negadoctor.c color_picker_apply: apply_auto_Dmin, _Dmax, _offset, _WB_low, _WB_high, _black, _exposure on the picked mean, min and max of the module's input over the area), module action pick {which}; one history item each. Desktop has no picker on paper grade (gamma) and paper gloss (soft clip): they stay sliders.",
+  "picker": [
+    {
+      "node": 6,
+      "label": "film material from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "film_material"
+        }
+      }
+    },
+    {
+      "node": 11,
+      "expect_label": "D max",
+      "label": "D max from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "D_max"
+        }
+      }
+    },
+    {
+      "node": 13,
+      "expect_label": "scan exposure bias",
+      "label": "scan exposure bias from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "offset"
+        }
+      }
+    },
+    {
+      "node": 18,
+      "label": "shadows color cast from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "shadows"
+        }
+      }
+    },
+    {
+      "node": 25,
+      "label": "highlights white balance from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "illuminant"
+        }
+      }
+    },
+    {
+      "node": 31,
+      "expect_label": "paper black (density correction)",
+      "label": "paper black from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "black"
+        }
+      }
+    },
+    {
+      "node": 35,
+      "expect_label": "print exposure adjustment",
+      "label": "print exposure from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "exposure"
+        }
+      }
+    }
+  ]
+}

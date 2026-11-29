@@ -513,6 +513,8 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     drv C52 p6hnega "P6h negadoctor's seven pickers: one item each, values read back, render changes; synthetic negative"
     for x in "$D"/p6h_nega_raw.xmp; do [ -f "$x" ] && parity C52 "$(basename "$x" .xmp)"; done
   fi
+  # brief P6h item 6: diffuse's render time with 4 and 8 threads (clamped to the machine's cores); a measurement
+  if want C54; then drv C54 p6hdiffuse "P6h diffuse with 4 and 8 threads asked (times of this machine)"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops

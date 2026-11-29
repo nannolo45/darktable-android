@@ -42,6 +42,8 @@ data class ProcessingUi(
     val memoryPending: Boolean = false,
     val speedRunning: String? = null,
     val speedText: String? = null,
+    /** brief P6h: "measure speed" also runs diffuse or sharpen with 8 threads against the app's (the fast cores) */
+    val diffuseThreads: Boolean = false,
 ) {
     val busy: Boolean get() = gpuBusy != null || speedRunning != null
 }
@@ -56,6 +58,7 @@ fun ProcessingScreen(
     onBack: () -> Unit,
     onCopyGpu: () -> Unit = {},
     onGpuForce: () -> Unit = {},
+    onDiffuseThreads: (Boolean) -> Unit = {},
 ) {
     val c = DtTheme.colors
     var confirmForce by remember { mutableStateOf(false) }
@@ -114,6 +117,10 @@ fun ProcessingScreen(
                 DtTextButton("measure speed", onMeasure, enabled = !ui.busy)
                 DtTextButton("copy", onCopy, enabled = ui.speedText != null && !ui.busy)
             }
+            ToggleControl("also diffuse with 8 threads", ui.diffuseThreads, !ui.busy) { onDiffuseThreads(!ui.diffuseThreads) }
+            Note("Brief P6h: diffuse or sharpen alone, on the CPU, first with the app's threads (the fast cores), then with " +
+                "8 threads on every core, to see whether 8 threads are faster for the slowest module on this phone. The " +
+                "app's setting does not change.")
             Note("Renders darktable's public test photo (fetched once from darktable's test set on GitHub, 16 MB) with the " +
                 "default edit and a heavier one, whole photo and 100 %, three times each, on the CPU and (when on) the " +
                 "GPU. Takes a few minutes. \"copy\" puts the times on the clipboard; nothing is sent.")

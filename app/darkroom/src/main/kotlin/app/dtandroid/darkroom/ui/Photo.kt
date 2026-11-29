@@ -175,6 +175,10 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     LaunchedEffect(gradKey, s.modules) { controller.gradLine.sync(gradKey) }
     val gradOn = controller.gradLine.active(s, glu) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn
     val currentGrad by rememberUpdatedState(gradOn)
+    // brief P6h: color calibration's colour checker frame: a finger near a corner moves that corner
+    val cku by controller.checker.state.collectAsState()
+    val checkerOn = controller.checker.active(s, cku) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn
+    val currentChecker by rememberUpdatedState(checkerOn)
     val gradWhy by rememberUpdatedState("active ${controller.gradLine.active(s, glu)}, crop tool ${tool != null}, draw $drawOn, picker ${s.picker != null}, retouch $retouchOn, perspective $perspOn")
     val guideLook = guideLook()
     // brief P3e: the tone equalizer's panel is open: a vertical one-finger drag on the photo edits the band under the finger
@@ -325,6 +329,16 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 ps = true
                             }
                         }
+                        // brief P6h: the finger goes to the colour checker's frame when it lands on a corner
+                        var ck = false
+                        if (currentChecker && currentTool == null && !draw && !rt && !ps && currentPicker == null) {
+                            val ds = currentFit * zoom
+                            val (kx, ky) = picturePoint(down.position)
+                            if (controller.checker.touchDown(kx.toDouble(), ky.toDouble(), (touch.toPx() / 2 / (iw * ds)).toDouble(), (touch.toPx() / 2 / (ih * ds)).toDouble())) {
+                                down.consume()
+                                ck = true
+                            }
+                        }
                         // brief P6g: the finger goes to graduated density's line when it lands on it
                         var gl = false
                         // brief P6h 1.2: away from the line, a finger held still for the long-press time draws a new
@@ -446,6 +460,21 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                         psLast = picturePoint(ch.position)
                                         val ds = currentFit * zoom
                                         controller.perspective.touchMove(psLast.first.toDouble(), psLast.second.toDouble(), ch.uptimeMillis, (slop / (iw * ds)).toDouble())
+                                    }
+                                    ev.changes.forEach { it.consume() }
+                                    continue
+                                }
+                            }
+                            if (ck) {
+                                if (pressed >= 2) {
+                                    controller.checker.touchCancel()
+                                    ck = false
+                                    maxPointers = max(maxPointers, pressed)
+                                } else {
+                                    val ch = ev.changes.firstOrNull { it.id == down.id }
+                                    if (ch != null && ch.pressed && ch.positionChanged()) {
+                                        val (kx, ky) = picturePoint(ch.position)
+                                        controller.checker.touchMove(kx.toDouble(), ky.toDouble())
                                     }
                                     ev.changes.forEach { it.consume() }
                                     continue
@@ -602,6 +631,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         if (draw) { controller.masks.touchUp(); return@awaitEachGesture }
                         if (ps) { controller.perspective.touchUp(psLast.first.toDouble(), psLast.second.toDouble(), upTime); return@awaitEachGesture }
                         if (gl) { controller.gradLine.touchUp(); return@awaitEachGesture }
+                        if (ck) { controller.checker.touchUp(); return@awaitEachGesture }
                         if (rt) {
                             val ds = currentFit * zoom
                             controller.retouch.touchUp(rtLast.first.toDouble(), rtLast.second.toDouble(), (touch.toPx() / 2 / (iw * ds)).toDouble(), (touch.toPx() / 2 / (ih * ds)).toDouble())
@@ -717,6 +747,8 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
             if (perspOn) drawPerspective(psu, left, top, imgW, imgH, guideLook)
             // brief P6g: graduated density's filter line with its two ends (moving under the finger while dragged)
             if (gradOn) (glu.live ?: glu.line)?.let { l -> drawGradLine(l, left, top, imgW, imgH, cropLook) }
+            // brief P6h: the colour checker's frame, corners and patch squares
+            if (checkerOn) drawChecker(cku, left, top, imgW, imgH, cropLook)
             tool?.line?.let { l -> drawStraightenLine(left + l[0] * imgW, top + l[1] * imgH, left + l[2] * imgW, top + l[3] * imgH, cropLook) }
         }
         // brief P2i: at fit nothing is said after a change; zoomed in, "rendering…" while the sharp region comes

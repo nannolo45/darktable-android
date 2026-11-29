@@ -200,6 +200,9 @@ object Processing {
         }
     }
 
+    /** brief P6h: the "also diffuse with 8 threads" switch of "measure speed" (for the app's run) */
+    fun setDiffuseThreads(on: Boolean) = _ui.update { it.copy(diffuseThreads = on) }
+
     fun measure(controller: DarkroomController, appVersion: String) {
         if (_ui.value.busy) return
         AppEngine.scope.launch {
@@ -216,7 +219,8 @@ object Processing {
                 )
                 controller.withEngine { e ->
                     val info = e.engineInfo()
-                    val r = SpeedBenchmark(e, raw, gpu, header + "threads: ${info.threads}").run { s -> _ui.update { it.copy(speedRunning = s) } }
+                    val tc = if (_ui.value.diffuseThreads) SpeedBenchmark.ThreadsCheck(AppEngine.pinning.value.cpus) else null
+                    val r = SpeedBenchmark(e, raw, gpu, header + "threads: ${info.threads}", threadsCheck = tc).run { s -> _ui.update { it.copy(speedRunning = s) } }
                     if (gpu) benchPerf = "measure speed:\n" + r.perf
                     val res = e.resourcesInfo()
                     r.text + "engine: ${res.describe()}\n" + String.format(Locale.ROOT, "RAW decodes since the app started: %d\n", res.mipmapFullDecodes)

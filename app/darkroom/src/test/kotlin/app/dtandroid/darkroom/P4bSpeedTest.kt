@@ -327,6 +327,23 @@ class P4bSpeedTest {
         assertTrue(cpuOnly.rows.all { it.device == "cpu" })
     }
 
+    /** Brief P6h item 6: "also diffuse with 8 threads": diffuse alone on the CPU with the app's threads, then 8; restored. */
+    @Test
+    fun benchmarkDiffuseThreadsCheck() = runBlocking<Unit> {
+        val (base, raw) = engine(tmp.root)
+        val g = FakeGpu(base, built = false)
+        val t0 = base.engineInfo().threads
+        base.setThreads(1)
+        val r = SpeedBenchmark(g, raw, gpu = false, threadsCheck = SpeedBenchmark.ThreadsCheck(emptyList(), many = 8)).run()
+        val d = r.rows.filter { it.edit == "diffuse" }
+        assertEquals(4, d.size)
+        assertEquals(listOf("fit", "100%", "fit", "100%"), d.map { it.view })
+        assertEquals("the app's threads first, then up to 8 (clamped to the start count)", listOf("cpu 1t", "cpu 1t", "cpu ${minOf(8, t0)}t", "cpu ${minOf(8, t0)}t"), d.map { it.device })
+        assertTrue(r.text.contains("diffuse = default + diffuse or sharpen alone"))
+        // not pinned before: the start-up count back (dtb_set_threads(0)), the setting unchanged
+        assertEquals(t0, base.engineInfo().threads)
+    }
+
     // ------------------------------------------------------------------ the test photo
 
     @Test

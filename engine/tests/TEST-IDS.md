@@ -77,6 +77,7 @@ Brief: the brief (`docs/briefs/`) that introduced it.
 | C51 | p6hchecker | dtb_test_p6h.c | P6h | color calibration's colour checker: chart list, box, calibrate (one item), accept (one item, matrix as answered), validate (no item); synthetic chart (tools/p6h-synthetic-images.py) dE lowered, a box off the chart worse; darktable-cli parity |
 | C52 | p6hnega | dtb_test_p6h.c | P6h | negadoctor's seven pickers: one item each, values read back, render changes; synthetic negative's film base; darktable-cli parity |
 | C53 | dtb_pickref p6h (tool) | dtb_pickref.c, pickref_checker_p6h.c, pickref_negadoctor_p6h.c | P6h | color calibration's colour checker (calibrate, validate; four charts, optimisations, boxes) against darktable's own process(); negadoctor's seven pickers against its callback |
+| C54 | p6hdiffuse | dtb_test_p6h.c | P6h | diffuse (lens deblur, medium) render time with 4 and 8 threads asked; a measurement (clamped to the machine's cores) |
 
 ## Shared ids
 
