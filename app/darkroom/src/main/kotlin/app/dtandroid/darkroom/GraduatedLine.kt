@@ -77,6 +77,7 @@ class GraduatedLine internal constructor(private val c: DarkroomController) {
         val l = u.line ?: return false
         if (u.key == null || c.state.value.readOnly) return false
         val which = hit(l, x, y, rx, ry)
+        Timeline.mark("darkroom: graduated line down (%.4f, %.4f) r (%.4f, %.4f) takes %d".format(x, y, rx, ry, which))
         if (which == 0) return false
         from = x to y
         _state.update { it.copy(dragging = which, live = l) }
@@ -97,6 +98,7 @@ class GraduatedLine internal constructor(private val c: DarkroomController) {
         val live = u.live
         val which = u.dragging
         from = null
+        Timeline.mark("darkroom: graduated line up, held $which, line $live")
         if (which == 0 || live == null || live == u.line) { _state.update { it.copy(dragging = 0, live = null) }; return }
         c.launch {
             try {

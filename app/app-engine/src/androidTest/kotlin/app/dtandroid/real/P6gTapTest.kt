@@ -181,6 +181,8 @@ class P6gTapTest {
         val p0 = c.state.value.preview!!.image
         val info = c.state.value.info!!
         val photo = compose.onAllNodesWithContentDescription("photo")[0]
+        val box = photo.fetchSemanticsNode().size
+        TestFiles.record(res, "t2_geometry", "photo node ${box.width} x ${box.height} px, picture ${info.width} x ${info.height}")
         photo.performTouchInput {
             // the picture at fit, centred in the photo's box (Photo.kt: fit = min(width / iw, height / ih))
             val fit = minOf(width.toFloat() / info.width, height.toFloat() / info.height)
@@ -188,9 +190,14 @@ class P6gTapTest {
             val from = at(line[2], line[3])
             val to = at(line[2], (line[3] + 0.2).coerceAtMost(0.95))
             down(from)
-            for (i in 1..12) moveTo(from + (to - from) * (i / 12f))
+            advanceEventTime(100)
+            for (i in 1..12) { moveTo(from + (to - from) * (i / 12f)); advanceEventTime(30) }
             up()
         }
+        compose.waitForIdle()
+        val g = c.gradLine.state.value
+        TestFiles.record(res, "t2_after_drag", "dragging ${g.dragging}, live ${g.live}, line ${g.line}, note ${g.note}, " +
+            "history items ${items(c)}, message ${c.state.value.message}")
         until("t2", "one history item") { items(c) == n0 + 1 }
         until("t2", "the rotation changed") { (mod(c, key).params["rotation"] as JsonPrimitive).doubleOrNull != r0 }
         until("t2", "the preview changes") { previewChanged(c, p0) }
