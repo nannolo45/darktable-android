@@ -37,6 +37,8 @@ data class GradLineUi(
     /** the line while the finger moves it */
     val live: List<Double>? = null,
     val note: String? = null,
+    /** the last finger that landed on the photo while the line was shown: where, and what it took (tests read it) */
+    val lastDown: String? = null,
 )
 
 class GraduatedLine internal constructor(private val c: DarkroomController) {
@@ -77,7 +79,9 @@ class GraduatedLine internal constructor(private val c: DarkroomController) {
         val l = u.line ?: return false
         if (u.key == null || c.state.value.readOnly) return false
         val which = hit(l, x, y, rx, ry)
-        Timeline.mark("darkroom: graduated line down (%.4f, %.4f) r (%.4f, %.4f) takes %d".format(x, y, rx, ry, which))
+        val d = "(%.4f, %.4f) r (%.4f, %.4f) takes %d".format(x, y, rx, ry, which)
+        Timeline.mark("darkroom: graduated line down $d")
+        _state.update { it.copy(lastDown = d) }
         if (which == 0) return false
         from = x to y
         _state.update { it.copy(dragging = which, live = l) }

@@ -196,7 +196,7 @@ class P6gTapTest {
         }
         compose.waitForIdle()
         val g = c.gradLine.state.value
-        TestFiles.record(res, "t2_after_drag", "dragging ${g.dragging}, live ${g.live}, line ${g.line}, note ${g.note}, " +
+        TestFiles.record(res, "t2_after_drag", "dragging ${g.dragging}, live ${g.live}, line ${g.line}, note ${g.note}, last down ${g.lastDown}, " +
             "history items ${items(c)}, message ${c.state.value.message}")
         until("t2", "one history item") { items(c) == n0 + 1 }
         until("t2", "the rotation changed") { (mod(c, key).params["rotation"] as JsonPrimitive).doubleOrNull != r0 }

@@ -2,6 +2,7 @@
 package app.dtandroid.darkroom
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.DarkroomLayout
@@ -43,6 +44,31 @@ abstract class P6gScreens : ScreenshotBase() {
         waitUntil("the line on the photo") { c.gradLine.active(c.state.value) }
         settle(c)
         capture("phone-${skin.key}-p6g-01-graduated-line")
+    }
+
+    /** Touch on the photo itself: a finger on the line's right end dragged down turns the line (one history item). */
+    @Test fun touchGraduatedLineOnThePhoto() {
+        if (skin != Skin.DARKTABLE) return
+        val g = InstanceKey("graduatednd", 0)
+        val c = show(tokens = tokens) { setEnabled(g, true); setParam(g, "density", JsonPrimitive(2.0)); toggleExpanded(g) }
+        settle(c)
+        waitUntil("the line on the photo") { c.gradLine.active(c.state.value) }
+        val line = c.gradLine.state.value.line!!
+        val info = c.state.value.info!!
+        val items0 = c.state.value.history.items.size
+        compose.onAllNodesWithContentDescription("photo")[0].performTouchInput {
+            val fit = minOf(width.toFloat() / info.width, height.toFloat() / info.height)
+            fun at(fx: Double, fy: Double) = Offset(width / 2f + ((fx - 0.5) * info.width * fit).toFloat(), height / 2f + ((fy - 0.5) * info.height * fit).toFloat())
+            val from = at(line[2], line[3])
+            val to = at(line[2], line[3] + 0.2)
+            down(from); advanceEventTime(100)
+            for (i in 1..12) { moveTo(from + (to - from) * (i / 12f)); advanceEventTime(30) }
+            up()
+        }
+        settle(c)
+        waitUntil("one item (last down ${c.gradLine.state.value.lastDown})") { c.state.value.history.items.size == items0 + 1 }
+        val rot = (c.state.value.modules.first { it.key == g }.params["rotation"] as? JsonPrimitive)?.doubleOrNull ?: 0.0
+        assertTrue("turned: $rot", rot < -1.0)
     }
 
     @Test fun shot02HarmonizerAnalyzed() {
