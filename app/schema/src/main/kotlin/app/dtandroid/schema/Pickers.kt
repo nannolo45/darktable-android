@@ -60,6 +60,12 @@ data class PickerAction(
     val results: Map<String, String> = emptyMap(),
     /** another action of the same module used when these settings hold (the neutral case) */
     val instead: Instead? = null,
+    /**
+     * Brief P6g: an argument the app keeps per module instance between picks, as desktop keeps it in the module's
+     * panel (color balance's patches): passed as this argument when the app has it, and taken from the result of the
+     * same name after each pick ([PickerAction.withPanelState]).
+     */
+    val panelState: String? = null,
 ) {
     data class Instead(val whenSettings: Map<String, JsonPrimitive>, val name: String)
 
@@ -82,6 +88,10 @@ data class PickerAction(
         val name = instead?.takeIf { i -> i.whenSettings.all { (k, v) -> PickerSetting.same(setting(k), v) } }?.name ?: name
         return name to JsonObject(out)
     }
+
+    /** Brief P6g: [args] with the panel state the app keeps for the instance ([panelState]), when there is one. */
+    fun withPanelState(args: JsonObject, state: JsonElement?): JsonObject =
+        if (panelState == null || state == null) args else JsonObject(args + (panelState to state))
 }
 
 /**

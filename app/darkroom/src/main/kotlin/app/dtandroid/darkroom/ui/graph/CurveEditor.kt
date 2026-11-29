@@ -235,6 +235,8 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
     val nowView by rememberUpdatedState(view)
     val nowType by rememberUpdatedState(type)
     val lastTap = remember { mutableLongStateOf(0L) }
+    // brief P6g: rgb curve, the last two-finger tap (two of them reset the zoom)
+    val lastTwoTap = remember { mutableLongStateOf(0L) }
     val scope = rememberCoroutineScope()
     val mayEdit = editable
     val note = if (!mayEdit && !ctx.readOnly) "this curve has no effect with linked channels; double tap the graph to edit it" else null
@@ -305,6 +307,9 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
                         }
                         var off = false
                         var pinchFrom: Pair<Offset, Float>? = null
+                        // brief P6g: where the two fingers started, to tell a two-finger tap (zoom reset) from a pinch
+                        var pinchStart: Pair<Offset, Float>? = null
+                        var pinchMoved = false
                         do {
                             val e = awaitPointerEvent()
                             up = e.changes.maxOf { it.uptimeMillis }
@@ -319,7 +324,9 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
                                 val centre = (a + b) / 2f
                                 val span = (a - b).getDistance().coerceAtLeast(1f)
                                 val last = pinchFrom
-                                if (last != null) {
+                                val st = pinchStart ?: (centre to span).also { pinchStart = it }
+                                if ((centre - st.first).getDistance() > vc.touchSlop || kotlin.math.abs(span - st.second) > vc.touchSlop) pinchMoved = true
+                                if (last != null && pinchMoved) {
                                     val nv = CurveScale.pinch(GraphViews.view(ctx.key, ch), sx(last.first), sy(last.first), sx(centre), sy(centre), (span / last.second).toDouble())
                                     GraphViews.zoom[ctx.key] = nv
                                 }
@@ -349,7 +356,18 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
                         } while (e.changes.any { it.pressed })
                         longPress?.cancel()
                         held = -1
-                        if (pinched) { lastTap.longValue = 0L; return@awaitEachGesture }
+                        if (pinched) {
+                            lastTap.longValue = 0L
+                            // brief P6g: two fingers tapped twice: the zoom back to the whole graph (P6f's open question;
+                            // a one-finger double tap resets the channel's curve, as on every curve graph)
+                            if (!pinchMoved) {
+                                if (lastTwoTap.longValue > 0L && up - lastTwoTap.longValue <= vc.doubleTapTimeoutMillis + vc.longPressTimeoutMillis) {
+                                    GraphViews.zoom.remove(ctx.key)
+                                    lastTwoTap.longValue = 0L
+                                } else lastTwoTap.longValue = up
+                            } else lastTwoTap.longValue = 0L
+                            return@awaitEachGesture
+                        }
                         if (longPressed) return@awaitEachGesture // the node was removed by the long press
                         if (!mayEdit) { lastTap.longValue = up; return@awaitEachGesture }
                         if (!moved && sel < 0 && add != null) {

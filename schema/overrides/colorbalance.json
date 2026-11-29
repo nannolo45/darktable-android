@@ -1,0 +1,141 @@
+{
+  "op": "colorbalance",
+  "reason": "brief P6g: the nine pickers of color balance as colorbalance.c color_picker_apply (module action pick {which}): contrast fulcrum (grey), the lift, gamma and gain factors (luma patches: darkest, mean, brightest picked), the lift, gamma and gain hue pickers (neutralize: color patches), \"optimize luma\" and \"neutralize colors\" (the patches kept, the area for those not picked). Desktop keeps the patches in its panel until the module is reset; the app keeps them per instance (panel_state \"patches\") and passes them with each pick.",
+  "picker": [
+    {
+      "node": 5,
+      "expect_label": "contrast fulcrum",
+      "label": "contrast fulcrum from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "grey"
+        },
+        "panel_state": "patches"
+      }
+    },
+    {
+      "node": 8,
+      "expect_label": "factor",
+      "label": "shadows factor from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "lift_factor"
+        },
+        "panel_state": "patches"
+      }
+    },
+    {
+      "node": 9,
+      "expect_label": "hue",
+      "label": "neutralize the shadows from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "lift_hue"
+        },
+        "panel_state": "patches"
+      }
+    },
+    {
+      "node": 15,
+      "expect_label": "factor",
+      "label": "mid-tones factor from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "gamma_factor"
+        },
+        "panel_state": "patches"
+      }
+    },
+    {
+      "node": 16,
+      "expect_label": "hue",
+      "label": "neutralize the mid-tones from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "gamma_hue"
+        },
+        "panel_state": "patches"
+      }
+    },
+    {
+      "node": 22,
+      "expect_label": "factor",
+      "label": "highlights factor from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "gain_factor"
+        },
+        "panel_state": "patches"
+      }
+    },
+    {
+      "node": 23,
+      "expect_label": "hue",
+      "label": "neutralize the highlights from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "gain_hue"
+        },
+        "panel_state": "patches"
+      }
+    },
+    {
+      "node": 29,
+      "expect_label": "optimize luma",
+      "label": "optimize luma from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "optimize_luma"
+        },
+        "panel_state": "patches"
+      }
+    },
+    {
+      "node": 30,
+      "expect_label": "neutralize colors",
+      "label": "neutralize colors from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "pick",
+        "args": {
+          "which": "neutralize_colors"
+        },
+        "panel_state": "patches"
+      }
+    }
+  ]
+}

@@ -175,6 +175,12 @@ data class DarkroomState(
      * configuration: for the app's run, every photo; a key not here has its default.
      */
     val pickerSettings: Map<String, JsonPrimitive> = emptyMap(),
+    /**
+     * Brief P6g: what a module's panel remembers between picks on desktop (color balance's patches), by instance and
+     * argument name ([app.dtandroid.schema.PickerAction.panelState]); for the app's run, cleared by the module's reset
+     * (desktop's gui_reset).
+     */
+    val panelState: Map<Pair<InstanceKey, String>, kotlinx.serialization.json.JsonElement> = emptyMap(),
     /** Brief P3c deliverable 5: the answers of the list actions of action lists (input profiles, ...), by instance and control */
     val actionLists: Map<Pair<InstanceKey, Int>, kotlinx.serialization.json.JsonElement> = emptyMap(),
     /** Brief P3c: the page chosen in a module's tabs, by instance and tabs control (a picker reads its channel there) */

@@ -177,6 +177,11 @@ private fun ControlBody(c: Control, ctx: PanelContext) {
             // brief P3e-b: colour equalizer's sliders of the tab the graph shows
             val page = c.pages.getOrNull(ctx.controller.tabPage(ctx.state, ctx.key, BandHost.tabsId(ctx.module) ?: -1))
             if (page != null) for (child in page.children) ControlView(child, ctx)
+        } else if (c.id in ctx.module.rawPages) {
+            // brief P6g: the page desktop's reload_defaults shows for this image (raw denoise: raw or not)
+            val isRaw = ctx.state.info?.imageClass?.let { it != app.dtandroid.engine.api.ImageClass.NONRAW } ?: true
+            val want = ctx.module.rawPages.getValue(c.id).page(isRaw)
+            Controls(c.pages.filter { it.id == want }, ctx)
         } else Controls(c.pages, ctx)
         is Control.Page -> Controls(c.children, ctx)
         is Control.Group -> Controls(c.children, ctx)

@@ -1,6 +1,6 @@
 {
   "op": "colorharmonizer",
-  "reason": "brief P2j. the saturation sliders hue 1..4 write node_saturation[i] directly (_node_saturation_changed, src/iop/colorharmonizer.c) and are shown for the nodes of the rule (_update_visibility: the rule's node count, in custom mode num_custom_nodes; the extractor's sweep did not see custom mode with fewer nodes). The vectorscope sync only steers desktop's vectorscope (a configuration key, not a parameter) and is not shown. The anchor hue and the custom node hues show RYB degrees and store darktable UCS hue through two 720-entry tables that _build_hue_luts computes at load (_anchor_hue_slider_changed, _custom_hue_changed, gui_update with _ucs_to_ryb_fast / _ryb_to_ucs_fast); hue_tables are those tables as tools/colorharmonizer-hue-tables.py computes them with upstream's own code, and the custom hue rows show in custom mode for the first num_custom_nodes nodes (_update_visibility). Brief P6a: the anchor hue and the four custom hue pickers set the hue (UCS) from the picked colour as colorharmonizer.c color_picker_apply (module action pick_hue). \"analyze\" (a hue histogram desktop's process() collects) and \"import\" are not built.",
+  "reason": "brief P2j. the saturation sliders hue 1..4 write node_saturation[i] directly (_node_saturation_changed, src/iop/colorharmonizer.c) and are shown for the nodes of the rule (_update_visibility: the rule's node count, in custom mode num_custom_nodes; the extractor's sweep did not see custom mode with fewer nodes). The vectorscope sync only steers desktop's vectorscope (a configuration key, not a parameter) and is not shown. The anchor hue and the custom node hues show RYB degrees and store darktable UCS hue through two 720-entry tables that _build_hue_luts computes at load (_anchor_hue_slider_changed, _custom_hue_changed, gui_update with _ucs_to_ryb_fast / _ryb_to_ucs_fast); hue_tables are those tables as tools/colorharmonizer-hue-tables.py computes them with upstream's own code, and the custom hue rows show in custom mode for the first num_custom_nodes nodes (_update_visibility). Brief P6a: the anchor hue and the four custom hue pickers set the hue (UCS) from the picked colour as colorharmonizer.c color_picker_apply (module action pick_hue). Brief P6g: \"analyze\" sets the rule and the anchor hue from the hue histogram of the module's input as _auto_detect_callback (module action analyze); \"import\" reads desktop's vectorscope guide, which the phone does not have, and is hidden.",
   "bind_param": [
     {
       "node": 30,
@@ -1101,6 +1101,10 @@
       "node": 23,
       "expect_label": "vectorscope two-way sync",
       "reason": "desktop's vectorscope overlay only (configuration plugins/darkroom/colorharmonizer/sync_to_vectorscope); the phone has no vectorscope"
+    },
+    {
+      "node": 24,
+      "reason": "\"import\" (set from vectorscope): reads the harmony guide of desktop's vectorscope (dt_lib_histogram_get_harmony); the phone has no vectorscope"
     }
   ],
   "computed": [
@@ -2662,6 +2666,15 @@
         "args": {
           "which": 3
         }
+      }
+    }
+  ],
+  "action_button": [
+    {
+      "node": 2,
+      "label": "analyze",
+      "action": {
+        "name": "analyze"
       }
     }
   ]

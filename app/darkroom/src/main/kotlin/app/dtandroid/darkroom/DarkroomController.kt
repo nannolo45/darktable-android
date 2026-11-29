@@ -440,6 +440,7 @@ class DarkroomController(
         masksOrNull?.reset() // brief P3d: another photo: no drawing, no sheet, no module chosen
         retouchOrNull?.reset() // brief P3m: the same for retouch's tools
         perspectiveOrNull?.reset() // brief P3n: the same for rotate and perspective's structure
+        gradLineOrNull?.reset() // brief P6g: graduated density's line
         // told after the state says no photo is open, so the source sees the photo as closed
         if (left != null) source?.left(left)
     }
@@ -502,6 +503,7 @@ class DarkroomController(
             masksOrNull?.reset()
             retouchOrNull?.reset()
             perspectiveOrNull?.reset()
+            gradLineOrNull?.reset()
             if (left != null) source?.left(left)
         }
     }
@@ -853,7 +855,13 @@ class DarkroomController(
 
     suspend fun setEnabled(key: InstanceKey, enabled: Boolean) = change { engine.setEnabled(key.op, key.priority, enabled) }
 
-    suspend fun reset(key: InstanceKey) = change { engine.moduleReset(key.op, key.priority) }
+    suspend fun reset(key: InstanceKey) = change {
+        engine.moduleReset(key.op, key.priority)
+        // brief P6g: desktop's gui_reset forgets what the panel remembered (color balance's patches)
+        _state.update { s -> s.copy(panelState = s.panelState.filterKeys { it.first != key }) }
+        // brief P6g: and rgb curve's zoom (rgbcurve.c gui_reset: zoom 1, no offsets)
+        app.dtandroid.darkroom.ui.graph.GraphViews.zoom.remove(key)
+    }
 
     /** A list entry, a switch, or an override button: one history step. */
     suspend fun setParam(key: InstanceKey, path: String, value: JsonPrimitive) = change {
@@ -1868,7 +1876,9 @@ class DarkroomController(
                 p.controlId <= ParametricMasks.PICK_BASE -> changed = parametric.pickLocked(engine, key, p.controlId, sel.area, sel.point)
                 action != null -> {
                     val s = _state.value
-                    val (name, args) = action.call(sel, { k -> settingValue(s, key.op, k) }, { t -> pickerTab(s, key, t) })
+                    val (name, args0) = action.call(sel, { k -> settingValue(s, key.op, k) }, { t -> pickerTab(s, key, t) })
+                    // brief P6g: the panel's memory between picks (color balance's patches)
+                    val args = action.withPanelState(args0, action.panelState?.let { s.panelState[key to it] })
                     Timeline.mark("darkroom: picker ${key.op} $name ${args.toString().take(200)}")
                     // rgb curve: the action and the clean-up of its nodes are one history item (one group)
                     val grouped = key.op == "rgbcurve"
@@ -1885,6 +1895,9 @@ class DarkroomController(
                     // desktop shows some results in the settings (exposure's measured lightness)
                     for ((field, settingKey) in action.results) {
                         (r?.get(field) as? JsonPrimitive)?.let { v -> _state.update { it.copy(pickerSettings = it.pickerSettings + (settingKey to v)) } }
+                    }
+                    action.panelState?.let { ps ->
+                        r?.get(ps)?.let { v -> _state.update { it.copy(panelState = it.panelState + ((key to ps) to v)) } }
                     }
                 }
                 slider != null -> {
@@ -2913,6 +2926,14 @@ class DarkroomController(
 
     /** Rotate and perspective's structure, fit and the finger on the photo (Perspective.kt). */
     val perspective: Perspective get() = perspectiveLazy.value
+
+    // ------------------------------------------------------------------ brief P6g: graduated density's line on the photo
+
+    private val gradLineLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { GraduatedLine(this) }
+    private val gradLineOrNull: GraduatedLine? get() = if (gradLineLazy.isInitialized()) gradLineLazy.value else null
+
+    /** Graduated density's filter line and the finger on the photo (GraduatedLine.kt). */
+    val gradLine: GraduatedLine get() = gradLineLazy.value
 
     private val lutLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { Lut(this) }
     private val lutLazyInit: Boolean get() = lutLazy.isInitialized()

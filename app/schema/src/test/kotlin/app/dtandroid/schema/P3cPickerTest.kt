@@ -48,10 +48,11 @@ class P3cPickerTest {
         assertNull("show color only shows the values", m("rgbcurve").pickers.getValue(6).action)
         assertEquals("spot", m("channelmixerrgb").pickers.getValue(6).action!!.name)
         // pickers without an engine action are not built (shown greyed out). Brief P6a built colour zones' "create
-        // curve" and rgb levels' "auto region" (changed on purpose): spektrafilm's and graduated density's stay
+        // curve" and rgb levels' "auto region" (changed on purpose); brief P6g built spektrafilm's (changed on purpose):
+        // graduated density's hue picker stays
         assertNotNull(m("colorzones").pickers[7])
         assertNotNull(m("rgblevels").pickers[12])
-        assertNull(m("spektrafilm").pickers[100])
+        assertEquals("pick", m("spektrafilm").pickers.getValue(100).action!!.name)
         assertNull(m("graduatednd").pickers[3])
     }
 

@@ -1,6 +1,6 @@
 {
   "op": "basicadj",
-  "reason": "brief P6a: the middle gray picker as basicadj.c color_picker_apply (module action pick_grey). \"auto\" and its area picker (auto exposure from the histogram desktop's process() computes on the preview pipe) are not built.",
+  "reason": "brief P6a: the middle gray picker as basicadj.c color_picker_apply (module action pick_grey). Brief P6g: \"auto\" and its area tool set exposure, brightness, contrast, black level and highlight compression as process()'s _auto_exposure does on the module's input (module action auto; the area as desktop's region tool).",
   "picker": [
     {
       "node": 5,
@@ -11,6 +11,26 @@
       ],
       "action": {
         "name": "pick_grey"
+      }
+    },
+    {
+      "node": 10,
+      "label": "auto exposure from an area",
+      "kinds": [
+        "area"
+      ],
+      "action": {
+        "name": "auto"
+      }
+    }
+  ],
+  "action_button": [
+    {
+      "node": 9,
+      "expect_label": "auto",
+      "label": "auto",
+      "action": {
+        "name": "auto"
       }
     }
   ]
