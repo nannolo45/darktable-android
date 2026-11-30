@@ -6,7 +6,9 @@
  *   p8corient <raw> <xmp or -> <outdir>  C58: a photo with an EXIF
  *                                    orientation, opened with the given XMP
  *                                    (or "-": no XMP, the default edit as on
- *                                    import). Prints the image_info and
+ *                                    import). Checks image_info's
+ *                                    "orientation" (the file name ends in the
+ *                                    EXIF orientation). Prints the image_info and
  *                                    render sizes and the preview pipe's
  *                                    size; writes the full render
  *                                    (bridge.ppm), a JPEG export
@@ -25,9 +27,16 @@ static int cmd_p8corient(const char *raw, const char *xmp, const char *outdir)
   JsonObject *im = json_node_get_object(ii);
   int w = 0, h = 0;
   MUST(dtb_render_size(1.0f, &w, &h));
-  fprintf(stdout, "RESULT info %ldx%ld raw %ldx%ld\n",
+  const long orient = json_object_has_member(im, "orientation") ? (long)json_object_get_int_member(im, "orientation") : -9;
+  fprintf(stdout, "RESULT info %ldx%ld raw %ldx%ld orientation %ld\n",
           (long)json_object_get_int_member(im, "width"), (long)json_object_get_int_member(im, "height"),
-          (long)json_object_get_int_member(im, "raw_width"), (long)json_object_get_int_member(im, "raw_height"));
+          (long)json_object_get_int_member(im, "raw_width"), (long)json_object_get_int_member(im, "raw_height"), orient);
+  // the fixtures' names end in their EXIF orientation: 6 is darktable's
+  // ORIENTATION_ROTATE_CW_90_DEG (5), 8 its ORIENTATION_ROTATE_CCW_90_DEG (6)
+  const char *dot = strrchr(raw, '.');
+  const char tag = (dot && dot > raw) ? dot[-1] : '?';
+  const long want = tag == '6' ? 5 : tag == '8' ? 6 : tag == '1' ? 0 : -9;
+  CHECK(want == -9 || orient == want, "image_info orientation %ld, expected %ld for EXIF orientation %c", orient, want, tag);
   CHECK(json_object_get_int_member(im, "width") == w && json_object_get_int_member(im, "height") == h,
         "image_info size differs from render_size");
   json_node_unref(ii);
