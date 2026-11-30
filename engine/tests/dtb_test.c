@@ -2707,7 +2707,7 @@ static void render_to(const char *outdir, const char *name)
  * leaves no trace: the history as before, and in the XMP no
  * "darktable|style|" tag and the change timestamp of before. Kept: the tag is
  * there. Undo of a kept style keeps the tag, as desktop's undo does. */
-static gchar *xmp_attr(const char *text, const char *attr)
+static gchar *p8b_xmp_attr(const char *text, const char *attr)
 {
   const char *p = text ? strstr(text, attr) : NULL;
   if(!p) return g_strdup("(absent)");
@@ -2718,7 +2718,7 @@ static gchar *xmp_attr(const char *text, const char *attr)
   return q ? g_strndup(p, q - p) : g_strdup("(unterminated)");
 }
 
-static gchar *write_read_xmp(const char *outdir, const char *name)
+static gchar *p8b_write_read_xmp(const char *outdir, const char *name)
 {
   char *f = path_join(outdir, name);
   MUST(dtb_xmp_write(f));
@@ -2751,9 +2751,9 @@ static int cmd_stylecancel(const char *raw, const char *xmp, const char *outdir)
   int e0 = 0;
   const int n0 = history_count(&e0);
   char *mods0 = get_modules_str();
-  gchar *x0 = write_read_xmp(outdir, "p8b_before.xmp");
+  gchar *x0 = p8b_write_read_xmp(outdir, "p8b_before.xmp");
   CHECK(x0 && !strstr(x0, "darktable|style|"), "the photo has a style tag before the test");
-  gchar *stamp0 = xmp_attr(x0, "darktable:change_timestamp");
+  gchar *stamp0 = p8b_xmp_attr(x0, "darktable:change_timestamp");
   g_usleep(1100000); // a change now would have another timestamp (seconds)
 
   // tried on and cancelled
@@ -2768,8 +2768,8 @@ static int cmd_stylecancel(const char *raw, const char *xmp, const char *outdir)
   char *mods2 = get_modules_str();
   CHECK(n2 == n0 && e2 == e0, "a cancelled group left history items (%d/%d -> %d/%d)", n0, e0, n2, e2);
   CHECK(!strcmp(mods0, mods2), "a cancelled group changed the modules");
-  gchar *x1 = write_read_xmp(outdir, "p8b_cancelled.xmp");
-  gchar *stamp1 = xmp_attr(x1, "darktable:change_timestamp");
+  gchar *x1 = p8b_write_read_xmp(outdir, "p8b_cancelled.xmp");
+  gchar *stamp1 = p8b_xmp_attr(x1, "darktable:change_timestamp");
   CHECK(x1 && !strstr(x1, "darktable|style|"), "a cancelled style left its tag in the XMP");
   CHECK(!strcmp(stamp0, stamp1), "a cancelled style changed the change timestamp (%s -> %s)", stamp0, stamp1);
   fprintf(stdout, "RESULT cancelled: history %d -> %d -> %d items, change timestamp %s -> %s\n", n0, n1, n2, stamp0, stamp1);
@@ -2787,13 +2787,13 @@ static int cmd_stylecancel(const char *raw, const char *xmp, const char *outdir)
   MUST(dtb_history_group_end(1));
   int e3 = 0;
   CHECK(history_count(&e3) == n1, "the kept group differs from the tried one");
-  gchar *x2 = write_read_xmp(outdir, "p8b_kept.xmp");
+  gchar *x2 = p8b_write_read_xmp(outdir, "p8b_kept.xmp");
   CHECK(x2 && strstr(x2, "darktable|style|") != NULL, "a kept style has no tag in the XMP");
   // undo: the history goes back, the tag stays (desktop's undo, libs/history.c, keeps tags)
   MUST(dtb_undo());
   int e4 = 0;
   CHECK(history_count(&e4) == n0, "undo of the kept style is not one step");
-  gchar *x3 = write_read_xmp(outdir, "p8b_undone.xmp");
+  gchar *x3 = p8b_write_read_xmp(outdir, "p8b_undone.xmp");
   CHECK(x3 && strstr(x3, "darktable|style|") != NULL, "undo dropped the style tag (desktop keeps it)");
   fprintf(stdout, "RESULT kept: tagged; undone: history %d items, tag kept as on desktop\n", n0);
 
