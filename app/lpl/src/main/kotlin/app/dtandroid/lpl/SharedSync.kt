@@ -728,6 +728,6 @@ class SharedSync(
         /** brief P6j: how soon an update waiting for its server is tried again while the app is open */
         const val RETRY_MS = 10_000L
         /** brief P6j: bodies fetched together (LPL has no call for several items; PLAN.md 4.5 is not changed) */
-        const val PARALLEL = 1
+        const val PARALLEL = 4
     }
 }
