@@ -43,7 +43,7 @@ class P8aScenarioTest {
 
     private fun waitFor(what: String, ms: Long = 120_000, cond: () -> Boolean) {
         val end = System.currentTimeMillis() + ms
-        while (!cond()) { if (System.currentTimeMillis() > end) throw AssertionError("timed out: $what"); Thread.sleep(20) }
+        while (!cond()) { if (System.currentTimeMillis() > end) throw AssertionError("timed out: $what (library: ${AppLibrary.state.value.note}; darkroom: ${AppHost.controller.schedulerState()})"); Thread.sleep(20) }
     }
 
     @Test

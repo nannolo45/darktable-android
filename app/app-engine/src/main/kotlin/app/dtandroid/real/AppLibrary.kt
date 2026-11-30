@@ -148,7 +148,8 @@ object AppLibrary {
         if (AppHost.engineReady() == null) return "darktable's engine did not start"
         val error = try {
             withContext(Dispatchers.IO) { File(img.xmpPath).parentFile?.mkdirs() }
-            AppHost.controller.bg("metadata") { e -> e.metadataSet(img.path, img.xmpPath, values) }
+            // a few milliseconds, asked by the user: foreground work (background work waits for the darkroom to be quiet)
+            AppHost.controller.withEngine { e -> e.metadataSet(img.path, img.xmpPath, values) }
             null
         } catch (e: EngineException) {
             if (e.error == EngineError.READ_ONLY) "this photo's edit was made with a newer darktable: its sidecar is not changed here"
