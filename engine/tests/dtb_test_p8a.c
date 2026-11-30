@@ -47,6 +47,13 @@ static JsonObject *p8a_get(const char *raw, const char *xmp, JsonNode **keep)
   return json_node_get_object(*keep);
 }
 
+/* a member as a string, "(null)" when it is null or missing (never NULL: printed and compared) */
+static const char *p8a_str(JsonObject *o, const char *k)
+{
+  if(!o || !json_object_has_member(o, k) || json_object_get_null_member(o, k)) return "(null)";
+  return json_object_get_string_member(o, k);
+}
+
 static gboolean p8a_has_tag(JsonObject *o, const char *t)
 {
   JsonArray *a = json_object_get_array_member(o, "tags");
@@ -91,6 +98,8 @@ static int cmd_p8ameta(const char *raw, const char *xmp, const char *outdir)
     CHECK(text && strstr(text, "places|Europe|harbour"), "the sidecar has no hierarchical tag");
     CHECK(text && strstr(text, "harbour at dawn"), "the sidecar has no title");
     CHECK(text && strstr(text, "acdsee:notes"), "the sidecar has no notes");
+    CHECK(text && strstr(text, "a photographer"), "the sidecar has no creator");
+    CHECK(text && strstr(text, "boats and fog"), "the sidecar has no description");
     g_free(text);
   }
   // darktable reads it back: a session opened on the file (image_info) and dtb_metadata_get
@@ -115,9 +124,9 @@ static int cmd_p8ameta(const char *raw, const char *xmp, const char *outdir)
     {
       CHECK(json_object_get_int_member(o, "rating") == 3, "metadata_get rating");
       CHECK(p8a_has_tag(o, "places|Europe|harbour") && p8a_has_tag(o, "subjects|boats"), "metadata_get tags");
-      CHECK(!strcmp(json_object_get_string_member(o, "title"), "harbour at dawn"), "metadata_get title");
-      CHECK(!strcmp(json_object_get_string_member(o, "notes"), "print 30x40"), "metadata_get notes");
-      CHECK(!strcmp(json_object_get_string_member(o, "creator"), "a photographer"), "metadata_get creator");
+      CHECK(!strcmp(p8a_str(o, "title"), "harbour at dawn"), "metadata_get title: %s", p8a_str(o, "title"));
+      CHECK(!strcmp(p8a_str(o, "notes"), "print 30x40"), "metadata_get notes: %s", p8a_str(o, "notes"));
+      CHECK(!strcmp(p8a_str(o, "creator"), "a photographer"), "metadata_get creator: %s", p8a_str(o, "creator"));
       json_node_unref(k);
     }
   }
@@ -133,7 +142,7 @@ static int cmd_p8ameta(const char *raw, const char *xmp, const char *outdir)
     CHECK(o && json_array_get_length(json_object_get_array_member(o, "color_labels")) == 2, "labels kept by a rating change");
     CHECK(o && p8a_has_tag(o, "subjects|boats") && !p8a_has_tag(o, "places|Europe|harbour"), "tags replaced");
     CHECK(o && json_object_get_null_member(o, "title"), "title cleared");
-    CHECK(o && !strcmp(json_object_get_string_member(o, "description"), "boats and fog"), "description kept");
+    CHECK(o && !strcmp(p8a_str(o, "description"), "boats and fog"), "description kept: %s", p8a_str(o, "description"));
     if(k) json_node_unref(k);
   }
 
@@ -143,8 +152,21 @@ static int cmd_p8ameta(const char *raw, const char *xmp, const char *outdir)
   int end_before = 0;
   const int hist_before = history_count(&end_before);
   MUST(dtb_close());
+  gchar *edit_text = NULL;
+  g_file_get_contents(edit, &edit_text, NULL, NULL);
+  const gboolean had_rights = edit_text && strstr(edit_text, "<dc:rights>") != NULL;
+  g_free(edit_text);
   MUST(dtb_metadata_set(raw, edit, "{\"rating\": 5, \"color_labels\": [2]}"));
   CHECK(p8a_entries(edit) == entries_before, "history entries changed: %d -> %d", entries_before, p8a_entries(edit));
+  // the desktop sidecar's own metadata (darktable-tests' edit has dc:rights and dc:publisher) survive the rewrite
+  if(had_rights)
+  {
+    gchar *after = NULL;
+    g_file_get_contents(edit, &after, NULL, NULL);
+    CHECK(after && strstr(after, "<dc:rights>") && strstr(after, "<dc:publisher>"), "the edit's rights or publisher were lost");
+    g_free(after);
+    fprintf(stdout, "RESULT the desktop sidecar's rights and publisher kept\n");
+  }
   MUST(dtb_open(raw, edit));
   int end_after = 0;
   CHECK(history_count(&end_after) == hist_before && end_after == end_before, "the session's history after a rating change");

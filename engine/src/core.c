@@ -19,6 +19,7 @@
 #include "dtb_internal.h"
 
 #include "common/database.h"
+#include "common/metadata.h"
 #include "common/styles.h"
 #include "control/conf.h"
 #include "imageio/imageio_common.h"
@@ -250,6 +251,19 @@ int dtb_init_ex(const dtb_paths_t *p, int threads, const char *options_json)
     if(g_file_test(styledir, G_FILE_TEST_IS_DIR)) dt_import_default_styles(styledir);
     g_free(styledir);
     dtb__tlog("init.default_styles", t0);
+  }
+  // brief P8a: the metadata editor's fields (title, description, creator, publisher, rights, notes) are read from a
+  // sidecar like rating, labels and tags. With write_sidecar_files=never darktable imports a field only when its
+  // "plugins/lighttable/metadata/<name>_flag" has DT_METADATA_FLAG_IMPORTED (common/metadata.c,
+  // dt_metadata_set_import), and the bridge's fresh configuration has no such keys: every XMP the bridge read and
+  // wrote again lost those fields. Desktop darktable sets the flag by default (_set_default_import_flag).
+  for(GList *m = dt_metadata_get_list(); m; m = g_list_next(m))
+  {
+    const dt_metadata_t *md = (const dt_metadata_t *)m->data;
+    if(md->internal) continue;
+    gchar *key = g_strdup_printf("plugins/lighttable/metadata/%s_flag", dt_metadata_get_tag_subkey(md->tagname));
+    dt_conf_set_int(key, dt_conf_get_int(key) | DT_METADATA_FLAG_IMPORTED);
+    g_free(key);
   }
   dtb__times_install();
   dtb_inited = TRUE;
