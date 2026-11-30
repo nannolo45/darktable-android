@@ -73,7 +73,8 @@ class SyncService : Service() {
             val w0 = AppHost.syncWork()
             if (w0.autoSync) counter.update(AppHost.waitingClosed())
             // one sync pass at a time, at most every ~10 s (as the foreground loop looks at queued exports)
-            if (pass?.isActive != true && beats - lastPass >= PASS_BEATS && ((w0.autoSync && w0.editsClosed > 0) || w0.exports > 0)) {
+            // brief P6j: an update of shared styles, presets and layouts runs (or waits for its server): the pass carries it on
+            if (pass?.isActive != true && beats - lastPass >= PASS_BEATS && ((w0.autoSync && w0.editsClosed > 0) || w0.exports > 0 || w0.sharedUpdate)) {
                 attempted = true
                 lastPass = beats
                 leftBefore = w0.editsClosed + w0.exports
@@ -92,7 +93,8 @@ class SyncService : Service() {
             // brief P4a: say so when the connection is gone or a call is being repeated
             val link = app.dtandroid.lpl.LinkWords.notice(AppHost.waitingServerUnreachable(), AppHost.agent.retrying.value.isNotEmpty(), AppHost.online.value)
             val notice = SyncNotice.of(SyncNotice.sum(AppHost.agent.batches.value.values), counter.total, counter.done, w0.exports,
-                steps.firstOrNull { it.progress != null }?.progress, link)
+                steps.firstOrNull { it.progress != null }?.progress, link,
+                AppHost.agent.shared.views.value.values.firstNotNullOfOrNull { it.progress })
             titles += notice.title
             nm.notify(NOTIFICATION_ID, build(this, notice))
             delay(AppHost.HEARTBEAT_MS)
@@ -106,7 +108,7 @@ class SyncService : Service() {
             val w = AppHost.syncWork().let {
                 it.copy(
                     inFlight = it.inFlight || passRunning,
-                    unreachable = attempted && !passRunning && AppHost.waitingServerUnreachable(),
+                    unreachable = attempted && !passRunning && (AppHost.waitingServerUnreachable() || AppHost.agent.shared.jobWaiting()),
                     stalledPasses = stalled,
                 )
             }

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.dtandroid.lpl.SharedKind
 import app.dtandroid.lpl.SharedPolicy
+import app.dtandroid.lpl.SharedProgress
 import app.dtandroid.lpl.SharedRow
 import app.dtandroid.lpl.SharedSettings
 import app.dtandroid.lpl.SharedView
@@ -61,6 +62,8 @@ object SharedUi {
         val deletions: Map<Long, Boolean> = emptyMap(),
         val busy: Boolean = false,
         val error: String? = null,
+        /** brief P6j: the update under way (from the app's view of the server) */
+        val progress: SharedProgress? = null,
     ) {
         /** what "Update n" counts */
         val count: Int get() = take.size + conflicts.size + deletions.size
@@ -70,6 +73,11 @@ object SharedUi {
     fun time(t: Double): String = if (t <= 0) "" else SimpleDateFormat("d MMM HH:mm", Locale.ENGLISH).format(Date((t * 1000).toLong()))
 
     fun banner(v: SharedView): String? {
+        // brief P6j: while an update runs or waits, the banner says how far it is
+        v.progress?.let { p ->
+            return if (p.waiting) "Styles, presets and layouts: waiting for LightPhotoLibrary · ${p.done} of ${p.total} done"
+            else "Updating styles, presets and layouts · ${minOf(p.done + 1, p.total)} of ${p.total}"
+        }
         val n = v.waiting.size
         if (n == 0) return v.lastUpdate?.let { "Styles, presets and layouts updated: $it" }
         val from = v.devices.let { d -> if (d.size <= 2) d.joinToString(" and ") else "${d[0]}, ${d[1]} and ${d.size - 2} more" }
@@ -154,9 +162,12 @@ object SharedUi {
     }
 }
 
-/** The photo list's line about waiting updates, with Review; after an update, what was taken in and what kept waiting. */
+/**
+ * The photo list's line about waiting updates, with Review; after an update, what was taken in and what kept waiting.
+ * Brief P6j: with [progress], a bar under the line while an update runs.
+ */
 @Composable
-fun SharedBanner(text: String, onReview: (() -> Unit)?, onDismiss: (() -> Unit)?) {
+fun SharedBanner(text: String, onReview: (() -> Unit)?, onDismiss: (() -> Unit)?, progress: SharedProgress? = null) {
     val c = DtTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.header).padding(start = DtTheme.space.panel, end = DtTheme.space.xs, top = DtTheme.space.xs, bottom = DtTheme.space.xs)
@@ -169,6 +180,7 @@ fun SharedBanner(text: String, onReview: (() -> Unit)?, onDismiss: (() -> Unit)?
         onReview?.let { DtTextButton("Review", it) }
         onDismiss?.let { DtTextButton("OK", it) }
     }
+    progress?.let { ProgressLine(it.fraction, Modifier.semantics { contentDescription = "shared update progress ${it.done} of ${it.total}" }) }
     Divider()
 }
 
@@ -298,11 +310,17 @@ fun BoxScope.SharedReviewSheet(
 ) {
     val groups = SharedUi.groups(review.rows)
     var open by remember { mutableStateOf(if (review.rows.size > SharedUi.COLLAPSE_ABOVE) emptySet() else groups.map { it.first }.toSet()) }
+    val p = review.progress
     Sheet("Updates from LightPhotoLibrary", onLater, DtTheme.sizes.formMaxWidth, scroll = false, footer = {
         review.error?.let { DtText(it, DtTheme.type.label, DtTheme.colors.text, Modifier.padding(top = DtTheme.space.s), maxLines = 4) }
-        DtText("Nothing changes on this phone before Update.", DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.m), maxLines = 2)
+        if (p != null) {
+            // brief P6j: "Updating 37 of 216", the item under way; it goes on when the sheet is hidden or the app leaves the screen
+            BatchProgress(p.words, p.fraction, Modifier.padding(top = DtTheme.space.s), step = p.current)
+            DtText(if (p.waiting) "It goes on by itself when LightPhotoLibrary answers." else "It goes on if you hide this or leave the app.",
+                DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.xs), maxLines = 2)
+        } else DtText("Nothing changes on this phone before Update.", DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.m), maxLines = 2)
         Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s, Alignment.End)) {
-            DtTextButton("Later", onLater, enabled = !review.busy)
+            if (review.busy) DtTextButton("Hide", onLater) else DtTextButton("Later", onLater)
             DtTextButton(if (review.busy) "Updating…" else "Update ${review.count}", onUpdate, enabled = !review.busy && review.count > 0)
         }
     }) {

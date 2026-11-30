@@ -613,6 +613,7 @@ object AppHost {
             exports = agent.queuedExports(),
             downloading = agent.transfers.copying(),
             inFlight = handingOver.get() > 0 || agent.steps.value.isNotEmpty(),
+            sharedUpdate = runCatching { agent.shared.hasJob() }.getOrDefault(false),
         )
     }
 
@@ -682,7 +683,8 @@ object AppHost {
             // a photo left open in the darkroom has its edit written by the activity; if the process ends
             // before the user comes back, the job sends it
             // brief P3i: exports that wait for their server go out with the next sync
-            if (agent.pending().isNotEmpty() || controller.openRawPath() != null || agent.queuedExports() > 0) SyncJob.schedule(app)
+            // brief P6j: and an update of shared styles, presets and layouts that is not finished
+            if (agent.pending().isNotEmpty() || controller.openRawPath() != null || agent.queuedExports() > 0 || agent.shared.hasJob()) SyncJob.schedule(app)
             // brief P3l: changes to styles, presets and layouts made in this session go out now
             runCatching { agent.shared.passAll() }
             // brief P6b: LUT files added or changed on this phone

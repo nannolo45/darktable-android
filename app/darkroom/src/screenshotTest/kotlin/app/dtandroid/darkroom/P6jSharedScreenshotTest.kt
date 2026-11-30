@@ -17,13 +17,18 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import app.dtandroid.darkroom.ui.PhotoList
+import app.dtandroid.darkroom.ui.PhotoListScreen
+import app.dtandroid.darkroom.ui.SharedBanner
 import app.dtandroid.darkroom.ui.SharedReviewSheet
 import app.dtandroid.darkroom.ui.SharedUi
 import app.dtandroid.lpl.SharedConflict
 import app.dtandroid.lpl.SharedKey
 import app.dtandroid.lpl.SharedKind
 import app.dtandroid.lpl.SharedMeta
+import app.dtandroid.lpl.SharedProgress
 import app.dtandroid.lpl.SharedRow
+import app.dtandroid.lpl.SharedView
 import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import app.dtandroid.ui.theme.Skin
@@ -122,6 +127,42 @@ class P6jSharedScreenshotTest {
             compose.onNodeWithText("Update ${take.size - 1}").performClick()
             assertEquals(1, updated)
         }
+    }
+
+    @Test fun progressInTheSheetAndTheBanner() {
+        val running = SharedProgress(36, 216, "film | stock 037")
+        val waiting = SharedProgress(36, 216, waiting = true)
+        for (skin in Skin.entries) {
+            var hidden = 0
+            skinned(skin) {
+                androidx.compose.runtime.key(skin) {
+                    SharedReviewSheet(SharedUi.Review(rows, take, busy = true, progress = running), {}, {}, {}, { hidden++ }, {})
+                }
+            }
+            compose.onNodeWithText("Updating 37 of 216").assertIsDisplayed()
+            compose.onNodeWithText("film | stock 037").assertIsDisplayed()
+            compose.onNodeWithText("Updating…").assertIsDisplayed()
+            compose.onRoot().captureRoboImage(File(outDir, "phone-p6j-04-progress-sheet-${skin.key}.png").path)
+            compose.onNodeWithText("Hide").performClick()
+            assertEquals(1, hidden)
+            val view = SharedView(rows, t, active = true, progress = running)
+            assertEquals("Updating styles, presets and layouts · 37 of 216", SharedUi.banner(view))
+            skinned(skin) {
+                PhotoListScreen(
+                    title = "dt-android",
+                    sections = listOf(PhotoList.Section("s", "LightPhotoLibrary", line = "this phone is \"Phone\" · connected")),
+                    banner = { SharedBanner(SharedUi.banner(view)!!, {}, null, running) },
+                )
+            }
+            compose.onNodeWithContentDescription("shared update progress 36 of 216").assertExists()
+            compose.onRoot().captureRoboImage(File(outDir, "phone-p6j-05-progress-banner-${skin.key}.png").path)
+        }
+        val w = SharedView(rows, t, active = true, progress = waiting)
+        assertEquals("Styles, presets and layouts: waiting for LightPhotoLibrary · 36 of 216 done", SharedUi.banner(w))
+        skinned(Skin.DARKTABLE) { androidx.compose.runtime.key("waiting") { SharedReviewSheet(SharedUi.Review(rows, take, busy = true, progress = waiting), {}, {}, {}, {}, {}) } }
+        compose.onNodeWithText("Waiting for LightPhotoLibrary · 36 of 216 done").assertIsDisplayed()
+        compose.onNodeWithText("It goes on by itself when LightPhotoLibrary answers.").assertExists()
+        compose.onRoot().captureRoboImage(File(outDir, "phone-p6j-06-progress-waiting.png").path)
     }
 
     @Test fun fewLinesStartOpen() {

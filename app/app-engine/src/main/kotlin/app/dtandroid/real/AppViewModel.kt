@@ -34,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -184,14 +185,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         u.copy(review = u.review.copy(deletions = m), dialog = null)
     }
 
-    /** "Update n": everything chosen is done now; the banner then says what was taken in and what kept waiting. */
+    /**
+     * "Update n": everything chosen is done now; the banner then says what was taken in and what kept waiting.
+     * Brief P6j: the sheet shows the progress and can be hidden (the list's banner then shows it); the sync service keeps
+     * the update going with the app in the background; if the server stops answering the update waits and goes on by
+     * itself, and the sheet closes when it ends.
+     */
     fun runSharedUpdate() {
         val u = _sharedReview.value ?: return
         review { it.copy(review = it.review.copy(busy = true, error = null)) }
         AppEngine.scope.launch {
             try {
-                agent.shared.update(u.origin, app.dtandroid.lpl.SharedChoices(u.review.take, u.review.deletions, u.review.conflicts))
-                _sharedReview.value = null
+                val done = agent.shared.update(u.origin, app.dtandroid.lpl.SharedChoices(u.review.take, u.review.deletions, u.review.conflicts)) {
+                    AppHost.startSyncIfNeeded()
+                }
+                if (done == null) agent.shared.views.first { it[u.origin]?.progress == null }
+                _sharedReview.update { if (it?.origin == u.origin && it.review.busy) null else it }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 review { it.copy(review = it.review.copy(busy = false, error = "The update stopped: " + ((e as? app.dtandroid.lpl.LplException)?.userText ?: e.message))) }

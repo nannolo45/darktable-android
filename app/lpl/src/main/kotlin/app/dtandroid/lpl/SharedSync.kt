@@ -2,6 +2,9 @@
 package app.dtandroid.lpl
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -141,10 +144,23 @@ data class SharedView(
     /** the server lists `shared` and the phone shares */
     val active: Boolean = false,
     val error: String? = null,
+    /** brief P6j: the update under way (or waiting for the server), null when none */
+    val progress: SharedProgress? = null,
 ) {
     val waiting: List<SharedRow> get() = rows.filter { it.waits }
     /** the devices the waiting changes come from, in the order first seen */
     val devices: List<String> get() = waiting.map { it.meta.deviceName.ifEmpty { "another device" } }.distinct()
+}
+
+/**
+ * Brief P6j: where an update stands: [done] of [total] chosen items, the one under way ([current]); [waiting] = the
+ * server did not answer, the update goes on by itself when it does.
+ */
+data class SharedProgress(val done: Int, val total: Int, val current: String? = null, val waiting: Boolean = false) {
+    val fraction: Float get() = if (total <= 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
+
+    /** "Updating 37 of 216", or "Waiting for LightPhotoLibrary · 36 of 216 done" */
+    val words: String get() = if (waiting) "Waiting for LightPhotoLibrary · $done of $total done" else "Updating ${minOf(done + 1, total)} of $total"
 }
 
 /** The user's answers in the review sheet: items to take in, deletions (true = delete here too, false = keep), conflicts (`mine`, `theirs`, `both`). */
@@ -174,6 +190,9 @@ class SharedSync(
 ) {
     @Volatile var port: SharedPort? = null
 
+    /** Brief P6j: bodies fetched together during an update ([PARALLEL]; 1 = one after the other, for measuring). */
+    @Volatile var parallel: Int = PARALLEL
+
     private class Book(
         var since: Long = 0,
         val entries: MutableMap<Long, SharedEntry> = LinkedHashMap(),
@@ -185,9 +204,67 @@ class SharedSync(
         var stateSent: Boolean = false,
         var policySent: SharedPolicy? = null,
         var engineVersion: String? = null,
+        /** brief P6j: the update chosen in the review sheet and not finished yet (kept on disk with the book) */
+        var job: UpdateJob? = null,
     ) {
         fun entryOf(k: SharedKey) = entries.values.firstOrNull { it.key == k }
         fun metaOf(k: SharedKey) = meta.values.firstOrNull { it.key == k }
+    }
+
+    /**
+     * Brief P6j: an update under way, kept in the book (one atomic write per item done): what is left of the user's
+     * choices, in their order, and the counts so far. [fix] = items taken in whose own hash is read from the engine's
+     * snapshot when the job ends (until then the server's hash stands in for it; nothing is uploaded meanwhile).
+     */
+    private class UpdateJob(
+        val conflicts: LinkedHashMap<Long, String> = LinkedHashMap(),
+        val take: ArrayList<Long> = ArrayList(),
+        val deletions: LinkedHashMap<Long, Boolean> = LinkedHashMap(),
+        val fix: LinkedHashSet<Long> = LinkedHashSet(),
+        var total: Int = 0,
+        var done: Int = 0,
+        var taken: Int = 0,
+        var unusable: Int = 0,
+        var deleted: Int = 0,
+        var kept: Int = 0,
+        /** it stopped once (the process ended, or the server did not answer) */
+        var interrupted: Boolean = false,
+        var waiting: Boolean = false,
+        var current: String? = null,
+    ) {
+        /** Choices of a new Update while one is pending: those not in it yet are added at its end. */
+        fun add(c: SharedChoices) {
+            for ((id, ch) in c.conflicts) if (id !in conflicts) { conflicts[id] = ch; total++ }
+            for (id in c.take) if (id !in take) { take += id; total++ }
+            for ((id, d) in c.deletions) if (id !in deletions) { deletions[id] = d; total++ }
+        }
+
+        val progress get() = SharedProgress(done, total, current, waiting)
+
+        fun toJson() = buildJsonObject {
+            put("conflicts", buildJsonObject { for ((id, ch) in conflicts) put("$id", ch) })
+            put("take", buildJsonArray { for (id in take) add(JsonPrimitive(id)) })
+            put("deletions", buildJsonObject { for ((id, d) in deletions) put("$id", d) })
+            put("fix", buildJsonArray { for (id in fix) add(JsonPrimitive(id)) })
+            put("total", total); put("done", done); put("taken", taken); put("unusable", unusable); put("deleted", deleted); put("kept", kept)
+            put("waiting", waiting)
+        }
+
+        companion object {
+            fun fromJson(o: JsonObject?): UpdateJob? {
+                o ?: return null
+                val j = UpdateJob(total = o["total"].num()?.toInt() ?: 0, done = o["done"].num()?.toInt() ?: 0,
+                    taken = o["taken"].num()?.toInt() ?: 0, unusable = o["unusable"].num()?.toInt() ?: 0,
+                    deleted = o["deleted"].num()?.toInt() ?: 0, kept = o["kept"].num()?.toInt() ?: 0,
+                    // read from disk: the process that ran it ended
+                    interrupted = true, waiting = o["waiting"].bool() ?: false)
+                (o["conflicts"] as? JsonObject)?.forEach { (k, v) -> val id = k.toLongOrNull(); val ch = v.str(); if (id != null && ch != null) j.conflicts[id] = ch }
+                o["take"].arr()?.forEach { v -> v.long()?.let { j.take += it } }
+                (o["deletions"] as? JsonObject)?.forEach { (k, v) -> val id = k.toLongOrNull(); val d = v.bool(); if (id != null && d != null) j.deletions[id] = d }
+                o["fix"].arr()?.forEach { v -> v.long()?.let { j.fix += it } }
+                return j
+            }
+        }
     }
 
     private val books = ConcurrentHashMap<ServerOrigin, Book>()
@@ -216,7 +293,7 @@ class SharedSync(
         val f = file(o) ?: return Book()
         val obj = readWhole(f)?.let { runCatching { Json.parseToJsonElement(it.decodeToString()) as JsonObject }.getOrNull() } ?: return Book()
         val b = Book(since = obj["since"].long() ?: 0, checkedAt = obj["checked_at"].num() ?: 0.0, lastUpdate = obj["last_update"].str(),
-            engineVersion = obj["engine_version"].str())
+            engineVersion = obj["engine_version"].str(), job = UpdateJob.fromJson(obj["job"] as? JsonObject))
         for (e in obj["entries"].arr().orEmpty()) {
             val x = e as? JsonObject ?: continue
             val kind = SharedKind.of(x["kind"].str()) ?: continue
@@ -249,6 +326,7 @@ class SharedSync(
             put("meta", JsonArray(b.meta.values.map { it.toJson() }))
             put("conflicts", JsonArray(b.conflicts.values.map { it.toJson() }))
             put("sent", buildJsonArray { for (s in b.sent) add(buildJsonObject { put("name", s.name); put("kind", s.kind.json); put("what", s.what); put("at", s.at) }) })
+            b.job?.let { put("job", it.toJson()) }
         }
         runCatching { f.parentFile?.mkdirs(); atomicWrite(f, obj.toString().toByteArray()) }
             .onFailure { trace("shared: state of ${o.url} not written: ${it.message}") }
@@ -292,7 +370,7 @@ class SharedSync(
     }
 
     private fun publish(o: ServerOrigin, b: Book, error: String? = null) {
-        val v = SharedView(rows(b), b.checkedAt, b.lastUpdate, b.sent.toList(), active(o), error)
+        val v = SharedView(rows(b), b.checkedAt, b.lastUpdate, b.sent.toList(), active(o), error, b.job?.progress)
         _views.update { it + (o to v) }
     }
 
@@ -418,6 +496,8 @@ class SharedSync(
             val c = clientOf(o)
             val agent = servers.installId
             try {
+                // brief P6j: an update that stopped (process ended, server gone) goes on first, without asking again
+                if (b.job != null && runJob(o, b, port) == null) return@withLock
                 val list = c.sharedList(agent, b.since)
                 merge(b, list.items)
                 b.since = list.seq
@@ -429,7 +509,7 @@ class SharedSync(
                 reconcile(b, locals)
                 // once on start, before anything is uploaded: the server then knows this phone's policy for a conflict
                 if (!b.stateSent || cleared || b.policySent != settings.values.value.policy) sendState(b, c, agent)
-                val sent = upload && autoSync() && upload(b, locals, c, agent)
+                val sent = upload && autoSync() && b.job == null && upload(b, locals, c, agent)
                 if (sent) sendState(b, c, agent)
                 save(o, b)
                 publish(o, b)
@@ -449,97 +529,187 @@ class SharedSync(
     suspend fun pollIfDue(nowMs: Long = System.currentTimeMillis()) {
         for (s in servers.list()) {
             val last = lastPoll[s.origin] ?: 0L
-            if (nowMs - last >= POLL_MS) { lastPoll[s.origin] = nowMs; pass(s.origin) }
+            // brief P6j: an update waiting for the server is tried again sooner
+            val every = if (books[s.origin]?.job != null) RETRY_MS else POLL_MS
+            if (nowMs - last >= every) { lastPoll[s.origin] = nowMs; pass(s.origin) }
         }
     }
 
     /** The view from disk, before any call (for the list right after the app starts). */
     fun showStored() { for (s in servers.list()) { val b = book(s.origin); publish(s.origin, b) } }
 
+    /** Brief P6j: whether an update chosen in the review sheet is not finished, with any server (the sync service runs for it). */
+    fun hasJob(): Boolean = servers.list().any { book(it.origin).job != null }
+
+    /** Brief P6j: whether such an update waits because its server did not answer. */
+    fun jobWaiting(): Boolean = servers.list().any { book(it.origin).job?.waiting == true }
+
+    /** Brief P6j: every pending update goes on (at start, on reconnection, from the sync service and the background job). */
+    suspend fun resumeAll() { for (s in servers.list()) if (book(s.origin).job != null) pass(s.origin) }
+
     /**
      * Brief P3l: "Update" in the review sheet. Resolves the conflicts as chosen, takes in the chosen items, deletes or
      * keeps the chosen deletions, then reports the state. Returns the summary the list's banner shows.
+     *
+     * Brief P6j: the choices are first stored with the book as a job, and the book is saved after every item, so a
+     * process that ends or a server that stops answering leaves the rest to be done: [pass] carries it on without asking
+     * again. Returns null when the server stopped answering (the job waits; the view says so), throws on other failures
+     * (the job is dropped, the items stay offered). [onStored] is told once the job is on disk (the app starts its sync
+     * service then, which keeps the process while the update runs).
      */
-    suspend fun update(o: ServerOrigin, choices: SharedChoices): String = withContext(Dispatchers.IO) {
+    suspend fun update(o: ServerOrigin, choices: SharedChoices, onStored: () -> Unit = {}): String? = withContext(Dispatchers.IO) {
         val port = port ?: throw IllegalStateException("no engine for shared items")
         lock(o).withLock {
             val b = book(o)
-            val c = clientOf(o)
-            val agent = servers.installId
-            val take = LinkedHashSet(choices.take)
-            val deletions = LinkedHashMap(choices.deletions)
-            var taken = 0; var unusable = 0; var deleted = 0; var kept = 0
+            b.job = (b.job ?: UpdateJob()).also { it.add(choices) }
+            save(o, b)
+            publish(o, b)
+            runCatching(onStored)
             try {
-                val present = port.snapshot().associateBy { it.key }
-                for ((id, choice) in choices.conflicts) {
-                    val before = b.meta[id]
-                    val changed = c.sharedResolve(agent, id, choice)
-                    merge(b, changed)
-                    b.conflicts.remove(id)
-                    val m = b.meta[id] ?: continue
-                    val e = b.entries[id] ?: SharedEntry(id, m.key, 0, present[m.key]?.hash, SharedState.OK)
-                    when (choice) {
-                        "mine" -> b.entries[id] = e.copy(rev = m.rev, localHash = e.sentHash, state = SharedState.OK, sentHash = null)
-                        "both" -> {
-                            b.entries[id] = e.copy(rev = m.rev, localHash = e.sentHash, state = SharedState.OK, sentHash = null)
-                            for (x in changed) if (x.id != id && !x.deleted) take += x.id
-                        }
-                        else -> {
-                            b.entries[id] = e.copy(state = SharedState.OK, localHash = present[m.key]?.hash, sentHash = null)
-                            if (m.deleted) { if (present[m.key] != null) deletions[id] = true else b.entries[id] = e.copy(rev = m.rev, localHash = null, state = SharedState.OK, sentHash = null) }
-                            else take += id
+                runJob(o, b, port)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                publish(o, b, errorText(e))
+                throw e
+            }
+        }
+    }
+
+    /** Fetch the bodies of [ids] at once (brief P6j: at most [parallel] requests together; LPL has no call for several). */
+    private suspend fun fetch(c: LplClient, ids: List<Long>): List<Result<Pair<SharedMeta, JsonObject>>> = coroutineScope {
+        ids.map { id -> async(Dispatchers.IO) { runCatching { c.sharedGet(id) } } }.awaitAll()
+    }
+
+    /** Whether a failure leaves the job waiting (as the photo sync waits: no answer, password, certificate). */
+    private fun waits(e: Exception) = e is LplException && (e.transient || e.failure == LplFailure.UNAUTHORIZED || e.failure == LplFailure.TLS)
+
+    /** Carry out [b]'s job under the lock; the summary, or null when it waits for the server. */
+    private suspend fun runJob(o: ServerOrigin, b: Book, port: SharedPort): String? {
+        val job = b.job ?: return null
+        val c = clientOf(o)
+        val agent = servers.installId
+        job.waiting = false
+        publish(o, b)
+        fun step() { job.done++; save(o, b); publish(o, b) }
+        try {
+            val present = port.snapshot().associateBy { it.key }
+            while (job.conflicts.isNotEmpty()) {
+                val (id, choice) = job.conflicts.entries.first()
+                val before = b.meta[id]
+                job.current = before?.key?.name
+                val changed = try {
+                    c.sharedResolve(agent, id, choice)
+                } catch (e: LplException) {
+                    // after an interruption the answer may have been lost after the server resolved it: no open conflict now
+                    if (!job.interrupted || waits(e) || e.failure != LplFailure.REFUSED) throw e
+                    trace("shared: conflict on '${before?.key?.name}' was resolved before the interruption (${e.message})")
+                    null
+                }
+                job.conflicts.remove(id)
+                b.conflicts.remove(id)
+                if (changed == null) {
+                    if (choice == "theirs" && id !in job.take) job.take += id else job.done++
+                    save(o, b); publish(o, b)
+                    continue
+                }
+                merge(b, changed)
+                val m = b.meta[id]
+                if (m == null) { step(); continue }
+                val e = b.entries[id] ?: SharedEntry(id, m.key, 0, present[m.key]?.hash, SharedState.OK)
+                var moved = false
+                when (choice) {
+                    "mine" -> b.entries[id] = e.copy(rev = m.rev, localHash = e.sentHash, state = SharedState.OK, sentHash = null)
+                    "both" -> {
+                        b.entries[id] = e.copy(rev = m.rev, localHash = e.sentHash, state = SharedState.OK, sentHash = null)
+                        for (x in changed) if (x.id != id && !x.deleted && x.id !in job.take) { job.take += x.id; job.total++ }
+                    }
+                    else -> {
+                        b.entries[id] = e.copy(state = SharedState.OK, localHash = present[m.key]?.hash, sentHash = null)
+                        if (m.deleted) {
+                            if (present[m.key] != null) { job.deletions[id] = true; moved = true }
+                            else b.entries[id] = e.copy(rev = m.rev, localHash = null, state = SharedState.OK, sentHash = null)
+                        } else if (id !in job.take) { job.take += id; moved = true }
+                    }
+                }
+                trace("shared: conflict on '${before?.key?.name ?: m.key.name}' resolved: $choice")
+                // "theirs" goes on as the item it brings (taken in or deleted): counted there
+                if (moved) { save(o, b); publish(o, b) } else step()
+            }
+            while (job.take.isNotEmpty()) {
+                // fetched together, applied one by one in the user's order; the book is saved after each
+                val chunk = job.take.take(parallel.coerceAtLeast(1))
+                val got = fetch(c, chunk)
+                for ((i, id) in chunk.withIndex()) {
+                    val (m, body) = got[i].getOrThrow()
+                    job.current = m.key.name
+                    b.meta[m.id] = m
+                    if (!m.deleted && shared(m.key)) {
+                        if (port.apply(body)) {
+                            b.entries[m.id] = SharedEntry(m.id, m.key, m.rev, m.hash, SharedState.OK)
+                            job.fix += m.id
+                            job.taken++
+                        } else {
+                            val e = b.entries[m.id] ?: SharedEntry(m.id, m.key, 0, present[m.key]?.hash, SharedState.OK)
+                            b.entries[m.id] = e.copy(rev = m.rev, state = SharedState.UNUSABLE)
+                            job.unusable++
                         }
                     }
-                    trace("shared: conflict on '${before?.key?.name ?: m.key.name}' resolved: $choice")
+                    job.take.remove(id)
+                    step()
                 }
-                val applied = ArrayList<Pair<SharedMeta, Boolean>>()
-                for (id in take) {
-                    val (m, body) = c.sharedGet(id)
-                    b.meta[m.id] = m
-                    if (m.deleted || !shared(m.key)) continue
-                    applied += m to port.apply(body)
-                }
-                for ((id, del) in deletions) {
-                    val m = b.meta[id] ?: continue
+            }
+            while (job.deletions.isNotEmpty()) {
+                val (id, del) = job.deletions.entries.first()
+                val m = b.meta[id]
+                if (m != null) {
+                    job.current = m.key.name
                     val e = b.entries[id] ?: SharedEntry(id, m.key, 0, present[m.key]?.hash, SharedState.OK)
                     if (del) {
                         port.delete(m.key)
                         b.entries[id] = e.copy(rev = m.rev, localHash = null, state = SharedState.OK)
-                        deleted++
+                        job.deleted++
                     } else {
                         b.entries[id] = e.copy(rev = m.rev, state = SharedState.KEPT)
-                        kept++
+                        job.kept++
                     }
                 }
+                job.deletions.remove(id)
+                step()
+            }
+            // this phone's own hash of what it took in (4.5: comparisons are with the device's own hash)
+            if (job.fix.isNotEmpty()) {
                 val after = port.snapshot().associateBy { it.key }
-                for ((m, usable) in applied) {
-                    if (usable) {
-                        b.entries[m.id] = SharedEntry(m.id, m.key, m.rev, after[m.key]?.hash, SharedState.OK)
-                        taken++
-                    } else {
-                        val e = b.entries[m.id] ?: SharedEntry(m.id, m.key, 0, present[m.key]?.hash, SharedState.OK)
-                        b.entries[m.id] = e.copy(rev = m.rev, state = SharedState.UNUSABLE)
-                        unusable++
-                    }
-                }
-                val still = rows(b).count { it.waits }
-                b.lastUpdate = listOfNotNull(
-                    "$taken taken in".takeIf { taken > 0 || (deleted == 0 && kept == 0) },
-                    "$deleted deleted here".takeIf { deleted > 0 },
-                    "$kept kept on this phone".takeIf { kept > 0 },
-                    "$unusable need a newer darktable".takeIf { unusable > 0 },
-                    "$still still waiting".takeIf { still > 0 },
-                ).joinToString(" · ")
-                sendState(b, c, agent)
+                for (id in job.fix) b.entries[id]?.let { e -> if (e.state == SharedState.OK) b.entries[id] = e.copy(localHash = after[e.key]?.hash) }
+                job.fix.clear()
                 save(o, b)
-                publish(o, b)
-                b.lastUpdate!!
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
+            }
+            job.current = null
+            sendState(b, c, agent)
+            b.job = null
+            val still = rows(b).count { it.waits }
+            b.lastUpdate = listOfNotNull(
+                "${job.taken} taken in".takeIf { job.taken > 0 || (job.deleted == 0 && job.kept == 0) },
+                "${job.deleted} deleted here".takeIf { job.deleted > 0 },
+                "${job.kept} kept on this phone".takeIf { job.kept > 0 },
+                "${job.unusable} need a newer darktable".takeIf { job.unusable > 0 },
+                "$still still waiting".takeIf { still > 0 },
+            ).joinToString(" · ")
+            save(o, b)
+            publish(o, b)
+            return b.lastUpdate!!
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) { save(o, b); throw e }
+            if (waits(e)) {
+                job.waiting = true
+                job.interrupted = true
                 save(o, b)
                 publish(o, b, errorText(e))
-                throw e
+                trace("shared: update waits for ${o.url} at ${job.done} of ${job.total}: ${e.message}")
+                return null
             }
+            b.job = null
+            save(o, b)
+            throw e
         }
     }
 
@@ -555,5 +725,9 @@ class SharedSync(
 
     companion object {
         const val POLL_MS = 60_000L
+        /** brief P6j: how soon an update waiting for its server is tried again while the app is open */
+        const val RETRY_MS = 10_000L
+        /** brief P6j: bodies fetched together (LPL has no call for several items; PLAN.md 4.5 is not changed) */
+        const val PARALLEL = 1
     }
 }

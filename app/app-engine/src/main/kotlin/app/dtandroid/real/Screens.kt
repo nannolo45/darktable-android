@@ -207,9 +207,12 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
         sections = sections,
         banner = bannerOf?.let { (o, b) ->
             {
+                // brief P6j: while an update runs, the banner shows its progress (Review opens the sheet with it)
+                val progress = sharedViews[o]?.progress
                 app.dtandroid.darkroom.ui.SharedBanner(b.first,
-                    onReview = if (b.second) ({ vm.openSharedReview(o) }) else null,
-                    onDismiss = if (b.second) null else ({ vm.dismissSharedSummary(o) }))
+                    onReview = if (b.second || progress != null) ({ vm.openSharedReview(o) }) else null,
+                    onDismiss = if (b.second || progress != null) null else ({ vm.dismissSharedSummary(o) }),
+                    progress = progress)
             }
         },
         menuDot = sharedViews.values.any { it.active && it.waiting.isNotEmpty() },
@@ -249,7 +252,8 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
         },
     )
     review?.let { u ->
-        SharedReviewSheet(u.review, { vm.toggleShared(it) }, { vm.openSharedDialog(it) }, { vm.openSharedDialog(it) },
+        val progress = sharedViews[u.origin]?.progress
+        SharedReviewSheet(u.review.copy(progress = progress, busy = u.review.busy || progress != null), { vm.toggleShared(it) }, { vm.openSharedDialog(it) }, { vm.openSharedDialog(it) },
             { vm.closeSharedReview() }, { vm.runSharedUpdate() }, { vm.toggleSharedGroup(it) })
         u.dialog?.let { row ->
             if (row.change == app.dtandroid.lpl.SharedRow.Change.DELETED) {

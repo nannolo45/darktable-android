@@ -25,12 +25,13 @@ class SyncJob : JobService() {
             // brief P2i: with automatic syncing off the job sends nothing (and is not scheduled again)
             val done = runCatching { AppHost.agent.syncPendingAutomatically() ?: true }.getOrDefault(false)
             // brief P3l: shared styles, presets and layouts with the same pass (it sends nothing while automatic sync is off)
-            runCatching { AppHost.agent.shared.passAll() }
+            // brief P6j: an update chosen in the review sheet that stopped goes on here too; the job comes back until it is done
+            val sharedDone = runCatching { AppHost.agent.shared.passAll(); !AppHost.agent.shared.hasJob() }.getOrDefault(false)
             // brief P6b: the LUT folder with the same pass (nothing while automatic sync is off)
             runCatching { AppHost.agent.luts.passAll() }
             // brief P3i: exports that waited for their server go out with the sync (asked for by the user, so also with automatic syncing off)
             val exported = runCatching { AppHost.agent.sendQueuedExports(); AppHost.agent.queuedExports() == 0 }.getOrDefault(false)
-            jobFinished(params, !(done && exported))
+            jobFinished(params, !(done && exported && sharedDone))
         }
         return true
     }
