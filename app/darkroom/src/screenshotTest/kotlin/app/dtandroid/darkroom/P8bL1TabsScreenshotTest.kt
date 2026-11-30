@@ -53,7 +53,8 @@ class PhoneP8bTabsScreenshots : PUI3aL1Screens() {
     }
 
     private fun tap(desc: String) {
-        compose.onNodeWithContentDescription(desc).performScrollTo().performClick()
+        // entries in a scrolling list are brought into view first; tabs and rows outside one are tapped as they are
+        compose.onNodeWithContentDescription(desc).let { n -> runCatching { n.performScrollTo() }; n.performClick() }
         compose.waitForIdle()
     }
 
