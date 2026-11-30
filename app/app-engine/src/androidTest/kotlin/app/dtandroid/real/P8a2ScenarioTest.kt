@@ -72,7 +72,8 @@ class P8a2ScenarioTest {
 
         scenario = ActivityScenario.launch(MainActivity::class.java)
         waitFor("engine ready") { AppEngine.status.value is AppEngine.Status.Ready }
-        scenario!!.onActivity { if (FirstRun.due(it)) it.vm.startFirstRun() }
+        // earlier tests of the run leave LightPhotoLibrary servers behind, which would keep the first run away: started here
+        scenario!!.onActivity { it.vm.startFirstRun() }
         waitFor("first run shown") { var s: Screen? = null; scenario!!.onActivity { s = it.vm.screen.value }; s == Screen.FIRST_RUN }
         compose.waitForIdle()
         compose.onAllNodesWithText("next")[0].performClick()
@@ -84,7 +85,7 @@ class P8a2ScenarioTest {
         compose.waitForIdle()
         compose.onAllNodesWithText("open the lighttable")[0].performClick()
         waitFor("lighttable") { AppLibrary.state.value.images.count { it.folder == folder.path } == 2 }
-        assertTrue("first run done", !FirstRun.due(ctx))
+        assertTrue("first run done", !File(ctx.filesDir, "settings/first-run-done").let { !it.exists() })
         TestFiles.record(res, "first_run", "passed")
 
         // rate a 3 and b 2 from the right panel (long press selects, the panel acts on the selection)
