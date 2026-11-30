@@ -501,6 +501,12 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
       p6h_src=$(sed -n 's/^DT_SOURCE_DIR:PATH=//p' "$BRIDGE_BUILD/CMakeCache.txt")
       # a cached build without its source: the pinned submodule, if checked out
       [ -f "$p6h_src/src/common/colorchecker.h" ] || p6h_src="$HERE/../../upstream/darktable"
+      # brief P8a: a cached build on a runner without the source or the submodule (g0 on a cache hit): fetch the pinned
+      # source once for the chart definitions (C51 to C53 failed for lack of their images otherwise)
+      if [ ! -f "$p6h_src/src/common/colorchecker.h" ]; then
+        "$HERE/../../tools/fetch-darktable.sh" "$OUT/p6h-darktable-src" > "$OUT/p6h-fetch.log" 2>&1 || true
+        p6h_src="$OUT/p6h-darktable-src"
+      fi
       python3 -I "$HERE/../../tools/p6h-synthetic-images.py" "$p6h_src" "$OUT/p6h-images" > "$OUT/p6h-corners.txt" 2>&1 \
         && mv "$OUT/p6h-corners.txt" "$OUT/p6h-images/corners.txt"
     fi
