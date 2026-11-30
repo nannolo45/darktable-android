@@ -133,7 +133,7 @@ class P3lScenarioTest {
         assertEquals(4, ids.size)
         val currentBefore = AppHost.controller.state.value.layoutName
         val summary = agent.shared.update(s.origin, SharedChoices(take = ids))
-        TestFiles.record(res, "l1_update", summary)
+        TestFiles.record(res, "l1_update", summary.toString())
         assertEquals("3 taken in · 1 need a newer darktable", summary)
         assertTrue(e.styles().any { it.name == "p3l shared style" })
         assertTrue(e.presets("channelmixerrgb", 0).any { it.name == "p3l shared preset" && !it.builtin })

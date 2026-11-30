@@ -44,4 +44,6 @@ tasks.test {
         providers.gradleProperty(p).orNull?.let { systemProperty(p, it) }
     }
     outputs.upToDateWhen { !providers.gradleProperty("dta.lplUrl").isPresent && !providers.gradleProperty("dta.r11Url").isPresent }
+    // brief P6j: the timing lines of P6jSharedTimingTest go to the build log (CI's artifacts are not readable everywhere)
+    addTestOutputListener { _, e -> if (e.message.startsWith("P6J_TIMING")) logger.lifecycle(e.message.trim()) }
 }

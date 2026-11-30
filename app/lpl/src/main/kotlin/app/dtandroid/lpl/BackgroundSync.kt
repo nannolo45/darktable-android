@@ -23,6 +23,8 @@ data class SyncWork(
     val unreachable: Boolean = false,
     /** passes in a row in which nothing moved although the server answered */
     val stalledPasses: Int = 0,
+    /** brief P6j: an update of shared styles, presets and layouts chosen in the review sheet is not finished */
+    val sharedUpdate: Boolean = false,
 )
 
 object BackgroundSync {
@@ -43,7 +45,7 @@ object BackgroundSync {
      * sends nothing by itself); exports the user asked for and downloads already started count either way. A photo open
      * in the darkroom does not count: it is synced when the darkroom leaves it.
      */
-    fun hasWork(w: SyncWork): Boolean = w.downloading || w.inFlight || w.exports > 0 || (w.autoSync && w.editsClosed > 0)
+    fun hasWork(w: SyncWork): Boolean = w.downloading || w.inFlight || w.exports > 0 || (w.autoSync && w.editsClosed > 0) || w.sharedUpdate
 
     /** Whether to start the service (the activity is leaving the screen, "done", a batch starts). */
     fun shouldStart(w: SyncWork): Boolean = hasWork(w)
@@ -81,12 +83,18 @@ data class SyncNotice(val title: String, val text: String, val fraction: Float?,
          * [batch]: the batch downloads of every server added up, or null; [sendTotal]/[sendDone]: the edits counted by
          * [SendCounter]; [stepProgress]: the progress (0..1) of the step under way now (R16), if it has one.
          */
-        fun of(batch: BatchView?, sendTotal: Int, sendDone: Int, exports: Int, stepProgress: Double?, link: String? = null): SyncNotice {
+        fun of(batch: BatchView?, sendTotal: Int, sendDone: Int, exports: Int, stepProgress: Double?, link: String? = null,
+               shared: SharedProgress? = null): SyncNotice {
             // brief P4a: [link] (LinkWords.notice) says "waiting for connection" or "retrying" when that is what happens
             val text = if (link != null) "LightPhotoLibrary · $link" else "LightPhotoLibrary"
             if (batch != null && batch.running) {
                 val n = minOf(batch.processed + 1, batch.total)
                 return SyncNotice("Downloading · $n of ${batch.total}", text, batch.fraction, canStop = true)
+            }
+            // brief P6j: an update of shared styles, presets and layouts ([shared]: its progress)
+            if (shared != null) {
+                return if (shared.waiting) SyncNotice("Styles and presets · ${shared.done} of ${shared.total} done", "Waiting for LightPhotoLibrary", shared.fraction, canStop = false)
+                else SyncNotice("Updating styles and presets · ${minOf(shared.done + 1, shared.total)} of ${shared.total}", text, shared.fraction, canStop = false)
             }
             if (sendTotal > 0) {
                 val n = minOf(sendDone + 1, sendTotal)

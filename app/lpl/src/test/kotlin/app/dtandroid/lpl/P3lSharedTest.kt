@@ -319,7 +319,7 @@ class P3lSharedTest {
         a.start(); a.pass()
         val r = a.row("future")!!
         assertEquals(SharedRow.Change.NEW, r.change)
-        val s = a.agent.shared.update(o, SharedChoices(take = setOf(r.meta.id)))
+        val s = a.agent.shared.update(o, SharedChoices(take = setOf(r.meta.id)))!!
         assertEquals("1 need a newer darktable", s.substringAfter(" · "))
         assertEquals(SharedRow.Change.UNUSABLE, a.row("future")?.change)
         assertTrue(a.view.waiting.isEmpty())

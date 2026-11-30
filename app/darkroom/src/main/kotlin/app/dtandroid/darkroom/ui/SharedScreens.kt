@@ -15,6 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.dtandroid.lpl.SharedKind
 import app.dtandroid.lpl.SharedPolicy
+import app.dtandroid.lpl.SharedProgress
 import app.dtandroid.lpl.SharedRow
 import app.dtandroid.lpl.SharedSettings
 import app.dtandroid.lpl.SharedView
@@ -50,6 +62,8 @@ object SharedUi {
         val deletions: Map<Long, Boolean> = emptyMap(),
         val busy: Boolean = false,
         val error: String? = null,
+        /** brief P6j: the update under way (from the app's view of the server) */
+        val progress: SharedProgress? = null,
     ) {
         /** what "Update n" counts */
         val count: Int get() = take.size + conflicts.size + deletions.size
@@ -59,6 +73,11 @@ object SharedUi {
     fun time(t: Double): String = if (t <= 0) "" else SimpleDateFormat("d MMM HH:mm", Locale.ENGLISH).format(Date((t * 1000).toLong()))
 
     fun banner(v: SharedView): String? {
+        // brief P6j: while an update runs or waits, the banner says how far it is
+        v.progress?.let { p ->
+            return if (p.waiting) "Styles, presets and layouts: waiting for LightPhotoLibrary · ${p.done} of ${p.total} done"
+            else "Updating styles, presets and layouts · ${minOf(p.done + 1, p.total)} of ${p.total}"
+        }
         val n = v.waiting.size
         if (n == 0) return v.lastUpdate?.let { "Styles, presets and layouts updated: $it" }
         val from = v.devices.let { d -> if (d.size <= 2) d.joinToString(" and ") else "${d[0]}, ${d[1]} and ${d.size - 2} more" }
@@ -71,6 +90,70 @@ object SharedUi {
         SharedKind.LAYOUT -> "Module layouts"
     }
 
+    /** "26 Nov" (the compact line of the review sheet) */
+    fun day(t: Double): String = if (t <= 0) "" else SimpleDateFormat("d MMM", Locale.ENGLISH).format(Date((t * 1000).toLong()))
+
+    /** Brief P6j: groups with more lines than this in all start closed. */
+    const val COLLAPSE_ABOVE = 20
+    const val DELETED_GROUP = "Deleted elsewhere"
+
+    /** The sheet's groups in order (Styles, Presets, Module layouts, Deleted elsewhere), empty ones left out. */
+    fun groups(rows: List<SharedRow>): List<Pair<String, List<SharedRow>>> {
+        val g = rows.groupBy { if (it.change == SharedRow.Change.DELETED) null else it.meta.key.kind }
+        return listOf(SharedKind.STYLE, SharedKind.PRESET, SharedKind.LAYOUT, null).mapNotNull { k -> g[k]?.let { (k?.let(::group) ?: DELETED_GROUP) to it } }
+    }
+
+    /** Whether the line is chosen: ticked (new, changed) or decided (conflict, deletion). */
+    fun chosen(r: SharedRow, review: Review): Boolean = when (r.change) {
+        SharedRow.Change.NEW, SharedRow.Change.CHANGED -> r.meta.id in review.take
+        SharedRow.Change.CONFLICT -> r.meta.id in review.conflicts
+        SharedRow.Change.DELETED -> r.meta.id in review.deletions
+        SharedRow.Change.UNUSABLE -> false
+    }
+
+    enum class Tick { ALL, NONE, SOME }
+
+    /** A group's tick over its lines that can be chosen (greyed ones do not count). */
+    fun tick(rows: List<SharedRow>, review: Review): Tick {
+        val choosable = rows.filter { it.change != SharedRow.Change.UNUSABLE }
+        val n = choosable.count { chosen(it, review) }
+        return when {
+            n == 0 -> Tick.NONE
+            n == choosable.size -> Tick.ALL
+            else -> Tick.SOME
+        }
+    }
+
+    /** Conflicts and deletions of the group not decided yet ("3 need a choice"). */
+    fun needChoice(rows: List<SharedRow>, review: Review): Int = rows.count {
+        (it.change == SharedRow.Change.CONFLICT && it.meta.id !in review.conflicts) || (it.change == SharedRow.Change.DELETED && it.meta.id !in review.deletions)
+    }
+
+    /**
+     * The group tick: when every new or changed line of the group is ticked they are all unticked, otherwise they are
+     * all ticked. Conflicts and deletions are left as they are: they are decided in their dialogs.
+     */
+    fun toggleGroup(rows: List<SharedRow>, review: Review): Review {
+        val ids = rows.filter { it.change == SharedRow.Change.NEW || it.change == SharedRow.Change.CHANGED }.map { it.meta.id }.toSet()
+        if (ids.isEmpty()) return review
+        return review.copy(take = if (review.take.containsAll(ids)) review.take - ids else review.take + ids)
+    }
+
+    /** A line's detail ("new · Desktop · 26 Nov") and, for conflicts and deletions, the words that open their dialog. */
+    fun detail(r: SharedRow, review: Review): Pair<String, String?> {
+        val m = r.meta
+        val device = m.deviceName.ifEmpty { "another device" }
+        val day = day(m.changedAt)
+        return when (r.change) {
+            SharedRow.Change.NEW -> "new · $device · $day" to null
+            SharedRow.Change.CHANGED -> "changed · $device · $day" to null
+            SharedRow.Change.CONFLICT -> "changed on $device · $day" + (conflictChoice(review.conflicts[m.id])?.let { " · $it" } ?: "") to "changed here too ›"
+            SharedRow.Change.DELETED -> "deleted on $device · $day" +
+                (review.deletions[m.id]?.let { if (it) " · delete here too" else " · keep on this phone" } ?: "") to "Decide ›"
+            SharedRow.Change.UNUSABLE -> "needs a newer darktable" to null
+        }
+    }
+
     fun conflictChoice(c: String?) = when (c) {
         "mine" -> "keep this phone's"
         "theirs" -> "take the other"
@@ -79,9 +162,12 @@ object SharedUi {
     }
 }
 
-/** The photo list's line about waiting updates, with Review; after an update, what was taken in and what kept waiting. */
+/**
+ * The photo list's line about waiting updates, with Review; after an update, what was taken in and what kept waiting.
+ * Brief P6j: with [progress], a bar under the line while an update runs.
+ */
 @Composable
-fun SharedBanner(text: String, onReview: (() -> Unit)?, onDismiss: (() -> Unit)?) {
+fun SharedBanner(text: String, onReview: (() -> Unit)?, progress: SharedProgress? = null, onDismiss: (() -> Unit)? = null) {
     val c = DtTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.header).padding(start = DtTheme.space.panel, end = DtTheme.space.xs, top = DtTheme.space.xs, bottom = DtTheme.space.xs)
@@ -94,6 +180,7 @@ fun SharedBanner(text: String, onReview: (() -> Unit)?, onDismiss: (() -> Unit)?
         onReview?.let { DtTextButton("Review", it) }
         onDismiss?.let { DtTextButton("OK", it) }
     }
+    progress?.let { ProgressLine(it.fraction, Modifier.semantics { contentDescription = "shared update progress ${it.done} of ${it.total}" }) }
     Divider()
 }
 
@@ -114,45 +201,104 @@ private fun CheckBox(on: Boolean, enabled: Boolean = true) {
 }
 
 @Composable
-private fun ReviewLine(r: SharedRow, review: SharedUi.Review, onToggle: () -> Unit, onOpen: () -> Unit) {
+private fun CheckBox(tick: SharedUi.Tick, enabled: Boolean) {
+    if (tick != SharedUi.Tick.SOME) { CheckBox(tick == SharedUi.Tick.ALL, enabled); return }
     val c = DtTheme.colors
-    val m = r.meta
-    val device = m.deviceName.ifEmpty { "another device" }
-    val (line, enabled, action) = when (r.change) {
-        SharedRow.Change.NEW -> Triple("new · $device · ${SharedUi.time(m.changedAt)}", true, null)
-        SharedRow.Change.CHANGED -> Triple("changed · $device · ${SharedUi.time(m.changedAt)}", true, null)
-        SharedRow.Change.CONFLICT -> Triple("changed on $device · ${SharedUi.time(m.changedAt)}" +
-            (SharedUi.conflictChoice(review.conflicts[m.id])?.let { " · $it" } ?: ""), true, "changed here too ›")
-        SharedRow.Change.DELETED -> Triple("Deleted on $device · ${SharedUi.time(m.changedAt)}" +
-            (review.deletions[m.id]?.let { if (it) " · delete here too" else " · keep on this phone" } ?: ""), true, "Decide ›")
-        SharedRow.Change.UNUSABLE -> Triple("needs a newer darktable", false, null)
-    }
-    val ticked = when (r.change) {
-        SharedRow.Change.NEW, SharedRow.Change.CHANGED -> m.id in review.take
-        SharedRow.Change.CONFLICT -> m.id in review.conflicts
-        SharedRow.Change.DELETED -> m.id in review.deletions
-        SharedRow.Change.UNUSABLE -> false
-    }
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.listRow)
-            .clickable(enabled = enabled && !review.busy, role = if (action == null) Role.Checkbox else Role.Button, onClick = if (action == null) onToggle else onOpen)
-            .semantics { contentDescription = "shared ${m.key.name}: $line" + if (ticked) " · chosen" else "" }
-            .padding(vertical = DtTheme.space.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.l),
-    ) {
-        CheckBox(ticked, enabled)
-        Column(Modifier.weight(1f)) {
-            DtText(m.key.name, DtTheme.type.body, if (enabled) c.textStrong else c.textDim, middle = true)
-            DtText(line, DtTheme.type.small, if (enabled) c.textMuted else c.textDim, maxLines = 2)
-        }
-        action?.let { DtText(it, DtTheme.type.label, c.text) }
+    // some of the group chosen: a bar across the box
+    Box(Modifier.size(DtTheme.sizes.checkbox).border(DtTheme.sizes.border, if (enabled) c.text else c.textDim).background(c.sliderTrack),
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth(SOME_BAR).height(DtTheme.sizes.progressLine).background(c.textStrong))
     }
 }
 
 /**
- * The review sheet: grouped Styles / Presets / Module layouts / Deleted elsewhere; a conflict line opens the conflict
- * dialog, a deletion the deletion dialog; greyed lines need a newer darktable. Later closes, Update n applies.
+ * Brief P6j: the item's name, then its detail line in small text on the same row when both fit, under it otherwise
+ * (the detail then up to two lines).
+ */
+@Composable
+private fun NameAndDetail(name: String, detail: String, enabled: Boolean, modifier: Modifier) {
+    val c = DtTheme.colors
+    val gap = with(LocalDensity.current) { DtTheme.space.m.roundToPx() }
+    Layout(
+        content = {
+            DtText(name, DtTheme.type.body, if (enabled) c.textStrong else c.textDim, middle = true)
+            DtText(detail, DtTheme.type.small, if (enabled) c.textMuted else c.textDim, maxLines = 2)
+        },
+        modifier = modifier,
+    ) { ms, cs ->
+        val free = cs.copy(minWidth = 0, minHeight = 0)
+        val n = ms[0].measure(free)
+        // the detail's one-line width decides (a measurable is measured once only)
+        val detailWidth = ms[1].maxIntrinsicWidth(cs.maxHeight)
+        if (n.width + gap + detailWidth <= cs.maxWidth) {
+            val d1 = ms[1].measure(free)
+            val h = maxOf(n.height, d1.height)
+            layout(cs.maxWidth, h) {
+                n.placeRelative(0, (h - n.height) / 2)
+                d1.placeRelative(n.width + gap, (h - d1.height) / 2)
+            }
+        } else {
+            val d = ms[1].measure(free.copy(maxWidth = cs.maxWidth))
+            layout(cs.maxWidth, n.height + d.height) {
+                n.placeRelative(0, 0)
+                d.placeRelative(0, n.height)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewLine(r: SharedRow, review: SharedUi.Review, onToggle: () -> Unit, onOpen: () -> Unit) {
+    val c = DtTheme.colors
+    val m = r.meta
+    val (line, action) = SharedUi.detail(r, review)
+    val enabled = r.change != SharedRow.Change.UNUSABLE
+    val ticked = SharedUi.chosen(r, review)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.touch)
+            .clickable(enabled = enabled && !review.busy, role = if (action == null) Role.Checkbox else Role.Button, onClick = if (action == null) onToggle else onOpen)
+            .semantics { contentDescription = "shared ${m.key.name}: $line" + if (ticked) " · chosen" else "" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.l),
+    ) {
+        CheckBox(ticked, enabled)
+        NameAndDetail(m.key.name, line, enabled, Modifier.weight(1f))
+        action?.let { DtText(it, DtTheme.type.label, c.text) }
+    }
+}
+
+/** Brief P6j: a group's heading: its tick (all / none / some), open or closed, its count, and how many lines need a choice. */
+@Composable
+private fun GroupHeading(label: String, rows: List<SharedRow>, review: SharedUi.Review, open: Boolean, onOpen: () -> Unit, onTick: () -> Unit) {
+    val c = DtTheme.colors
+    val tick = SharedUi.tick(rows, review)
+    val need = SharedUi.needChoice(rows, review)
+    val tickable = rows.any { it.change == SharedRow.Change.NEW || it.change == SharedRow.Change.CHANGED } && !review.busy
+    Column(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(c.header))
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.touch).clickable(role = Role.Button, onClick = onOpen)
+                .semantics { contentDescription = "group $label"; stateDescription = if (open) "expanded" else "collapsed" },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(DtTheme.sizes.touch).clickable(enabled = tickable, role = Role.Checkbox, onClick = onTick)
+                    .semantics { contentDescription = "choose all of $label: " + tick.name.lowercase() },
+                contentAlignment = Alignment.CenterStart,
+            ) { CheckBox(tick, tickable) }
+            DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.rotate(if (open) NO_TURN else QUARTER_TURN))
+            DtText(label, DtTheme.type.body, c.textStrong, Modifier.padding(start = DtTheme.space.xs))
+            DtText("${rows.size}", DtTheme.type.small, c.textMuted, Modifier.padding(start = DtTheme.space.s).weight(1f))
+            if (need > 0) DtText("$need need a choice", DtTheme.type.small, c.text, Modifier.padding(start = DtTheme.space.s))
+        }
+    }
+}
+
+/**
+ * The review sheet: groups Styles / Presets / Module layouts / Deleted elsewhere, each with its count and a group tick,
+ * closed at first when there are more than [SharedUi.COLLAPSE_ABOVE] lines (brief P6j); a conflict line opens the
+ * conflict dialog, a deletion the deletion dialog; greyed lines need a newer darktable. One compact line per item.
+ * The footer (Later, Update n) stays visible while the list scrolls.
  */
 @Composable
 fun BoxScope.SharedReviewSheet(
@@ -162,23 +308,42 @@ fun BoxScope.SharedReviewSheet(
     onDeletion: (SharedRow) -> Unit,
     onLater: () -> Unit,
     onUpdate: () -> Unit,
+    onToggleGroup: (List<SharedRow>) -> Unit = {},
 ) {
-    Sheet("Updates from LightPhotoLibrary", onLater, DtTheme.sizes.formMaxWidth) {
-        val groups = review.rows.groupBy { if (it.change == SharedRow.Change.DELETED) null else it.meta.key.kind }
-        for (k in listOf(SharedKind.STYLE, SharedKind.PRESET, SharedKind.LAYOUT, null)) {
-            val rows = groups[k] ?: continue
-            SheetSection(k?.let { SharedUi.group(it) } ?: "Deleted elsewhere")
-            for (r in rows) ReviewLine(r, review, { onToggle(r.meta.id) }, { if (r.change == SharedRow.Change.DELETED) onDeletion(r) else onConflict(r) })
-        }
-        if (review.rows.isEmpty()) DtText("Nothing waits.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.m))
-        review.error?.let { DtText(it, DtTheme.type.label, DtTheme.colors.text, Modifier.padding(vertical = DtTheme.space.s), maxLines = 4) }
-        DtText("Nothing changes on this phone before Update.", DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.m), maxLines = 2)
+    val groups = SharedUi.groups(review.rows)
+    var open by remember { mutableStateOf(if (review.rows.size > SharedUi.COLLAPSE_ABOVE) emptySet() else groups.map { it.first }.toSet()) }
+    val p = review.progress
+    Sheet("Updates from LightPhotoLibrary", onLater, DtTheme.sizes.formMaxWidth, scroll = false, footer = {
+        review.error?.let { DtText(it, DtTheme.type.label, DtTheme.colors.text, Modifier.padding(top = DtTheme.space.s), maxLines = 4) }
+        if (p != null) {
+            // brief P6j: "Updating 37 of 216", the item under way; it goes on when the sheet is hidden or the app leaves the screen
+            BatchProgress(p.words, p.fraction, Modifier.padding(top = DtTheme.space.s), step = p.current)
+            DtText(if (p.waiting) "It goes on by itself when LightPhotoLibrary answers." else "It goes on if you hide this or leave the app.",
+                DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.xs), maxLines = 2)
+        } else DtText("Nothing changes on this phone before Update.", DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.m), maxLines = 2)
         Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s, Alignment.End)) {
-            DtTextButton("Later", onLater, enabled = !review.busy)
+            if (review.busy) DtTextButton("Hide", onLater) else DtTextButton("Later", onLater)
             DtTextButton(if (review.busy) "Updating…" else "Update ${review.count}", onUpdate, enabled = !review.busy && review.count > 0)
+        }
+    }) {
+        if (review.rows.isEmpty()) DtText("Nothing waits.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.m))
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = DtTheme.sizes.sheetMaxHeight)) {
+            for ((label, rows) in groups) {
+                val isOpen = label in open
+                item(key = "group $label") {
+                    GroupHeading(label, rows, review, isOpen, { open = if (isOpen) open - label else open + label }, { onToggleGroup(rows) })
+                }
+                if (isOpen) items(rows, key = { it.meta.id }) { r ->
+                    ReviewLine(r, review, { onToggle(r.meta.id) }, { if (r.change == SharedRow.Change.DELETED) onDeletion(r) else onConflict(r) })
+                }
+            }
         }
     }
 }
+
+private const val SOME_BAR = 0.6f
+private const val NO_TURN = 0f
+private const val QUARTER_TURN = -90f
 
 /**
  * The conflict dialog: the item, both devices with their change times, Keep this phone's / Take <device>'s / Keep both
