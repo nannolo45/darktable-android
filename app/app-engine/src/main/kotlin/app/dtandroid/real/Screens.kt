@@ -229,7 +229,8 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
                     choosing = null
                 },
             )
-        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }, HostAction("settings") { vm.openSettings() }),
+        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }, HostAction("library") { vm.openGrid() },
+            HostAction("settings") { vm.openSettings() }),
         batch = cp.job?.let { j ->
             PhotoList.BatchLine(j.label, if (j.running) j.fraction else null,
                 onStop = if (j.running) ({ vm.controller.copyPaste.stop() }) else ({ vm.controller.copyPaste.dismissJob() }))
@@ -331,7 +332,9 @@ internal fun statusLine(vm: AppViewModel, r: PhotoRecord, p: Progress?, step: St
  */
 @Composable
 fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: String, onCopy: (String) -> Unit, onShare: (String) -> Unit,
-                 onImportStyles: () -> Unit) = Page {
+                 onImportStyles: () -> Unit, onAddFolder: () -> Unit, onAllFilesAccess: () -> Unit) = Page {
+    val library by AppLibrary.state.collectAsState()
+    val allFiles by vm.allFiles.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
     val processing by Processing.ui.collectAsState()
     val export by vm.controller.exports.defaults.collectAsState()
@@ -353,14 +356,19 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     app.dtandroid.darkroom.ui.SettingsScreen(
         app.dtandroid.darkroom.ui.SettingsUi(
             prefs = prefs, processing = processing, export = export, servers = servers, autoSync = autoSync,
+            folders = library.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n) }, allFilesAccess = allFiles,
             cacheBytes = storage?.first, copiedBytes = storage?.second,
             appVersion = appVersion, engineVersion = "${ready.info.darktableVersion} (package ${AppEngine.engineId})",
-            message = message,
+            message = message ?: library.note.takeIf { library.scanning.not() },
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
             onBack = { vm.show(Screen.LIBRARY) },
             onPrefs = { change -> tryStore { AppHost.settings.update(change) } },
             onLayouts = { vm.openLayouts() },
+            onAddFolder = onAddFolder,
+            onRemoveFolder = { AppLibrary.removeFolder(it) },
+            onRescan = { AppLibrary.rescan() },
+            onAllFilesAccess = onAllFilesAccess,
             onServer = { key -> vm.servers.list().firstOrNull { it.origin.url == key }?.let { vm.openServerFromSettings(it.origin) } },
             onAddServer = { vm.openServerFromSettings(null) },
             onAutoSync = { vm.setAutoSync(it) },

@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- brief P8a: library folders read in place (the RAW where it is, its XMP written next to it as darktable does).
+         Android's "all files access", asked with an explanation in Settings › library; without it the app copies photos
+         into its own folder as before. The app is not published on Google Play (PLAN.md 1). -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <!-- package visibility (P2c report): to see whether the LightPhotoLibrary app is installed and open a page in it -->
     <queries>

@@ -42,7 +42,7 @@ import java.io.File
 
 /** Which screen the app shows. */
 /** Brief P8a: the product's screens; every one is reachable from the normal interface (listed in the P8a pull request). */
-enum class Screen { LIBRARY, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
+enum class Screen { LIBRARY, GRID, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
 
 /** What the hand-off screen shows (brief P2e item 4). */
 sealed interface HandOffUi {
@@ -285,11 +285,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Brief P8a: where "done" in the darkroom goes back to (the list, or the library's grid). */
+    private var darkroomReturn = Screen.LIBRARY
+
+    /** Brief P8a: open a photo of the library's grid; the darkroom's series is the grid's photos, in its order. */
+    fun openLibraryPhoto(rows: List<app.dtandroid.library.LibraryImage>, index: Int) {
+        if (rows.isEmpty()) return
+        darkroomReturn = Screen.GRID
+        _screen.value = Screen.DARKROOM
+        val items = rows.map { AppLibrary.item(it) }
+        AppEngine.scope.launch {
+            controller.start(Series("library", items), index.coerceIn(0, items.size - 1), filmstrip = tablet())
+            controller.state.value.info?.let { info -> controller.state.value.current?.let { AppLibrary.fromEngine(it, info) } }
+        }
+    }
+
     private fun tablet() = getApplication<Application>().resources.configuration.smallestScreenWidthDp >= 600
 
     /** "done" and back: the edit is written to the photo's sidecar in the working folder, then the library. */
     fun leaveDarkroom() {
-        _screen.value = Screen.LIBRARY
+        _screen.value = darkroomReturn
+        darkroomReturn = Screen.LIBRARY
+        // brief P8a: a photo of the library index: its folder is read again after the darkroom wrote the sidecar
+        val left = current()
         // brief P3k: the photo's sync goes on if the app leaves the screen right after "done": the sync service is
         // started now, while the activity is visible, and counts this hand-over as work until it ends
         val handing = agent.autoSync && current()?.let { AppHost.lplPhotoOf(it) } != null
@@ -299,6 +317,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 controller.closePhoto()
                 refreshLibrary()
+                left?.let { AppLibrary.afterEdit(it) }
                 // brief P2e: previews that waited for the engine (another photo was open) can be made now
                 // brief P2i: not with automatic syncing off ("done" keeps the edit on the phone)
                 if (agent.pending().isNotEmpty()) agent.syncPendingAutomatically()
@@ -719,4 +738,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             append(app.dtandroid.darkroom.Timeline.text())
         }
     }
+
+    // ------------------------------------------------------------------ brief P8a: the library
+
+    private val _allFiles = MutableStateFlow(false)
+    /** whether the app has Android's "all files access" (read on resume) */
+    val allFiles: StateFlow<Boolean> = _allFiles.asStateFlow()
+
+    fun refreshAccess() {
+        val now = AppLibrary.allFilesAccess()
+        val was = _allFiles.value
+        _allFiles.value = now
+        if (now && !was) AppLibrary.rescan()
+    }
+
+    fun libraryNote(text: String) = AppLibrary.note(text)
+
+    fun openGrid() { AppLibrary.load(); _screen.value = Screen.GRID }
 }

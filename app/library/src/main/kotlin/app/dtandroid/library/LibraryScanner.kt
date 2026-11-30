@@ -1,0 +1,149 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.library
+
+import app.dtandroid.lpl.VersionFiles
+import java.io.File
+import java.util.Locale
+
+/** Brief P8a: what a photo's EXIF says, for the index (androidx ExifInterface in the app; the engine's image info later). */
+data class ExifData(
+    val dateTaken: String? = null,
+    val camera: String? = null,
+    val lens: String? = null,
+    val focalLength: Double? = null,
+    val aperture: Double? = null,
+    val exposureTime: Double? = null,
+    val iso: Int? = null,
+    val width: Int? = null,
+    val height: Int? = null,
+)
+
+/** Reads a photo's EXIF; null when it cannot (the engine's image info fills it when the photo is first opened). */
+fun interface ExifReader {
+    fun read(file: File): ExifData?
+}
+
+/**
+ * Brief P8a: the scan of library folders. Every image file below a folder becomes one row per version (version 0
+ * always; version n when darktable's sidecar `NAME_nn.EXT.xmp` is there, PLAN.md 3.9 and brief P3f). Unchanged files
+ * are not read again: a row whose file size, file time and sidecar time are those in the index is left alone. Rows of
+ * files that are gone are removed. Nothing is ever written to a photo or a sidecar.
+ */
+class LibraryScanner(
+    private val index: LibraryIndex,
+    private val exif: ExifReader,
+    private val now: () -> Long = System::currentTimeMillis,
+    /** where the sidecars of a photo folder are: the folder itself (darktable's way), or a folder of the app's (setting off) */
+    private val sidecarFolder: (File) -> File = { it },
+) {
+    data class Result(val files: Int, val added: Int, val updated: Int, val removed: Int, val unchanged: Int, val ms: Long) {
+        operator fun plus(o: Result) = Result(files + o.files, added + o.added, updated + o.updated, removed + o.removed, unchanged + o.unchanged, ms + o.ms)
+        companion object { val NONE = Result(0, 0, 0, 0, 0, 0) }
+    }
+
+    /** Scan every folder the user added (source `folder`). */
+    fun scanAll(): Result = index.folders().fold(Result.NONE) { acc, f -> acc + scan(File(f), PhotoSourceKind.Folder) }
+
+    /**
+     * Scan [root] and every folder below it (hidden ones left out). Rows of [source] under [root] whose file is gone are
+     * removed; other sources' rows are never touched.
+     */
+    fun scan(root: File, source: PhotoSourceKind): Result {
+        val t0 = System.nanoTime()
+        val known = HashMap<Pair<String, Int>, LibraryImage>()
+        for (r in index.under(root.path)) if (r.source == source) known[r.path to r.version] = r
+        val seen = HashSet<Pair<String, Int>>()
+        var files = 0; var added = 0; var updated = 0; var unchanged = 0
+        val removed = index.transaction {
+            for (dir in folders(root)) {
+                val entries = dir.listFiles() ?: continue
+                val images = HashMap<String, File>()
+                val xmps = HashMap<String, File>()
+                val sdir = sidecarFolder(dir)
+                for (f in entries) {
+                    if (!f.isFile || f.name.startsWith(".")) continue
+                    val ext = f.name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+                    if (ext == "xmp") { if (sdir == dir) xmps[f.name] = f } else if (ext in IMAGE_EXTENSIONS) images[f.name] = f
+                }
+                if (sdir != dir) for (f in sdir.listFiles().orEmpty()) if (f.isFile && f.name.endsWith(".xmp")) xmps[f.name] = f
+                val versions = versionsOf(images.keys, xmps.keys)
+                for ((name, file) in images) {
+                    files++
+                    val size = file.length()
+                    val mtime = file.lastModified()
+                    var exifData: ExifData? = null
+                    var exifRead = false
+                    for (n in (listOf(0) + versions[name].orEmpty()).distinct().sorted()) {
+                        val xmp = File(sdir, VersionFiles.xmpName(name, n))
+                        val xmpMtime = if (xmps.containsKey(xmp.name)) xmp.lastModified() else 0L
+                        val key = file.path to n
+                        seen += key
+                        val old = known[key]
+                        if (old != null && old.size == size && old.fileMtime == mtime && old.xmpMtime == xmpMtime) { unchanged++; continue }
+                        // EXIF: from the row when the file itself did not change, else read once per file
+                        val sameFile = old != null && old.size == size && old.fileMtime == mtime && old.exifRead
+                        val e = when {
+                            sameFile -> old!!.let { ExifData(it.dateTaken, it.camera, it.lens, it.focalLength, it.aperture, it.exposureTime, it.iso, it.width, it.height) }
+                            exifData != null || exifRead -> exifData
+                            else -> runCatching { exif.read(file) }.getOrNull().also { exifData = it; exifRead = true }
+                        }
+                        val x = if (xmpMtime != 0L) XmpReader.read(xmp) else null
+                        index.put(LibraryImage(
+                            path = file.path, version = n, xmpPath = xmp.path, folder = dir.path, fileName = name,
+                            format = name.substringAfterLast('.', "").lowercase(Locale.ROOT), size = size, fileMtime = mtime, xmpMtime = xmpMtime,
+                            dateTaken = e?.dateTaken ?: x?.dateTaken, camera = e?.camera, lens = e?.lens, focalLength = e?.focalLength,
+                            aperture = e?.aperture, exposureTime = e?.exposureTime, iso = e?.iso, width = e?.width, height = e?.height,
+                            rating = x?.rating ?: DEFAULT_RATING_WITHOUT_XMP, colorLabels = x?.colorLabels ?: 0, tags = x?.tags.orEmpty(),
+                            title = x?.title, description = x?.description, edited = x?.edited == true, source = source,
+                            added = old?.added ?: now(), exifRead = e != null || old?.exifRead == true,
+                        ))
+                        if (old == null) added++ else updated++
+                    }
+                }
+            }
+            var gone = 0
+            for (k in known.keys) if (k !in seen) { index.delete(k.first, k.second); gone++ }
+            gone
+        }
+        return Result(files, added, updated, removed, unchanged, (System.nanoTime() - t0) / 1_000_000)
+    }
+
+    private fun folders(root: File): Sequence<File> =
+        root.walkTopDown().onEnter { it == root || !it.name.startsWith(".") }.filter { it.isDirectory }
+
+    companion object {
+        /**
+         * darktable's rating of a photo that has no sidecar yet: 1 star on import (darktableconfig
+         * `ui_last/import_initial_rating` = 1). 0 would be "unstarred".
+         */
+        const val DEFAULT_RATING_WITHOUT_XMP = 1
+
+        /** RAW formats darktable reads (rawspeed and LibRaw) and the other image formats it imports. */
+        val IMAGE_EXTENSIONS = setOf(
+            "3fr", "ari", "arw", "bay", "cr2", "cr3", "crw", "dcr", "dcs", "dng", "erf", "fff", "iiq", "k25", "kdc", "mdc", "mef",
+            "mos", "mrw", "nef", "nrw", "orf", "ori", "pef", "raf", "raw", "rw2", "rwl", "sr2", "srf", "srw", "x3f",
+            "jpg", "jpeg", "png", "tif", "tiff", "webp", "heic", "heif", "avif", "jxl", "exr", "pfm", "hdr", "j2k", "jp2",
+        )
+
+        /**
+         * The versions of each image of a folder from the sidecar names: `NAME.EXT.xmp` is version 0 of `NAME.EXT`,
+         * `NAME_nn.EXT.xmp` version nn, unless `NAME_nn.EXT` is itself a photo of the folder (then it is that photo's).
+         */
+        fun versionsOf(images: Set<String>, xmps: Set<String>): Map<String, List<Int>> {
+            val out = HashMap<String, MutableList<Int>>()
+            for (x in xmps) {
+                val base = x.removeSuffix(".xmp")
+                if (base in images) { out.getOrPut(base) { ArrayList() } += 0; continue }
+                val m = VERSIONED.matchEntire(base) ?: continue
+                val raw = m.groupValues[1] + m.groupValues[3]
+                if (raw !in images) continue
+                val n = VersionFiles.numberOf(raw, x) ?: continue
+                out.getOrPut(raw) { ArrayList() } += n
+            }
+            for (v in out.values) v.sort()
+            return out
+        }
+
+        private val VERSIONED = Regex("""^(.*)_(\d{2,6})(\.[^.]*)$""")
+    }
+}

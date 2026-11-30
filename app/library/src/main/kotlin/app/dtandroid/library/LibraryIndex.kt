@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.library
+
+/**
+ * Brief P8a: the database under the index. The app gives Android's SQLite (SQLiteDatabase), the JVM tests the SQLite
+ * JDBC driver: both run the same SQL. Arguments are bound (never formatted into the text); values are String, Long,
+ * Int, Double or null.
+ */
+interface Sql {
+    fun exec(sql: String, args: List<Any?> = emptyList())
+    fun <T> query(sql: String, args: List<Any?> = emptyList(), row: (SqlRow) -> T): List<T>
+    fun <T> transaction(block: () -> T): T
+}
+
+/** One result row, by column index. */
+interface SqlRow {
+    fun string(i: Int): String?
+    fun long(i: Int): Long?
+    fun double(i: Int): Double?
+}
+
+/** Where a photo of the index comes from (brief P8a): a library folder, a LightPhotoLibrary server, or copied into the app. */
+sealed interface PhotoSourceKind {
+    val key: String
+    data object Folder : PhotoSourceKind { override val key = "folder" }
+    data object Copied : PhotoSourceKind { override val key = "copied" }
+    data class Lpl(val server: String) : PhotoSourceKind { override val key = "lpl:$server" }
+
+    companion object {
+        fun of(key: String): PhotoSourceKind = when {
+            key == "folder" -> Folder
+            key == "copied" -> Copied
+            key.startsWith("lpl:") -> Lpl(key.removePrefix("lpl:"))
+            else -> Folder
+        }
+    }
+}
+
+/**
+ * Brief P8a: one row of the index: one image and version. [rating]: -1 rejected, 0..5. [colorLabels]: bit set (0 red,
+ * 1 yellow, 2 green, 3 blue, 4 purple). [tags]: darktable's hierarchical tags. [added]: when the photo entered the
+ * library (darktable's import time), ms. Times are ms since 1970; [xmpMtime] 0 = no sidecar.
+ */
+data class LibraryImage(
+    val id: Long = 0,
+    val path: String,
+    val version: Int = 0,
+    val xmpPath: String,
+    val folder: String,
+    val fileName: String,
+    val format: String,
+    val size: Long,
+    val fileMtime: Long,
+    val xmpMtime: Long = 0,
+    val dateTaken: String? = null,
+    val camera: String? = null,
+    val lens: String? = null,
+    val focalLength: Double? = null,
+    val aperture: Double? = null,
+    val exposureTime: Double? = null,
+    val iso: Int? = null,
+    val width: Int? = null,
+    val height: Int? = null,
+    val rating: Int = 0,
+    val colorLabels: Int = 0,
+    val tags: List<String> = emptyList(),
+    val title: String? = null,
+    val description: String? = null,
+    val edited: Boolean = false,
+    val source: PhotoSourceKind = PhotoSourceKind.Folder,
+    val added: Long = 0,
+    /** EXIF was read (from the file, or from the engine when the file had none it could read) */
+    val exifRead: Boolean = false,
+)
+
+/**
+ * Brief P8a: the library index in SQLite: one row per image and version, the folders the user added. The scan
+ * ([LibraryScanner]) fills it; the lighttable reads it. Rows of LightPhotoLibrary photos and copied photos join with
+ * their [PhotoSourceKind].
+ */
+class LibraryIndex(private val db: Sql) {
+    init {
+        db.exec("""CREATE TABLE IF NOT EXISTS images (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            path TEXT NOT NULL, version INTEGER NOT NULL, xmp_path TEXT NOT NULL, folder TEXT NOT NULL, file_name TEXT NOT NULL,
+            format TEXT NOT NULL, size INTEGER NOT NULL, file_mtime INTEGER NOT NULL, xmp_mtime INTEGER NOT NULL,
+            date_taken TEXT, camera TEXT, lens TEXT, focal_length REAL, aperture REAL, exposure_time REAL, iso INTEGER,
+            width INTEGER, height INTEGER, rating INTEGER NOT NULL DEFAULT 0, color_labels INTEGER NOT NULL DEFAULT 0,
+            tags TEXT NOT NULL DEFAULT '', title TEXT, description TEXT, edited INTEGER NOT NULL DEFAULT 0,
+            source TEXT NOT NULL, added INTEGER NOT NULL, exif_read INTEGER NOT NULL DEFAULT 0,
+            UNIQUE(path, version))""")
+        db.exec("CREATE INDEX IF NOT EXISTS images_folder ON images(folder)")
+        db.exec("CREATE TABLE IF NOT EXISTS folders (path TEXT PRIMARY KEY, added INTEGER NOT NULL)")
+        db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
+        db.exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema', '$SCHEMA')")
+    }
+
+    // ------------------------------------------------------------------ folders
+
+    fun folders(): List<String> = db.query("SELECT path FROM folders ORDER BY path") { it.string(0)!! }
+
+    fun addFolder(path: String, now: Long = System.currentTimeMillis()) =
+        db.exec("INSERT OR IGNORE INTO folders (path, added) VALUES (?, ?)", listOf(path, now))
+
+    /** Remove a folder and its photos from the index; the files are not touched. */
+    fun removeFolder(path: String) = db.transaction {
+        db.exec("DELETE FROM folders WHERE path = ?", listOf(path))
+        db.exec("DELETE FROM images WHERE source = 'folder' AND (folder = ? OR folder LIKE ? ESCAPE '\\')", listOf(path, like(path) + "/%"))
+    }
+
+    // ------------------------------------------------------------------ images
+
+    fun count(): Int = db.query("SELECT COUNT(*) FROM images") { it.long(0)!!.toInt() }.first()
+
+    fun all(): List<LibraryImage> = db.query("SELECT $COLUMNS FROM images ORDER BY folder, file_name, version", row = ::image)
+
+    fun inFolder(folder: String): List<LibraryImage> =
+        db.query("SELECT $COLUMNS FROM images WHERE folder = ? ORDER BY file_name, version", listOf(folder), ::image)
+
+    /** Rows of [folder] and every folder below it. */
+    fun under(folder: String): List<LibraryImage> =
+        db.query("SELECT $COLUMNS FROM images WHERE folder = ? OR folder LIKE ? ESCAPE '\\' ORDER BY folder, file_name, version",
+            listOf(folder, like(folder) + "/%"), ::image)
+
+    fun get(path: String, version: Int): LibraryImage? =
+        db.query("SELECT $COLUMNS FROM images WHERE path = ? AND version = ?", listOf(path, version), ::image).firstOrNull()
+
+    fun bySource(source: PhotoSourceKind): List<LibraryImage> =
+        db.query("SELECT $COLUMNS FROM images WHERE source = ? ORDER BY folder, file_name, version", listOf(source.key), ::image)
+
+    /** Insert or replace the row of (path, version); the id and the time it was added are kept. */
+    fun put(img: LibraryImage) {
+        val old = get(img.path, img.version)
+        val added = old?.added?.takeIf { it > 0 } ?: img.added
+        // no "ON CONFLICT … DO UPDATE": Android 10 (the app's minimum) has SQLite 3.22, older than upserts (3.24)
+        val values = listOf(img.xmpPath, img.folder, img.fileName, img.format, img.size, img.fileMtime, img.xmpMtime,
+            img.dateTaken, img.camera, img.lens, img.focalLength, img.aperture, img.exposureTime, img.iso, img.width, img.height,
+            img.rating, img.colorLabels, img.tags.joinToString(TAG_SEPARATOR), img.title, img.description, if (img.edited) 1 else 0,
+            img.source.key, added, if (img.exifRead) 1 else 0)
+        if (old != null) db.exec("UPDATE images SET ${SET_COLUMNS.joinToString(", ") { "$it = ?" }} WHERE id = ?", values + old.id)
+        else db.exec("INSERT INTO images (path, version, ${SET_COLUMNS.joinToString(", ")}) VALUES (?, ?${", ?".repeat(SET_COLUMNS.size)})",
+            listOf(img.path, img.version) + values)
+    }
+
+    fun delete(path: String, version: Int) = db.exec("DELETE FROM images WHERE path = ? AND version = ?", listOf(path, version))
+
+    /** Remove every version of [path] from the index (the file is not touched): darktable's "remove". */
+    fun deletePhoto(path: String) = db.exec("DELETE FROM images WHERE path = ?", listOf(path))
+
+    fun <T> transaction(block: () -> T): T = db.transaction(block)
+
+    private fun image(r: SqlRow) = LibraryImage(
+        id = r.long(0)!!, path = r.string(1)!!, version = r.long(2)!!.toInt(), xmpPath = r.string(3)!!, folder = r.string(4)!!,
+        fileName = r.string(5)!!, format = r.string(6)!!, size = r.long(7)!!, fileMtime = r.long(8)!!, xmpMtime = r.long(9)!!,
+        dateTaken = r.string(10), camera = r.string(11), lens = r.string(12), focalLength = r.double(13), aperture = r.double(14),
+        exposureTime = r.double(15), iso = r.long(16)?.toInt(), width = r.long(17)?.toInt(), height = r.long(18)?.toInt(),
+        rating = r.long(19)!!.toInt(), colorLabels = r.long(20)!!.toInt(),
+        tags = r.string(21)!!.split(TAG_SEPARATOR).filter { it.isNotEmpty() }, title = r.string(22), description = r.string(23),
+        edited = r.long(24) == 1L, source = PhotoSourceKind.of(r.string(25)!!), added = r.long(26)!!, exifRead = r.long(27) == 1L,
+    )
+
+    companion object {
+        const val SCHEMA = "1"
+        private const val TAG_SEPARATOR = "\n"
+        private val SET_COLUMNS = listOf("xmp_path", "folder", "file_name", "format", "size", "file_mtime", "xmp_mtime", "date_taken",
+            "camera", "lens", "focal_length", "aperture", "exposure_time", "iso", "width", "height", "rating", "color_labels", "tags",
+            "title", "description", "edited", "source", "added", "exif_read")
+        private const val COLUMNS = "id, path, version, xmp_path, folder, file_name, format, size, file_mtime, xmp_mtime, date_taken, " +
+            "camera, lens, focal_length, aperture, exposure_time, iso, width, height, rating, color_labels, tags, title, description, " +
+            "edited, source, added, exif_read"
+
+        private fun like(s: String) = s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    }
+}
