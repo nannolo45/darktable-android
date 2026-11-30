@@ -1,0 +1,161 @@
+DTB_TIMING init.default_styles 266.003
+RESULT engine 04477d3-dirty
+STEP metadata_set {"rating": 2}
+DTB_TIMING metadata_set.load 7.596
+DTB_TIMING metadata_set.rating_labels 7.709
+DTB_TIMING metadata_set.fields 7.711
+DTB_TIMING metadata_set.write 8.175
+STEP metadata_set {"color_labels": [1]}
+DTB_TIMING metadata_set.load 0.957
+DTB_TIMING metadata_set.rating_labels 1.006
+DTB_TIMING metadata_set.fields 1.008
+DTB_TIMING metadata_set.write 1.375
+STEP metadata_set {"tags": ["p8a|step"]}
+DTB_TIMING metadata_set.load 0.928
+DTB_TIMING metadata_set.rating_labels 0.932
+DTB_TIMING metadata_set.tags_listed 0.000
+DTB_TIMING metadata_set.tags 1.172
+DTB_TIMING metadata_set.fields 1.173
+DTB_TIMING metadata_set.write 1.494
+STEP metadata_set {"title": "step"}
+DTB_TIMING metadata_set.load 1.000
+DTB_TIMING metadata_set.rating_labels 1.004
+DTB_TIMING metadata_set.fields 1.103
+DTB_TIMING metadata_set.write 1.455
+STEP metadata_set {"notes": "step"}
+DTB_TIMING metadata_set.load 1.089
+DTB_TIMING metadata_set.rating_labels 1.092
+DTB_TIMING metadata_set.fields 1.151
+DTB_TIMING metadata_set.write 1.489
+STEP metadata_set {"tags": []}
+DTB_TIMING metadata_set.load 1.069
+DTB_TIMING metadata_set.rating_labels 1.073
+DTB_TIMING metadata_set.tags_listed 0.000
+DTB_TIMING metadata_set.tag_detached 0.000
+DTB_TIMING metadata_set.tags 1.195
+DTB_TIMING metadata_set.fields 1.196
+DTB_TIMING metadata_set.write 1.512
+DTB_TIMING metadata_set.load 0.595
+DTB_TIMING metadata_set.rating_labels 0.768
+DTB_TIMING metadata_set.tags_listed 0.000
+DTB_TIMING metadata_set.tags 1.115
+DTB_TIMING metadata_set.fields 1.340
+DTB_TIMING metadata_set.write 1.706
+dtbridge: No such file or directory.
+[New LWP 5258]
+[New LWP 5257]
+[New LWP 5256]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00007f0c6e3108d3 in wait4 () from /lib/x86_64-linux-gnu/libc.so.6
+warning: Currently logging to /tmp/darktable_bt_TDONZ3.txt.  Turn the logging off and on to make the new setting effective.
+#0  0x00007f0c6e3108d3 in wait4 () at /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007f0c6da68490 in _dt_sigsegv_handler (param=11) at /home/runner/darktable/src/common/system_signal_handling.c:97
+#2  0x00007f0c6e245330 in <signal handler called> () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e39b436 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000561acdf707b6 in cmd_p8ameta ()
+#5  0x0000561acdf284f0 in main ()
+
+=========
+
+  Id   Target Id                                   Frame 
+* 1    Thread 0x7f0c67ca5e80 (LWP 5255) "dtb_test" 0x00007f0c6e3108d3 in wait4 () from /lib/x86_64-linux-gnu/libc.so.6
+  2    Thread 0x7f0c628b56c0 (LWP 5258) "dtb_test" 0x00007f0c6e0676ee in ?? () from /lib/x86_64-linux-gnu/libgomp.so.1
+  3    Thread 0x7f0c638b66c0 (LWP 5257) "dtb_test" 0x00007f0c6e0676ee in ?? () from /lib/x86_64-linux-gnu/libgomp.so.1
+  4    Thread 0x7f0c66add6c0 (LWP 5256) "dtb_test" 0x00007f0c6e0676ee in ?? () from /lib/x86_64-linux-gnu/libgomp.so.1
+
+=========
+
+Thread 4 (Thread 0x7f0c66add6c0 (LWP 5256) "dtb_test"):
+#0  0x00007f0c6e0676ee in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#1  0x00007f0c6e064779 in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#2  0x00007f0c6e29cb64 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e329e8c in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 3 (Thread 0x7f0c638b66c0 (LWP 5257) "dtb_test"):
+#0  0x00007f0c6e0676ee in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#1  0x00007f0c6e064779 in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#2  0x00007f0c6e29cb64 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e329e8c in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2 (Thread 0x7f0c628b56c0 (LWP 5258) "dtb_test"):
+#0  0x00007f0c6e0676ee in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#1  0x00007f0c6e064779 in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#2  0x00007f0c6e29cb64 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e329e8c in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 1 (Thread 0x7f0c67ca5e80 (LWP 5255) "dtb_test"):
+#0  0x00007f0c6e3108d3 in wait4 () at /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007f0c6da68490 in _dt_sigsegv_handler (param=11) at /home/runner/darktable/src/common/system_signal_handling.c:97
+        pid = 5259
+        name_used = 0x561af94cb360 "/tmp/darktable_bt_TDONZ3.txt"
+        fout = <optimized out>
+        delete_file = 0
+        datadir = "/home/runner/dt-linux/share/darktable", '\000' <repeats 4058 times>
+        pid_arg = 0x561af9541fe0 "5255"
+        comm_arg = 0x561af94eec60 "/home/runner/dt-linux/share/darktable/gdb_commands"
+        logenable = 0x561af92f9550 "set logging enabled on"
+        setlogfile = 0x561afa493260 "set logging file /tmp/darktable_bt_TDONZ3.txt"
+#2  0x00007f0c6e245330 in <signal handler called> () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e39b436 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000561acdf707b6 in cmd_p8ameta ()
+#5  0x0000561acdf284f0 in main ()
+[Inferior 1 (process 5255) detached]
+backtrace written to /tmp/darktable_bt_TDONZ3.txt
+Segmentation fault (core dumped)
+---- backtrace (/tmp/darktable_bt_TDONZ3.txt)
+this is darktable 04477d3-dirty reporting a segfault:
+
+warning: Currently logging to /tmp/darktable_bt_TDONZ3.txt.  Turn the logging off and on to make the new setting effective.
+#0  0x00007f0c6e3108d3 in wait4 () at /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007f0c6da68490 in _dt_sigsegv_handler (param=11) at /home/runner/darktable/src/common/system_signal_handling.c:97
+#2  0x00007f0c6e245330 in <signal handler called> () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e39b436 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000561acdf707b6 in cmd_p8ameta ()
+#5  0x0000561acdf284f0 in main ()
+
+=========
+
+  Id   Target Id                                   Frame 
+* 1    Thread 0x7f0c67ca5e80 (LWP 5255) "dtb_test" 0x00007f0c6e3108d3 in wait4 () from /lib/x86_64-linux-gnu/libc.so.6
+  2    Thread 0x7f0c628b56c0 (LWP 5258) "dtb_test" 0x00007f0c6e0676ee in ?? () from /lib/x86_64-linux-gnu/libgomp.so.1
+  3    Thread 0x7f0c638b66c0 (LWP 5257) "dtb_test" 0x00007f0c6e0676ee in ?? () from /lib/x86_64-linux-gnu/libgomp.so.1
+  4    Thread 0x7f0c66add6c0 (LWP 5256) "dtb_test" 0x00007f0c6e0676ee in ?? () from /lib/x86_64-linux-gnu/libgomp.so.1
+
+=========
+
+Thread 4 (Thread 0x7f0c66add6c0 (LWP 5256) "dtb_test"):
+#0  0x00007f0c6e0676ee in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#1  0x00007f0c6e064779 in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#2  0x00007f0c6e29cb64 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e329e8c in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 3 (Thread 0x7f0c638b66c0 (LWP 5257) "dtb_test"):
+#0  0x00007f0c6e0676ee in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#1  0x00007f0c6e064779 in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#2  0x00007f0c6e29cb64 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e329e8c in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2 (Thread 0x7f0c628b56c0 (LWP 5258) "dtb_test"):
+#0  0x00007f0c6e0676ee in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#1  0x00007f0c6e064779 in ??? () at /lib/x86_64-linux-gnu/libgomp.so.1
+#2  0x00007f0c6e29cb64 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e329e8c in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 1 (Thread 0x7f0c67ca5e80 (LWP 5255) "dtb_test"):
+#0  0x00007f0c6e3108d3 in wait4 () at /lib/x86_64-linux-gnu/libc.so.6
+#1  0x00007f0c6da68490 in _dt_sigsegv_handler (param=11) at /home/runner/darktable/src/common/system_signal_handling.c:97
+        pid = 5259
+        name_used = 0x561af94cb360 "/tmp/darktable_bt_TDONZ3.txt"
+        fout = <optimized out>
+        delete_file = 0
+        datadir = "/home/runner/dt-linux/share/darktable", '\000' <repeats 4058 times>
+        pid_arg = 0x561af9541fe0 "5255"
+        comm_arg = 0x561af94eec60 "/home/runner/dt-linux/share/darktable/gdb_commands"
+        logenable = 0x561af92f9550 "set logging enabled on"
+        setlogfile = 0x561afa493260 "set logging file /tmp/darktable_bt_TDONZ3.txt"
+#2  0x00007f0c6e245330 in <signal handler called> () at /lib/x86_64-linux-gnu/libc.so.6
+#3  0x00007f0c6e39b436 in ??? () at /lib/x86_64-linux-gnu/libc.so.6
+#4  0x0000561acdf707b6 in cmd_p8ameta ()
+#5  0x0000561acdf284f0 in main ()
+[Inferior 1 (process 5255) detached]
