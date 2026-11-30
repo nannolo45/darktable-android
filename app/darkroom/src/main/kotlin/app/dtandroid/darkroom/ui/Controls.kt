@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.darkroom.FlipAuto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -599,7 +600,9 @@ private fun ButtonRowView(c: Control.ButtonRow, ctx: PanelContext) {
         for (b in c.buttons) {
             val icon = DtIcon.byKey(b.icon) ?: continue
             DtIconButton(icon, b.label, DtTheme.colors.text, enabled = enabled, onClick = {
-                val cur = (ctx.instance.params.paramAt(b.param) as? JsonPrimitive)?.content
+                val raw = (ctx.instance.params.paramAt(b.param) as? JsonPrimitive)?.content
+                // brief P8c: "auto" starts from the photo's own (EXIF) orientation, as desktop's buttons do
+                val cur = if (ctx.instance.op == "flip") FlipAuto.start(raw, ctx.state.info?.orientation ?: 0) else raw
                 val next = cur?.let { b.map[it] } ?: return@DtIconButton
                 ctx.controller.launch { setParam(ctx.key, b.param, JsonPrimitive(next)) }
             })

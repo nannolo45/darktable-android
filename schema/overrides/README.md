@@ -36,7 +36,7 @@ new one. `icon` is a meaning from the icon registry (`app/ui-icons`).
 
 | File | What it does |
 |---|---|
-| `flip.json` | orientation's four buttons (rotate left, rotate right, flip horizontally, flip vertically), with the tables of `do_rotate`, `_flip_h` and `_flip_v` in `src/iop/flip.c`. `ORIENTATION_NULL` ("use the image's own orientation") is treated as no rotation, because the schema does not know the image's orientation; with a real engine the first tap on an image with a rotated Exif orientation can therefore start from the wrong orientation. |
+| `flip.json` | orientation's four buttons (rotate left, rotate right, flip horizontally, flip vertically), with the tables of `do_rotate`, `_flip_h` and `_flip_v` in `src/iop/flip.c`. `ORIENTATION_NULL` ("auto": the image's own orientation) has a row treated as no rotation, because the schema does not know the image's orientation. Resolved in brief P8c: the app does not use that row any more; on "auto" it looks the buttons up with the image's orientation from the engine (`image_info` "orientation", `dt_image_orientation`), as desktop's `do_rotate`, `_flip_h` and `_flip_v` do (`FlipAuto`, test `P8cFlipAutoTest`). |
 | `temperature.json` | white balance temperature and tint through `get_wb` / `set_wb`, so the quick panel's default temperature control works. Not asked for by brief P2a (which expected only the orientation override); see its report. |
 
 ## Brief P2j: controls that desktop keeps outside the parameters

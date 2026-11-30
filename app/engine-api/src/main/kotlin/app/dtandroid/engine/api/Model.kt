@@ -210,6 +210,11 @@ data class ImageInfo(
      * Open question in the P2a report.
      */
     val colorLabels: List<Int>,
+    /**
+     * Brief P8c: the image's own orientation as darktable read it on import (`dt_image_orientation`, flip bits
+     * 0..7: 1 flip y, 2 flip x, 4 swap xy), what the flip module's "auto" (`ORIENTATION_NULL`) applies.
+     */
+    val orientation: Int = 0,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("width", width)
@@ -218,6 +223,7 @@ data class ImageInfo(
         put("raw_height", rawHeight)
         put("image_class", imageClass.json)
         put("read_only", readOnly)
+        put("orientation", orientation)
         put("exif", buildJsonObject {
             put("maker", exif.maker)
             put("model", exif.model)
@@ -256,6 +262,7 @@ data class ImageInfo(
                 rating = o.intOrNull("rating") ?: 0,
                 colorLabels = (o["color_labels"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.intOrNull }
                     ?: emptyList(),
+                orientation = o.intOrNull("orientation")?.takeIf { it in 0..7 } ?: 0,
             )
         }
     }

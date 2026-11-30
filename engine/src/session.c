@@ -445,6 +445,11 @@ int dtb_image_info(char **json)
   json_builder_add_string_value(b, klass);
   json_builder_set_member_name(b, "read_only");
   json_builder_add_boolean_value(b, dtb_S.read_only);
+  // brief P8c: the image's own orientation (EXIF, read on import), as
+  // darktable's flip buttons resolve "auto" (ORIENTATION_NULL) with it:
+  // do_rotate / _flip_h / _flip_v in src/iop/flip.c
+  json_builder_set_member_name(b, "orientation");
+  json_builder_add_int_value(b, (int)dt_image_orientation(img));
 
   json_builder_set_member_name(b, "exif");
   json_builder_begin_object(b);

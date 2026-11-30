@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import android.graphics.Bitmap
+import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import app.dtandroid.library.ExifData
 import app.dtandroid.library.ExifReader
@@ -32,6 +34,29 @@ object AndroidExif : ExifReader {
             height = i(ExifInterface.TAG_IMAGE_LENGTH) ?: i(ExifInterface.TAG_PIXEL_Y_DIMENSION),
         )
         return data.takeIf { it != ExifData() }
+    }
+
+    /** Brief P8c: the file's EXIF orientation tag (1 to 8; 1 when it has none or it cannot be read). */
+    fun orientation(file: File): Int =
+        runCatching { ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
+            .getOrNull()?.takeIf { it in 1..8 } ?: ExifInterface.ORIENTATION_NORMAL
+
+    /** Brief P8c: [bmp] (stored pixels) turned and mirrored as EXIF orientation [o] says; [bmp] itself for 1. */
+    fun upright(bmp: Bitmap, o: Int): Bitmap {
+        val m = Matrix()
+        when (o) {
+            2 -> m.setScale(-1f, 1f)
+            3 -> m.setRotate(180f)
+            4 -> m.setScale(1f, -1f)
+            5 -> { m.setRotate(90f); m.postScale(-1f, 1f) }
+            6 -> m.setRotate(90f)
+            7 -> { m.setRotate(-90f); m.postScale(-1f, 1f) }
+            8 -> m.setRotate(-90f)
+            else -> return bmp
+        }
+        val out = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+        if (out !== bmp) bmp.recycle()
+        return out
     }
 
     /** The embedded preview (JPEG) of a photo, for thumbnails of photos without history; null when there is none. */
