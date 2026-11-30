@@ -174,6 +174,13 @@ class L1Store {
 
     fun setPage(p: L1Page) { _page.value = p }
 
+    private val _stylesFolder = MutableStateFlow("")
+
+    /** Brief P8b: the styles grid's open folder (raw segments joined with `|`; "" = the top), kept while a preview shows. */
+    val stylesFolder: StateFlow<String> = _stylesFolder.asStateFlow()
+
+    fun setStylesFolder(path: String) { _stylesFolder.value = path }
+
     @Volatile var file: File? = null
         set(value) {
             field = value

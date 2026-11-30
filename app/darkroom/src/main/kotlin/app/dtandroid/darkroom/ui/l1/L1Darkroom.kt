@@ -74,7 +74,17 @@ fun L1Darkroom(
         val export = actions.firstOrNull { it.label.startsWith("export") }
         val panel: @Composable (Modifier) -> Unit = { m -> L1Panel(controller, s, live, ms, content, fromMore, importFiles, fade, m) }
         val full by controller.l1.fullPhoto.collectAsState()
-        if (full != null) {
+        val ps by controller.l1Styles.state.collectAsState()
+        val previewing = ps.previewing
+        // brief P8b item 4: back (top bar) ends a style preview first, as system back does
+        val back = { if (!controller.l1Styles.cancelIfPreviewing()) onBack() }
+        if (previewing != null) {
+            // brief P8b item 4: a style shown on the photo: the photo and the bar cancel · append · apply, nothing else
+            Column(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
+                L1PhotoArea(controller, s, chrome, fade, back, export, Modifier.weight(1f).fillMaxWidth())
+                L1StyleBar(controller, previewing, ps.busy, Modifier.fillMaxWidth())
+            }
+        } else if (full != null) {
             // brief P8b: full photo: no panel, rows, filmstrip nor top bar; a tap on the photo or back returns
             Box(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
                 PhotoView(controller, s, DtTheme.space.none, twoFingerUndo = true, Modifier.fillMaxSize(),
@@ -83,7 +93,7 @@ fun L1Darkroom(
         } else if (sideways) {
             Row(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
-                    L1PhotoArea(controller, s, chrome, fade, onBack, export, Modifier.weight(1f).fillMaxWidth())
+                    L1PhotoArea(controller, s, chrome, fade, back, export, Modifier.weight(1f).fillMaxWidth())
                     UnderPhoto(controller, s, s.filmstrip)
                     LastEditLine(s)
                 }
@@ -94,7 +104,7 @@ fun L1Darkroom(
                 }
             }
         } else {
-            UprightL1(controller, s, chrome, fade, content, chosen, prefs, onBack, export, panel)
+            UprightL1(controller, s, chrome, fade, content, chosen, prefs, back, export, panel)
         }
     }
 }
