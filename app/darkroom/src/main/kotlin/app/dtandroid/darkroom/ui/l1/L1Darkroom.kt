@@ -89,7 +89,7 @@ fun L1Darkroom(
                 }
                 panel(Modifier.width(DtTheme.l1.panelWidth).fillMaxHeight())
                 if (chrome.rows) {
-                    if (content == L1Content.MODULES) L1Sections(controller, s, vertical = true, fade = fade)
+                    if (L1Model.sectionsShown(content, prefs)) L1Sections(controller, s, vertical = true, fade = fade)
                     L1Tabs(controller, s, prefs, chosen, vertical = true, fade = fade)
                 }
             }
@@ -113,7 +113,7 @@ private fun UprightL1(controller: DarkroomController, s: DarkroomState, chrome: 
     BoxWithConstraints(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
         val density = LocalDensity.current
         fun px(d: Dp): Float = with(density) { d.toPx() }
-        val rows = if (chrome.rows) px(l1.toolsRow) + (if (content == L1Content.MODULES) px(l1.sectionsRow) else 0f) else 0f
+        val rows = if (chrome.rows) px(l1.toolsRow) + (if (L1Model.sectionsShown(content, prefs)) px(l1.sectionsRow) else 0f) else 0f
         val room = (px(maxHeight) - rows - px(l1.handleRow)).coerceAtLeast(0f)
         val h = L1Divider.heights(room, px(DtTheme.sizes.touch), px(l1.panelMaxHeight), l1.toolsShare, px(l1.photoStrip))
         val hysteresis = px(l1.snapHysteresis)
@@ -139,7 +139,7 @@ private fun UprightL1(controller: DarkroomController, s: DarkroomState, chrome: 
             )
             if (panelPx > 0f) panel(Modifier.fillMaxWidth().height(with(density) { panelPx.toDp() }))
             if (chrome.rows) {
-                if (content == L1Content.MODULES) L1Sections(controller, s, vertical = false, fade = fade)
+                if (L1Model.sectionsShown(content, prefs)) L1Sections(controller, s, vertical = false, fade = fade)
                 L1Tabs(controller, s, prefs, chosen, vertical = false, fade = fade)
             }
         }

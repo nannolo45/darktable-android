@@ -2716,6 +2716,20 @@ class DarkroomController(
         launch { syncCropTool() } // brief P3a: crop's panel opened or another module's
     }
 
+    /**
+     * Brief P8b: the l1 modules grid and rail open one module alone, expanded, in the chosen group ([key]); null shows
+     * the group again.
+     */
+    fun showModule(key: InstanceKey?) {
+        _state.update { s ->
+            if (key == null) s.copy(forceShow = null, expanded = null)
+            else s.copy(forceShow = key, expanded = key, search = "", overlay = null)
+        }
+        pickerCheck()
+        retouchFocus()
+        launch { syncCropTool() }
+    }
+
     fun toggleExpanded(key: InstanceKey) {
         _state.update { it.copy(expanded = if (it.expanded == key) null else key, overlay = null) }
         pickerCheck() // brief P3c: leaving the picker's module disarms it
