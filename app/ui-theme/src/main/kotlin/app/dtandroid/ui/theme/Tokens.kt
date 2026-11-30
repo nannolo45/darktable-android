@@ -94,10 +94,33 @@ class DtColors(t: TokenSource) {
     /** brief P3f: the dot of a version's sync state on the versions sheet: synced, waiting to sync */
     val syncDone = t.color("color.syncDone")
     val syncWaiting = t.color("color.syncWaiting")
+    /** brief P8a-2, lighttable: darktable's colour labels (0 red .. 4 purple), the stars, the scrim under a cell's overlay, an empty cell */
+    val labelRed = t.color("color.labelRed")
+    val labelYellow = t.color("color.labelYellow")
+    val labelGreen = t.color("color.labelGreen")
+    val labelBlue = t.color("color.labelBlue")
+    val labelPurple = t.color("color.labelPurple")
+    val star = t.color("color.star")
+    val thumbOverlay = t.color("color.thumbOverlay")
+    val thumbCell = t.color("color.thumbCell")
+
+    /** darktable's label number (0 red .. 4 purple) as its colour */
+    fun label(n: Int) = when (n) { 0 -> labelRed; 1 -> labelYellow; 2 -> labelGreen; 3 -> labelBlue; else -> labelPurple }
 }
 
 class DtSizes(t: TokenSource) {
     val touch = t.dp("size.touch")
+    /** brief P8a-2, lighttable: gap between cells, a label dot, a cell's overlay line, the drawers' width, where an edge
+     * swipe may start (inside Android's back gesture area it does not) and how wide its strip is, the header, and the
+     * window width from which both panels are pinned beside the grid */
+    val thumbGap = t.dp("size.thumbGap")
+    val labelDot = t.dp("size.labelDot")
+    val cellOverlay = t.dp("size.cellOverlay")
+    val drawerWidth = t.dp("size.drawerWidth")
+    val edgeSwipeInset = t.dp("size.edgeSwipeInset")
+    val edgeSwipeWidth = t.dp("size.edgeSwipeWidth")
+    val lighttableHeader = t.dp("size.lighttableHeader")
+    val wideLayout = t.dp("size.wideLayout")
     val moduleHeader = t.dp("size.moduleHeader")
     val sliderRow = t.dp("size.sliderRow")
     val sliderTrack = t.dp("size.sliderTrack")
@@ -237,6 +260,8 @@ class DtAlpha(t: TokenSource) {
     val sliderGradient: Float = t.number("alpha.sliderGradient").toFloat()
     /** brief P3d: the mask colour over the photo while a shape is drawn or shown (the mockup's 0.45) */
     val maskFill: Float = t.number("alpha.maskFill").toFloat()
+    /** brief P8a-2: a rejected photo's thumbnail in the lighttable */
+    val rejected: Float = t.number("alpha.rejected").toFloat()
 }
 
 /**
