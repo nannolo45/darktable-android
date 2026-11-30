@@ -49,9 +49,15 @@ import app.dtandroid.schema.ValueFormat
 import app.dtandroid.ui.theme.DtTheme
 import kotlinx.serialization.json.JsonPrimitive
 
-/** The bottom sheet over the screen: a scrim that closes it, a title, "close", then content. */
+/**
+ * The bottom sheet over the screen: a scrim that closes it, a title, "close", then content. Brief P6j: an optional
+ * [footer] stays under the content, always visible (the content scrolls above it).
+ */
 @Composable
-fun BoxScope.Sheet(title: String, onClose: () -> Unit, maxWidth: androidx.compose.ui.unit.Dp?, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun BoxScope.Sheet(
+    title: String, onClose: () -> Unit, maxWidth: androidx.compose.ui.unit.Dp?, scroll: Boolean = true,
+    footer: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
+) {
     val c = DtTheme.colors
     Box(
         Modifier.matchParentSize().background(c.scrim)
@@ -74,9 +80,12 @@ fun BoxScope.Sheet(title: String, onClose: () -> Unit, maxWidth: androidx.compos
                 contentAlignment = Alignment.Center,
             ) { DtText("close", DtTheme.type.label, c.text) }
         }
-        if (scroll) Column(Modifier.heightIn(max = DtTheme.sizes.sheetMaxHeight).verticalScroll(rememberScrollState())) {
+        // with a footer the content takes what is left above it (the footer is never pushed off a short screen)
+        val body = if (footer != null) Modifier.weight(1f, fill = false) else Modifier
+        if (scroll) Column(body.heightIn(max = DtTheme.sizes.sheetMaxHeight).verticalScroll(rememberScrollState())) {
             content()
-        } else Column { content() }
+        } else Column(body) { content() }
+        footer?.let { Column { it() } }
     }
 }
 

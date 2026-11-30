@@ -157,6 +157,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         u.copy(review = u.review.copy(take = if (id in t) t - id else t + id))
     }
 
+    /** Brief P6j: a group's tick (all new and changed lines of the group on, or off). */
+    fun toggleSharedGroup(rows: List<app.dtandroid.lpl.SharedRow>) = review { u -> u.copy(review = app.dtandroid.darkroom.ui.SharedUi.toggleGroup(rows, u.review)) }
+
     fun openSharedDialog(row: app.dtandroid.lpl.SharedRow) = review { it.copy(dialog = row) }
     fun closeSharedDialog() = review { it.copy(dialog = null) }
     fun toggleSameForOthers() = review { it.copy(sameForOthers = !it.sameForOthers) }

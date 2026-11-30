@@ -250,7 +250,7 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
     )
     review?.let { u ->
         SharedReviewSheet(u.review, { vm.toggleShared(it) }, { vm.openSharedDialog(it) }, { vm.openSharedDialog(it) },
-            { vm.closeSharedReview() }, { vm.runSharedUpdate() })
+            { vm.closeSharedReview() }, { vm.runSharedUpdate() }, { vm.toggleSharedGroup(it) })
         u.dialog?.let { row ->
             if (row.change == app.dtandroid.lpl.SharedRow.Change.DELETED) {
                 SharedDeletionDialog(row, { vm.chooseDeletion(true) }, { vm.chooseDeletion(false) }, { vm.chooseDeletion(null) })
