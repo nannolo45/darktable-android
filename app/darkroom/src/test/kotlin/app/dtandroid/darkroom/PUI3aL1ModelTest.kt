@@ -3,7 +3,6 @@ package app.dtandroid.darkroom
 
 import app.dtandroid.darkroom.ui.SliderDrag
 import app.dtandroid.darkroom.ui.l1.L1Model
-import app.dtandroid.darkroom.ui.l1.L1Tool
 import app.dtandroid.schema.Control
 import app.dtandroid.ui.theme.DtTokens
 import app.dtandroid.ui.theme.Skin
@@ -112,23 +111,26 @@ class PUI3aL1ModelTest {
 
     @Test
     fun toolsMapToTheDarkroomsViewsAndTheStylesList() = runBlocking<Unit> {
+        // brief P8b: the tools row became the bottom bar (L1Tab); its default keeps styles, modules, masks, "more"
         val (c, _) = TestSetup.controller(tmp.root, thumbnails = false)
-        assertEquals(L1Tool.MODULES, L1Model.tool(c.state.value))
-        L1Model.selectTool(c, c.state.value, L1Tool.STYLES)
+        val st = c.l1
+        fun tab() = L1Model.selectedTab(c.state.value, st.page.value, st.prefs.value.bar)
+        assertEquals(L1Tab.MODULES, tab())
+        L1Model.selectTab(c, c.state.value, st, L1Tab.STYLES)
         assertEquals(Overlay.Styles, c.state.value.overlay)
-        assertEquals(L1Tool.STYLES, L1Model.tool(c.state.value))
-        L1Model.selectTool(c, c.state.value, L1Tool.MASKS)
+        assertEquals(L1Tab.STYLES, tab())
+        L1Model.selectTab(c, c.state.value, st, L1Tab.MASKS)
         assertNull(c.state.value.overlay)
         assertEquals(BottomView.MASKS, c.state.value.view)
-        assertEquals(L1Tool.MASKS, L1Model.tool(c.state.value))
-        L1Model.selectTool(c, c.state.value, L1Tool.MORE)
+        assertEquals(L1Tab.MASKS, tab())
+        L1Model.selectTab(c, c.state.value, st, L1Tab.MORE)
         assertEquals(BottomView.HISTORY, c.state.value.view)
-        assertEquals(L1Tool.MORE, L1Model.tool(c.state.value))
+        assertEquals(L1Tab.MORE, tab())
         // a section chosen from styles: back to the modules
-        L1Model.selectTool(c, c.state.value, L1Tool.STYLES)
+        L1Model.selectTab(c, c.state.value, st, L1Tab.STYLES)
         L1Model.selectSection(c, c.state.value, GroupTab.Active)
         assertNull(c.state.value.overlay)
-        assertEquals(L1Tool.MODULES, L1Model.tool(c.state.value))
+        assertEquals(L1Tab.MODULES, tab())
     }
 
     @Test

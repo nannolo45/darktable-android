@@ -27,6 +27,8 @@ import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.HostAction
 import app.dtandroid.darkroom.InstanceKey
 import app.dtandroid.darkroom.L1Divider
+import app.dtandroid.darkroom.L1Prefs
+import app.dtandroid.darkroom.L1Tab
 import app.dtandroid.darkroom.L1Stop
 import app.dtandroid.darkroom.ui.CropRotationRow
 import app.dtandroid.darkroom.ui.Filmstrip
@@ -63,10 +65,14 @@ fun L1Darkroom(
     CompositionLocalProvider(LocalSliderDrag provides watch) {
         val chrome = L1Model.chrome(s, draw != null, watch.drag)
         val fade = dragFade() ?: 1f
-        val tool = L1Model.tool(s)
+        val prefs by controller.l1.prefs.collectAsState()
+        val page by controller.l1.page.collectAsState()
+        val content = L1Model.content(s, page)
+        val chosen = L1Model.selectedTab(s, page, prefs.bar)
+        val fromMore = L1Model.fromMore(s, page, prefs.bar)
         // the app's export, when the host offers one, gets the top bar's export button
         val export = actions.firstOrNull { it.label.startsWith("export") }
-        val panel: @Composable (Modifier) -> Unit = { m -> L1Panel(controller, s, live, ms, tool, importFiles, fade, m) }
+        val panel: @Composable (Modifier) -> Unit = { m -> L1Panel(controller, s, live, ms, content, fromMore, importFiles, fade, m) }
         val full by controller.l1.fullPhoto.collectAsState()
         if (full != null) {
             // brief P8b: full photo: no panel, rows, filmstrip nor top bar; a tap on the photo or back returns
@@ -83,12 +89,12 @@ fun L1Darkroom(
                 }
                 panel(Modifier.width(DtTheme.l1.panelWidth).fillMaxHeight())
                 if (chrome.rows) {
-                    if (tool == L1Tool.MODULES) L1Sections(controller, s, vertical = true, fade = fade)
-                    L1Tools(controller, s, tool, vertical = true, fade = fade)
+                    if (content == L1Content.MODULES) L1Sections(controller, s, vertical = true, fade = fade)
+                    L1Tabs(controller, s, prefs, chosen, vertical = true, fade = fade)
                 }
             }
         } else {
-            UprightL1(controller, s, chrome, fade, tool, onBack, export, panel)
+            UprightL1(controller, s, chrome, fade, content, chosen, prefs, onBack, export, panel)
         }
     }
 }
@@ -99,16 +105,15 @@ fun L1Darkroom(
  * ([DarkroomController.setPanelDrag]); the stop is remembered on release.
  */
 @Composable
-private fun UprightL1(controller: DarkroomController, s: DarkroomState, chrome: L1Chrome, fade: Float, tool: L1Tool, onBack: () -> Unit,
-                      export: HostAction?, panel: @Composable (Modifier) -> Unit) {
+private fun UprightL1(controller: DarkroomController, s: DarkroomState, chrome: L1Chrome, fade: Float, content: L1Content, chosen: L1Tab,
+                      prefs: L1Prefs, onBack: () -> Unit, export: HostAction?, panel: @Composable (Modifier) -> Unit) {
     val l1 = DtTheme.l1
-    val prefs by controller.l1.prefs.collectAsState()
-    val tab = L1Model.stopKey(tool)
+    val tab = L1Model.stopKey(chosen)
     val stop = prefs.stopFor(tab)
     BoxWithConstraints(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
         val density = LocalDensity.current
         fun px(d: Dp): Float = with(density) { d.toPx() }
-        val rows = if (chrome.rows) px(l1.toolsRow) + (if (tool == L1Tool.MODULES) px(l1.sectionsRow) else 0f) else 0f
+        val rows = if (chrome.rows) px(l1.toolsRow) + (if (content == L1Content.MODULES) px(l1.sectionsRow) else 0f) else 0f
         val room = (px(maxHeight) - rows - px(l1.handleRow)).coerceAtLeast(0f)
         val h = L1Divider.heights(room, px(DtTheme.sizes.touch), px(l1.panelMaxHeight), l1.toolsShare, px(l1.photoStrip))
         val hysteresis = px(l1.snapHysteresis)
@@ -122,7 +127,7 @@ private fun UprightL1(controller: DarkroomController, s: DarkroomState, chrome: 
             L1PhotoArea(controller, s, chrome, fade, onBack, export, Modifier.weight(1f).fillMaxWidth())
             UnderPhoto(controller, s, strip)
             L1Handle(
-                title = tool.label, status = s.lastEdit, stop = stop, snapping = snapping, fade = fade,
+                title = content.label, status = s.lastEdit, stop = stop, snapping = snapping, fade = fade,
                 onDragStart = { controller.setPanelDrag(true); drag = h[stop] },
                 onDrag = { dy -> drag = (drag ?: h[stop]) - dy },
                 onDragEnd = {
@@ -134,8 +139,8 @@ private fun UprightL1(controller: DarkroomController, s: DarkroomState, chrome: 
             )
             if (panelPx > 0f) panel(Modifier.fillMaxWidth().height(with(density) { panelPx.toDp() }))
             if (chrome.rows) {
-                if (tool == L1Tool.MODULES) L1Sections(controller, s, vertical = false, fade = fade)
-                L1Tools(controller, s, tool, vertical = false, fade = fade)
+                if (content == L1Content.MODULES) L1Sections(controller, s, vertical = false, fade = fade)
+                L1Tabs(controller, s, prefs, chosen, vertical = false, fade = fade)
             }
         }
     }

@@ -33,3 +33,8 @@ Brief P3n added the three structure buttons of rotate and perspective: `perspect
 
 Brief P6e added `alignMark.svg`, the mark in each of the nine cells of watermark's alignment grid (desktop's 3 x 3
 toggle buttons): the cell's place in the grid says the alignment, the selected cell is highlighted.
+
+Brief P8b added the lightcraft-style darkroom's bar and "more" icons: `history.svg` (clock), `snapshots.svg`,
+`info.svg`, `copy.svg`, `copySelective.svg`, `paste.svg`, `pasteSelective.svg`, `pasteOnto.svg`, `settings.svg`,
+`layout.svg` (module layout), and the view switches and folders of the modules and styles tabs: `viewList.svg`,
+`viewGrid.svg`, `viewRail.svg`, `folder.svg`.
