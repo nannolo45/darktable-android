@@ -190,6 +190,10 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
         // brief P8a: the library index; its folders are checked for new photos when the setting is on
         if (savedInstanceState == null) AppLibrary.onAppOpen()
+        // brief P8a-2: the first run on a fresh install (a hand-off link opens the server form instead, as before)
+        if (savedInstanceState == null && intent?.action != Intent.ACTION_VIEW) AppEngine.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (FirstRun.due(this@MainActivity)) runOnUiThread { vm.startFirstRun() }
+        }
         setContent {
             // brief PUI2a: the interface skin; a change applies at once, the engine keeps running
             val skin by AppHost.settings.skin.collectAsState()
@@ -204,6 +208,7 @@ class MainActivity : ComponentActivity() {
                     screen == Screen.LIBRARY -> LibraryScreen(vm, onOpen = { openPhotos.launch(arrayOf("*/*")) }, onOpenInLpl = { o, id -> openInLpl(o, id) })
                     // brief P8a-2: the lighttable (direction B)
                     screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) })
+                    screen == Screen.FIRST_RUN -> FirstRunPage(vm, onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
                     screen == Screen.DARKROOM -> DarkroomScreen(vm.controller, onBack = { vm.leaveDarkroom() }, onDone = { vm.leaveDarkroom() }, actions = actions,
@@ -222,6 +227,7 @@ class MainActivity : ComponentActivity() {
     private fun back() {
         when (vm.screen.value) {
             Screen.LIBRARY -> finish()
+            Screen.FIRST_RUN -> vm.firstRunStep.value.let { if (it > 0) vm.firstRunStep(it - 1) else finish() }
             // brief P8a-2: system back closes an open panel first
             Screen.GRID -> AppHost.lighttable.state.value.let { st ->
                 if (st.leftOpen || st.rightOpen) AppHost.lighttable.update(store = false) { it.copy(leftOpen = false, rightOpen = false) }

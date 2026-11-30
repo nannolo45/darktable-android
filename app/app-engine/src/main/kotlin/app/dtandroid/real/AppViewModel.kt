@@ -42,7 +42,7 @@ import java.io.File
 
 /** Which screen the app shows. */
 /** Brief P8a: the product's screens; every one is reachable from the normal interface (listed in the P8a pull request). */
-enum class Screen { LIBRARY, GRID, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
+enum class Screen { LIBRARY, GRID, FIRST_RUN, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
 
 /** What the hand-off screen shows (brief P2e item 4). */
 sealed interface HandOffUi {
@@ -778,4 +778,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun libraryNote(text: String) = AppLibrary.note(text)
 
     fun openGrid() { AppLibrary.load(); _screen.value = Screen.GRID }
+
+    // ------------------------------------------------------------------ brief P8a-2: the first run
+
+    private val _firstRunStep = MutableStateFlow(0)
+    val firstRunStep: StateFlow<Int> = _firstRunStep.asStateFlow()
+
+    fun firstRunStep(n: Int) { _firstRunStep.value = n.coerceIn(0, app.dtandroid.darkroom.ui.FirstRunUi.STEPS - 1) }
+
+    fun startFirstRun() { _firstRunStep.value = 0; _screen.value = Screen.FIRST_RUN }
+
+    /** Finished or skipped: not shown again (settings › library can show it again); the lighttable opens. */
+    fun endFirstRun() {
+        FirstRun.markDone(AppHost.app)
+        openGrid()
+    }
 }
