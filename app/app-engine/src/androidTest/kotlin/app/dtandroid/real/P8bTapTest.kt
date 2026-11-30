@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.printToString
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -122,14 +123,20 @@ class P8bTapTest {
         val acts = node("panel handle").fetchSemanticsNode().config[SemanticsActions.CustomActions]
         compose.runOnIdle { acts.first { it.label == "tools" }.action() }
         until(tag, "tools") { c.l1.prefs.value.stop == L1Stop.TOOLS }
+        // pulled down to the bottom of the window (inside it: events outside the app's window are not the app's)
+        val hb = node("panel handle").fetchSemanticsNode().boundsInRoot
+        val rootBottom = compose.onRoot().fetchSemanticsNode().boundsInRoot.bottom
         node("panel handle").performTouchInput {
             down(center)
-            repeat(20) { moveBy(Offset(0f, height * 3f)) }
+            val target = rootBottom - 2f - hb.top
+            for (i in 1..12) moveTo(Offset(center.x, center.y + (target - center.y) * i / 12f))
             up()
         }
         until(tag, "full photo") { c.l1.fullPhoto.value == L1Stop.TOOLS }
         until(tag, "the handle hidden") { !has("panel handle") }
-        node("photo").performClick()
+        TestFiles.record(res, "full_photo", "photo open ${c.state.value.info != null}, preview ${c.state.value.preview != null}")
+        compose.waitForIdle()
+        node("photo").performTouchInput { click(center) }
         until(tag, "back from full photo") { c.l1.fullPhoto.value == null && has("panel handle") }
         TestFiles.record(res, "divider", "tools by action, full photo by a pull, back by a tap: ok")
 
