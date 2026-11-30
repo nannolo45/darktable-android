@@ -106,10 +106,12 @@ static int _set_tags(const dt_imgid_t imgid, JsonArray *a)
 {
   // replace the user's tags with the given ones (hierarchical names a|b|c)
   GList *now = _user_tags(imgid);
+  dtb__tlog("metadata_set.tags_listed", dtb__t());
   for(GList *t = now; t; t = g_list_next(t))
   {
     guint tagid = 0;
     if(dt_tag_exists((const char *)t->data, &tagid)) dt_tag_detach(tagid, imgid, FALSE, FALSE);
+    dtb__tlog("metadata_set.tag_detached", dtb__t());
   }
   g_list_free_full(now, g_free);
   const guint n = json_array_get_length(a);
@@ -193,8 +195,11 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
     if(n != 0) { r = dtb__err(DTB_E_READ_ONLY, "refusing to rewrite %s: it failed the version guard (%d)", xmp_path, n); goto done; }
   }
 
+  // step times (DTB_TIMING in the environment): where the time per photo goes
+  const double t0 = dtb__t();
   dt_imgid_t imgid = NO_IMGID;
   r = _load(raw_path, xmp_path, &imgid);
+  dtb__tlog("metadata_set.load", t0);
   if(r) goto done;
 
   if(has_rating) _set_rating(imgid, rating);
@@ -204,9 +209,11 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
     for(int c = 0; c < 5; c++)
       if(labels & (1 << c)) dt_colorlabels_set_label(imgid, c);
   }
+  dtb__tlog("metadata_set.rating_labels", t0);
   if(has_tags)
   {
     r = _set_tags(imgid, json_node_get_array(json_object_get_member(o, "tags")));
+    dtb__tlog("metadata_set.tags", t0);
     if(r) goto done;
   }
   for(size_t i = 0; i < G_N_ELEMENTS(_fields); i++)
@@ -216,7 +223,9 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
     const char *v = JSON_NODE_HOLDS_NULL(n) ? NULL : json_node_get_string(n);
     dt_metadata_set(imgid, _fields[i].key, (v && *v) ? v : NULL, FALSE);
   }
+  dtb__tlog("metadata_set.fields", t0);
   r = dtb__xmp_write_image(imgid, xmp_path);
+  dtb__tlog("metadata_set.write", t0);
 done:
   json_node_unref(root);
   return r;

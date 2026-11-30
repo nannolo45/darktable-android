@@ -545,7 +545,8 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
   fi
   if want C54; then drv C54 p6hdiffuse "P6h diffuse with 4 and 8 threads asked (times of this machine)"; fi
   # brief P8a: metadata without a session (the lighttable): written through darktable's XMP writer, read back by darktable
-  if want C58; then drv C58 p8ameta "P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo"; fi
+  # DTB_TIMING: the bridge's step times of dtb_metadata_set go to the log (where the time per photo goes)
+  if want C58; then export DTB_TIMING=1; drv C58 p8ameta "P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo"; unset DTB_TIMING; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops
