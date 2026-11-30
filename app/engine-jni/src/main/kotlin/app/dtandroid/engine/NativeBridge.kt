@@ -117,6 +117,9 @@ object NativeBridge {
     @JvmStatic external fun setThreadCpus(cpus: IntArray): Int
     @JvmStatic external fun xmpCheckStatus(path: String, status: IntArray): String?
     @JvmStatic external fun metadataReload(path: String): Int
+    /** brief P8a: dtb_metadata_set / dtb_metadata_get (the lighttable; no session needed) */
+    @JvmStatic external fun metadataSet(raw: String, xmp: String, valuesJson: String): Int
+    @JvmStatic external fun metadataGet(raw: String, xmp: String, status: IntArray): String?
     @JvmStatic external fun paramSet(op: String, prio: Int, path: String, valueJson: String): Int
     @JvmStatic external fun paramsSet(op: String, prio: Int, valuesJson: String): Int
     @JvmStatic external fun moduleReset(op: String, prio: Int): Int

@@ -22,6 +22,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,16 +72,21 @@ private fun Cell(r: LibraryImage, onOpen: () -> Unit) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).background(c.panel), contentAlignment = Alignment.Center) {
             bmp?.let { Image(it.asImageBitmap(), r.fileName, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
         }
+        // brief P8a-1: rating from the grid (darktable's stars; tap the current count again for 0, ✕ rejects)
+        val scope = rememberCoroutineScope()
+        Row(Modifier.fillMaxWidth().semantics { contentDescription = "rating ${r.rating} of ${r.fileName}" }, verticalAlignment = Alignment.CenterVertically) {
+            DtText("✕", DtTheme.type.tiny, if (r.rating < 0) c.textStrong else c.textMuted,
+                Modifier.clickable { scope.launch { AppLibrary.setMetadata(r, kotlinx.serialization.json.buildJsonObject { put("rating", kotlinx.serialization.json.JsonPrimitive(if (r.rating < 0) 0 else -1)) }) } }
+                    .padding(horizontal = DtTheme.space.xxs).semantics { contentDescription = "reject ${r.fileName}" })
+            for (n in 1..5) DtText(if (r.rating >= n) "★" else "☆", DtTheme.type.tiny, c.text,
+                Modifier.clickable { scope.launch { AppLibrary.rate(r, n) } }.semantics { contentDescription = "$n stars for ${r.fileName}" })
+        }
         Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.xxs), verticalAlignment = Alignment.CenterVertically) {
-            DtText(stars(r.rating), DtTheme.type.tiny, c.text, Modifier.weight(1f).semantics { contentDescription = "rating ${r.rating} of ${r.fileName}" })
             if (r.edited) DtText("edited", DtTheme.type.tiny, c.textMuted)
             if (r.version > 0) DtText(" v${r.version}", DtTheme.type.tiny, c.textMuted)
         }
         DtText(r.fileName, DtTheme.type.tiny, c.textMuted, Modifier.padding(horizontal = DtTheme.space.xxs), middle = true)
     }
 }
-
-/** darktable's stars: ✕ for rejected, filled and empty stars for 0..5. */
-internal fun stars(rating: Int): String = if (rating < 0) "✕" else "★".repeat(rating.coerceIn(0, 5)) + "☆".repeat(5 - rating.coerceIn(0, 5))
 
 private const val GRID_COLUMNS = 4

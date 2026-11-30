@@ -134,6 +134,39 @@ object AppLibrary {
         }
     }
 
+    // ------------------------------------------------------------------ metadata from the lighttable
+
+    /**
+     * Brief P8a: set rating, colour labels, tags or metadata fields of [img] through the engine and darktable's own XMP
+     * writer (dtb_metadata_set: no pixelpipe, CLAUDE.md rule 4; a sidecar failing the version guard is refused). The row
+     * is read again from the written sidecar; a LightPhotoLibrary photo whose sidecar changed syncs like an edit.
+     * Null when done, else what went wrong in plain words.
+     */
+    suspend fun setMetadata(img: LibraryImage, values: kotlinx.serialization.json.JsonObject): String? {
+        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        val error = try {
+            withContext(Dispatchers.IO) { File(img.xmpPath).parentFile?.mkdirs() }
+            AppHost.controller.bg("metadata") { e -> e.metadataSet(img.path, img.xmpPath, values) }
+            null
+        } catch (e: app.dtandroid.engine.api.EngineException) {
+            if (e.error == app.dtandroid.engine.api.EngineError.READ_ONLY) "this photo's edit was made with a newer darktable: its sidecar is not changed here"
+            else e.message ?: "the change could not be written"
+        }
+        if (error == null) {
+            scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(img.folder), img.source) } } }
+            // an LPL photo's sidecar changed: it goes back to LightPhotoLibrary as an edit does
+            AppHost.lplPhotoOf(item(img))?.let { (o, id) -> AppHost.syncLater(o, id) }
+        }
+        publish(error)
+        return error
+    }
+
+    /** Brief P8a: darktable's rating: tapping the photo's current star count again sets it to 0 (as darktable does). */
+    suspend fun rate(img: LibraryImage, stars: Int): String? {
+        val r = if (stars == img.rating && stars > 0) 0 else stars
+        return setMetadata(img, kotlinx.serialization.json.buildJsonObject { put("rating", kotlinx.serialization.json.JsonPrimitive(r)) })
+    }
+
     // ------------------------------------------------------------------ thumbnails
 
     private val thumbDir get() = File(app.cacheDir, "library-thumbs")
