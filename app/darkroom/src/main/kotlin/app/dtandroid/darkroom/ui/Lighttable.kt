@@ -4,8 +4,9 @@ package app.dtandroid.darkroom.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +43,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -192,9 +195,8 @@ fun LighttableScreen(
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
                     LeftPanel(ui, a) { sheet = it }
                 }
-                Box(Modifier.weight(1f).fillMaxHeight()) {
+                Box(Modifier.weight(1f).fillMaxHeight().then(if (!wide) Modifier.edgeSwipes(a) else Modifier)) {
                     Grid(ui, a, gridState, thumbnail)
-                    if (!wide) EdgeSwipes(a)
                 }
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
                     RightPanel(ui, a, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
@@ -291,15 +293,22 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
         }
         return
     }
-    var scale by remember { mutableStateOf(1f) }
     LazyVerticalGrid(
         GridCells.Fixed(ui.columns.coerceIn(LighttableUi.MIN_COLUMNS, LighttableUi.MAX_COLUMNS)),
         Modifier.fillMaxSize().pointerInput(ui.columns) {
-            // pinch: fewer columns when spreading the fingers, more when pinching
-            detectTransformGestures { _, _, zoom, _ ->
-                scale *= zoom
-                if (scale > PINCH_STEP) { scale = 1f; a.onColumns((ui.columns - 1).coerceAtLeast(LighttableUi.MIN_COLUMNS)) }
-                else if (scale < 1f / PINCH_STEP) { scale = 1f; a.onColumns((ui.columns + 1).coerceAtMost(LighttableUi.MAX_COLUMNS)) }
+            // pinch with two fingers: fewer columns when spreading, more when pinching; taken before the grid scrolls
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                var scale = 1f
+                while (true) {
+                    val ev = awaitPointerEvent(PointerEventPass.Initial)
+                    if (ev.changes.none { it.pressed }) break
+                    if (ev.changes.count { it.pressed } < 2) continue
+                    scale *= ev.calculateZoom()
+                    ev.changes.forEach { it.consume() }
+                    if (scale > PINCH_STEP) { scale = 1f; a.onColumns((ui.columns - 1).coerceAtLeast(LighttableUi.MIN_COLUMNS)) }
+                    else if (scale < 1f / PINCH_STEP) { scale = 1f; a.onColumns((ui.columns + 1).coerceAtMost(LighttableUi.MAX_COLUMNS)) }
+                }
             }
         }.semantics { contentDescription = "lighttable grid" },
         state = state,
@@ -371,24 +380,32 @@ private fun BoxScope.Drawer(left: Boolean, onClose: () -> Unit, content: @Compos
 }
 
 /**
- * Edge swipes open the drawers. Android's back gesture owns the screen's edges, so a swipe starts [DtTheme.sizes.edgeSwipeInset]
- * in from the edge, on a strip [DtTheme.sizes.edgeSwipeWidth] wide (brief P8a-2, gestures).
+ * Edge swipes open the drawers. Android's back gesture owns the screen's edges, so a swipe counts only when it starts
+ * [DtTheme.sizes.edgeSwipeInset] in from the edge, on a strip [DtTheme.sizes.edgeSwipeWidth] wide (brief P8a-2, gestures).
+ * The events are only watched (never consumed), so a tap there still reaches the photo under it.
  */
 @Composable
-private fun BoxScope.EdgeSwipes(a: LighttableActions) {
-    for (left in listOf(true, false)) Box(
-        Modifier.align(if (left) Alignment.CenterStart else Alignment.CenterEnd).fillMaxHeight()
-            .padding(start = if (left) DtTheme.sizes.edgeSwipeInset else DtTheme.space.xxs, end = if (left) DtTheme.space.xxs else DtTheme.sizes.edgeSwipeInset)
-            .width(DtTheme.sizes.edgeSwipeWidth)
-            .pointerInput(left) {
-                var sum = 0f
-                detectHorizontalDragGestures(onDragStart = { sum = 0f }) { _, dx ->
-                    sum += dx
-                    if (left && sum > SWIPE_OPEN_PX) { a.onLeft(true); sum = Float.NEGATIVE_INFINITY }
-                    if (!left && sum < -SWIPE_OPEN_PX) { a.onRight(true); sum = Float.POSITIVE_INFINITY }
-                }
-            },
-    )
+private fun Modifier.edgeSwipes(a: LighttableActions): Modifier {
+    val inset = DtTheme.sizes.edgeSwipeInset
+    val strip = DtTheme.sizes.edgeSwipeWidth
+    return pointerInput(a) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val i = inset.toPx(); val w = strip.toPx(); val x = down.position.x
+            val left = x >= i && x <= i + w
+            val right = x <= size.width - i && x >= size.width - i - w
+            if (!left && !right) return@awaitEachGesture
+            var dx = 0f
+            while (true) {
+                val ev = awaitPointerEvent(PointerEventPass.Initial)
+                val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                if (!ch.pressed) break
+                dx += ch.positionChange().x
+                if (left && dx > SWIPE_OPEN_PX) { a.onLeft(true); break }
+                if (right && dx < -SWIPE_OPEN_PX) { a.onRight(true); break }
+            }
+        }
+    }
 }
 
 @Composable
