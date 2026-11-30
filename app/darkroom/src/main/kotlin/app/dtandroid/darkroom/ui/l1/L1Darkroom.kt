@@ -20,6 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import app.dtandroid.darkroom.DarkroomController
@@ -86,9 +89,27 @@ fun L1Darkroom(
             }
         } else if (full != null) {
             // brief P8b: full photo: no panel, rows, filmstrip nor top bar; a tap on the photo or back returns
-            Box(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
-                PhotoView(controller, s, DtTheme.space.none, twoFingerUndo = true, Modifier.fillMaxSize(),
-                    surround = DtTheme.colors.photoBackground, onTap = { controller.l1.back() })
+            // The tap is watched around the photo without taking the touch from it (zoom, pan and the double tap stay
+            // the photo's): a single short touch that does not move, not followed by a second one, returns. (p2b: the
+            // photo's own tap detector did not report the tap on the emulator.)
+            Box(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground).pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var lifted = false
+                    var other = false
+                    while (true) {
+                        val ev = awaitPointerEvent()
+                        if (ev.changes.any { it.id != down.id && it.pressed }) other = true
+                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                        if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) other = true
+                        if (!ch.pressed) { lifted = ch.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis; break }
+                    }
+                    if (!lifted || other) return@awaitEachGesture
+                    val second = withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) { awaitFirstDown(requireUnconsumed = false) }
+                    if (second == null) controller.l1.back()
+                }
+            }) {
+                PhotoView(controller, s, DtTheme.space.none, twoFingerUndo = true, Modifier.fillMaxSize(), surround = DtTheme.colors.photoBackground)
             }
         } else if (sideways) {
             Row(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
