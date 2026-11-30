@@ -14,7 +14,7 @@ Measurements: **CI** = GitHub runners, x86_64; **emulator** = CI's x86_64 Androi
    for several Maven POMs, and there is no Android SDK); all app results are from CI.
 3. **p2b flake on the first run** (46418121012): `P3mScenarioTest.m1_healCircleTapAndSourceDrag` failed with
    `CANCELLED: render cancelled`, the same flake the P6j report names; 151 of 152 emulator tests passed, all 994 JVM
-   tests passed. Re-run: see section 3.
+   tests passed. The re-run passed (section 3).
 4. **Pairing happens at the first heartbeat after the server is added** (or after the password is typed again), not
    inside "check and add": `device_tokens` is only known from a heartbeat answer's `server_caps`. A server added before
    this version pairs the same way at its next heartbeat.
@@ -38,7 +38,9 @@ Measurements: **CI** = GitHub runners, x86_64; **emulator** = CI's x86_64 Androi
 - JVM: `cd app && gradle :lpl:test --tests app.dtandroid.lpl.P7aTest` (CI: p2b "Rule check and JVM tests").
   CI run 46418121012 (commit 35ad1ed): `P7aTest` 8 tests, 0 failed; all JVM tests 994, 0 failed, 1 skipped.
 - p2a run 46418125508 (35ad1ed): success.
-- p2b: run 46418121012 failure (flake, 1.3); re-run on the report commit: see the reviewer hand-off.
+- p2b: run 46418121012 failure (flake, 1.3); run 46424720523 on 972d7fb (code as 35ad1ed + this report and PLAN):
+  **success** (its first attempt failed on Ubuntu package mirrors in the `linux` job; failed jobs re-run, all green,
+  emulator included). Later commits change this report only.
 - LPL: `cd server && python -m pytest -q` 342 passed, 2 skipped; `cd web && npm ci && npm test && npm run build`
   98 passed, build ok; LPL Docker 46417248797 and Windows agent 46417252636: success (commit 2b55a0b).
 
