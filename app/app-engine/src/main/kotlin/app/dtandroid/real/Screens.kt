@@ -229,7 +229,7 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
                     choosing = null
                 },
             )
-        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }, HostAction("library") { vm.openGrid() },
+        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }, HostAction("lighttable") { vm.openGrid() },
             HostAction("settings") { vm.openSettings() }),
         batch = cp.job?.let { j ->
             PhotoList.BatchLine(j.label, if (j.running) j.fraction else null,

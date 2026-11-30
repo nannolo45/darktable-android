@@ -289,8 +289,31 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var darkroomReturn = Screen.LIBRARY
 
     /** Brief P8a: open a photo of the library's grid; the darkroom's series is the grid's photos, in its order. */
+    /** Brief P8a-2: the photo the lighttable's "darkroom" opens again (the last one opened from it, while it exists). */
+    private var lastLibrary: Pair<List<app.dtandroid.library.LibraryImage>, Int>? = null
+
+    fun lastLibraryPhoto(): app.dtandroid.library.LibraryImage? =
+        lastLibrary?.let { (rows, i) -> rows.getOrNull(i) }?.takeIf { File(it.path).isFile }
+
+    fun openLastLibraryPhoto() { lastLibrary?.let { (rows, i) -> if (lastLibraryPhoto() != null) openLibraryPhoto(rows, i) } }
+
+    /**
+     * Brief P8a-2: "export" from the lighttable: the darkroom opens on the first photo with the photos as its series and
+     * the existing export screen set to the whole series (destination this device, share or LightPhotoLibrary there).
+     */
+    fun exportFromLighttable(rows: List<app.dtandroid.library.LibraryImage>) {
+        if (rows.isEmpty()) return
+        openLibraryPhoto(rows, 0)
+        AppEngine.scope.launch {
+            controller.state.first { it.info != null || it.message != null }
+            if (rows.size > 1) controller.exports.set { it.copy(scope = app.dtandroid.darkroom.ExportScope.SERIES) }
+            controller.exports.open()
+        }
+    }
+
     fun openLibraryPhoto(rows: List<app.dtandroid.library.LibraryImage>, index: Int) {
         if (rows.isEmpty()) return
+        lastLibrary = rows to index.coerceIn(0, rows.size - 1)
         darkroomReturn = Screen.GRID
         _screen.value = Screen.DARKROOM
         val items = rows.map { AppLibrary.item(it) }

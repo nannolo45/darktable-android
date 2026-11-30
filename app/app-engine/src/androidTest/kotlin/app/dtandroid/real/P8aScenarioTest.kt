@@ -7,6 +7,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.dtandroid.library.PhotoSourceKind
@@ -73,7 +75,12 @@ class P8aScenarioTest {
         waitFor("grid rows") { AppLibrary.state.value.images.any { it.path == a.path } }
         compose.waitForIdle()
         val t0 = System.nanoTime()
-        compose.onAllNodesWithContentDescription("3 stars for ${a.name}")[0].performScrollTo().performClick()
+        // brief P8a-2: the lighttable: long press selects, the right panel rates the selection
+        compose.onAllNodesWithContentDescription("photo ${a.name}")[0].performTouchInput { longClick() }
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("right panel")[0].performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("rate 3")[0].performScrollTo().performClick()
         waitFor("rating in the index") { AppLibrary.index.get(a.path, 0)?.rating == 3 }
         val ms = (System.nanoTime() - t0) / 1e6
         TestFiles.record(res, "rate_from_grid_ms_emulator", "%.0f".format(java.util.Locale.ROOT, ms))
@@ -88,6 +95,8 @@ class P8aScenarioTest {
         val info = runBlocking { AppHost.controller.withPhotoSession(a.path, xmp.path) { e -> e.imageInfo() } }
         assertEquals(3, info!!.rating)
         // the grid shows it; the other photo is untouched (no sidecar); the RAWs are unchanged
+        compose.waitForIdle()
+        scenario!!.onActivity { AppHost.lighttable.update(store = false) { it.copy(rightOpen = false, selection = emptySet()) } }
         compose.waitForIdle()
         assertTrue(compose.onAllNodesWithContentDescription("rating 3 of ${a.name}").fetchSemanticsNodes().isNotEmpty())
         assertTrue("the other photo has no sidecar", !File(folder, b.name + ".xmp").exists())

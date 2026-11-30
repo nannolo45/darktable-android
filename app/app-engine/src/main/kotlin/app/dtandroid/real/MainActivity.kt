@@ -202,7 +202,8 @@ class MainActivity : ComponentActivity() {
                     screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { vm.show(if (ready == null) Screen.LIBRARY else Screen.SETTINGS) })
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
                     screen == Screen.LIBRARY -> LibraryScreen(vm, onOpen = { openPhotos.launch(arrayOf("*/*")) }, onOpenInLpl = { o, id -> openInLpl(o, id) })
-                    screen == Screen.GRID -> LibraryGridPage(vm, onAddFolder = { addFolder() })
+                    // brief P8a-2: the lighttable (direction B)
+                    screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
                     screen == Screen.DARKROOM -> DarkroomScreen(vm.controller, onBack = { vm.leaveDarkroom() }, onDone = { vm.leaveDarkroom() }, actions = actions,
@@ -221,7 +222,12 @@ class MainActivity : ComponentActivity() {
     private fun back() {
         when (vm.screen.value) {
             Screen.LIBRARY -> finish()
-            Screen.GRID -> vm.show(Screen.LIBRARY)
+            // brief P8a-2: system back closes an open panel first
+            Screen.GRID -> AppHost.lighttable.state.value.let { st ->
+                if (st.leftOpen || st.rightOpen) AppHost.lighttable.update(store = false) { it.copy(leftOpen = false, rightOpen = false) }
+                else if (st.selection.isNotEmpty()) AppHost.lighttable.update(store = false) { it.copy(selection = emptySet()) }
+                else vm.show(Screen.LIBRARY)
+            }
             Screen.DARKROOM ->
                 if (vm.controller.state.value.layoutEditor) vm.controller.launch { closeLayoutEditor() }
                 // brief P3d: a drawing is cancelled, a masks sheet closed, before the darkroom is left

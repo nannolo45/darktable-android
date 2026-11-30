@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.real
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import app.dtandroid.darkroom.ui.LighttableActions
+import app.dtandroid.darkroom.ui.LighttableScreen
+import app.dtandroid.darkroom.ui.LighttableUi
+import app.dtandroid.darkroom.ui.key
+import app.dtandroid.engine.api.PasteMode
+import app.dtandroid.library.CollectionKind
+import app.dtandroid.library.LibraryImage
+import app.dtandroid.library.PhotoSourceKind
+import app.dtandroid.library.folderTree
+import app.dtandroid.library.lighttableRows
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+
+/**
+ * Brief P8a-2: the lighttable on the library index ([AppLibrary]) and its own state ([LighttableHost]). Writes go through
+ * the engine (dtb_metadata_set); history copy and paste reuse the darkroom's [app.dtandroid.darkroom.CopyPaste].
+ */
+@Composable
+fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit) {
+    val lib by AppLibrary.state.collectAsState()
+    val host = AppHost.lighttable
+    val st by host.state.collectAsState()
+    val cp by vm.controller.copyPaste.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    val all = lib.images
+    val inCollection = remember(all, st.collection) { all.count { st.collection.matches(it) } }
+    val rows = remember(all, st.collection, st.filters, st.sort) { lighttableRows(all, st.collection, st.filters, st.sort) }
+    val keys = remember(rows) { rows.associateBy { it.key } }
+    // a selection keeps only what is still shown
+    val selection = st.selection.filter { it in keys }.toSet()
+    val info = st.tapped?.let { keys[it] ?: all.firstOrNull { r -> r.key == it } } ?: selection.singleOrNull()?.let { keys[it] }
+    val act = if (selection.isNotEmpty()) rows.filter { it.key in selection } else listOfNotNull(info)
+    val values = remember(all) { valuesOf(all) }
+    val tags = remember(act) { act.flatMap { it.tags }.groupingBy { it }.eachCount().toList().sortedBy { it.first } }
+    val recentTags = remember(all) { all.sortedByDescending { it.xmpMtime }.flatMap { it.tags }.distinct().take(TAG_SUGGESTIONS) }
+    // the metadata editor: a value shared by every acted-on photo, null (`<leave unchanged>`) when they differ
+    val metadata = remember(act) {
+        if (act.isEmpty()) emptyMap() else mapOf(
+            "title" to act.map { it.title.orEmpty() }.distinct().singleOrNull(),
+            "description" to act.map { it.description.orEmpty() }.distinct().singleOrNull(),
+        )
+    }
+    val lplWaiting = remember(all) {
+        all.filter { it.source is PhotoSourceKind.Lpl }.filter { r ->
+            AppHost.lplPhotoOf(AppLibrary.item(r))?.let { (o, id) -> AppHost.agent.record(o, id)?.let { AppHost.agent.isDirty(it) } } == true
+        }.map { it.key }.toSet()
+    }
+    val grid = rememberLazyGridState()
+    val scrollKey = st.collection.describe()
+    LaunchedEffect(scrollKey) {
+        st.scroll[scrollKey]?.let { (i, o) -> runCatching { grid.scrollToItem(i, o) } }
+        snapshotFlow { grid.firstVisibleItemIndex to grid.firstVisibleItemScrollOffset }.collect { p ->
+            host.update(store = false) { it.copy(scroll = it.scroll + (scrollKey to p)) }
+        }
+    }
+    var message by remember { mutableStateOf<String?>(null) }
+    fun run(what: String, block: suspend () -> String?) {
+        scope.launch { message = what + "…"; message = block() }
+    }
+    val ui = LighttableUi(
+        rows = rows, inCollection = inCollection, collection = st.collection, filters = st.filters, sort = st.sort,
+        columns = st.columns, selection = selection, leftOpen = st.leftOpen, rightOpen = st.rightOpen,
+        leftModules = st.leftModules, rightModules = st.rightModules, recent = st.recent,
+        folders = folderTree(all.filter { it.source == PhotoSourceKind.Folder }, lib.folders.map { it.first }),
+        values = values, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
+        lplWaiting = lplWaiting, lplSynced = all.filter { it.source is PhotoSourceKind.Lpl && it.key !in lplWaiting }.map { it.key }.toSet(),
+        message = lib.note, busy = message ?: if (lib.scanning) "scanning…" else cp.job?.label,
+        attachedTags = tags, tagSuggestions = recentTags, metadata = metadata,
+        canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
+    )
+    LighttableScreen(ui, LighttableActions(
+        onDarkroom = { vm.openLastLibraryPhoto() },
+        onSettings = { vm.openSettings() },
+        onOpen = { r -> vm.openLibraryPhoto(rows, rows.indexOf(r)) },
+        onTap = { r -> host.update(store = false) { it.copy(tapped = r.key) } },
+        onSelection = { s -> host.update(store = false) { it.copy(selection = s) } },
+        onColumns = { n -> host.update { it.copy(columns = n) } },
+        onLeft = { o -> host.update(store = false) { it.copy(leftOpen = o, rightOpen = false) } },
+        onRight = { o -> host.update(store = false) { it.copy(rightOpen = o, leftOpen = false) } },
+        onLeftModule = { m -> host.update { it.copy(leftModules = if (m in it.leftModules) it.leftModules - m else it.leftModules + m) } },
+        onRightModule = { m -> host.update { it.copy(rightModules = if (m in it.rightModules) it.rightModules - m else it.rightModules + m) } },
+        onFilters = { f -> host.update { it.copy(filters = f) } },
+        onSort = { s -> host.update { it.copy(sort = s) } },
+        onCollection = { c -> host.setCollection(c) },
+        onRecent = { r -> host.restoreRecent(r) },
+        onAddFolder = onAddFolder,
+        onRescan = { AppLibrary.rescan() },
+        onCopyIn = onCopyIn,
+        onRate = { list, n -> run("rating") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("rating", JsonPrimitive(n))) } } },
+        onLabel = { list, n ->
+            // darktable's toggle on a selection: off when every photo has it, else on for all
+            val on = !list.all { it.colorLabels and (1 shl n) != 0 }
+            run("color label") {
+                AppLibrary.each(list) { r ->
+                    val m = if (on) r.colorLabels or (1 shl n) else r.colorLabels and (1 shl n).inv()
+                    AppLibrary.setMetadata(r, json("color_labels", JsonArray((0..4).filter { m and (1 shl it) != 0 }.map { JsonPrimitive(it) })))
+                }
+            }
+        },
+        onAttachTag = { list, t -> run("tag") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("tags", JsonArray((r.tags + t).distinct().map { JsonPrimitive(it) }))) } } },
+        onDetachTag = { list, t -> run("tag") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("tags", JsonArray((r.tags - t).map { JsonPrimitive(it) }))) } } },
+        onMetadata = { list, k, v -> run(k) { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json(k, JsonPrimitive(v))) } } },
+        onRemove = { list -> AppLibrary.removeFromLibrary(list); host.update(store = false) { it.copy(selection = emptySet()) } },
+        onDelete = { list -> run("delete") { AppLibrary.delete(list) }; host.update(store = false) { it.copy(selection = emptySet()) } },
+        onDuplicate = { list -> run("duplicate") { AppLibrary.duplicate(list) } },
+        onCopyHistory = { r -> run("copy") { AppLibrary.copyHistory(r) } },
+        onPaste = { list -> vm.controller.copyPaste.pasteOnto(list.map { AppLibrary.item(it) }); AppLibrary.afterPaste(list) },
+        onPasteMode = { vm.controller.copyPaste.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND) },
+        onExport = { list -> vm.exportFromLighttable(list) },
+    ), gridState = grid) { r, m ->
+        var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
+        LaunchedEffect(r.key, r.xmpMtime) { bmp = AppLibrary.thumbnail(r) }
+        bmp?.let { Image(it.asImageBitmap(), r.fileName, m, contentScale = ContentScale.Fit) }
+    }
+}
+
+private fun json(k: String, v: kotlinx.serialization.json.JsonElement) = buildJsonObject { put(k, v) }
+
+/** The values a collection rule can take, with counts (photos, not versions), per property. */
+private fun valuesOf(all: List<LibraryImage>): Map<CollectionKind, List<Pair<String, Int>>> {
+    val photos = all.filter { it.version == 0 }
+    fun count(f: (LibraryImage) -> List<String>) = photos.flatMap(f).groupingBy { it }.eachCount().toList().sortedBy { it.first }
+    return mapOf(
+        CollectionKind.DATE_TAKEN to count { listOfNotNull(it.dateTaken?.take(10)) },
+        CollectionKind.CAMERA to count { listOfNotNull(it.camera) },
+        CollectionKind.LENS to count { listOfNotNull(it.lens) },
+        CollectionKind.TAG to count { it.tags },
+        CollectionKind.RATING to count { listOf(it.rating.toString()) },
+        CollectionKind.COLOR_LABEL to count { r -> (0..4).filter { r.colorLabels and (1 shl it) != 0 }.map { it.toString() } },
+        CollectionKind.FORMAT to count { listOf(it.format) },
+        CollectionKind.LPL to count { listOfNotNull((it.source as? PhotoSourceKind.Lpl)?.server) },
+    )
+}
+
+private const val TAG_SUGGESTIONS = 12
