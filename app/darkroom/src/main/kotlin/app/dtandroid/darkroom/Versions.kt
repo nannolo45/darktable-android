@@ -12,13 +12,19 @@ import java.io.File
  */
 fun SeriesItem.atVersion(n: Int): SeriesItem {
     val raw = File(rawPath)
-    return copy(version = n, xmpPath = VersionFiles.file(raw.parentFile ?: File("."), raw.name, n).path)
+    return copy(version = n, xmpPath = VersionFiles.file(sidecarFolder(), raw.name, n).path)
 }
+
+/**
+ * Brief P8a: the folder of the photo's sidecars: beside the photo normally; in the app's storage for a library folder
+ * whose sidecars are not written next to the photo (Settings › library). Versions live where the sidecars live.
+ */
+fun SeriesItem.sidecarFolder(): File = File(xmpPath).parentFile ?: File(rawPath).parentFile ?: File(".")
 
 /** The folder logic for the versions of [item]'s photo. */
 fun versionFolderOf(item: SeriesItem): VersionFolder {
     val raw = File(item.rawPath)
-    return VersionFolder(raw.parentFile ?: File("."), raw.name)
+    return VersionFolder(item.sidecarFolder(), raw.name)
 }
 
 /** Where a version's changes stand with LightPhotoLibrary, for the dot on the sheet's row. */

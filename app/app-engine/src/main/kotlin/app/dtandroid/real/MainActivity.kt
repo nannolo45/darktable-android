@@ -50,6 +50,37 @@ class MainActivity : ComponentActivity() {
         if (uri != null) vm.saveXmpTo(uri)
     }
 
+    /**
+     * Brief P8a: "add folder…": Android's folder picker; with all files access the folder is read in place (its tree
+     * address becomes a path: `primary:DCIM/Camera` is `/storage/emulated/0/DCIM/Camera`, another volume `/storage/<id>/…`).
+     */
+    private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val path = treePath(uri)
+        if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote("this folder cannot be read in place: pick a folder of the phone's storage or a memory card"); return@registerForActivityResult }
+        AppLibrary.addFolder(path)
+    }
+
+    private fun treePath(uri: Uri): String? = runCatching {
+        val id = android.provider.DocumentsContract.getTreeDocumentId(uri)
+        val volume = id.substringBefore(':')
+        val rel = id.substringAfter(':', "")
+        val base = if (volume == "primary") android.os.Environment.getExternalStorageDirectory().path else "/storage/$volume"
+        if (rel.isEmpty()) base else "$base/$rel"
+    }.getOrNull()
+
+    /** Brief P8a: Android's page for "all files access" (the app is not on Google Play, PLAN.md 1). */
+    fun askAllFilesAccess() {
+        if (android.os.Build.VERSION.SDK_INT < 30) { vm.libraryNote("Android 10 has no \"all files access\": photos are copied into the app"); return }
+        val i = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
+        try { startActivity(i) } catch (e: ActivityNotFoundException) { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+    }
+
+    fun addFolder() {
+        if (!AppLibrary.allFilesAccess()) { askAllFilesAccess(); return }
+        pickFolder.launch(null)
+    }
+
     /** brief P3b: .dtstyle and .dtpreset files (one or many) through Android's file picker, no storage permission */
     private val importStyles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@registerForActivityResult
@@ -157,6 +188,8 @@ class MainActivity : ComponentActivity() {
             HostAction("save XMP…") { saveXmp.launch(vm.xmpName()) },
         )
         if (savedInstanceState == null) handle(intent)
+        // brief P8a: the library index; its folders are checked for new photos when the setting is on
+        if (savedInstanceState == null) AppLibrary.onAppOpen()
         setContent {
             // brief PUI2a: the interface skin; a change applies at once, the engine keeps running
             val skin by AppHost.settings.skin.collectAsState()
@@ -169,13 +202,15 @@ class MainActivity : ComponentActivity() {
                     screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { vm.show(if (ready == null) Screen.LIBRARY else Screen.SETTINGS) })
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
                     screen == Screen.LIBRARY -> LibraryScreen(vm, onOpen = { openPhotos.launch(arrayOf("*/*")) }, onOpenInLpl = { o, id -> openInLpl(o, id) })
+                    screen == Screen.GRID -> LibraryGridPage(vm, onAddFolder = { addFolder() })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
                     screen == Screen.DARKROOM -> DarkroomScreen(vm.controller, onBack = { vm.leaveDarkroom() }, onDone = { vm.leaveDarkroom() }, actions = actions,
                         layoutFiles = layoutFiles, importFiles = importFiles)
                     // brief P8a: one settings page; module layouts open darktable's "manage module layouts" from it
                     screen == Screen.SETTINGS -> SettingsPage(vm, ready, appVersion(), onCopy = { copyText(it, "dt-android GPU details") },
-                        onShare = { share(it) }, onImportStyles = { importStyles.launch(arrayOf("*/*")) })
+                        onShare = { share(it) }, onImportStyles = { importStyles.launch(arrayOf("*/*")) },
+                        onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.LAYOUTS -> LayoutsPage(vm, layoutFiles)
                     screen == Screen.LUTS -> LutFilesPage(vm)
                 }
@@ -186,6 +221,7 @@ class MainActivity : ComponentActivity() {
     private fun back() {
         when (vm.screen.value) {
             Screen.LIBRARY -> finish()
+            Screen.GRID -> vm.show(Screen.LIBRARY)
             Screen.DARKROOM ->
                 if (vm.controller.state.value.layoutEditor) vm.controller.launch { closeLayoutEditor() }
                 // brief P3d: a drawing is cancelled, a masks sheet closed, before the darkroom is left
@@ -239,6 +275,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // brief P8a: back from Android's "all files access" page: the settings show the new state
+        vm.refreshAccess()
         vm.refreshBattery()  // brief P3k: the settings line shows the state after a visit to the system's list
     }
 

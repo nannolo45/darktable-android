@@ -1,0 +1,198 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.real
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Build
+import android.os.Environment
+import app.dtandroid.darkroom.SeriesItem
+import app.dtandroid.engine.api.ImageInfo
+import app.dtandroid.library.LibraryImage
+import app.dtandroid.library.LibraryIndex
+import app.dtandroid.library.LibraryScanner
+import app.dtandroid.library.PhotoSourceKind
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.security.MessageDigest
+
+/**
+ * Brief P8a: the standalone library. Folders the user adds are read in place (with Android's "all files access"); the
+ * photos copied into the app (copy mode) and those from LightPhotoLibrary join the same index with their source. The
+ * index is [LibraryIndex] on Android's SQLite; the scan is [LibraryScanner]; EXIF comes from androidx ExifInterface.
+ */
+object AppLibrary {
+    private val app get() = AppHost.app
+
+    val index: LibraryIndex by lazy { LibraryIndex(LibraryDb(app)) }
+
+    private val sidecars get() = File(app.filesDir, "sidecars")
+
+    /** Where a folder's sidecars go: next to the photos (darktable's way, the default), else a folder of the app's. */
+    fun sidecarFolder(dir: File): File =
+        if (AppHost.settings.values.value.writeXmpNextToPhoto) dir else File(sidecars, hash(dir.path))
+
+    val scanner: LibraryScanner by lazy { LibraryScanner(index, AndroidExif, sidecarFolder = ::sidecarFolder) }
+
+    /** Whether the app may read and write files in place: Android's "all files access" (Android 11 and later). */
+    fun allFilesAccess(): Boolean = Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()
+
+    data class State(
+        val images: List<LibraryImage> = emptyList(),
+        val folders: List<Pair<String, Int>> = emptyList(),
+        val scanning: Boolean = false,
+        val note: String? = null,
+    )
+
+    private val _state = MutableStateFlow(State())
+    val state: StateFlow<State> = _state.asStateFlow()
+
+    private val scanLock = Mutex()
+
+    private suspend fun publish(note: String? = _state.value.note) = withContext(Dispatchers.IO) {
+        val all = index.all()
+        val folders = index.folders().map { f -> f to all.count { it.source == PhotoSourceKind.Folder && it.version == 0 && (it.folder == f || it.folder.startsWith("$f/")) } }
+        _state.update { it.copy(images = all, folders = folders, note = note) }
+    }
+
+    /** A line for the grid and the settings (a folder that cannot be read, Android without all files access). */
+    fun note(text: String) = _state.update { it.copy(note = text) }
+
+    /** Show what the index holds (no scan). */
+    fun load() { AppEngine.scope.launch { publish() } }
+
+    /**
+     * Scan every source: the folders (only with all files access), the copied photos and LightPhotoLibrary's photos on
+     * this phone. Unchanged files are not read again.
+     */
+    fun rescan() {
+        AppEngine.scope.launch {
+            scanLock.withLock {
+                _state.update { it.copy(scanning = true) }
+                val note = withContext(Dispatchers.IO) {
+                    runCatching {
+                        var r = LibraryScanner.Result.NONE
+                        if (allFilesAccess()) r += scanner.scanAll()
+                        r += scanner.scan(File(app.filesDir, "work"), PhotoSourceKind.Copied)
+                        val lpl = AppHost.work.root
+                        for (d in lpl.listFiles().orEmpty()) if (d.isDirectory) r += scanner.scan(d, PhotoSourceKind.Lpl(d.name))
+                        "scanned ${r.files} photos in ${r.ms} ms: ${r.added} new, ${r.updated} changed, ${r.removed} gone"
+                    }.getOrElse { "the scan stopped: ${it.message}" }
+                }
+                _state.update { it.copy(scanning = false) }
+                publish(note)
+            }
+        }
+    }
+
+    /** At the app's start: scan when "check folders for new photos when the app opens" is on, else show the index. */
+    fun onAppOpen() = if (AppHost.settings.values.value.checkFoldersOnOpen) rescan() else load()
+
+    fun addFolder(path: String) {
+        AppEngine.scope.launch(Dispatchers.IO) { index.addFolder(path); rescan() }
+    }
+
+    fun removeFolder(path: String) {
+        AppEngine.scope.launch(Dispatchers.IO) { index.removeFolder(path); publish("removed $path from the library (the files are untouched)") }
+    }
+
+    /** The darkroom item of a row. */
+    fun item(img: LibraryImage): SeriesItem = SeriesItem(img.fileName, img.path, img.xmpPath, img.version)
+
+    /**
+     * Brief P8a: what the engine knows when a photo is first opened fills the EXIF ExifInterface could not read, and the
+     * row follows the sidecar the darkroom wrote (read again by the next scan of its folder).
+     */
+    fun fromEngine(item: SeriesItem, info: ImageInfo) {
+        AppEngine.scope.launch(Dispatchers.IO) {
+            val row = index.get(item.rawPath, item.version) ?: return@launch
+            if (row.exifRead) return@launch
+            val e = info.exif
+            index.put(row.copy(
+                camera = listOf(e.maker, e.model).filter { it.isNotBlank() }.joinToString(" ").ifEmpty { null },
+                lens = e.lens.ifBlank { null }, iso = e.iso?.toInt(), aperture = e.aperture, exposureTime = e.exposure,
+                focalLength = e.focalLength, dateTaken = row.dateTaken ?: e.datetime.ifBlank { null },
+                width = info.width, height = info.height, exifRead = true,
+            ))
+            publish()
+        }
+    }
+
+    /** After the darkroom: the photo's folder is read again (its sidecar changed). */
+    fun afterEdit(item: SeriesItem) {
+        val row = index.get(item.rawPath, item.version) ?: return
+        AppEngine.scope.launch {
+            scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(row.folder), row.source) } } }
+            publish()
+        }
+    }
+
+    // ------------------------------------------------------------------ thumbnails
+
+    private val thumbDir get() = File(app.cacheDir, "library-thumbs")
+
+    private fun thumbFile(img: LibraryImage) = File(thumbDir, hash("${img.path}|${img.version}|${img.xmpMtime}|${img.fileMtime}") + ".jpg")
+
+    /**
+     * A thumbnail of [img]: the embedded preview for a photo without history (fast); for an edited one the engine's
+     * picture, rendered in the background. Cached on disk keyed by path, version and the sidecar's time; the cache is
+     * kept under the size set in Settings › library.
+     */
+    suspend fun thumbnail(img: LibraryImage): Bitmap? = withContext(Dispatchers.IO) {
+        val f = thumbFile(img)
+        if (f.isFile) return@withContext BitmapFactory.decodeFile(f.path)?.also { f.setLastModified(System.currentTimeMillis()) }
+        val bmp = if (!img.edited) embedded(File(img.path)) else rendered(img)
+        if (bmp != null) {
+            thumbDir.mkdirs()
+            runCatching { f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, THUMB_QUALITY, it) } }
+            trimThumbs()
+        }
+        bmp
+    }
+
+    private fun embedded(raw: File): Bitmap? {
+        val bytes = AndroidExif.embeddedPreview(raw) ?: return if (raw.length() < 64L shl 20) decodeSmall(raw) else null
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }
+
+    /** A JPEG, PNG or WebP without an embedded preview: decoded at a small size. */
+    private fun decodeSmall(f: File): Bitmap? = runCatching {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(f.path, o)
+        if (o.outWidth <= 0) return null
+        var s = 1
+        while (maxOf(o.outWidth, o.outHeight) / (s * 2) >= THUMB_SIZE) s *= 2
+        BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s })
+    }.getOrNull()
+
+    private suspend fun rendered(img: LibraryImage): Bitmap? {
+        if (AppHost.engineReady(10_000) == null) return embedded(File(img.path))
+        return runCatching {
+            val pic = AppHost.controller.withPhotoSession(img.path, img.xmpPath) { e -> e.renderPreview(THUMB_SIZE) } ?: return embedded(File(img.path))
+            val px = IntArray(pic.width * pic.height)
+            val b = pic.rgba
+            for (i in px.indices) px[i] = (0xFF shl 24) or ((b[i * 4].toInt() and 0xFF) shl 16) or ((b[i * 4 + 1].toInt() and 0xFF) shl 8) or (b[i * 4 + 2].toInt() and 0xFF)
+            Bitmap.createBitmap(px, pic.width, pic.height, Bitmap.Config.ARGB_8888)
+        }.getOrNull() ?: embedded(File(img.path))
+    }
+
+    private fun trimThumbs() {
+        val limit = AppHost.settings.values.value.thumbnailCacheMb.toLong() shl 20
+        val files = thumbDir.listFiles().orEmpty().sortedBy { it.lastModified() }
+        var total = files.sumOf { it.length() }
+        for (f in files) { if (total <= limit) break; total -= f.length(); f.delete() }
+    }
+
+    private fun hash(s: String): String =
+        MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(24)
+
+    private const val THUMB_SIZE = 384
+    private const val THUMB_QUALITY = 85
+}
