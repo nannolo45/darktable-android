@@ -296,6 +296,12 @@ class DtL1(t: TokenSource) {
     val tile = t.color("color.l1Tile")
     /** the history tab's snapshot chips: the newest this many */
     val snapshotChips: Int = t.number("count.l1SnapshotChips").toInt()
+    /** the modules tab's rail of groups (width), its tiles (height, per row), the group chips, a tile's outline when on */
+    val rail = t.dp("size.l1Rail")
+    val moduleTile = t.dp("size.l1ModuleTile")
+    val tileColumns: Int = t.number("count.l1TileColumns").toInt()
+    val chip = t.dp("size.l1Chip")
+    val tileOutline = t.dp("size.l1TileOutline")
 
     companion object {
         val DARKROOMS = setOf("panels", "l1")

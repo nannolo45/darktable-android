@@ -5,7 +5,9 @@ import app.dtandroid.darkroom.BottomView
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.GroupTab
+import app.dtandroid.darkroom.L1ModulesView
 import app.dtandroid.darkroom.L1Page
+import app.dtandroid.darkroom.L1Prefs
 import app.dtandroid.darkroom.L1Store
 import app.dtandroid.darkroom.L1Tab
 import app.dtandroid.darkroom.Overlay
@@ -152,6 +154,18 @@ object L1Model {
         }
         add(L1Section(GroupTab.Active, "active", null, marked = false))
     }
+
+    /** The sections row shows with the modules as a list (the grid has chips, the rail its column). */
+    fun sectionsShown(c: L1Content, prefs: L1Prefs): Boolean = c == L1Content.MODULES && prefs.modulesView == L1ModulesView.LIST
+
+    /** Brief P8b: the modules grid's chips and the rail's entries: `active`, `quick`, then the layout's groups. */
+    fun chips(s: DarkroomState): List<L1Section> {
+        val all = sections(s)
+        return all.filter { it.tab == GroupTab.Active } + all.filter { it.tab == GroupTab.Quick } + all.filter { it.tab is GroupTab.Group }
+    }
+
+    /** Brief P8b: the label of the group a module was opened from in the grid or the rail ("‹ group"). */
+    fun groupLabel(s: DarkroomState): String = sections(s).firstOrNull { it.tab == s.group }?.label ?: "modules"
 
     /** The chosen section; none while the list shows all modules or a search. */
     fun selectedSection(s: DarkroomState): GroupTab? =

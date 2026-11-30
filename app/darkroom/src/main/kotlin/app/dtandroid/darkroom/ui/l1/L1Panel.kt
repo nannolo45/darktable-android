@@ -17,7 +17,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,8 +31,6 @@ import app.dtandroid.darkroom.ui.DtText
 import app.dtandroid.darkroom.ui.ImageInformation
 import app.dtandroid.darkroom.ui.ImportFiles
 import app.dtandroid.darkroom.ui.MasksTab
-import app.dtandroid.darkroom.ui.ModuleList
-import app.dtandroid.darkroom.ui.SearchLine
 import app.dtandroid.darkroom.ui.SnapshotsSection
 import app.dtandroid.darkroom.ui.StylesPanel
 import app.dtandroid.ui.icons.DtIcon
@@ -80,10 +77,8 @@ internal fun L1Panel(
                     val prefs by controller.l1.prefs.collectAsState()
                     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) { L1BarSettings(prefs) { controller.l1.update(it) } }
                 }
-                else -> Column(Modifier.fillMaxSize()) {
-                    if (s.layout.showSearch) Box(Modifier.alpha(fade)) { Column { SearchLine(controller, s) } }
-                    ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f), l1 = true)
-                }
+                // brief P8b item 3: header (module layout, view switch), search, list / grid / rail
+                else -> L1ModulesTab(controller, s, live, fade, Modifier.fillMaxSize())
             }
         }
     }
