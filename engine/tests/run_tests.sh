@@ -281,6 +281,9 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     if DTB_TEST_CLASS="$CLASS" "$DTB" "$W" "$2" "$RAW" "$XMP" "$D" > "$D/$1.log" 2>&1; then
       pass "$1" "$C" "$3: $(grep '^RESULT' "$D/$1.log" | grep -v 'RESULT engine\|RESULT exit' | cut -d' ' -f2- | cut -c1-160 | tr '\n' ';')"
     else
+      # brief P8a: darktable's crash handler names its backtrace file; the backtrace goes into the test's log
+      bt=$(sed -n 's/^backtrace written to \(.*\)$/\1/p' "$D/$1.log" | tail -1)
+      [ -n "$bt" ] && [ -f "$bt" ] && { echo "---- backtrace ($bt)"; cat "$bt"; } >> "$D/$1.log"
       fail "$1" "$C" "$3: $(grep '^FAIL' "$D/$1.log" | head -5 | tr '\n' ';') see $D/$1.log"
     fi
   }
