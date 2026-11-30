@@ -228,8 +228,10 @@ private fun NameAndDetail(name: String, detail: String, enabled: Boolean, modifi
     ) { ms, cs ->
         val free = cs.copy(minWidth = 0, minHeight = 0)
         val n = ms[0].measure(free)
-        val d1 = ms[1].measure(free)
-        if (n.width + gap + d1.width <= cs.maxWidth) {
+        // the detail's one-line width decides (a measurable is measured once only)
+        val detailWidth = ms[1].maxIntrinsicWidth(cs.maxHeight)
+        if (n.width + gap + detailWidth <= cs.maxWidth) {
+            val d1 = ms[1].measure(free)
             val h = maxOf(n.height, d1.height)
             layout(cs.maxWidth, h) {
                 n.placeRelative(0, (h - n.height) / 2)

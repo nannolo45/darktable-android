@@ -82,7 +82,7 @@ class P3lInteropTest {
         suspend fun pass() = agent.shared.pass(o, throwing = true)
         fun rows() = agent.shared.views.value[o]!!.rows.filter { it.meta.key.name.endsWith(sfx) }
         fun row(n: String) = rows().firstOrNull { it.meta.key.name == n + sfx }
-        suspend fun update(c: SharedChoices) = agent.shared.update(o, c)
+        suspend fun update(c: SharedChoices) = agent.shared.update(o, c)!!
         fun sent(method: String) = calls.count { it.startsWith("$name $method /api/shared") && !it.contains("/state") && !it.contains("/resolve") }
     }
 
