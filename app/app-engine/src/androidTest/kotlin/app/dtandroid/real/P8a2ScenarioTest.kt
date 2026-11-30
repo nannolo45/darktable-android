@@ -52,7 +52,10 @@ class P8a2ScenarioTest {
 
     private fun tap(desc: String) {
         compose.waitForIdle()
-        compose.onAllNodesWithContentDescription(desc)[0].performScrollTo().performClick()
+        val n = compose.onAllNodesWithContentDescription(desc)[0]
+        // only nodes inside a scrolling panel can be scrolled to (the header's icons cannot)
+        runCatching { n.performScrollTo() }
+        n.performClick()
         compose.waitForIdle()
     }
 
@@ -129,12 +132,12 @@ class P8a2ScenarioTest {
         compose.waitForIdle()
         tap("right panel")
         tap("module history stack closed")
-        compose.onAllNodesWithText("copy")[0].performScrollTo().performClick()
+        compose.onAllNodesWithText("copy")[0].let { n -> runCatching { n.performScrollTo() }; n.performClick() }
         waitFor("clipboard") { c.copyPaste.state.value.clipboard != null }
         compose.waitForIdle()
         scenario!!.onActivity { AppHost.lighttable.update(store = false) { it.copy(selection = AppLibrary.state.value.images.filter { r -> r.folder == folder.path }.map { r -> "${r.path}#${r.version}" }.toSet()) } }
         compose.waitForIdle()
-        compose.onAllNodesWithText("paste")[0].performScrollTo().performClick()
+        compose.onAllNodesWithText("paste")[0].let { n -> runCatching { n.performScrollTo() }; n.performClick() }
         waitFor("b edited", 300_000) { AppLibrary.index.get(b.path, 0)?.edited == true }
         TestFiles.record(res, "select_two_paste", "passed")
 
