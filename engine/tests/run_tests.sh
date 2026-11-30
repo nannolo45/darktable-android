@@ -769,6 +769,49 @@ if want C30; then
   fi
 fi
 
+# C58 (brief P8c): photos with an EXIF orientation. A JPEG made here (orientation 6 and 8) and copies of the
+# test CR2 with its IFD0 orientation tag set (6 and 8; the test RAW itself has 0, read as "no rotation" by
+# darktable, and the public test set has no portrait RAW). Opened without an XMP (the default edit), with the
+# desktop test XMP (its flip entry is "auto") and with that XMP minus its flip entry: the bridge's render must
+# be portrait and equal darktable-cli's; the bridge's export must be portrait with orientation tag 1 (or
+# none); the XMP the bridge writes after a change must render the same in darktable-cli (desktop).
+if want C58; then
+  D58="$OUT/C58"; W58="$OUT/C58-work"; F58="$D58/fixtures"; mkdir -p "$F58"
+  FX="python3 -I $HERE/../../tools/p8c-orient-fixtures.py"
+  X58="$TESTS/0001-exposure/exposure.xmp"
+  if $FX jpeg "$F58/P8C_6.jpg" 6 && $FX jpeg "$F58/P8C_8.jpg" 8 \
+     && $FX raw "$TESTS/images/mire1.cr2" "$F58/P8C_6.cr2" 6 && $FX raw "$TESTS/images/mire1.cr2" "$F58/P8C_8.cr2" 8 \
+     && $FX noflip "$X58" "$F58/noflip.xmp" > "$D58/fixtures.log" 2>&1; then
+    for case in "P8C_6.jpg|-|tr" "P8C_8.jpg|-|bl" "P8C_6.cr2|-|" "P8C_8.cr2|-|" \
+                "P8C_6.cr2|$X58|" "P8C_8.cr2|$X58|" "P8C_6.cr2|$F58/noflip.xmp|" "P8C_8.cr2|$F58/noflip.xmp|"; do
+      IFS='|' read -r f x corner <<EOF
+$case
+EOF
+      xn=$( [ "$x" = - ] && echo default || basename "$x" .xmp )
+      n="$f-$xn"; d="$D58/$n"; mkdir -p "$d"
+      rm -f "$F58/$f.xmp"
+      if ! "$DTB" "$W58" p8corient "$F58/$f" "$x" "$d" > "$d/C58.log" 2>&1; then
+        fail C58 "$n" "$(grep '^FAIL' "$d/C58.log" | head -3 | tr '\n' ';') see $d/C58.log"; continue
+      fi
+      note "INFO C58 $n: $(grep '^RESULT \(info\|size\|preview\|edit\)' "$d/C58.log" | cut -d' ' -f2- | tr '\n' ';')"
+      if r=$($FX check "$d/bridge.ppm" portrait $corner 2>&1); then pass C58 "$n" "bridge render upright: $r"
+      else fail C58 "$n" "bridge render not upright: $r"; fi
+      if r=$($FX check "$d/export.jpg" portrait $corner 2>&1); then pass C58 "$n/export" "upright, tag 1 or none: $r"
+      else fail C58 "$n/export" "$r"; fi
+      rm -f "$F58/$f.xmp"
+      if [ "$x" = - ]; then rm -f "$d/cli.png"; "$CLI" "$F58/$f" "$d/cli.png" --core --disable-opencl \
+           --configdir "$OUT/cli-config" --cachedir "$OUT/cli-cache" $CLI_LEVEL >> "$d/cli.log" 2>&1
+      else cli "$F58/$f" "$x" "$d/cli.png" "$d/cli.log"; fi
+      cmp_rec C58 "$n/desktop" "$d/bridge.ppm" "$d/cli.png"
+      rm -f "$F58/$f.xmp"
+      cli "$F58/$f" "$d/edit.xmp" "$d/edit_cli.png" "$d/cli.log"
+      cmp_rec C58 "$n/bridge-xmp" "$d/edit.ppm" "$d/edit_cli.png"
+    done
+  else
+    fail C58 fixtures "tools/p8c-orient-fixtures.py failed: $(tail -2 "$D58/fixtures.log" | tr '\n' ';')"
+  fi
+fi
+
 md5_after=$(cd "$TESTS" && md5sum images/mire1.cr2 images/xtransIV.raf images/hlrecovery.arw)
 if [ "$md5_before" = "$md5_after" ]; then note "PASS safety: RAW files unchanged"
 else note "FAIL safety: a RAW file changed"; fi
