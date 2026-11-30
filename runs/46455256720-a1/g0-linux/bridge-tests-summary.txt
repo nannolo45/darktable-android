@@ -1,0 +1,10 @@
+== cr2: mire1.cr2 with exposure.xmp
+PASS C1 cr2: engine_info, image_info, modules JSON: image 3908x2602 raw 3944x2622 class bayer maker Canon model EOS 40D iso 1600 datetime 2007-09-11T13:53:33 rating 1;modules 97, without switch 9, in history 9, deprecated 16, one_instance 26; params: 3 struct, 77 array, 70 enum-like fields;modules() JSON 185204 bytes, 5.1 ms per call (x86_64);
+FAIL C58 cr2: P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo:  see /home/runner/bridge-tests/cr2/C58.log
+== raf: xtransIV.raf with lens-metadata-xtransIV-modversion-7.xmp
+PASS C1 raf: engine_info, image_info, modules JSON: image 6250x4168 raw 6384x4182 class xtrans maker Fujifilm model X-T3 iso 250 datetime 2023-04-28T15:01:49 rating 1;modules 97, without switch 10, in history 12, deprecated 16, one_instance 26; params: 3 struct, 77 array, 70 enum-like fields;modules() JSON 185300 bytes, 5.0 ms per call (x86_64);
+FAIL C58 raf: P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo:  see /home/runner/bridge-tests/raf/C58.log
+== arw: hlrecovery.arw with spektrafilm.xmp
+PASS C1 arw: engine_info, image_info, modules JSON: image 5492x3672 raw 5504x3672 class bayer maker Sony model DSC-RX100M3 iso 125 datetime 2018-09-08T16:23:32 rating 1;modules 98, without switch 9, in history 12, deprecated 16, one_instance 26; params: 3 struct, 77 array, 70 enum-like fields;modules() JSON 185982 bytes, 5.1 ms per call (x86_64);
+FAIL C58 arw: P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo:  see /home/runner/bridge-tests/arw/C58.log
+PASS safety: RAW files unchanged
