@@ -53,7 +53,7 @@ class PhoneP8bTabsScreenshots : PUI3aL1Screens() {
     }
 
     private fun tap(desc: String) {
-        compose.onNodeWithContentDescription(desc).performClick()
+        compose.onNodeWithContentDescription(desc).performScrollTo().performClick()
         compose.waitForIdle()
     }
 
