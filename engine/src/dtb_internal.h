@@ -40,6 +40,11 @@ typedef struct dtb_undo_entry_t
   guint8 *hash[3];
   int hash_len[3];
   gboolean changed_tag;  // "darktable|changed" attached at that state
+  // P8b: the "darktable|style|..." tag ids (GUINT_TO_POINTER) attached and
+  // the change timestamp at that state; a cancelled history group puts them
+  // back as they were (undo keeps the current ones, as desktop does)
+  GList *style_tags;
+  gint64 stamp;
 } dtb_undo_entry_t;
 
 /* one entry of the history as the XMP gave it, for read-only sessions whose

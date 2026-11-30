@@ -81,6 +81,7 @@ Brief: the brief (`docs/briefs/`) that introduced it.
 | C55 | p6iliquify | dtb_test_p6i.c | P6i | liquify through the API: nodes, add_point, add_path (line, curve), move (every handle), warp_type, node_type, segment, add_node, delete (node, path): one history item each, read back, render changes, refusals leave nothing, one undo per gesture, 100-node limit, processed/image spaces agree, XMP round trip; darktable-cli parity per case |
 | C56 | dtb_pickref p6i (tool) | dtb_pickref.c, pickref_liquify_p6i.c | P6i | liquify's actions against desktop's own button_pressed / mouse_moved / button_released (iop/liquify.c compiled with a stand-in view) driven through the same gestures: parameters compared |
 | C57 | p6ihand | dtb_test_p6i.c, tools/p6i-liquify-xmp.py | P6i | a liquify history written outside the bridge (hand-packed parameters appended to the test edit): nodes read as written, parameters byte for byte after the bridge's XMP write, darktable-cli on both files equals the bridge |
+| C58 | stylecancel | dtb_test.c | P8b | a style applied inside a history group that is cancelled: history and modules as before, no redo step, no `darktable|style|` tag and the change timestamp of before in the XMP; kept: tagged; undo of it keeps the tag as desktop does |
 
 ## Shared ids
 
