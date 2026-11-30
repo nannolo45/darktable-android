@@ -284,7 +284,8 @@ jobs:
               "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$a" | grep "^package: name='app.dtandroid' " >/dev/null || { echo "application id is not app.dtandroid"; exit 1; }
               # brief P5c: explicit allow-list, the permissions the app declares today (app-engine AndroidManifest.xml
               # plus the one AndroidX adds); anything else fails the step. Adding a permission means editing this line.
-              allowed='android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|RECEIVE_BOOT_COMPLETED|FOREGROUND_SERVICE|FOREGROUND_SERVICE_DATA_SYNC|POST_NOTIFICATIONS)|app\.dtandroid\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+              # brief P8a: all files access, for library folders read in place (asked with an explanation in settings)
+              allowed='android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|RECEIVE_BOOT_COMPLETED|FOREGROUND_SERVICE|FOREGROUND_SERVICE_DATA_SYNC|POST_NOTIFICATIONS|MANAGE_EXTERNAL_STORAGE)|app\.dtandroid\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
               extra=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$a" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" \
                 | grep -vxE "$allowed" || true)
               if [ -n "$extra" ]; then echo "unexpected permissions: $extra"; exit 1; fi
