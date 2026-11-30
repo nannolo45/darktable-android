@@ -82,12 +82,17 @@ fun ServerScreen(vm: AppViewModel) = Page {
             }
             Field("server address", f.address, { vm.editServerForm(f.copy(address = it)) }, "for example 192.0.2.10:8080",
                 enabled = f.editing == null && f.busy == null)
+            // brief P7a (R7): the phone's key was revoked in LightPhotoLibrary: the password gets it a new one
+            val revoked = f.editing?.let { vm.servers.get(it)?.keyRevoked } == true
+            if (revoked) Paragraph("LightPhotoLibrary revoked this phone's key. Type the password: the phone then gets a new key with it.")
             Field("password", f.password, { vm.editServerForm(f.copy(password = it)) },
-                if (f.editing != null) "unchanged (type to change)" else "leave empty if LightPhotoLibrary has none", password = true, enabled = f.busy == null)
+                if (revoked) "the password of LightPhotoLibrary" else if (f.editing != null) "unchanged (type to change)" else "leave empty if LightPhotoLibrary has none",
+                password = true, enabled = f.busy == null)
             Field("name of this device in LightPhotoLibrary", f.deviceName, { vm.editServerForm(f.copy(deviceName = it)) }, "for example Phone",
                 enabled = f.busy == null)
             Paragraph("LightPhotoLibrary shows this name next to the photos you edit here (\"on Phone: waiting to sync\"). " +
-                "The password is kept encrypted on this phone and sent only to this server.", muted = true)
+                "The password is kept encrypted on this phone and sent only to this server. A LightPhotoLibrary that gives devices " +
+                "their own key gives this phone one; the password is then forgotten.", muted = true)
             f.busy?.let { Paragraph(it, muted = true) }
             f.error?.let { Paragraph(it) }
             Row(Modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {

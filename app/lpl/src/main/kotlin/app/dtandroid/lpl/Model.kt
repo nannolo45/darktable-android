@@ -133,8 +133,8 @@ internal fun JsonElement?.long(): Long? = num()?.takeIf { it == Math.floor(it) &
 internal fun JsonElement?.bool(): Boolean? = (this as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toBooleanStrictOrNull()
 internal fun JsonElement?.arr(): JsonArray? = this as? JsonArray
 
-/** R18: the answer to an export upload: LPL's id of it and where the file was stored (relative to the library, or absolute). */
-data class ExportAnswer(val exportId: Long, val path: String)
+/** R18: what LPL answered to an export upload; [repeat] (R20): the server already had it under this upload_id and stored nothing new. */
+data class ExportAnswer(val exportId: Long, val path: String, val repeat: Boolean = false)
 
 /** R18: one entry of `GET /api/photos/{id}/exports` (the fields the app uses). */
 data class ServerExport(val id: Long, val version: Int, val name: String, val path: String, val size: Long, val agent: String?) {

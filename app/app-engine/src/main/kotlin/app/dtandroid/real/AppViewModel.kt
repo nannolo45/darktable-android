@@ -621,7 +621,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (error != null) { _server.update { it.copy(busy = null, error = error) }; return@launch }
             try {
                 if (f.editing != null && f.editing != origin) servers.remove(f.editing)
-                servers.put(origin, name, pw)
+                // brief P7a (R7): only the name changed and the phone signs in with its own key: the key stays
+                if (keep && servers.get(origin)?.hasKey == true) servers.rename(origin, name)
+                else servers.put(origin, name, pw)
             } catch (e: java.io.IOException) {
                 _server.update { it.copy(busy = null, error = "the server could not be saved on this phone (storage full?)") }
                 return@launch

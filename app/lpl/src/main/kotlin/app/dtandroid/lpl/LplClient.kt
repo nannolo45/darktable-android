@@ -99,6 +99,18 @@ class LplClient(
             "transfers" to transfers,
         )).toString().toByteArray()
 
+    /**
+     * Brief P7a (R7): `POST /api/agents/pair` with the password: the phone's own key and its id. Only to a server that lists
+     * `device_tokens`. The key is never logged (the call's log line has no body).
+     */
+    fun pair(installId: String, deviceName: String): Pair<String, Long> {
+        val body = JsonObject(mapOf("agent" to kotlinx.serialization.json.JsonPrimitive(installId),
+            "name" to kotlinx.serialization.json.JsonPrimitive(deviceName))).toString().toByteArray()
+        val o = callJson("POST", "/api/agents/pair", body, retries = 0)
+        val key = o["token"].str()?.takeIf { it.isNotEmpty() } ?: throw LplException(LplFailure.BAD_ANSWER, "POST /api/agents/pair: no token in the answer")
+        return key to (o["token_id"].long() ?: 0L)
+    }
+
     /** `GET /api/photos/{id}/checkout`: file name, size and the server's time, which becomes `checkout_ts`. */
     fun checkout(id: Long, agentId: String? = null): Checkout {
         // R17: with `agent=<id>` of an agent whose heartbeat caps say `versions`, the answer lists the versions (and LPL
@@ -195,13 +207,18 @@ class LplClient(
      * the list is read, and an export that [ServerExport.isUpload] says is this one is taken as the answer instead of
      * sending the file again. [checkFirst]: look before the first attempt too (an upload of an earlier run that may have
      * arrived). [claimed]: exports other uploads of this device already took as theirs.
+     *
+     * Brief P7a (R20): with [uploadId] (only to a server that lists `upload_id`) the server itself answers a repeat with
+     * the export it already stored (`"repeat": true`), so a lost answer is simply sent again; pass [known] null then.
+     * `409 upload_id_conflict` is thrown as a refusal (not repeated).
      */
     fun postExport(
         id: Long, agentId: String, version: Int, name: String, file: File, onBytes: (Long) -> Unit = {},
-        known: Set<Long>? = null, claimed: Set<Long> = emptySet(), checkFirst: Boolean = false,
+        known: Set<Long>? = null, claimed: Set<Long> = emptySet(), checkFirst: Boolean = false, uploadId: String? = null,
     ): ExportAnswer {
         val enc = { t: String -> java.net.URLEncoder.encode(t, "UTF-8") }
-        val path = "/api/photos/$id/exports?agent=${enc(agentId)}&version=$version&name=${enc(name)}&size=${file.length()}"
+        val path = "/api/photos/$id/exports?agent=${enc(agentId)}&version=$version&name=${enc(name)}&size=${file.length()}" +
+            (uploadId?.let { "&upload_id=${enc(it)}" } ?: "")
         fun arrived(): ExportAnswer? = known?.let { k ->
             listExports(id).firstOrNull { it.isUpload(agentId, version, name, file.length(), k, claimed) }?.let { ExportAnswer(it.id, it.path) }
         }
@@ -211,7 +228,8 @@ class LplClient(
             try {
                 return callOnce("POST", path, null, "application/octet-stream", settings.exportReadTimeoutMs, true, file, onBytes) { r ->
                     val o = parseObject("POST /api/photos/$id/exports", r.body.readBytes())
-                    ExportAnswer(o["export_id"].long() ?: throw LplException(LplFailure.BAD_ANSWER, "POST /api/photos/$id/exports: no export_id in the answer"), o["path"].str() ?: "")
+                    ExportAnswer(o["export_id"].long() ?: throw LplException(LplFailure.BAD_ANSWER, "POST /api/photos/$id/exports: no export_id in the answer"), o["path"].str() ?: "",
+                        repeat = o["repeat"].bool() == true)
                 }
             } catch (e: LplException) {
                 if (!e.transient) throw e
