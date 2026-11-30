@@ -71,6 +71,24 @@ or entries inside "interface" and keep the diff there small.
 - If live preview of a style on the photo is too slow on the phone (> 1.5 s on the reference measurement in CI on
   x86, report the number), keep the tap = apply behaviour with undo and say so.
 
+## 5. The ⋮ menu becomes the file menu, "more" the edit menu (addendum, 30 Nov 2026)
+Approved by the owner (mockup "B · split by meaning"); reviewer's addendum to this package.
+- The darkroom ⋮ menu (Overlay.HostMenu in ui/Sheets.kt, plus the host actions from app-engine MainActivity) becomes
+  the **file** menu; "more" becomes the **edit** menu. L1 skin; other skins may share the new HostMenu if harmless.
+- ⋮ opens a sheet that drops down from the top bar (title: file name, right-aligned hint "the file"), sectioned lists
+  with icons from ui-icons:
+  - **LightPhotoLibrary** (only for LPL photos): sync now (with the photo's sync state as the row's value, e.g. "not
+    synced yet" / "synced"), open in LightPhotoLibrary.
+  - **share & save**: export… (value: current export summary, e.g. "JPEG · 2048"), share… (Android share sheet with
+    an exported JPEG; reuse export to a temp file), JPEG to a file…, save XMP….
+  - **this file**: versions (value: count; opens the existing versions/duplicate sheet), image information.
+  - "styles…" is removed from this menu (styles is a tab).
+- "more" (section 2) changes accordingly: **copy & paste** (copy, selective copy, paste, selective paste, paste onto
+  photos) and **workspace** (snapshots, module layout, quick access, settings). Versions, export and image info are no
+  longer in "more" (they are in ⋮). The "choosable tabs" candidates stay as in section 2.
+- Tests: screenshot of the ⋮ sheet (LPL photo and local photo) and the new "more"; the emulator scenario opens ⋮ →
+  versions and ⋮ → export.
+
 ## Look
 Tokens and icons only (CLAUDE.md rule 5); accent and surfaces from the L1 token file; new tokens for tiles, rail,
 handle go into all three token files.

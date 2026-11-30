@@ -234,9 +234,6 @@ private fun FoldedRows(controller: DarkroomController, s: DarkroomState) {
 
 internal fun L1MoreItem.icon(): DtIcon = when (this) {
     L1MoreItem.SNAPSHOTS -> DtIcon.Snapshots
-    L1MoreItem.VERSIONS -> DtIcon.Versions
-    L1MoreItem.EXPORT -> DtIcon.Export
-    L1MoreItem.INFO -> DtIcon.Info
     L1MoreItem.HISTORY -> DtIcon.History
     L1MoreItem.STYLES -> DtIcon.Styles
     L1MoreItem.MASKS -> DtIcon.Mask
@@ -252,7 +249,8 @@ internal fun L1MoreItem.icon(): DtIcon = when (this) {
 }
 
 /**
- * Brief P8b item 2: "more": what is not on the bar, in three sections (this photo, copy & paste, workspace), as an
+ * Brief P8b item 2 and section 5: "more" (the edit menu): what is not on the bar, in two sections (copy & paste,
+ * workspace), as an
  * icon grid (default) or, with the setting "more as list", a list with the same icons.
  */
 @Composable
@@ -263,8 +261,6 @@ internal fun L1MorePanel(controller: DarkroomController, s: DarkroomState, modif
     val writable = s.info != null && s.readOnlyReason == null
     val has = cp.clipboard != null
     fun enabled(i: L1MoreItem): Boolean = when (i) {
-        L1MoreItem.VERSIONS -> s.info != null && s.versionsAvailable
-        L1MoreItem.EXPORT -> s.info != null
         L1MoreItem.COPY, L1MoreItem.SELECTIVE_COPY -> writable
         L1MoreItem.PASTE, L1MoreItem.SELECTIVE_PASTE -> writable && has
         L1MoreItem.PASTE_ONTO -> has && s.series.items.size > 1 && cp.job?.running != true
@@ -295,7 +291,6 @@ internal fun openMoreItem(controller: DarkroomController, i: L1MoreItem) {
     when (i) {
         L1MoreItem.SNAPSHOTS -> L1Model.openPage(controller, s, st, L1Page.SNAPSHOTS)
         L1MoreItem.HISTORY -> L1Model.openPage(controller, s, st, L1Page.HISTORY)
-        L1MoreItem.INFO -> L1Model.openPage(controller, s, st, L1Page.INFO)
         L1MoreItem.SETTINGS -> L1Model.openPage(controller, s, st, L1Page.SETTINGS)
         L1MoreItem.COPY -> controller.launch { p.copy() }
         L1MoreItem.SELECTIVE_COPY -> controller.launch { p.openCopySheet() }

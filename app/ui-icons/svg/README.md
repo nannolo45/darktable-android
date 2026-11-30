@@ -38,3 +38,6 @@ Brief P8b added the lightcraft-style darkroom's bar and "more" icons: `history.s
 `info.svg`, `copy.svg`, `copySelective.svg`, `paste.svg`, `pasteSelective.svg`, `pasteOnto.svg`, `settings.svg`,
 `layout.svg` (module layout), and the view switches and folders of the modules and styles tabs: `viewList.svg`,
 `viewGrid.svg`, `viewRail.svg`, `folder.svg`.
+
+Brief P8b section 5 (the l1 file menu) added `share.svg`, `sync.svg`, `saveFile.svg` (JPEG to a file) and
+`sidecar.svg` (save XMP).

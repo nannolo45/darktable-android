@@ -102,9 +102,11 @@ class PhoneP8bTabsScreenshots : PUI3aL1Screens() {
         compose.onNodeWithContentDescription("more snapshots").assertExists()
         capture("phone-l1-p8b-13-more-list")
         // a page of "more": "‹ more" leads back
-        tap("more image information")
+        // brief P8b section 5: image information moved to the file menu; "more › settings" is a page of "more"
+        compose.onNodeWithContentDescription("more image information").assertDoesNotExist()
+        tap("more settings")
         compose.onNodeWithContentDescription("back to more").assertExists()
-        compose.onNodeWithText("filename").assertExists()
+        compose.onNodeWithText("labels under icons").assertExists()
         assertEquals(L1Tab.MORE, L1TabNow.tab(c))
         tap("back to more")
         compose.onNodeWithContentDescription("back to more").assertDoesNotExist()

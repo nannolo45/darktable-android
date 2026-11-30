@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import app.dtandroid.darkroom.ui.l1.L1FileMenuOverlay
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.HostAction
@@ -248,7 +249,9 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             }
             SheetItem("manage module layouts…", enabled = true) { controller.launch { openLayoutEditor() } }
         }
-        Overlay.HostMenu -> Sheet(s.current?.fileName ?: "photo", close, maxW) {
+        // brief P8b section 5: the l1 phone layout's ⋮ is the file menu, dropping from the top bar
+        Overlay.HostMenu -> if (!tablet && DtTheme.l1.layout) L1FileMenuOverlay(controller, s, actions)
+        else Sheet(s.current?.fileName ?: "photo", close, maxW) {
             // brief P3b: the styles, as desktop's quick styles button in the darkroom
             SheetItem("styles…", enabled = s.info != null) { controller.setOverlay(Overlay.Styles) }
             // brief P3g: the export screen (darktable's export module, with progress)

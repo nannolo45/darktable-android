@@ -104,7 +104,20 @@ sealed interface Overlay {
 }
 
 /** An entry of the app's photo menu, given to the darkroom screen by the app (brief P2b). */
-data class HostAction(val label: String, val enabled: Boolean = true, val run: () -> Unit)
+data class HostAction(
+    val label: String,
+    val enabled: Boolean = true,
+    /** brief P8b section 5: what the entry is, so the l1 file menu puts it in its section with its icon */
+    val kind: HostKind = HostKind.OTHER,
+    /** brief P8b section 5: the row's value, read when the menu shows (the photo's sync state) */
+    val value: () -> String? = { null },
+    /** brief P8b section 5: whether the l1 file menu shows it now (LightPhotoLibrary entries: only for its photos) */
+    val shown: () -> Boolean = { true },
+    val run: () -> Unit,
+)
+
+/** Brief P8b section 5: the host's photo menu entries the l1 file menu knows. */
+enum class HostKind { SYNC, OPEN_IN_LPL, SHARE, JPEG_FILE, SAVE_XMP, OTHER }
 
 /** A rendered picture and where it sits in the processed image at its scale. */
 class PhotoLayer(val image: RenderedImage, val x: Int, val y: Int, val scale: Double)
