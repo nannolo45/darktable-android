@@ -64,6 +64,20 @@ static int cmd_p8ameta(const char *raw, const char *xmp, const char *outdir)
   g_unlink(fresh);
   CHECK(!copy_file(xmp, edit), "cannot copy the test edit");
 
+  // 0. one kind of value at a time first (a failure names the step that broke)
+  {
+    static const char *const steps[] = {
+      "{\"rating\": 2}", "{\"color_labels\": [1]}", "{\"tags\": [\"p8a|step\"]}", "{\"title\": \"step\"}",
+      "{\"notes\": \"step\"}", "{\"tags\": []}",
+    };
+    for(size_t i = 0; i < G_N_ELEMENTS(steps); i++)
+    {
+      fprintf(stdout, "STEP metadata_set %s\n", steps[i]);
+      MUST(dtb_metadata_set(raw, fresh, steps[i]));
+    }
+    g_unlink(fresh);
+  }
+
   // 1. a photo without a sidecar: everything at once
   MUST(dtb_metadata_set(raw, fresh,
                         "{\"rating\": 3, \"color_labels\": [0, 3], \"tags\": [\"places|Europe|harbour\", \"subjects|boats\"],"

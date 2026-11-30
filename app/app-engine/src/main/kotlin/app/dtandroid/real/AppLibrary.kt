@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Environment
 import app.dtandroid.darkroom.SeriesItem
+import app.dtandroid.engine.api.EngineError
+import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.ImageInfo
 import app.dtandroid.library.LibraryImage
 import app.dtandroid.library.LibraryIndex
@@ -148,8 +150,8 @@ object AppLibrary {
             withContext(Dispatchers.IO) { File(img.xmpPath).parentFile?.mkdirs() }
             AppHost.controller.bg("metadata") { e -> e.metadataSet(img.path, img.xmpPath, values) }
             null
-        } catch (e: app.dtandroid.engine.api.EngineException) {
-            if (e.error == app.dtandroid.engine.api.EngineError.READ_ONLY) "this photo's edit was made with a newer darktable: its sidecar is not changed here"
+        } catch (e: EngineException) {
+            if (e.error == EngineError.READ_ONLY) "this photo's edit was made with a newer darktable: its sidecar is not changed here"
             else e.message ?: "the change could not be written"
         }
         if (error == null) {
