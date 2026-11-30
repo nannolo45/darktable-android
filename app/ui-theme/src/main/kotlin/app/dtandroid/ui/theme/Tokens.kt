@@ -268,6 +268,20 @@ class DtL1(t: TokenSource) {
     val fadeInMs: Int = t.number("time.l1FadeIn").toInt()
     /** up to this many sections the row shows labels only; with more, icons and short labels */
     val sectionsFull: Int = t.number("count.l1SectionsFull").toInt()
+    /** brief P8b: the handle row between photo and panel (grabber, panel title, the photo's sync line) */
+    val handleRow = t.dp("size.l1HandleRow")
+    val grabber = t.dp("size.l1Grabber")
+    val grabberHeight = t.dp("size.l1GrabberHeight")
+    /** the photo's strip at the "full tools" stop */
+    val photoStrip = t.dp("size.l1PhotoStrip")
+    /** the filmstrip shows only while the photo has at least this height */
+    val filmstripRoom = t.dp("size.l1FilmstripRoom")
+    /** a release closer than this to the stop the drag began at stays there */
+    val snapHysteresis = t.dp("size.l1SnapHysteresis")
+    /** how far below the "photo" stop the handle is pulled for "full photo" */
+    val fullPhotoPull = t.dp("size.l1FullPhotoPull")
+    /** the "tools" stop: this share of the space between top bar and bottom bar */
+    val toolsShare: Float = t.number("ratio.l1ToolsShare").toFloat()
 
     companion object {
         val DARKROOMS = setOf("panels", "l1")

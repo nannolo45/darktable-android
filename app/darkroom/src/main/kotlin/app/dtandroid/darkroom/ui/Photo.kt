@@ -118,7 +118,9 @@ private const val TAP_ZOOM_TOLERANCE = 0.05f
 @Composable
 fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFingerUndo: Boolean, modifier: Modifier = Modifier,
               /** brief PUI3a: the colour around the photo; null: darktable's surround (the l1 layout puts the photo on black) */
-              surround: androidx.compose.ui.graphics.Color? = null) {
+              surround: androidx.compose.ui.graphics.Color? = null,
+              /** brief P8b: a single tap on the photo (the l1 layout's full photo returns to the panel); null: none */
+              onTap: (() -> Unit)? = null) {
     val c = DtTheme.colors
     val preview = rememberLayer(s.preview)
     val region = rememberLayer(s.region)
@@ -240,9 +242,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                     val b = lc.boundsInWindow()
                     controller.photoArea = PhotoArea(b.left, b.top, b.width, b.height)
                 }
-                .pointerInput(s.index, twoFingerUndo, drawOn, rtTool, psTake) {
+                .pointerInput(s.index, twoFingerUndo, drawOn, rtTool, psTake, onTap) {
                     if (drawOn || rtTool || psTake) return@pointerInput // brief P3d, P3m, P3n: taps place shapes, select lines
-                    detectTapGestures(onDoubleTap = { p ->
+                    detectTapGestures(onTap = onTap?.let { f -> { _: Offset -> f() } }, onDoubleTap = { p ->
                         if (zoom > 1.01f) { zoom = 1f; cx = 0.5f; cy = 0.5f } else {
                             // centre 100 % on the tapped point
                             val ds = currentFit * zoom
