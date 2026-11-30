@@ -1,0 +1,42 @@
+what: dt-android timings (briefs P2b, P2f); numbers measured on this device
+app: test
+engine package: 32d7de89c7c9d94e
+darktable: 04477d3-dirty
+engine api: 1
+threads: 4 of 4 at start; pinned to CPUs none
+cores: 4 CPUs, max clocks 0.00 GHz
+pinning: not pinned: all CPUs are equally fast; the engine uses every CPU it may
+engine thread CPUs at start: 0-3
+last return to the foreground: the engine was not pinned; the app may use CPUs 0-3; now not pinned: all CPUs are equally fast; the engine uses every CPU it may
+android api: 33
+photo: 15 MB RAW, CR2
+photo source: LightPhotoLibrary (a copy downloaded to this phone)
+edit: 15 history items (current position 15)
+modules on (19): rawprepare, temperature, highlights, demosaic, demosaicscale, denoiseprofile, flip _builtin_auto, exposure _builtin_scene-referred default, colorin, channelmixerrgb _builtin_scene-referred default, diffuse, sharpen, sigmoid _builtin_scene-referred default, bilat, finalscale, colorout, overexposed, rawoverexposed, gamma
+open ms: 128.0
+image info (loads the full image) ms: 74.3
+image: 3908 x 2602 processed, 3944 x 2622 sensor, bayer
+per module, first preview, every module (ms, slowest first): sum 388.5 ms over 13 modules: denoiseprofile 167.5; diffuse 78.2; bilat 42.3; sigmoid 25.1; demosaic 24.4; channelmixerrgb 22.3; colorout 10.9; highlights 5.4; colorin 3.9; sharpen 3.5; rawprepare 2.2; exposure 2.0; 1 others 1.0
+first preview 1024x681 ms: 478.7
+image info again ms (the darkroom reads it after every change): 1.2
+preview again, nothing changed ms: 13.5
+preview after a late module change (color balance rgb) ms: 303.1
+per module, preview after an exposure change (ms, slowest first): sum 478.9 ms over 14 modules: denoiseprofile 164.8; colorbalancergb 87.9; diffuse 77.5; bilat 42.9; demosaic 31.0; sigmoid 25.6; channelmixerrgb 22.2; highlights 10.1; colorout 4.8; colorin 3.7; sharpen 3.4; rawprepare 2.2; 2 others 2.8
+preview after an early module change (exposure) ms: 502.0
+per module, preview at the darkroom's fit size after an exposure change (ms, slowest first): sum 487.2 ms over 14 modules: denoiseprofile 174.7; diffuse 88.7; colorbalancergb 87.9; bilat 41.9; sigmoid 24.8; demosaic 24.2; channelmixerrgb 22.2; highlights 5.5; colorout 4.9; colorin 3.9; sharpen 3.6; rawprepare 2.2; 2 others 2.9
+preview at the darkroom's fit size (asked 1024 px, got 1024x681, view 304x250) after an exposure change ms: 516.4
+per module, drag picture 320 px after an exposure step (ms, slowest first): sum 64.0 ms over 14 modules: demosaic 22.4; denoiseprofile 10.6; colorbalancergb 8.5; highlights 5.4; diffuse 5.0; bilat 3.5; sigmoid 2.8; rawprepare 2.2; channelmixerrgb 2.1; temperature 0.9; colorout 0.3; colorin 0.2; 2 others 0.1
+drag picture (chosen size 320 px), 6 steps: median ms: 25.9 (min 24.2, max 27.9)
+drag picture by size, median of 3 after an exposure step (ms): 256 px 15.7; 384 px 42.2; 512 px 87.7; 640 px 194.8; 768 px 409.2; 1024 px 502.6
+drag picture chosen now: fit: 0.0 ms fixed + 796.5 ns per pixel; drag picture 320 px for a 50 ms target
+per module, sharp region at fit after an exposure change (ms, slowest first): sum 634.1 ms over 13 modules: denoiseprofile 179.3; demosaic 172.0; diffuse 88.7; bilat 50.0; highlights 47.0; sigmoid 31.2; channelmixerrgb 24.8; rawprepare 17.6; temperature 7.6; colorout 5.3; colorin 4.4; sharpen 4.3; 1 others 2.1
+sharp region at fit 1080x719 after a change ms: 660.0
+per module, sharp region at 100 % after an exposure change (ms, slowest first): sum 2338.2 ms over 14 modules: denoiseprofile 1033.8; diffuse 622.0; bilat 273.5; sigmoid 128.0; channelmixerrgb 102.3; demosaic 38.4; highlights 35.4; colorout 22.9; sharpen 21.1; rawprepare 17.7; colorin 17.5; exposure 9.2; 2 others 16.3
+sharp region at 100 % 1080x1500 after a change ms: 2451.6
+region rendered in place (no JNI copy): true
+modules() size bytes: 185306
+modules() bridge call ms (median of 5): 9.8
+modules() JNI string ms (median of 5): 0.5
+modules() Kotlin parse ms (median of 5): 8.2
+export full-size JPEG ms: 9919.9
+export size bytes: 4927420
