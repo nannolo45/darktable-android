@@ -116,7 +116,7 @@ class P8a2ScenarioTest {
         val before = c.state.value.history.items.size
         runBlocking {
             val s = AppHost.schema.modules.getValue("exposure").allControls().filterIsInstance<Control.Slider>().first { it.label == "exposure" }
-            c.setSlider(InstanceKey("exposure", 0), s.binding, 0.7, false)
+            c.setSlider(InstanceKey("exposure", 0), s.binding, 1.4, false)  // not 0.7: the scene-referred default already is +0.7 EV
         }
         waitFor("history grew") { c.state.value.history.items.size > before }
         scenario!!.onActivity { it.vm.leaveDarkroom() }
