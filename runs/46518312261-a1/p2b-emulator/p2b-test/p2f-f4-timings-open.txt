@@ -1,0 +1,42 @@
+what: dt-android timings (briefs P2b, P2f); numbers measured on this device
+app: test
+engine package: 5fdad3acd0fdddfe
+darktable: 04477d3-dirty
+engine api: 1
+threads: 4 of 4 at start; pinned to CPUs none
+cores: 4 CPUs, max clocks 0.00 GHz
+pinning: not pinned: all CPUs are equally fast; the engine uses every CPU it may
+engine thread CPUs at start: 0-3
+last return to the foreground: the engine was not pinned; the app may use CPUs 0-3; now not pinned: all CPUs are equally fast; the engine uses every CPU it may
+android api: 33
+photo: 15 MB RAW, CR2
+photo source: LightPhotoLibrary (a copy downloaded to this phone)
+edit: 15 history items (current position 15)
+modules on (19): rawprepare, temperature, highlights, demosaic, demosaicscale, denoiseprofile, flip _builtin_auto, exposure _builtin_scene-referred default, colorin, channelmixerrgb _builtin_scene-referred default, diffuse, sharpen, sigmoid _builtin_scene-referred default, bilat, finalscale, colorout, overexposed, rawoverexposed, gamma
+open ms: 147.6
+image info (loads the full image) ms: 80.1
+image: 3908 x 2602 processed, 3944 x 2622 sensor, bayer
+per module, first preview, every module (ms, slowest first): sum 484.9 ms over 13 modules: denoiseprofile 212.3; diffuse 102.4; bilat 52.6; sigmoid 34.3; demosaic 30.0; channelmixerrgb 27.8; highlights 6.3; colorout 5.4; colorin 4.7; sharpen 3.9; rawprepare 2.6; exposure 1.7; 1 others 0.9
+first preview 1024x681 ms: 580.9
+image info again ms (the darkroom reads it after every change): 0.3
+preview again, nothing changed ms: 25.7
+preview after a late module change (color balance rgb) ms: 353.0
+per module, preview after an exposure change (ms, slowest first): sum 600.6 ms over 14 modules: denoiseprofile 213.4; colorbalancergb 109.1; diffuse 104.1; bilat 60.2; demosaic 29.9; sigmoid 29.8; channelmixerrgb 28.0; highlights 6.3; colorout 5.4; colorin 5.1; sharpen 4.0; rawprepare 2.6; 2 others 2.7
+preview after an early module change (exposure) ms: 631.9
+per module, preview at the darkroom's fit size after an exposure change (ms, slowest first): sum 607.5 ms over 14 modules: denoiseprofile 237.1; colorbalancergb 105.1; diffuse 102.5; bilat 48.8; sigmoid 30.8; demosaic 29.0; channelmixerrgb 28.4; highlights 6.1; colorout 5.4; colorin 4.8; sharpen 4.0; rawprepare 2.6; 2 others 2.8
+preview at the darkroom's fit size (asked 1024 px, got 1024x681, view 304x250) after an exposure change ms: 644.4
+per module, drag picture 320 px after an exposure step (ms, slowest first): sum 80.1 ms over 14 modules: demosaic 28.5; denoiseprofile 13.4; colorbalancergb 10.6; diffuse 6.6; highlights 6.4; bilat 4.0; sigmoid 3.0; channelmixerrgb 2.7; rawprepare 2.6; temperature 0.9; colorout 0.6; colorin 0.4; 2 others 0.4
+drag picture (chosen size 320 px), 6 steps: median ms: 32.1 (min 30.5, max 38.3)
+drag picture by size, median of 3 after an exposure step (ms): 256 px 19.8; 384 px 78.1; 512 px 91.7; 640 px 158.8; 768 px 383.8; 1024 px 650.6
+drag picture chosen now: fit: 0.0 ms fixed + 1059.0 ns per pixel; drag picture 320 px for a 50 ms target
+per module, sharp region at fit after an exposure change (ms, slowest first): sum 821.8 ms over 13 modules: denoiseprofile 235.0; demosaic 234.5; diffuse 124.5; bilat 54.4; highlights 54.2; sigmoid 33.4; channelmixerrgb 31.1; rawprepare 31.0; temperature 6.4; colorout 5.8; colorin 5.3; sharpen 4.4; 1 others 1.9
+sharp region at fit 1080x719 after a change ms: 847.9
+per module, sharp region at 100 % after an exposure change (ms, slowest first): sum 2909.3 ms over 14 modules: denoiseprofile 1351.8; diffuse 838.8; bilat 264.3; sigmoid 138.9; channelmixerrgb 126.5; highlights 42.4; demosaic 35.9; sharpen 26.3; colorout 22.1; colorin 20.9; rawprepare 20.5; finalscale 7.6; 2 others 13.4
+sharp region at 100 % 1080x1500 after a change ms: 3079.0
+region rendered in place (no JNI copy): true
+modules() size bytes: 185306
+modules() bridge call ms (median of 5): 17.5
+modules() JNI string ms (median of 5): 1.2
+modules() Kotlin parse ms (median of 5): 14.2
+export full-size JPEG ms: 13161.8
+export size bytes: 4927533
