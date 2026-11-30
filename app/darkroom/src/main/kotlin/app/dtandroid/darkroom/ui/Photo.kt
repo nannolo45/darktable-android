@@ -143,6 +143,8 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     val fit = if (size.width > 0) min(size.width.toFloat() / iw, size.height.toFloat() / ih) else 1f
     val zoom100 = max(1f, 1f / fit)
     val currentFit by rememberUpdatedState(fit)
+    val currentOnTap by rememberUpdatedState(onTap)
+    val tapOn = onTap != null
     val currentTool by rememberUpdatedState(tool)
     // brief P3c: the armed colour picker (not while "before" is shown, nor with the crop tool's picture)
     val picker = s.picker?.takeIf { !s.before && tool == null }
@@ -242,9 +244,11 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                     val b = lc.boundsInWindow()
                     controller.photoArea = PhotoArea(b.left, b.top, b.width, b.height)
                 }
-                .pointerInput(s.index, twoFingerUndo, drawOn, rtTool, psTake, onTap) {
+                // brief P8b: keyed on whether there is a tap action, not on the lambda (a new one at every recomposition
+                // restarted the detector while it waited for a possible second tap, and the tap was lost on the phone)
+                .pointerInput(s.index, twoFingerUndo, drawOn, rtTool, psTake, tapOn) {
                     if (drawOn || rtTool || psTake) return@pointerInput // brief P3d, P3m, P3n: taps place shapes, select lines
-                    detectTapGestures(onTap = onTap?.let { f -> { _: Offset -> f() } }, onDoubleTap = { p ->
+                    detectTapGestures(onTap = if (tapOn) ({ _: Offset -> currentOnTap?.invoke() }) else null, onDoubleTap = { p ->
                         if (zoom > 1.01f) { zoom = 1f; cx = 0.5f; cy = 0.5f } else {
                             // centre 100 % on the tapped point
                             val ds = currentFit * zoom
