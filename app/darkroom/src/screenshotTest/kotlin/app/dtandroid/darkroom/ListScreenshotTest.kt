@@ -92,7 +92,7 @@ abstract class ListScreenshotBase {
         compose.setContent {
             DtTheme(DtTokens.load()) {
                 PhotoListScreen("dt-android", sections, topActions = listOf(HostAction("open photos") {}),
-                    menu = listOf(HostAction("LightPhotoLibrary server…") {}, HostAction("timings…") {}, HostAction("about") {}), messages = messages)
+                    menu = listOf(HostAction("paste history onto photos…") {}, HostAction("settings") {}), messages = messages)
             }
         }
         compose.waitForIdle()

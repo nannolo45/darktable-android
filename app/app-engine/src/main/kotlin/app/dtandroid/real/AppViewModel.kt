@@ -41,7 +41,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Which screen the app shows. */
-enum class Screen { LIBRARY, DARKROOM, ABOUT, TIMINGS, SERVER, HANDOFF, CRASH_LOG, PROCESSING, LUTS }
+/** Brief P8a: the product's screens; every one is reachable from the normal interface (listed in the P8a pull request). */
+enum class Screen { LIBRARY, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
 
 /** What the hand-off screen shows (brief P2e item 4). */
 sealed interface HandOffUi {
@@ -76,8 +77,6 @@ data class LibraryState(
     val confirmRemove: PhotoRecord? = null,
 )
 
-data class TimingsState(val running: String? = null, val text: String? = null, val photo: String? = null)
-
 /**
  * Holds the darkroom and the working folder across configuration changes (brief P2b). The engine
  * itself lives in the process ([AppEngine]); this view model only drives it.
@@ -99,11 +98,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _library = MutableStateFlow(LibraryState())
     val library: StateFlow<LibraryState> = _library.asStateFlow()
 
-    private val _timings = MutableStateFlow(TimingsState())
-    val timings: StateFlow<TimingsState> = _timings.asStateFlow()
-
-    /** The photo the darkroom has open, or had open last (the timings page runs on it). */
-    private var lastIndex: Int? = null
 
     /** The file name suggested to the save dialogs, kept across a rotation while a dialog is open. */
     var pendingName: String? = null
@@ -285,7 +279,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------ darkroom
 
     fun openDarkroom(index: Int) {
-        lastIndex = index
         _screen.value = Screen.DARKROOM
         AppEngine.scope.launch {
             controller.start(work.series(), index, filmstrip = tablet())
@@ -578,6 +571,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val existing = prefill?.server?.let { servers.get(it) } ?: if (prefill == null) servers.list().firstOrNull() else null
         _server.value = if (existing != null) ServerForm(existing.origin.url, existing.deviceName, "", existing.origin, then = prefill)
                         else ServerForm(prefill?.server?.url ?: "", "", "", null, then = prefill)
+        serverReturn = Screen.LIBRARY
         _screen.value = Screen.SERVER
     }
 
@@ -633,7 +627,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.Main) {
                 val then = f.then
                 if (then != null && then.server == origin) startHandOff(then)
-                else { _screen.value = Screen.LIBRARY; refreshLibrary() }
+                else { _screen.value = serverReturn; refreshLibrary() }
                 AppHost.foreground()
             }
         }
@@ -653,7 +647,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         agent.resetClients()
         _server.value = ServerForm()
-        _screen.value = Screen.LIBRARY
+        _screen.value = serverReturn
+    }
+
+    /** Brief P8a: where the server form goes back to (the list, or the settings page it was opened from). */
+    var serverReturn: Screen = Screen.LIBRARY
+        private set
+
+    /** Brief P8a: Settings › LightPhotoLibrary: one server's form, or (null) an empty form to add one. */
+    fun openServerFromSettings(origin: ServerOrigin?) {
+        val existing = origin?.let { servers.get(it) }
+        _server.value = if (existing != null) ServerForm(existing.origin.url, existing.deviceName, "", existing.origin) else ServerForm()
+        serverReturn = Screen.SETTINGS
+        _screen.value = Screen.SERVER
     }
 
     private fun addressText(p: AddressProblem) = when (p) {
@@ -664,45 +670,53 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         AddressProblem.NOT_AN_ADDRESS -> "this is not a server address"
     }
 
-    // ------------------------------------------------------------------ timings
+    // ------------------------------------------------------------------ brief P8a: settings
 
-    fun openTimings() { _screen.value = Screen.TIMINGS }
+    /** Settings (one page, brief P8a); processing's state is read fresh when it opens. */
+    fun openSettings() { Processing.show(); _screen.value = Screen.SETTINGS }
 
-    /** brief P4b: Settings › processing */
-    fun openProcessing() { Processing.show(); _screen.value = Screen.PROCESSING }
+    /** Settings › interface › module layout: darktable's "manage module layouts" (with the quick access panel). */
+    fun openLayouts() {
+        controller.launch { openLayoutEditor() }
+        _screen.value = Screen.LAYOUTS
+    }
+
+    fun closeLayouts() {
+        controller.launch { closeLayoutEditor() }
+        _screen.value = Screen.SETTINGS
+    }
+
+    // ------------------------------------------------------------------ brief P8a: storage and the problem report
+
+    private fun sizeOf(d: File): Long = if (!d.exists()) 0L else d.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    /** Settings › storage: what "clear" frees: the cache folder and the thumbnails of photos from the phone's files. */
+    fun cacheBytes(): Long = sizeOf(getApplication<Application>().cacheDir) + sizeOf(File(getApplication<Application>().filesDir, "thumbs"))
+
+    /** Settings › storage: the photos copied into the app (copy mode) with their edits. */
+    fun copiedBytes(): Long = sizeOf(work.dir)
+
+    /** Empty the cache folder and the thumbnails; they are made again when needed. */
+    fun clearCache() {
+        getApplication<Application>().cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+        File(getApplication<Application>().filesDir, "thumbs").listFiles()?.forEach { it.deleteRecursively() }
+    }
 
     /**
-     * Run the fixed sequence on the open photo, whatever its source; with none open, on the last photo the
-     * darkroom opened (LightPhotoLibrary or this phone's files), else on a photo of the working folder
-     * (brief P2f: before, only the working folder was considered, so photos from LightPhotoLibrary could
-     * not be measured unless open). "timings…" in the darkroom's menu keeps the photo open: it only
-     * switches the screen.
+     * Settings › about › problem report: the app's and the engine's versions, the last entry of the crash log and the
+     * app's own event log since it started. Nothing else (no photos, no server addresses, no device model).
      */
-    fun runTimings(screenW: Int, screenH: Int, appVersion: String) {
-        if (_timings.value.running != null) return
-        AppEngine.scope.launch {
-            val ready = AppEngine.status.value as? AppEngine.Status.Ready
-            if (ready == null) { _timings.value = TimingsState(text = "the engine is not running"); return@launch }
-            if (controller.state.value.info == null) {
-                val last = controller.lastOpened?.takeIf { (series, i) -> series.items.getOrNull(i)?.let { File(it.rawPath).isFile } == true }
-                val held = agent.photos.value.lastOrNull { AppHost.work.hasRaw(it) }
-                val (series, i) = when {
-                    last != null -> last
-                    work.items().isNotEmpty() -> work.series() to (lastIndex ?: 0).coerceIn(0, work.items().size - 1)
-                    held != null -> Series("LightPhotoLibrary", listOf(AppHost.itemFor(held.server, held.id))) to 0
-                    else -> { _timings.value = TimingsState(text = "open a photo first: the timings run on the open photo, or on the last one opened"); return@launch }
-                }
-                val name = series.items[i].fileName
-                _timings.value = TimingsState(running = "opening $name", photo = name)
-                controller.start(series, i, filmstrip = false, thumbnails = false)
-            }
-            val item = controller.state.value.current ?: return@launch
-            if (controller.state.value.info == null) { _timings.value = TimingsState(text = "${item.fileName} did not open: ${controller.state.value.message ?: "?"}"); return@launch }
-            _timings.value = TimingsState(running = "starting", photo = item.fileName)
-            val source = if (AppHost.lplPhotoOf(item) != null) "LightPhotoLibrary (a copy downloaded to this phone)" else "this phone's files (working folder)"
-            val t = Timings(AppEngine.engine, controller, scratch, screenW, screenH, appVersion, AppEngine.engineId, ready.cores, source)
-            val r = t.run(item) { step -> _timings.update { it.copy(running = step) } }
-            _timings.value = TimingsState(text = r.text, photo = item.fileName)
+    fun problemReport(appVersion: String): String {
+        val ready = AppEngine.status.value as? AppEngine.Status.Ready
+        val last = AppHost.crashLog.entries().lastOrNull()
+        return buildString {
+            append("dt-android problem report\n")
+            append("app: $appVersion; darktable ${ready?.info?.darktableVersion ?: "not started"}; engine package ${AppEngine.engineId}\n")
+            append("android api ${android.os.Build.VERSION.SDK_INT}\n\n")
+            append("last crash:\n")
+            append(if (last != null) app.dtandroid.darkroom.robust.CrashLog.format(listOf(last)) else "none\n")
+            append("\napp log:\n")
+            append(app.dtandroid.darkroom.Timeline.text())
         }
     }
 }

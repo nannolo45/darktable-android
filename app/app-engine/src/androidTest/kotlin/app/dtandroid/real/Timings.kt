@@ -19,7 +19,8 @@ import java.io.File
 import java.util.Locale
 
 /**
- * The timings page's fixed sequence (brief P2b, deliverable 6), run on the open photo. Every number
+ * Brief P8a: a measuring tool of the instrumented tests only (the product app has no timings page since P8a; the
+ * `lab` branch keeps the page). The timings page's fixed sequence (brief P2b, deliverable 6), run on the open photo. Every number
  * is a measurement on the device that runs it; the text says so. The device model is not part of
  * the text (it is shown on the page only).
  *

@@ -7,7 +7,6 @@ import app.dtandroid.darkroom.speed.ProcessingResources.Choice
 import app.dtandroid.darkroom.speed.ProcessingResources.RamClass
 import app.dtandroid.darkroom.speed.ProcessingSettings
 import app.dtandroid.darkroom.speed.PerfLog
-import app.dtandroid.darkroom.speed.SpeedBenchmark
 import app.dtandroid.darkroom.speed.TestRaw
 import app.dtandroid.engine.api.DarktableEngine
 import app.dtandroid.engine.api.EngineError
@@ -297,54 +296,7 @@ class P4bSpeedTest {
 
     // ------------------------------------------------------------------ the benchmark
 
-    @Test
-    fun benchmarkRunsTheFixedSequenceAndFormatsIt() = runBlocking<Unit> {
-        val (base, raw) = engine(tmp.root)
-        val g = FakeGpu(base, gpuPicture = rounding)
-        g.openclSet(true)
-        val steps = ArrayList<String>()
-        val r = SpeedBenchmark(g, raw, gpu = true, header = listOf("app: test")).run { steps += it }
-        assertEquals(8, r.rows.size)
-        assertEquals(8, steps.size)
-        assertEquals(listOf("cpu", "gpu"), r.rows.map { it.device }.distinct())
-        assertEquals(listOf("default", "heavy"), r.rows.map { it.edit }.distinct())
-        assertEquals(listOf("fit", "100%"), r.rows.map { it.view }.distinct())
-        assertTrue(r.rows.all { it.runsMs.size == SpeedBenchmark.RUNS })
-        assertTrue("each device ran on itself", r.rows.all { it.ranOn == it.device })
-        // brief P4e: one traced render per case, its table in the text
-        assertTrue(r.rows.all { it.perf != null && it.perf!!.contains("exposure") })
-        assertEquals(8, r.text.lines().count { it.startsWith("per module, ") })
-        val lines = r.text.lines()
-        assertTrue(lines[0].startsWith("dt-android speed"))
-        assertEquals("app: test", lines[1])
-        assertEquals(8, lines.count { it.matches(Regex("""(cpu|gpu) +(default|heavy) +(fit|100%) +first +\d+ \| \d+ \d+ \d+ \| median \d+""")) })
-        assertTrue("the GPU as the setting says afterwards", g.cl)
-        try { base.imageInfo(); fail("a photo is still open") } catch (e: EngineException) { assertEquals(EngineError.STATE, e.error) }
-
-        // GPU off: the CPU half only, on an engine without OpenCL too
-        val cpuOnly = SpeedBenchmark(FakeGpu(base, built = false), raw, gpu = false).run()
-        assertEquals(4, cpuOnly.rows.size)
-        assertTrue(cpuOnly.rows.all { it.device == "cpu" })
-    }
-
-    /** Brief P6h item 6: "also diffuse with 8 threads": diffuse alone on the CPU with the app's threads, then 8; restored. */
-    @Test
-    fun benchmarkDiffuseThreadsCheck() = runBlocking<Unit> {
-        val (base, raw) = engine(tmp.root)
-        val g = FakeGpu(base, built = false)
-        val t0 = base.engineInfo().threads
-        base.setThreads(1)
-        val r = SpeedBenchmark(g, raw, gpu = false, threadsCheck = SpeedBenchmark.ThreadsCheck(emptyList(), many = 8)).run()
-        val d = r.rows.filter { it.edit == "diffuse" }
-        assertEquals(4, d.size)
-        assertEquals(listOf("fit", "100%", "fit", "100%"), d.map { it.view })
-        assertEquals("the app's threads first, then up to 8 (clamped to the start count)", listOf("cpu 1t", "cpu 1t", "cpu ${minOf(8, t0)}t", "cpu ${minOf(8, t0)}t"), d.map { it.device })
-        assertTrue(r.text.contains("diffuse = default + diffuse or sharpen alone"))
-        // not pinned before: the start-up count back (dtb_set_threads(0)), the setting unchanged
-        assertEquals(t0, base.engineInfo().threads)
-    }
-
-    // ------------------------------------------------------------------ the test photo
+    // brief P8a: the benchmark ("measure speed") left the product; its tests stay on the lab branch with it
 
     @Test
     fun testPhotoIsCheckedBeforeUse() {

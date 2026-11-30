@@ -28,7 +28,7 @@ import java.util.Locale
  *     again while the plan keeps two or more decoded photos; the pictures are the same;
  * c_: "use the GPU" switched on through the processing screen's action: the emulator has no OpenCL GPU, so it goes
  *     back off with the reason (in the settings and the crash log); renders afterwards run on the CPU;
- * d_: "measure speed" through the screen's action, on the CPU: the text has every row; the times are recorded.
+ * (d_, "measure speed", left the product with brief P8a.)
  */
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -158,21 +158,5 @@ class P4bScenarioTest {
         if (Processing.settings.values.value.gpu) { Processing.setGpu(false, AppHost.controller); waitFor("off") { !Processing.ui.value.gpu } }
     }
 
-    @Test
-    fun d_measureSpeedOnTheCpu() {
-        assertFalse(Processing.settings.values.value.gpu)
-        val t0 = System.nanoTime()
-        Processing.measure(AppHost.controller, "p4b-emulator-test")
-        waitFor("measure speed", 1_500_000) { Processing.ui.value.speedRunning == null && Processing.ui.value.speedText != null }
-        val s = (System.nanoTime() - t0) / 1e9
-        val text = Processing.ui.value.speedText!!
-        File(TestFiles.out, "p4b-speed.txt").writeText("x86_64 emulator numbers, not phone numbers; whole run %.0f s\n".format(Locale.ROOT, s) + text)
-        TestFiles.record(res, "d_speed", "${"%.0f".format(Locale.ROOT, s)} s; see p4b-speed.txt")
-        val rows = text.lines().filter { it.startsWith("cpu ") }
-        assertEquals(text, 4, rows.size)
-        assertTrue(text, rows.all { Regex("""first +\d+ \| \d+ \d+ \d+ \| median \d+""").containsMatchIn(it) })
-        assertFalse(text, text.contains("stopped"))
-        assertTrue(text.contains("resource level " + Processing.plan!!.options.resourceLevel))
-        assertFalse("no photo left open", AppHost.controller.state.value.info != null)
-    }
+    // brief P8a: d_ ("measure speed" on the emulator) left with the benchmark; the lab branch keeps both
 }

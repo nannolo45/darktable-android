@@ -4,7 +4,6 @@ package app.dtandroid.real
 import app.dtandroid.darkroom.ui.SharedConflictDialog
 import app.dtandroid.darkroom.ui.SharedDeletionDialog
 import app.dtandroid.darkroom.ui.SharedReviewSheet
-import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -221,29 +220,25 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
         topActions = choosing?.let { ch ->
             listOf(
                 HostAction("cancel") { choosing = null },
-                HostAction("paste (${cp.mode.json}) onto ${ch.size}", enabled = ch.isNotEmpty()) {
+                // brief P8a: append / overwrite is chosen in the paste step itself (it left the menu)
+                HostAction(cp.mode.json) {
+                    vm.controller.copyPaste.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND)
+                },
+                HostAction("paste onto ${ch.size}", enabled = ch.isNotEmpty()) {
                     vm.controller.copyPaste.pasteOnto(ch.mapNotNull { choosable[it] })
                     choosing = null
                 },
             )
-        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }),
+        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }, HostAction("settings") { vm.openSettings() }),
         batch = cp.job?.let { j ->
             PhotoList.BatchLine(j.label, if (j.running) j.fraction else null,
                 onStop = if (j.running) ({ vm.controller.copyPaste.stop() }) else ({ vm.controller.copyPaste.dismissJob() }))
         },
+        // brief P8a: the "…" menu is the settings page now; pasting a copied history onto photos stays here until the lighttable
         menu = listOf(
             // brief P3j: paste the copied history onto photos of the list (copy it in the darkroom first)
             HostAction("paste history onto photos…", enabled = cp.clipboard != null && cp.job?.running != true) { choosing = emptySet() },
-            HostAction("paste mode · ${cp.mode.json}") {
-                vm.controller.copyPaste.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND)
-            },
-            HostAction("LightPhotoLibrary server…") { vm.showServerForm() },
-            HostAction("timings…") { vm.openTimings() },
-            // brief P4b: GPU, processing memory, measure speed
-            HostAction("processing…") { vm.openProcessing() },
-            // brief P6b: the LUT folder (lut 3D's files)
-            HostAction("LUT files…") { vm.show(Screen.LUTS) },
-            HostAction("about") { vm.show(Screen.ABOUT) },
+            HostAction("settings") { vm.openSettings() },
         ),
         messages = listOfNotNull(lib.busy) + lib.messages,
         question = lib.confirmRemove?.let { r ->
@@ -330,68 +325,66 @@ internal fun statusLine(vm: AppViewModel, r: PhotoRecord, p: Progress?, step: St
     return if (extra != null) "$words · $extra" else words
 }
 
-/** About: versions, how the engine started, and the timings page. */
+/**
+ * Brief P8a: the settings page (one page, replaces the photo list's "…" menu and the about, timings and processing pages).
+ * Every group's values come from the app's stores; the page itself is darkroom's [app.dtandroid.darkroom.ui.SettingsScreen].
+ */
 @Composable
-fun AboutScreen(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: String) = Page {
-    Column(Modifier.fillMaxSize()) {
-        TopBar("about") {
-            // brief P4a: the local crash log
-            DtTextButton("crash log", { vm.show(Screen.CRASH_LOG) }, compact = true)
-            DtTextButton("timings", { vm.openTimings() }, compact = true)
-            DtTextButton("processing", { vm.openProcessing() }, compact = true)
-            DtTextButton("back", { vm.show(Screen.LIBRARY) }, compact = true)
-        }
-        Divider()
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Paragraph("dt-android $appVersion: an unofficial Android port of darktable, not a darktable release. " +
-                "Licence GPL-3.0-or-later; source: the darktable-android repository at the commit in the version.")
-            Paragraph("engine: darktable ${ready.info.darktableVersion}, engine API ${ready.info.apiVersion}, package ${AppEngine.engineId}")
-            Paragraph("plugins: ${ready.info.pluginsLoaded} of ${ready.info.pluginFiles} loaded")
-            Paragraph(SpektrafilmPack.state.let { st -> st.text + if (st.id != null) String.format(Locale.ROOT, ", %.1f MB; data licence CC BY-SA 4.0 (spektrafilm profiles)", st.bytes / 1e6) else "" })
-            val pin by AppEngine.pinning.collectAsState()
-            Paragraph("threads: ${ready.info.threads}; ${ready.cores.describe()}")
-            // brief P2g: what the engine runs on, in plain words
-            Paragraph("engine ${pin.describe()}")
-            if (ready.pinningAtStart != pin) Paragraph("at start: ${ready.pinningAtStart.describe()}", muted = true)
-            Paragraph("start: " + (if (ready.freshUnpack) "unpacked in ${ready.unpackMs} ms, " else "already unpacked, ") + "engine started in ${ready.initMs} ms")
-            Paragraph("working folder: ${vm.work.dir.path}", muted = true)
-            Paragraph("this install's id for LightPhotoLibrary: ${vm.servers.installId}", muted = true)
-            // brief PUI2a: the interface skin, applied at once
-            val skin by AppHost.settings.skin.collectAsState()
-            PanelHeading("interface")
-            app.dtandroid.darkroom.ui.SkinChooser(skin, { vm.setSkin(it) })
-            Paragraph("darktable: the look of the desktop application. modern: the same screens with softer corners and an accent colour. " +
-                "lightcraft-style: modern's look with a second phone darkroom: the photo on top, one panel and two rows of buttons at the bottom.", muted = true)
+fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: String, onCopy: (String) -> Unit, onShare: (String) -> Unit,
+                 onImportStyles: () -> Unit) = Page {
+    val prefs by AppHost.settings.values.collectAsState()
+    val processing by Processing.ui.collectAsState()
+    val export by vm.controller.exports.defaults.collectAsState()
+    val autoSync by vm.agent.settings.autoSync.collectAsState()
+    val photos by vm.agent.photos.collectAsState()
+    var message by remember { mutableStateOf<String?>(null) }
+    var tick by remember { mutableStateOf(0) }
+    var storage by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    LaunchedEffect(tick) { storage = withContext(Dispatchers.IO) { vm.cacheBytes() to vm.copiedBytes() } }
+    val servers = remember(photos, tick) {
+        vm.servers.list().map { srv ->
+            app.dtandroid.darkroom.ui.ServerLine(srv.origin.url, srv.origin.url.substringAfter("://"),
+                "this device: ${srv.deviceName}" + (if (srv.keyRevoked) " · ${app.dtandroid.lpl.LinkWords.KEY_REVOKED}" else "") +
+                    " · ${photos.count { it.server == srv.origin }} photos on this phone")
         }
     }
+    val scope = rememberCoroutineScope()
+    fun tryStore(what: () -> Unit) { message = runCatching(what).exceptionOrNull()?.let { "the change could not be saved on this phone" } }
+    app.dtandroid.darkroom.ui.SettingsScreen(
+        app.dtandroid.darkroom.ui.SettingsUi(
+            prefs = prefs, processing = processing, export = export, servers = servers, autoSync = autoSync,
+            cacheBytes = storage?.first, copiedBytes = storage?.second,
+            appVersion = appVersion, engineVersion = "${ready.info.darktableVersion} (package ${AppEngine.engineId})",
+            message = message,
+        ),
+        app.dtandroid.darkroom.ui.SettingsActions(
+            onBack = { vm.show(Screen.LIBRARY) },
+            onPrefs = { change -> tryStore { AppHost.settings.update(change) } },
+            onLayouts = { vm.openLayouts() },
+            onServer = { key -> vm.servers.list().firstOrNull { it.origin.url == key }?.let { vm.openServerFromSettings(it.origin) } },
+            onAddServer = { vm.openServerFromSettings(null) },
+            onAutoSync = { vm.setAutoSync(it) },
+            onGpu = { Processing.setGpu(it, vm.controller, appVersion) },
+            onMemory = { Processing.setMemory(it) },
+            onCopyGpu = { processing.gpuDetails?.let(onCopy) },
+            onGpuForce = { Processing.forceGpu(vm.controller) },
+            onExport = { change -> tryStore { vm.controller.exports.setDefaults(change) } },
+            onImportStyles = onImportStyles,
+            onLuts = { vm.show(Screen.LUTS) },
+            onClearCache = { scope.launch { withContext(Dispatchers.IO) { vm.clearCache() }; message = "cache cleared"; tick++ } },
+            onProblemReport = { scope.launch { onShare(withContext(Dispatchers.IO) { vm.problemReport(appVersion) }) } },
+            onCrashLog = { vm.show(Screen.CRASH_LOG) },
+        ),
+    )
 }
 
-/** Timings the owner can send back (brief P2b, deliverable 6). */
+/** Brief P8a: Settings › interface › module layout: darktable's "manage module layouts"; its own back returns to settings. */
 @Composable
-fun TimingsScreen(vm: AppViewModel, appVersion: String, onShare: (String) -> Unit) = Page {
-    val t by vm.timings.collectAsState()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val d = LocalDensity.current
-        val wPx = with(d) { maxWidth.roundToPx() }
-        val hPx = with(d) { DtTheme.sizes.photoPhoneHeight.roundToPx() }
-        Column(Modifier.fillMaxSize()) {
-            TopBar("timings") {
-                DtTextButton("run", { vm.runTimings(wPx, hPx, appVersion) }, enabled = t.running == null)
-                DtTextButton("share", { t.text?.let(onShare) }, enabled = t.text != null && t.running == null)
-            }
-            Divider()
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                Paragraph("Runs a fixed sequence on the open photo (or the last opened one): open, previews, module changes, " +
-                    "the drag picture, the sharp region, modules(), an export. It takes a minute or two. Your edit is kept; " +
-                    "its undo steps start afresh afterwards. \"share\" sends the text (without the phone's model).", muted = true)
-                // shown here only, never in the shared text (brief P2b)
-                Paragraph("this device: ${Build.MANUFACTURER} ${Build.MODEL}", muted = true)
-                t.photo?.let { Paragraph("photo: $it") }
-                t.running?.let { Paragraph("running: $it…") }
-                t.text?.let { text -> for (line in text.lines().filter { it.isNotBlank() }) Paragraph(line) }
-            }
-        }
-    }
+fun LayoutsPage(vm: AppViewModel, files: app.dtandroid.darkroom.ui.LayoutFiles) = Page {
+    val st by vm.controller.state.collectAsState()
+    var seen by remember { mutableStateOf(false) }
+    LaunchedEffect(st.layoutEditor) { if (st.layoutEditor) seen = true else if (seen) vm.show(Screen.SETTINGS) }
+    if (st.layoutEditor) app.dtandroid.darkroom.ui.LayoutEditorScreen(vm.controller, files)
 }
 
 /** Brief P3j: while photos are being chosen, a row with [key] is chosen by a tap; without a key it cannot be chosen. */
@@ -410,23 +403,6 @@ fun CrashLogPage(onCopy: (String) -> Unit, onBack: () -> Unit) = Page {
         onCopy = { onCopy(app.dtandroid.darkroom.robust.CrashLog.format(entries.asReversed())) },
         onClear = { AppHost.crashLog.clear(); tick++ },
         onBack = onBack,
-    )
-}
-
-/** Brief P4b: Settings › processing (GPU, processing memory, measure speed), process-wide state in [Processing]. */
-@Composable
-fun ProcessingPage(vm: AppViewModel, appVersion: String, onCopy: (String) -> Unit) = Page {
-    val ui by Processing.ui.collectAsState()
-    app.dtandroid.darkroom.ui.ProcessingScreen(
-        ui,
-        onGpu = { Processing.setGpu(it, vm.controller, appVersion) },
-        onMemory = { Processing.setMemory(it) },
-        onMeasure = { Processing.measure(vm.controller, appVersion) },
-        onCopy = { ui.speedText?.let(onCopy) },
-        onBack = { vm.show(Screen.LIBRARY) },
-        onCopyGpu = { ui.gpuDetails?.let(onCopy) },
-        onGpuForce = { Processing.forceGpu(vm.controller) },
-        onDiffuseThreads = { Processing.setDiffuseThreads(it) },
     )
 }
 
@@ -458,6 +434,6 @@ fun LutFilesPage(vm: AppViewModel) = Page {
         onResolve = { p, choice -> if (origin != null) { busy = true; scope.launch { message = luts.resolve(origin, p, choice); busy = false } } },
         onAdd = { AppHost.pickLuts?.invoke("") },
         onSync = { busy = true; scope.launch { runCatching { luts.passAll(transfer = true) }; busy = false } },
-        onBack = { vm.show(Screen.LIBRARY) },
+        onBack = { vm.show(Screen.SETTINGS) },
     )
 }

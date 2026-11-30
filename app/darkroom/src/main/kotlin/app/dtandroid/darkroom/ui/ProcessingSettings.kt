@@ -23,9 +23,9 @@ import app.dtandroid.darkroom.speed.ProcessingResources
 import app.dtandroid.ui.theme.DtTheme
 
 /**
- * Brief P4b: Settings › processing. What the screen shows; the app fills it. [gpuBusy]: the GPU is being switched on and
- * checked (the step); [gpuNote]: the last result (why it is off, or the check's numbers). [speedRunning]: the step of
- * "measure speed" in progress; [speedText]: its last result, which "copy" puts on the clipboard.
+ * Brief P4b: Settings › processing. What the section shows; the app fills it. [gpuBusy]: the GPU is being switched on and
+ * checked (the step); [gpuNote]: the last result (why it is off, or the check's numbers). Brief P8a: part of the settings
+ * page (darkroom & processing); "measure speed" left the product (the lab branch keeps it).
  */
 data class ProcessingUi(
     val gpu: Boolean = false,
@@ -40,39 +40,21 @@ data class ProcessingUi(
     val memoryNow: String? = null,
     /** the setting differs from the plan in force: it applies at the next start */
     val memoryPending: Boolean = false,
-    val speedRunning: String? = null,
-    val speedText: String? = null,
-    /** brief P6h: "measure speed" also runs diffuse or sharpen with 8 threads against the app's (the fast cores) */
-    val diffuseThreads: Boolean = false,
 ) {
-    val busy: Boolean get() = gpuBusy != null || speedRunning != null
+    val busy: Boolean get() = gpuBusy != null
 }
 
+/** Brief P8a: the GPU switch and processing memory, as a group of the settings page ([SettingsHeading] above it). */
 @Composable
-fun ProcessingScreen(
+fun ProcessingSettings(
     ui: ProcessingUi,
     onGpu: (Boolean) -> Unit,
     onMemory: (ProcessingResources.Choice) -> Unit,
-    onMeasure: () -> Unit,
-    onCopy: () -> Unit,
-    onBack: () -> Unit,
     onCopyGpu: () -> Unit = {},
     onGpuForce: () -> Unit = {},
-    onDiffuseThreads: (Boolean) -> Unit = {},
 ) {
-    val c = DtTheme.colors
     var confirmForce by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(c.bg)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.l, vertical = DtTheme.space.s),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
-        ) {
-            DtText("processing", DtTheme.type.title, c.textStrong, Modifier.weight(1f))
-            DtTextButton("back", onBack, enabled = !ui.busy, compact = true)
-        }
-        Divider()
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxWidth()) {
             Heading("use the GPU (OpenCL)")
             Row(Modifier.padding(horizontal = DtTheme.space.panel).semantics { contentDescription = "gpu ${if (ui.gpu) "on" else "off"}" },
                 horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
@@ -112,25 +94,6 @@ fun ProcessingScreen(
             ui.memoryNow?.let { Line("now: $it") }
             if (ui.memoryPending) Line("the new setting applies at the next start", Modifier.semantics { contentDescription = "memory pending" })
 
-            Heading("speed")
-            Row(Modifier.padding(horizontal = DtTheme.space.panel), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
-                DtTextButton("measure speed", onMeasure, enabled = !ui.busy)
-                DtTextButton("copy", onCopy, enabled = ui.speedText != null && !ui.busy)
-            }
-            ToggleControl("also diffuse with 8 threads", ui.diffuseThreads, !ui.busy) { onDiffuseThreads(!ui.diffuseThreads) }
-            Note("Brief P6h: diffuse or sharpen alone, on the CPU, first with the app's threads (the fast cores), then with " +
-                "8 threads on every core, to see whether 8 threads are faster for the slowest module on this phone. The " +
-                "app's setting does not change.")
-            Note("Renders darktable's public test photo (fetched once from darktable's test set on GitHub, 16 MB) with the " +
-                "default edit and a heavier one, whole photo and 100 %, three times each, on the CPU and (when on) the " +
-                "GPU. Takes a few minutes. \"copy\" puts the times on the clipboard; nothing is sent.")
-            ui.speedRunning?.let { Line("$it…", Modifier.semantics { contentDescription = "speed running" }) }
-            ui.speedText?.let { t ->
-                DtText(t.trimEnd(), DtTheme.type.small, c.text,
-                    Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s)
-                        .semantics { contentDescription = "speed result" }, maxLines = 400)
-            }
-        }
     }
 }
 

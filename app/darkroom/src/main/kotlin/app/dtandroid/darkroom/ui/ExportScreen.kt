@@ -170,7 +170,7 @@ private val qualitySlider = Control.Slider(
 
 /** Brief P3i: JPEG and WebP quality as the other sliders: one value per lifted finger, a double tap on the bar resets to 95. */
 @Composable
-private fun QualitySlider(quality: Int, enabled: Boolean, onSet: (Int) -> Unit) {
+internal fun QualitySlider(quality: Int, enabled: Boolean, onSet: (Int) -> Unit) {
     var moving by remember { mutableStateOf<Double?>(null) }
     SliderControl("quality", qualitySlider, moving ?: quality.toDouble(), enabled,
         onDrag = { moving = it },

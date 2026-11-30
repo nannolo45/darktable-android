@@ -10,6 +10,7 @@ import app.dtandroid.lpl.SharedKey
 import app.dtandroid.lpl.SharedKind
 import kotlinx.serialization.json.JsonObject
 import android.app.Application
+import app.dtandroid.darkroom.AppSettings
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.FileStyleSettings
 import app.dtandroid.darkroom.FileThumbnailStore
@@ -180,6 +181,8 @@ object AppHost {
             c.stylesPresets.settings = FileStyleSettings(File(app.filesDir, "styles/settings.json"))
             // brief P3g: where the export screen's files go (Pictures/darktable, the share sheet)
             c.exports.delivery = AppExportDelivery(app)
+            // brief P8a: Settings › export: the defaults the export screen starts from
+            c.exports.defaultsFile = File(app.filesDir, "settings/export-defaults.json")
             // brief P3j: the paste mode (append / overwrite) is remembered between starts
             c.copyPaste.modeFile = File(app.filesDir, "settings/paste-mode.txt")
             // brief P6e: the colour dialog's recent colours, per app
