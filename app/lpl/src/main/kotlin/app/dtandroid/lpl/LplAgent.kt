@@ -136,7 +136,7 @@ class LplAgent(
     }
 
     /** Forget cached clients (after a server's password changed). */
-    fun resetClients() = clients.clear()
+    fun resetClients() { clients.clear(); pairRefused.clear() }
 
     /** How many photos have a state that could not be written yet (storage full, for example). */
     fun unsavedStates(): Int = unsaved.size
@@ -255,6 +255,11 @@ class LplAgent(
         try {
             return block(client(o)).also { noteReachable(o, null) }
         } catch (e: LplException) {
+            // brief P7a (R7): a 401 to the phone's own key: it was revoked in LPL; the server list asks for the password
+            if (e.status == 401 && servers.get(o)?.hasKey == true) {
+                servers.keyRefused(o)
+                trace("LightPhotoLibrary ${o.url} refused this phone's key: enter the password again")
+            }
             if (e.transient || e.failure == LplFailure.UNAUTHORIZED || e.failure == LplFailure.TLS) noteReachable(o, e)
             throw e
         } finally {
@@ -921,11 +926,35 @@ class LplAgent(
         out
     }
 
+    /**
+     * Brief P7a (R7): a server that lists `device_tokens`, to which the phone signs in with the password: get the phone's
+     * own key, keep it where the password was (sealed) and forget the password. A failure leaves the password in use (the
+     * next heartbeat tries again). Never with an older server.
+     */
+    private fun pairIfDue(origin: ServerOrigin, deviceName: String, caps: Set<String>?) {
+        if (caps?.contains("device_tokens") != true) return
+        val entry = servers.get(origin) ?: return
+        if (!entry.hasPassword || entry.hasKey || origin in pairRefused) return
+        try {
+            val (key, id) = net(origin) { c -> c.pair(servers.installId, deviceName) }
+            servers.setKey(origin, key)
+            trace("LightPhotoLibrary ${origin.url}: this phone now signs in with its own key (id $id); the password was forgotten")
+        } catch (e: LplException) {
+            if (!e.transient) pairRefused += origin // not asked again this run (a server without a password answers 400)
+            trace("LightPhotoLibrary ${origin.url}: no key of its own yet (${e.message}); the password stays")
+        } catch (e: java.io.IOException) {
+            trace("LightPhotoLibrary ${origin.url}: the key could not be saved; the password stays")
+        }
+    }
+
+    private val pairRefused: MutableSet<ServerOrigin> = ConcurrentHashMap.newKeySet()
+
     /** One heartbeat to one server; null when it did not answer. Reports the transfers and acts on `cancel` (brief P2k). */
     private fun heartbeatTo(origin: ServerOrigin, deviceName: String): HeartbeatAnswer? = try {
         val a = net(origin) { it.heartbeat(servers.installId, deviceName, state(origin), transfers.report(origin), shared.caps(origin) + luts.caps(origin)) }
         // brief P3i (R18): what the server can receive; no `server_caps` = an older server, exports wait
         if (exports.capsOf(origin) != (a.serverCaps ?: emptySet<String>())) { exports.setCaps(origin, a.serverCaps); _capsTick.value = _capsTick.value + 1 }
+        pairIfDue(origin, deviceName, a.serverCaps)
         // `cancel` comes only from a server that knows `caps`: only then are edit jobs run as batches
         if (a.cancel != null) batchServers += origin
         transfers.applyCancel(origin, a.cancel)
@@ -964,6 +993,9 @@ class LplAgent(
     /** Whether [origin] said, in its last heartbeat answer, that it receives exports; null = it has not answered yet. */
     fun receivesExports(origin: ServerOrigin): Boolean? = exports.capsOf(origin)?.contains("exports")
 
+    /** Brief P7a (R20): [origin] said it recognises a repeated upload by its `upload_id`. */
+    private fun exactUploads(origin: ServerOrigin): Boolean = exports.capsOf(origin)?.contains("upload_id") == true
+
     /** How many exports wait for their server. */
     fun queuedExports(): Int = exports.count()
 
@@ -990,6 +1022,17 @@ class LplAgent(
             step(origin, id, Step(Step.EXPORTING, 0.0))
             var q: QueuedExport? = null
             try {
+                if (exactUploads(origin)) {
+                    // brief P7a (R20): the server recognises a repeat by the export's upload_id: no list to read first
+                    q = synchronized(exportsInFlight) { exports.queue(origin, id, version, name, file).also { exportsInFlight += it.n } }
+                    val total = file.length().coerceAtLeast(1)
+                    val a = sendQueued(q) { sent ->
+                        val f = (sent.toDouble() / total).coerceIn(0.0, 1.0)
+                        step(origin, id, Step(Step.EXPORTING, f))
+                        onProgress(f.toFloat())
+                    }
+                    return@withContext ExportOutcome.Sent(a.exportId, a.path)
+                }
                 val known = try {
                     net(origin) { c -> c.listExports(id) }.map { it.id }.toSet()
                 } catch (e: LplException) {
@@ -1023,6 +1066,16 @@ class LplAgent(
     /** One queued export to its server; removed from the queue once the server confirmed it (or already had it). */
     private fun sendQueued(q0: QueuedExport, checkFirst: Boolean = false, onBytes: (Long) -> Unit): ExportAnswer {
         var q = q0
+        if (q.uploadId != null && q.known == null && exactUploads(q.server)) {
+            // brief P7a (R20): every attempt, also after a restart, carries the same upload_id; the server answers a
+            // repeat with the export it already has, so nothing is listed or guessed. (An entry with `known` was first
+            // tried the old way, before the server had R20: it stays on that way.)
+            val a = net(q.server) { c -> c.postExport(q.photo, servers.installId, q.version, q.name, q.file, onBytes, uploadId = q.uploadId) }
+            if (a.repeat) trace("export of ${q.name}: the server already had it (export ${a.exportId})")
+            exports.claim(q.server, a.exportId)
+            exports.remove(q)
+            return a
+        }
         val first = q.known == null
         if (first) q = exports.setKnown(q, net(q.server) { c -> c.listExports(q.photo) }.map { it.id }.toSet())
         val a = net(q.server) { c ->

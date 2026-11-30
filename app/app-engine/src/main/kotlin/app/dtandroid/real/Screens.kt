@@ -143,7 +143,7 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
     val batches by vm.agent.batches.collectAsState()
     // brief P2i: the "sync automatically" switch
     val autoSync by vm.agent.settings.autoSync.collectAsState()
-    val servers = remember(photos, lib) { vm.servers.list() }
+    val servers = remember(photos, lib, errors) { vm.servers.list() }
     // brief P3j: photos chosen for "paste history" (row keys), null = not choosing; the paste's progress
     var choosing by remember { mutableStateOf<Set<String>?>(null) }
     val cp by vm.controller.copyPaste.state.collectAsState()
@@ -157,10 +157,12 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
         // brief P4a: "waiting for connection" without a network, "retrying" while a call is repeated or work waits
         val conn = app.dtandroid.lpl.LinkWords.connection(err, srv.origin in errors, retrying[srv.origin], online,
             workWaiting = waiting > 0 || vm.agent.queuedExports() > 0 || mine.any { it.status == PhotoStatus.DOWNLOADING })
-        val line = PhotoList.serverLine(srv.deviceName, conn, waiting, autoSync)
+        // brief P7a (R7): LightPhotoLibrary revoked this phone's key: the password is asked for again
+        val line = PhotoList.serverLine(srv.deviceName, if (srv.keyRevoked) app.dtandroid.lpl.LinkWords.KEY_REVOKED else conn, waiting, autoSync)
         sections += PhotoList.Section(
             key = srv.origin.url, title = "LightPhotoLibrary", line = line,
-            action = HostAction("sync now", enabled = mine.isNotEmpty()) { vm.syncAll() },
+            action = if (srv.keyRevoked) HostAction("enter password") { vm.showServerForm() }
+                else HostAction("sync now", enabled = mine.isNotEmpty()) { vm.syncAll() },
             empty = "No photos from LightPhotoLibrary yet. In LightPhotoLibrary, open a photo and tap \"Edit on this phone\".",
             rows = mine.map { r ->
                 val key = "${srv.origin.url}#${r.id}"

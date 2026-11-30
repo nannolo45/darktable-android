@@ -20,6 +20,12 @@ data class QueuedExport(
     val file: File,
     /** brief P4a: the photo's export ids on the server before the first attempt to send it; null = not read yet (never sent) */
     val known: Set<Long>? = null,
+    /**
+     * Brief P7a (R20): this export's own id, made when it is queued and kept with it on disk, sent as `upload_id` on every
+     * attempt to a server that lists `upload_id`: a repeat is then answered with the export already stored. Null only for
+     * an entry queued by an older app (it is sent the old way).
+     */
+    val uploadId: String? = null,
 )
 
 /**
@@ -62,7 +68,7 @@ class ExportBook(private val dir: File) {
         val n = (list().maxOfOrNull { it.n } ?: 0L) + 1
         val bin = File(queueDir, "$n.bin")
         source.copyTo(bin, overwrite = true)
-        val q = QueuedExport(n, origin, photo, version, name, bin, known)
+        val q = QueuedExport(n, origin, photo, version, name, bin, known, newUploadId())
         writeEntry(q)
         return q
     }
@@ -75,6 +81,7 @@ class ExportBook(private val dir: File) {
         val entry = buildJsonObject {
             put("server", q.server.url); put("photo", q.photo); put("version", q.version); put("name", q.name)
             q.known?.let { k -> put("known", buildJsonArray { k.sorted().forEach { add(JsonPrimitive(it)) } }) }
+            q.uploadId?.let { put("upload_id", it) }
         }
         atomicWrite(File(queueDir, "${q.n}.json"), entry.toString().toByteArray())
     }
@@ -107,7 +114,7 @@ class ExportBook(private val dir: File) {
             val bin = File(queueDir, "$n.bin")
             if (!bin.isFile) return@mapNotNull null
             QueuedExport(n, origin, o["photo"].long() ?: return@mapNotNull null, o["version"].long()?.toInt() ?: 0, o["name"].str() ?: return@mapNotNull null, bin,
-                (o["known"] as? JsonArray)?.mapNotNull { it.long() }?.toSet())
+                (o["known"] as? JsonArray)?.mapNotNull { it.long() }?.toSet(), o["upload_id"].str()?.takeIf { UPLOAD_ID.matches(it) })
         }.sortedBy { it.n }
         val kept = entries.map { it.n }.toSet()
         for (f in files) {
@@ -125,4 +132,12 @@ class ExportBook(private val dir: File) {
 
     @Synchronized
     fun count(): Int = list().size
+
+    companion object {
+        /** R20: what LPL accepts as `upload_id` */
+        val UPLOAD_ID = Regex("^[A-Za-z0-9_-]{1,64}$")
+
+        /** 128 random bits, url-safe: `u` and 32 hex digits */
+        fun newUploadId(): String = "u" + java.util.UUID.randomUUID().toString().replace("-", "")
+    }
 }

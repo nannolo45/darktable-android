@@ -11,6 +11,8 @@ object LinkWords {
     const val CONNECTED = "connected"
     const val NOT_CONTACTED = "not contacted yet"
     const val WAITING_FOR_CONNECTION = "waiting for connection"
+    /** brief P7a (R7): the server line when LightPhotoLibrary refused the phone's own key */
+    const val KEY_REVOKED = "key revoked in LightPhotoLibrary: enter the password again"
 
     /**
      * [lastError]: the last call's failure (null = it worked); [contacted]: whether any call was made this run;

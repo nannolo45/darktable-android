@@ -29,6 +29,10 @@ data class ServerEntry(
     /** this device's name as LPL shows it ("Phone"); chosen by the user, never the hardware model */
     val deviceName: String,
     val hasPassword: Boolean,
+    /** brief P7a (R7): the phone signs in with its own key (paired with the password, which was then forgotten) */
+    val hasKey: Boolean = false,
+    /** brief P7a (R7): LPL refused the phone's key (revoked on its Devices page): the password must be entered again */
+    val keyRevoked: Boolean = false,
 )
 
 /**
@@ -41,6 +45,7 @@ class ServerStore(private val dir: File, private val box: SecretBox) {
     private val idFile = File(dir, "install-id")
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** [sealed]: the password, or the device key when [ServerEntry.hasKey] (brief P7a, R7), sealed with [box] */
     private data class Stored(val entry: ServerEntry, val sealed: String?)
 
     private var stored: List<Stored> = load()
@@ -72,6 +77,28 @@ class ServerStore(private val dir: File, private val box: SecretBox) {
         plain[origin] = pw
     }
 
+    /**
+     * Brief P7a (R7): the phone's own key for [origin] replaces its password, which is forgotten (the key goes in the same
+     * sealed slot). Throws [java.io.IOException] when it cannot be stored (the password then stays).
+     */
+    @Synchronized
+    fun setKey(origin: ServerOrigin, key: String) {
+        val s = stored.firstOrNull { it.entry.origin == origin } ?: return
+        val sealed = Base64.getEncoder().encodeToString(box.seal(key.toByteArray()))
+        save(stored.map { if (it.entry.origin == origin) Stored(s.entry.copy(hasPassword = false, hasKey = true, keyRevoked = false), sealed) else it })
+        plain[origin] = key
+    }
+
+    /** Brief P7a (R7): LPL refused the key: it is forgotten and the server is marked "key revoked" until a password is given. */
+    @Synchronized
+    fun keyRefused(origin: ServerOrigin) {
+        val s = stored.firstOrNull { it.entry.origin == origin } ?: return
+        if (!s.entry.hasKey) return
+        plain[origin] = null
+        runCatching { save(stored.map { if (it.entry.origin == origin) Stored(s.entry.copy(hasPassword = false, hasKey = false, keyRevoked = true), null) else it }) }
+            .onFailure { stored = stored.map { if (it.entry.origin == origin) Stored(s.entry.copy(hasPassword = false, hasKey = false, keyRevoked = true), null) else it } }
+    }
+
     @Synchronized
     fun rename(origin: ServerOrigin, deviceName: String) {
         val name = cleanName(deviceName) ?: throw IllegalArgumentException("device name missing")
@@ -85,8 +112,9 @@ class ServerStore(private val dir: File, private val box: SecretBox) {
     }
 
     /**
-     * The password for [origin], or null when it has none. Throws [IllegalStateException] when the
-     * sealed password cannot be opened (the keystore key is gone): the user must enter it again.
+     * What the phone sends to [origin] in `x-lpl-token`: its own key (brief P7a, R7) when it has one, else the password;
+     * null when it has neither. Throws [IllegalStateException] when the sealed secret cannot be opened (the keystore key
+     * is gone): the user must enter the password again.
      */
     @Synchronized
     fun password(origin: ServerOrigin): String? {
@@ -110,7 +138,8 @@ class ServerStore(private val dir: File, private val box: SecretBox) {
             val origin = s["origin"].str()?.let { ServerOrigin.parseExact(it) } ?: return@mapNotNull null
             val name = s["device_name"].str()?.let { cleanName(it) } ?: return@mapNotNull null
             val sealed = s["password"].str()
-            Stored(ServerEntry(origin, name, sealed != null), sealed)
+            val key = sealed != null && s["secret"].str() == "key"
+            Stored(ServerEntry(origin, name, sealed != null && !key, key, s["key_revoked"].bool() == true), sealed)
         } ?: emptyList()
     }
 
@@ -125,6 +154,8 @@ class ServerStore(private val dir: File, private val box: SecretBox) {
                     put("origin", s.entry.origin.url)
                     put("device_name", s.entry.deviceName)
                     put("password", s.sealed?.let { JsonPrimitive(it) } ?: JsonNull)
+                    if (s.entry.hasKey) put("secret", "key")
+                    if (s.entry.keyRevoked) put("key_revoked", true)
                 })
             })
         }

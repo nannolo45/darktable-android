@@ -51,7 +51,7 @@ class StubLpl(port: Int = 0) : AutoCloseable {
     }
 
     /** R18: one export as the server stored it. */
-    class Exp(val id: Long, val version: Int, val name: String, val agent: String?, val bytes: ByteArray)
+    class Exp(val id: Long, val version: Int, val name: String, val agent: String?, val bytes: ByteArray, val uploadId: String? = null)
 
     /** R17: one version on the server: its XMP, when the server first got it, and its preview. */
     class Ver(@Volatile var xmp: ByteArray, val created: Double, @Volatile var name: String = "", @Volatile var preview: ByteArray? = null, @Volatile var posts: Int = 0)
@@ -95,6 +95,18 @@ class StubLpl(port: Int = 0) : AutoCloseable {
     /** R18 (P3i): receive exports (`POST /api/photos/{id}/exports`) and answer `server_caps` to a device that announces caps; off = an older server */
     @Volatile var r18: Boolean = false
     private val exportSeq = AtomicLong(0)
+    /** brief P7a (R20): honour `upload_id` on export uploads (a repeat answers the stored export) and list `upload_id` in `server_caps` */
+    @Volatile var r20: Boolean = false
+
+    /** brief P7a (R7): per-device keys (`POST /api/agents/pair`, `device_tokens` in `server_caps`); off = an older server */
+    @Volatile var r7: Boolean = false
+    /** R7: one key handed out: its id, the agent it was paired for, revoked or not */
+    class Key(val id: Long, val agent: String, @Volatile var revoked: Boolean = false)
+    /** R7: the keys handed out, by their value */
+    val keys: MutableMap<String, Key> = Collections.synchronizedMap(LinkedHashMap())
+    private val keySeq = AtomicLong(0)
+    /** R7: revoke every key of [agent], as "Revoke key" on LPL's Devices page */
+    fun revokeKeys(agent: String) = synchronized(keys) { keys.values.filter { it.agent == agent }.forEach { it.revoked = true } }
 
     /** brief P3l (R11): answer `/api/shared...` from [shared] and list `shared` in `server_caps`; off = an older server */
     @Volatile var r11: Boolean = false
@@ -206,13 +218,31 @@ class StubLpl(port: Int = 0) : AutoCloseable {
             return
         }
         val p = req.path
-        if (password.isNotEmpty() && p.startsWith("/api/") && p != "/api/auth" && p != "/api/login" && token != password) {
+        val key = if (r7 && token != null) synchronized(keys) { keys[token]?.takeIf { !it.revoked } } else null
+        if (password.isNotEmpty() && p.startsWith("/api/") && p != "/api/auth" && p != "/api/login" && token != password && key == null) {
             record(401); json(out, 401, """{"detail":"login required"}"""); return
+        }
+        if (key != null && req.query["agent"] != null && req.query["agent"] != key.agent) {
+            record(403); json(out, 403, """{"detail":"this key belongs to another device"}"""); return
         }
         val m = Regex("^/api/photos/(\\d+)/(checkout|original|xmp|preview)$").find(p)
         val detail = Regex("^/api/photos/(\\d+)(/edits)?$").find(p)
         when {
-            r14 && req.method == "GET" && p == "/api/auth/token" -> { record(200); json(out, 200, """{"required":${password.isNotEmpty()},"ok":true}""") }
+            r14 && req.method == "GET" && p == "/api/auth/token" -> {
+                val kind = if (!r7 || password.isEmpty()) "" else if (key != null) ""","kind":"device","token_id":${key.id}""" else ""","kind":"password""""
+                record(200); json(out, 200, """{"required":${password.isNotEmpty()},"ok":true$kind}""")
+            }
+            r7 && req.method == "POST" && p == "/api/agents/pair" -> {
+                if (password.isEmpty()) { record(400); json(out, 400, """{"error":"no_password"}"""); return }
+                if (key != null) { record(403); json(out, 403, """{"detail":"a device key cannot do this"}"""); return }
+                val agent = Regex("\"agent\"\\s*:\\s*\"([^\"]+)\"").find(req.body.decodeToString())?.groupValues?.get(1)
+                if (agent == null) { record(400); json(out, 400, """{"detail":"agent required"}"""); return }
+                revokeKeys(agent) // pairing again revokes the agent's older keys
+                val k = Key(keySeq.incrementAndGet(), agent)
+                val t = "k" + java.util.UUID.randomUUID().toString().replace("-", "") + java.util.UUID.randomUUID().toString().replace("-", "").take(10)
+                keys[t] = k
+                record(200); json(out, 200, """{"token":"$t","token_id":${k.id}}""")
+            }
             r15 && req.method == "GET" && detail != null -> {
                 val ph = photos[detail.groupValues[1].toLong()]
                 if (ph == null) { record(404); json(out, 404, """{"detail":"photo not found"}"""); return }
@@ -230,12 +260,22 @@ class StubLpl(port: Int = 0) : AutoCloseable {
                 val want = req.query["size"]?.toLongOrNull()
                 if (!Regex("(?i).+\\.(jpe?g|png|tiff?|webp)$").matches(name) || req.body.isEmpty()) { record(400); json(out, 400, """{"detail":"bad name or empty"}"""); return }
                 if (want != null && want != req.body.size.toLong()) { record(400); json(out, 400, """{"detail":"size mismatch"}"""); return }
+                // R20: a stored (agent, upload_id) answers that export again ("repeat"); another size or photo: 409
+                val uid = req.query["upload_id"]?.takeIf { r20 }
+                if (uid != null) {
+                    val prev = photos.values.firstNotNullOfOrNull { o -> synchronized(o.exports) { o.exports.firstOrNull { it.uploadId == uid && it.agent == req.query["agent"] } }?.let { o to it } }
+                    if (prev != null) {
+                        val (oph, e) = prev
+                        if (oph.id != ph.id || e.bytes.size != req.body.size) { record(409); json(out, 409, """{"error":"upload_id_conflict"}"""); return }
+                        record(200); json(out, 200, """{"export_id":${e.id},"path":"exports/2024/${e.name}","repeat":true}"""); return
+                    }
+                }
                 // as LPL's exports.free_name: a taken name becomes "stem (2).ext", "(3)", ...
                 val stored = synchronized(ph.exports) {
                     val taken = ph.exports.map { it.name }.toSet()
                     var n = name; var k = 2
                     while (n in taken) { n = name.substringBeforeLast('.') + " ($k)." + name.substringAfterLast('.'); k++ }
-                    Exp(exportSeq.incrementAndGet(), req.query["version"]?.toIntOrNull() ?: 0, n, req.query["agent"], req.body).also { ph.exports += it }
+                    Exp(exportSeq.incrementAndGet(), req.query["version"]?.toIntOrNull() ?: 0, n, req.query["agent"], req.body, uid).also { ph.exports += it }
                 }
                 record(200)
                 json(out, 200, """{"export_id":${stored.id},"path":"exports/2024/${stored.name}"}""")
@@ -403,7 +443,7 @@ class StubLpl(port: Int = 0) : AutoCloseable {
         val cancel = if (batch) ""","cancel":{"jobs":[${synchronized(cancelJobs) { cancelJobs.joinToString(",") }}],"photos":[${synchronized(cancelPhotos) { cancelPhotos.joinToString(",") }}]}""" else ""
         // R18: only to a device that announced caps; `exports` only when the stub is a server with R18
         val announced = Regex("\"caps\"\\s*:\\s*\\[[^\\]]*\\]").containsMatchIn(body)
-        val serverCaps = if (announced && (r18 || r11 || r19)) ""","server_caps":[${listOfNotNull("\"batch\"".takeIf { batch }, "\"versions\"".takeIf { r17 }, "\"exports\"".takeIf { r18 }, "\"shared\"".takeIf { r11 }, "\"luts\"".takeIf { r19 }).joinToString(",")}]""" else ""
+        val serverCaps = if (announced && (r18 || r11 || r19 || r7)) ""","server_caps":[${listOfNotNull("\"batch\"".takeIf { batch }, "\"versions\"".takeIf { r17 }, "\"exports\"".takeIf { r18 }, "\"upload_id\"".takeIf { r18 && r20 }, "\"shared\"".takeIf { r11 }, "\"luts\"".takeIf { r19 }, "\"device_tokens\"".takeIf { r7 }).joinToString(",")}]""" else ""
         json(out, 200, """{"jobs":[$js],"server_time":${now()}$cancel$serverCaps}""")
     }
 
