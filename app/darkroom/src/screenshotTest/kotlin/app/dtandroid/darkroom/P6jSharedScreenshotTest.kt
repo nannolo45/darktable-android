@@ -151,7 +151,7 @@ class P6jSharedScreenshotTest {
                 PhotoListScreen(
                     title = "dt-android",
                     sections = listOf(PhotoList.Section("s", "LightPhotoLibrary", line = "this phone is \"Phone\" · connected")),
-                    banner = { SharedBanner(SharedUi.banner(view)!!, {}, null, running) },
+                    banner = { SharedBanner(SharedUi.banner(view)!!, {}, progress = running) },
                 )
             }
             compose.onNodeWithContentDescription("shared update progress 36 of 216").assertExists()

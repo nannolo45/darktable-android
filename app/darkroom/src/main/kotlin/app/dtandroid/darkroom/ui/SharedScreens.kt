@@ -167,7 +167,7 @@ object SharedUi {
  * Brief P6j: with [progress], a bar under the line while an update runs.
  */
 @Composable
-fun SharedBanner(text: String, onReview: (() -> Unit)?, onDismiss: (() -> Unit)?, progress: SharedProgress? = null) {
+fun SharedBanner(text: String, onReview: (() -> Unit)?, progress: SharedProgress? = null, onDismiss: (() -> Unit)? = null) {
     val c = DtTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.header).padding(start = DtTheme.space.panel, end = DtTheme.space.xs, top = DtTheme.space.xs, bottom = DtTheme.space.xs)
