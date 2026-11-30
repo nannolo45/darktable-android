@@ -232,7 +232,7 @@ object AppLibrary {
             val src = File(r.xmpPath)
             try {
                 if (src.isFile) withContext(Dispatchers.IO) { src.copyTo(target, overwrite = false) }
-                else AppHost.controller.bg("duplicate") { e -> e.metadataSet(r.path, target.path, kotlinx.serialization.json.buildJsonObject { }) }
+                else AppHost.controller.withEngine { e -> e.metadataSet(r.path, target.path, kotlinx.serialization.json.buildJsonObject { }) }
             } catch (e: Exception) {
                 return "${r.fileName}: the version could not be written"
             }
