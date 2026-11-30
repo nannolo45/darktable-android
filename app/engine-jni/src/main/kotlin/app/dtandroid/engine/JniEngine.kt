@@ -257,6 +257,16 @@ class JniEngine private constructor() : DarktableEngine {
 
     override suspend fun metadataReload(xmpPath: String) = onEngine { requireInit(); check(NativeBridge.metadataReload(xmpPath)) }
 
+    override suspend fun metadataSet(rawPath: String, xmpPath: String, values: kotlinx.serialization.json.JsonObject) = onEngine {
+        requireInit(); check(synchronized(cancelGuard) { NativeBridge.metadataSet(rawPath, xmpPath, values.toString()) })
+    }
+
+    override suspend fun metadataGet(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject = onEngine {
+        requireInit()
+        val st = IntArray(1)
+        json(synchronized(cancelGuard) { NativeBridge.metadataGet(rawPath, xmpPath, st) }, st) as kotlinx.serialization.json.JsonObject
+    }
+
     // ------------------------------------------------------------------ 2.4 modules and parameters
 
     override suspend fun modules(): List<ModuleInstance> = onEngine {

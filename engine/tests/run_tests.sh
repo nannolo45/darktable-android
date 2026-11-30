@@ -281,6 +281,9 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     if DTB_TEST_CLASS="$CLASS" "$DTB" "$W" "$2" "$RAW" "$XMP" "$D" > "$D/$1.log" 2>&1; then
       pass "$1" "$C" "$3: $(grep '^RESULT' "$D/$1.log" | grep -v 'RESULT engine\|RESULT exit' | cut -d' ' -f2- | cut -c1-160 | tr '\n' ';')"
     else
+      # brief P8a: darktable's crash handler names its backtrace file; the backtrace goes into the test's log
+      bt=$(sed -n 's/^backtrace written to \(.*\)$/\1/p' "$D/$1.log" | tail -1)
+      [ -n "$bt" ] && [ -f "$bt" ] && { echo "---- backtrace ($bt)"; cat "$bt"; } >> "$D/$1.log"
       fail "$1" "$C" "$3: $(grep '^FAIL' "$D/$1.log" | head -5 | tr '\n' ';') see $D/$1.log"
     fi
   }
@@ -544,6 +547,9 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     fi
   fi
   if want C54; then drv C54 p6hdiffuse "P6h diffuse with 4 and 8 threads asked (times of this machine)"; fi
+  # brief P8a: metadata without a session (the lighttable): written through darktable's XMP writer, read back by darktable
+  # DTB_TIMING: the bridge's step times of dtb_metadata_set go to the log (where the time per photo goes)
+  if want C58; then export DTB_TIMING=1; drv C58 p8ameta "P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo"; unset DTB_TIMING; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops
