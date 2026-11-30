@@ -60,6 +60,9 @@ object L1Model {
         }
     }
 
+    /** Brief P8b: the key a tab's divider stop is remembered under. */
+    fun stopKey(t: L1Tool): String = t.name.lowercase()
+
     /** A module that is on and not at its default: switched on although off by default, or changed in the history. */
     fun changed(m: ModuleInstance): Boolean = m.enabled && !m.hidden && (!m.defaultEnabled || m.inHistory)
 

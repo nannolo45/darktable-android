@@ -2342,6 +2342,8 @@ class DarkroomController(
         val before = viewport
         viewport = vp
         regionJob?.cancel()
+        // brief P8b: while the l1 divider moves the picture is only re-fitted; the drag's end sets the viewport again
+        if (panelDrag) return
         if (!zoomedIn(vp)) {
             if (zoomedIn(before) || _state.value.region != null) {
                 cancelRegionRender()
@@ -2892,6 +2894,19 @@ class DarkroomController(
 
     /** The export screen's settings and the export under way (Exports.kt). */
     val exports: Exports by lazy { Exports(this) }
+
+    /** Brief P8b: the lightcraft-style darkroom's choices (divider stop, bottom bar, views) and its full-photo state. */
+    val l1: L1Store by lazy { L1Store() }
+
+    /** Brief P8b: the l1 divider is being dragged: the photo is only re-fitted; its preview for the new size is asked on release. */
+    @Volatile private var panelDrag = false
+
+    /** Brief P8b: the l1 divider's drag starts ([on]) or ends; at the end the photo's frame is taken as it is then. */
+    fun setPanelDrag(on: Boolean) {
+        if (panelDrag == on) return
+        panelDrag = on
+        if (!on) viewport?.let { vp -> viewport = null; setViewport(vp) }
+    }
 
     // ------------------------------------------------------------------ brief P3d: masks
 
