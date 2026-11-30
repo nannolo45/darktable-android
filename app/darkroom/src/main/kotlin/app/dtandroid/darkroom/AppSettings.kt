@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.darkroom
+
+import app.dtandroid.ui.theme.Skin
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
+import java.io.File
+
+/**
+ * The app's own settings (brief PUI2a: the skin, `interface`; brief P8a: the library's). Values the settings page shows
+ * and changes; darktable's own settings stay in its darktablerc.
+ */
+data class AppPrefs(
+    val skin: Skin = Skin.DARKTABLE,
+    /** library: write the XMP next to the photo (`<file>.<ext>.xmp`), as darktable does; default on */
+    val writeXmpNextToPhoto: Boolean = true,
+    /** library: look for new and changed photos in the folders when the app opens; default on */
+    val checkFoldersOnOpen: Boolean = true,
+    /** library: the thumbnail cache's size limit, MB */
+    val thumbnailCacheMb: Int = THUMBNAIL_CACHE_DEFAULT_MB,
+) {
+    companion object {
+        const val THUMBNAIL_CACHE_DEFAULT_MB = 512
+        val THUMBNAIL_CACHE_CHOICES_MB = listOf(128, 256, 512, 1024, 2048)
+    }
+}
+
+/**
+ * Kept in `<file>` as JSON, written whole and atomically; [file] null keeps them in memory (tests). An unknown or
+ * unreadable value means its default. Brief PUI2a's file (`{"interface": "..."}`) is read as it is.
+ */
+class AppSettings(private val file: File?) {
+    private val _values = MutableStateFlow(load())
+
+    /** Every setting now; collectors see a change at once. */
+    val values: StateFlow<AppPrefs> = _values.asStateFlow()
+
+    private val _skin = MutableStateFlow(_values.value.skin)
+
+    /** The skin now (brief PUI2a). */
+    val skin: StateFlow<Skin> = _skin.asStateFlow()
+
+    private fun load(): AppPrefs {
+        val f = file?.takeIf { it.isFile } ?: return AppPrefs()
+        val o = runCatching { Json.parseToJsonElement(f.readText()) as JsonObject }.getOrNull() ?: return AppPrefs()
+        fun str(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
+        fun bool(k: String, d: Boolean) = (o[k] as? JsonPrimitive)?.booleanOrNull ?: d
+        val mb = (o["thumbnail_cache_mb"] as? JsonPrimitive)?.intOrNull?.takeIf { it in AppPrefs.THUMBNAIL_CACHE_CHOICES_MB }
+        return AppPrefs(
+            skin = Skin.fromKey(str("interface")),
+            writeXmpNextToPhoto = bool("write_xmp_next_to_photo", true),
+            checkFoldersOnOpen = bool("check_folders_on_open", true),
+            thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
+        )
+    }
+
+    /** Change settings. Throws [java.io.IOException] when they cannot be stored (the change is then not made). */
+    @Synchronized
+    fun update(change: (AppPrefs) -> AppPrefs) {
+        val v = change(_values.value)
+        file?.let { f ->
+            f.parentFile?.mkdirs()
+            val tmp = File(f.path + ".tmp")
+            tmp.writeText(buildJsonObject {
+                put("interface", v.skin.key)
+                put("write_xmp_next_to_photo", v.writeXmpNextToPhoto)
+                put("check_folders_on_open", v.checkFoldersOnOpen)
+                put("thumbnail_cache_mb", v.thumbnailCacheMb)
+            }.toString())
+            if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
+        }
+        _values.value = v
+        _skin.value = v.skin
+    }
+
+    /** Switch the skin. Throws [java.io.IOException] when it cannot be stored. */
+    fun setSkin(skin: Skin) = update { it.copy(skin = skin) }
+}

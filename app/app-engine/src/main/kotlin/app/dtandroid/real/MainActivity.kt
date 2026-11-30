@@ -27,7 +27,7 @@ import androidx.compose.runtime.remember
 
 /**
  * The app on the real engine (brief P2b): start (unpack and start the engine), the working folder,
- * the darkroom, about and timings. Photos come in through Android's file picker and go out through
+ * the darkroom and (brief P8a) one settings page. Photos come in through Android's file picker and go out through
  * its save dialog; the app needs no storage permission.
  *
  * Brief P2e: photos also come from LightPhotoLibrary: the `lpldt://edit` link (VIEW, BROWSABLE) opens
@@ -155,7 +155,6 @@ class MainActivity : ComponentActivity() {
             // brief P3g: "export…" (the export screen) is the darkroom's own menu entry; the JPEG to a chosen file stays
             HostAction("export JPEG to a file…") { exportJpeg.launch(vm.exportName()) },
             HostAction("save XMP…") { saveXmp.launch(vm.xmpName()) },
-            HostAction("timings…") { vm.openTimings() },
         )
         if (savedInstanceState == null) handle(intent)
         setContent {
@@ -167,16 +166,17 @@ class MainActivity : ComponentActivity() {
                 val screen by vm.screen.collectAsState()
                 val ready = status as? AppEngine.Status.Ready
                 when {
-                    screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { vm.show(if (ready == null) Screen.LIBRARY else Screen.ABOUT) })
+                    screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { vm.show(if (ready == null) Screen.LIBRARY else Screen.SETTINGS) })
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
                     screen == Screen.LIBRARY -> LibraryScreen(vm, onOpen = { openPhotos.launch(arrayOf("*/*")) }, onOpenInLpl = { o, id -> openInLpl(o, id) })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
                     screen == Screen.DARKROOM -> DarkroomScreen(vm.controller, onBack = { vm.leaveDarkroom() }, onDone = { vm.leaveDarkroom() }, actions = actions,
                         layoutFiles = layoutFiles, importFiles = importFiles)
-                    screen == Screen.ABOUT -> AboutScreen(vm, ready, appVersion())
-                    screen == Screen.TIMINGS -> TimingsScreen(vm, appVersion(), onShare = { share(it) })
-                    screen == Screen.PROCESSING -> ProcessingPage(vm, appVersion(), onCopy = { copyText(it, "dt-android speed") })
+                    // brief P8a: one settings page; module layouts open darktable's "manage module layouts" from it
+                    screen == Screen.SETTINGS -> SettingsPage(vm, ready, appVersion(), onCopy = { copyText(it, "dt-android GPU details") },
+                        onShare = { share(it) }, onImportStyles = { importStyles.launch(arrayOf("*/*")) })
+                    screen == Screen.LAYOUTS -> LayoutsPage(vm, layoutFiles)
                     screen == Screen.LUTS -> LutFilesPage(vm)
                 }
             }
@@ -194,13 +194,12 @@ class MainActivity : ComponentActivity() {
                 // brief P3b: a page of the presets or styles sheet goes back to its list first
                 else if (vm.controller.state.value.overlay != null) { if (!vm.controller.stylesPresets.back()) vm.controller.setOverlay(null) }
                 else vm.leaveDarkroom()
-            Screen.ABOUT -> vm.show(Screen.LIBRARY)
-            Screen.CRASH_LOG -> vm.show(Screen.ABOUT)
-            Screen.SERVER -> vm.show(Screen.LIBRARY)
+            Screen.SETTINGS -> if (!Processing.ui.value.busy) vm.show(Screen.LIBRARY)
+            Screen.LAYOUTS -> vm.closeLayouts()
+            Screen.CRASH_LOG -> vm.show(Screen.SETTINGS)
+            Screen.SERVER -> vm.show(vm.serverReturn)
             Screen.HANDOFF -> vm.cancelHandOff()
-            Screen.TIMINGS -> vm.show(if (vm.controller.state.value.info != null) Screen.DARKROOM else Screen.LIBRARY)
-            Screen.PROCESSING -> if (!Processing.ui.value.busy) vm.show(Screen.LIBRARY)
-            Screen.LUTS -> vm.show(Screen.LIBRARY)
+            Screen.LUTS -> vm.show(Screen.SETTINGS)
         }
     }
 
@@ -210,10 +209,11 @@ class MainActivity : ComponentActivity() {
         cm.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
     }
 
+    /** brief P8a: Settings › about › problem report, through Android's share sheet (nothing is sent by the app itself) */
     private fun share(text: String) {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-            .putExtra(Intent.EXTRA_SUBJECT, "dt-android timings")
-        startActivity(Intent.createChooser(i, "share the timings"))
+            .putExtra(Intent.EXTRA_SUBJECT, "dt-android problem report")
+        startActivity(Intent.createChooser(i, "share the problem report"))
     }
 
     override fun onNewIntent(intent: Intent) {

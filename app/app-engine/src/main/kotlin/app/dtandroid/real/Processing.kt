@@ -9,7 +9,6 @@ import app.dtandroid.darkroom.robust.CrashLog
 import app.dtandroid.darkroom.speed.GpuCheck
 import app.dtandroid.darkroom.speed.ProcessingResources
 import app.dtandroid.darkroom.speed.ProcessingSettings
-import app.dtandroid.darkroom.speed.SpeedBenchmark
 import app.dtandroid.darkroom.speed.TestRaw
 import app.dtandroid.darkroom.ui.ProcessingUi
 import app.dtandroid.engine.JniEngine
@@ -25,12 +24,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import java.util.Locale
 
 /**
  * Brief P4b: Settings › processing for the whole process. The memory plan is chosen when the engine starts
  * ([startOptions]); the GPU is started then when the setting is on ([afterStart]); the screen's actions switch the GPU
- * (with [GpuCheck]), change the memory choice (next start) and run [SpeedBenchmark] on the public test RAW ([TestRaw]).
+ * (with [GpuCheck], which renders the public test RAW, [TestRaw]) and change the memory choice (next start). Brief P8a:
+ * these live in Settings › darkroom & processing; "measure speed" left the product (the `lab` branch keeps it).
  * OpenCL errors during renders are written to the crash log ([JniEngine.onOpenClTrouble]).
  */
 object Processing {
@@ -62,9 +61,8 @@ object Processing {
     /** brief P4d: the text "copy GPU details" copies; from the last GPU switch on (also the one at the start) */
     @Volatile private var gpuDetails: String? = null
 
-    /** brief P4e: per-module tables (GPU check, then the last "measure speed" with the GPU on), added to the GPU details */
+    /** brief P4e: per-module tables of the GPU check, added to the GPU details */
     @Volatile private var gpuPerf: String = ""
-    @Volatile private var benchPerf: String = ""
 
     /** brief P4e: the last GPU check found the GPU slower than the CPU; the user may force it on (the check's text) */
     @Volatile private var gpuSlower: String? = null
@@ -83,7 +81,7 @@ object Processing {
         val v = settings.values.value
         _ui.update {
             it.copy(gpu = v.gpu, gpuNote = v.gpuNote,
-                gpuDetails = gpuDetails?.let { d -> d + (if (gpuPerf.isNotEmpty() || benchPerf.isNotEmpty()) "\n" + gpuPerf + benchPerf else "") },
+                gpuDetails = gpuDetails?.let { d -> d + (if (gpuPerf.isNotEmpty()) "\n" + gpuPerf else "") },
                 gpuSlower = gpuSlower?.takeIf { !v.gpu }, memory = v.memory, memoryNow = plan?.describe(),
                 memoryPending = plan != null && plan?.choice != v.memory)
         }
@@ -196,41 +194,6 @@ object Processing {
                 gpuSlower = null
             } else settings.update { it.copy(gpu = false, gpuNote = "GPU off: it could not be started again") }
             _ui.update { it.copy(gpuBusy = null) }
-            refresh()
-        }
-    }
-
-    /** brief P6h: the "also diffuse with 8 threads" switch of "measure speed" (for the app's run) */
-    fun setDiffuseThreads(on: Boolean) = _ui.update { it.copy(diffuseThreads = on) }
-
-    fun measure(controller: DarkroomController, appVersion: String) {
-        if (_ui.value.busy) return
-        AppEngine.scope.launch {
-            _ui.update { it.copy(speedRunning = "starting") }
-            val text = try {
-                val raw = withContext(Dispatchers.IO) { testRaw { s -> _ui.update { it.copy(speedRunning = s) } } }
-                if (controller.state.value.info != null) controller.closePhoto()
-                val gpu = settings.values.value.gpu
-                val header = listOf(
-                    "app: $appVersion, engine package ${AppEngine.engineId}",
-                    "android api ${Build.VERSION.SDK_INT}; memory ${totalMem / 1048576} MB; ${plan?.describe() ?: "?"}",
-                    "engine ${AppEngine.pinning.value.describe()}",
-                    "gpu: " + (if (gpu) settings.values.value.gpuNote ?: "on" else "off"),
-                )
-                controller.withEngine { e ->
-                    val info = e.engineInfo()
-                    val tc = if (_ui.value.diffuseThreads) SpeedBenchmark.ThreadsCheck(AppEngine.pinning.value.cpus) else null
-                    val r = SpeedBenchmark(e, raw, gpu, header + "threads: ${info.threads}", threadsCheck = tc).run { s -> _ui.update { it.copy(speedRunning = s) } }
-                    if (gpu) benchPerf = "measure speed:\n" + r.perf
-                    val res = e.resourcesInfo()
-                    r.text + "engine: ${res.describe()}\n" + String.format(Locale.ROOT, "RAW decodes since the app started: %d\n", res.mipmapFullDecodes)
-                }
-            } catch (e: IOException) {
-                e.message ?: "the test photo could not be fetched"
-            } catch (e: EngineException) {
-                "measure speed stopped: ${e.message}"
-            }
-            _ui.update { it.copy(speedRunning = null, speedText = text) }
             refresh()
         }
     }

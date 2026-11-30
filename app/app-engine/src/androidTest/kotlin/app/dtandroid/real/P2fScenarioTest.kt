@@ -343,24 +343,30 @@ class P2fScenarioTest {
             val j = c.launch { setEnabled(InstanceKey(op, 0), true) }
             waitFor("$op on") { j.isCompleted && c.state.value.modules.any { it.op == op && it.enabled } }
         }
-        // from inside the darkroom: the menu's "timings…" only switches the screen
-        scenario!!.onActivity { it.vm.openTimings() }
+        // brief P8a: the timings page left the product (it stays on the lab branch); the same sequence runs here directly,
+        // first on the open photo, then on the photo opened again after the darkroom was left
         assertTrue("the photo stays open", v.controller.state.value.info != null)
-        scenario!!.onActivity { it.vm.runTimings(1080, 1500, "test") }
-        waitFor("timings text (open photo)", 600_000) { v.timings.value.text != null }
-        val t1 = v.timings.value.text!!
+        val ready = AppEngine.status.value as AppEngine.Status.Ready
+        val scratch = File(TestFiles.ctx.cacheDir, "f4-timings").apply { mkdirs() }
+        val source = "LightPhotoLibrary (a copy downloaded to this phone)"
+        fun timings(): String = kotlinx.coroutines.runBlocking {
+            val item = c.state.value.current!!
+            Timings(AppEngine.engine, c, scratch, 1080, 1500, "test", AppEngine.engineId, ready.cores, source).run(item) {}.text
+        }
+        val t1 = timings()
         File(TestFiles.out, "p2f-f4-timings-open.txt").writeText(t1)
         assertTrue(t1, t1.contains("photo source: LightPhotoLibrary"))
         assertTrue(t1, t1.contains("history items"))
         assertTrue(t1, t1.contains("modules on ("))
         assertTrue(t1, t1.contains("pinning: "))
         assertTrue(t1, t1.contains("per module, first preview, every module (ms, slowest first): sum "))
-        // from the list, after leaving the darkroom: the last opened photo (no file-picker photos needed)
+        // after leaving the darkroom: the last opened photo, opened again
+        val last = c.state.value.current!!
         scenario!!.onActivity { it.vm.leaveDarkroom() }
         waitFor("darkroom closed") { v.controller.state.value.info == null }
-        scenario!!.onActivity { it.vm.show(Screen.TIMINGS); it.vm.runTimings(1080, 1500, "test") }
-        waitFor("timings text (last opened)", 600_000) { v.timings.value.text?.let { it != t1 } == true && v.timings.value.running == null }
-        val t2 = v.timings.value.text!!
+        kotlinx.coroutines.runBlocking { c.start(app.dtandroid.darkroom.Series("LightPhotoLibrary", listOf(last)), 0, filmstrip = false, thumbnails = false) }
+        waitFor("opened again") { c.state.value.info != null }
+        val t2 = timings()
         File(TestFiles.out, "p2f-f4-timings-last.txt").writeText(t2)
         assertTrue(t2, t2.contains("photo source: LightPhotoLibrary"))
         assertTrue(t2, t2.contains("per module, sharp region at fit after an exposure change"))
@@ -372,6 +378,7 @@ class P2fScenarioTest {
             assertTrue(t, t.contains("per module, preview at the darkroom's fit size after an exposure change"))
             assertTrue(t, Regex("preview at the darkroom's fit size \\(asked \\d+ px, got \\d+x\\d+[^)]*\\) after an exposure change ms: [0-9.]+").containsMatchIn(t))
         }
+        kotlinx.coroutines.runBlocking { c.closePhoto() }
         TestFiles.record(res, "f4", "passed")
     }
 

@@ -226,12 +226,37 @@ class Exports internal constructor(private val c: DarkroomController) {
     private val _settings = MutableStateFlow(ExportSettings())
     val settings: StateFlow<ExportSettings> = _settings.asStateFlow()
 
+    private val _defaults = MutableStateFlow(ExportSettings())
+    val defaults: StateFlow<ExportSettings> = _defaults.asStateFlow()
+
     private val _job = MutableStateFlow<ExportJob?>(null)
     val job: StateFlow<ExportJob?> = _job.asStateFlow()
 
     @Volatile private var cancelled = false
 
     fun set(change: (ExportSettings) -> ExportSettings) = _settings.update(change)
+
+    /**
+     * Brief P8a: Settings › export: the defaults the export screen starts from, kept in [file] (JSON). Reading them also
+     * makes them the current settings. An unreadable file means darktable's defaults.
+     */
+    var defaultsFile: java.io.File? = null
+        set(value) {
+            field = value
+            val d = ExportDefaults.load(value)
+            _defaults.value = d ?: ExportSettings()
+            if (d != null) _settings.value = d
+        }
+
+
+    /** Change the defaults (and the current settings with them). Throws [java.io.IOException] when they cannot be stored. */
+    fun setDefaults(change: (ExportSettings) -> ExportSettings) {
+        val d = change(_defaults.value).copy(scope = ExportScope.PHOTO)
+        defaultsFile?.let { ExportDefaults.store(it, d) }
+        _defaults.value = d
+        _settings.update { it.copy(target = d.target, format = d.format, quality = d.quality, bitDepth = d.bitDepth, size = d.size,
+            highQuality = d.highQuality, profile = d.profile) }
+    }
 
     /** The export screen. */
     fun open() = c.setOverlay(Overlay.Export)
@@ -478,4 +503,41 @@ class FolderExportDelivery(override val scratch: File, private val folder: File)
         return Delivered(out.path)
     }
     override fun finished(target: ExportTarget, mime: String, delivered: List<String>) { finishedWith += target to delivered }
+}
+
+/** Brief P8a: the export defaults as a small JSON file (format, quality, bit depth, size, profile, destination). */
+object ExportDefaults {
+    fun load(f: java.io.File?): ExportSettings? {
+        if (f == null || !f.isFile) return null
+        val o = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(f.readText()) as kotlinx.serialization.json.JsonObject }.getOrNull() ?: return null
+        fun str(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+        fun int(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()
+        val d = ExportSettings()
+        val format = ExportFormat.entries.firstOrNull { it.name == str("format") } ?: d.format
+        var s = d.withFormat(format)
+        s = s.withQuality(int("quality") ?: d.quality)
+        int("bit_depth")?.takeIf { it in ExportSettings.bitDepths(format) }?.let { s = s.copy(bitDepth = it) }
+        ExportSize.entries.firstOrNull { it.name == str("size") }?.let { s = s.copy(size = it) }
+        app.dtandroid.engine.api.ExportProfile.entries.firstOrNull { it.name == str("profile") }?.let { s = s.copy(profile = it) }
+        // LightPhotoLibrary depends on the photo: never a default
+        ExportTarget.entries.firstOrNull { it.name == str("target") && it != ExportTarget.LPL }?.let { s = s.copy(target = it) }
+        (o["high_quality"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toBooleanStrictOrNull()?.let { s = s.copy(highQuality = it) }
+        return s
+    }
+
+    fun store(f: java.io.File, s: ExportSettings) {
+        f.parentFile?.mkdirs()
+        val text = kotlinx.serialization.json.buildJsonObject {
+            put("format", kotlinx.serialization.json.JsonPrimitive(s.format.name))
+            put("quality", kotlinx.serialization.json.JsonPrimitive(s.quality))
+            put("bit_depth", kotlinx.serialization.json.JsonPrimitive(s.bitDepth))
+            put("size", kotlinx.serialization.json.JsonPrimitive(s.size.name))
+            put("profile", kotlinx.serialization.json.JsonPrimitive(s.profile.name))
+            put("target", kotlinx.serialization.json.JsonPrimitive(if (s.target == ExportTarget.LPL) ExportTarget.DEVICE.name else s.target.name))
+            put("high_quality", kotlinx.serialization.json.JsonPrimitive(s.highQuality))
+        }.toString()
+        val tmp = java.io.File(f.path + ".tmp")
+        tmp.writeText(text)
+        if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
+    }
 }

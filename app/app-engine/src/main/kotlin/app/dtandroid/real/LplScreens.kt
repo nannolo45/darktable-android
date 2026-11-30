@@ -72,7 +72,7 @@ fun ServerScreen(vm: AppViewModel) = Page {
     val f by vm.serverForm.collectAsState()
     Column(Modifier.fillMaxSize()) {
         TopBar(if (f.editing != null) "LightPhotoLibrary server" else "add LightPhotoLibrary") {
-            DtTextButton("back", { vm.show(Screen.LIBRARY) })
+            DtTextButton("back", { vm.show(vm.serverReturn) })
         }
         Divider()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)) {
