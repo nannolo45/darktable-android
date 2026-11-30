@@ -155,17 +155,19 @@ static int cmd_p8ameta(const char *raw, const char *xmp, const char *outdir)
   gchar *edit_text = NULL;
   g_file_get_contents(edit, &edit_text, NULL, NULL);
   const gboolean had_rights = edit_text && strstr(edit_text, "<dc:rights>") != NULL;
+  const gboolean had_publisher = edit_text && strstr(edit_text, "<dc:publisher>") != NULL;
   g_free(edit_text);
   MUST(dtb_metadata_set(raw, edit, "{\"rating\": 5, \"color_labels\": [2]}"));
   CHECK(p8a_entries(edit) == entries_before, "history entries changed: %d -> %d", entries_before, p8a_entries(edit));
   // the desktop sidecar's own metadata (darktable-tests' edit has dc:rights and dc:publisher) survive the rewrite
-  if(had_rights)
+  if(had_rights || had_publisher)
   {
     gchar *after = NULL;
     g_file_get_contents(edit, &after, NULL, NULL);
-    CHECK(after && strstr(after, "<dc:rights>") && strstr(after, "<dc:publisher>"), "the edit's rights or publisher were lost");
+    CHECK(after && (!had_rights || strstr(after, "<dc:rights>")), "the edit's rights were lost");
+    CHECK(after && (!had_publisher || strstr(after, "<dc:publisher>")), "the edit's publisher was lost");
     g_free(after);
-    fprintf(stdout, "RESULT the desktop sidecar's rights and publisher kept\n");
+    fprintf(stdout, "RESULT the desktop sidecar's metadata kept (%s%s)\n", had_rights ? "rights " : "", had_publisher ? "publisher" : "");
   }
   MUST(dtb_open(raw, edit));
   int end_after = 0;
