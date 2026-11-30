@@ -62,6 +62,12 @@ enum class L1Tab(val key: String, val label: String) {
     }
 }
 
+/**
+ * Brief P8b: what the l1 panel shows while the darkroom's view is [BottomView.HISTORY] (l1 shows every panel but the
+ * modules, the masks and the styles in that view): a bar tab's content, "more", or a page opened from "more".
+ */
+enum class L1Page { HISTORY, SNAPSHOTS, COPY_PASTE, MORE, INFO, SETTINGS }
+
 /** Labels under the bar's icons. */
 enum class L1Labels(val key: String, val label: String) {
     ALWAYS("always", "always"), SELECTED("selected", "selected tab only"), NEVER("never", "never");
@@ -160,6 +166,13 @@ class L1Store {
 
     /** While the photo fills the screen: the stop a tap on the photo or system back returns to; else null. */
     val fullPhoto: StateFlow<L1Stop?> = _fullPhoto.asStateFlow()
+
+    private val _page = MutableStateFlow(L1Page.MORE)
+
+    /** The page the panel shows in the darkroom's history view. */
+    val page: StateFlow<L1Page> = _page.asStateFlow()
+
+    fun setPage(p: L1Page) { _page.value = p }
 
     @Volatile var file: File? = null
         set(value) {

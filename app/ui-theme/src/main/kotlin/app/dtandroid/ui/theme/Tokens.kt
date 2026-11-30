@@ -282,6 +282,20 @@ class DtL1(t: TokenSource) {
     val fullPhotoPull = t.dp("size.l1FullPhotoPull")
     /** the "tools" stop: this share of the space between top bar and bottom bar */
     val toolsShare: Float = t.number("ratio.l1ToolsShare").toFloat()
+    /** "‹ more" and "‹ group" rows above a page opened from somewhere else */
+    val backRow = t.dp("size.l1BackRow")
+    /** the history tab's compact rows */
+    val historyRow = t.dp("size.l1HistoryRow")
+    /** the history scrubber's track and thumb */
+    val scrubTrack = t.dp("size.l1ScrubTrack")
+    val scrubThumb = t.dp("size.l1ScrubThumb")
+    /** "more" as an icon grid: a tile's height and the tiles per row */
+    val moreTile = t.dp("size.l1MoreTile")
+    val moreColumns: Int = t.number("count.l1MoreColumns").toInt()
+    /** tiles and chips on the panel (more, module and style tiles, snapshot chips, the rail) */
+    val tile = t.color("color.l1Tile")
+    /** the history tab's snapshot chips: the newest this many */
+    val snapshotChips: Int = t.number("count.l1SnapshotChips").toInt()
 
     companion object {
         val DARKROOMS = setOf("panels", "l1")

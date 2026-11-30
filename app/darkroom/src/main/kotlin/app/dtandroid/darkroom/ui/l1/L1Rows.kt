@@ -30,6 +30,9 @@ import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.GroupTab
 import app.dtandroid.darkroom.HostAction
+import app.dtandroid.darkroom.L1Labels
+import app.dtandroid.darkroom.L1Prefs
+import app.dtandroid.darkroom.L1Tab
 import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.ui.DtIconButton
 import app.dtandroid.darkroom.ui.DtText
@@ -150,41 +153,74 @@ private fun SectionCell(sec: L1Section, selected: Boolean, compact: Boolean, mod
 
 // ----------------------------------------------------------------------- tools
 
-/** `styles` · `modules` · `masks` · `more`; the chosen one filled with the accent. */
+/**
+ * Brief P8b: the bottom bar: the tabs the settings put there, "more" last; the chosen one filled with the accent.
+ * Labels under the icons: always, under the chosen tab only, or never (the settings' choice).
+ */
 @Composable
-internal fun L1Tools(controller: DarkroomController, s: DarkroomState, tool: L1Tool, vertical: Boolean, fade: Float) {
+internal fun L1Tabs(controller: DarkroomController, s: DarkroomState, prefs: L1Prefs, chosen: L1Tab, vertical: Boolean, fade: Float) {
     val bg = DtTheme.colors.panel
+    val tap: (L1Tab) -> Unit = { t -> L1Model.selectTab(controller, controller.state.value, controller.l1, t) }
+    fun label(t: L1Tab) = when (prefs.labels) {
+        L1Labels.ALWAYS -> true
+        L1Labels.SELECTED -> t == chosen
+        L1Labels.NEVER -> false
+    }
     if (vertical) {
         Column(Modifier.width(DtTheme.l1.sideColumn).fillMaxHeight().alpha(fade).background(bg).padding(DtTheme.space.xs),
             verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs, Alignment.CenterVertically)) {
-            for (t in L1Tool.entries) ToolCell(t, t == tool, Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow)) { L1Model.selectTool(controller, controller.state.value, t) }
+            for (t in prefs.bar) TabCell(t, t == chosen, label(t), tabEnabled(s, t), Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow)) { tap(t) }
         }
     } else {
         Row(Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow).alpha(fade).background(bg).padding(DtTheme.space.xs),
             horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
-            for (t in L1Tool.entries) ToolCell(t, t == tool, Modifier.weight(1f).fillMaxHeight()) { L1Model.selectTool(controller, controller.state.value, t) }
+            for (t in prefs.bar) TabCell(t, t == chosen, label(t), tabEnabled(s, t), Modifier.weight(1f).fillMaxHeight()) { tap(t) }
         }
     }
 }
 
-private fun L1Tool.icon(): DtIcon = when (this) {
-    L1Tool.STYLES -> DtIcon.Styles
-    L1Tool.MODULES -> DtIcon.Modules
-    L1Tool.MASKS -> DtIcon.Mask
-    L1Tool.MORE -> DtIcon.More
+/** Export and versions need an open photo (versions also a host that keeps them). */
+internal fun tabEnabled(s: DarkroomState, t: L1Tab): Boolean = when (t) {
+    L1Tab.EXPORT -> s.info != null
+    L1Tab.VERSIONS -> s.info != null && s.versionsAvailable
+    else -> true
+}
+
+internal fun L1Tab.icon(): DtIcon = when (this) {
+    L1Tab.STYLES -> DtIcon.Styles
+    L1Tab.MODULES -> DtIcon.Modules
+    L1Tab.MASKS -> DtIcon.Mask
+    L1Tab.HISTORY -> DtIcon.History
+    L1Tab.SNAPSHOTS -> DtIcon.Snapshots
+    L1Tab.QUICK -> DtIcon.QuickAccess
+    L1Tab.COPY_PASTE -> DtIcon.Copy
+    L1Tab.EXPORT -> DtIcon.Export
+    L1Tab.VERSIONS -> DtIcon.Versions
+    L1Tab.LAYOUT -> DtIcon.Layout
+    L1Tab.MORE -> DtIcon.More
+}
+
+/** The bar's short label of a tab. */
+internal val L1Tab.short: String get() = when (this) {
+    L1Tab.QUICK -> "quick"
+    L1Tab.COPY_PASTE -> "copy"
+    L1Tab.LAYOUT -> "layout"
+    else -> label
 }
 
 @Composable
-private fun ToolCell(t: L1Tool, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun TabCell(t: L1Tab, selected: Boolean, showLabel: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = DtTheme.colors
     val col = if (selected) c.bg else c.text
     Column(
         modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(if (selected) c.accent else c.panel)
-            .clickable(role = Role.Tab, onClick = onClick).semantics { contentDescription = "tool ${t.label}"; this.selected = selected },
+            .alpha(if (enabled) 1f else DtTheme.alpha.dimmed)
+            .clickable(enabled = enabled, role = Role.Tab, onClick = onClick)
+            .semantics { contentDescription = "tool ${t.label}"; this.selected = selected },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         DtIconImage(t.icon(), null, col, DtTheme.sizes.icon)
-        DtText(t.label, DtTheme.type.tiny, col)
+        if (showLabel) DtText(t.short, DtTheme.type.tiny, col)
     }
 }
