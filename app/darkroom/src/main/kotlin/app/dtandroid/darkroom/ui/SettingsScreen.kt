@@ -76,6 +76,8 @@ class SettingsActions(
     val onRemoveFolder: ((String) -> Unit)? = null,
     val onRescan: (() -> Unit)? = null,
     val onAllFilesAccess: (() -> Unit)? = null,
+    /** brief P8a-2: settings › library › "show the first run again" */
+    val onFirstRun: (() -> Unit)? = null,
     val onServer: (String) -> Unit = {},
     val onAddServer: () -> Unit = {},
     val onAutoSync: (Boolean) -> Unit = {},
@@ -201,6 +203,7 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
             a.onAllFilesAccess?.let { Buttons { DtTextButton("allow all files access…", it) } }
         }
     }
+    a.onFirstRun?.let { Buttons { DtTextButton("show the first run again", it) } }
     Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
         ToggleControl("write .xmp next to the photo", p.writeXmpNextToPhoto, true) { a.onPrefs { it.copy(writeXmpNextToPhoto = !it.writeXmpNextToPhoto) } }
         ToggleControl("check folders for new photos when the app opens", p.checkFoldersOnOpen, true) { a.onPrefs { it.copy(checkFoldersOnOpen = !it.checkFoldersOnOpen) } }

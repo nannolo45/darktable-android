@@ -244,6 +244,9 @@ object AppHost {
     /** brief PUI2a: the app's own settings (the interface skin) */
     val settings: AppSettings by lazy { AppSettings(File(app.filesDir, "settings/app.json")) }
 
+    /** brief P8a-2: the lighttable's collection, filters, sort, panels and recent collections */
+    val lighttable: LighttableHost by lazy { LighttableHost(File(app.filesDir, "settings/lighttable.json")) }
+
     val servers: ServerStore by lazy { ServerStore(File(app.filesDir, "lpl"), KeystoreSecretBox()) }
     val work: WorkStore by lazy { WorkStore(File(app.filesDir, "lpl/work")) }
 

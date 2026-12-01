@@ -281,6 +281,9 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     if DTB_TEST_CLASS="$CLASS" "$DTB" "$W" "$2" "$RAW" "$XMP" "$D" > "$D/$1.log" 2>&1; then
       pass "$1" "$C" "$3: $(grep '^RESULT' "$D/$1.log" | grep -v 'RESULT engine\|RESULT exit' | cut -d' ' -f2- | cut -c1-160 | tr '\n' ';')"
     else
+      # brief P8a: darktable's crash handler names its backtrace file; the backtrace goes into the test's log
+      bt=$(sed -n 's/^backtrace written to \(.*\)$/\1/p' "$D/$1.log" | tail -1)
+      [ -n "$bt" ] && [ -f "$bt" ] && { echo "---- backtrace ($bt)"; cat "$bt"; } >> "$D/$1.log"
       fail "$1" "$C" "$3: $(grep '^FAIL' "$D/$1.log" | head -5 | tr '\n' ';') see $D/$1.log"
     fi
   }
@@ -503,6 +506,12 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
       p6h_src=$(sed -n 's/^DT_SOURCE_DIR:PATH=//p' "$BRIDGE_BUILD/CMakeCache.txt")
       # a cached build without its source: the pinned submodule, if checked out
       [ -f "$p6h_src/src/common/colorchecker.h" ] || p6h_src="$HERE/../../upstream/darktable"
+      # brief P8a: a cached build on a runner without the source or the submodule (g0 on a cache hit): fetch the pinned
+      # source once for the chart definitions (C51 to C53 failed for lack of their images otherwise)
+      if [ ! -f "$p6h_src/src/common/colorchecker.h" ]; then
+        "$HERE/../../tools/fetch-darktable.sh" "$OUT/p6h-darktable-src" > "$OUT/p6h-fetch.log" 2>&1 || true
+        p6h_src="$OUT/p6h-darktable-src"
+      fi
       python3 -I "$HERE/../../tools/p6h-synthetic-images.py" "$p6h_src" "$OUT/p6h-images" > "$OUT/p6h-corners.txt" 2>&1 \
         && mv "$OUT/p6h-corners.txt" "$OUT/p6h-images/corners.txt"
     fi
@@ -549,6 +558,9 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     fi
   fi
   if want C54; then drv C54 p6hdiffuse "P6h diffuse with 4 and 8 threads asked (times of this machine)"; fi
+  # brief P8a: metadata without a session (the lighttable): written through darktable's XMP writer, read back by darktable
+  # DTB_TIMING: the bridge's step times of dtb_metadata_set go to the log (where the time per photo goes)
+  if want C59; then export DTB_TIMING=1; drv C59 p8ameta "P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo"; unset DTB_TIMING; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops
@@ -771,6 +783,49 @@ if want C30; then
     pass C30 empty "empty lock removed, engine started"
   else
     fail C30 empty "engine did not start over an empty lock, see $D/empty.log"
+  fi
+fi
+
+# C58 (brief P8c): photos with an EXIF orientation. A JPEG made here (orientation 6 and 8) and copies of the
+# test CR2 with its IFD0 orientation tag set (6 and 8; the test RAW itself has 0, read as "no rotation" by
+# darktable, and the public test set has no portrait RAW). Opened without an XMP (the default edit), with the
+# desktop test XMP (its flip entry is "auto") and with that XMP minus its flip entry: the bridge's render must
+# be portrait and equal darktable-cli's; the bridge's export must be portrait with orientation tag 1 (or
+# none); the XMP the bridge writes after a change must render the same in darktable-cli (desktop).
+if want C58; then
+  D58="$OUT/C58"; W58="$OUT/C58-work"; F58="$D58/fixtures"; mkdir -p "$F58"
+  FX="python3 -I $HERE/../../tools/p8c-orient-fixtures.py"
+  X58="$TESTS/0001-exposure/exposure.xmp"
+  if $FX jpeg "$F58/P8C_6.jpg" 6 && $FX jpeg "$F58/P8C_8.jpg" 8 \
+     && $FX raw "$TESTS/images/mire1.cr2" "$F58/P8C_6.cr2" 6 && $FX raw "$TESTS/images/mire1.cr2" "$F58/P8C_8.cr2" 8 \
+     && $FX noflip "$X58" "$F58/noflip.xmp" > "$D58/fixtures.log" 2>&1; then
+    for case in "P8C_6.jpg|-|tr" "P8C_8.jpg|-|bl" "P8C_6.cr2|-|" "P8C_8.cr2|-|" \
+                "P8C_6.cr2|$X58|" "P8C_8.cr2|$X58|" "P8C_6.cr2|$F58/noflip.xmp|" "P8C_8.cr2|$F58/noflip.xmp|"; do
+      IFS='|' read -r f x corner <<EOF
+$case
+EOF
+      xn=$( [ "$x" = - ] && echo default || basename "$x" .xmp )
+      n="$f-$xn"; d="$D58/$n"; mkdir -p "$d"
+      rm -f "$F58/$f.xmp"
+      if ! "$DTB" "$W58" p8corient "$F58/$f" "$x" "$d" > "$d/C58.log" 2>&1; then
+        fail C58 "$n" "$(grep '^FAIL' "$d/C58.log" | head -3 | tr '\n' ';') see $d/C58.log"; continue
+      fi
+      note "INFO C58 $n: $(grep '^RESULT \(info\|size\|preview\|edit\)' "$d/C58.log" | cut -d' ' -f2- | tr '\n' ';')"
+      if r=$($FX check "$d/bridge.ppm" portrait $corner 2>&1); then pass C58 "$n" "bridge render upright: $r"
+      else fail C58 "$n" "bridge render not upright: $r"; fi
+      if r=$($FX check "$d/export.jpg" portrait $corner 2>&1); then pass C58 "$n/export" "upright, tag 1 or none: $r"
+      else fail C58 "$n/export" "$r"; fi
+      rm -f "$F58/$f.xmp"
+      if [ "$x" = - ]; then rm -f "$d/cli.png"; "$CLI" "$F58/$f" "$d/cli.png" --core --disable-opencl \
+           --configdir "$OUT/cli-config" --cachedir "$OUT/cli-cache" $CLI_LEVEL >> "$d/cli.log" 2>&1
+      else cli "$F58/$f" "$x" "$d/cli.png" "$d/cli.log"; fi
+      cmp_rec C58 "$n/desktop" "$d/bridge.ppm" "$d/cli.png"
+      rm -f "$F58/$f.xmp"
+      cli "$F58/$f" "$d/edit.xmp" "$d/edit_cli.png" "$d/cli.log"
+      cmp_rec C58 "$n/bridge-xmp" "$d/edit.ppm" "$d/edit_cli.png"
+    done
+  else
+    fail C58 fixtures "tools/p8c-orient-fixtures.py failed: $(tail -2 "$D58/fixtures.log" | tr '\n' ';')"
   fi
 fi
 

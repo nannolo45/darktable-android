@@ -58,6 +58,17 @@ interface DarktableEngine {
     /** Re-read rating, colour labels and tags from an XMP without touching the history. */
     suspend fun metadataReload(xmpPath: String)
 
+    /**
+     * Brief P8a (dtb_metadata_set): set a photo's rating, colour labels, tags or metadata fields without a session and
+     * write its sidecar with darktable's own writer. Only the members of [values] change. An engine without it says so.
+     */
+    suspend fun metadataSet(rawPath: String, xmpPath: String, values: kotlinx.serialization.json.JsonObject): Unit =
+        throw EngineException(EngineError.STATE, "this engine cannot set metadata without a session")
+
+    /** Brief P8a (dtb_metadata_get): what darktable reads from [xmpPath] for [rawPath]: rating, labels, tags, fields. */
+    suspend fun metadataGet(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject =
+        throw EngineException(EngineError.STATE, "this engine cannot read metadata without a session")
+
     // 2.4 modules and parameters
 
     /** Every module instance in pipeline order. */

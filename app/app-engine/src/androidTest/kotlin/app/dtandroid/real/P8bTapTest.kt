@@ -142,7 +142,7 @@ class P8bTapTest {
         val tapEnd = System.currentTimeMillis() + 5_000
         while (c.l1.fullPhoto.value != null && System.currentTimeMillis() < tapEnd) { compose.waitForIdle(); Thread.sleep(50) }
         val tapped = c.l1.fullPhoto.value == null
-        TestFiles.record(res, "full_photo_tap", "back by a tap: $tapped, touches seen by the full photo ${c.l1.fullPhotoTouches} (photo node $photoBounds, roots ${runCatching { compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().size }.getOrNull()})")
+        TestFiles.record(res, "full_photo_tap", "back by a tap: $tapped, touches seen by the full photo ${c.l1.fullPhotoTouches}, taken as taps ${c.l1.fullPhotoTaps} (photo node $photoBounds, roots ${runCatching { compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().size }.getOrNull()})")
         if (!tapped) {
             // the rest of the scenario still runs (and is reported); the missing tap fails the test at the end
             failures += "a tap on the photo did not leave full photo"

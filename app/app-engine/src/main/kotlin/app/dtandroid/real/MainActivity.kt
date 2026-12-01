@@ -193,6 +193,10 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
         // brief P8a: the library index; its folders are checked for new photos when the setting is on
         if (savedInstanceState == null) AppLibrary.onAppOpen()
+        // brief P8a-2: the first run on a fresh install (a hand-off link opens the server form instead, as before)
+        if (savedInstanceState == null && intent?.action != Intent.ACTION_VIEW) AppEngine.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (FirstRun.due(this@MainActivity)) runOnUiThread { vm.startFirstRun() }
+        }
         setContent {
             // brief PUI2a: the interface skin; a change applies at once, the engine keeps running
             val skin by AppHost.settings.skin.collectAsState()
@@ -205,7 +209,9 @@ class MainActivity : ComponentActivity() {
                     screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { vm.show(if (ready == null) Screen.LIBRARY else Screen.SETTINGS) })
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
                     screen == Screen.LIBRARY -> LibraryScreen(vm, onOpen = { openPhotos.launch(arrayOf("*/*")) }, onOpenInLpl = { o, id -> openInLpl(o, id) })
-                    screen == Screen.GRID -> LibraryGridPage(vm, onAddFolder = { addFolder() })
+                    // brief P8a-2: the lighttable (direction B)
+                    screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) })
+                    screen == Screen.FIRST_RUN -> FirstRunPage(vm, onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
                     screen == Screen.DARKROOM -> DarkroomScreen(vm.controller, onBack = { vm.leaveDarkroom() }, onDone = { vm.leaveDarkroom() }, actions = actions,
@@ -224,7 +230,13 @@ class MainActivity : ComponentActivity() {
     private fun back() {
         when (vm.screen.value) {
             Screen.LIBRARY -> finish()
-            Screen.GRID -> vm.show(Screen.LIBRARY)
+            Screen.FIRST_RUN -> vm.firstRunStep.value.let { if (it > 0) vm.firstRunStep(it - 1) else finish() }
+            // brief P8a-2: system back closes an open panel first
+            Screen.GRID -> AppHost.lighttable.state.value.let { st ->
+                if (st.leftOpen || st.rightOpen) AppHost.lighttable.update(store = false) { it.copy(leftOpen = false, rightOpen = false) }
+                else if (st.selection.isNotEmpty()) AppHost.lighttable.update(store = false) { it.copy(selection = emptySet()) }
+                else vm.show(Screen.LIBRARY)
+            }
             Screen.DARKROOM ->
                 if (vm.controller.state.value.layoutEditor) vm.controller.launch { closeLayoutEditor() }
                 // brief P8b: the l1 darkroom's full photo returns to the panel's previous stop first
