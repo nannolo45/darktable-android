@@ -103,6 +103,8 @@ class DtColors(t: TokenSource) {
     val star = t.color("color.star")
     val thumbOverlay = t.color("color.thumbOverlay")
     val thumbCell = t.color("color.thumbCell")
+    /** brief P8e item 3: the tile of the photo open in the darkroom when it is not the selection (lighter than [thumbCell]) */
+    val thumbCellDarkroom = t.color("color.thumbCellDarkroom")
 
     /** darktable's label number (0 red .. 4 purple) as its colour */
     fun label(n: Int) = when (n) { 0 -> labelRed; 1 -> labelYellow; 2 -> labelGreen; 3 -> labelBlue; else -> labelPurple }
@@ -116,6 +118,10 @@ class DtSizes(t: TokenSource) {
     val thumbGap = t.dp("size.thumbGap")
     val labelDot = t.dp("size.labelDot")
     val cellOverlay = t.dp("size.cellOverlay")
+    /** brief P8e item 1: the widest a pill of the lighttable's bottom bar gets (its words are shortened at a word) */
+    val barPill = t.dp("size.barPill")
+    /** brief P8e item 4: an icon among a tile's badge chips (the not-synced mark) */
+    val badgeIcon = t.dp("size.badgeIcon")
     val drawerWidth = t.dp("size.drawerWidth")
     val edgeSwipeInset = t.dp("size.edgeSwipeInset")
     val edgeSwipeWidth = t.dp("size.edgeSwipeWidth")
