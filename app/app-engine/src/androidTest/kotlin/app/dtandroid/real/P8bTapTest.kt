@@ -88,6 +88,16 @@ class P8bTapTest {
         compose.waitForIdle()
     }
 
+    /**
+     * The top bar's ⋮ by its click action: touches at the top of this small emulator window were lost twice
+     * (p2b 46555931958: no menu, the styles tab unchanged), while the menu itself is what is tested here.
+     */
+    private fun menu(tag: String) {
+        until(tag, "the ⋮ button") { has("more") }
+        node("more").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+    }
+
     private fun openPhoto(): DarkroomController = runBlocking {
         TestFiles.engine()
         skin0 = AppHost.settings.skin.value
@@ -225,7 +235,7 @@ class P8bTapTest {
             "${c.state.value.history.items.size} items")
 
         // 5. the file menu (⋮, brief P8b section 5): versions, then export
-        tap(tag, "more")
+        menu(tag)
         until(tag, "the file menu") { has("file menu") }
         if (c.state.value.versionsAvailable) {
             tap(tag, "file versions", substring = true)
@@ -235,7 +245,7 @@ class P8bTapTest {
             TestFiles.record(res, "file_menu_versions", "versions not offered for this photo (no version host): row disabled")
         }
         compose.runOnIdle { c.setOverlay(null) }
-        tap(tag, "more")
+        menu(tag)
         tap(tag, "file export…", substring = true)
         until(tag, "the export screen") { c.state.value.overlay == app.dtandroid.darkroom.Overlay.Export }
         TestFiles.record(res, "file_menu_export", "the export screen opened from ⋮")
