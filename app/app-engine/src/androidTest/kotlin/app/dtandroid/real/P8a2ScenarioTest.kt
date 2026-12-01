@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.dtandroid.darkroom.InstanceKey
+import app.dtandroid.darkroom.key
 import app.dtandroid.library.RatingFilter
 import app.dtandroid.library.SortKey
 import app.dtandroid.library.SortLevel
