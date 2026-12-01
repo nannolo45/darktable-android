@@ -154,6 +154,11 @@ int dtb_close(void);
  *   "raw_width", "raw_height",     sensor data as loaded
  *   "image_class": "bayer" | "xtrans" | "nonraw" | "monochrome",
  *   "read_only": bool,
+ *   "orientation": 0..7,           the image's own orientation as darktable read it
+ *                                  on import (dt_image_orientation: flip bits, 1
+ *                                  flip y, 2 flip x, 4 swap xy; 5 = rotate 90 CW,
+ *                                  6 = 90 CCW); what the flip module's "auto"
+ *                                  (ORIENTATION_NULL) applies (brief P8c)
  *   "exif": { "maker", "model", "lens", "iso", "aperture", "exposure",
  *             "focal_length", "datetime" },   datetime "YYYY-MM-DDTHH:MM:SS" or null
  *   "rating": -1 (rejected) .. 5,
@@ -164,6 +169,33 @@ int dtb_image_info(char **json);
 /* [M] Re-read rating, colour labels and tags from an XMP (for example after
  * LightPhotoLibrary merged them) without touching the session's history. */
 int dtb_metadata_reload(const char *xmp_path);
+
+/* Brief P8a (the lighttable): set an image's metadata without a session and
+ * without the pixelpipe, and write its sidecar with darktable's own XMP
+ * writer (dt_exif_xmp_write, atomically as dtb_xmp_write). The image is
+ * imported into the private library and xmp_path's edit read into it first
+ * (without the file: the default edit), so the written sidecar keeps the
+ * edit; when the open session holds this image, the session's history is
+ * written instead. Only the members given change:
+ *   { "rating": -1 (rejected) .. 5,
+ *     "color_labels": [ n, ... ]            the full set: 0 red .. 4 purple,
+ *     "tags": [ "a|b|c", ... ]               the full set of the user's tags
+ *                                            (darktable's own "darktable|…"
+ *                                            tags are kept and cannot be set),
+ *     "title", "description", "creator", "publisher", "rights", "notes":
+ *        string, or null / "" to clear }
+ * Every value is checked before anything changes (DTB_E_ARG). Refused with
+ * DTB_E_READ_ONLY when an existing xmp_path fails the version guard (it is
+ * never rewritten) or the open session of this image is read-only. The RAW
+ * is only ever read. */
+int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *values_json);
+
+/* Brief P8a: the metadata darktable reads from xmp_path for raw_path (or the
+ * open session's, for its image), as dtb_metadata_set takes them; every
+ * field of the metadata editor is present (null when empty):
+ *   { "rating", "color_labels", "tags", "title", "description", "creator",
+ *     "publisher", "rights", "notes" } */
+int dtb_metadata_get(const char *raw_path, const char *xmp_path, char **json);
 
 /* ---------------------------------------------------------------------- */
 /* 2.4 modules and parameters                                              */

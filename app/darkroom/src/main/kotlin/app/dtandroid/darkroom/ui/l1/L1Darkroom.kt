@@ -20,6 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
@@ -92,9 +95,12 @@ fun L1Darkroom(
             // The tap is watched around the photo without taking the touch from it (zoom, pan and the double tap stay
             // the photo's): a single short touch that does not move, not followed by a second one, returns. (p2b: the
             // photo's own tap detector did not report the tap on the emulator.)
+            val tapScope = rememberCoroutineScope()
+            val downs = remember { intArrayOf(0) }
             Box(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground).pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    downs[0]++
                     controller.l1.fullPhotoTouches++
                     var other = false
                     var upTime = down.uptimeMillis
@@ -108,8 +114,11 @@ fun L1Darkroom(
                         }
                     } while (ev.changes.any { it.pressed })
                     if (other || upTime - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis) return@awaitEachGesture
-                    val second = withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) { awaitFirstDown(requireUnconsumed = false) }
-                    if (second == null) controller.l1.back()
+                    controller.l1.fullPhotoTaps++
+                    // a second touch within the double-tap time is the photo's double tap: then nothing here
+                    val n = downs[0]
+                    val wait = viewConfiguration.doubleTapTimeoutMillis
+                    tapScope.launch { delay(wait); if (downs[0] == n) controller.l1.back() }
                 }
             }) {
                 PhotoView(controller, s, DtTheme.space.none, twoFingerUndo = true, Modifier.fillMaxSize(), surround = DtTheme.colors.photoBackground)

@@ -646,6 +646,26 @@ Java_app_dtandroid_engine_NativeBridge_metadataReload(JNIEnv *env, jclass cls, j
   return r;
 }
 
+/* brief P8a: metadata of a photo without a session (the lighttable) */
+JNIEXPORT jint JNICALL
+Java_app_dtandroid_engine_NativeBridge_metadataSet(JNIEnv *env, jclass cls, jstring raw, jstring xmp, jstring values)
+{
+  jstr_t r = _str(env, raw), x = _str(env, xmp), v = _str(env, values);
+  const int res = dtb_metadata_set(r.s, x.s, v.s);
+  _str_free(&r); _str_free(&x); _str_free(&v);
+  return res;
+}
+
+JNIEXPORT jstring JNICALL
+Java_app_dtandroid_engine_NativeBridge_metadataGet(JNIEnv *env, jclass cls, jstring raw, jstring xmp, jintArray status)
+{
+  jstr_t r = _str(env, raw), x = _str(env, xmp);
+  char *s = NULL;
+  const int res = dtb_metadata_get(r.s, x.s, &s);
+  _str_free(&r); _str_free(&x);
+  return _json_status(env, res, s, status);
+}
+
 JNIEXPORT jint JNICALL
 Java_app_dtandroid_engine_NativeBridge_paramSet(JNIEnv *env, jclass cls, jstring op, jint prio,
                                                 jstring path, jstring value_json)

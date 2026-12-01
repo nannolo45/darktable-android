@@ -229,7 +229,7 @@ fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrig
                     choosing = null
                 },
             )
-        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }, HostAction("library") { vm.openGrid() },
+        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }, HostAction("lighttable") { vm.openGrid() },
             HostAction("settings") { vm.openSettings() }),
         batch = cp.job?.let { j ->
             PhotoList.BatchLine(j.label, if (j.running) j.fraction else null,
@@ -371,6 +371,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onRemoveFolder = { AppLibrary.removeFolder(it) },
             onRescan = { AppLibrary.rescan() },
             onAllFilesAccess = onAllFilesAccess,
+            onFirstRun = { FirstRun.reset(AppHost.app); vm.startFirstRun() },
             onServer = { key -> vm.servers.list().firstOrNull { it.origin.url == key }?.let { vm.openServerFromSettings(it.origin) } },
             onAddServer = { vm.openServerFromSettings(null) },
             onAutoSync = { vm.setAutoSync(it) },
@@ -396,6 +397,24 @@ fun LayoutsPage(vm: AppViewModel, files: app.dtandroid.darkroom.ui.LayoutFiles) 
     var seen by remember { mutableStateOf(false) }
     LaunchedEffect(st.layoutEditor) { if (st.layoutEditor) seen = true else if (seen) vm.show(Screen.SETTINGS) }
     if (st.layoutEditor) app.dtandroid.darkroom.ui.LayoutEditorScreen(vm.controller, files)
+}
+
+/** Brief P8a-2: the first run's page on the app's state. */
+@Composable
+fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: () -> Unit) {
+    val step by vm.firstRunStep.collectAsState()
+    val lib by AppLibrary.state.collectAsState()
+    val allFiles by vm.allFiles.collectAsState()
+    val prefs by AppHost.settings.values.collectAsState()
+    app.dtandroid.darkroom.ui.FirstRunScreen(
+        app.dtandroid.darkroom.ui.FirstRunUi(step, lib.folders.map { it.first }, allFiles, prefs.skin, vm.servers.list().isNotEmpty()),
+        app.dtandroid.darkroom.ui.FirstRunActions(
+            onStep = { vm.firstRunStep(it) }, onSkip = { vm.endFirstRun() }, onDone = { vm.endFirstRun() },
+            onAddFolder = onAddFolder, onAllFilesAccess = onAllFilesAccess,
+            onServer = { vm.openServerFromSettings(null) },
+            onSkin = { s -> runCatching { AppHost.settings.setSkin(s) } },
+        ),
+    )
 }
 
 /** Brief P3j: while photos are being chosen, a row with [key] is chosen by a tap; without a key it cannot be chosen. */

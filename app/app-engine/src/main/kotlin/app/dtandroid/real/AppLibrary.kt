@@ -6,6 +6,11 @@ import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Environment
 import app.dtandroid.darkroom.SeriesItem
+import app.dtandroid.darkroom.versionFolderOf
+import app.dtandroid.lpl.LplAgent
+import app.dtandroid.lpl.VersionFiles
+import app.dtandroid.engine.api.EngineError
+import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.ImageInfo
 import app.dtandroid.library.LibraryImage
 import app.dtandroid.library.LibraryIndex
@@ -134,11 +139,136 @@ object AppLibrary {
         }
     }
 
+    // ------------------------------------------------------------------ metadata from the lighttable
+
+    /**
+     * Brief P8a: set rating, colour labels, tags or metadata fields of [img] through the engine and darktable's own XMP
+     * writer (dtb_metadata_set: no pixelpipe, CLAUDE.md rule 4; a sidecar failing the version guard is refused). The row
+     * is read again from the written sidecar; a LightPhotoLibrary photo whose sidecar changed syncs like an edit.
+     * Null when done, else what went wrong in plain words.
+     */
+    suspend fun setMetadata(img: LibraryImage, values: kotlinx.serialization.json.JsonObject): String? {
+        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        val error = try {
+            withContext(Dispatchers.IO) { File(img.xmpPath).parentFile?.mkdirs() }
+            // a few milliseconds, asked by the user: foreground work (background work waits for the darkroom to be quiet)
+            AppHost.controller.withEngine { e -> e.metadataSet(img.path, img.xmpPath, values) }
+            null
+        } catch (e: EngineException) {
+            if (e.error == EngineError.READ_ONLY) "this photo's edit was made with a newer darktable: its sidecar is not changed here"
+            else e.message ?: "the change could not be written"
+        }
+        if (error == null) {
+            scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(img.folder), img.source) } } }
+            // an LPL photo's sidecar changed: it goes back to LightPhotoLibrary as an edit does
+            AppHost.lplPhotoOf(item(img))?.let { (o, id) -> AppHost.syncLater(o, id) }
+        }
+        publish(error)
+        return error
+    }
+
+    /** Brief P8a: darktable's rating: tapping the photo's current star count again sets it to 0 (as darktable does). */
+    suspend fun rate(img: LibraryImage, stars: Int): String? {
+        val r = if (stars == img.rating && stars > 0) 0 else stars
+        return setMetadata(img, kotlinx.serialization.json.buildJsonObject { put("rating", kotlinx.serialization.json.JsonPrimitive(r)) })
+    }
+
+    // ------------------------------------------------------------------ brief P8a-2: the lighttable's actions
+
+    /** Run [f] on every photo in turn; the first problem, or "done" with the count. */
+    suspend fun each(list: List<LibraryImage>, f: suspend (LibraryImage) -> String?): String? {
+        for (r in list) f(r)?.let { return "${r.fileName}: $it" }
+        return if (list.size > 1) "done: ${list.size} images" else null
+    }
+
+    /** darktable's "remove": out of the library index only; the files stay. */
+    fun removeFromLibrary(list: List<LibraryImage>) {
+        AppEngine.scope.launch(Dispatchers.IO) {
+            for (r in list) index.delete(r.path, r.version)
+            publish("removed ${list.size} image(s) from the library; the files are untouched")
+        }
+    }
+
+    /**
+     * darktable's "delete": a version's sidecar, or the photo with every sidecar of it. Photos from LightPhotoLibrary are
+     * only removed from this phone (never deleted). Android's trash needs MediaStore entries the folders do not have,
+     * so the lighttable asks first and then deletes.
+     */
+    suspend fun delete(list: List<LibraryImage>): String? = withContext(Dispatchers.IO) {
+        var done = 0
+        for (r in list) {
+            val lpl = AppHost.lplPhotoOf(item(r))
+            if (lpl != null) {
+                when (AppHost.agent.remove(lpl.first, lpl.second, false)) {
+                    LplAgent.RemoveResult.Removed -> done++
+                    LplAgent.RemoveResult.Unsynced -> return@withContext "${r.fileName} has an edit LightPhotoLibrary does not have yet: sync it first"
+                    LplAgent.RemoveResult.OpenInDarkroom -> return@withContext "${r.fileName} is open in the darkroom"
+                }
+                continue
+            }
+            if (r.version > 0) File(r.xmpPath).delete()
+            else {
+                val dir = File(r.xmpPath).parentFile
+                for (n in VersionFiles.numbers(dir ?: File(r.folder), r.fileName)) VersionFiles.file(dir ?: File(r.folder), r.fileName, n).delete()
+                File(r.path).delete()
+            }
+            done++
+        }
+        for (f in list.map { File(it.folder) to it.source }.distinct()) runCatching { scanLock.withLock { scanner.scan(f.first, f.second) } }
+        publish()
+        "deleted $done image(s)"
+    }
+
+    /** darktable's "duplicate": a new version with the same edit (a virgin one when the photo has none yet). */
+    suspend fun duplicate(list: List<LibraryImage>): String? {
+        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        for (r in list) {
+            val it = item(r)
+            if (!AppHost.Versions.canMake(it)) return "${r.fileName}: LightPhotoLibrary cannot take a new version of it now"
+            val folder = versionFolderOf(it)
+            // a library folder gets no hidden bookkeeping file next to the photos: the next free number, as darktable
+            val n = withContext(Dispatchers.IO) { if (r.source == PhotoSourceKind.Folder) folder.numbers().let { (it.maxOrNull() ?: 0) + 1 } else folder.reserve() }
+            val target = folder.file(n)
+            val src = File(r.xmpPath)
+            try {
+                if (src.isFile) withContext(Dispatchers.IO) { src.copyTo(target, overwrite = false) }
+                else AppHost.controller.withEngine { e -> e.metadataSet(r.path, target.path, kotlinx.serialization.json.buildJsonObject { }) }
+            } catch (e: Exception) {
+                return "${r.fileName}: the version could not be written"
+            }
+            AppHost.Versions.made(it, n)
+            scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(r.folder), r.source) } } }
+        }
+        publish()
+        return "duplicated ${list.size} image(s)"
+    }
+
+    /** "copy" of the history stack, from one photo (no darkroom needed: a session of its own). */
+    suspend fun copyHistory(r: LibraryImage): String? {
+        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        val ok = runCatching { AppHost.controller.withPhotoSession(r.path, r.xmpPath) { e -> e.historyCopy(null) } }.isSuccess
+        AppHost.controller.copyPaste.refresh()
+        return if (ok) "history of ${r.fileName} copied" else "the history could not be copied"
+    }
+
+    /** After a paste onto lighttable photos: their folders are read again once the job has ended. */
+    fun afterPaste(list: List<LibraryImage>) {
+        AppEngine.scope.launch {
+            kotlinx.coroutines.delay(PASTE_POLL_MS)
+            while (AppHost.controller.copyPaste.state.value.job?.running == true) kotlinx.coroutines.delay(PASTE_POLL_MS)
+            for (f in list.map { File(it.folder) to it.source }.distinct())
+                scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(f.first, f.second) } } }
+            publish()
+        }
+    }
+
+    private const val PASTE_POLL_MS = 500L
+
     // ------------------------------------------------------------------ thumbnails
 
     private val thumbDir get() = File(app.cacheDir, "library-thumbs")
 
-    private fun thumbFile(img: LibraryImage) = File(thumbDir, hash("${img.path}|${img.version}|${img.xmpMtime}|${img.fileMtime}") + ".jpg")
+    private fun thumbFile(img: LibraryImage) = File(thumbDir, hash("${img.path}|${img.version}|${img.xmpMtime}|${img.fileMtime}|$THUMB_FORMAT") + ".jpg")
 
     /**
      * A thumbnail of [img]: the embedded preview for a photo without history (fast); for an edited one the engine's
@@ -157,9 +287,18 @@ object AppLibrary {
         bmp
     }
 
-    private fun embedded(raw: File): Bitmap? {
-        val bytes = AndroidExif.embeddedPreview(raw) ?: return if (raw.length() < 64L shl 20) decodeSmall(raw) else null
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    private fun embedded(raw: File): Bitmap? = uprightThumbnail(raw)
+
+    /**
+     * Brief P8c: the embedded preview (or the small decode) turned by the file's EXIF orientation, as darktable
+     * turns the photo (its flip module, "auto", reads the same tag): BitmapFactory and the EXIF thumbnail give
+     * the stored, unturned pixels.
+     */
+    fun uprightThumbnail(raw: File): Bitmap? {
+        val bytes = AndroidExif.embeddedPreview(raw)
+        val bmp = (if (bytes != null) BitmapFactory.decodeByteArray(bytes, 0, bytes.size) else null)
+            ?: (if (raw.length() < 64L shl 20) decodeSmall(raw) else null) ?: return null
+        return AndroidExif.upright(bmp, AndroidExif.orientation(raw))
     }
 
     /** A JPEG, PNG or WebP without an embedded preview: decoded at a small size. */
@@ -195,4 +334,6 @@ object AppLibrary {
 
     private const val THUMB_SIZE = 384
     private const val THUMB_QUALITY = 85
+    /** Brief P8c: thumbnails cached before this were not turned by the EXIF orientation; a new key drops them. */
+    private const val THUMB_FORMAT = "upright1"
 }
