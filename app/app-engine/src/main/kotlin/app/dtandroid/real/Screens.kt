@@ -336,6 +336,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     val library by AppLibrary.state.collectAsState()
     val allFiles by vm.allFiles.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
+    val l1 by vm.controller.l1.prefs.collectAsState() // brief P8b
     val processing by Processing.ui.collectAsState()
     val export by vm.controller.exports.defaults.collectAsState()
     val autoSync by vm.agent.settings.autoSync.collectAsState()
@@ -360,6 +361,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             cacheBytes = storage?.first, copiedBytes = storage?.second,
             appVersion = appVersion, engineVersion = "${ready.info.darktableVersion} (package ${AppEngine.engineId})",
             message = message ?: library.note.takeIf { library.scanning.not() },
+            l1 = l1,
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
             onBack = { vm.show(Screen.LIBRARY) },
@@ -382,6 +384,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onClearCache = { scope.launch { withContext(Dispatchers.IO) { vm.clearCache() }; message = "cache cleared"; tick++ } },
             onProblemReport = { scope.launch { onShare(withContext(Dispatchers.IO) { vm.problemReport(appVersion) }) } },
             onCrashLog = { vm.show(Screen.CRASH_LOG) },
+            onL1 = { vm.controller.l1.update(it) },
         ),
     )
 }

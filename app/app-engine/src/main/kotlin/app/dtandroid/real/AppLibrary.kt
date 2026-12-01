@@ -174,7 +174,7 @@ object AppLibrary {
 
     private val thumbDir get() = File(app.cacheDir, "library-thumbs")
 
-    private fun thumbFile(img: LibraryImage) = File(thumbDir, hash("${img.path}|${img.version}|${img.xmpMtime}|${img.fileMtime}") + ".jpg")
+    private fun thumbFile(img: LibraryImage) = File(thumbDir, hash("${img.path}|${img.version}|${img.xmpMtime}|${img.fileMtime}|$THUMB_FORMAT") + ".jpg")
 
     /**
      * A thumbnail of [img]: the embedded preview for a photo without history (fast); for an edited one the engine's
@@ -193,9 +193,18 @@ object AppLibrary {
         bmp
     }
 
-    private fun embedded(raw: File): Bitmap? {
-        val bytes = AndroidExif.embeddedPreview(raw) ?: return if (raw.length() < 64L shl 20) decodeSmall(raw) else null
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    private fun embedded(raw: File): Bitmap? = uprightThumbnail(raw)
+
+    /**
+     * Brief P8c: the embedded preview (or the small decode) turned by the file's EXIF orientation, as darktable
+     * turns the photo (its flip module, "auto", reads the same tag): BitmapFactory and the EXIF thumbnail give
+     * the stored, unturned pixels.
+     */
+    fun uprightThumbnail(raw: File): Bitmap? {
+        val bytes = AndroidExif.embeddedPreview(raw)
+        val bmp = (if (bytes != null) BitmapFactory.decodeByteArray(bytes, 0, bytes.size) else null)
+            ?: (if (raw.length() < 64L shl 20) decodeSmall(raw) else null) ?: return null
+        return AndroidExif.upright(bmp, AndroidExif.orientation(raw))
     }
 
     /** A JPEG, PNG or WebP without an embedded preview: decoded at a small size. */
@@ -231,4 +240,6 @@ object AppLibrary {
 
     private const val THUMB_SIZE = 384
     private const val THUMB_QUALITY = 85
+    /** Brief P8c: thumbnails cached before this were not turned by the EXIF orientation; a new key drops them. */
+    private const val THUMB_FORMAT = "upright1"
 }

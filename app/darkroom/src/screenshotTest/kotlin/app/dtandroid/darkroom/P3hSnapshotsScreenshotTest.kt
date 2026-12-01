@@ -66,7 +66,8 @@ abstract class P3hSnapshotScreens : ScreenshotBase() {
 
     protected fun l1More() {
         val c = setUp(Skin.L1, horizontal = false)
-        compose.onNodeWithContentDescription("tool more").performClick()
+        // brief P8b: the snapshots moved with the history to l1's history tab
+        compose.onNodeWithContentDescription("tool history").performClick()
         compose.waitForIdle()
         settle(c)
         compose.onNodeWithText("take snapshot").assertExists()
