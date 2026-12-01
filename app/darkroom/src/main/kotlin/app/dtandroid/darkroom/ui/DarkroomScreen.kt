@@ -333,7 +333,7 @@ private fun TabletTopBar(controller: DarkroomController, s: DarkroomState, onBac
 }
 
 @Composable
-private fun ImageInformation(s: DarkroomState) {
+internal fun ImageInformation(s: DarkroomState) {
     val c = DtTheme.colors
     val e = s.info?.exif
     val rows = listOfNotNull(

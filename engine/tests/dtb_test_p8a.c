@@ -3,7 +3,7 @@
  * Tests of brief P8a, part of the test driver: dtb_test.c includes this file
  * after dtb_test_p6i.c.
  *
- *   p8ameta <raw> <xmp> <outdir>   C58: dtb_metadata_set / dtb_metadata_get
+ *   p8ameta <raw> <xmp> <outdir>   C59: dtb_metadata_set / dtb_metadata_get
  *                                  without a session: rating, colour labels,
  *                                  tags, metadata fields written to a new
  *                                  sidecar and to a copy of the test edit;

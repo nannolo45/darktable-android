@@ -4,6 +4,7 @@ package app.dtandroid.darkroom
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.ui.theme.DtTokens
@@ -73,7 +74,10 @@ class PhoneP3mScreenshots : ScreenshotBase() {
         settle(c)
         compose.onNodeWithContentDescription("patch #3").assertExists()
         capture("$name-p3m-03-lut")
-        // a long press on patch 9 (third row... desktop's grid 6 x 4: column 3, row 1) opens its menu
+        // a long press on patch 9 (third row... desktop's grid 6 x 4: column 3, row 1) opens its menu. Brief P8b: the
+        // l1 modules tab has a header row (module layout, view switch) above the list: the patches are scrolled into view
+        compose.onNodeWithContentDescription("patches").performScrollTo()
+        compose.waitForIdle()
         compose.onNodeWithContentDescription("patches").performTouchInput {
             longClick(androidx.compose.ui.geometry.Offset(width * (3.5f / 6f), height * (1.5f / 4f)))
         }

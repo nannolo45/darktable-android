@@ -154,6 +154,11 @@ int dtb_close(void);
  *   "raw_width", "raw_height",     sensor data as loaded
  *   "image_class": "bayer" | "xtrans" | "nonraw" | "monochrome",
  *   "read_only": bool,
+ *   "orientation": 0..7,           the image's own orientation as darktable read it
+ *                                  on import (dt_image_orientation: flip bits, 1
+ *                                  flip y, 2 flip x, 4 swap xy; 5 = rotate 90 CW,
+ *                                  6 = 90 CCW); what the flip module's "auto"
+ *                                  (ORIENTATION_NULL) applies (brief P8c)
  *   "exif": { "maker", "model", "lens", "iso", "aperture", "exposure",
  *             "focal_length", "datetime" },   datetime "YYYY-MM-DDTHH:MM:SS" or null
  *   "rating": -1 (rejected) .. 5,

@@ -293,6 +293,40 @@ class DtL1(t: TokenSource) {
     val fadeInMs: Int = t.number("time.l1FadeIn").toInt()
     /** up to this many sections the row shows labels only; with more, icons and short labels */
     val sectionsFull: Int = t.number("count.l1SectionsFull").toInt()
+    /** brief P8b: the handle row between photo and panel (grabber, panel title, the photo's sync line) */
+    val handleRow = t.dp("size.l1HandleRow")
+    val grabber = t.dp("size.l1Grabber")
+    val grabberHeight = t.dp("size.l1GrabberHeight")
+    /** the photo's strip at the "full tools" stop */
+    val photoStrip = t.dp("size.l1PhotoStrip")
+    /** the filmstrip shows only while the photo has at least this height */
+    val filmstripRoom = t.dp("size.l1FilmstripRoom")
+    /** a release closer than this to the stop the drag began at stays there */
+    val snapHysteresis = t.dp("size.l1SnapHysteresis")
+    /** how far below the "photo" stop the handle is pulled for "full photo" */
+    val fullPhotoPull = t.dp("size.l1FullPhotoPull")
+    /** the "tools" stop: this share of the space between top bar and bottom bar */
+    val toolsShare: Float = t.number("ratio.l1ToolsShare").toFloat()
+    /** "‹ more" and "‹ group" rows above a page opened from somewhere else */
+    val backRow = t.dp("size.l1BackRow")
+    /** the history tab's compact rows */
+    val historyRow = t.dp("size.l1HistoryRow")
+    /** the history scrubber's track and thumb */
+    val scrubTrack = t.dp("size.l1ScrubTrack")
+    val scrubThumb = t.dp("size.l1ScrubThumb")
+    /** "more" as an icon grid: a tile's height and the tiles per row */
+    val moreTile = t.dp("size.l1MoreTile")
+    val moreColumns: Int = t.number("count.l1MoreColumns").toInt()
+    /** tiles and chips on the panel (more, module and style tiles, snapshot chips, the rail) */
+    val tile = t.color("color.l1Tile")
+    /** the history tab's snapshot chips: the newest this many */
+    val snapshotChips: Int = t.number("count.l1SnapshotChips").toInt()
+    /** the modules tab's rail of groups (width), its tiles (height, per row), the group chips, a tile's outline when on */
+    val rail = t.dp("size.l1Rail")
+    val moduleTile = t.dp("size.l1ModuleTile")
+    val tileColumns: Int = t.number("count.l1TileColumns").toInt()
+    val chip = t.dp("size.l1Chip")
+    val tileOutline = t.dp("size.l1TileOutline")
 
     companion object {
         val DARKROOMS = setOf("panels", "l1")
