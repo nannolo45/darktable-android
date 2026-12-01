@@ -183,7 +183,8 @@ class P8bTapTest {
         tap(tag, "tool modules")
         // earlier tests in this process leave a module search; the grid shows the search's modules then
         compose.runOnIdle { c.setSearch("") }
-        tap(tag, "modules as grid")
+        // brief P8d item 9: the view is a setting (settings › interface), set as that choice sets it
+        compose.runOnIdle { c.l1.update { it.copy(modulesView = app.dtandroid.darkroom.L1ModulesView.GRID) } }
         val exposure = InstanceKey("exposure", 0)
         val gi = c.state.value.layout.groups.indexOfFirst { "exposure" in it.modules }
         assertTrue("a group holds exposure", gi >= 0)
@@ -203,7 +204,7 @@ class P8bTapTest {
 
         // 4. styles grid: preview, cancel (history unchanged), preview, apply (history changed)
         tap(tag, "tool styles")
-        tap(tag, "styles as grid")
+        compose.runOnIdle { c.l1.update { it.copy(stylesView = app.dtandroid.darkroom.L1StylesView.GRID) } }
         until(tag, "the styles") { c.stylesPresets.state.value.styles?.isNotEmpty() == true }
         var guard = 0
         while (!hasStyleTile() && guard++ < 6) tap(tag, "style folder", substring = true)

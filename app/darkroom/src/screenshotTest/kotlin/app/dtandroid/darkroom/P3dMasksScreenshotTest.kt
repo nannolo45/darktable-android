@@ -23,7 +23,7 @@ import kotlin.math.min
 abstract class P3dMasksScreens : ScreenshotBase() {
     private val exposure = InstanceKey("exposure", 0)
 
-    private fun tokens(modern: Boolean) = if (modern) DtTokens.load(Skin.MODERN) else DtTokens.load()
+    private fun tokens(modern: Boolean) = if (modern) panelsModernTokens() else DtTokens.load()
     private fun skin(modern: Boolean) = if (modern) "modern" else "darktable"
 
     private fun onPhoto(c: DarkroomController, px: Float, py: Float): Offset {

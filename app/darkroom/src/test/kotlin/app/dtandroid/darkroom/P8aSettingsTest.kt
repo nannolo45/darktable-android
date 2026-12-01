@@ -38,6 +38,12 @@ class P8aSettingsTest {
         val f = File(tmp.root, "app.json")
         f.writeText("""{"interface":"modern"}""")
         assertEquals(AppPrefs(skin = Skin.MODERN), AppSettings(f).values.value)
+        // brief P8d item 8: the first modern skin's and the l1 skin's stored values both open modern; the theme
+        f.writeText("""{"interface":"l1"}""")
+        assertEquals(AppPrefs(skin = Skin.MODERN), AppSettings(f).values.value)
+        AppSettings(f).update { it.copy(theme = app.dtandroid.ui.theme.ThemeMode.SYSTEM) }
+        assertEquals(app.dtandroid.ui.theme.ThemeMode.SYSTEM, AppSettings(f).values.value.theme)
+        assertEquals(Skin.MODERN, AppSettings(f).values.value.skin)
         f.writeText("""{"interface":"nope","write_xmp_next_to_photo":"x","thumbnail_cache_mb":3}""")
         assertEquals(AppPrefs(), AppSettings(f).values.value)
         f.writeText("not json")

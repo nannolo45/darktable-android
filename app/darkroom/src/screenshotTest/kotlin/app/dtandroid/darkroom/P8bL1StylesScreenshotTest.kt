@@ -53,10 +53,11 @@ class PhoneP8bStylesScreenshots : PUI3aL1Screens() {
         compose.onNodeWithContentDescription("tool styles").performClick()
         compose.waitForIdle()
         waitUntil("styles read") { c.stylesPresets.state.value.styles != null }
-        compose.onNodeWithContentDescription("styles as list").assertExists()
+        // brief P8d item 9: list / grid is chosen in settings › interface; the tab has no switch
+        compose.onNodeWithContentDescription("styles as list").assertDoesNotExist()
         settle(c)
         capture("phone-l1-p8b-30-styles-list")
-        compose.onNodeWithContentDescription("styles as grid").performClick()
+        compose.runOnIdle { c.l1.update { it.copy(stylesView = L1StylesView.GRID) } }
         compose.waitForIdle()
         assertEquals(L1StylesView.GRID, c.l1.prefs.value.stylesView)
         compose.onNodeWithContentDescription("style folder darktable, 5 styles").assertExists()

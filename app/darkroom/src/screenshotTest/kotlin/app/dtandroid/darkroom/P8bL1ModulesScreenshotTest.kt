@@ -26,7 +26,9 @@ class PhoneP8bModulesScreenshots : PUI3aL1Screens() {
     override val layout = DarkroomLayout.PHONE
 
     private fun view(c: DarkroomController, v: L1ModulesView) {
-        compose.onNodeWithContentDescription("modules as ${v.key}").performClick()
+        // brief P8d item 9: the view is chosen in settings › interface (as its choice does); the tab has no switch
+        compose.onNodeWithContentDescription("modules as ${v.key}").assertDoesNotExist()
+        compose.runOnIdle { c.l1.update { it.copy(modulesView = v) } }
         compose.waitForIdle()
         assertEquals(v, c.l1.prefs.value.modulesView)
     }

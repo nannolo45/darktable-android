@@ -45,7 +45,7 @@ class PhoneCopyPasteScreenshots : ScreenshotBase() {
 
     @Test fun darktableSkin() = menuAndSheets(DtTokens.load(), "phone-p3j-darktable")
 
-    @Test fun modernSkin() = menuAndSheets(DtTokens.load(Skin.MODERN), "phone-p3j-modern")
+    @Test fun modernSkin() = menuAndSheets(panelsModernTokens(), "phone-p3j-modern")
 
     @Test fun l1More() {
         val c = show(tokens = DtTokens.load(Skin.MODERN), group = null) {

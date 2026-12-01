@@ -168,7 +168,8 @@ fun MasksTab(controller: DarkroomController, s: DarkroomState, ms: MasksState, m
             }
         }
         ms.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.xs), maxLines = 3) }
-        if (inst == null) {
+        // the detail keeps desktop's mask manager (every group and shape) under the module's controls
+        if (inst != null) {
             Spacer(Modifier.height(sp.m))
             Divider()
             Manager(controller, s, ms)

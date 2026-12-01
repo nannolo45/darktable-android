@@ -43,7 +43,7 @@ class PhoneVersionsScreenshots : ScreenshotBase() {
 
     @Test fun darktableSkin() = sheet(DtTokens.load(), "phone-versions-darktable")
 
-    @Test fun modernSkin() = sheet(DtTokens.load(Skin.MODERN), "phone-versions-modern")
+    @Test fun modernSkin() = sheet(panelsModernTokens(), "phone-versions-modern")
 
     @Test fun l1MoreHasDuplicate() {
         val c = show(tokens = DtTokens.load(Skin.MODERN), group = null) { versionHost = object : VersionHost {} }

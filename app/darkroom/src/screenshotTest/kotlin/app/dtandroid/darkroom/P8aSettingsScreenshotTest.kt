@@ -64,7 +64,7 @@ class P8aSettingsScreenshotTest {
     private val bottom = setOf(SettingsGroup.LPL, SettingsGroup.STORAGE, SettingsGroup.ABOUT, SettingsGroup.STYLES)
 
     @Test fun darktable() = shot(DtTokens.load(), "phone-darktable-p8a-01-settings", ui, top)
-    @Test fun modern() = shot(DtTokens.load(Skin.MODERN), "phone-modern-p8a-01-settings", ui.copy(prefs = AppPrefs(skin = Skin.MODERN)), top)
+    @Test fun modern() = shot(panelsModernTokens(), "phone-modern-p8a-01-settings", ui.copy(prefs = AppPrefs(skin = Skin.MODERN)), top)
     @Test fun l1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a-01-settings", ui.copy(prefs = AppPrefs(skin = Skin.MODERN)), top)
     @Test fun processingAndExport() = shot(DtTokens.load(), "phone-darktable-p8a-02-settings-processing-export", ui, middle)
     @Test fun lplStorageAbout() = shot(DtTokens.load(), "phone-darktable-p8a-03-settings-lpl-storage-about", ui, bottom)

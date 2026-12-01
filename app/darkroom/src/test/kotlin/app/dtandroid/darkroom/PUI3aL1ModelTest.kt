@@ -33,9 +33,10 @@ class PUI3aL1ModelTest {
     @Test
     fun skinL1SwitchesTheLayoutAndRoundTrips() {
         assertEquals(Skin.MODERN, Skin.fromKey(Skin.MODERN.key))
-        assertEquals("l1", Skin.MODERN.key)
+        // brief P8d item 8: the phone darkroom is the "modern" skin; the stored "l1" opens it
+        assertEquals(Skin.MODERN, Skin.fromKey("l1"))
         assertTrue(DtTokens.load(Skin.MODERN).l1.layout)
-        assertFalse(DtTokens.load(Skin.MODERN).l1.layout)
+        assertFalse(DtTokens.load(Skin.DARKTABLE).l1.layout)
         assertFalse(DtTokens.load().l1.layout)
     }
 

@@ -52,7 +52,7 @@ class P4aCrashLogScreenshotTest {
     }
 
     @Test fun darktable() = shot(DtTokens.load(), "phone-darktable")
-    @Test fun modern() = shot(DtTokens.load(Skin.MODERN), "phone-modern")
+    @Test fun modern() = shot(panelsModernTokens(), "phone-modern")
     @Test fun l1() = shot(DtTokens.load(Skin.MODERN), "phone-l1")
 
     @Test fun clearAsksFirst() {
@@ -69,7 +69,7 @@ class P4aCrashLogScreenshotTest {
     }
 
     @Test fun empty() {
-        compose.setContent { DtTheme(DtTokens.load(Skin.MODERN)) { CrashLogScreen(emptyList(), {}, {}, {}) } }
+        compose.setContent { DtTheme(panelsModernTokens()) { CrashLogScreen(emptyList(), {}, {}, {}) } }
         compose.onNodeWithContentDescription("crash log empty").assertExists()
         compose.onRoot().captureRoboImage(File(outDir, "phone-modern-p4a-03-crash-log-empty.png").path)
     }

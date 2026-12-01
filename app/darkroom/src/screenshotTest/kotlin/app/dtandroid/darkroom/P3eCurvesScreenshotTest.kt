@@ -191,7 +191,7 @@ class PhoneCurveScreenshots : P3eCurveScreens() {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ModernPhoneCurveScreenshots : P3eCurveScreens() {
     override val layout = DarkroomLayout.PHONE
-    override val tokens: DtTokens = DtTokens.load(Skin.MODERN)
+    override val tokens: DtTokens = panelsModernTokens()
     @Test fun toneCurveShot() = toneCurve("phone-modern")
     @Test fun rgbCurveShot() = rgbCurve("phone-modern")
     @Test fun rgbLevelsShot() = rgbLevels("phone-modern")
