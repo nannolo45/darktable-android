@@ -332,6 +332,11 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
         return true
     }
 
+    /** Brief P8b: [name] was applied another way (the l1 preview bar): remembered as [applyStyle] remembers it. */
+    internal fun noteApplied(name: String, mode: StyleMode) {
+        savePrefs { p -> p.copy(mode = mode, recent = (listOf(name) + (p.recent - name)).take(StylePrefs.RECENT)) }
+    }
+
     /** desktop's "remove": the user's own styles (shipped ones come back at the next start). */
     suspend fun deleteStyle(name: String) {
         try {

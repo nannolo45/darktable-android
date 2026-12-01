@@ -32,7 +32,6 @@ import app.dtandroid.darkroom.ui.ImageInformation
 import app.dtandroid.darkroom.ui.ImportFiles
 import app.dtandroid.darkroom.ui.MasksTab
 import app.dtandroid.darkroom.ui.SnapshotsSection
-import app.dtandroid.darkroom.ui.StylesPanel
 import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
@@ -65,7 +64,8 @@ internal fun L1Panel(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 draw != null -> DrawPanel(controller, s, draw, Modifier.fillMaxSize())
-                content == L1Content.STYLES -> StylesPanel(controller, s, importFiles, Modifier.fillMaxSize())
+                // brief P8b item 4: filter and view switch, list or grid, a tap previews the style on the photo
+                content == L1Content.STYLES -> L1StylesTab(controller, s, importFiles, Modifier.fillMaxSize())
                 content == L1Content.MASKS -> MasksTab(controller, s, ms, Modifier.fillMaxWidth())
                 content == L1Content.HISTORY -> L1HistoryTab(controller, s, Modifier.fillMaxSize())
                 content == L1Content.SNAPSHOTS -> Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) { SnapshotsSection(controller, s) }

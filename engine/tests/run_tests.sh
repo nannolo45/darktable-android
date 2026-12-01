@@ -377,6 +377,11 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
       fail C12 "$C" "styles lost across processes, see $D/C12-persist.log"
     fi
   fi
+  # brief P8b: a style tried on (l1 style previews) in a cancelled history group leaves no trace
+  if want C60; then
+    DTB_TEST_STYLE="${DTB_TEST_STYLE:-$DT_PREFIX/share/darktable/styles/examples_effects_day for twilight.dtstyle}" \
+      drv C60 stylecancel "P8b style in a cancelled history group: history, tags and change time as before; kept: tagged; undo keeps the tag"
+  fi
   if want C13; then
     drv C13 defedit "the default edit equals the bridge's reopened XMP of it"
     if [ -f "$D/fresh.xmp" ]; then

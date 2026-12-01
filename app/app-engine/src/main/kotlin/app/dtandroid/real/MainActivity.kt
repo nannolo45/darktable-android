@@ -238,6 +238,7 @@ class MainActivity : ComponentActivity() {
             Screen.DARKROOM ->
                 if (vm.controller.state.value.layoutEditor) vm.controller.launch { closeLayoutEditor() }
                 // brief P8b: the l1 darkroom's full photo returns to the panel's previous stop first
+                else if (vm.controller.l1Styles.cancelIfPreviewing()) Unit
                 else if (vm.controller.l1.back()) Unit
                 // brief P3d: a drawing is cancelled, a masks sheet closed, before the darkroom is left
                 else if (vm.controller.masks.state.value.draw != null) vm.controller.masks.cancelDraw()

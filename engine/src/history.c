@@ -104,6 +104,24 @@ static gboolean _changed_tag_attached(void)
   return found;
 }
 
+/* P8b: the "darktable|style|..." tags attached now, as tag ids */
+static GList *_style_tags(void)
+{
+  GList *ids = NULL;
+  GList *attached = NULL;
+  dt_tag_get_attached(dtb_S.imgid, &attached, FALSE);
+  for(GList *t = attached; t; t = g_list_next(t))
+  {
+    const dt_tag_t *tag = t->data;
+    if(g_str_has_prefix(tag->tag, "darktable|style|"))
+      ids = g_list_prepend(ids, GUINT_TO_POINTER(tag->id));
+  }
+  dt_tag_free_result(&attached);
+  return ids;
+}
+
+static gint64 _change_timestamp(void);
+
 static dtb_undo_entry_t *_snapshot_take(void)
 {
   // the library must hold the session's history first
@@ -112,6 +130,8 @@ static dtb_undo_entry_t *_snapshot_take(void)
   e->snap_id = dtb_S.next_snap_id++;
   e->n_items = g_list_length(dtb_S.dev.history);
   e->history_end = dtb_S.dev.history_end;
+  e->style_tags = _style_tags();
+  e->stamp = _change_timestamp();
   // every item, also those above history_end (after a history_goto)
   dt_history_snapshot_create(dtb_S.imgid, e->snap_id, e->n_items);
   // the hash row as it is in this state: dt_history_snapshot_restore()
@@ -133,6 +153,7 @@ static void _snapshot_free(gpointer p)
   dtb_undo_entry_t *e = p;
   if(dtb_inited) dt_history_snapshot_clear(dtb_S.imgid, e->snap_id);
   for(int k = 0; k < 3; k++) g_free(e->hash[k]);
+  g_list_free(e->style_tags);
   g_free(e);
 }
 
@@ -154,7 +175,7 @@ static void _change_timestamp_set(const gint64 t)
 
 static void _reload_keeping_forms(void);
 
-static void _snapshot_restore(const dtb_undo_entry_t *e)
+static void _snapshot_restore(const dtb_undo_entry_t *e, const gboolean as_recorded)
 {
   // dt_history_snapshot_restore() empties the image's history with
   // dt_history_delete_on_image_ext(), which also detaches the
@@ -165,17 +186,11 @@ static void _snapshot_restore(const dtb_undo_entry_t *e)
   // (the time of the last real change, dt_dev_add_history_item), the hash
   // row to the state (6.2). So: style tags and timestamp kept; hashes and
   // the "changed" tag of the state.
-  const gint64 stamp = _change_timestamp();
-  GList *keep = NULL;
-  GList *attached = NULL;
-  dt_tag_get_attached(dtb_S.imgid, &attached, FALSE);
-  for(GList *t = attached; t; t = g_list_next(t))
-  {
-    const dt_tag_t *tag = t->data;
-    if(g_str_has_prefix(tag->tag, "darktable|style|"))
-      keep = g_list_prepend(keep, GUINT_TO_POINTER(tag->id));
-  }
-  dt_tag_free_result(&attached);
+  // P8b (as_recorded): a cancelled history group leaves no trace, so the
+  // style tags and the change timestamp go back to the recorded state's
+  // (a style tried on and cancelled is not named in the XMP)
+  const gint64 stamp = as_recorded ? e->stamp : _change_timestamp();
+  GList *keep = as_recorded ? g_list_copy(e->style_tags) : _style_tags();
 
   dt_history_snapshot_restore(dtb_S.imgid, dtb_S.imgid, e->snap_id, e->n_items);
   dt_image_set_history_end(dtb_S.imgid, e->history_end);
@@ -297,7 +312,7 @@ static void _group_close(const gboolean keep)
     dtb_undo_entry_t *e = g_queue_pop_tail(&dtb_S.undo);
     if(e)
     {
-      _snapshot_restore(e);
+      _snapshot_restore(e, TRUE);
       _snapshot_free(e);
     }
   }
@@ -590,7 +605,7 @@ static int _step(GQueue *from, GQueue *to, const char *what)
   if(!e) return dtb__err(DTB_E_STATE, "nothing to %s", what);
   // the current state goes to the other queue, so the step can be reversed
   g_queue_push_tail(to, _snapshot_take());
-  _snapshot_restore(e);
+  _snapshot_restore(e, FALSE);
   _snapshot_free(e);
   dtb_S.merge_module = NULL;
   dt_dev_history_seal(&dtb_S.dev, TRUE);

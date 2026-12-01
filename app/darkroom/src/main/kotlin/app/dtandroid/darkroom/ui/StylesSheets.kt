@@ -293,9 +293,13 @@ private fun PresetRow(p: Preset, r: TreeRow.Leaf, enabled: Boolean, onApply: () 
  * Lazy, from the cache: 534 shipped styles and the user's open without a wait.
  */
 @Composable
-fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPresetsState, files: ImportFiles?, listModifier: Modifier) {
+fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPresetsState, files: ImportFiles?, listModifier: Modifier,
+               /** brief P8b: what a tap on a style does (l1: the preview on the photo); null: its content page */
+               onStyle: ((String) -> Unit)? = null,
+               /** brief P8b: l1 has the filter in its own header */
+               search: Boolean = true) {
     val styles = sp.styles
-    StylesSearch(controller, sp.search)
+    if (search) StylesSearch(controller, sp.search)
     Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
         DtTextButton("create style from this edit…", { controller.stylesPresets.setPage(SpPage.StyleCreate) }, Modifier.weight(1f),
             enabled = s.info != null, compact = true)
@@ -312,7 +316,7 @@ fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPrese
     }
     val fav = sp.prefs.favorites.filter { it in byName }
     val recent = sp.prefs.recent.filter { it in byName && it !in fav }
-    val open = { name: String -> controller.stylesPresets.setPage(SpPage.StyleDetail(name)) }
+    val open = onStyle ?: { name: String -> controller.stylesPresets.setPage(SpPage.StyleDetail(name)) }
     LazyColumn(listModifier.fillMaxWidth().semantics { contentDescription = "styles" }) {
         if (q.isEmpty() && fav.isNotEmpty()) {
             item(key = "h-fav") { SheetSection("favorites") }
@@ -336,7 +340,7 @@ fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPrese
 }
 
 @Composable
-private fun StylesSearch(controller: DarkroomController, text: String) {
+internal fun StylesSearch(controller: DarkroomController, text: String) {
     val c = DtTheme.colors
     Row(
         Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.sliderTrack).padding(start = DtTheme.space.l),

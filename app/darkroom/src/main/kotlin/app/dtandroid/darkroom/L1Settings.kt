@@ -174,6 +174,13 @@ class L1Store {
 
     fun setPage(p: L1Page) { _page.value = p }
 
+    private val _stylesFolder = MutableStateFlow("")
+
+    /** Brief P8b: the styles grid's open folder (raw segments joined with `|`; "" = the top), kept while a preview shows. */
+    val stylesFolder: StateFlow<String> = _stylesFolder.asStateFlow()
+
+    fun setStylesFolder(path: String) { _stylesFolder.value = path }
+
     @Volatile var file: File? = null
         set(value) {
             field = value
@@ -204,6 +211,12 @@ class L1Store {
         _fullPhoto.value = null
         update { it.withStop(tab, s) }
     }
+
+    /** Touches seen on the full photo since the start (for the emulator scenario's report). */
+    @Volatile var fullPhotoTouches = 0
+
+    /** Of those, the ones taken as a single tap (for the same report). */
+    @Volatile var fullPhotoTaps = 0
 
     /** Leave full photo (a tap on the photo, system back). False when the photo was not full screen. */
     fun back(): Boolean {

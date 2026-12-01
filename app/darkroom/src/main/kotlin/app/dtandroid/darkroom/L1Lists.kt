@@ -95,3 +95,62 @@ object L1BarEdit {
         return L1Tab.normalize(tabs)
     }
 }
+
+/** An entry of the styles grid at one folder level (brief P8b item 4). */
+sealed interface L1StyleEntry {
+    /** A folder: [path] is the stored prefix (raw segments joined with `|`), [count] the styles under it. */
+    data class Folder(val path: String, val label: String, val count: Int) : L1StyleEntry
+
+    /** A style: [name] as stored, [label] its last segment. */
+    data class Style(val name: String, val label: String, val favorite: Boolean) : L1StyleEntry
+}
+
+object L1StyleTree {
+    private fun clean(seg: String) = seg.trim().removePrefix("_builtin_").removePrefix("_l10n_")
+
+    /**
+     * The entries of folder [path] (raw segments; empty = the top): favourites first (at the top every favourite,
+     * inside a folder the favourites in it), then folders with their count and the styles of this level, in name
+     * order (case ignored). darktable's `|` separates folders, as in its styles menu. With a [filter] the matching
+     * styles of every folder, flat.
+     */
+    fun entries(names: List<String>, path: List<String>, favorites: Set<String>, filter: String = ""): List<L1StyleEntry> {
+        val q = filter.trim().lowercase()
+        fun style(n: String) = L1StyleEntry.Style(n, clean(n.split('|').last()), n in favorites)
+        if (q.isNotEmpty()) {
+            return names.filter { n -> n.split('|').joinToString(" | ") { clean(it) }.lowercase().contains(q) }
+                .sortedWith(compareBy({ it !in favorites }, { clean(it.split('|').last()).lowercase() }, { it }))
+                .map { style(it) }
+        }
+        val inside = names.filter { n -> val raw = n.split('|'); raw.size > path.size && raw.subList(0, path.size) == path }
+        val favs = (if (path.isEmpty()) names.filter { it in favorites } else inside.filter { it in favorites && it.split('|').size == path.size + 1 })
+            .sortedBy { clean(it.split('|').last()).lowercase() }
+        val folders = LinkedHashMap<String, Int>()
+        val leaves = ArrayList<String>()
+        for (n in inside) {
+            val raw = n.split('|')
+            if (raw.size == path.size + 1) leaves += n
+            else folders[raw[path.size]] = (folders[raw[path.size]] ?: 0) + 1
+        }
+        val rest = folders.entries.map { (seg, count) -> L1StyleEntry.Folder((path + seg).joinToString("|"), clean(seg), count) } +
+            leaves.filter { it !in favs }.map { style(it) }
+        return favs.map { style(it) } + rest.sortedWith(compareBy({ entryLabel(it).lowercase() }, { entryLabel(it) }))
+    }
+
+    private fun entryLabel(e: L1StyleEntry) = when (e) { is L1StyleEntry.Folder -> e.label; is L1StyleEntry.Style -> e.label }
+
+    /** The raw segments of a folder's [L1StyleEntry.Folder.path]. */
+    fun segments(path: String): List<String> = if (path.isEmpty()) emptyList() else path.split('|')
+}
+
+/** Brief P8b item 4: the style thumbnails' cache key: the style, the photo, and the state of its edit. */
+object L1StyleKeys {
+    /**
+     * [photo]: the photo's file (and version); [edit]: a hash of the edit's state (history end, items, every
+     * module's parameters): a change of any of them asks for a new thumbnail.
+     */
+    fun key(style: String, photo: String, edit: Int): String = "$photo\u0000$style\u0000${Integer.toHexString(edit)}"
+
+    /** The edit's state as a number: the history's end and items and the modules (with their parameters). */
+    fun editHash(historyEnd: Int, items: List<Any>, modules: List<Any>): Int = 31 * (31 * historyEnd + items.hashCode()) + modules.hashCode()
+}

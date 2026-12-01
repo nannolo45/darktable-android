@@ -88,3 +88,65 @@ class P8bL1ListsTest {
         assertEquals(0, L1HistoryFold.scrubStep(0.7f, 0))
     }
 }
+
+/** Brief P8b item 4: the styles grid's folders and the thumbnails' cache keys. */
+class P8bL1StylesTest {
+    private val names = listOf(
+        "_l10n_darktable|_l10n_film|portra", "_l10n_darktable|_l10n_film|velvia", "_l10n_darktable|_l10n_bw|silver",
+        "_l10n_darktable|plain", "my look", "Alpha", "packs|warm|soft", "packs|cool",
+    )
+
+    @Test
+    fun topLevel() {
+        val e = L1StyleTree.entries(names, emptyList(), setOf("packs|cool"))
+        // the favourite first, then folders and styles by name
+        assertEquals(L1StyleEntry.Style("packs|cool", "cool", true), e[0])
+        assertEquals(listOf("Alpha", "darktable", "my look", "packs"), e.drop(1).map {
+            when (it) { is L1StyleEntry.Folder -> it.label; is L1StyleEntry.Style -> it.label }
+        })
+        assertEquals(L1StyleEntry.Folder("_l10n_darktable", "darktable", 4), e[2])
+        assertEquals(L1StyleEntry.Folder("packs", "packs", 2), e[4])
+    }
+
+    @Test
+    fun insideFolders() {
+        val dt = L1StyleTree.entries(names, L1StyleTree.segments("_l10n_darktable"), emptySet())
+        assertEquals(listOf(L1StyleEntry.Folder("_l10n_darktable|_l10n_bw", "bw", 1), L1StyleEntry.Folder("_l10n_darktable|_l10n_film", "film", 2),
+            L1StyleEntry.Style("_l10n_darktable|plain", "plain", false)), dt)
+        val film = L1StyleTree.entries(names, L1StyleTree.segments("_l10n_darktable|_l10n_film"), setOf("_l10n_darktable|_l10n_film|velvia"))
+        assertEquals(listOf("velvia", "portra"), film.map { (it as L1StyleEntry.Style).label })
+        assertTrue((film[0] as L1StyleEntry.Style).favorite)
+        // every style is reached exactly once through the folders
+        fun walk(path: List<String>): List<String> = L1StyleTree.entries(names, path, emptySet()).flatMap {
+            when (it) { is L1StyleEntry.Folder -> walk(L1StyleTree.segments(it.path)); is L1StyleEntry.Style -> listOf(it.name) }
+        }
+        assertEquals(names.sorted(), walk(emptyList()).sorted())
+        val counts = L1StyleTree.entries(names, emptyList(), emptySet()).filterIsInstance<L1StyleEntry.Folder>()
+        for (f in counts) assertEquals(f.count, walk(L1StyleTree.segments(f.path)).size)
+    }
+
+    @Test
+    fun filterIsFlat() {
+        val e = L1StyleTree.entries(names, emptyList(), setOf("_l10n_darktable|_l10n_film|velvia"), filter = "film")
+        assertEquals(listOf("_l10n_darktable|_l10n_film|velvia", "_l10n_darktable|_l10n_film|portra"), e.map { (it as L1StyleEntry.Style).name })
+        assertEquals(listOf("packs|warm|soft"), L1StyleTree.entries(names, emptyList(), emptySet(), " SOFT ").map { (it as L1StyleEntry.Style).name })
+    }
+
+    @Test
+    fun cacheKeys() {
+        val h1 = L1StyleKeys.editHash(3, listOf("a", "b", "c"), listOf(1, 2))
+        val k = L1StyleKeys.key("portra", "IMG_1.RAF", h1)
+        assertEquals(k, L1StyleKeys.key("portra", "IMG_1.RAF", L1StyleKeys.editHash(3, listOf("a", "b", "c"), listOf(1, 2))))
+        // another style, photo, history end, items or parameters: another key
+        val others = listOf(
+            L1StyleKeys.key("velvia", "IMG_1.RAF", h1), L1StyleKeys.key("portra", "IMG_2.RAF", h1),
+            L1StyleKeys.key("portra", "IMG_1.RAF", L1StyleKeys.editHash(2, listOf("a", "b", "c"), listOf(1, 2))),
+            L1StyleKeys.key("portra", "IMG_1.RAF", L1StyleKeys.editHash(3, listOf("a", "b"), listOf(1, 2))),
+            L1StyleKeys.key("portra", "IMG_1.RAF", L1StyleKeys.editHash(3, listOf("a", "b", "c"), listOf(1, 3))),
+        )
+        for (o in others) assertTrue(o != k)
+        assertEquals(others.size, others.toSet().size)
+        // a style name that holds the separator of another field cannot meet another key
+        assertTrue(L1StyleKeys.key("a", "b\u0000c", 1) != L1StyleKeys.key("a\u0000b", "c", 1))
+    }
+}

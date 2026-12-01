@@ -83,6 +83,7 @@ Brief: the brief (`docs/briefs/`) that introduced it.
 | C57 | p6ihand | dtb_test_p6i.c, tools/p6i-liquify-xmp.py | P6i | a liquify history written outside the bridge (hand-packed parameters appended to the test edit): nodes read as written, parameters byte for byte after the bridge's XMP write, darktable-cli on both files equals the bridge |
 | C58 | p8corient | dtb_test_p8c.c, tools/p8c-orient-fixtures.py | P8c | EXIF orientation 6 and 8: a JPEG made in the test and copies of the test CR2 with the IFD0 orientation tag set, opened with no XMP, the desktop test XMP (flip "auto") and that XMP without its flip entry: full render, preview pipe and export portrait and upright (export tag 1 or none), equal to darktable-cli; the bridge's XMP after a change renders the same in darktable-cli |
 | C59 | p8ameta | dtb_test_p8a.c | P8a | dtb_metadata_set / dtb_metadata_get without a session: rating, colour labels, tags, the metadata editor's fields written to a new sidecar and to a copy of the test edit; darktable re-reading the files (a session and metadata_get) sees them; the edit's history unchanged; partial updates; refusals change nothing; a guarded sidecar never rewritten; RAW unchanged; time per photo |
+| C60 | stylecancel | dtb_test.c | P8b | a style applied inside a history group that is cancelled: history and modules as before, no redo step, no `darktable|style|` tag and the change timestamp of before in the XMP; kept: tagged; undo of it keeps the tag as desktop does |
 
 ## Shared ids
 

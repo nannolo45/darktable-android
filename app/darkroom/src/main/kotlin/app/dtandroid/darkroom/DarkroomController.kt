@@ -2912,6 +2912,9 @@ class DarkroomController(
     /** The export screen's settings and the export under way (Exports.kt). */
     val exports: Exports by lazy { Exports(this) }
 
+    /** Brief P8b: the l1 styles grid's thumbnails and the style preview on the photo (L1StylePreview.kt). */
+    val l1Styles: L1StylePreview by lazy { L1StylePreview(this) }
+
     /** Brief P8b: the lightcraft-style darkroom's choices (divider stop, bottom bar, views) and its full-photo state. */
     val l1: L1Store by lazy { L1Store() }
 

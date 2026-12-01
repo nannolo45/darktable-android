@@ -75,15 +75,18 @@ internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live
         }
         val list: @Composable (Modifier) -> Unit = { m -> ModuleList(controller, s, live, tablet = false, modifier = m, l1 = true) }
         when {
-            // the module alone, the quick access panel, a search: the list as today
-            opened || view == L1ModulesView.LIST || s.search.isNotEmpty() -> list(Modifier.weight(1f))
+            // the module alone: the list as today
+            opened || view == L1ModulesView.LIST -> list(Modifier.weight(1f))
+            // a search shows its modules as tiles or rows, without the groups
             view == L1ModulesView.GRID -> Column(Modifier.weight(1f).fillMaxWidth()) {
-                GroupChips(controller, s)
-                if (s.group == GroupTab.Quick) list(Modifier.weight(1f)) else ModuleTiles(controller, s, Modifier.weight(1f))
+                val searching = s.search.isNotEmpty()
+                if (!searching) GroupChips(controller, s)
+                if (s.group == GroupTab.Quick && !searching) list(Modifier.weight(1f)) else ModuleTiles(controller, s, Modifier.weight(1f))
             }
             else -> Row(Modifier.weight(1f).fillMaxWidth()) {
+                val searching = s.search.isNotEmpty()
                 GroupRail(controller, s)
-                if (s.group == GroupTab.Quick) list(Modifier.weight(1f)) else ModuleRows(controller, s, Modifier.weight(1f))
+                if (s.group == GroupTab.Quick && !searching) list(Modifier.weight(1f)) else ModuleRows(controller, s, Modifier.weight(1f))
             }
         }
     }
@@ -146,13 +149,19 @@ private fun sectionIcon(sec: L1Section): DtIcon = when (sec.tab) {
 }
 
 /** How many instances of [m]'s module there are (×n on its tile when more than one). */
+/**
+ * A tile's or rail row's name: the module's, with the instance's name when it is the user's (an instance named after
+ * an auto-applied built-in preset, "_builtin_…", shows the module's name only).
+ */
+private fun tileName(m: ModuleInstance): String = if (m.instanceName.isEmpty() || m.instanceName.startsWith("_builtin_")) m.name else fullName(m)
+
 private fun instances(s: DarkroomState, m: ModuleInstance): Int = s.modules.count { it.op == m.op && !it.hidden }
 
 private fun masked(s: DarkroomState, m: ModuleInstance): Boolean = m.supportsBlending && Masks.indicated(s.maskModes[m.key])
 
 /** A tap opens [m] alone; a long press switches it on or off (where it can be switched and the photo is writable). */
 private fun Modifier.moduleTouch(controller: DarkroomController, s: DarkroomState, m: ModuleInstance): Modifier {
-    val name = fullName(m)
+    val name = tileName(m)
     val canPower = m.canSwitch && !s.readOnly
     val open = { controller.showModule(m.key) }
     val power = { controller.launch { setEnabled(m.key, !m.enabled) }; Unit }
@@ -200,7 +209,7 @@ private fun ModuleTile(controller: DarkroomController, s: DarkroomState, m: Modu
             val n = instances(s, m)
             if (n > 1) DtText("×$n", DtTheme.type.tiny, c.textMuted)
         }
-        DtText(fullName(m), DtTheme.type.small, if (on) c.textBright else c.text, Modifier.align(Alignment.BottomStart), maxLines = 2)
+        DtText(tileName(m), DtTheme.type.small, if (on) c.textBright else c.text, Modifier.align(Alignment.BottomStart), maxLines = 2)
     }
 }
 
@@ -240,7 +249,7 @@ private fun ModuleRows(controller: DarkroomController, s: DarkroomState, modifie
                 horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
             ) {
                 DtIconImage(DtIcon.Power, null, if (!m.canSwitch) c.textDisabled else if (on) c.accent else c.textMuted, DtTheme.sizes.icon)
-                DtText(fullName(m), DtTheme.type.body, if (on) c.textBright else c.text, Modifier.weight(1f))
+                DtText(tileName(m), DtTheme.type.body, if (on) c.textBright else c.text, Modifier.weight(1f))
                 if (masked(s, m)) DtIconImage(DtIcon.Mask, null, c.text, DtTheme.sizes.icon)
                 val n = instances(s, m)
                 if (n > 1) DtText("×$n", DtTheme.type.tiny, c.textMuted)

@@ -55,6 +55,7 @@
  *   p6hdiffuse                  C54: P6h, see dtb_test_p6h.c
  *   p6iliquify, p6ihand         C55, C57: P6i, see dtb_test_p6i.c
  *   p8ameta                     C59: P8a, see dtb_test_p8a.c
+ *   stylecancel                 C60: P8b, a style tried on in a cancelled history group leaves no trace
  *   memory                         C34: P4a, see dtb_test_p4a.c
  *   exportprog                     C27: P3g export progress and cancel, see dtb_test_p3g.c
  *   snaphist                       C28: P3h render of another history position, see dtb_test_p3h.c
@@ -2703,6 +2704,106 @@ static void render_to(const char *outdir, const char *name)
   free(buf);
 }
 
+/* C60 (brief P8b): a style tried on inside a history group and cancelled
+ * leaves no trace: the history as before, and in the XMP no
+ * "darktable|style|" tag and the change timestamp of before. Kept: the tag is
+ * there. Undo of a kept style keeps the tag, as desktop's undo does. */
+static gchar *p8b_xmp_attr(const char *text, const char *attr)
+{
+  const char *p = text ? strstr(text, attr) : NULL;
+  if(!p) return g_strdup("(absent)");
+  p += strlen(attr);
+  if(*p == '=') p++;
+  if(*p == '"') p++;
+  const char *q = strchr(p, '"');
+  return q ? g_strndup(p, q - p) : g_strdup("(unterminated)");
+}
+
+static gchar *p8b_write_read_xmp(const char *outdir, const char *name)
+{
+  char *f = path_join(outdir, name);
+  MUST(dtb_xmp_write(f));
+  gchar *t = NULL;
+  g_file_get_contents(f, &t, NULL, NULL);
+  return t;
+}
+
+static int cmd_stylecancel(const char *raw, const char *xmp, const char *outdir)
+{
+  (void)xmp;
+  const char *style_file = getenv("DTB_TEST_STYLE");
+  CHECK(style_file && g_file_test(style_file, G_FILE_TEST_IS_REGULAR), "DTB_TEST_STYLE not set or missing");
+  if(!style_file) return 1;
+  gchar *paths = g_strdup_printf("[\"%s\"]", style_file);
+  char *s = NULL;
+  MUST(dtb_styles_import(paths, 1, &s));
+  g_free(paths);
+  JsonNode *im = jparse_owned(s);
+  JsonArray *imported = json_object_get_array_member(json_node_get_object(im), "imported");
+  CHECK(imported && json_array_get_length(imported) == 1, "the style was not imported");
+  if(!imported || json_array_get_length(imported) != 1) return 1;
+  gchar *name = g_strdup(json_object_get_string_member(json_array_get_object_element(imported, 0), "name"));
+  json_node_unref(im);
+  fprintf(stdout, "RESULT style '%s'\n", name);
+
+  MUST(dtb_open(raw, NULL));
+  MUST(dtb_param_set("exposure", 0, "exposure", "0.4"));
+  MUST(dtb_history_seal());
+  int e0 = 0;
+  const int n0 = history_count(&e0);
+  char *mods0 = get_modules_str();
+  gchar *x0 = p8b_write_read_xmp(outdir, "p8b_before.xmp");
+  CHECK(x0 && !strstr(x0, "darktable|style|"), "the photo has a style tag before the test");
+  gchar *stamp0 = p8b_xmp_attr(x0, "darktable:change_timestamp");
+  g_usleep(1100000); // a change now would have another timestamp (seconds)
+
+  // tried on and cancelled
+  MUST(dtb_history_group_begin());
+  MUST(dtb_style_apply(name, "append"));
+  int e1 = 0;
+  const int n1 = history_count(&e1);
+  CHECK(n1 > n0, "the style added nothing (%d -> %d)", n0, n1);
+  MUST(dtb_history_group_end(0));
+  int e2 = 0;
+  const int n2 = history_count(&e2);
+  char *mods2 = get_modules_str();
+  CHECK(n2 == n0 && e2 == e0, "a cancelled group left history items (%d/%d -> %d/%d)", n0, e0, n2, e2);
+  CHECK(!strcmp(mods0, mods2), "a cancelled group changed the modules");
+  gchar *x1 = p8b_write_read_xmp(outdir, "p8b_cancelled.xmp");
+  gchar *stamp1 = p8b_xmp_attr(x1, "darktable:change_timestamp");
+  CHECK(x1 && !strstr(x1, "darktable|style|"), "a cancelled style left its tag in the XMP");
+  CHECK(!strcmp(stamp0, stamp1), "a cancelled style changed the change timestamp (%s -> %s)", stamp0, stamp1);
+  fprintf(stdout, "RESULT cancelled: history %d -> %d -> %d items, change timestamp %s -> %s\n", n0, n1, n2, stamp0, stamp1);
+  {
+    char *u = NULL;
+    MUST(dtb_undo_state(&u));
+    fprintf(stdout, "RESULT undo state after the cancel: %s\n", u);
+    CHECK(strstr(u, "\"can_redo\":false") != NULL || strstr(u, "\"can_redo\": false") != NULL, "a cancelled group left a redo step");
+    dtb_free(u);
+  }
+
+  // kept: one undo step, tagged as desktop tags it
+  MUST(dtb_history_group_begin());
+  MUST(dtb_style_apply(name, "append"));
+  MUST(dtb_history_group_end(1));
+  int e3 = 0;
+  CHECK(history_count(&e3) == n1, "the kept group differs from the tried one");
+  gchar *x2 = p8b_write_read_xmp(outdir, "p8b_kept.xmp");
+  CHECK(x2 && strstr(x2, "darktable|style|") != NULL, "a kept style has no tag in the XMP");
+  // undo: the history goes back, the tag stays (desktop's undo, libs/history.c, keeps tags)
+  MUST(dtb_undo());
+  int e4 = 0;
+  CHECK(history_count(&e4) == n0, "undo of the kept style is not one step");
+  gchar *x3 = p8b_write_read_xmp(outdir, "p8b_undone.xmp");
+  CHECK(x3 && strstr(x3, "darktable|style|") != NULL, "undo dropped the style tag (desktop keeps it)");
+  fprintf(stdout, "RESULT kept: tagged; undone: history %d items, tag kept as on desktop\n", n0);
+
+  g_free(x0); g_free(x1); g_free(x2); g_free(x3); g_free(stamp0); g_free(stamp1);
+  dtb_free(mods0); dtb_free(mods2); g_free(name);
+  MUST(dtb_close());
+  return g_fail;
+}
+
 /* DTB_TEST_STYLE: a public style file (darktable's example styles,
  * share/darktable/styles); run_tests.sh passes one */
 static int cmd_styles(const char *raw, const char *xmp, const char *outdir)
@@ -3297,7 +3398,7 @@ int main(int argc, char **argv)
       { "cost", cmd_cost }, { "drag", cmd_drag },
       { "e1", cmd_e1 }, { "presets", cmd_presets }, { "persist", cmd_persist },
       { "styles", cmd_styles }, { "actions2", cmd_actions2 }, { "defedit", cmd_defedit }, { "times", cmd_times },
-      { "bypass", cmd_bypass }, { "undohash", cmd_undohash }, { "pickers", cmd_pickers }, { "coords", cmd_coords }, { "blend", cmd_blend }, { "masks", cmd_masks }, { "maskshow", cmd_maskshow }, { "masks_desktop", cmd_masks_desktop }, { "masktree", cmd_masktree }, { "exportprog", cmd_exportprog }, { "snaphist", cmd_snaphist }, { "undomask", cmd_undomask }, { "copypaste", cmd_copypaste }, { "shared", cmd_shared }, { "retouch", cmd_retouch }, { "perspective", cmd_perspective }, { "memory", cmd_memory }, { "resources", cmd_resources }, { "resources1", cmd_resources1 }, { "opencl", cmd_opencl }, { "rtfocus", cmd_rtfocus }, { "pickwork", cmd_pickwork }, { "diffpreset", cmd_diffpreset }, { "opencl_lib", cmd_opencl_lib }, { "modaudit", cmd_modaudit }, { "wbsettings", cmd_wbsettings }, { "gradoffset", cmd_gradoffset }, { "lut3dfiles", cmd_lut3dfiles }, { "lensbyhand", cmd_lensbyhand }, { "colordialog", cmd_colordialog }, { "graphs", cmd_graphs }, { "p6gactions", cmd_p6gactions }, { "p6hhistory", cmd_p6hhistory }, { "p6hchecker", cmd_p6hchecker }, { "p6hnega", cmd_p6hnega }, { "p6hdiffuse", cmd_p6hdiffuse }, { "p6iliquify", cmd_p6iliquify }, { "p6ihand", cmd_p6ihand }, { "p8corient", cmd_p8corient }, { "p8ameta", cmd_p8ameta },
+      { "bypass", cmd_bypass }, { "undohash", cmd_undohash }, { "pickers", cmd_pickers }, { "coords", cmd_coords }, { "blend", cmd_blend }, { "masks", cmd_masks }, { "maskshow", cmd_maskshow }, { "masks_desktop", cmd_masks_desktop }, { "masktree", cmd_masktree }, { "exportprog", cmd_exportprog }, { "snaphist", cmd_snaphist }, { "undomask", cmd_undomask }, { "copypaste", cmd_copypaste }, { "shared", cmd_shared }, { "retouch", cmd_retouch }, { "perspective", cmd_perspective }, { "memory", cmd_memory }, { "resources", cmd_resources }, { "resources1", cmd_resources1 }, { "opencl", cmd_opencl }, { "rtfocus", cmd_rtfocus }, { "pickwork", cmd_pickwork }, { "diffpreset", cmd_diffpreset }, { "opencl_lib", cmd_opencl_lib }, { "modaudit", cmd_modaudit }, { "wbsettings", cmd_wbsettings }, { "gradoffset", cmd_gradoffset }, { "lut3dfiles", cmd_lut3dfiles }, { "lensbyhand", cmd_lensbyhand }, { "colordialog", cmd_colordialog }, { "graphs", cmd_graphs }, { "p6gactions", cmd_p6gactions }, { "p6hhistory", cmd_p6hhistory }, { "p6hchecker", cmd_p6hchecker }, { "p6hnega", cmd_p6hnega }, { "p6hdiffuse", cmd_p6hdiffuse }, { "p6iliquify", cmd_p6iliquify }, { "p6ihand", cmd_p6ihand }, { "p8corient", cmd_p8corient }, { "p8ameta", cmd_p8ameta }, { "stylecancel", cmd_stylecancel },
     };
     for(size_t i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++)
       if(!strcmp(cmd, cmds[i].name)) r = cmds[i].f(argv[3], argv[4], argv[5]);
