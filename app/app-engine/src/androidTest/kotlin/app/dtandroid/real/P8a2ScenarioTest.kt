@@ -118,7 +118,12 @@ class P8a2ScenarioTest {
             val s = AppHost.schema.modules.getValue("exposure").allControls().filterIsInstance<Control.Slider>().first { it.label == "exposure" }
             c.setSlider(InstanceKey("exposure", 0), s.binding, 1.4, false)  // not 0.7: the scene-referred default already is +0.7 EV
         }
-        waitFor("history grew") { c.state.value.history.items.size > before }
+        // darktable merges a change into the top history item when it is the same module: wait for the value itself
+        waitFor("exposure changed") {
+            c.state.value.modules.firstOrNull { it.key == InstanceKey("exposure", 0) }?.params?.get("exposure")
+                ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() }?.let { kotlin.math.abs(it - 1.4) < 1e-3 } == true
+        }
+        TestFiles.record(res, "history_items", "$before -> ${c.state.value.history.items.size}")
         scenario!!.onActivity { it.vm.leaveDarkroom() }
         waitFor("back in the lighttable") { var s: Screen? = null; scenario!!.onActivity { s = it.vm.screen.value }; s == Screen.GRID }
         waitFor("a edited in the index") { AppLibrary.index.get(a.path, 0)?.edited == true }
