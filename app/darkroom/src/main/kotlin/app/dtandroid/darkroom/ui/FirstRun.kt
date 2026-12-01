@@ -51,7 +51,7 @@ class FirstRunActions(
 fun FirstRunScreen(ui: FirstRunUi, a: FirstRunActions, modifier: Modifier = Modifier) {
     val c = DtTheme.colors
     Column(modifier.fillMaxSize().background(c.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.l, vertical = DtTheme.space.s), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s), verticalAlignment = Alignment.CenterVertically) {
             DtText("${ui.step + 1} of ${FirstRunUi.STEPS}", DtTheme.type.small, c.textMuted,
                 Modifier.weight(1f).semantics { contentDescription = "first run step ${ui.step + 1}" })
             if (ui.step < FirstRunUi.STEPS - 1) DtTextButton("skip", a.onSkip, compact = true)

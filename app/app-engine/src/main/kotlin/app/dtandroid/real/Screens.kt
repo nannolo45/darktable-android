@@ -72,7 +72,7 @@ internal fun Page(content: @Composable () -> Unit) {
 @Composable
 internal fun TopBar(title: String, buttons: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.l, vertical = DtTheme.space.s),
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
     ) {

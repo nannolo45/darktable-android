@@ -103,7 +103,7 @@ fun SnapshotsSection(controller: DarkroomController, s: DarkroomState) {
                         Modifier.weight(1f).height(DtTheme.sizes.touch)
                             .clickable(role = Role.Button) { controller.selectSnapshot(sn.id) }
                             .semantics { selected = sel; stateDescription = if (sel) "shown" else "not shown" }
-                            .padding(horizontal = DtTheme.space.l),
+                            .padding(horizontal = DtTheme.space.panel),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         DtText(sn.name, DtTheme.type.body, if (sel) c.textBright else c.text)
