@@ -361,10 +361,14 @@ class DtTokens(source: TokenSource) {
          * Brief PUI2a: the tokens of a skin (its files on top of tokens.json, in order; brief PUI3a: `l1` stacks two),
          * then an override file's text.
          */
-        fun load(skin: Skin, overrideJson: String? = null, loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens {
+        fun load(skin: Skin, overrideJson: String? = null, loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens =
+            load(skin, false, overrideJson, loader)
+
+        /** Brief P8d item 8: a skin in dark or [light] mode (the light file of the skin goes on top, before an override). */
+        fun load(skin: Skin, light: Boolean, overrideJson: String? = null, loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens {
             val base = loader.getResourceAsStream("dtandroid/theme/tokens.json")?.use { it.readBytes().decodeToString() }
                 ?: throw TokenException("tokens.json is not packed into the app")
-            val layers = skin.files.map { f ->
+            val layers = (skin.files + if (light) listOf(skin.lightFile) else emptyList()).map { f ->
                 loader.getResourceAsStream("dtandroid/theme/$f")?.use { it.readBytes().decodeToString() }
                     ?: throw TokenException("$f is not packed into the app")
             } + listOfNotNull(overrideJson)
@@ -374,17 +378,29 @@ class DtTokens(source: TokenSource) {
 }
 
 /**
- * The interface skins (brief PUI2a); [key] is the stored value of the app setting `interface`, [files] the token
- * files loaded on top of tokens.json, in order, and [label] the name the settings screen shows.
+ * The interface skins (brief PUI2a; brief P8d item 8: two of them). [key] is the stored value of the app setting
+ * `interface`, [files] the token files loaded on top of tokens.json, in order, [lightFile] the light mode's colours on top
+ * of those, and [label] the name the settings screen shows. "modern" is the phone darkroom (brief PUI3a's l1 layout on
+ * the modern colours); the first modern skin (panels layout, M1 colours) is gone, and its stored value opens this one.
  */
-enum class Skin(val key: String, val files: List<String>, val label: String) {
-    DARKTABLE("darktable", emptyList(), "darktable"),
-    MODERN("modern", listOf("modern-tokens.json"), "modern"),
-    /** brief PUI3a: the modern skin's tokens and l1-tokens.json; the darkroom's second phone layout */
-    L1("l1", listOf("modern-tokens.json", "l1-tokens.json"), "touch");
+enum class Skin(val key: String, val files: List<String>, val lightFile: String, val label: String) {
+    DARKTABLE("darktable", emptyList(), "light-tokens.json", "darktable"),
+    MODERN("modern", listOf("modern-tokens.json", "l1-tokens.json"), "modern-light-tokens.json", "modern");
 
     companion object {
-        fun fromKey(k: String?): Skin = entries.firstOrNull { it.key == k } ?: DARKTABLE
+        /** stored values: "darktable", "modern"; brief P8d: "l1" (the phone darkroom's first name) is modern too */
+        fun fromKey(k: String?): Skin = when (k) { "modern", "l1" -> MODERN; else -> DARKTABLE }
+    }
+}
+
+/** Brief P8d item 8: the app setting `theme`: dark (the default), light, or as the system is set. */
+enum class ThemeMode(val key: String, val label: String) {
+    DARK("dark", "dark"), LIGHT("light", "light"), SYSTEM("system", "follow system");
+
+    fun light(systemDark: Boolean): Boolean = this == LIGHT || (this == SYSTEM && !systemDark)
+
+    companion object {
+        fun fromKey(k: String?): ThemeMode = entries.firstOrNull { it.key == k } ?: DARK
     }
 }
 

@@ -46,7 +46,7 @@ class PhoneVersionsScreenshots : ScreenshotBase() {
     @Test fun modernSkin() = sheet(DtTokens.load(Skin.MODERN), "phone-versions-modern")
 
     @Test fun l1MoreHasDuplicate() {
-        val c = show(tokens = DtTokens.load(Skin.L1), group = null) { versionHost = object : VersionHost {} }
+        val c = show(tokens = DtTokens.load(Skin.MODERN), group = null) { versionHost = object : VersionHost {} }
         compose.onNodeWithContentDescription("more").performClick()
         compose.waitForIdle()
         // brief P8b section 5: l1's ⋮ is the file menu; its "versions" row opens the same sheet as "duplicate…"

@@ -76,10 +76,10 @@ abstract class P3eBandsScreens : ScreenshotBase() {
         compose.onNodeWithContentDescription("band graph", substring = true).assertExists()
         settle(c)
         // the l1 panel is a short window on the module: its editor is looked at scrolled to the brush radius
-        if (skin == Skin.L1) scrollTo(hasContentDescription("brush radius"))
+        if (skin == Skin.MODERN) scrollTo(hasContentDescription("brush radius"))
         capture("$name-p3eb-$op-${skinName(skin)}")
         // colour zones: the rest of the panel, scrolled to its last row
-        if (op == "colorzones" && skin != Skin.L1) {
+        if (op == "colorzones" && skin != Skin.MODERN) {
             scrollTo(hasText("interpolation method"))
             capture("$name-p3eb-$op-options-${skinName(skin)}")
         }
@@ -175,8 +175,8 @@ class PhoneBandsScreenshots : P3eBandsScreens() {
     @Test fun colorZonesModern() = band("phone", "colorzones", 2, Skin.MODERN)
     @Test fun colorEqualizerDarktable() = band("phone", "colorequal", 1, Skin.DARKTABLE)
     @Test fun colorEqualizerModern() = band("phone", "colorequal", 1, Skin.MODERN)
-    @Test fun contrastEqualizerL1() = band("phone-l1", "atrous", 0, Skin.L1)
-    @Test fun colorZonesL1() = band("phone-l1", "colorzones", 2, Skin.L1)
+    @Test fun contrastEqualizerL1() = band("phone-l1", "atrous", 0, Skin.MODERN)
+    @Test fun colorZonesL1() = band("phone-l1", "colorzones", 2, Skin.MODERN)
     @Test fun dragAndReset() = dragByTouch("phone")
     @Test fun colorZonesNodes() = zonesNodes("phone")
 }

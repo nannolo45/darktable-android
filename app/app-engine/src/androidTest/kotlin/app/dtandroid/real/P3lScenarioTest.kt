@@ -180,7 +180,7 @@ class P3lScenarioTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario!!.moveToState(Lifecycle.State.RESUMED)
         scenario!!.onActivity { a ->
-            a.vm.show(Screen.LIBRARY)
+            a.vm.show(Screen.GRID)
             a.vm.openSharedReview(s.origin)
             a.vm.openSharedDialog(row)
         }

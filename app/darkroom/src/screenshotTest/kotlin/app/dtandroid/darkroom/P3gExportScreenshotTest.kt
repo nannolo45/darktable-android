@@ -63,7 +63,7 @@ class PhoneExportScreenshots : P3gExportScreens() {
     @Test fun doneModern() = shot("done", Skin.MODERN, doneJob())
     @Test fun indicatorDarktable() = indicator(Skin.DARKTABLE)
     @Test fun indicatorModern() = indicator(Skin.MODERN)
-    @Test fun indicatorL1() = indicator(Skin.L1)
+    @Test fun indicatorL1() = indicator(Skin.MODERN)
 
     @Test fun lplAvailableDarktable() = lplShot("lpl-available", Skin.DARKTABLE, LplOffer.Available, null)
     @Test fun lplAvailableModern() = lplShot("lpl-available", Skin.MODERN, LplOffer.Available, null)

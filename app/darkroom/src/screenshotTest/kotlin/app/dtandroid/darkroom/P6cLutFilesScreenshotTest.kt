@@ -60,5 +60,5 @@ class P6cLutFilesScreenshotTest {
 
     @Test fun darktable() = shot(DtTokens.load(), "phone-darktable-p6c-01-lut-files")
     @Test fun modern() = shot(DtTokens.load(Skin.MODERN), "phone-modern-p6c-01-lut-files")
-    @Test fun l1() = shot(DtTokens.load(Skin.L1), "phone-l1-p6c-01-lut-files")
+    @Test fun l1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p6c-01-lut-files")
 }

@@ -18,8 +18,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import app.dtandroid.darkroom.ui.PhotoList
-import app.dtandroid.darkroom.ui.PhotoListScreen
 import app.dtandroid.darkroom.ui.SharedBanner
 import app.dtandroid.darkroom.ui.SharedConflictDialog
 import app.dtandroid.darkroom.ui.SharedDeletionDialog
@@ -102,15 +100,13 @@ class P3lSharedScreenshotTest {
         for (skin in Skin.entries) {
             var reviewed = 0
             skinned(skin) {
-                PhotoListScreen(
-                    title = "dt-android",
-                    sections = listOf(PhotoList.Section("s", "LightPhotoLibrary", line = "this phone is \"Phone\" · connected")),
-                    menu = listOf(app.dtandroid.darkroom.HostAction("LightPhotoLibrary server…") {}),
+                // brief P8d item 1: the banner sits on the lighttable (the photo list and its menu dot are gone)
+                app.dtandroid.darkroom.ui.LighttableScreen(
+                    app.dtandroid.darkroom.ui.LighttableUi(lpl = app.dtandroid.darkroom.ui.LplLine("this phone is \"Phone\" · connected", null)),
+                    app.dtandroid.darkroom.ui.LighttableActions(),
                     banner = { SharedBanner(text, { reviewed++ }, null) },
-                    menuDot = true,
                 )
             }
-            compose.onNodeWithContentDescription("something waits").assertExists()
             compose.onNodeWithText("Review").performClick()
             assertEquals(1, reviewed)
             compose.onRoot().captureRoboImage(File(outDir, "phone-p3l-01-banner-${skin.key}.png").path)

@@ -32,9 +32,9 @@ class PUI3aL1ModelTest {
 
     @Test
     fun skinL1SwitchesTheLayoutAndRoundTrips() {
-        assertEquals(Skin.L1, Skin.fromKey(Skin.L1.key))
-        assertEquals("l1", Skin.L1.key)
-        assertTrue(DtTokens.load(Skin.L1).l1.layout)
+        assertEquals(Skin.MODERN, Skin.fromKey(Skin.MODERN.key))
+        assertEquals("l1", Skin.MODERN.key)
+        assertTrue(DtTokens.load(Skin.MODERN).l1.layout)
         assertFalse(DtTokens.load(Skin.MODERN).l1.layout)
         assertFalse(DtTokens.load().l1.layout)
     }

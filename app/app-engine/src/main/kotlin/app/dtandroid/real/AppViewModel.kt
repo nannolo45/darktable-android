@@ -42,7 +42,7 @@ import java.io.File
 
 /** Which screen the app shows. */
 /** Brief P8a: the product's screens; every one is reachable from the normal interface (listed in the P8a pull request). */
-enum class Screen { LIBRARY, GRID, FIRST_RUN, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
+enum class Screen { GRID, FIRST_RUN, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
 
 /** What the hand-off screen shows (brief P2e item 4). */
 sealed interface HandOffUi {
@@ -141,7 +141,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val v = agent.shared.views.value[o] ?: return
         val take = v.rows.filter { it.change == app.dtandroid.lpl.SharedRow.Change.NEW || it.change == app.dtandroid.lpl.SharedRow.Change.CHANGED }.map { it.meta.id }.toSet()
         _sharedReview.value = SharedReviewUi(o, app.dtandroid.darkroom.ui.SharedUi.Review(v.rows, take))
-        _screen.value = Screen.LIBRARY
+        _screen.value = Screen.GRID
     }
 
     fun closeSharedReview() { _sharedReview.value = null }
@@ -287,7 +287,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Brief P8a: where "done" in the darkroom goes back to (the list, or the library's grid). */
-    private var darkroomReturn = Screen.LIBRARY
+    private var darkroomReturn = Screen.GRID
 
     /** Brief P8a: open a photo of the library's grid; the darkroom's series is the grid's photos, in its order. */
     /** Brief P8a-2: the photo the lighttable's "darkroom" opens again (the last one opened from it, while it exists). */
@@ -329,7 +329,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** "done" and back: the edit is written to the photo's sidecar in the working folder, then the library. */
     fun leaveDarkroom() {
         _screen.value = darkroomReturn
-        darkroomReturn = Screen.LIBRARY
+        darkroomReturn = Screen.GRID
         // brief P8a: a photo of the library index: its folder is read again after the darkroom wrote the sidecar
         val left = current()
         // brief P3k: the photo's sync goes on if the app leaves the screen right after "done": the sync service is
@@ -416,7 +416,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val r = agent.record(p.first, p.second) ?: return "not on this phone"
         return when {
             r.readOnly -> app.dtandroid.lpl.UserText.NEWER_DARKTABLE
-            controller.state.value.lastEdit == app.dtandroid.darkroom.ui.PhotoList.NOT_SYNCED_HERE || agent.isDirty(r) -> "not synced yet"
+            controller.state.value.lastEdit == app.dtandroid.darkroom.ui.SyncWords.NOT_SYNCED_HERE || agent.isDirty(r) -> "not synced yet"
             r.status == app.dtandroid.lpl.PhotoStatus.SYNCED -> "synced"
             else -> statusLine(this, r, null)
         }
@@ -534,7 +534,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         pendingRequest?.done?.complete(false)
         pendingRequest = null
         _handOff.value = null
-        _screen.value = Screen.LIBRARY
+        _screen.value = Screen.GRID
         refreshLibrary()
     }
 
@@ -649,7 +649,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val existing = prefill?.server?.let { servers.get(it) } ?: if (prefill == null) servers.list().firstOrNull() else null
         _server.value = if (existing != null) ServerForm(existing.origin.url, existing.deviceName, "", existing.origin, then = prefill)
                         else ServerForm(prefill?.server?.url ?: "", "", "", null, then = prefill)
-        serverReturn = Screen.LIBRARY
+        serverReturn = Screen.GRID
         _screen.value = Screen.SERVER
     }
 
@@ -729,7 +729,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Brief P8a: where the server form goes back to (the list, or the settings page it was opened from). */
-    var serverReturn: Screen = Screen.LIBRARY
+    var serverReturn: Screen = Screen.GRID
         private set
 
     /** Brief P8a: Settings › LightPhotoLibrary: one server's form, or (null) an empty form to add one. */

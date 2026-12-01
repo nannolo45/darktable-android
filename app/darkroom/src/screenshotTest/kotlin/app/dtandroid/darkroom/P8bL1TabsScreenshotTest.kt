@@ -145,7 +145,7 @@ private object L1TabNow {
     fun tab(c: DarkroomController): L1Tab = app.dtandroid.darkroom.ui.l1.L1Model.selectedTab(c.state.value, c.l1.page.value, c.l1.prefs.value.bar)
 }
 
-/** Brief P8b item 2: settings › interface › "darkroom bottom bar" with the touch skin. */
+/** Brief P8b item 2: settings › interface › "darkroom bottom bar" with the modern skin. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
@@ -160,8 +160,8 @@ class P8bBarSettingsScreenshotTest {
         var prefs by mutableStateOf(store.prefs.value)
         val actions = SettingsActions(onL1 = { change -> store.update(change); prefs = store.prefs.value })
         compose.setContent {
-            DtTheme(DtTokens.load(Skin.L1)) {
-                SettingsScreen(SettingsUi(prefs = AppPrefs(skin = Skin.L1), l1 = prefs), actions, initiallyOpen = setOf(SettingsGroup.INTERFACE))
+            DtTheme(DtTokens.load(Skin.MODERN)) {
+                SettingsScreen(SettingsUi(prefs = AppPrefs(skin = Skin.MODERN), l1 = prefs), actions, initiallyOpen = setOf(SettingsGroup.INTERFACE))
             }
         }
         compose.waitForIdle()

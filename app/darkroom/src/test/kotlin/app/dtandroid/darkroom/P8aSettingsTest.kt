@@ -24,10 +24,10 @@ class P8aSettingsTest {
         assertEquals(AppPrefs(), a.values.value)
         assertTrue(a.values.value.writeXmpNextToPhoto)
         assertTrue(a.values.value.checkFoldersOnOpen)
-        a.update { it.copy(skin = Skin.L1, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048) }
+        a.update { it.copy(skin = Skin.MODERN, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048) }
         val b = AppSettings(f)
-        assertEquals(AppPrefs(Skin.L1, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048), b.values.value)
-        assertEquals(Skin.L1, b.skin.value)
+        assertEquals(AppPrefs(Skin.MODERN, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048), b.values.value)
+        assertEquals(Skin.MODERN, b.skin.value)
         b.setSkin(Skin.MODERN)
         assertEquals(Skin.MODERN, AppSettings(f).skin.value)
         assertFalse("other values are kept by a skin change", AppSettings(f).values.value.writeXmpNextToPhoto)

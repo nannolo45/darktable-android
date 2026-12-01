@@ -110,7 +110,7 @@ class LplScenarioTest {
         change(v, 1.3)
         val t0 = System.nanoTime()
         scenario!!.onActivity { it.vm.leaveDarkroom() }   // "done"
-        assertEquals(Screen.LIBRARY, v.screen.value)
+        assertEquals(Screen.GRID, v.screen.value)
         TestFiles.record(res, "l1_done_to_list_ms", (System.nanoTime() - t0) / 1_000_000)
         waitFor("XMP and preview at LPL") { s.photos[21]!!.xmpPosts == 1 && s.photos[21]!!.previewPosts == 1 }
         TestFiles.record(res, "l1_done_to_synced_ms", (System.nanoTime() - t0) / 1_000_000)

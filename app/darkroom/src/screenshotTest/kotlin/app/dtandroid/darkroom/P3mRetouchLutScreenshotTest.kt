@@ -89,8 +89,8 @@ class PhoneP3mScreenshots : ScreenshotBase() {
 
     @Test fun retouchDarktable() = retouchShot(DtTokens.load(), "phone-darktable")
     @Test fun retouchModern() = retouchShot(DtTokens.load(Skin.MODERN), "phone-modern")
-    @Test fun retouchL1() = retouchShot(DtTokens.load(Skin.L1), "phone-l1")
+    @Test fun retouchL1() = retouchShot(DtTokens.load(Skin.MODERN), "phone-l1")
     @Test fun lutDarktable() = lutShot(DtTokens.load(), "phone-darktable")
     @Test fun lutModern() = lutShot(DtTokens.load(Skin.MODERN), "phone-modern")
-    @Test fun lutL1() = lutShot(DtTokens.load(Skin.L1), "phone-l1")
+    @Test fun lutL1() = lutShot(DtTokens.load(Skin.MODERN), "phone-l1")
 }

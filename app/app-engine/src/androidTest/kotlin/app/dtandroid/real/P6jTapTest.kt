@@ -150,7 +150,7 @@ class P6jTapTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario!!.moveToState(Lifecycle.State.RESUMED)
         var vm: AppViewModel? = null
-        scenario!!.onActivity { it.vm.show(Screen.LIBRARY); vm = it.vm }
+        scenario!!.onActivity { it.vm.show(Screen.GRID); vm = it.vm }
         return vm!!
     }
 

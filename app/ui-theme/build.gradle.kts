@@ -16,6 +16,8 @@ abstract class PackTokens : DefaultTask() {
     @get:InputFile abstract val altTokens: RegularFileProperty
     @get:InputFile abstract val modernTokens: RegularFileProperty
     @get:InputFile abstract val l1Tokens: RegularFileProperty
+    @get:InputFile abstract val lightTokens: RegularFileProperty
+    @get:InputFile abstract val modernLightTokens: RegularFileProperty
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
     @TaskAction
@@ -28,6 +30,9 @@ abstract class PackTokens : DefaultTask() {
         modernTokens.get().asFile.copyTo(out.resolve("modern-tokens.json"))
         // the l1 skin (brief PUI3a), loaded on top of modern-tokens.json when the setting `interface` is `l1`
         l1Tokens.get().asFile.copyTo(out.resolve("l1-tokens.json"))
+        // brief P8d item 8: light mode of each skin, loaded last
+        lightTokens.get().asFile.copyTo(out.resolve("light-tokens.json"))
+        modernLightTokens.get().asFile.copyTo(out.resolve("modern-light-tokens.json"))
     }
 }
 
@@ -36,6 +41,8 @@ val packTokens = tasks.register<PackTokens>("packTokens") {
     altTokens.set(layout.projectDirectory.file("alt-tokens.json"))
     modernTokens.set(layout.projectDirectory.file("modern-tokens.json"))
     l1Tokens.set(layout.projectDirectory.file("l1-tokens.json"))
+    lightTokens.set(layout.projectDirectory.file("light-tokens.json"))
+    modernLightTokens.set(layout.projectDirectory.file("modern-light-tokens.json"))
     outputDir.set(layout.buildDirectory.dir("generated/tokens"))
 }
 

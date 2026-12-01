@@ -204,7 +204,7 @@ class P5cTapTest {
         assertTrue("the style is not on the phone yet", runBlocking { e.styles() }.none { it.name == name })
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario!!.moveToState(Lifecycle.State.RESUMED)
-        scenario!!.onActivity { it.vm.show(Screen.LIBRARY) }
+        scenario!!.onActivity { it.vm.show(Screen.GRID) }
         // the banner of the photo list, its Review button, the sheet's Update button
         tapText("t1", "Review")
         tapText("t1", "Update ", substring = true)

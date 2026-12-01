@@ -34,7 +34,7 @@ abstract class P3hSnapshotScreens : ScreenshotBase() {
             takeSnapshot()
             selectSnapshot(state.value.snapshots.list.first().id)
             if (horizontal) rotateSplit()
-            if (skin != Skin.L1) setView(BottomView.HISTORY)
+            if (skin != Skin.MODERN) setView(BottomView.HISTORY)
         }
         settle(c)
         return c
@@ -65,7 +65,7 @@ abstract class P3hSnapshotScreens : ScreenshotBase() {
     }
 
     protected fun l1More() {
-        val c = setUp(Skin.L1, horizontal = false)
+        val c = setUp(Skin.MODERN, horizontal = false)
         // brief P8b: the snapshots moved with the history to l1's history tab
         compose.onNodeWithContentDescription("tool history").performClick()
         compose.waitForIdle()

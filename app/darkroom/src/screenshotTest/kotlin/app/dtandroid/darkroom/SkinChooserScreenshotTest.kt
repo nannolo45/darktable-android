@@ -29,7 +29,7 @@ import java.io.File
 
 /**
  * The About screen's "interface" row in all three skins with each choice selected (owner report: the chosen
- * skin was not visible in modern and touch). Written to build/outputs/screenshots as
+ * skin was not visible in modern and l1). Written to build/outputs/screenshots as
  * "skinrow-<skin>-<chosen>.png"; also checks that the selected colour differs from the raised colour in every skin.
  */
 @RunWith(RobolectricTestRunner::class)

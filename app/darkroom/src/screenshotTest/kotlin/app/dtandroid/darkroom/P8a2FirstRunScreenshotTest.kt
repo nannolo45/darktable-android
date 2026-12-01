@@ -44,10 +44,10 @@ class P8a2FirstRunScreenshotTest {
     @Test fun step2Modern() = shot(DtTokens.load(Skin.MODERN), "phone-modern-p8a2-10-first-run-2", ui.copy(step = 1))
     @Test fun step3Modern() = shot(DtTokens.load(Skin.MODERN), "phone-modern-p8a2-10-first-run-3", ui.copy(step = 2))
     @Test fun step4Modern() = shot(DtTokens.load(Skin.MODERN), "phone-modern-p8a2-10-first-run-4", ui.copy(step = 3))
-    @Test fun step1L1() = shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-10-first-run-1", ui.copy(step = 0))
-    @Test fun step2L1() = shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-10-first-run-2", ui.copy(step = 1))
-    @Test fun step3L1() = shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-10-first-run-3", ui.copy(step = 2))
-    @Test fun step4L1() = shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-10-first-run-4", ui.copy(step = 3))
+    @Test fun step1L1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-10-first-run-1", ui.copy(step = 0))
+    @Test fun step2L1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-10-first-run-2", ui.copy(step = 1))
+    @Test fun step3L1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-10-first-run-3", ui.copy(step = 2))
+    @Test fun step4L1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-10-first-run-4", ui.copy(step = 3))
 
     @Test fun withoutAllFilesAccess() = shot(DtTokens.load(), "phone-darktable-p8a2-10-first-run-2-no-access", FirstRunUi(step = 1))
 

@@ -207,4 +207,4 @@ class PhoneP6fModernScreenshots : P6fGraphScreens() { override val skin = Skin.M
 
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class PhoneP6fL1Screenshots : P6fGraphScreens() { override val skin = Skin.L1 }
+class PhoneP6fL1Screenshots : P6fGraphScreens() { override val skin = Skin.MODERN }
