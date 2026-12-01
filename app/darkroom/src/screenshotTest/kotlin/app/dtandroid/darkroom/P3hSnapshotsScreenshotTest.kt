@@ -26,16 +26,16 @@ abstract class P3hSnapshotScreens : ScreenshotBase() {
 
     private fun layoutName() = if (layout == DarkroomLayout.TABLET) "tablet" else "phone"
 
-    protected fun setUp(skin: Skin, horizontal: Boolean): DarkroomController {
+    protected fun setUp(skin: Skin, horizontal: Boolean, l1: Boolean = false): DarkroomController {
         // brief P8d item 8: the split view is the panels layout's; "modern" keeps the first modern skin's colours here
-        val c = show(tokens = if (skin == Skin.MODERN) panelsModernTokens() else DtTokens.load(skin), filmstrip = layout == DarkroomLayout.TABLET) {
+        val c = show(tokens = if (l1) DtTokens.load(Skin.MODERN) else if (skin == Skin.MODERN) panelsModernTokens() else DtTokens.load(skin), filmstrip = layout == DarkroomLayout.TABLET) {
             val e = TestSetup.schema.modules.getValue("exposure").allControls().filterIsInstance<Control.Slider>().first { it.label == "exposure" }
             takeSnapshot()
             setSlider(exposure, e.binding, 1.5, false)
             takeSnapshot()
             selectSnapshot(state.value.snapshots.list.first().id)
             if (horizontal) rotateSplit()
-            if (skin != Skin.MODERN) setView(BottomView.HISTORY)
+            if (!l1) setView(BottomView.HISTORY)
         }
         settle(c)
         return c
@@ -66,7 +66,7 @@ abstract class P3hSnapshotScreens : ScreenshotBase() {
     }
 
     protected fun l1More() {
-        val c = setUp(Skin.MODERN, horizontal = false)
+        val c = setUp(Skin.MODERN, horizontal = false, l1 = true)
         // brief P8b: the snapshots moved with the history to l1's history tab
         compose.onNodeWithContentDescription("tool history").performClick()
         compose.waitForIdle()
