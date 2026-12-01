@@ -2906,6 +2906,9 @@ class DarkroomController(
     /** Brief P3j: copy and paste of the history (CopyPaste.kt). */
     val copyPaste: CopyPaste by lazy { CopyPaste(this) }
 
+    /** brief P8a-2: the lighttable's style and history jobs on photos that are not open */
+    val lighttableBatch: LighttableBatch by lazy { LighttableBatch(this) }
+
     /** The export screen's settings and the export under way (Exports.kt). */
     val exports: Exports by lazy { Exports(this) }
 
