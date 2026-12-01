@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.dtandroid.darkroom.P3aCropToolTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:57:12.298Z" hostname="ip-10-0-139-41" time="8.614">
+  <properties/>
+  <testcase name="readOnlyPhotoHasNoTool" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.122"/>
+  <testcase name="doneWritesTheFrameKilledWritesNothing" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.698"/>
+  <testcase name="openingAndClosingTheToolWithoutAChangeLeavesTheXmpByteEqual" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.562"/>
+  <testcase name="aSyncWhileTheToolIsOpenWritesTheEditFromBeforeTheTool" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.285"/>
+  <testcase name="undoAndRedoWhileTheToolIsOpen" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.195"/>
+  <testcase name="historyNavigationLeavesTheToolFirst" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.286"/>
+  <testcase name="beforeWhileTheToolIsOpenChangesNothing" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.311"/>
+  <testcase name="straightenSetsTheRotationAsDesktop" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.461"/>
+  <testcase name="cropSwitchedOffStartsFromTheWholePictureWithoutABracket" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.55"/>
+  <testcase name="noChangeNoHistoryItem" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.825"/>
+  <testcase name="dragAndMoveThenLeaveWriteOneHistoryItemAndUndoBringsTheFrameBack" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.481"/>
+  <testcase name="aPinchThatStartsOnTheFrameGivesTheFrameBack" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.298"/>
+  <testcase name="marginSlidersAndTheAspectListWorkOnTheFrameInTheTool" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.194"/>
+  <testcase name="anUndoThatFailsStopsEveryWrite" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.508"/>
+  <testcase name="theToolOpensOnTheUncroppedPictureWithoutChangingTheEdit" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.286"/>
+  <testcase name="zoomedInTheToolShowsItsSharpRegion" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.361"/>
+  <testcase name="theBracketsRedoStepIsNeverOffered" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.386"/>
+  <testcase name="aSyncDuringTheBracketWaitsAndWritesTheEdit" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.783"/>
+  <testcase name="theRotationSliderTurnsThePictureThenWritesOneItem" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.555"/>
+  <testcase name="anotherModulesChangeWhileTheToolIsOpenWritesTheFrameFirst" classname="app.dtandroid.darkroom.P3aCropToolTest" time="0.465"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
