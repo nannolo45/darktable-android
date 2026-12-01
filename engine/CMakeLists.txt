@@ -113,6 +113,7 @@ add_library(dtbridge SHARED
   src/perspective.c # rotate and perspective: structure, guides, fit (P3n, 6.11)
   src/memory.c      # memory held and given back (P4a, 10)
   src/speed.c       # resources, OpenCL opt-in (P4b, 11)
+  src/library.c     # image metadata without a session, for the lighttable (P8a)
 )
 # P3n: perspective.c compiles darktable's own iop/ashift.c (unmodified) to call
 # its structure, fit and mouse functions; every symbol of it stays inside the
