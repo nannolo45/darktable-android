@@ -147,21 +147,10 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     }
 }
 
+/** brief P8d item 10: the shared section header (accent while open) */
 @Composable
-private fun GroupHeader(label: String, open: Boolean, onToggle: () -> Unit) {
-    val c = DtTheme.colors
-    Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.panelHeader).background(c.header)
-            .clickable(role = Role.Button, onClick = onToggle)
-            .semantics { contentDescription = "group $label ${if (open) "open" else "closed"}" }
-            .padding(horizontal = DtTheme.space.panel),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        DtText(label, DtTheme.type.label, c.textStrong, Modifier.weight(1f))
-        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
-    }
-    Divider()
-}
+private fun GroupHeader(label: String, open: Boolean, onToggle: () -> Unit) =
+    DtSectionHeader(label, open, "group $label ${if (open) "open" else "closed"}", onToggle)
 
 @Composable
 private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions) {

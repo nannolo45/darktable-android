@@ -215,6 +215,11 @@ class DtSizes(t: TokenSource) {
     val moduleGap = t.dp("size.moduleGap")
     val moduleSeparator = t.dp("size.moduleSeparator")
     val sliderThumbRound = t.dp("size.sliderThumbRound")
+    /** brief P8d: a phone drawer's share of the screen width (the lighttable's panels), the larger touch target where two
+     *  targets sit side by side and must not be confused (a module row's power icon), the rim around a selected photo */
+    val drawerShare: Float = t.number("ratio.drawerShare").toFloat()
+    val touchLarge = t.dp("size.touchLarge")
+    val selectRim = t.dp("size.selectRim")
 }
 
 class DtSpace(t: TokenSource) {

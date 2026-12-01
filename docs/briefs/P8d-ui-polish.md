@@ -27,7 +27,7 @@ Replace the row "all ● ● ● ● ● sort: filename ↑" with LPL's phone to
 
 ## 6. Darkroom modules list (l1 skin, check the others too)
 - Tapping the power icon of a module row toggles that module on/off (history item as on desktop) and does **not** open the module. Tapping the rest of the row opens it. Generous touch target for the power icon (≥ 48 dp) so the two do not get confused.
-- The mask icon on a module row: tapping it must do something. Make it toggle darktable's "display mask" for that module on the photo (yellow overlay as on desktop) and show that state with the accent; if the module is not the focused one, open the masks tab on that module's mask instead. The owner says "show mask" currently does nothing — find where that control is and fix it.
+- The mask icon on a module row (circle, the "display mask" control as on desktop darktable): tapping it must do something. Make it toggle darktable's "display mask" for that module on the photo (yellow overlay as on desktop) and show that state with the accent; if the module is not the focused one, open the masks tab on that module's mask instead. The owner says "show mask" currently does nothing — find where that control is and fix it.
 
 ## 7. Masks tab = list of masks
 Replace the current masks tab (module picker + off/uniform/drawn/… + opacity + blend + "no shapes yet") with:
@@ -37,8 +37,10 @@ Replace the current masks tab (module picker + off/uniform/drawn/… + opacity +
 - Empty state: "no masks in this edit yet" plus the + button.
 Follow darktable's mask logic (manual: darkroom › masks); data and XMP output unchanged.
 
-## 8. Rename "lightcraft-style"
-User-facing name becomes **"touch"** (description: "modern's look with a phone darkroom: tabs at the bottom, modules in groups"). Change every visible string (settings, first run, darkroom). Keep the stored setting value unchanged so existing installs keep their choice. No "lightcraft" left in user-facing text.
+## 8. Two skins only: "darktable" and "modern" (owner, 1 Dec, replaces the first version of this item)
+- Keep two darkroom layouts: **darktable** (as now) and **modern** = today's `l1` ("lightcraft-style"). Remove today's `modern` (M1) skin from the choice and delete its code where nothing else uses it.
+- Migration: a stored `modern` (M1) or `l1` value both open the new "modern"; keep reading the old stored values. No "lightcraft" left in user-facing text.
+- Add **light and dark mode** for each skin: a theme setting (dark / light / follow system, default dark) in settings. Light colours come from new token sets in `ui-theme`, no literals; photo areas stay neutral grey. Screenshot tests for both skins in both modes.
 
 ## 9. Layout controls into settings
 The grid/list (and similar) layout switches for modules and styles in the darkroom move to Settings › darkroom (or the touch skin's section). Remove them from the darkroom panels and "more".
