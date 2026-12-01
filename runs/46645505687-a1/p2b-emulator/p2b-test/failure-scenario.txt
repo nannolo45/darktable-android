@@ -1,0 +1,599 @@
+scenario(app.dtandroid.real.P8bTapTest): java.lang.AssertionError: timed out: exposure open alone
+
+## darkroom scheduler
+lock free, interactive 0, background idle, dragging false, quiet false, photo mire1.cr2 open false, loading false, fetching false, working null
+
+## timeline
++0 ms	darkroom: stored picture shown
++1 ms	darkroom: engine open start
++267 ms	darkroom: engine open end
++307 ms	darkroom: preview render start (1024 px)
++554 ms	darkroom: preview rendered 1024x681 in 246 ms
++557 ms	darkroom: preview shown
++1395 ms	darkroom: preview render start (1024 px)
++1554 ms	darkroom: preview rendered 1024x681 in 159 ms
++1555 ms	darkroom: preview shown
++1775 ms	darkroom: preview render start (1024 px)
++2013 ms	darkroom: preview render start (1024 px)
++2225 ms	darkroom: preview render start (1024 px)
++2403 ms	darkroom: preview rendered 1024x735 in 177 ms
++2403 ms	darkroom: preview shown
++2559 ms	darkroom: preview render start (1024 px)
++2744 ms	darkroom: preview render start (1024 px)
++5047 ms	darkroom: open mire1.cr2 asked
++5050 ms	darkroom: stored picture shown
++5050 ms	darkroom: engine open start
++5324 ms	darkroom: engine open end
++5370 ms	darkroom: preview render start (1024 px)
++5612 ms	darkroom: preview rendered 1024x681 in 242 ms
++5613 ms	darkroom: preview shown
++5738 ms	darkroom: preview render start (1024 px)
++6636 ms	darkroom: preview render start (1024 px)
++6866 ms	darkroom: preview rendered 1024x681 in 229 ms
++6866 ms	darkroom: preview shown
++7456 ms	darkroom: preview render start (1024 px)
++7656 ms	darkroom: preview render start (1024 px)
++7843 ms	darkroom: preview rendered 1024x677 in 187 ms
++7843 ms	darkroom: preview shown
++8000 ms	darkroom: preview render start (1024 px)
++15217 ms	lpl: 111/mire1.cr2 removed from the phone (folder deleted)
++24376 ms	lpl: 101/P4A_CUT.cr2 removed from the phone (folder deleted)
++24745 ms	darkroom: open mire1.cr2 asked
++24747 ms	darkroom: stored picture shown
++24748 ms	darkroom: engine open start
++25029 ms	darkroom: engine open end
++25156 ms	darkroom: preview render start (1024 px)
++25405 ms	darkroom: preview rendered 1024x681 in 248 ms
++25405 ms	darkroom: preview shown
++25438 ms	lpl: thumbnail of 111/mire1.cr2 written
++26955 ms	memory: trim engine level 1, thumbnails 1 -> 1; pipelines 0.0 + 0.0 MB (peak 0.0 + 77.5), image cache full 19.7 MB in 1 of 2 buffers, f 19.8 MB in 1 of 2, thumbs 0.0 MB in 0 (limit 153.1 MB), process RSS 401.6 MB
++26983 ms	memory: trim engine level 2, thumbnails 1 -> 1; pipelines 0.0 + 0.0 MB (peak 0.0 + 0.0), image cache full 0.0 MB in 0 of 2 buffers, f 0.0 MB in 0 of 2, thumbs 0.0 MB in 0 (limit 153.1 MB), process RSS 370.7 MB
++27277 ms	darkroom: preview render start (1024 px)
++27529 ms	darkroom: preview rendered 1024x681 in 251 ms
++27529 ms	darkroom: preview shown
++27555 ms	lpl: thumbnail of 111/mire1.cr2 written
++29079 ms	lpl: last picture of 111/mire1.cr2 written
++29533 ms	thumbnail pass: 111/mire1.cr2 render start
++29826 ms	background: thumbnail mire1.cr2 put back for interactive work
++29826 ms	background: session on mire1.cr2 put back for interactive work
++30253 ms	thumbnail pass: 111/mire1.cr2 render start
++30384 ms	thumbnail pass: 111/mire1.cr2 rendered
++30392 ms	thumbnail pass: 111/mire1.cr2 store
++30397 ms	lpl: thumbnail of 111/mire1.cr2 written
++30516 ms	LPL preview: render start
++31162 ms	LPL preview: render end
++31256 ms	lpl: 111/mire1.cr2 removed from the phone (folder deleted)
++31265 ms	darkroom: open P4A_NOT_A_RAW.cr2 asked
++31266 ms	darkroom: stored picture shown
++31267 ms	darkroom: engine open start
++31273 ms	darkroom: P4A_NOT_A_RAW.cr2 has no picture (open answered IO: cannot decode /data/user/0/app.dtandroid/files/p2b-test/P4A_NOT_A_RAW.cr2: no loader could decode it (unsupported format, or a truncated or corrupt file) (load status 3)), not opened
++33965 ms	darkroom: open mire1.cr2 asked
++33968 ms	darkroom: stored picture shown
++33968 ms	darkroom: engine open start
++34251 ms	darkroom: engine open end
++34299 ms	darkroom: preview render start (1024 px)
++34534 ms	darkroom: preview rendered 1024x681 in 235 ms
++34535 ms	darkroom: preview shown
++34632 ms	darkroom: preview render start (1024 px)
++34706 ms	darkroom: preview render start (1024 px)
++34872 ms	darkroom: preview render start (1024 px)
++35003 ms	darkroom: preview render start (1024 px)
++36114 ms	darkroom: open mire1.cr2 asked
++36118 ms	darkroom: stored picture shown
++36119 ms	darkroom: engine open start
++36399 ms	darkroom: engine open end
++36448 ms	darkroom: preview render start (1024 px)
++36682 ms	darkroom: preview rendered 1024x681 in 234 ms
++36682 ms	darkroom: preview shown
++38104 ms	darkroom: preview render start (1024 px)
++38938 ms	shared: sent style 'p3b test|day for twilight' rev 1
++38941 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
++38944 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
++38947 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
++38949 ms	shared: sent style 'p3b test|unknown' rev 1
++39892 ms	styles: 540 read in 91 ms
++41498 ms	darkroom: open mire1.cr2 asked
++41500 ms	darkroom: stored picture shown
++41501 ms	darkroom: engine open start
++41776 ms	darkroom: engine open end
++41813 ms	darkroom: preview render start (1024 px)
++42040 ms	darkroom: preview rendered 1024x681 in 226 ms
++42040 ms	darkroom: preview shown
++43549 ms	darkroom: preview render start (1024 px)
++43557 ms	darkroom: preview rendered 1024x681 in 7 ms
++43557 ms	darkroom: preview shown
++43928 ms	darkroom: preview render start (1024 px)
++44573 ms	darkroom: open mire1.cr2 asked
++44577 ms	darkroom: stored picture shown
++44577 ms	darkroom: engine open start
++44871 ms	darkroom: engine open end
++44915 ms	darkroom: preview render start (1024 px)
++45320 ms	darkroom: preview rendered 1024x681 in 405 ms
++45320 ms	darkroom: preview shown
++47440 ms	darkroom: preview render start (1024 px)
++47879 ms	darkroom: open mire1.cr2 asked
++47891 ms	darkroom: stored picture shown
++47894 ms	darkroom: engine open start
++48167 ms	darkroom: engine open end
++48208 ms	darkroom: preview render start (1024 px)
++48447 ms	darkroom: preview rendered 1024x681 in 238 ms
++48447 ms	darkroom: preview shown
++49898 ms	darkroom: preview render start (1024 px)
++49907 ms	darkroom: preview rendered 1024x681 in 8 ms
++49907 ms	darkroom: preview shown
++50518 ms	darkroom: preview render start (1024 px)
++50781 ms	darkroom: preview rendered 1024x681 in 263 ms
++50782 ms	darkroom: preview shown
++51153 ms	darkroom: preview render start (1024 px)
++51340 ms	darkroom: preview rendered 1024x681 in 187 ms
++51341 ms	darkroom: preview shown
++51554 ms	darkroom: preview render start (1024 px)
++52518 ms	darkroom: open mire1.cr2 asked
++52520 ms	darkroom: stored picture shown
++52521 ms	darkroom: engine open start
++52784 ms	darkroom: engine open end
++52824 ms	darkroom: preview render start (1024 px)
++53071 ms	darkroom: preview rendered 1024x681 in 246 ms
++53071 ms	darkroom: preview shown
++54001 ms	background: histogram put back for interactive work
++54436 ms	darkroom: preview render start (1024 px)
++54903 ms	darkroom: open mire1.cr2 asked
++54906 ms	darkroom: stored picture shown
++54907 ms	darkroom: engine open start
++55172 ms	darkroom: engine open end
++55211 ms	darkroom: preview render start (1024 px)
++55437 ms	darkroom: preview rendered 1024x681 in 225 ms
++55437 ms	darkroom: preview shown
++56542 ms	darkroom: picker armed on agx 0 control 4
++56542 ms	darkroom: picker agx pick {"which":"black","area":[0.02,0.02,0.98,0.98]}
++57983 ms	darkroom: open mire1.cr2 asked
++57985 ms	darkroom: stored picture shown
++57985 ms	darkroom: engine open start
++58250 ms	darkroom: engine open end
++58292 ms	darkroom: preview render start (1024 px)
++58530 ms	darkroom: preview rendered 1024x681 in 237 ms
++58530 ms	darkroom: preview shown
++60319 ms	darkroom: preview render start (1024 px)
++60442 ms	darkroom: preview render start (1024 px)
++60847 ms	darkroom: open mire1.cr2 asked
++60849 ms	darkroom: stored picture shown
++60850 ms	darkroom: engine open start
++61120 ms	darkroom: engine open end
++61160 ms	darkroom: preview render start (1024 px)
++61386 ms	darkroom: preview rendered 1024x681 in 226 ms
++61386 ms	darkroom: preview shown
++62794 ms	darkroom: preview render start (1024 px)
++63455 ms	darkroom: open mire1.cr2 asked
++63462 ms	darkroom: stored picture shown
++63464 ms	darkroom: engine open start
++63729 ms	darkroom: engine open end
++63767 ms	darkroom: preview render start (1024 px)
++63995 ms	darkroom: preview rendered 1024x681 in 227 ms
++63995 ms	darkroom: preview shown
++66266 ms	darkroom: preview render start (1024 px)
++66734 ms	darkroom: preview rendered 1024x681 in 468 ms
++66734 ms	darkroom: preview shown
++68104 ms	darkroom: preview render start (1024 px)
++68564 ms	darkroom: preview render start (1024 px)
++69049 ms	darkroom: open mire1.cr2 asked
++69051 ms	darkroom: stored picture shown
++69052 ms	darkroom: engine open start
++69307 ms	darkroom: engine open end
++69346 ms	darkroom: preview render start (1024 px)
++69573 ms	darkroom: preview rendered 1024x681 in 227 ms
++69574 ms	darkroom: preview shown
++71138 ms	darkroom: open mire1.cr2 asked
++71140 ms	darkroom: stored picture shown
++71141 ms	darkroom: engine open start
++71409 ms	darkroom: engine open end
++71448 ms	darkroom: preview render start (1024 px)
++71677 ms	darkroom: preview rendered 1024x681 in 228 ms
++71677 ms	darkroom: preview shown
++73155 ms	darkroom: preview render start (1024 px)
++73311 ms	darkroom: preview rendered 1024x716 in 155 ms
++73311 ms	darkroom: preview shown
++73817 ms	darkroom: open mire1.cr2 asked
++73819 ms	darkroom: stored picture shown
++73820 ms	darkroom: engine open start
++74085 ms	darkroom: engine open end
++74141 ms	darkroom: preview render start (1024 px)
++74383 ms	darkroom: preview rendered 1024x681 in 242 ms
++74383 ms	darkroom: preview shown
++75556 ms	darkroom: preview render start (1024 px)
++75604 ms	darkroom: preview rendered 1024x681 in 48 ms
++75604 ms	darkroom: preview shown
++75865 ms	darkroom: preview render start (1024 px)
++75877 ms	darkroom: preview rendered 1024x681 in 11 ms
++75877 ms	darkroom: preview shown
++76185 ms	darkroom: open mire1.cr2 asked
++76187 ms	darkroom: stored picture shown
++76187 ms	darkroom: engine open start
++76445 ms	darkroom: engine open end
++76484 ms	darkroom: preview render start (1024 px)
++76526 ms	darkroom: preview render start (1024 px)
++76754 ms	darkroom: preview rendered 1024x681 in 228 ms
++76754 ms	darkroom: preview shown
++76979 ms	darkroom: preview render start (1024 px)
++81452 ms	darkroom: open mire1.cr2 asked
++81456 ms	darkroom: stored picture shown
++81456 ms	darkroom: engine open start
++81723 ms	darkroom: engine open end
++81763 ms	darkroom: preview render start (1024 px)
++81990 ms	darkroom: preview rendered 1024x681 in 226 ms
++81990 ms	darkroom: preview shown
++83113 ms	darkroom: preview render start (1024 px)
++83585 ms	darkroom: open mire1.cr2 asked
++83586 ms	darkroom: stored picture shown
++83586 ms	darkroom: engine open start
++83859 ms	darkroom: engine open end
++83900 ms	darkroom: preview render start (1024 px)
++84142 ms	darkroom: preview rendered 1024x681 in 241 ms
++84142 ms	darkroom: preview shown
++85432 ms	darkroom: preview render start (1024 px)
++85756 ms	darkroom: preview rendered 1024x681 in 323 ms
++85757 ms	darkroom: preview shown
++86391 ms	darkroom: open mire1.cr2 asked
++86393 ms	darkroom: stored picture shown
++86394 ms	darkroom: engine open start
++86658 ms	darkroom: engine open end
++86697 ms	darkroom: preview render start (1024 px)
++86924 ms	darkroom: preview rendered 1024x681 in 226 ms
++86924 ms	darkroom: preview shown
++88055 ms	darkroom: preview render start (1024 px)
++88648 ms	darkroom: open mire1.cr2 asked
++88649 ms	darkroom: stored picture shown
++88649 ms	darkroom: engine open start
++88935 ms	darkroom: engine open end
++88974 ms	darkroom: preview render start (1024 px)
++89213 ms	darkroom: preview rendered 1024x681 in 238 ms
++89213 ms	darkroom: preview shown
++89340 ms	darkroom: preview render start (1024 px)
++89719 ms	darkroom: preview rendered 1024x681 in 379 ms
++89719 ms	darkroom: preview shown
++90677 ms	darkroom: preview render start (1024 px)
++90845 ms	darkroom: preview rendered 1024x681 in 168 ms
++90846 ms	darkroom: preview shown
++91330 ms	darkroom: open mire1.cr2 asked
++91335 ms	darkroom: stored picture shown
++91335 ms	darkroom: engine open start
++91601 ms	darkroom: engine open end
++91641 ms	darkroom: preview render start (1024 px)
++91878 ms	darkroom: preview rendered 1024x681 in 236 ms
++91879 ms	darkroom: preview shown
++92079 ms	darkroom: preview render start (1024 px)
++92619 ms	darkroom: preview rendered 1024x681 in 539 ms
++92619 ms	darkroom: preview shown
++93026 ms	darkroom: graduated line down (0.9000, 0.5000) r (0.0724, 0.1087) takes 2
++93032 ms	darkroom: graduated line up, held 2, line [0.10000000149011612, 0.5, 0.8999999165534973, 0.699999988079071]
++93259 ms	darkroom: preview render start (1024 px)
++93494 ms	darkroom: preview rendered 1024x681 in 235 ms
++93495 ms	darkroom: preview shown
++93946 ms	darkroom: open mire1.cr2 asked
++93948 ms	darkroom: stored picture shown
++93949 ms	darkroom: engine open start
++94270 ms	darkroom: engine open end
++94323 ms	darkroom: preview render start (1024 px)
++94696 ms	darkroom: preview rendered 1024x681 in 372 ms
++94696 ms	darkroom: preview shown
++94966 ms	darkroom: preview render start (1024 px)
++95530 ms	darkroom: preview rendered 1024x681 in 563 ms
++95530 ms	darkroom: preview shown
++185985 ms	darkroom: open mire1.cr2 asked
++185987 ms	darkroom: stored picture shown
++185988 ms	darkroom: engine open start
++186250 ms	darkroom: engine open end
++186293 ms	darkroom: preview render start (1024 px)
++186532 ms	darkroom: preview rendered 1024x681 in 239 ms
++186533 ms	darkroom: preview shown
++187401 ms	darkroom: preview render start (1024 px)
++187408 ms	darkroom: preview rendered 1024x681 in 6 ms
++187409 ms	darkroom: preview shown
++187609 ms	darkroom: preview render start (1024 px)
++187909 ms	darkroom: preview rendered 1024x681 in 299 ms
++187910 ms	darkroom: preview shown
++189065 ms	darkroom: preview render start (1024 px)
++189571 ms	darkroom: open mire1.cr2 asked
++189581 ms	darkroom: stored picture shown
++189582 ms	darkroom: engine open start
++189851 ms	darkroom: engine open end
++189894 ms	darkroom: preview render start (1024 px)
++190144 ms	darkroom: preview rendered 1024x681 in 250 ms
++190144 ms	darkroom: preview shown
++190201 ms	darkroom: preview render start (1024 px)
++190239 ms	darkroom: preview rendered 1024x681 in 37 ms
++190239 ms	darkroom: preview shown
++191880 ms	darkroom: preview render start (1024 px)
++192150 ms	darkroom: preview render start (1024 px)
++192657 ms	darkroom: open mire1.cr2 asked
++192664 ms	darkroom: stored picture shown
++192665 ms	darkroom: engine open start
++192934 ms	darkroom: engine open end
++192975 ms	darkroom: preview render start (1024 px)
++193205 ms	darkroom: preview rendered 1024x681 in 230 ms
++193206 ms	darkroom: preview shown
++195504 ms	darkroom: preview render start (1024 px)
++195811 ms	darkroom: preview rendered 1024x681 in 306 ms
++195811 ms	darkroom: preview shown
++196230 ms	darkroom: open mire1.cr2 asked
++196234 ms	darkroom: stored picture shown
++196236 ms	darkroom: engine open start
++196510 ms	darkroom: engine open end
++196568 ms	darkroom: preview render start (1024 px)
++196806 ms	darkroom: preview rendered 1024x681 in 237 ms
++196806 ms	darkroom: preview shown
++197817 ms	darkroom: preview render start (1024 px)
++198078 ms	darkroom: preview rendered 1024x681 in 261 ms
++198080 ms	darkroom: preview shown
++199237 ms	darkroom: preview render start (1024 px)
++199731 ms	darkroom: open mire1.cr2 asked
++199737 ms	darkroom: stored picture shown
++199737 ms	darkroom: engine open start
++200016 ms	darkroom: engine open end
++200073 ms	darkroom: preview render start (1024 px)
++200335 ms	darkroom: preview rendered 1024x681 in 260 ms
++200335 ms	darkroom: preview shown
++201374 ms	darkroom: preview render start (1024 px)
++201628 ms	darkroom: preview rendered 1024x681 in 253 ms
++201628 ms	darkroom: preview shown
++202784 ms	darkroom: preview render start (1024 px)
++203639 ms	shared: sent style 'p3b test|day for twilight' rev 1
++203641 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
++203644 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
++203647 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
++203649 ms	shared: sent style 'p3b test|unknown' rev 1
++208203 ms	styles: 539 read in 91 ms
++208590 ms	styles: 539 read in 82 ms
++208974 ms	styles: 539 read in 78 ms
++209362 ms	styles: 539 read in 83 ms
++209754 ms	styles: 539 read in 87 ms
++210905 ms	shared: sent style 'p3b test|day for twilight' rev 1
++210908 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
++210911 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
++210913 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
++210916 ms	shared: sent style 'p3b test|unknown' rev 1
++219669 ms	styles: 540 read in 81 ms
++220062 ms	styles: 540 read in 84 ms
++221405 ms	styles: 539 read in 106 ms
++221752 ms	LPL preview: render start
++221762 ms	LPL preview: render end
++222196 ms	LPL preview: render start
++222207 ms	LPL preview: render end
++222628 ms	LPL preview: render start
++222640 ms	LPL preview: render end
++223071 ms	LPL preview: render start
++223082 ms	LPL preview: render end
++223676 ms	LPL preview: render start
++224372 ms	LPL preview: render end
++226379 ms	LPL preview: render start
++227027 ms	LPL preview: render end
++228785 ms	darkroom: open P8C_ORIENT_6.jpg asked
++228786 ms	darkroom: engine open start
++228955 ms	darkroom: engine open end
++229012 ms	darkroom: preview render start (1024 px)
++229201 ms	darkroom: preview rendered 682x1024 in 188 ms
++229201 ms	darkroom: preview shown
++229216 ms	lpl: thumbnail of 81/P8C_ORIENT_6.jpg written
++229280 ms	darkroom: preview render start (1024 px)
++229331 ms	lpl: last picture of 81/P8C_ORIENT_6.jpg written
++230068 ms	LPL preview: render start
++230081 ms	LPL preview: render end
++230687 ms	darkroom: open P8C_ORIENT_8.cr2 asked
++230688 ms	darkroom: engine open start
++230961 ms	darkroom: engine open end
++231025 ms	darkroom: preview render start (1024 px)
++231325 ms	darkroom: preview rendered 681x1024 in 299 ms
++231326 ms	darkroom: preview shown
++231366 ms	lpl: thumbnail of 82/P8C_ORIENT_8.cr2 written
++231448 ms	darkroom: preview render start (1024 px)
++231503 ms	lpl: last picture of 82/P8C_ORIENT_8.cr2 written
++232031 ms	LPL preview: render start
++232748 ms	LPL preview: render end
++416217 ms	darkroom: open mire1.cr2 asked
++416218 ms	darkroom: stored picture shown
++416219 ms	darkroom: engine open start
++416484 ms	darkroom: engine open end
++416535 ms	darkroom: preview render start (1024 px)
++416785 ms	darkroom: preview rendered 1024x681 in 249 ms
++416785 ms	darkroom: preview shown
++422592 ms	darkroom: preview render start (1024 px)
++422819 ms	darkroom: preview rendered 1024x681 in 227 ms
++422820 ms	darkroom: preview shown
++423082 ms	darkroom: preview render start (1024 px)
++423377 ms	darkroom: preview rendered 1024x681 in 295 ms
++423378 ms	darkroom: preview shown
++424018 ms	darkroom: preview render start (1024 px)
++424306 ms	darkroom: preview rendered 1024x681 in 287 ms
++424307 ms	darkroom: preview shown
+
+## threads
+"Signal Catcher" WAITING
+"HeapTaskDaemon" WAITING
+"ReferenceQueueDaemon" WAITING
+    at java.lang.Object.wait(Native Method)
+    at java.lang.Object.wait(Object.java:442)
+    at java.lang.Object.wait(Object.java:568)
+    at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+    at java.lang.Daemons$Daemon.run(Daemons.java:140)
+    at java.lang.Thread.run(Thread.java:1012)
+"FinalizerDaemon" WAITING
+    at java.lang.Object.wait(Native Method)
+    at java.lang.Object.wait(Object.java:442)
+    at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+    at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+    at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+    at java.lang.Daemons$Daemon.run(Daemons.java:140)
+    at java.lang.Thread.run(Thread.java:1012)
+"FinalizerWatchdogDaemon" WAITING
+    at java.lang.Object.wait(Native Method)
+    at java.lang.Object.wait(Object.java:442)
+    at java.lang.Object.wait(Object.java:568)
+    at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+    at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+    at java.lang.Daemons$Daemon.run(Daemons.java:140)
+    at java.lang.Thread.run(Thread.java:1012)
+"Jit thread pool worker thread 0" RUNNABLE
+"Profile Saver" RUNNABLE
+"main" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.app.ActivityThread.main(ActivityThread.java:7924)
+    at java.lang.reflect.Method.invoke(Native Method)
+    at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+    at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+"binder:3655_1" RUNNABLE
+"binder:3655_2" RUNNABLE
+"binder:3655_3" RUNNABLE
+"Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+    at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+    at java.lang.Thread.getStackTrace(Thread.java:1841)
+    at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+    at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+    at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+    at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+    at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+    at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+    at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+    at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+    at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+    at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+    at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+    at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+    at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+    at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+    at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+    at org.junit.runners.Suite.runChild(Suite.java:128)
+    at org.junit.runners.Suite.runChild(Suite.java:27)
+    at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+    at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+    at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+    at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+    at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+    at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+    at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+    at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+    at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+    at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+    at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+    at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+"InstrumentationConnectionThread" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.os.HandlerThread.run(HandlerThread.java:67)
+"dt-engine" WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+    at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+    at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+    at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+    at java.lang.Thread.run(Thread.java:1012)
+"RenderThread" RUNNABLE
+"hwuiTask0" RUNNABLE
+"hwuiTask1" RUNNABLE
+"ConnectivityThread" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.os.HandlerThread.run(HandlerThread.java:67)
+"binder:3655_4" RUNNABLE
+"queued-work-looper" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.os.HandlerThread.run(HandlerThread.java:67)
+"OkHttp ConnectionPool" TIMED_WAITING
+    at java.lang.Object.wait(Native Method)
+    at com.android.okhttp.ConnectionPool$1.run(ConnectionPool.java:106)
+    at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+    at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+    at java.lang.Thread.run(Thread.java:1012)
+"Okio Watchdog" WAITING
+    at java.lang.Object.wait(Native Method)
+    at java.lang.Object.wait(Object.java:442)
+    at java.lang.Object.wait(Object.java:568)
+    at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+    at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncTimeout.java:42)
+    at com.android.okhttp.okio.AsyncTimeout$Watchdog.run(AsyncTimeout.java:288)
+"binder:3655_5" RUNNABLE
+"binder:3655_6" RUNNABLE
+"binder:3655_7" RUNNABLE
+"binder:3655_8" RUNNABLE
+"binder:3655_9" RUNNABLE
+"DefaultDispatcher-worker-1" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"DefaultDispatcher-worker-3" RUNNABLE
+    at libcore.io.IoBridge.open(IoBridge.java:558)
+    at java.io.FileInputStream.<init>(FileInputStream.java:160)
+    at kotlin.io.FilesKt__FileReadWriteKt.readBytes(FileReadWrite.kt:69)
+    at app.dtandroid.lpl.AtomicFiles.read(ServerStore.kt:212)
+    at app.dtandroid.lpl.ServerStoreKt.readWhole(ServerStore.kt:222)
+    at app.dtandroid.lpl.ExportBook.readCaps(ExportBook.kt:60)
+    at app.dtandroid.lpl.ExportBook.capsOf(ExportBook.kt:45)
+    at app.dtandroid.lpl.LplAgent.luts$lambda$1(LplAgent.kt:987)
+    at app.dtandroid.lpl.LplAgent.$r8$lambda$O8uoqrtGR6FB32yN2_hDujSgddw(Unknown Source:0)
+    at app.dtandroid.lpl.LplAgent$$ExternalSyntheticLambda32.invoke(D8$$SyntheticClass:0)
+    at app.dtandroid.lpl.LutSync.active(LutSync.kt:155)
+    at app.dtandroid.lpl.LutSync.caps(LutSync.kt:158)
+    at app.dtandroid.lpl.LplAgent.heartbeatTo$lambda$0(LplAgent.kt:954)
+    at app.dtandroid.lpl.LplAgent.$r8$lambda$MvEYgdCJMkoLw8yP3_xCFMlHBbU(Unknown Source:0)
+    at app.dtandroid.lpl.LplAgent$$ExternalSyntheticLambda48.invoke(D8$$SyntheticClass:0)
+    at app.dtandroid.lpl.LplAgent.net(LplAgent.kt:256)
+    at app.dtandroid.lpl.LplAgent.heartbeatTo(LplAgent.kt:954)
+    at app.dtandroid.lpl.LplAgent.access$heartbeatTo(LplAgent.kt:71)
+    at app.dtandroid.lpl.LplAgent$heartbeat$2.invokeSuspend(LplAgent.kt:925)
+    at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+    at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+    at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+    at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"DefaultDispatcher-worker-2" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"DefaultDispatcher-worker-4" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"DefaultDispatcher-worker-5" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"UiAutomation" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.os.HandlerThread.run(HandlerThread.java:67)
+"kotlinx.coroutines.DefaultExecutor" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:234)
+    at kotlinx.coroutines.DefaultExecutor.run(DefaultExecutor.kt:118)
+    at java.lang.Thread.run(Thread.java:1012)
