@@ -96,16 +96,18 @@ fun L1Darkroom(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     controller.l1.fullPhotoTouches++
-                    var lifted = false
                     var other = false
-                    while (true) {
+                    var upTime = down.uptimeMillis
+                    // until every finger is up (events without this finger, as the photo's own loop takes them)
+                    do {
                         val ev = awaitPointerEvent()
+                        upTime = ev.changes.maxOf { it.uptimeMillis }
                         if (ev.changes.any { it.id != down.id && it.pressed }) other = true
-                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                        if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) other = true
-                        if (!ch.pressed) { lifted = ch.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis; break }
-                    }
-                    if (!lifted || other) return@awaitEachGesture
+                        ev.changes.firstOrNull { it.id == down.id }?.let { ch ->
+                            if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) other = true
+                        }
+                    } while (ev.changes.any { it.pressed })
+                    if (other || upTime - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis) return@awaitEachGesture
                     val second = withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) { awaitFirstDown(requireUnconsumed = false) }
                     if (second == null) controller.l1.back()
                 }
