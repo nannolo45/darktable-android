@@ -41,3 +41,6 @@ Brief P8b added the lightcraft-style darkroom's bar and "more" icons: `history.s
 
 Brief P8b section 5 (the l1 file menu) added `share.svg`, `sync.svg`, `saveFile.svg` (JPEG to a file) and
 `sidecar.svg` (save XMP).
+
+Brief P8e redrew `settings.svg` as a cog (eight teeth around a hole; the earlier drawing read as a sun) and
+added `syncOff.svg` (the sync arrows struck through), the lighttable tile's "not synced yet" mark.

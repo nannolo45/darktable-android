@@ -99,6 +99,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     val bannerOf = vm.servers.list().firstNotNullOfOrNull { srv ->
         sharedViews[srv.origin]?.takeIf { it.active }?.let { v -> app.dtandroid.darkroom.ui.SharedUi.banner(v)?.let { srv.origin to (it to v.waiting.isNotEmpty()) } }
     }
+    val reveal by vm.revealDarkroom.collectAsState()
     val grid = rememberLazyGridState()
     val scrollKey = st.collection.describe()
     LaunchedEffect(scrollKey) {
@@ -125,11 +126,13 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         attachedTags = tags, tagSuggestions = recentTags, metadata = metadata,
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
         listView = st.listView, lpl = lplLine, selectHint = !st.hintSeen,
+        darkroomKey = vm.darkroomKey(), revealDarkroom = reveal,
     )
     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
     LighttableScreen(ui, LighttableActions(
         onDarkroom = { vm.openLastLibraryPhoto() },
         onSettings = { vm.openSettings() },
+        onRevealed = { vm.darkroomRevealed() },
         onOpen = { r -> vm.openLibraryPhoto(rows, rows.indexOf(r)) },
         onTap = { r -> host.update(store = false) { it.copy(tapped = r.key) } },
         onSelection = { s ->
@@ -196,7 +199,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     }) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(r.key, r.xmpMtime) { bmp = AppLibrary.thumbnail(r) }
-        bmp?.let { Image(it.asImageBitmap(), r.fileName, m, contentScale = ContentScale.Fit) }
+        // brief P8e item 4: fitted into the tile's image area, centred (letterboxed on the tile's ground)
+        bmp?.let { Image(it.asImageBitmap(), r.fileName, m, alignment = androidx.compose.ui.Alignment.Center, contentScale = ContentScale.Fit) }
     }
     // brief P8a-2: the selective copy / paste sheets of the history stack module
     CopyPasteOverlaysFor(vm.controller)
