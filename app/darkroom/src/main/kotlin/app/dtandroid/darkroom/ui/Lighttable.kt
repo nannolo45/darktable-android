@@ -363,14 +363,16 @@ fun sortShort(s: Sort): String =
 
 /**
  * Brief P8e item 1: [text] shortened at a word boundary with "…" until [fits] accepts it, never cut inside a word (the
- * first word alone is the last resort). Separators left at the end ("·", "+", ",", "&") go before the "…".
+ * first word alone is the last resort).
  */
 fun fitAtWord(text: String, fits: (String) -> Boolean): String {
     if (fits(text)) return text
     val words = text.split(' ').filter { it.isNotEmpty() }
     for (n in words.size - 1 downTo 1) {
-        val head = words.take(n).joinToString(" ").trimEnd(' ', '·', '+', ',', '&')
-        if (head.isEmpty()) continue
+        // a separator word ("·", "+", "&") is dropped before the "…", and a comma after the last word; "★3+" stays whole
+        val kept = words.take(n).dropLastWhile { w -> w.all { it in "·+&," } }
+        if (kept.isEmpty()) continue
+        val head = kept.joinToString(" ").removeSuffix(",")
         val s = "$head…"
         if (fits(s)) return s
     }

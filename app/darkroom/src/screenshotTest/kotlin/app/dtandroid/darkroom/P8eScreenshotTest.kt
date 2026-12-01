@@ -164,7 +164,7 @@ class P8eBar360ScreenshotTest : P8eBase(360) {
     /** a portrait and a landscape tile: the picture inside the image area, between the badge chips and the stars */
     @Test fun portraitTile() {
         snap("phone-p8e-09-portrait-tile", base.copy(columns = 3))
-        for (n in listOf("IMG_0003.CR2", "IMG_0006.CR2", "IMG_0015.CR2")) {
+        for (n in listOf("IMG_0003.CR2", "IMG_0006.CR2", "IMG_0001.CR2", "IMG_0004.CR2")) {
             // the tile's parts are merged into its click target: their own bounds are in the unmerged tree
             val area = bounds("image area $n", unmerged = true)
             val stars = bounds("of $n", unmerged = true)
@@ -180,6 +180,8 @@ class P8eBar360ScreenshotTest : P8eBase(360) {
         assertEquals("★3+…", fitAtWord("★3+ · red, blue") { it.length <= 5 })
         assertEquals("↓ last…", fitAtWord("↓ last modification") { it.length <= 8 })
         assertEquals("all", fitAtWord("all") { false })
+        assertEquals("all…", fitAtWord("all + ✕") { it.length <= 5 })
+        assertEquals("★3+ · red…", fitAtWord("★3+ · red, blue") { it.length <= 11 })
     }
 }
 
