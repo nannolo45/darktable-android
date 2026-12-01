@@ -1,0 +1,1170 @@
+12-01 02:20:21.900  3789  7070 E dt-android: uncaught in background work
+12-01 02:20:21.900  3789  7070 E dt-android: java.io.FileNotFoundException: /data/user/0/app.dtandroid/files/lpl/work/http_127.0.0.1_40399/111/mire1.cr2.xmp: open failed: ENOENT (No such file or directory)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at kotlin.io.FilesKt__FileReadWriteKt.readBytes(FileReadWrite.kt:69)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at app.dtandroid.lpl.WorkStore$Companion.sha256(WorkStore.kt:188)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at app.dtandroid.lpl.LplAgent.zeroDirty(LplAgent.kt:219)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at app.dtandroid.lpl.LplAgent.isDirty(LplAgent.kt:214)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at app.dtandroid.lpl.LplAgent.pending(LplAgent.kt:809)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at app.dtandroid.lpl.LplAgent.syncPending(LplAgent.kt:821)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at app.dtandroid.lpl.LplAgent$syncPending$1.invokeSuspend(Unknown Source:15)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:829)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:20:21.900  3789  7070 E dt-android: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at libcore.io.Linux.open(Native Method)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7810)
+12-01 02:20:21.900  3789  7070 E dt-android: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-01 02:20:21.900  3789  7070 E dt-android: 	... 14 more
+12-01 02:21:13.248  3789  4062 E dt-android-test: t2_graduatedLineDrag(app.dtandroid.real.P6gTapTest): java.lang.AssertionError: Failed to inject touch input.
+12-01 02:21:13.248  3789  4062 E dt-android-test: Can't retrieve node at index '0' of 'ContentDescription = 'graduated density' (ignoreCase: false)'
+12-01 02:21:13.248  3789  4062 E dt-android-test: There are no existing nodes for that selector.
+12-01 02:21:13.248  3789  4062 E dt-android-test: 
+12-01 02:21:13.248  3789  4062 E dt-android-test: 
+12-01 02:21:13.248  3789  4062 E dt-android-test: ## darkroom scheduler
+12-01 02:21:13.248  3789  4062 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet false, photo mire1.cr2 open false, loading false, fetching false, working null
+12-01 02:21:13.248  3789  4062 E dt-android-test: 
+12-01 02:21:13.248  3789  4062 E dt-android-test: ## timeline
+12-01 02:21:13.248  3789  4062 E dt-android-test: +0 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +169 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +352 ms	darkroom: preview rendered 1024x681 in 182 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +352 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +362 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +392 ms	darkroom: preview rendered 1024x681 in 30 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +392 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +401 ms	darkroom: open c.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +429 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +644 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +748 ms	darkroom: open a.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +750 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +751 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +965 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +1000 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +1128 ms	darkroom: preview rendered 1024x681 in 127 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +1128 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +1353 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +1460 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +1497 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +1628 ms	darkroom: preview rendered 1024x681 in 131 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +1628 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2317 ms	lpl: 21/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2317 ms	lpl: 23/OTHER_0023.CR2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2318 ms	lpl: 31/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2319 ms	lpl: 41/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2322 ms	lpl: 52/SECOND.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2322 ms	lpl: 53/THIRD.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2337 ms	lpl: 61/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2337 ms	lpl: 61/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2347 ms	lpl: 62/SECOND.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2349 ms	lpl: 101/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +2350 ms	lpl: 71/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +13656 ms	LPL preview: render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +14167 ms	LPL preview: render end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +15965 ms	lpl: 81/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +15969 ms	lpl: 21/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +17179 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +17180 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +17181 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +17381 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +17459 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +18071 ms	LPL preview: render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +18561 ms	LPL preview: render end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +18732 ms	thumbnail pass: 81/mire1.cr2 render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +18830 ms	thumbnail pass: 81/mire1.cr2 rendered
+12-01 02:21:13.248  3789  4062 E dt-android-test: +18836 ms	thumbnail pass: 81/mire1.cr2 store
+12-01 02:21:13.248  3789  4062 E dt-android-test: +18839 ms	lpl: thumbnail of 81/mire1.cr2 written
+12-01 02:21:13.248  3789  4062 E dt-android-test: +21626 ms	lpl: 81/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +26306 ms	thumbnail pass: 91/mire1.cr2 render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +26556 ms	thumbnail pass: 91/mire1.cr2 rendered
+12-01 02:21:13.248  3789  4062 E dt-android-test: +26563 ms	thumbnail pass: 91/mire1.cr2 store
+12-01 02:21:13.248  3789  4062 E dt-android-test: +26567 ms	lpl: thumbnail of 91/mire1.cr2 written
+12-01 02:21:13.248  3789  4062 E dt-android-test: +26789 ms	thumbnail pass: 92/P3K_SECOND.cr2 render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +26923 ms	thumbnail pass: 92/P3K_SECOND.cr2 rendered
+12-01 02:21:13.248  3789  4062 E dt-android-test: +26930 ms	thumbnail pass: 92/P3K_SECOND.cr2 store
+12-01 02:21:13.248  3789  4062 E dt-android-test: +26934 ms	lpl: thumbnail of 92/P3K_SECOND.cr2 written
+12-01 02:21:13.248  3789  4062 E dt-android-test: +27857 ms	lpl: 91/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +27861 ms	lpl: 92/P3K_SECOND.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +28066 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +28068 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +28068 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +28271 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +28347 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +28545 ms	lpl: photo 101 kept on the phone: automatic sync is off
+12-01 02:21:13.248  3789  4062 E dt-android-test: +28930 ms	thumbnail pass: 101/mire1.cr2 render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +29030 ms	thumbnail pass: 101/mire1.cr2 rendered
+12-01 02:21:13.248  3789  4062 E dt-android-test: +29038 ms	thumbnail pass: 101/mire1.cr2 store
+12-01 02:21:13.248  3789  4062 E dt-android-test: +29044 ms	lpl: thumbnail of 101/mire1.cr2 written
+12-01 02:21:13.248  3789  4062 E dt-android-test: +43730 ms	LPL preview: render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +43752 ms	LPL preview: render cancelled
+12-01 02:21:13.248  3789  4062 E dt-android-test: +43758 ms	background: session on mire1.cr2 put back for interactive work
+12-01 02:21:13.248  3789  4062 E dt-android-test: +44338 ms	LPL preview: render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +44864 ms	LPL preview: render end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +45631 ms	lpl: 101/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +45836 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +45838 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +45839 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +46055 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +46140 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +46765 ms	thumbnail pass: 111/mire1.cr2 render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +46866 ms	thumbnail pass: 111/mire1.cr2 rendered
+12-01 02:21:13.248  3789  4062 E dt-android-test: +46872 ms	thumbnail pass: 111/mire1.cr2 store
+12-01 02:21:13.248  3789  4062 E dt-android-test: +46875 ms	lpl: thumbnail of 111/mire1.cr2 written
+12-01 02:21:13.248  3789  4062 E dt-android-test: +75121 ms	shared: sent style 'p3b test|day for twilight' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +75124 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +75126 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +75128 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +75130 ms	shared: sent style 'p3b test|unknown' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +75472 ms	styles: 540 read in 52 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +76977 ms	shared: deleted style 'p3l shared style'
+12-01 02:21:13.248  3789  4062 E dt-android-test: +77300 ms	shared: sent style 'p3b test|day for twilight' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +77302 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +77304 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +77307 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +77309 ms	shared: sent style 'p3b test|unknown' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +77594 ms	shared: sent style 'p3l both' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +77883 ms	shared: style 'p3l both' changed elsewhere too: conflict
+12-01 02:21:13.248  3789  4062 E dt-android-test: +79288 ms	shared: conflict on 'p3l both' resolved: both
+12-01 02:21:13.248  3789  4062 E dt-android-test: +79354 ms	styles: 541 read in 59 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80297 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80299 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80299 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80511 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80556 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80777 ms	darkroom: preview rendered 1024x681 in 221 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80777 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80963 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +80963 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +81218 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +81334 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +81481 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +81572 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +83515 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +83518 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +83519 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +83739 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +83780 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +83970 ms	darkroom: preview rendered 1024x681 in 189 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +83970 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +84079 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +84185 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +84283 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +84376 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +84478 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +84519 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +84586 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +86534 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +86538 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +86538 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +86749 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +86802 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +86990 ms	darkroom: preview rendered 1024x681 in 186 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +86990 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +87161 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +87371 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +89650 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +89652 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +89652 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +89858 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +89887 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +90081 ms	darkroom: preview rendered 1024x681 in 193 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +90081 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +90236 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +90349 ms	darkroom: preview rendered 1024x681 in 112 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +90350 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +90609 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +90908 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +91040 ms	darkroom: preview rendered 1024x681 in 131 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +91040 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +91232 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +91425 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +91575 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +91740 ms	darkroom: preview rendered 1024x735 in 165 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +91741 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +91951 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +92075 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +93785 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +93788 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +93788 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +94001 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +94031 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +94219 ms	darkroom: preview rendered 1024x681 in 187 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +94219 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +95011 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +95191 ms	darkroom: preview rendered 1024x681 in 179 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +95191 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +95632 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +95632 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +95800 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +95943 ms	darkroom: preview rendered 1024x676 in 142 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +95943 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +100532 ms	lpl: 111/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +109506 ms	lpl: 101/P4A_CUT.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +109788 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +109789 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +109790 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +109992 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +110076 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +110280 ms	darkroom: preview rendered 1024x681 in 204 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +110280 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +110317 ms	lpl: thumbnail of 111/mire1.cr2 written
+12-01 02:21:13.248  3789  4062 E dt-android-test: +111817 ms	memory: trim engine level 1, thumbnails 1 -> 1; pipelines 0.0 + 0.0 MB (peak 0.0 + 77.5), image cache full 19.7 MB in 1 of 2 buffers, f 19.8 MB in 1 of 2, thumbs 0.0 MB in 0 (limit 153.1 MB), process RSS 400.3 MB
+12-01 02:21:13.248  3789  4062 E dt-android-test: +111842 ms	memory: trim engine level 2, thumbnails 1 -> 1; pipelines 0.0 + 0.0 MB (peak 0.0 + 0.0), image cache full 0.0 MB in 0 of 2 buffers, f 0.0 MB in 0 of 2, thumbs 0.0 MB in 0 (limit 153.1 MB), process RSS 369.4 MB
+12-01 02:21:13.248  3789  4062 E dt-android-test: +112075 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +112263 ms	darkroom: preview rendered 1024x681 in 187 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +112264 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +112287 ms	lpl: thumbnail of 111/mire1.cr2 written
+12-01 02:21:13.248  3789  4062 E dt-android-test: +113813 ms	lpl: last picture of 111/mire1.cr2 written
+12-01 02:21:13.248  3789  4062 E dt-android-test: +114230 ms	LPL preview: render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +114658 ms	LPL preview: render cancelled
+12-01 02:21:13.248  3789  4062 E dt-android-test: +114675 ms	background: session on mire1.cr2 put back for interactive work
+12-01 02:21:13.248  3789  4062 E dt-android-test: +114675 ms	background: thumbnail mire1.cr2 put back for interactive work
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115064 ms	LPL preview: render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115570 ms	LPL preview: render end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115694 ms	lpl: 111/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115698 ms	darkroom: open P4A_NOT_A_RAW.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115698 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115748 ms	thumbnail pass: 111/mire1.cr2 render start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115829 ms	background: thumbnail mire1.cr2 put back for interactive work
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115832 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +115841 ms	darkroom: P4A_NOT_A_RAW.cr2 has no picture (open answered IO: cannot decode /data/user/0/app.dtandroid/files/p2b-test/P4A_NOT_A_RAW.cr2: no loader could decode it (unsupported format, or a truncated or corrupt file) (load status 3)), not opened
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118005 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118009 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118010 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118227 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118257 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118444 ms	darkroom: preview rendered 1024x681 in 187 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118444 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118519 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +118626 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +119612 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +119614 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +119614 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +119820 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +119859 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +120045 ms	darkroom: preview rendered 1024x681 in 186 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +120045 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +120208 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +120329 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +122050 ms	darkroom: preview rendered 1024x681 in 1720 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +122050 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +122894 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +123573 ms	shared: sent style 'p3b test|day for twilight' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +123580 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +123583 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +123585 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +123587 ms	shared: sent style 'p3b test|unknown' rev 1
+12-01 02:21:13.248  3789  4062 E dt-android-test: +124338 ms	styles: 540 read in 52 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +125475 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +125477 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +125477 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +125683 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +125710 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +125884 ms	darkroom: preview rendered 1024x681 in 173 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +125884 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +127134 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +127146 ms	darkroom: preview rendered 1024x681 in 11 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +127147 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +127531 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +128054 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +128058 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +128058 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +128310 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +128338 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +128572 ms	darkroom: preview rendered 1024x681 in 234 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +128573 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +130223 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +130599 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +130600 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +130601 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +130805 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +130830 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +131004 ms	darkroom: preview rendered 1024x681 in 174 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +131005 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +132208 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +132216 ms	darkroom: preview rendered 1024x681 in 7 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +132216 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +132728 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +132988 ms	darkroom: preview rendered 1024x681 in 259 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +132988 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +133241 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +133381 ms	darkroom: preview rendered 1024x681 in 140 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +133381 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +133571 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +134413 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +134415 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +134415 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +134613 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +134640 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +134813 ms	darkroom: preview rendered 1024x681 in 172 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +134813 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +135715 ms	background: histogram put back for interactive work
+12-01 02:21:13.248  3789  4062 E dt-android-test: +136093 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +136414 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +136415 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +136417 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +136614 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +136640 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +136829 ms	darkroom: preview rendered 1024x681 in 188 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +136829 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +137816 ms	darkroom: picker armed on agx 0 control 4
+12-01 02:21:13.248  3789  4062 E dt-android-test: +137816 ms	darkroom: picker agx pick {"which":"black","area":[0.02,0.02,0.98,0.98]}
+12-01 02:21:13.248  3789  4062 E dt-android-test: +138913 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +138916 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +138916 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +139113 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +139139 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +139311 ms	darkroom: preview rendered 1024x681 in 172 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +139312 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +140862 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +140862 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +141133 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +141135 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +141135 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +141328 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +141354 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +141539 ms	darkroom: preview rendered 1024x681 in 184 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +141539 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +142777 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +143316 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +143318 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +143319 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +143519 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +143546 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +143721 ms	darkroom: preview rendered 1024x681 in 175 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +143722 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +145715 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +146023 ms	darkroom: preview rendered 1024x681 in 307 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +146024 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +147178 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +147589 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +147965 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +147968 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +147968 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +148167 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +148197 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +148406 ms	darkroom: preview rendered 1024x681 in 209 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +148406 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +149732 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +149733 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +149734 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +149929 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +149957 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +150131 ms	darkroom: preview rendered 1024x681 in 173 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +150131 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +151471 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +151613 ms	darkroom: preview rendered 1024x716 in 142 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +151614 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +151948 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +151950 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +151950 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +152147 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +152175 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +152348 ms	darkroom: preview rendered 1024x681 in 173 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +152349 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153326 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153366 ms	darkroom: preview rendered 1024x681 in 39 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153367 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153597 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153607 ms	darkroom: preview rendered 1024x681 in 10 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153607 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153878 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153880 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +153880 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +154076 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +154102 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +154132 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +154307 ms	darkroom: preview rendered 1024x681 in 174 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +154307 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +154472 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +157900 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +157902 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +157902 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +158098 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +158127 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +158301 ms	darkroom: preview rendered 1024x681 in 174 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +158301 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +159284 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +159688 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +159688 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +159689 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +159897 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +159923 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +160095 ms	darkroom: preview rendered 1024x681 in 171 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +160095 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +161177 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +161403 ms	darkroom: preview rendered 1024x681 in 226 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +161403 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +161848 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +161850 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +161851 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +162051 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +162077 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +162257 ms	darkroom: preview rendered 1024x681 in 179 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +162257 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +163276 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +163643 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +163643 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +163644 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +163847 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +163874 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +164056 ms	darkroom: preview rendered 1024x681 in 182 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +164056 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +164168 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +164413 ms	darkroom: preview rendered 1024x681 in 244 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +164413 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +165356 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +165493 ms	darkroom: preview rendered 1024x681 in 136 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +165493 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +165813 ms	darkroom: open mire1.cr2 asked
+12-01 02:21:13.248  3789  4062 E dt-android-test: +165815 ms	darkroom: stored picture shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +165816 ms	darkroom: engine open start
+12-01 02:21:13.248  3789  4062 E dt-android-test: +166017 ms	darkroom: engine open end
+12-01 02:21:13.248  3789  4062 E dt-android-test: +166046 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +166223 ms	darkroom: preview rendered 1024x681 in 176 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +166223 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: +166346 ms	darkroom: preview render start (1024 px)
+12-01 02:21:13.248  3789  4062 E dt-android-test: +166750 ms	darkroom: preview rendered 1024x681 in 403 ms
+12-01 02:21:13.248  3789  4062 E dt-android-test: +166750 ms	darkroom: preview shown
+12-01 02:21:13.248  3789  4062 E dt-android-test: 
+12-01 02:21:13.248  3789  4062 E dt-android-test: ## threads
+12-01 02:21:13.248  3789  4062 E dt-android-test: "Signal Catcher" WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test: "HeapTaskDaemon" WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "FinalizerDaemon" WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "FinalizerWatchdogDaemon" TIMED_WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.sleep(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.sleep(Thread.java:450)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.sleep(Thread.java:355)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepForNanos(Daemons.java:438)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.waitForProgress(Daemons.java:480)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:369)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "Profile Saver" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "main" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "binder:3789_1" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "binder:3789_2" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "binder:3789_3" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:32)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "dt-engine" WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "RenderThread" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "hwuiTask1" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "hwuiTask0" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "queued-work-looper" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "DefaultDispatcher-worker-6" TIMED_WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "OkHttp ConnectionPool" TIMED_WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at com.android.okhttp.ConnectionPool$1.run(ConnectionPool.java:106)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "Okio Watchdog" WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncTimeout.java:42)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout$Watchdog.run(AsyncTimeout.java:288)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "binder:3789_4" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test: "DefaultDispatcher-worker-7" TIMED_WAITING
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:21:13.248  3789  4062 E dt-android-test: "DefaultDispatcher-worker-4" RUNNABLE
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at libcore.io.Linux.open(Native Method)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-01 02:21:13.248  3789  4062 E dt-android-test:     at libcore.io.ForwardingOs.ope
+12-01 02:23:27.998  3789  4062 E dt-android-test: scenario(app.dtandroid.real.P8bTapTest): java.lang.AssertionError: timed out: the file menu
+12-01 02:23:27.998  3789  4062 E dt-android-test: 
+12-01 02:23:27.998  3789  4062 E dt-android-test: ## darkroom scheduler
+12-01 02:23:27.998  3789  4062 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet false, photo mire1.cr2 open false, loading false, fetching false, working null
+12-01 02:23:27.998  3789  4062 E dt-android-test: 
+12-01 02:23:27.998  3789  4062 E dt-android-test: ## timeline
+12-01 02:23:27.998  3789  4062 E dt-android-test: +0 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +41 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +231 ms	darkroom: preview rendered 1024x681 in 189 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +231 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +340 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +446 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +544 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +637 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +739 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +780 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +847 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +2795 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +2799 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +2799 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +3010 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +3063 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +3250 ms	darkroom: preview rendered 1024x681 in 186 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +3251 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +3422 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +3632 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +5911 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +5913 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +5913 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +6119 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +6148 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +6342 ms	darkroom: preview rendered 1024x681 in 193 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +6342 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +6497 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +6610 ms	darkroom: preview rendered 1024x681 in 112 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +6611 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +6870 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +7169 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +7301 ms	darkroom: preview rendered 1024x681 in 131 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +7301 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +7493 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +7686 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +7836 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +8001 ms	darkroom: preview rendered 1024x735 in 165 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +8002 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +8212 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +8336 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +10046 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +10049 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +10049 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +10262 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +10292 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +10480 ms	darkroom: preview rendered 1024x681 in 187 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +10480 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +11272 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +11452 ms	darkroom: preview rendered 1024x681 in 179 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +11452 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +11893 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +11893 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +12061 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +12204 ms	darkroom: preview rendered 1024x676 in 142 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +12204 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +16793 ms	lpl: 111/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +25767 ms	lpl: 101/P4A_CUT.cr2 removed from the phone (folder deleted)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +26049 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +26050 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +26051 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +26253 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +26337 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +26541 ms	darkroom: preview rendered 1024x681 in 204 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +26541 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +26578 ms	lpl: thumbnail of 111/mire1.cr2 written
+12-01 02:23:27.998  3789  4062 E dt-android-test: +28078 ms	memory: trim engine level 1, thumbnails 1 -> 1; pipelines 0.0 + 0.0 MB (peak 0.0 + 77.5), image cache full 19.7 MB in 1 of 2 buffers, f 19.8 MB in 1 of 2, thumbs 0.0 MB in 0 (limit 153.1 MB), process RSS 400.3 MB
+12-01 02:23:27.998  3789  4062 E dt-android-test: +28103 ms	memory: trim engine level 2, thumbnails 1 -> 1; pipelines 0.0 + 0.0 MB (peak 0.0 + 0.0), image cache full 0.0 MB in 0 of 2 buffers, f 0.0 MB in 0 of 2, thumbs 0.0 MB in 0 (limit 153.1 MB), process RSS 369.4 MB
+12-01 02:23:27.998  3789  4062 E dt-android-test: +28336 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +28524 ms	darkroom: preview rendered 1024x681 in 187 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +28525 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +28548 ms	lpl: thumbnail of 111/mire1.cr2 written
+12-01 02:23:27.998  3789  4062 E dt-android-test: +30074 ms	lpl: last picture of 111/mire1.cr2 written
+12-01 02:23:27.998  3789  4062 E dt-android-test: +30491 ms	LPL preview: render start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +30919 ms	LPL preview: render cancelled
+12-01 02:23:27.998  3789  4062 E dt-android-test: +30936 ms	background: session on mire1.cr2 put back for interactive work
+12-01 02:23:27.998  3789  4062 E dt-android-test: +30936 ms	background: thumbnail mire1.cr2 put back for interactive work
+12-01 02:23:27.998  3789  4062 E dt-android-test: +31325 ms	LPL preview: render start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +31831 ms	LPL preview: render end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +31955 ms	lpl: 111/mire1.cr2 removed from the phone (folder deleted)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +31959 ms	darkroom: open P4A_NOT_A_RAW.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +31959 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +32009 ms	thumbnail pass: 111/mire1.cr2 render start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +32090 ms	background: thumbnail mire1.cr2 put back for interactive work
+12-01 02:23:27.998  3789  4062 E dt-android-test: +32093 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +32102 ms	darkroom: P4A_NOT_A_RAW.cr2 has no picture (open answered IO: cannot decode /data/user/0/app.dtandroid/files/p2b-test/P4A_NOT_A_RAW.cr2: no loader could decode it (unsupported format, or a truncated or corrupt file) (load status 3)), not opened
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34266 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34270 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34271 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34488 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34518 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34705 ms	darkroom: preview rendered 1024x681 in 187 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34705 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34780 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +34887 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +35873 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +35875 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +35875 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +36081 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +36119 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +36306 ms	darkroom: preview rendered 1024x681 in 186 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +36306 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +36469 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +36590 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +38311 ms	darkroom: preview rendered 1024x681 in 1720 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +38311 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +39155 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +39834 ms	shared: sent style 'p3b test|day for twilight' rev 1
+12-01 02:23:27.998  3789  4062 E dt-android-test: +39841 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
+12-01 02:23:27.998  3789  4062 E dt-android-test: +39844 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
+12-01 02:23:27.998  3789  4062 E dt-android-test: +39846 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
+12-01 02:23:27.998  3789  4062 E dt-android-test: +39848 ms	shared: sent style 'p3b test|unknown' rev 1
+12-01 02:23:27.998  3789  4062 E dt-android-test: +40599 ms	styles: 540 read in 52 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +41736 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +41738 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +41738 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +41944 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +41971 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +42145 ms	darkroom: preview rendered 1024x681 in 173 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +42145 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +43395 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +43407 ms	darkroom: preview rendered 1024x681 in 11 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +43408 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +43792 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +44315 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +44319 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +44319 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +44571 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +44599 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +44833 ms	darkroom: preview rendered 1024x681 in 234 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +44834 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +46484 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +46860 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +46861 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +46862 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +47066 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +47091 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +47265 ms	darkroom: preview rendered 1024x681 in 174 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +47265 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +48469 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +48477 ms	darkroom: preview rendered 1024x681 in 7 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +48477 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +48989 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +49249 ms	darkroom: preview rendered 1024x681 in 259 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +49249 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +49502 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +49642 ms	darkroom: preview rendered 1024x681 in 140 ms
+12-01 02:23:27.998  3789  4062 E dt-android-test: +49642 ms	darkroom: preview shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +49832 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +50674 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.998  3789  4062 E dt-android-test: +50676 ms	darkroom: stored picture shown
+12-01 02:23:27.998  3789  4062 E dt-android-test: +50676 ms	darkroom: engine open start
+12-01 02:23:27.998  3789  4062 E dt-android-test: +50874 ms	darkroom: engine open end
+12-01 02:23:27.998  3789  4062 E dt-android-test: +50901 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.998  3789  4062 E dt-android-test: +51074 ms	darkroom: preview rendered 1024x681 in 172 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +51074 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +51976 ms	background: histogram put back for interactive work
+12-01 02:23:27.999  3789  4062 E dt-android-test: +52354 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +52675 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +52676 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +52678 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +52875 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +52901 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +53090 ms	darkroom: preview rendered 1024x681 in 188 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +53090 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +54077 ms	darkroom: picker armed on agx 0 control 4
+12-01 02:23:27.999  3789  4062 E dt-android-test: +54077 ms	darkroom: picker agx pick {"which":"black","area":[0.02,0.02,0.98,0.98]}
+12-01 02:23:27.999  3789  4062 E dt-android-test: +55174 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +55177 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +55177 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +55374 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +55400 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +55572 ms	darkroom: preview rendered 1024x681 in 172 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +55573 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57123 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57123 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57394 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57396 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57396 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57589 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57615 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57800 ms	darkroom: preview rendered 1024x681 in 184 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +57800 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +59038 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +59577 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +59579 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +59580 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +59780 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +59807 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +59982 ms	darkroom: preview rendered 1024x681 in 175 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +59983 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +61976 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +62284 ms	darkroom: preview rendered 1024x681 in 307 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +62285 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +63439 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +63850 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +64226 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +64229 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +64229 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +64428 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +64458 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +64667 ms	darkroom: preview rendered 1024x681 in 209 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +64667 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +65992 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +65994 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +65995 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +66190 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +66218 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +66392 ms	darkroom: preview rendered 1024x681 in 173 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +66392 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +67732 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +67874 ms	darkroom: preview rendered 1024x716 in 142 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +67875 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +68209 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +68211 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +68211 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +68408 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +68436 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +68609 ms	darkroom: preview rendered 1024x681 in 173 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +68610 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +69587 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +69627 ms	darkroom: preview rendered 1024x681 in 39 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +69628 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +69858 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +69868 ms	darkroom: preview rendered 1024x681 in 10 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +69868 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70139 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70141 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70141 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70337 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70363 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70393 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70568 ms	darkroom: preview rendered 1024x681 in 174 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70568 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +70733 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +74161 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +74163 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +74163 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +74359 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +74388 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +74562 ms	darkroom: preview rendered 1024x681 in 174 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +74562 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +75545 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +75949 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +75949 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +75950 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +76158 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +76184 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +76356 ms	darkroom: preview rendered 1024x681 in 171 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +76356 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +77438 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +77664 ms	darkroom: preview rendered 1024x681 in 226 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +77664 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +78109 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +78111 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +78112 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +78311 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +78338 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +78518 ms	darkroom: preview rendered 1024x681 in 179 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +78518 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +79537 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +79904 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +79904 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +79905 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +80108 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +80135 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +80317 ms	darkroom: preview rendered 1024x681 in 182 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +80317 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +80429 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +80674 ms	darkroom: preview rendered 1024x681 in 244 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +80674 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +81617 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +81754 ms	darkroom: preview rendered 1024x681 in 136 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +81754 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +82074 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +82076 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +82077 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +82278 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +82307 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +82484 ms	darkroom: preview rendered 1024x681 in 176 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +82484 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +82607 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83011 ms	darkroom: preview rendered 1024x681 in 403 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83011 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83494 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83495 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83496 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83703 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83731 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83903 ms	darkroom: preview rendered 1024x681 in 172 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +83903 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +84027 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +84501 ms	darkroom: preview rendered 1024x681 in 473 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +84502 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +85985 ms	darkroom: graduated line down (0.3000, 0.2000) r (0.0724, 0.1087) takes 0
+12-01 02:23:27.999  3789  4062 E dt-android-test: +85987 ms	darkroom: graduated new line at (0.3000, 0.2000)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +85990 ms	darkroom: graduated line up, held 2, line [0.29999998211860657, 0.19999997317790985, 0.699999988079071, 0.7499999403953552]
+12-01 02:23:27.999  3789  4062 E dt-android-test: +86155 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +86324 ms	darkroom: preview rendered 1024x681 in 168 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +86324 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +86678 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +86680 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +86680 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +86879 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +86914 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +87094 ms	darkroom: preview rendered 1024x681 in 179 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +87094 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +87889 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +87896 ms	darkroom: preview rendered 1024x681 in 6 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +87896 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +88128 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +88382 ms	darkroom: preview rendered 1024x681 in 253 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +88382 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +89447 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +89812 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +89814 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +89814 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +90015 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +90044 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +90219 ms	darkroom: preview rendered 1024x681 in 175 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +90219 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +90258 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +90298 ms	darkroom: preview rendered 1024x681 in 40 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +90298 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +91769 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +92049 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +92425 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +92428 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +92428 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +92627 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +92655 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +92830 ms	darkroom: preview rendered 1024x681 in 174 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +92830 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +94975 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95188 ms	darkroom: preview rendered 1024x681 in 212 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95188 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95558 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95560 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95561 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95757 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95785 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95972 ms	darkroom: preview rendered 1024x681 in 186 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +95972 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +96885 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +97074 ms	darkroom: preview rendered 1024x681 in 189 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +97074 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +98205 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +98597 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +98599 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +98600 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +98797 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +98827 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +99007 ms	darkroom: preview rendered 1024x681 in 179 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +99007 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +99952 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +100144 ms	darkroom: preview rendered 1024x681 in 192 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +100145 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +101250 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +101962 ms	shared: sent style 'p3b test|day for twilight' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +101964 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +101966 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +101968 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +101970 ms	shared: sent style 'p3b test|unknown' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +105598 ms	styles: 539 read in 53 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +105963 ms	styles: 539 read in 62 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +106320 ms	styles: 539 read in 52 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +106700 ms	styles: 539 read in 75 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +107057 ms	styles: 539 read in 54 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +107663 ms	shared: sent style 'p3b test|day for twilight' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +107675 ms	shared: sent style 'p3b test|pack|examples_colors_faded' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +107679 ms	shared: sent style 'p3b test|pack|examples_colors_sepia' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +107681 ms	shared: sent style 'p3b test|pack|examples_effects_fog' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +107684 ms	shared: sent style 'p3b test|unknown' rev 1
+12-01 02:23:27.999  3789  4062 E dt-android-test: +116174 ms	styles: 540 read in 59 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +116531 ms	styles: 540 read in 53 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +117502 ms	styles: 539 read in 54 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +117620 ms	darkroom: open mire1.cr2 asked
+12-01 02:23:27.999  3789  4062 E dt-android-test: +117622 ms	darkroom: stored picture shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +117622 ms	darkroom: engine open start
+12-01 02:23:27.999  3789  4062 E dt-android-test: +117826 ms	darkroom: engine open end
+12-01 02:23:27.999  3789  4062 E dt-android-test: +117855 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +118030 ms	darkroom: preview rendered 1024x681 in 175 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +118030 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +123708 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +123905 ms	darkroom: preview rendered 1024x681 in 196 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +123905 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +124130 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +124347 ms	darkroom: preview rendered 1024x681 in 217 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +124348 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +125086 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +125305 ms	darkroom: preview rendered 1024x681 in 218 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +125305 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +126328 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +126745 ms	darkroom: preview rendered 1024x681 in 417 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +126746 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: +126996 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +127406 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +127659 ms	darkroom: preview render start (1024 px)
+12-01 02:23:27.999  3789  4062 E dt-android-test: +128185 ms	darkroom: preview rendered 1024x681 in 525 ms
+12-01 02:23:27.999  3789  4062 E dt-android-test: +128185 ms	darkroom: preview shown
+12-01 02:23:27.999  3789  4062 E dt-android-test: 
+12-01 02:23:27.999  3789  4062 E dt-android-test: ## threads
+12-01 02:23:27.999  3789  4062 E dt-android-test: "Signal Catcher" WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test: "HeapTaskDaemon" WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "FinalizerDaemon" WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "FinalizerWatchdogDaemon" TIMED_WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.sleep(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.sleep(Thread.java:450)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.sleep(Thread.java:355)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepForNanos(Daemons.java:438)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.waitForProgress(Daemons.java:480)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:369)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test: "Profile Saver" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test: "main" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "binder:3789_1" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test: "binder:3789_2" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test: "binder:3789_3" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:32)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "dt-engine" WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "RenderThread" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test: "DefaultDispatcher-worker-1" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at javax.net.DefaultSocketFactory.createSocket(SocketFactory.java:273)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.io.RealConnection.connect(RealConnection.java:114)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:186)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:128)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:97)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.http.HttpEngine.connect(HttpEngine.java:289)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.http.HttpEngine.sendRequest(HttpEngine.java:232)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:465)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.huc.HttpURLConnectionImpl.connect(HttpURLConnectionImpl.java:131)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getOutputStream(HttpURLConnectionImpl.java:262)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.UrlConnectionTransport.exchange(Http.kt:62)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplClient.callOnce(LplClient.kt:495)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplClient.callOnce$default(LplClient.kt:484)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplClient.call(LplClient.kt:475)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplClient.call$default(LplClient.kt:467)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplClient.callJson$lpl(LplClient.kt:435)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplClient.callJson$lpl$default(LplClient.kt:432)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplClient.heartbeat(LplClient.kt:75)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplAgent.heartbeatTo$lambda$0(LplAgent.kt:954)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplAgent.$r8$lambda$MvEYgdCJMkoLw8yP3_xCFMlHBbU(Unknown Source:0)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplAgent$$ExternalSyntheticLambda48.invoke(D8$$SyntheticClass:0)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplAgent.net(LplAgent.kt:256)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplAgent.heartbeatTo(LplAgent.kt:954)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplAgent.access$heartbeatTo(LplAgent.kt:71)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at app.dtandroid.lpl.LplAgent$heartbeat$2.invokeSuspend(LplAgent.kt:925)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "hwuiTask1" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test: "hwuiTask0" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "queued-work-looper" RUNNABLE
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "OkHttp ConnectionPool" TIMED_WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.ConnectionPool$1.run(ConnectionPool.java:106)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-01 02:23:27.999  3789  4062 E dt-android-test: "Okio Watchdog" WAITING
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+12-01 02:23:27.999  3789  4062 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncT
