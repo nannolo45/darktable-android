@@ -296,6 +296,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun lastLibraryPhoto(): app.dtandroid.library.LibraryImage? =
         lastLibrary?.let { (rows, i) -> rows.getOrNull(i) }?.takeIf { File(it.path).isFile }
 
+    /** Brief P8e item 3: the key of the photo loaded in the darkroom (the one "darkroom" opens again), for its tile. */
+    fun darkroomKey(): String? = lastLibraryPhoto()?.let { "${it.path}#${it.version}" }
+
+    /** Brief P8e item 3: back from the darkroom: the lighttable scrolls its photo into view once, then clears this. */
+    private val _revealDarkroom = MutableStateFlow(false)
+    val revealDarkroom = _revealDarkroom.asStateFlow()
+    fun darkroomRevealed() { _revealDarkroom.value = false }
+
+    /**
+     * Brief P8e item 3: as darktable, the photo the darkroom showed last (the user may have moved along the series) becomes
+     * the lighttable's selection and the photo "darkroom" opens again; the lighttable scrolls to it.
+     */
+    private fun returnToLighttable(item: app.dtandroid.darkroom.SeriesItem) {
+        val (rows, _) = lastLibrary ?: return
+        val i = rows.indexOfFirst { it.path == item.rawPath && it.version == item.version }
+        if (i < 0) return
+        lastLibrary = rows to i
+        val key = "${rows[i].path}#${rows[i].version}"
+        AppHost.lighttable.update { it.copy(selection = setOf(key), tapped = key) }
+        _revealDarkroom.value = true
+    }
+
     fun openLastLibraryPhoto() { lastLibrary?.let { (rows, i) -> if (lastLibraryPhoto() != null) openLibraryPhoto(rows, i) } }
 
     /**
@@ -328,6 +350,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** "done" and back: the edit is written to the photo's sidecar in the working folder, then the library. */
     fun leaveDarkroom() {
+        if (darkroomReturn == Screen.GRID) current()?.let { returnToLighttable(it) }
         _screen.value = darkroomReturn
         darkroomReturn = Screen.GRID
         // brief P8a: a photo of the library index: its folder is read again after the darkroom wrote the sidecar
