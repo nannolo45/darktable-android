@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -179,7 +180,8 @@ class P8bBarSettingsScreenshotTest {
         // the bar is full: nothing to add
         compose.onNodeWithText("The bar is full: remove a tab to add another.").assertExists()
         compose.onNodeWithText("remembered per tab").performScrollTo().performClick()
-        compose.onNodeWithText("list").performScrollTo().performClick()
+        // brief P8d item 9: "list" is also a modules and styles view now; the first is "more" as list
+        compose.onAllNodesWithText("list")[0].performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue(store.prefs.value.stopPerTab)
         assertTrue(store.prefs.value.moreAsList)

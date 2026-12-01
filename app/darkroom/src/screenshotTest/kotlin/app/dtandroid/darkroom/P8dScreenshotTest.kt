@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.DarkroomLayout
@@ -80,11 +82,31 @@ import app.dtandroid.ui.theme.ThemeMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
 class P8dLighttableScreenshotTest : P8a2LighttableBase() {
+    // the test rule takes one setContent per test: tokens, content and actions are states it shows
+    private val tokensState = mutableStateOf(DtTokens.load())
+    private val uiState = mutableStateOf(LighttableUi())
+    private val actionsState = mutableStateOf(LighttableActions())
+    private var started = false
+
+    private fun snap(tokens: DtTokens, name: String, ui: LighttableUi, actions: LighttableActions = LighttableActions()) {
+        tokensState.value = tokens; uiState.value = ui; actionsState.value = actions
+        if (!started) {
+            started = true
+            compose.setContent {
+                DtTheme(tokensState.value) {
+                    LighttableScreen(uiState.value, actionsState.value) { r, m -> Box(m.background(if (r.version > 0) DtTheme.colors.surround else DtTheme.colors.sliderTrack)) }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)
+    }
+
     private val lpl = LplLine("this phone is \"Phone\" · connected · 1 photo waiting to sync", HostAction("sync now") {})
 
     @Test fun startScreenBothSkinsBothModes() {
         for (skin in Skin.entries) for (light in listOf(false, true)) {
-            shot(DtTokens.load(skin, light), "phone-p8d-01-lighttable-${skin.key}-${if (light) "light" else "dark"}", base.copy(lpl = lpl))
+            snap(DtTokens.load(skin, light), "phone-p8d-01-lighttable-${skin.key}-${if (light) "light" else "dark"}", base.copy(lpl = lpl))
             compose.onNodeWithContentDescription("filter all + rejected").assertExists()
             compose.onNodeWithContentDescription("sort", substring = true).assertExists()
             compose.onNodeWithContentDescription("show as list").assertExists()
@@ -98,7 +120,7 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
     @Test fun selectionRimHeaderAndHint() {
         var selection = setOf(rows[0].key, rows[3].key, rows[4].key)
         val a = LighttableActions(onSelection = { selection = it })
-        shot(DtTokens.load(Skin.MODERN), "phone-p8d-02-selection-modern", base.copy(selection = selection), a)
+        snap(DtTokens.load(Skin.MODERN), "phone-p8d-02-selection-modern", base.copy(selection = selection), a)
         compose.onNodeWithText("3 selected").assertExists()
         compose.onNodeWithText("select all").performClick()
         assertEquals(rows.map { it.key }.toSet(), selection)
@@ -106,7 +128,7 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         assertEquals(rows.map { it.key }.toSet() - setOf(rows[0].key, rows[3].key, rows[4].key), selection)
         compose.onNodeWithText("select none").performClick()
         assertEquals(emptySet<String>(), selection)
-        shot(DtTokens.load(), "phone-p8d-03-selection-hint-darktable", base.copy(selection = setOf(rows[1].key), selectHint = true))
+        snap(DtTokens.load(), "phone-p8d-03-selection-hint-darktable", base.copy(selection = setOf(rows[1].key), selectHint = true))
         compose.onNodeWithContentDescription("selection hint").assertExists()
     }
 
@@ -114,24 +136,24 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         val styles = listOf("_l10n_darktable|_l10n_camera styles|Canon|EOS R6", "_l10n_darktable|_l10n_camera styles|Canon|EOS 40D",
             "_l10n_darktable|_l10n_basic|contrast", "film|warm", "bw")
         for (skin in Skin.entries) {
-            shot(DtTokens.load(skin), "phone-p8d-04-left-${skin.key}", base.copy(leftOpen = true, lpl = lpl))
+            snap(DtTokens.load(skin), "phone-p8d-04-left-${skin.key}", base.copy(leftOpen = true, lpl = lpl))
             compose.onNodeWithText("open photos…").assertExists()
             compose.onNodeWithContentDescription("LightPhotoLibrary status").assertExists()
             // one photo: its rating and labels are on
-            shot(DtTokens.load(skin), "phone-p8d-05-right-single-${skin.key}", base.copy(rightOpen = true, selection = setOf(rows[2].key)))
+            snap(DtTokens.load(skin), "phone-p8d-05-right-single-${skin.key}", base.copy(rightOpen = true, selection = setOf(rows[2].key)))
             compose.onNodeWithContentDescription("rate ${rows[2].rating}").assertExists()
             // two photos with different ratings and labels: mixed
             val sel = setOf(rows[1].key, rows[2].key)
-            shot(DtTokens.load(skin), "phone-p8d-06-right-mixed-${skin.key}", base.copy(rightOpen = true, selection = sel))
-            shot(DtTokens.load(skin), "phone-p8d-07-right-styles-${skin.key}",
+            snap(DtTokens.load(skin), "phone-p8d-06-right-mixed-${skin.key}", base.copy(rightOpen = true, selection = sel))
+            snap(DtTokens.load(skin), "phone-p8d-07-right-styles-${skin.key}",
                 base.copy(rightOpen = true, selection = sel, rightModules = setOf(RightModule.STYLES), styles = styles))
             compose.onNodeWithContentDescription("style folder darktable closed").assertExists()
             compose.onNodeWithContentDescription("style folder film closed").assertExists()
             compose.onNodeWithText("EOS R6").assertDoesNotExist()
         }
-        compose.onNodeWithContentDescription("style folder darktable closed").performClick()
-        compose.onNodeWithContentDescription("style folder camera styles closed").performClick()
-        compose.onNodeWithContentDescription("style folder Canon closed").performClick()
+        compose.onNodeWithContentDescription("style folder darktable closed").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("style folder camera styles closed").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("style folder Canon closed").performScrollTo().performClick()
         compose.onNodeWithText("EOS R6").assertExists()
         compose.onRoot().captureRoboImage(File(outDir, "phone-p8d-07b-right-styles-open.png").path)
         val two = listOf(rows[1], rows[2])
@@ -144,7 +166,7 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         var filters: Filters? = null
         var list: Boolean? = null
         val a = LighttableActions(onFilters = { filters = it }, onListView = { list = it })
-        shot(DtTokens.load(Skin.MODERN), "phone-p8d-08-list-modern", base.copy(listView = true, selection = setOf(rows[0].key)), a)
+        snap(DtTokens.load(Skin.MODERN), "phone-p8d-08-list-modern", base.copy(listView = true, selection = setOf(rows[0].key)), a)
         compose.onNodeWithContentDescription("lighttable list").assertExists()
         compose.onNodeWithContentDescription("columns 4").assertDoesNotExist()
         compose.onNodeWithContentDescription("show as grid").performClick()
@@ -152,20 +174,21 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithContentDescription("filter all + rejected").performClick()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "phone-p8d-09-filter-sheet-modern.png").path)
-        compose.onNodeWithContentDescription("label filter blue").performClick()
+        compose.onNodeWithContentDescription("label filter blue").performScrollTo().performClick()
         assertEquals(0b1000, filters!!.labels)
     }
 
     @Test fun settingsThemeAndTabs() {
+        val tok = mutableStateOf(DtTokens.load())
+        val prefs = mutableStateOf(app.dtandroid.darkroom.AppPrefs())
+        var theme: ThemeMode? = null
+        compose.setContent { DtTheme(tok.value) { SettingsScreen(SettingsUi(prefs = prefs.value), SettingsActions(onPrefs = { f -> theme = f(prefs.value).theme })) } }
         for (skin in Skin.entries) for (light in listOf(false, true)) {
-            var theme: ThemeMode? = null
-            val a = SettingsActions(onPrefs = { f -> theme = f(app.dtandroid.darkroom.AppPrefs()).theme })
-            compose.setContent { DtTheme(DtTokens.load(skin, light)) {
-                SettingsScreen(SettingsUi(prefs = app.dtandroid.darkroom.AppPrefs(skin = skin, theme = if (light) ThemeMode.LIGHT else ThemeMode.DARK)), a)
-            } }
+            tok.value = DtTokens.load(skin, light)
+            prefs.value = app.dtandroid.darkroom.AppPrefs(skin = skin, theme = if (light) ThemeMode.LIGHT else ThemeMode.DARK)
             compose.waitForIdle()
             compose.onRoot().captureRoboImage(File(outDir, "phone-p8d-10-settings-${skin.key}-${if (light) "light" else "dark"}.png").path)
-            compose.onNodeWithContentDescription("theme follow system").performClick()
+            compose.onNodeWithContentDescription("theme follow system").performScrollTo().performClick()
             assertEquals(ThemeMode.SYSTEM, theme)
         }
     }
@@ -209,7 +232,8 @@ class P8dDarkroomScreenshotTest : PUI3aL1Screens() {
         waitUntil("two masks") { c.state.value.modules.count { it.supportsBlending && listedMask(c.state.value.maskModes[it.key]) } == 2 }
         compose.runOnIdle { c.masks.deselect() }
         compose.waitForIdle()
-        assertEquals(2, compose.onAllNodesWithContentDescription("mask of", substring = true).fetchSemanticsNodes().size)
+        compose.onNodeWithContentDescription("mask of exposure").assertExists()
+        compose.onNodeWithContentDescription("mask of ${fullName(c.state.value.modules.first { it.key == other })}").assertExists()
         settle(c)
         capture("phone-p8d-13-masks-two")
         // the eye shows exposure's mask on the photo

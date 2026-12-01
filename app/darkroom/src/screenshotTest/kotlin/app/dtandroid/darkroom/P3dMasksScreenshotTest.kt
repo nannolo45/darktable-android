@@ -98,7 +98,8 @@ abstract class P3dMasksScreens : ScreenshotBase() {
         waitUntil("indicator") { c.state.value.maskModes[exposure] == "flexi" || c.state.value.maskModes[exposure] == "drawn" }
         settle(c)
         capture("$name-p3d-03-indicator-${skin(modern)}")
-        compose.onNodeWithContentDescription("mask of exposure: drawn. Open the masks tab").performClick()
+        // brief P8d item 6: the mask circle of a module that is not open opens the masks tab on it
+        compose.onNodeWithContentDescription("display mask of exposure: drawn").performClick()
         waitUntil("masks tab") { c.state.value.view == BottomView.MASKS }
         assertEquals(exposure, c.masks.state.value.key)
     }

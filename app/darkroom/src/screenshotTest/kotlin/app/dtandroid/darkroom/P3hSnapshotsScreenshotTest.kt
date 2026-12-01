@@ -27,7 +27,8 @@ abstract class P3hSnapshotScreens : ScreenshotBase() {
     private fun layoutName() = if (layout == DarkroomLayout.TABLET) "tablet" else "phone"
 
     protected fun setUp(skin: Skin, horizontal: Boolean): DarkroomController {
-        val c = show(tokens = DtTokens.load(skin), filmstrip = layout == DarkroomLayout.TABLET) {
+        // brief P8d item 8: the split view is the panels layout's; "modern" keeps the first modern skin's colours here
+        val c = show(tokens = if (skin == Skin.MODERN) panelsModernTokens() else DtTokens.load(skin), filmstrip = layout == DarkroomLayout.TABLET) {
             val e = TestSetup.schema.modules.getValue("exposure").allControls().filterIsInstance<Control.Slider>().first { it.label == "exposure" }
             takeSnapshot()
             setSlider(exposure, e.binding, 1.5, false)

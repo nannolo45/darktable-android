@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.LeftModule
 import app.dtandroid.darkroom.ui.LighttableActions
@@ -143,7 +144,7 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         assertEquals(5, columns)
         // brief P8d item 3: rating and labels are in the filter pill's sheet
         compose.onNodeWithContentDescription("filter all + rejected").performClick()
-        compose.onNodeWithContentDescription("label filter red").performClick()
+        compose.onNodeWithContentDescription("label filter red").performScrollTo().performClick()
         assertEquals(1, filters!!.labels)
         compose.onNodeWithText("★★+").performClick()
         assertEquals(RatingFilter.AtLeast(2), filters!!.rating)
