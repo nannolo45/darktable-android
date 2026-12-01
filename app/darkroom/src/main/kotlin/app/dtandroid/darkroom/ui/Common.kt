@@ -2,6 +2,7 @@
 package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +23,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -130,10 +137,10 @@ fun <T> DtTabRow(
                         .weight(1f)
                         .height(height)
                         .background(if (sel) c.header else c.bg)
+                        .activeTab(sel)
                         .clickable(role = Role.Tab) { onSelect(item) },
                 ) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { content(item, sel) }
-                    Box(Modifier.fillMaxWidth().height(DtTheme.sizes.tabIndicator).background(if (sel) c.accentTab else c.bg))
                 }
             }
         }
@@ -167,6 +174,121 @@ fun PanelHeading(text: String) {
 fun SkinChooser(chosen: app.dtandroid.ui.theme.Skin, onChoose: (app.dtandroid.ui.theme.Skin) -> Unit, modifier: Modifier = Modifier) {
     // one button per line: three labels side by side did not fit a phone's width (the third was cut off)
     Column(modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
-        for (s in app.dtandroid.ui.theme.Skin.entries) DtTextButton(s.label, { onChoose(s) }, Modifier.fillMaxWidth(), selected = s == chosen)
+        // brief P8d item 10: the chosen skin in the accent, as every other tab-like choice
+        for (s in app.dtandroid.ui.theme.Skin.entries) DtChoice(s.label, if (s == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(s) }, Modifier.fillMaxWidth())
+    }
+}
+
+// ------------------------------------------------------------------ brief P8d item 10: the open tab in the accent
+
+/**
+ * Brief P8d item 10: the one way a tab-like control shows which one is open: the accent underline (`size.tabIndicator`
+ * in `color.accentTab`) at the bottom, or at the start edge for [vertical] lists. Every tab row, view switch, open section
+ * header and skin choice uses this (or [DtTab], [DtSectionHeader], [DtChoice], which use it).
+ */
+@Composable
+fun Modifier.activeTab(active: Boolean, vertical: Boolean = false): Modifier {
+    if (!active) return this
+    val color = DtTheme.colors.accentTab
+    val px = DtTheme.sizes.tabIndicator
+    return this.semantics { selected = true }.drawBehind {
+        val w = px.toPx()
+        if (vertical) drawRect(color, Offset.Zero, Size(w, size.height))
+        else drawRect(color, Offset(0f, size.height - w), Size(size.width, w))
+    }
+}
+
+/** Brief P8d item 10: the text colour of a tab-like control: the accent when open, else [inactive]. */
+@Composable
+fun activeTabText(active: Boolean, inactive: Color = DtTheme.colors.text): Color = if (active) DtTheme.colors.accentTab else inactive
+
+/** Brief P8d item 10: one text tab (a view switch such as `lighttable | darkroom`): accent text and underline when open. */
+@Composable
+fun DtTab(label: String, active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+          style: TextStyle = DtTheme.type.label) {
+    Box(
+        modifier.height(DtTheme.sizes.touch).activeTab(active)
+            .clickable(enabled = enabled && !active, role = Role.Tab, onClick = onClick)
+            .padding(horizontal = DtTheme.space.s),
+        contentAlignment = Alignment.Center,
+    ) { DtText(label, style, if (!enabled) DtTheme.colors.textDisabled else activeTabText(active, DtTheme.colors.text)) }
+}
+
+/**
+ * Brief P8d items 10 and 11: a collapsible section header (lighttable drawer modules, settings groups): `size.panelHeader`
+ * high, the page inset `space.panel` on both sides, the accent mark at its start edge and accent text while open.
+ */
+@Composable
+fun DtSectionHeader(label: String, open: Boolean, description: String, onToggle: () -> Unit) {
+    val c = DtTheme.colors
+    Row(
+        Modifier.fillMaxWidth().height(DtTheme.sizes.panelHeader).background(c.header).activeTab(open, vertical = true)
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { contentDescription = description }
+            .padding(horizontal = DtTheme.space.panel),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DtText(label, DtTheme.type.label, activeTabText(open, c.textStrong), Modifier.weight(1f))
+        DtIconImage(DtIcon.ChevronDown, null, if (open) c.accentTab else c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
+    }
+    Divider()
+}
+
+/** Brief P8d item 4: a choice's state: on (accent fill), mixed (only some of the selected photos have it: accent outline), off. */
+enum class ChoiceState { ON, MIXED, OFF }
+
+/**
+ * Brief P8d items 4 and 10: a choice button that shows its current value: [ChoiceState.ON] filled with the accent,
+ * [ChoiceState.MIXED] with an accent outline and no fill, [ChoiceState.OFF] as a plain text button. [content] replaces the
+ * label (a colour label's dot).
+ */
+@Composable
+fun DtChoice(label: String, state: ChoiceState, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+             description: String? = null, content: (@Composable () -> Unit)? = null) {
+    val c = DtTheme.colors
+    val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+    Box(
+        modifier.height(DtTheme.sizes.touch).clip(shape)
+            .background(when (state) { ChoiceState.ON -> c.accent; ChoiceState.MIXED -> c.bg; ChoiceState.OFF -> c.raised })
+            .then(if (state == ChoiceState.MIXED) Modifier.border(DtTheme.sizes.tabIndicator, c.accent, shape) else Modifier)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics {
+                if (description != null) contentDescription = description
+                stateDescription = when (state) { ChoiceState.ON -> "on"; ChoiceState.MIXED -> "mixed"; ChoiceState.OFF -> "off" }
+                selected = state == ChoiceState.ON
+            }
+            .padding(horizontal = DtTheme.space.s),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (content != null) content()
+        else DtText(label, DtTheme.type.label, when {
+            !enabled -> c.textDisabled
+            // on the accent fill: the page colour (the darktable skin's accent is as light as textBright)
+            state == ChoiceState.ON -> c.bg
+            state == ChoiceState.MIXED -> c.accent
+            else -> c.textStrong
+        })
+    }
+}
+
+/**
+ * Brief P8d item 3: a toolbar pill with its current state in words ("all", "★3+ · red", "filename ↑"), as LightPhotoLibrary's
+ * phone toolbar: `size.touch` high, `radius.control` corners, the accent outline and text while [active] (a filter is set).
+ */
+@Composable
+fun DtPill(text: String, active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, description: String = text) {
+    val c = DtTheme.colors
+    val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+    Row(
+        modifier.height(DtTheme.sizes.touch).clip(shape).background(c.raised)
+            .then(if (active) Modifier.border(DtTheme.sizes.tabIndicator, c.accent, shape) else Modifier)
+            .clickable(role = Role.DropdownList, onClick = onClick)
+            .semantics { contentDescription = description; if (active) stateDescription = "active" }
+            .padding(horizontal = DtTheme.space.m),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+    ) {
+        DtText(text, DtTheme.type.label, if (active) c.accent else c.textStrong)
+        DtIconImage(DtIcon.ChevronDown, null, if (active) c.accent else c.textMuted, DtTheme.sizes.icon)
     }
 }

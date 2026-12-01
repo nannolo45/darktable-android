@@ -17,8 +17,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import app.dtandroid.darkroom.ui.PhotoList
-import app.dtandroid.darkroom.ui.PhotoListScreen
 import app.dtandroid.darkroom.ui.SharedBanner
 import app.dtandroid.darkroom.ui.SharedReviewSheet
 import app.dtandroid.darkroom.ui.SharedUi
@@ -148,9 +146,10 @@ class P6jSharedScreenshotTest {
             val view = SharedView(rows, t, active = true, progress = running)
             assertEquals("Updating styles, presets and layouts · 37 of 216", SharedUi.banner(view))
             skinned(skin) {
-                PhotoListScreen(
-                    title = "dt-android",
-                    sections = listOf(PhotoList.Section("s", "LightPhotoLibrary", line = "this phone is \"Phone\" · connected")),
+                // brief P8d item 1: the banner sits on the lighttable (the photo list is gone)
+                app.dtandroid.darkroom.ui.LighttableScreen(
+                    app.dtandroid.darkroom.ui.LighttableUi(lpl = app.dtandroid.darkroom.ui.LplLine("this phone is \"Phone\" · connected", null)),
+                    app.dtandroid.darkroom.ui.LighttableActions(),
                     banner = { SharedBanner(SharedUi.banner(view)!!, {}, progress = running) },
                 )
             }

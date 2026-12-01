@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -145,7 +146,7 @@ private object L1TabNow {
     fun tab(c: DarkroomController): L1Tab = app.dtandroid.darkroom.ui.l1.L1Model.selectedTab(c.state.value, c.l1.page.value, c.l1.prefs.value.bar)
 }
 
-/** Brief P8b item 2: settings › interface › "darkroom bottom bar" with the lightcraft-style skin. */
+/** Brief P8b item 2: settings › interface › "darkroom bottom bar" with the modern skin. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
@@ -160,8 +161,8 @@ class P8bBarSettingsScreenshotTest {
         var prefs by mutableStateOf(store.prefs.value)
         val actions = SettingsActions(onL1 = { change -> store.update(change); prefs = store.prefs.value })
         compose.setContent {
-            DtTheme(DtTokens.load(Skin.L1)) {
-                SettingsScreen(SettingsUi(prefs = AppPrefs(skin = Skin.L1), l1 = prefs), actions, initiallyOpen = setOf(SettingsGroup.INTERFACE))
+            DtTheme(DtTokens.load(Skin.MODERN)) {
+                SettingsScreen(SettingsUi(prefs = AppPrefs(skin = Skin.MODERN), l1 = prefs), actions, initiallyOpen = setOf(SettingsGroup.INTERFACE))
             }
         }
         compose.waitForIdle()
@@ -179,7 +180,8 @@ class P8bBarSettingsScreenshotTest {
         // the bar is full: nothing to add
         compose.onNodeWithText("The bar is full: remove a tab to add another.").assertExists()
         compose.onNodeWithText("remembered per tab").performScrollTo().performClick()
-        compose.onNodeWithText("list").performScrollTo().performClick()
+        // brief P8d item 9: "list" is also a modules and styles view now; the first is "more" as list
+        compose.onAllNodesWithText("list")[0].performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue(store.prefs.value.stopPerTab)
         assertTrue(store.prefs.value.moreAsList)

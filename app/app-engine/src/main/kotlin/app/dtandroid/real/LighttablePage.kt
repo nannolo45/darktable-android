@@ -37,7 +37,8 @@ import kotlinx.serialization.json.buildJsonObject
  * the engine (dtb_metadata_set); history copy and paste reuse the darkroom's [app.dtandroid.darkroom.CopyPaste].
  */
 @Composable
-fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit, onImportStyles: () -> Unit = {}) {
+fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit, onImportStyles: () -> Unit = {},
+                   onOpenInLpl: (app.dtandroid.lpl.ServerOrigin, Long) -> Unit = { _, _ -> }) {
     val lib by AppLibrary.state.collectAsState()
     val host = AppHost.lighttable
     val st by host.state.collectAsState()
@@ -72,6 +73,32 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
             AppHost.lplPhotoOf(AppLibrary.item(r))?.let { (o, id) -> AppHost.agent.record(o, id)?.let { AppHost.agent.isDirty(it) } } == true
         }.map { it.key }.toSet()
     }
+    // brief P8d item 1: what the removed photo list showed: LightPhotoLibrary's status line with "sync now" (only when
+    // a server is set up), the result of "open photos", the shared styles banner and its review sheet
+    val agentPhotos by vm.agent.photos.collectAsState()
+    val agentErrors by vm.agent.lastError.collectAsState()
+    val retrying by vm.agent.retrying.collectAsState()
+    val online by AppHost.online.collectAsState()
+    val autoSync by vm.agent.settings.autoSync.collectAsState()
+    val copied by vm.library.collectAsState()
+    val lplLine = remember(agentPhotos, agentErrors, retrying, online, autoSync) {
+        vm.servers.list().firstOrNull()?.let { srv ->
+            val mine = agentPhotos.filter { it.server == srv.origin }
+            val waiting = mine.count { vm.agent.isDirty(it) || it.status == app.dtandroid.lpl.PhotoStatus.DIRTY || it.previewPending }
+            val conn = app.dtandroid.lpl.LinkWords.connection(agentErrors[srv.origin], srv.origin in agentErrors, retrying[srv.origin], online,
+                workWaiting = waiting > 0 || vm.agent.queuedExports() > 0 || mine.any { it.status == app.dtandroid.lpl.PhotoStatus.DOWNLOADING })
+            app.dtandroid.darkroom.ui.LplLine(
+                app.dtandroid.darkroom.ui.SyncWords.serverLine(srv.deviceName, if (srv.keyRevoked) app.dtandroid.lpl.LinkWords.KEY_REVOKED else conn, waiting, autoSync),
+                if (srv.keyRevoked) app.dtandroid.darkroom.HostAction("enter password") { vm.showServerForm() }
+                else app.dtandroid.darkroom.HostAction("sync now", enabled = mine.isNotEmpty()) { vm.syncAll() },
+            )
+        }
+    }
+    val sharedViews by vm.agent.shared.views.collectAsState()
+    val review by vm.sharedReview.collectAsState()
+    val bannerOf = vm.servers.list().firstNotNullOfOrNull { srv ->
+        sharedViews[srv.origin]?.takeIf { it.active }?.let { v -> app.dtandroid.darkroom.ui.SharedUi.banner(v)?.let { srv.origin to (it to v.waiting.isNotEmpty()) } }
+    }
     val grid = rememberLazyGridState()
     val scrollKey = st.collection.describe()
     LaunchedEffect(scrollKey) {
@@ -91,11 +118,13 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         folders = folderTree(all.filter { it.source == PhotoSourceKind.Folder }, lib.folders.map { it.first }),
         values = values, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
         lplWaiting = lplWaiting, lplSynced = all.filter { it.source is PhotoSourceKind.Lpl && it.key !in lplWaiting }.map { it.key }.toSet(),
-        message = lib.note, busy = batch?.label ?: cp.job?.label ?: message ?: if (lib.scanning) "scanning…" else null,
+        message = (listOfNotNull(lib.note) + copied.messages).joinToString(" · ").ifEmpty { null },
+        busy = batch?.label ?: cp.job?.label ?: copied.busy ?: message ?: if (lib.scanning) "scanning…" else null,
         stoppable = batch?.running == true || cp.job?.running == true,
         styles = sp.styles.orEmpty().map { it.name }, styleMode = sp.prefs.mode.json,
         attachedTags = tags, tagSuggestions = recentTags, metadata = metadata,
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
+        listView = st.listView, lpl = lplLine, selectHint = !st.hintSeen,
     )
     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
     LighttableScreen(ui, LighttableActions(
@@ -103,7 +132,16 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onSettings = { vm.openSettings() },
         onOpen = { r -> vm.openLibraryPhoto(rows, rows.indexOf(r)) },
         onTap = { r -> host.update(store = false) { it.copy(tapped = r.key) } },
-        onSelection = { s -> host.update(store = false) { it.copy(selection = s) } },
+        onSelection = { s ->
+            // brief P8d item 5: the hint after the first long press counts as seen once a second photo is added or the selection ends
+            val seen = !st.hintSeen && st.selection.size == 1 && s.size != 1
+            host.update(store = seen) { it.copy(selection = s, hintSeen = it.hintSeen || seen) }
+        },
+        onListView = { v -> host.update { it.copy(listView = v) } },
+        onSyncPhotos = { list ->
+            list.mapNotNull { AppHost.lplPhotoOf(AppLibrary.item(it)) }.mapNotNull { (o, id) -> AppHost.agent.record(o, id) }.forEach { vm.syncNow(it) }
+        },
+        onOpenInLpl = { r -> AppHost.lplPhotoOf(AppLibrary.item(r))?.let { (o, id) -> onOpenInLpl(o, id) } },
         onColumns = { n -> host.update { it.copy(columns = n) } },
         onLeft = { o -> host.update(store = false) { it.copy(leftOpen = o, rightOpen = false) } },
         onRight = { o -> host.update(store = false) { it.copy(rightOpen = o, leftOpen = false) } },
@@ -116,7 +154,6 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onAddFolder = onAddFolder,
         onRescan = { AppLibrary.rescan() },
         onCopyIn = onCopyIn,
-        onPhotoList = { vm.show(Screen.LIBRARY) },
         onRate = { list, n -> run("rating") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("rating", JsonPrimitive(n))) } } },
         onLabel = { list, n ->
             // darktable's toggle on a selection: off when every photo has it, else on for all
@@ -147,13 +184,23 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onCreateStyle = { r, name -> run("create style") { AppLibrary.createStyle(r, name) } },
         onImportStyles = onImportStyles,
         onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop() },
-    ), gridState = grid) { r, m ->
+    ), gridState = grid, banner = bannerOf?.let { (o, b) ->
+        {
+            // brief P6j: while an update runs, the banner shows its progress (Review opens the sheet with it)
+            val progress = sharedViews[o]?.progress
+            app.dtandroid.darkroom.ui.SharedBanner(b.first,
+                onReview = if (b.second || progress != null) ({ vm.openSharedReview(o) }) else null,
+                onDismiss = if (b.second || progress != null) null else ({ vm.dismissSharedSummary(o) }),
+                progress = progress)
+        }
+    }) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(r.key, r.xmpMtime) { bmp = AppLibrary.thumbnail(r) }
         bmp?.let { Image(it.asImageBitmap(), r.fileName, m, contentScale = ContentScale.Fit) }
     }
     // brief P8a-2: the selective copy / paste sheets of the history stack module
     CopyPasteOverlaysFor(vm.controller)
+    review?.let { u -> SharedReview(vm, u, sharedViews[u.origin]?.progress) }
     }
 }
 

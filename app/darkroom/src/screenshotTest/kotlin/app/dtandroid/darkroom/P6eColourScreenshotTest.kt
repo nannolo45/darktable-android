@@ -81,6 +81,6 @@ class PhoneP6eScreenshots : ScreenshotBase() {
     }
 
     @Test fun darktable() = shots(DtTokens.load(), "phone-darktable")
-    @Test fun modern() = shots(DtTokens.load(Skin.MODERN), "phone-modern")
-    @Test fun l1() = shots(DtTokens.load(Skin.L1), "phone-l1")
+    @Test fun modern() = shots(panelsModernTokens(), "phone-modern")
+    @Test fun l1() = shots(DtTokens.load(Skin.MODERN), "phone-l1")
 }

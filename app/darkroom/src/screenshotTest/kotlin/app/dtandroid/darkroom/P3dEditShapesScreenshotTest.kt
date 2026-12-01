@@ -27,7 +27,7 @@ class PhoneEditShapesScreenshots : ScreenshotBase() {
         assertTrue("timed out: $what", cond())
     }
 
-    private fun tokens(modern: Boolean) = if (modern) DtTokens.load(Skin.MODERN) else DtTokens.load()
+    private fun tokens(modern: Boolean) = if (modern) panelsModernTokens() else DtTokens.load()
 
     private suspend fun DarkroomController.circleAt(x: Double, y: Double) {
         masks.startDraw(ShapeType.CIRCLE)

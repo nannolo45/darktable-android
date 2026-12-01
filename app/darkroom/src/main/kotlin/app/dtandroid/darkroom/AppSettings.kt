@@ -21,6 +21,8 @@ import java.io.File
  */
 data class AppPrefs(
     val skin: Skin = Skin.DARKTABLE,
+    /** brief P8d item 8: dark (default), light or as the system is set; for either skin */
+    val theme: app.dtandroid.ui.theme.ThemeMode = app.dtandroid.ui.theme.ThemeMode.DARK,
     /** library: write the XMP next to the photo (`<file>.<ext>.xmp`), as darktable does; default on */
     val writeXmpNextToPhoto: Boolean = true,
     /** library: look for new and changed photos in the folders when the app opens; default on */
@@ -57,6 +59,7 @@ class AppSettings(private val file: File?) {
         val mb = (o["thumbnail_cache_mb"] as? JsonPrimitive)?.intOrNull?.takeIf { it in AppPrefs.THUMBNAIL_CACHE_CHOICES_MB }
         return AppPrefs(
             skin = Skin.fromKey(str("interface")),
+            theme = app.dtandroid.ui.theme.ThemeMode.fromKey(str("theme")),
             writeXmpNextToPhoto = bool("write_xmp_next_to_photo", true),
             checkFoldersOnOpen = bool("check_folders_on_open", true),
             thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
@@ -72,6 +75,7 @@ class AppSettings(private val file: File?) {
             val tmp = File(f.path + ".tmp")
             tmp.writeText(buildJsonObject {
                 put("interface", v.skin.key)
+                put("theme", v.theme.key)
                 put("write_xmp_next_to_photo", v.writeXmpNextToPhoto)
                 put("check_folders_on_open", v.checkFoldersOnOpen)
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)

@@ -36,7 +36,7 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
     var asking by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.l, vertical = DtTheme.space.s),
+            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
         ) {

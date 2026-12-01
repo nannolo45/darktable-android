@@ -63,7 +63,7 @@ data class SettingsUi(
     val appVersion: String = "",
     val engineVersion: String = "",
     val message: String? = null,
-    /** brief P8b: the lightcraft-style darkroom's bottom bar (interface group, shown with that skin); null: not offered */
+    /** brief P8b: the modern darkroom's bottom bar (interface group, shown with that skin); null: not offered */
     val l1: app.dtandroid.darkroom.L1Prefs? = null,
 )
 
@@ -91,7 +91,7 @@ class SettingsActions(
     val onClearCache: () -> Unit = {},
     val onProblemReport: () -> Unit = {},
     val onCrashLog: () -> Unit = {},
-    /** brief P8b: a change of the lightcraft-style darkroom's bottom bar */
+    /** brief P8b: a change of the modern darkroom's bottom bar */
     val onL1: ((app.dtandroid.darkroom.L1Prefs) -> app.dtandroid.darkroom.L1Prefs) -> Unit = {},
 )
 
@@ -111,7 +111,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     Box(modifier.fillMaxSize().background(c.bg)) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().padding(start = DtTheme.space.xs, end = DtTheme.space.m, top = DtTheme.space.s, bottom = DtTheme.space.s),
+                Modifier.fillMaxWidth().padding(start = DtTheme.space.xs, end = DtTheme.space.panel, top = DtTheme.space.s, bottom = DtTheme.space.s),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
             ) {
@@ -147,30 +147,22 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     }
 }
 
+/** brief P8d item 10: the shared section header (accent while open) */
 @Composable
-private fun GroupHeader(label: String, open: Boolean, onToggle: () -> Unit) {
-    val c = DtTheme.colors
-    Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.panelHeader).background(c.header)
-            .clickable(role = Role.Button, onClick = onToggle)
-            .semantics { contentDescription = "group $label ${if (open) "open" else "closed"}" }
-            .padding(horizontal = DtTheme.space.panel),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        DtText(label, DtTheme.type.label, c.textStrong, Modifier.weight(1f))
-        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
-    }
-    Divider()
-}
+private fun GroupHeader(label: String, open: Boolean, onToggle: () -> Unit) =
+    DtSectionHeader(label, open, "group $label ${if (open) "open" else "closed"}", onToggle)
 
 @Composable
 private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions) {
     SubHeading("look")
     SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } })
-    Note("darktable: the look of the desktop application. modern: the same screens with softer corners and an accent colour. " +
-        "lightcraft-style: modern's look with a second phone darkroom.")
-    // brief P8b: the lightcraft-style darkroom's bottom bar
-    if (ui.prefs.skin == app.dtandroid.ui.theme.Skin.L1 && ui.l1 != null) {
+    Note("darktable: the look and darkroom of the desktop application. " +
+        "modern: softer corners, an accent colour and a phone darkroom: tabs at the bottom, modules in groups.")
+    // brief P8d item 8: light or dark, for either look
+    SubHeading("theme")
+    ThemeChooser(ui.prefs.theme) { m -> a.onPrefs { it.copy(theme = m) } }
+    // brief P8b: the modern darkroom's bottom bar
+    if (ui.prefs.skin == app.dtandroid.ui.theme.Skin.MODERN && ui.l1 != null) {
         SubHeading("darkroom bottom bar")
         app.dtandroid.darkroom.ui.l1.L1BarSettings(ui.l1, a.onL1)
     }
@@ -318,4 +310,13 @@ private fun Note(text: String) {
 private fun Line(text: String, modifier: Modifier = Modifier) {
     DtText(text, DtTheme.type.small, DtTheme.colors.text,
         modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xxs), maxLines = 4)
+}
+
+/** Brief P8d item 8: dark, light or follow system, the chosen one in the accent (as every tab-like choice). */
+@Composable
+fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandroid.ui.theme.ThemeMode) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+        for (m in app.dtandroid.ui.theme.ThemeMode.entries) DtChoice(m.label, if (m == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(m) },
+            Modifier.weight(1f), description = "theme ${m.label}")
+    }
 }

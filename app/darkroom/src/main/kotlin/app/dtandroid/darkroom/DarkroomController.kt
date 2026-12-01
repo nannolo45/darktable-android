@@ -2915,7 +2915,7 @@ class DarkroomController(
     /** Brief P8b: the l1 styles grid's thumbnails and the style preview on the photo (L1StylePreview.kt). */
     val l1Styles: L1StylePreview by lazy { L1StylePreview(this) }
 
-    /** Brief P8b: the lightcraft-style darkroom's choices (divider stop, bottom bar, views) and its full-photo state. */
+    /** Brief P8b: the modern darkroom's choices (divider stop, bottom bar, views) and its full-photo state. */
     val l1: L1Store by lazy { L1Store() }
 
     /** Brief P8b: the l1 divider is being dragged: the photo is only re-fitted; its preview for the new size is asked on release. */
@@ -3001,6 +3001,18 @@ class DarkroomController(
         if (_state.value.showMask == key) return
         _state.update { it.copy(showMask = key) }
         requestRender()
+    }
+
+    /**
+     * Brief P8d item 6: a tap on a module's mask icon (desktop's "display mask" circle): for the focused module it switches
+     * darktable's mask display (the yellow overlay) on and off; for another module, or when the mask cannot be shown (the
+     * module is off, or its mask is uniform), the masks tab opens on that module's mask.
+     */
+    fun maskIconTap(key: InstanceKey) {
+        val s = _state.value
+        if (s.showMask == key) { setShowMask(null); return }
+        val on = s.modules.firstOrNull { it.key == key }?.enabled == true
+        if (s.expanded == key && on && Masks.displayable(s.maskModes[key])) setShowMask(key) else openMasks(key)
     }
 
     /** Brief P3d: the masks tab with [key]'s mask (from the mask indicator or a module's "mask…" row). */

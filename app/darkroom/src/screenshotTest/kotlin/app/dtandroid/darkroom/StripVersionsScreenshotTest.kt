@@ -59,7 +59,7 @@ class PhoneStripVersionsScreenshots : ScreenshotBase() {
 
     @Test fun darktableSkin() = strip(DtTokens.load(), "phone-strip-versions-darktable")
 
-    @Test fun modernSkin() = strip(DtTokens.load(Skin.MODERN), "phone-strip-versions-modern")
+    @Test fun modernSkin() = strip(panelsModernTokens(), "phone-strip-versions-modern")
 
-    @Test fun l1Skin() = strip(DtTokens.load(Skin.L1), "phone-strip-versions-l1")
+    @Test fun l1Skin() = strip(DtTokens.load(Skin.MODERN), "phone-strip-versions-l1")
 }

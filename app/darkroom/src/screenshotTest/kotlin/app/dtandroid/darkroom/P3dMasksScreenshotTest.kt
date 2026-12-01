@@ -23,7 +23,7 @@ import kotlin.math.min
 abstract class P3dMasksScreens : ScreenshotBase() {
     private val exposure = InstanceKey("exposure", 0)
 
-    private fun tokens(modern: Boolean) = if (modern) DtTokens.load(Skin.MODERN) else DtTokens.load()
+    private fun tokens(modern: Boolean) = if (modern) panelsModernTokens() else DtTokens.load()
     private fun skin(modern: Boolean) = if (modern) "modern" else "darktable"
 
     private fun onPhoto(c: DarkroomController, px: Float, py: Float): Offset {
@@ -98,7 +98,8 @@ abstract class P3dMasksScreens : ScreenshotBase() {
         waitUntil("indicator") { c.state.value.maskModes[exposure] == "flexi" || c.state.value.maskModes[exposure] == "drawn" }
         settle(c)
         capture("$name-p3d-03-indicator-${skin(modern)}")
-        compose.onNodeWithContentDescription("mask of exposure: drawn. Open the masks tab").performClick()
+        // brief P8d item 6: the mask circle of a module that is not open opens the masks tab on it
+        compose.onNodeWithContentDescription("display mask of exposure: drawn").performClick()
         waitUntil("masks tab") { c.state.value.view == BottomView.MASKS }
         assertEquals(exposure, c.masks.state.value.key)
     }

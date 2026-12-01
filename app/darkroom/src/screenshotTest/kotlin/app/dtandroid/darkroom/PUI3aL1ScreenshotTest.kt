@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
  * the brief lists is captured; the taps go through Compose's touch input, so they test the drawn layout.
  */
 abstract class PUI3aL1Screens : ScreenshotBase() {
-    protected val l1 get() = DtTokens.load(Skin.L1)
+    protected val l1 get() = DtTokens.load(Skin.MODERN)
     protected val exposure = InstanceKey("exposure", 0)
 
     protected fun waitUntil(what: String, cond: () -> Boolean) {

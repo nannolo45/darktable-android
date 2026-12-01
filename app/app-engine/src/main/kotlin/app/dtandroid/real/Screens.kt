@@ -56,8 +56,6 @@ import app.dtandroid.lpl.PhotoRecord
 import app.dtandroid.lpl.PhotoStatus
 import app.dtandroid.lpl.Step
 import app.dtandroid.darkroom.HostAction
-import app.dtandroid.darkroom.ui.PhotoList
-import app.dtandroid.darkroom.ui.PhotoListScreen
 import app.dtandroid.lpl.Progress
 import app.dtandroid.lpl.ServerOrigin
 import app.dtandroid.lpl.UserText
@@ -74,7 +72,7 @@ internal fun Page(content: @Composable () -> Unit) {
 @Composable
 internal fun TopBar(title: String, buttons: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.l, vertical = DtTheme.space.s),
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
     ) {
@@ -119,175 +117,20 @@ fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: 
     }
 }
 
-/**
- * The list (brief P2f deliverable 5, replacing P2e's rows of four buttons): one row per photo with its
- * thumbnail, name (shortened in the middle), one status line in plain words with the contract's states
- * behind it, the last edit (R15) and a thin bar while it downloads or syncs. Tapping a row opens the
- * photo; "more" holds sync now, open in LightPhotoLibrary and remove from this phone. Per server a header
- * with this device's name, whether it is connected, what waits, and one "sync now".
- */
+/** Brief P3l / P6j: the review sheet of LightPhotoLibrary's shared styles, presets and layouts (brief P8d: over the lighttable). */
 @Composable
-fun LibraryScreen(vm: AppViewModel, onOpen: () -> Unit, onOpenInLpl: (ServerOrigin, Long) -> Unit) = Page {
-    val lib by vm.library.collectAsState()
-    val photos by vm.agent.photos.collectAsState()
-    val progress by vm.agent.progress.collectAsState()
-    val steps by vm.agent.steps.collectAsState()
-    val errors by vm.agent.lastError.collectAsState()
-    val retrying by vm.agent.retrying.collectAsState()
-    val online by AppHost.online.collectAsState()
-    val lplThumbs by vm.lplThumbs.collectAsState()
-    val notes by vm.agent.notes.collectAsState()
-    val serverNotes by vm.agent.serverNotes.collectAsState()
-    // brief P2k: the batch LightPhotoLibrary sent to this phone
-    val batches by vm.agent.batches.collectAsState()
-    // brief P2i: the "sync automatically" switch
-    val autoSync by vm.agent.settings.autoSync.collectAsState()
-    val servers = remember(photos, lib, errors) { vm.servers.list() }
-    // brief P3j: photos chosen for "paste history" (row keys), null = not choosing; the paste's progress
-    var choosing by remember { mutableStateOf<Set<String>?>(null) }
-    val cp by vm.controller.copyPaste.state.collectAsState()
-    LaunchedEffect(Unit) { vm.controller.copyPaste.refresh() }
-    val choosable = LinkedHashMap<String, SeriesItem>()
-    val sections = ArrayList<PhotoList.Section>()
-    for (srv in servers) {
-        val mine = photos.filter { it.server == srv.origin }
-        val waiting = mine.count { vm.agent.isDirty(it) || it.status == PhotoStatus.DIRTY || it.previewPending }
-        val err = errors[srv.origin]
-        // brief P4a: "waiting for connection" without a network, "retrying" while a call is repeated or work waits
-        val conn = app.dtandroid.lpl.LinkWords.connection(err, srv.origin in errors, retrying[srv.origin], online,
-            workWaiting = waiting > 0 || vm.agent.queuedExports() > 0 || mine.any { it.status == PhotoStatus.DOWNLOADING })
-        // brief P7a (R7): LightPhotoLibrary revoked this phone's key: the password is asked for again
-        val line = PhotoList.serverLine(srv.deviceName, if (srv.keyRevoked) app.dtandroid.lpl.LinkWords.KEY_REVOKED else conn, waiting, autoSync)
-        sections += PhotoList.Section(
-            key = srv.origin.url, title = "LightPhotoLibrary", line = line,
-            action = if (srv.keyRevoked) HostAction("enter password") { vm.showServerForm() }
-                else HostAction("sync now", enabled = mine.isNotEmpty()) { vm.syncAll() },
-            empty = "No photos from LightPhotoLibrary yet. In LightPhotoLibrary, open a photo and tap \"Edit on this phone\".",
-            rows = mine.map { r ->
-                val key = "${srv.origin.url}#${r.id}"
-                if (!r.readOnly) choosable[key] = AppHost.itemFor(r.server, r.id)
-                lplRow(vm, r, progress[r.key], steps[r.key], lplThumbs[r.key], srv.origin, onOpenInLpl, autoSync).copy(note = notes[r.key])
-                    .chooseRow(choosing, key.takeIf { !r.readOnly }) { choosing = it }
-            },
-            note = serverNotes[srv.origin],
-            batch = batches[srv.origin]?.let { b ->
-                PhotoList.BatchLine(
-                    label = b.label ?: b.stoppedLine, fraction = if (b.running) b.fraction else null,
-                    onStop = if (b.running) ({ vm.agent.stopBatches() }) else null,
-                )
-            }?.takeIf { it.label != null },
-        )
-    }
-    if (servers.isEmpty()) sections += PhotoList.Section(
-        key = "no-server", title = "LightPhotoLibrary",
-        action = HostAction("add server") { vm.showServerForm() },
-        empty = "To edit photos from your LightPhotoLibrary, add its server.",
-    )
-    sections += PhotoList.Section(
-        key = "local", title = "photos from this phone's files",
-        empty = if (lib.busy == null) "Tap \"open photos\" and pick one or several RAW files, optionally with their .xmp files. " +
-            "The app works on copies in its own folder; your originals are never changed." else null,
-        rows = lib.items.mapIndexed { i, item ->
-            choosable["local#${item.fileName}"] = item
-            PhotoList.Row(
-                key = item.fileName, name = item.fileName,
-                status = if (File(item.xmpPath).isFile) "edited" else "not edited yet",
-                thumb = lib.thumbnails[item.fileName], onOpen = { vm.openDarkroom(i) },
-            ).chooseRow(choosing, "local#${item.fileName}") { choosing = it }
-        },
-    )
-    // brief P3l: styles, presets and layouts from LightPhotoLibrary: one banner (the first server with something to say)
-    val sharedViews by vm.agent.shared.views.collectAsState()
-    val review by vm.sharedReview.collectAsState()
-    val bannerOf = servers.firstNotNullOfOrNull { srv ->
-        sharedViews[srv.origin]?.takeIf { it.active }?.let { v -> app.dtandroid.darkroom.ui.SharedUi.banner(v)?.let { srv.origin to (it to v.waiting.isNotEmpty()) } }
-    }
-    Box(Modifier.fillMaxSize()) {
-    PhotoListScreen(
-        title = "dt-android",
-        sections = sections,
-        banner = bannerOf?.let { (o, b) ->
-            {
-                // brief P6j: while an update runs, the banner shows its progress (Review opens the sheet with it)
-                val progress = sharedViews[o]?.progress
-                app.dtandroid.darkroom.ui.SharedBanner(b.first,
-                    onReview = if (b.second || progress != null) ({ vm.openSharedReview(o) }) else null,
-                    onDismiss = if (b.second || progress != null) null else ({ vm.dismissSharedSummary(o) }),
-                    progress = progress)
-            }
-        },
-        menuDot = sharedViews.values.any { it.active && it.waiting.isNotEmpty() },
-        topActions = choosing?.let { ch ->
-            listOf(
-                HostAction("cancel") { choosing = null },
-                // brief P8a: append / overwrite is chosen in the paste step itself (it left the menu)
-                HostAction(cp.mode.json) {
-                    vm.controller.copyPaste.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND)
-                },
-                HostAction("paste onto ${ch.size}", enabled = ch.isNotEmpty()) {
-                    vm.controller.copyPaste.pasteOnto(ch.mapNotNull { choosable[it] })
-                    choosing = null
-                },
-            )
-        } ?: listOf(HostAction("open photos", enabled = lib.busy == null) { onOpen() }, HostAction("lighttable") { vm.openGrid() },
-            HostAction("settings") { vm.openSettings() }),
-        batch = cp.job?.let { j ->
-            PhotoList.BatchLine(j.label, if (j.running) j.fraction else null,
-                onStop = if (j.running) ({ vm.controller.copyPaste.stop() }) else ({ vm.controller.copyPaste.dismissJob() }))
-        },
-        // brief P8a: the "…" menu is the settings page now; pasting a copied history onto photos stays here until the lighttable
-        menu = listOf(
-            // brief P3j: paste the copied history onto photos of the list (copy it in the darkroom first)
-            HostAction("paste history onto photos…", enabled = cp.clipboard != null && cp.job?.running != true) { choosing = emptySet() },
-            HostAction("settings") { vm.openSettings() },
-        ),
-        messages = listOfNotNull(lib.busy) + lib.messages,
-        question = lib.confirmRemove?.let { r ->
-            "${r.filename} has an edit that LightPhotoLibrary does not have yet. Remove it from this phone anyway? The edit is lost." to listOf(
-                HostAction("keep it") { vm.keep() },
-                HostAction("remove anyway") { vm.remove(r, evenUnsynced = true) },
-            )
-        },
-    )
-    review?.let { u ->
-        val progress = sharedViews[u.origin]?.progress
-        SharedReviewSheet(u.review.copy(progress = progress, busy = u.review.busy || progress != null), { vm.toggleShared(it) }, { vm.openSharedDialog(it) }, { vm.openSharedDialog(it) },
-            { vm.closeSharedReview() }, { vm.runSharedUpdate() }, { vm.toggleSharedGroup(it) })
-        u.dialog?.let { row ->
-            if (row.change == app.dtandroid.lpl.SharedRow.Change.DELETED) {
-                SharedDeletionDialog(row, { vm.chooseDeletion(true) }, { vm.chooseDeletion(false) }, { vm.chooseDeletion(null) })
-            } else {
-                val others = u.review.rows.count { it.change == app.dtandroid.lpl.SharedRow.Change.CONFLICT && it.meta.id != row.meta.id }
-                SharedConflictDialog(row, vm.servers.get(u.origin)?.deviceName ?: "this phone", u.sameForOthers, others,
-                    { vm.toggleSameForOthers() }, { vm.chooseConflict(it) }, { vm.closeSharedDialog() })
-            }
+internal fun androidx.compose.foundation.layout.BoxScope.SharedReview(vm: AppViewModel, u: AppViewModel.SharedReviewUi, progress: app.dtandroid.lpl.SharedProgress?) {
+    SharedReviewSheet(u.review.copy(progress = progress, busy = u.review.busy || progress != null), { vm.toggleShared(it) }, { vm.openSharedDialog(it) }, { vm.openSharedDialog(it) },
+        { vm.closeSharedReview() }, { vm.runSharedUpdate() }, { vm.toggleSharedGroup(it) })
+    u.dialog?.let { row ->
+        if (row.change == app.dtandroid.lpl.SharedRow.Change.DELETED) {
+            SharedDeletionDialog(row, { vm.chooseDeletion(true) }, { vm.chooseDeletion(false) }, { vm.chooseDeletion(null) })
+        } else {
+            val others = u.review.rows.count { it.change == app.dtandroid.lpl.SharedRow.Change.CONFLICT && it.meta.id != row.meta.id }
+            SharedConflictDialog(row, vm.servers.get(u.origin)?.deviceName ?: "this phone", u.sameForOthers, others,
+                { vm.toggleSameForOthers() }, { vm.chooseConflict(it) }, { vm.closeSharedDialog() })
         }
     }
-    }
-}
-
-private fun lplRow(vm: AppViewModel, r: PhotoRecord, p: Progress?, step: Step?, thumb: RenderedImage?, origin: ServerOrigin,
-                   onOpenInLpl: (ServerOrigin, Long) -> Unit, autoSync: Boolean = true): PhotoList.Row {
-    val dirty = vm.agent.isDirty(r)
-    val status = statusLine(vm, r, p, step, autoSync)
-    val last = when {
-        // brief P2i: when the status line says it already, the line below says what LightPhotoLibrary knows
-        dirty && !r.readOnly && !status.startsWith(PhotoList.NOT_SYNCED_HERE) -> PhotoList.NOT_SYNCED_HERE
-        dirty && !r.readOnly -> r.lastEdit?.line(thisDevice = vm.servers.installId)
-        else -> r.lastEdit?.line(thisDevice = vm.servers.installId)
-    }
-    return PhotoList.Row(
-        key = "${r.id}", name = r.filename,
-        status = status,
-        progress = step?.let { it.progress?.toFloat() ?: 0f } ?: p?.let { if (it.total > 0) it.done.toFloat() / it.total else 0f },
-        lastEdit = last, thumb = thumb,
-        actions = listOf(
-            HostAction("sync now", enabled = !r.readOnly && r.status != PhotoStatus.DOWNLOADING) { vm.syncNow(r) },
-            HostAction("open in LightPhotoLibrary") { onOpenInLpl(origin, r.id) },
-            HostAction("remove from this phone") { vm.remove(r) },
-        ),
-        onOpen = { vm.openLplPhoto(r) },
-    )
 }
 
 /**
@@ -312,9 +155,9 @@ internal fun statusLine(vm: AppViewModel, r: PhotoRecord, p: Progress?, step: St
         PhotoStatus.OPENING, PhotoStatus.READY -> "ready to edit"
         PhotoStatus.EDITING -> "open in the darkroom"
         // brief P2i: with automatic sync off nothing waits: the edit stays here until "sync now"
-        PhotoStatus.DIRTY -> if (autoSync) UserText.WAITING else PhotoList.NOT_SYNCED_HERE
+        PhotoStatus.DIRTY -> if (autoSync) UserText.WAITING else app.dtandroid.darkroom.ui.SyncWords.NOT_SYNCED_HERE
         PhotoStatus.SYNCING -> "syncing"
-        PhotoStatus.SYNCED -> if (dirty) (if (autoSync) UserText.WAITING else PhotoList.NOT_SYNCED_HERE)
+        PhotoStatus.SYNCED -> if (dirty) (if (autoSync) UserText.WAITING else app.dtandroid.darkroom.ui.SyncWords.NOT_SYNCED_HERE)
                               else "synced" + if (r.previewPending) " · preview still to send" else ""
         PhotoStatus.ERROR -> "error"
     }
@@ -364,7 +207,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             l1 = l1,
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
-            onBack = { vm.show(Screen.LIBRARY) },
+            onBack = { vm.openGrid() },
             onPrefs = { change -> tryStore { AppHost.settings.update(change) } },
             onLayouts = { vm.openLayouts() },
             onAddFolder = onAddFolder,
@@ -416,11 +259,6 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
         ),
     )
 }
-
-/** Brief P3j: while photos are being chosen, a row with [key] is chosen by a tap; without a key it cannot be chosen. */
-private fun PhotoList.Row.chooseRow(choosing: Set<String>?, key: String?, set: (Set<String>) -> Unit): PhotoList.Row =
-    if (choosing == null || key == null) this
-    else copy(selected = key in choosing, onSelect = { set(if (key in choosing) choosing - key else choosing + key) }, actions = emptyList())
 
 /** Brief P4a: Settings › About › crash log, read from [AppHost.crashLog] each time the page opens or is cleared. */
 @Composable

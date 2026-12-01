@@ -187,7 +187,7 @@ object AppHost {
             c.copyPaste.modeFile = File(app.filesDir, "settings/paste-mode.txt")
             // brief P6e: the colour dialog's recent colours, per app
             c.framing.recentFile = File(app.filesDir, "settings/recent-colours.txt")
-            // brief P8b: the lightcraft-style darkroom's divider stop, bottom bar and views
+            // brief P8b: the modern darkroom's divider stop, bottom bar and views
             c.l1.file = File(app.filesDir, "settings/l1-darkroom.json")
             // brief P4a: engine (bridge) errors the darkroom shows go into the crash log as well
             AppEngine.scope.launch {

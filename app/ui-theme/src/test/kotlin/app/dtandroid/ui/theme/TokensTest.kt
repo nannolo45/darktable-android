@@ -95,6 +95,7 @@ class TokensTest {
     fun modernOverrideParsesAndEveryKeyIsAToken() {
         val modern = res("modern-tokens.json")
         assertEquals(emptyList<String>(), (keys(modern) - keys(res("tokens.json"))).toList())
+        // brief P8d item 8: "modern" is modern-tokens.json and l1-tokens.json (the phone darkroom)
         val t = DtTokens.load(Skin.MODERN)
         assertEquals(emptyList<String>(), t.unknownOverrides)
         assertEquals(Color(0xFF161616), t.colors.bg)
@@ -106,14 +107,27 @@ class TokensTest {
         assertEquals(8.dp, t.sizes.radiusControl)
         assertEquals(8.dp, t.sizes.radiusSheet)
         assertEquals(4.dp, t.sizes.sliderTrack)
-        assertEquals(48.dp, t.sizes.moduleHeader)
-        assertEquals(52.dp, t.sizes.sliderRow)
-        assertEquals(1.dp, t.sizes.moduleSeparator)
         assertEquals(15f, t.text.moduleName.value)
         assertEquals(13f, t.text.label.value)
         checkContrast(t)
-        // the same file as an override on the default tokens gives the same skin
-        assertEquals(t.colors.bg, DtTokens.load(modern).colors.bg)
+    }
+
+    /** Brief P8d item 8: light mode of both skins: every key a token, readable contrast, photo areas neutral grey. */
+    @Test
+    fun lightModesParseAndAreReadable() {
+        for ((skin, file) in listOf(Skin.DARKTABLE to "light-tokens.json", Skin.MODERN to "modern-light-tokens.json")) {
+            assertEquals(emptyList<String>(), (keys(res(file)) - keys(res("tokens.json"))).toList())
+            val t = DtTokens.load(skin, light = true)
+            assertEquals(emptyList<String>(), t.unknownOverrides)
+            checkContrast(t)
+            assertTrue("light bg is light", t.colors.bg.luminance() > 0.6f)
+            for (g in listOf(t.colors.surround, t.colors.photoBackground)) assertTrue("neutral grey", g.red == g.green && g.green == g.blue)
+            assertEquals(DtTokens.load(skin).l1.layout, t.l1.layout)
+        }
+        assertEquals(ThemeMode.DARK, ThemeMode.fromKey(null))
+        assertEquals(true, ThemeMode.SYSTEM.light(systemDark = false))
+        assertEquals(false, ThemeMode.SYSTEM.light(systemDark = true))
+        assertEquals(false, ThemeMode.DARK.light(systemDark = false))
     }
 
     @Test
@@ -143,34 +157,25 @@ class TokensTest {
         }
     }
 
-    // brief PUI3a: the l1 skin, l1-tokens.json on top of modern-tokens.json
+    // brief PUI3a: the l1 layout, l1-tokens.json on top of modern-tokens.json (brief P8d: the "modern" skin)
     @Test
-    fun l1SkinStacksOnModernAndEveryKeyIsAToken() {
+    fun modernStacksL1OnModernAndEveryKeyIsAToken() {
         assertEquals(emptyList<String>(), (keys(res("l1-tokens.json")) - keys(res("tokens.json"))).toList())
-        val t = DtTokens.load(Skin.L1)
-        assertEquals(emptyList<String>(), t.unknownOverrides)
+        val t = DtTokens.load(Skin.MODERN)
         assertEquals(true, t.l1.layout)
-        // the modern skin's values stay: accent, corners, slider thumb
-        val m = DtTokens.load(Skin.MODERN)
-        assertEquals(m.colors.accent, t.colors.accent)
-        assertEquals(m.colors.panel, t.colors.panel)
-        assertEquals(m.sizes.radiusControl, t.sizes.radiusControl)
         assertEquals(true, t.shapes.sliderThumbRound)
         assertEquals(0.95f, t.l1.panelAlpha)
         assertEquals(250, t.l1.fadeOutMs)
         assertEquals(100, t.l1.fadeInMs)
         assertTrue(t.l1.toolsRow >= 44.dp && t.l1.sectionsRow >= 44.dp && t.l1.sideColumn >= 44.dp)
-        checkContrast(t)
-        // the other skins keep the panels layout
-        assertEquals(false, m.l1.layout)
         assertEquals(false, DtTokens.load().l1.layout)
     }
 
     @Test
     fun skinKeysRoundTrip() {
         for (s in Skin.entries) assertEquals(s, Skin.fromKey(s.key))
-        assertEquals(Skin.L1, Skin.fromKey("l1"))
-        assertEquals(listOf("darktable", "modern", "l1"), Skin.entries.map { it.key })
+        assertEquals(Skin.MODERN, Skin.fromKey("l1"))
+        assertEquals(listOf("darktable", "modern"), Skin.entries.map { it.key })
         try { DtTokens.load("""{"shape.darkroom": "tabs"}"""); fail() } catch (e: TokenException) { /* expected */ }
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.LeftModule
 import app.dtandroid.darkroom.ui.LighttableActions
@@ -108,12 +109,12 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "phone-modern-p8a2-06-sort-sheet.png").path)
     }
-    @Test fun gridL1() = shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-01-grid", base)
-    @Test fun leftL1() = shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-02-left", base.copy(leftOpen = true, leftModules = setOf(LeftModule.COLLECTIONS, LeftModule.RECENT)))
-    @Test fun rightL1() = shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-03-right", base.copy(rightOpen = true, selection = setOf(rows[0].key, rows[1].key)))
-    @Test fun selectionL1() = shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-04-selection", selecting)
+    @Test fun gridL1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-01-grid", base)
+    @Test fun leftL1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-02-left", base.copy(leftOpen = true, leftModules = setOf(LeftModule.COLLECTIONS, LeftModule.RECENT)))
+    @Test fun rightL1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-03-right", base.copy(rightOpen = true, selection = setOf(rows[0].key, rows[1].key)))
+    @Test fun selectionL1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-04-selection", selecting)
     @Test fun sortL1() {
-        shot(DtTokens.load(Skin.L1), "phone-l1-p8a2-06-sort", base.copy(sort = Sort(listOf(SortLevel(SortKey.RATING, true), SortLevel(SortKey.FILENAME)))))
+        shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-06-sort", base.copy(sort = Sort(listOf(SortLevel(SortKey.RATING, true), SortLevel(SortKey.FILENAME)))))
         compose.onNodeWithContentDescription("sort", substring = true).performClick()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "phone-l1-p8a2-06-sort-sheet.png").path)
@@ -141,9 +142,10 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         assertEquals(setOf(rows[1].key), selection)
         compose.onNodeWithText("+").performClick()
         assertEquals(5, columns)
-        compose.onNodeWithContentDescription("label filter red off").performClick()
+        // brief P8d item 3: rating and labels are in the filter pill's sheet
+        compose.onNodeWithContentDescription("filter all + rejected").performClick()
+        compose.onNodeWithContentDescription("label filter red").performScrollTo().performClick()
         assertEquals(1, filters!!.labels)
-        compose.onNodeWithContentDescription("rating filter all").performClick()
         compose.onNodeWithText("★★+").performClick()
         assertEquals(RatingFilter.AtLeast(2), filters!!.rating)
     }
@@ -167,5 +169,5 @@ class P8a2LighttableWideScreenshotTest : P8a2LighttableBase() {
     private val wideUi get() = base.copy(selection = setOf(rows[0].key))
     @Test fun wideDarktable() = shot(DtTokens.load(), "tablet-darktable-p8a2-09-wide", wideUi)
     @Test fun wideModern() = shot(DtTokens.load(Skin.MODERN), "tablet-modern-p8a2-09-wide", wideUi)
-    @Test fun wideL1() = shot(DtTokens.load(Skin.L1), "tablet-l1-p8a2-09-wide", wideUi)
+    @Test fun wideL1() = shot(DtTokens.load(Skin.MODERN), "tablet-l1-p8a2-09-wide", wideUi)
 }

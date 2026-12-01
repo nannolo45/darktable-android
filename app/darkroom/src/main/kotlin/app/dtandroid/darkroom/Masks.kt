@@ -182,6 +182,10 @@ sealed interface MaskSheet {
     data object Existing : MaskSheet
     /** a shape's "more" sheet; [from] the instance whose group the row was in; [group] the group of the tree row */
     data class More(val id: Int, val from: InstanceKey?, val group: Int? = null) : MaskSheet
+    /** brief P8d item 7: "+ new mask": first the module (default the focused one), then [NewMaskShape] */
+    data object NewMaskModule : MaskSheet
+    /** brief P8d item 7: "+ new mask" for [key]: a shape to draw, or parametric */
+    data class NewMaskShape(val key: InstanceKey) : MaskSheet
     /** P3d 2a: a group's operator (engine-api.md 6.9) */
     data class Operator(val group: Int) : MaskSheet
     /** P3d 2a: "group together…": [first] and the other members of [group] to choose */
@@ -239,6 +243,24 @@ class Masks internal constructor(private val c: DarkroomController) {
         if (c.state.value.showMask != null && c.state.value.showMask != key) c.setShowMask(null)
         _state.update { it.copy(key = key, sheet = null, note = null, group = null) }
         reload()
+    }
+
+    /** Brief P8d item 7: back from a mask's detail to the list of masks (nothing chosen; data unchanged). */
+    fun deselect() {
+        if (_state.value.draw != null) return
+        _state.update { it.copy(key = null, module = null, sheet = null, note = null, group = null, selected = null, outline = null) }
+    }
+
+    /**
+     * Brief P8d item 7: "+ new mask" on [key]: the module's mask is chosen, then a [shape] is drawn (the mode becomes drawn
+     * when it was off or uniform, as desktop's shape buttons do) or, with null, the mask becomes parametric.
+     */
+    suspend fun newMask(key: InstanceKey, shape: ShapeType?) {
+        select(key)
+        val m = current() ?: return
+        if (shape == null) { setMode(MaskMode.PARAMETRIC); return }
+        if (m.mode == MaskMode.OFF || m.mode == MaskMode.UNIFORM) setMode(MaskMode.DRAWN)
+        startDraw(shape)
     }
 
     /** Read the module's blending and the photo's shapes again. */

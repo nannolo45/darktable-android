@@ -90,7 +90,7 @@ internal fun BackRow(label: String, onClick: () -> Unit) {
     val c = DtTheme.colors
     Row(
         Modifier.fillMaxWidth().height(DtTheme.l1.backRow).clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "back to $label" }.padding(horizontal = DtTheme.space.s),
+            .semantics { contentDescription = "back to $label" }.padding(horizontal = DtTheme.space.panel),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtIconImage(DtIcon.Back, null, c.accent, DtTheme.sizes.icon)

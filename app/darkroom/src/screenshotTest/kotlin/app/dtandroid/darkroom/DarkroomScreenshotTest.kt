@@ -154,7 +154,7 @@ class PhoneScreenshots : ScreenshotBase() {
     }
 
     // brief PUI2a: the modern skin (tokens only; the existing screenshots above stay on the darktable skin)
-    private val modern get() = DtTokens.load(Skin.MODERN)
+    private val modern get() = panelsModernTokens()
 
     @Test
     fun modernModuleList() {

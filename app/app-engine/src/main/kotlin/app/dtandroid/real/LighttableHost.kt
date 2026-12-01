@@ -54,13 +54,18 @@ class LighttableState(
     val tapped: String? = null,
     /** scroll position (first visible index and offset) per collection description */
     val scroll: Map<String, Pair<Int, Int>> = emptyMap(),
+    /** brief P8d item 3: the list view instead of the grid */
+    val listView: Boolean = false,
+    /** brief P8d item 5: the one-time "tap more photos" hint was shown */
+    val hintSeen: Boolean = false,
 ) {
     fun copy(
         collection: Collection = this.collection, filters: Filters = this.filters, sort: Sort = this.sort, columns: Int = this.columns,
         selection: Set<String> = this.selection, leftOpen: Boolean = this.leftOpen, rightOpen: Boolean = this.rightOpen,
         leftModules: Set<LeftModule> = this.leftModules, rightModules: Set<RightModule> = this.rightModules,
         recent: List<RecentCollection> = this.recent, tapped: String? = this.tapped, scroll: Map<String, Pair<Int, Int>> = this.scroll,
-    ) = LighttableState(collection, filters, sort, columns, selection, leftOpen, rightOpen, leftModules, rightModules, recent, tapped, scroll)
+        listView: Boolean = this.listView, hintSeen: Boolean = this.hintSeen,
+    ) = LighttableState(collection, filters, sort, columns, selection, leftOpen, rightOpen, leftModules, rightModules, recent, tapped, scroll, listView, hintSeen)
 }
 
 class LighttableHost(private val file: File?) {
@@ -95,6 +100,8 @@ class LighttableHost(private val file: File?) {
             })
             put("sort", sortJson(s.sort))
             put("columns", s.columns)
+            put("list_view", s.listView)
+            put("hint_seen", s.hintSeen)
             put("left_modules", JsonArray(s.leftModules.map { JsonPrimitive(it.name) }))
             put("right_modules", JsonArray(s.rightModules.map { JsonPrimitive(it.name) }))
             put("recent", JsonArray(s.recent.map { r -> buildJsonObject { put("collection", collectionJson(r.collection)); put("sort", sortJson(r.sort)) } }))
@@ -122,6 +129,8 @@ class LighttableHost(private val file: File?) {
                 ),
                 sort = o["sort"]?.let { parseSort(it) } ?: Sort(),
                 columns = (o["columns"]?.jsonPrimitive?.intOrNull ?: 4).coerceIn(1, 8),
+                listView = o["list_view"]?.jsonPrimitive?.booleanOrNull ?: false,
+                hintSeen = o["hint_seen"]?.jsonPrimitive?.booleanOrNull ?: false,
                 leftModules = o["left_modules"]?.jsonArray?.mapNotNull { e -> LeftModule.entries.firstOrNull { it.name == e.jsonPrimitive.contentOrNull } }?.toSet()
                     ?: setOf(LeftModule.COLLECTIONS),
                 rightModules = o["right_modules"]?.jsonArray?.mapNotNull { e -> RightModule.entries.firstOrNull { it.name == e.jsonPrimitive.contentOrNull } }?.toSet()

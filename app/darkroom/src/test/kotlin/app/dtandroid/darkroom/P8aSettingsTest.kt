@@ -24,10 +24,10 @@ class P8aSettingsTest {
         assertEquals(AppPrefs(), a.values.value)
         assertTrue(a.values.value.writeXmpNextToPhoto)
         assertTrue(a.values.value.checkFoldersOnOpen)
-        a.update { it.copy(skin = Skin.L1, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048) }
+        a.update { it.copy(skin = Skin.MODERN, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048) }
         val b = AppSettings(f)
-        assertEquals(AppPrefs(Skin.L1, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048), b.values.value)
-        assertEquals(Skin.L1, b.skin.value)
+        assertEquals(AppPrefs(Skin.MODERN, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048), b.values.value)
+        assertEquals(Skin.MODERN, b.skin.value)
         b.setSkin(Skin.MODERN)
         assertEquals(Skin.MODERN, AppSettings(f).skin.value)
         assertFalse("other values are kept by a skin change", AppSettings(f).values.value.writeXmpNextToPhoto)
@@ -38,6 +38,12 @@ class P8aSettingsTest {
         val f = File(tmp.root, "app.json")
         f.writeText("""{"interface":"modern"}""")
         assertEquals(AppPrefs(skin = Skin.MODERN), AppSettings(f).values.value)
+        // brief P8d item 8: the first modern skin's and the l1 skin's stored values both open modern; the theme
+        f.writeText("""{"interface":"l1"}""")
+        assertEquals(AppPrefs(skin = Skin.MODERN), AppSettings(f).values.value)
+        AppSettings(f).update { it.copy(theme = app.dtandroid.ui.theme.ThemeMode.SYSTEM) }
+        assertEquals(app.dtandroid.ui.theme.ThemeMode.SYSTEM, AppSettings(f).values.value.theme)
+        assertEquals(Skin.MODERN, AppSettings(f).values.value.skin)
         f.writeText("""{"interface":"nope","write_xmp_next_to_photo":"x","thumbnail_cache_mb":3}""")
         assertEquals(AppPrefs(), AppSettings(f).values.value)
         f.writeText("not json")

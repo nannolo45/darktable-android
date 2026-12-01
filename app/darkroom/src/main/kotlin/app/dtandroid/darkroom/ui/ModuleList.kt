@@ -4,6 +4,7 @@ package app.dtandroid.darkroom.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -202,7 +203,8 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
                 enabled = !s.readOnly,
                 keepTint = true,
                 onClick = { controller.launch { setEnabled(m.key, !m.enabled) } },
-                modifier = Modifier.semantics { stateDescription = if (m.enabled) "on" else "off" },
+                // brief P8d item 6: a generous target, so power and the header's other taps are not confused
+                modifier = Modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (m.enabled) "on" else "off" },
             )
         } else {
             Spacer(Modifier.width(DtTheme.space.panel))
@@ -333,7 +335,8 @@ private fun QuickHeader(controller: DarkroomController, s: DarkroomState, b: Dar
                 if (m.enabled) c.accentPower else c.textDisabled,
                 enabled = !s.readOnly && !b.severalInstances, keepTint = true,
                 onClick = { controller.launch { setEnabled(m.key, !m.enabled) } },
-                modifier = Modifier.semantics { stateDescription = if (m.enabled) "on" else "off" },
+                // brief P8d item 6: a generous target, so power and the header's other taps are not confused
+                modifier = Modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (m.enabled) "on" else "off" },
             )
         } else {
             Spacer(Modifier.width(DtTheme.space.panel))

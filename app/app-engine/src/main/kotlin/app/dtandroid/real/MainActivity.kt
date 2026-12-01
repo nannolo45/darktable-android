@@ -200,18 +200,20 @@ class MainActivity : ComponentActivity() {
         setContent {
             // brief PUI2a: the interface skin; a change applies at once, the engine keeps running
             val skin by AppHost.settings.skin.collectAsState()
-            val tokens = remember(skin) { DtTokens.load(skin) }
+            // brief P8d item 8: light or dark mode of the skin (follow system reads the system's night mode)
+            val prefs by AppHost.settings.values.collectAsState()
+            val light = prefs.theme.light(systemDark = androidx.compose.foundation.isSystemInDarkTheme())
+            val tokens = remember(skin, light) { DtTokens.load(skin, light) }
             DtTheme(tokens) {
                 val status by AppEngine.status.collectAsState()
                 val screen by vm.screen.collectAsState()
                 val ready = status as? AppEngine.Status.Ready
                 when {
-                    screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { vm.show(if (ready == null) Screen.LIBRARY else Screen.SETTINGS) })
+                    screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { if (ready == null) vm.show(Screen.GRID) else vm.show(Screen.SETTINGS) })
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
-                    screen == Screen.LIBRARY -> LibraryScreen(vm, onOpen = { openPhotos.launch(arrayOf("*/*")) }, onOpenInLpl = { o, id -> openInLpl(o, id) })
                     // brief P8a-2: the lighttable (direction B)
                     screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) },
-                        onImportStyles = { importStyles.launch(arrayOf("*/*")) })
+                        onImportStyles = { importStyles.launch(arrayOf("*/*")) }, onOpenInLpl = { o, id -> openInLpl(o, id) })
                     screen == Screen.FIRST_RUN -> FirstRunPage(vm, onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
@@ -230,7 +232,6 @@ class MainActivity : ComponentActivity() {
 
     private fun back() {
         when (vm.screen.value) {
-            Screen.LIBRARY -> vm.openGrid()
             Screen.FIRST_RUN -> vm.firstRunStep.value.let { if (it > 0) vm.firstRunStep(it - 1) else finish() }
             // brief P8a-2: system back closes an open panel first
             Screen.GRID -> AppHost.lighttable.state.value.let { st ->
@@ -249,7 +250,7 @@ class MainActivity : ComponentActivity() {
                 // brief P3b: a page of the presets or styles sheet goes back to its list first
                 else if (vm.controller.state.value.overlay != null) { if (!vm.controller.stylesPresets.back()) vm.controller.setOverlay(null) }
                 else vm.leaveDarkroom()
-            Screen.SETTINGS -> if (!Processing.ui.value.busy) vm.show(Screen.LIBRARY)
+            Screen.SETTINGS -> if (!Processing.ui.value.busy) vm.openGrid()
             Screen.LAYOUTS -> vm.closeLayouts()
             Screen.CRASH_LOG -> vm.show(Screen.SETTINGS)
             Screen.SERVER -> vm.show(vm.serverReturn)

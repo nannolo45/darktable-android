@@ -37,7 +37,7 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Brief P8b's emulator scenario, on the real engine, in the lightcraft-style skin, by taps where the brief names a
+ * Brief P8b's emulator scenario, on the real engine, in the modern skin, by taps where the brief names a
  * gesture: open a photo; the handle to "tools" (its screen-reader action) and pulled down to "full photo", a tap on
  * the photo back; the history tab: the scrubber to step 1 and back to the end (the photo changes, the history stays);
  * the modules grid: exposure opened from its tile and changed; the styles grid: a style previewed and cancelled
@@ -101,7 +101,7 @@ class P8bTapTest {
     private fun openPhoto(): DarkroomController = runBlocking {
         TestFiles.engine()
         skin0 = AppHost.settings.skin.value
-        AppHost.settings.setSkin(Skin.L1)
+        AppHost.settings.setSkin(Skin.MODERN)
         AppHost.controller.l1.update { L1Prefs() }
         val dir = File(TestFiles.ctx.filesDir, "p8b").apply { deleteRecursively(); mkdirs() }
         val raw = File(dir, TestFiles.raw.name).also { TestFiles.raw.copyTo(it); it.setWritable(false, false) }
@@ -183,7 +183,8 @@ class P8bTapTest {
         tap(tag, "tool modules")
         // earlier tests in this process leave a module search; the grid shows the search's modules then
         compose.runOnIdle { c.setSearch("") }
-        tap(tag, "modules as grid")
+        // brief P8d item 9: the view is a setting (settings › interface), set as that choice sets it
+        compose.runOnIdle { c.l1.update { it.copy(modulesView = app.dtandroid.darkroom.L1ModulesView.GRID) } }
         val exposure = InstanceKey("exposure", 0)
         val gi = c.state.value.layout.groups.indexOfFirst { "exposure" in it.modules }
         assertTrue("a group holds exposure", gi >= 0)
@@ -203,7 +204,7 @@ class P8bTapTest {
 
         // 4. styles grid: preview, cancel (history unchanged), preview, apply (history changed)
         tap(tag, "tool styles")
-        tap(tag, "styles as grid")
+        compose.runOnIdle { c.l1.update { it.copy(stylesView = app.dtandroid.darkroom.L1StylesView.GRID) } }
         until(tag, "the styles") { c.stylesPresets.state.value.styles?.isNotEmpty() == true }
         var guard = 0
         while (!hasStyleTile() && guard++ < 6) tap(tag, "style folder", substring = true)

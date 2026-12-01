@@ -36,7 +36,7 @@ class PhoneMaskTreeScreenshots : ScreenshotBase() {
     }
 
     private fun tree(modern: Boolean) {
-        val c = show(tokens = if (modern) DtTokens.load(Skin.MODERN) else DtTokens.load()) {
+        val c = show(tokens = if (modern) panelsModernTokens() else DtTokens.load()) {
             setView(BottomView.MASKS)
             masks.select(exposure)
             masks.setMode(MaskMode.DRAWN)
