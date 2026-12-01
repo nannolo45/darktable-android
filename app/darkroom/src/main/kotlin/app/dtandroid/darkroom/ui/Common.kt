@@ -263,7 +263,8 @@ fun DtChoice(label: String, state: ChoiceState, onClick: () -> Unit, modifier: M
         if (content != null) content()
         else DtText(label, DtTheme.type.label, when {
             !enabled -> c.textDisabled
-            state == ChoiceState.ON -> c.textBright
+            // on the accent fill: the page colour (the darktable skin's accent is as light as textBright)
+            state == ChoiceState.ON -> c.bg
             state == ChoiceState.MIXED -> c.accent
             else -> c.textStrong
         })

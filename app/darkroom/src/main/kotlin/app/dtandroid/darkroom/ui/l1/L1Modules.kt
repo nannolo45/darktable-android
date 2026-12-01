@@ -106,11 +106,7 @@ private fun ModulesHeader(controller: DarkroomController, s: DarkroomState, view
             DtText(s.layoutName, DtTheme.type.label, c.textStrong)
             DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
         }
-        for ((v, icon) in listOf(L1ModulesView.LIST to DtIcon.ViewList, L1ModulesView.GRID to DtIcon.ViewGrid, L1ModulesView.RAIL to DtIcon.ViewRail)) {
-            val on = v == view
-            DtIconButton(icon, "modules as ${v.key}", if (on) c.accent else c.textMuted, { controller.l1.update { it.copy(modulesView = v) } },
-                keepTint = true, modifier = Modifier.semantics { selected = on })
-        }
+        // brief P8d item 9: list / grid / rail is chosen in settings › interface (not here)
     }
 }
 

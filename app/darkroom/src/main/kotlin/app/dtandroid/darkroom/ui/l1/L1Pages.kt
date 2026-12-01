@@ -374,19 +374,29 @@ fun L1BarSettings(prefs: L1Prefs, onChange: ((L1Prefs) -> L1Prefs) -> Unit) {
             }
         }
         DtText("labels under icons", DtTheme.type.label, c.textMuted)
-        Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
-            for (l in L1Labels.entries) DtTextButton(l.label, { onChange { it.copy(labels = l) } }, selected = prefs.labels == l, compact = true)
-        }
+        Choices(L1Labels.entries.map { it.label to (prefs.labels == it) }) { i -> onChange { it.copy(labels = L1Labels.entries[i]) } }
         DtText("panel height", DtTheme.type.label, c.textMuted)
-        Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
-            DtTextButton("same for every tab", { onChange { it.copy(stopPerTab = false) } }, selected = !prefs.stopPerTab, compact = true)
-            DtTextButton("remembered per tab", { onChange { it.copy(stopPerTab = true) } }, selected = prefs.stopPerTab, compact = true)
-        }
+        Choices(listOf("same for every tab" to !prefs.stopPerTab, "remembered per tab" to prefs.stopPerTab)) { i -> onChange { it.copy(stopPerTab = i == 1) } }
         DtText("\"more\" as", DtTheme.type.label, c.textMuted)
-        Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
-            DtTextButton("icon grid", { onChange { it.copy(moreAsList = false) } }, selected = !prefs.moreAsList, compact = true)
-            DtTextButton("list", { onChange { it.copy(moreAsList = true) } }, selected = prefs.moreAsList, compact = true)
+        Choices(listOf("icon grid" to !prefs.moreAsList, "list" to prefs.moreAsList)) { i -> onChange { it.copy(moreAsList = i == 1) } }
+        // brief P8d item 9: the darkroom's layout switches live here, not in its panels
+        DtText("modules as", DtTheme.type.label, c.textMuted)
+        Choices(app.dtandroid.darkroom.L1ModulesView.entries.map { it.key to (it == prefs.modulesView) }) { i ->
+            onChange { it.copy(modulesView = app.dtandroid.darkroom.L1ModulesView.entries[i]) }
         }
+        DtText("styles as", DtTheme.type.label, c.textMuted)
+        Choices(app.dtandroid.darkroom.L1StylesView.entries.map { it.key to (it == prefs.stylesView) }) { i ->
+            onChange { it.copy(stylesView = app.dtandroid.darkroom.L1StylesView.entries[i]) }
+        }
+    }
+}
+
+/** Brief P8d items 9 and 10: one row of choices spread over the width, the chosen one in the accent. */
+@Composable
+private fun Choices(items: List<Pair<String, Boolean>>, onChoose: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+        for ((i, p) in items.withIndex()) app.dtandroid.darkroom.ui.DtChoice(p.first,
+            if (p.second) app.dtandroid.darkroom.ui.ChoiceState.ON else app.dtandroid.darkroom.ui.ChoiceState.OFF, { onChoose(i) }, Modifier.weight(1f))
     }
 }
 

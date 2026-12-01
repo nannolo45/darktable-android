@@ -61,13 +61,8 @@ internal fun L1StylesTab(controller: DarkroomController, s: DarkroomState, files
     val c = DtTheme.colors
     val preview: (String) -> Unit = { name -> controller.launch { l1Styles.preview(name) } }
     Column(modifier) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { StylesSearch(controller, sp.search) }
-            for ((v, icon) in listOf(L1StylesView.LIST to DtIcon.ViewList, L1StylesView.GRID to DtIcon.ViewGrid)) {
-                val on = v == prefs.stylesView
-                DtIconButton(icon, "styles as ${v.key}", if (on) c.accent else c.textMuted, { controller.l1.update { it.copy(stylesView = v) } }, keepTint = true)
-            }
-        }
+        // brief P8d item 9: list / grid is chosen in settings › interface (not here)
+        StylesSearch(controller, sp.search)
         if (prefs.stylesView == L1StylesView.LIST) {
             Column(Modifier.weight(1f).padding(horizontal = DtTheme.space.panel)) {
                 StylesList(controller, s, sp, files, Modifier.weight(1f), onStyle = preview, search = false)
