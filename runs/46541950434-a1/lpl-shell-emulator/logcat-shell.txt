@@ -1,0 +1,143 @@
+12-01 00:11:14.859  3571  3744 I TestRunner: run started: 15 tests
+12-01 00:11:14.861  3571  3744 I TestRunner: started: rotationAndBackgroundDoNotReloadThePage(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:15.303  3571  3571 I cr_WVCFactoryProvider: Loaded version=109.0.5414.123 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-01 00:11:15.311  3571  3571 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:15.312  3571  3571 I cr_CachingUmaRecorder: Flushed 9 samples from 9 histograms.
+12-01 00:11:15.326  3571  3843 I cr_VariationsUtils: Failed reading seed file "/data/user/0/app.dtandroid.lplshell/app_webview/variations_seed_new"
+12-01 00:11:15.326  3571  3843 I cr_VariationsUtils: Failed reading seed file "/data/user/0/app.dtandroid.lplshell/app_webview/variations_seed"
+12-01 00:11:15.338  3571  3843 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-01 00:11:15.452  3571  3857 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-01 00:11:15.461  3852  3852 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-01 00:11:15.470  3852  3852 I cr_ChildProcessService: Creating new ChildProcessService pid=3852
+12-01 00:11:15.478  3571  3879 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-01 00:11:15.481  3571  3857 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/app.dtandroid.lplshell/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-01 00:11:15.481  3571  3857 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-01 00:11:15.581  3897  3897 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_apk
+12-01 00:11:15.592  3571  3877 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-01 00:11:15.597  3571  3877 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-01 00:11:15.665  3852  3888 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:15.665  3852  3888 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:15.736  3001  3111 I cr_VariationsUtils: Throttling seed download job
+12-01 00:11:15.736  3001  3111 I cr_VariationsUtils: Writing new seed to app's data directory
+12-01 00:11:15.842  3897  3897 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:15.924  3897  3976 W cr_AWNetworkFetcherTask: IOException during downloadToFile.
+12-01 00:11:15.924  3897  3976 W cr_AWNetworkFetcherTask: java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-01 00:11:15.924  3897  3976 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-01 00:11:15.924  3897  3976 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-01 00:11:15.924  3897  3976 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-01 00:11:15.924  3897  3976 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-01 00:11:15.924  3897  3976 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-01 00:11:16.032  3897  3973 W cr_AWNetworkFetcherTask: IOException during downloadToFile.
+12-01 00:11:16.032  3897  3973 W cr_AWNetworkFetcherTask: java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-01 00:11:16.032  3897  3973 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-01 00:11:16.032  3897  3973 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-01 00:11:16.032  3897  3973 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-01 00:11:16.032  3897  3973 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-01 00:11:16.032  3897  3973 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-01 00:11:16.033  3897  3973 W cr_AWNetworkFetcherTask: IOException during downloadToFile.
+12-01 00:11:16.033  3897  3973 W cr_AWNetworkFetcherTask: java.io.IOException: Cleartext HTTP traffic to redirector.gvt1.com not permitted
+12-01 00:11:16.033  3897  3973 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-01 00:11:16.033  3897  3973 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-01 00:11:16.033  3897  3973 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-01 00:11:16.033  3897  3973 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-01 00:11:16.033  3897  3973 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-01 00:11:16.101  3897  3976 W cr_AWNetworkFetcherTask: IOException during downloadToFile.
+12-01 00:11:16.101  3897  3976 W cr_AWNetworkFetcherTask: java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-01 00:11:16.101  3897  3976 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-01 00:11:16.101  3897  3976 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-01 00:11:16.101  3897  3976 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-01 00:11:16.101  3897  3976 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-01 00:11:16.101  3897  3976 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-01 00:11:24.134  3571  3744 I TestRunner: finished: rotationAndBackgroundDoNotReloadThePage(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:24.136  3571  3744 I TestRunner: started: handOffLinkStartsTheDarktableAppWithAnIntentBuiltByTheShell(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:24.619  4768  4768 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1
+12-01 00:11:24.623  4768  4768 I cr_ChildProcessService: Creating new ChildProcessService pid=4768
+12-01 00:11:24.674  4768  4802 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:24.675  4768  4802 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:26.729  3184  3360 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-01 00:11:27.146  3184  5018 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@61bd7ad
+12-01 00:11:27.181  3571  3744 I TestRunner: finished: handOffLinkStartsTheDarktableAppWithAnIntentBuiltByTheShell(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:27.183  3571  3744 I TestRunner: started: sameOriginLinkStaysInside(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:27.370  5112  5112 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2
+12-01 00:11:27.371  5112  5112 I cr_ChildProcessService: Creating new ChildProcessService pid=5112
+12-01 00:11:27.379  5112  5128 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:27.379  5112  5128 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:28.298  3571  3744 I TestRunner: finished: sameOriginLinkStaysInside(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:28.300  3571  3744 I TestRunner: started: otherIntentLinksAreRefused(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:28.511  5257  5257 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3
+12-01 00:11:28.512  5257  5257 I cr_ChildProcessService: Creating new ChildProcessService pid=5257
+12-01 00:11:28.531  5257  5277 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:28.532  5257  5277 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:28.812  3571  3571 I LplShell: link refused: package is not app.dtandroid
+12-01 00:11:28.812  1160  2422 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-01 00:11:31.098  3571  3571 I LplShell: link refused: scheme is not lpldt
+12-01 00:11:33.281  3571  3571 I LplShell: link refused: no //edit in the link
+12-01 00:11:35.467  3571  3744 I TestRunner: finished: otherIntentLinksAreRefused(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:35.496  3571  3744 I TestRunner: started: firstStartWarnsWhenTheServerIsNotLplAndLetsTheUserContinue(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:37.760  5530  5530 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4
+12-01 00:11:37.768  5530  5530 I cr_ChildProcessService: Creating new ChildProcessService pid=5530
+12-01 00:11:37.783  5530  5546 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:37.783  5530  5546 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:38.601  5530  5530 I cr_ChildProcessService: Destroying ChildProcessService pid=5530
+12-01 00:11:38.620  3571  3744 I TestRunner: finished: firstStartWarnsWhenTheServerIsNotLplAndLetsTheUserContinue(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:38.624  3571  3744 I TestRunner: started: firstStartWithNoServerShowsTheNativeScreenThenChangeAddress(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:39.150  3571  3571 I LplShell: check: Failed to connect to /127.0.0.1:38939
+12-01 00:11:40.231  5615  5615 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5
+12-01 00:11:40.231  5615  5615 I cr_ChildProcessService: Creating new ChildProcessService pid=5615
+12-01 00:11:40.244  5615  5630 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:40.244  5615  5630 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:40.728  3571  3744 I TestRunner: finished: firstStartWithNoServerShowsTheNativeScreenThenChangeAddress(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:40.741  3571  3744 I TestRunner: started: fileChooserIsOfferedAndSeveralFilesReachThePage(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:40.943  5664  5664 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6
+12-01 00:11:40.945  5664  5664 I cr_ChildProcessService: Creating new ChildProcessService pid=5664
+12-01 00:11:40.952  5664  5680 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:40.952  5664  5680 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:41.469  3571  3571 I LplShell: file chooser: result -1, 2 file(s)
+12-01 00:11:42.422  3571  3744 I TestRunner: finished: fileChooserIsOfferedAndSeveralFilesReachThePage(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:42.423  3571  3744 I TestRunner: started: openActionLoadsOnlyPagesOfTheSavedServer(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:42.692  5739  5739 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7
+12-01 00:11:42.693  5739  5739 I cr_ChildProcessService: Creating new ChildProcessService pid=5739
+12-01 00:11:42.719  5739  5755 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:42.719  5739  5755 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:43.271  3571  3744 I TestRunner: finished: openActionLoadsOnlyPagesOfTheSavedServer(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:43.297  3571  3744 I TestRunner: started: otherOriginOpensOutside(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:43.580  5807  5807 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8
+12-01 00:11:43.581  5807  5807 I cr_ChildProcessService: Creating new ChildProcessService pid=5807
+12-01 00:11:43.602  5807  5824 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:43.602  5807  5824 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:46.029  3571  3744 I TestRunner: finished: otherOriginOpensOutside(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:46.032  3571  3744 I TestRunner: started: firstStartChecksTheAddressAndSavesIt(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:47.276  5922  5922 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9
+12-01 00:11:47.278  5922  5922 I cr_ChildProcessService: Creating new ChildProcessService pid=5922
+12-01 00:11:47.295  5922  5936 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:47.295  5922  5936 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:48.007  5960  5960 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview
+12-01 00:11:48.398  3571  3744 I TestRunner: finished: firstStartChecksTheAddressAndSavesIt(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:48.411  3571  3744 I TestRunner: started: unreachableSavedServerShowsTheNativeScreenAndTryAgainRecovers(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:48.676  3571  3571 I LplShell: main frame error -6
+12-01 00:11:48.743  5999  5999 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10
+12-01 00:11:48.744  5999  5999 I cr_ChildProcessService: Creating new ChildProcessService pid=5999
+12-01 00:11:48.768  5999  6023 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:48.769  5999  6023 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:49.842  3571  3744 I TestRunner: finished: unreachableSavedServerShowsTheNativeScreenAndTryAgainRecovers(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:49.845  3571  3744 I TestRunner: started: firstStartRefusesABadAddressWithoutAsking(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:51.238  3571  3744 I TestRunner: finished: firstStartRefusesABadAddressWithoutAsking(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:51.239  3571  3744 I TestRunner: started: handOffWithoutTheDarktableAppShowsAMessageAndStaysOnThePage(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:51.431  6202  6202 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11
+12-01 00:11:51.432  6202  6202 I cr_ChildProcessService: Creating new ChildProcessService pid=6202
+12-01 00:11:51.460  6202  6218 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:51.461  6202  6218 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:53.400  3571  3744 I TestRunner: finished: handOffWithoutTheDarktableAppShowsAMessageAndStaysOnThePage(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:53.401  3571  3744 I TestRunner: started: openActionWithAnotherOriginStartsOnTheStartPage(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:53.588  6288  6288 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12
+12-01 00:11:53.589  6288  6288 I cr_ChildProcessService: Creating new ChildProcessService pid=6288
+12-01 00:11:53.595  6288  6306 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:53.595  6288  6306 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:53.845  3571  3744 I TestRunner: finished: openActionWithAnotherOriginStartsOnTheStartPage(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:53.847  3571  3744 I TestRunner: started: backGoesThroughHistoryStatesThenLeaves(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:53.987  6336  6336 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13
+12-01 00:11:53.988  6336  6336 I cr_ChildProcessService: Creating new ChildProcessService pid=6336
+12-01 00:11:53.995  6336  6352 I cr_LibraryLoader: Successfully loaded native library
+12-01 00:11:53.999  6336  6352 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-01 00:11:56.099  3571  3744 I TestRunner: finished: backGoesThroughHistoryStatesThenLeaves(app.dtandroid.lplshell.ShellTest)
+12-01 00:11:56.149  3571  3744 I TestRunner: run finished: 15 tests, 0 failed, 0 ignored
