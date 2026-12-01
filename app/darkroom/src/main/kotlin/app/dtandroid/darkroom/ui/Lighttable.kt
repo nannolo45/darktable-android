@@ -3,7 +3,17 @@ package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -130,6 +140,13 @@ data class LighttableUi(
     val lpl: LplLine? = null,
     /** brief P8d item 5: the one-time hint after the first long press ("tap more photos to add them") is still due */
     val selectHint: Boolean = false,
+    /**
+     * brief P8e item 3: the key of the photo loaded in the darkroom (darktable's "image open in darkroom"): its tile keeps
+     * a lighter ground (`color.thumbCellDarkroom`) while it is not selected; null when the darkroom has no photo
+     */
+    val darkroomKey: String? = null,
+    /** brief P8e item 3: just back from the darkroom: [darkroomKey] is scrolled into view (then [LighttableActions.onRevealed]) */
+    val revealDarkroom: Boolean = false,
 ) {
     /** what the right panel acts on: the selection, else the photo of the last tap (darktable's "act on") */
     val actOn: List<LibraryImage> get() = if (selection.isNotEmpty()) rows.filter { it.key in selection } else listOfNotNull(info)
@@ -190,6 +207,8 @@ class LighttableActions(
     val onDetachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
     val onMetadata: (List<LibraryImage>, String, String) -> Unit = { _, _, _ -> },
     val onExport: (List<LibraryImage>) -> Unit = {},
+    /** brief P8e item 3: the darkroom photo was scrolled into view after the return from the darkroom */
+    val onRevealed: () -> Unit = {},
 )
 
 private sealed interface LtSheet {
@@ -223,20 +242,31 @@ fun LighttableScreen(
     val c = DtTheme.colors
     var sheet by remember { mutableStateOf<LtSheet?>(null) }
     var pendingDelete by remember { mutableStateOf<List<LibraryImage>>(emptyList()) }
+    val listState = rememberLazyListState()
+    // brief P8e item 3: back from the darkroom, its photo is scrolled into view (where it is not already shown whole);
+    // one frame first, so a scroll position the app restores is in place
+    LaunchedEffect(ui.revealDarkroom, ui.darkroomKey, ui.listView) {
+        if (!ui.revealDarkroom) return@LaunchedEffect
+        val i = ui.rows.indexOfFirst { it.key == ui.darkroomKey }
+        withFrameNanos { }
+        if (i >= 0) runCatching {
+            if (ui.listView) { if (!listState.wholeVisible(i)) listState.scrollToItem(i) }
+            else if (!gridState.wholeVisible(i)) gridState.scrollToItem(i)
+        }
+        a.onRevealed()
+    }
     BoxWithConstraints(modifier.fillMaxSize().background(c.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth >= DtTheme.sizes.wideLayout
         Column(Modifier.fillMaxSize()) {
             Header(ui, a, wide)
             Divider()
             banner?.invoke()
-            Toolbar(ui, a) { sheet = it }
-            Divider()
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
                     LeftPanel(ui, a) { sheet = it }
                 }
                 Box(Modifier.weight(1f).fillMaxHeight().then(if (!wide) Modifier.edgeSwipes(a) else Modifier)) {
-                    if (ui.listView) PhotoRows(ui, a, thumbnail) else Grid(ui, a, gridState, thumbnail)
+                    if (ui.listView) PhotoRows(ui, a, listState, thumbnail) else Grid(ui, a, gridState, thumbnail)
                 }
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
                     RightPanel(ui, a, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
@@ -250,8 +280,7 @@ fun LighttableScreen(
                 Box(Modifier.weight(1f)) { Line(b, Modifier.semantics { contentDescription = "lighttable busy" }) }
                 if (ui.stoppable) DtTextButton("stop", a.onStop, compact = true)
             } }
-            Divider()
-            BottomBar(ui, a)
+            BottomBar(ui, a) { sheet = it }
         }
         if (!wide) {
             if (ui.leftOpen) Drawer(left = true, onClose = { a.onLeft(false) }) { LeftPanel(ui, a) { sheet = it } }
@@ -313,45 +342,109 @@ fun filterWords(f: Filters): String {
 fun sortWords(s: Sort): String =
     s.levels.first().let { it.key.label + if (it.descending) " ↓" else " ↑" } + if (s.levels.size > 1) " …" else ""
 
+/** Brief P8e item 1: the filter pill's short words for the bottom bar ("✕" is darktable's rejected mark, as on the tiles). */
+fun filterShort(f: Filters): String {
+    val rating = when (val r = f.rating) {
+        RatingFilter.AllExceptRejected -> "all"
+        RatingFilter.All -> "all + ✕"
+        RatingFilter.RejectedOnly -> "✕ only"
+        RatingFilter.UnstarredOnly -> "unrated"
+        is RatingFilter.AtLeast -> "★${r.stars}+"
+    }
+    val labels = (0..4).filter { f.labels and (1 shl it) != 0 }.map { LABEL_NAMES[it] }
+    if (labels.isEmpty()) return rating
+    val l = labels.joinToString(if (f.allLabels) " & " else ", ")
+    return if (f.rating == RatingFilter.AllExceptRejected) l else "$rating · $l"
+}
+
+/** Brief P8e item 1: the sort pill's short words: the direction first, so it survives shortening ("↑ capture time"). */
+fun sortShort(s: Sort): String =
+    s.levels.first().let { (if (it.descending) "↓ " else "↑ ") + it.key.label } + if (s.levels.size > 1) " …" else ""
+
 /**
- * Brief P8d item 3: LightPhotoLibrary's phone toolbar: a filter pill and a sort pill with their state in words (they
- * scroll when they do not fit), then the grid / list switch and, for the grid, "− n/row +".
+ * Brief P8e item 1: [text] shortened at a word boundary with "…" until [fits] accepts it, never cut inside a word (the
+ * first word alone is the last resort). Separators left at the end ("·", "+", ",", "&") go before the "…".
  */
+fun fitAtWord(text: String, fits: (String) -> Boolean): String {
+    if (fits(text)) return text
+    val words = text.split(' ').filter { it.isNotEmpty() }
+    for (n in words.size - 1 downTo 1) {
+        val head = words.take(n).joinToString(" ").trimEnd(' ', '·', '+', ',', '&')
+        if (head.isEmpty()) continue
+        val s = "$head…"
+        if (fits(s)) return s
+    }
+    return words.firstOrNull() ?: text
+}
+
+/** Brief P8e item 1: one line of [text] as wide as it may be, shortened at a word ([fitAtWord]). */
 @Composable
-private fun Toolbar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit) {
-    val c = DtTheme.colors
-    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
-        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
-            verticalAlignment = Alignment.CenterVertically) {
-            val words = filterWords(ui.filters)
-            DtPill(words, ui.filters != Filters(), { open(LtSheet.Filter) }, description = "filter $words")
-            DtPill(sortWords(ui.sort), false, { open(LtSheet.Sort) }, description = "sort ${ui.sort.describe()}")
+private fun WordFitText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val max = constraints.maxWidth
+        val shown = remember(text, style, max) {
+            fitAtWord(text) { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width <= max }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            for ((list, icon) in listOf(false to DtIcon.ViewGrid, true to DtIcon.ViewList)) {
-                val on = ui.listView == list
-                DtIconButton(icon, if (list) "show as list" else "show as grid", if (on) c.accent else c.textMuted, { a.onListView(list) },
-                    Modifier.activeTab(on), keepTint = true)
-            }
-        }
-        if (!ui.listView) Row(verticalAlignment = Alignment.CenterVertically) {
-            DtTextButton("−", { a.onColumns((ui.columns - 1).coerceAtLeast(LighttableUi.MIN_COLUMNS)) }, compact = true, enabled = ui.columns > LighttableUi.MIN_COLUMNS)
-            DtText("${ui.columns}/row", DtTheme.type.small, c.text, Modifier.padding(horizontal = DtTheme.space.xs).semantics { contentDescription = "columns ${ui.columns}" })
-            DtTextButton("+", { a.onColumns((ui.columns + 1).coerceAtMost(LighttableUi.MAX_COLUMNS)) }, compact = true, enabled = ui.columns < LighttableUi.MAX_COLUMNS)
-        }
+        DtText(shown, style, color)
     }
 }
 
+/**
+ * Brief P8e item 1: a pill of the bottom bar: [DtPill]'s look (`size.touch` high, `radius.control`, the accent while a
+ * filter is set) with tighter padding, at most `size.barPill` wide, its words shortened at a word.
+ */
 @Composable
-private fun BottomBar(ui: LighttableUi, a: LighttableActions) {
+private fun BarPill(text: String, active: Boolean, onClick: () -> Unit, description: String, modifier: Modifier = Modifier) {
     val c = DtTheme.colors
-    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).padding(horizontal = DtTheme.space.panel), verticalAlignment = Alignment.CenterVertically) {
+    val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+    Row(
+        modifier.widthIn(max = DtTheme.sizes.barPill).height(DtTheme.sizes.touch).clip(shape).background(c.raised)
+            .then(if (active) Modifier.border(DtTheme.sizes.tabIndicator, c.accent, shape) else Modifier)
+            .clickable(role = Role.DropdownList, onClick = onClick)
+            .semantics { contentDescription = description; if (active) stateDescription = "active" }
+            .padding(horizontal = DtTheme.space.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs),
+    ) {
+        WordFitText(text, DtTheme.type.label, if (active) c.accent else c.textStrong, Modifier.weight(1f, fill = false))
+        DtIconImage(DtIcon.ChevronDown, null, if (active) c.accent else c.textMuted, DtTheme.sizes.badgeIcon)
+    }
+}
+
+/**
+ * Brief P8e item 1: the lighttable's bottom bar (it replaces P8d's toolbar under the header): the count line, muted, just
+ * above it; then, left to right, the grid / list switch, the filter and sort pills, and "− n/row +" for the grid. Same
+ * height (`size.bottomTabs`) as the darkroom's bottom tabs, the page inset (`space.panel`) at the sides.
+ */
+@Composable
+private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit) {
+    val c = DtTheme.colors
+    Column(Modifier.fillMaxWidth().semantics { contentDescription = "lighttable bottom bar" }) {
+        Divider()
         DtText(
             if (ui.selection.isNotEmpty()) "${ui.selection.size} selected of ${ui.rows.size}"
             else "${ui.rows.size} of ${ui.inCollection} images in the collection",
-            DtTheme.type.small, c.textMuted, Modifier.weight(1f).semantics { contentDescription = "lighttable count" },
+            DtTheme.type.small, c.textMuted,
+            Modifier.fillMaxWidth().padding(start = DtTheme.space.panel, end = DtTheme.space.panel, top = DtTheme.space.xs)
+                .semantics { contentDescription = "lighttable count" },
         )
+        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.bottomTabs).padding(horizontal = DtTheme.space.panel),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+            // one switch: it shows the view a tap goes to
+            if (ui.listView) DtIconButton(DtIcon.ViewGrid, "show as grid", c.text, { a.onListView(false) })
+            else DtIconButton(DtIcon.ViewList, "show as list", c.text, { a.onListView(true) })
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s), verticalAlignment = Alignment.CenterVertically) {
+                BarPill(filterShort(ui.filters), ui.filters != Filters(), { open(LtSheet.Filter) }, "filter ${filterWords(ui.filters)}",
+                    Modifier.weight(1f, fill = false))
+                BarPill(sortShort(ui.sort), false, { open(LtSheet.Sort) }, "sort ${ui.sort.describe()}", Modifier.weight(1f, fill = false))
+            }
+            if (!ui.listView) Row(verticalAlignment = Alignment.CenterVertically) {
+                DtTextButton("−", { a.onColumns((ui.columns - 1).coerceAtLeast(LighttableUi.MIN_COLUMNS)) }, compact = true, enabled = ui.columns > LighttableUi.MIN_COLUMNS)
+                DtText("${ui.columns}/row", DtTheme.type.small, c.text, Modifier.padding(horizontal = DtTheme.space.xs).semantics { contentDescription = "columns ${ui.columns}" })
+                DtTextButton("+", { a.onColumns((ui.columns + 1).coerceAtMost(LighttableUi.MAX_COLUMNS)) }, compact = true, enabled = ui.columns < LighttableUi.MAX_COLUMNS)
+            }
+        }
     }
 }
 
@@ -395,6 +488,15 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
     }
 }
 
+/** Brief P8e item 3: item [i] is shown whole in the grid (not cut at the top or bottom edge). */
+private fun LazyGridState.wholeVisible(i: Int): Boolean = layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.let {
+    it.offset.y >= layoutInfo.viewportStartOffset && it.offset.y + it.size.height <= layoutInfo.viewportEndOffset
+} == true
+
+private fun LazyListState.wholeVisible(i: Int): Boolean = layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.let {
+    it.offset >= layoutInfo.viewportStartOffset && it.offset + it.size <= layoutInfo.viewportEndOffset
+} == true
+
 /** A photo's tap and long press, the same in the grid and the list. */
 @Composable
 private fun Modifier.photoClicks(r: LibraryImage, ui: LighttableUi, a: LighttableActions): Modifier {
@@ -410,19 +512,34 @@ private fun Modifier.photoClicks(r: LibraryImage, ui: LighttableUi, a: Lighttabl
     ).semantics { contentDescription = "photo ${r.fileName}" + (if (r.version > 0) " version ${r.version}" else "") + if (selected) " selected" else "" }
 }
 
+/** Brief P8e item 3: a tile's or row's ground: the selection's, else the darkroom photo's lighter one, else [plain]. */
+@Composable
+private fun groundOf(r: LibraryImage, ui: LighttableUi, plain: Color): Color = when {
+    r.key in ui.selection -> DtTheme.colors.selected
+    r.key == ui.darkroomKey -> DtTheme.colors.thumbCellDarkroom
+    else -> plain
+}
+
 /** Brief P8d item 5: a selected photo's rim (`size.selectRim` in the accent) around the whole tile or row. */
 @Composable
 private fun Modifier.selectionRim(selected: Boolean): Modifier =
     if (selected) border(DtTheme.sizes.selectRim, DtTheme.colors.accent) else this
 
-/** "edited", "v2" and (brief P8d item 1) "not synced" badges; the dot of a synced LightPhotoLibrary photo. */
+/**
+ * "edited", "v2" and (brief P8d item 1) the not-synced mark; the dot of a synced LightPhotoLibrary photo. Brief P8e item 4:
+ * compact chips on one line (cut at the tile's edge, never wrapped), "not synced" as the sync-off icon.
+ */
 @Composable
 private fun Badges(r: LibraryImage, ui: LighttableUi, modifier: Modifier = Modifier) {
     val c = DtTheme.colors
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs)) {
+    Row(modifier.clipToBounds(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs)) {
         if (r.edited) Badge("edited", Modifier.semantics { contentDescription = "edited ${r.fileName}" })
         if (r.version > 0) Badge("v${r.version}")
-        if (r.key in ui.lplWaiting) Badge("not synced", Modifier.semantics { contentDescription = "not synced yet ${r.fileName}" })
+        if (r.key in ui.lplWaiting) Box(
+            Modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.thumbOverlay).padding(horizontal = DtTheme.space.xxs)
+                .semantics { contentDescription = "not synced yet ${r.fileName}" },
+            contentAlignment = Alignment.Center,
+        ) { DtIconImage(DtIcon.SyncOff, null, c.textStrong, DtTheme.sizes.badgeIcon) }
         Box(Modifier.weight(1f))
         if (r.key in ui.lplSynced) Box(Modifier.size(DtTheme.sizes.versionDot).clip(CircleShape).background(c.syncDone)
             .semantics { contentDescription = "synced" })
@@ -431,43 +548,48 @@ private fun Badges(r: LibraryImage, ui: LighttableUi, modifier: Modifier = Modif
 
 @Composable
 private fun Badge(text: String, modifier: Modifier = Modifier) {
-    DtText(text, DtTheme.type.tiny, DtTheme.colors.textStrong, modifier.background(DtTheme.colors.thumbOverlay).padding(horizontal = DtTheme.space.xxs))
+    DtText(text, DtTheme.type.tiny, DtTheme.colors.textStrong, modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
+        .background(DtTheme.colors.thumbOverlay).padding(horizontal = DtTheme.space.xxs))
 }
 
+/**
+ * A photo's tile. Brief P8e item 4: three bands: the badge chips on top, the image area, the stars and labels below; the
+ * picture is fitted into the image area, centred and letterboxed (it never runs under the stars). Without overlays the
+ * image area is the whole tile.
+ */
 @Composable
 private fun Cell(r: LibraryImage, ui: LighttableUi, a: LighttableActions, thumbnail: @Composable (LibraryImage, Modifier) -> Unit) {
     val c = DtTheme.colors
     val selected = r.key in ui.selection
-    Box(
-        Modifier.fillMaxWidth().aspectRatio(1f).background(if (selected) c.selected else c.thumbCell)
-            .photoClicks(r, ui, a).selectionRim(selected),
+    Column(
+        Modifier.fillMaxWidth().aspectRatio(1f).background(groundOf(r, ui, c.thumbCell))
+            .photoClicks(r, ui, a).selectionRim(selected).padding(DtTheme.sizes.thumbGap),
     ) {
-        Box(Modifier.fillMaxSize().padding(DtTheme.sizes.thumbGap).alpha(if (r.rating < 0) DtTheme.alpha.rejected else 1f)) {
+        if (ui.showOverlays) Badges(r, ui, Modifier.fillMaxWidth().height(DtTheme.sizes.cellOverlay))
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().alpha(if (r.rating < 0) DtTheme.alpha.rejected else 1f)
+            .semantics { contentDescription = "image area ${r.fileName}" }, contentAlignment = Alignment.Center) {
             thumbnail(r, Modifier.fillMaxSize())
         }
-        if (ui.showOverlays) {
-            Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(DtTheme.sizes.cellOverlay).background(c.thumbOverlay)
-                .padding(horizontal = DtTheme.space.xxs), verticalAlignment = Alignment.CenterVertically) {
-                DtText(stars(r.rating), DtTheme.type.tiny, if (r.rating < 0) c.textStrong else c.star, Modifier.weight(1f)
-                    .semantics { contentDescription = "rating ${r.rating} of ${r.fileName}" })
-                for (n in 0..4) if (r.colorLabels and (1 shl n) != 0)
-                    Box(Modifier.padding(start = DtTheme.space.xxs).size(DtTheme.sizes.labelDot).clip(CircleShape).background(c.label(n)))
-            }
-            Badges(r, ui, Modifier.align(Alignment.TopStart).fillMaxWidth().padding(DtTheme.space.xxs))
+        if (ui.showOverlays) Row(Modifier.fillMaxWidth().height(DtTheme.sizes.cellOverlay).padding(horizontal = DtTheme.space.xxs),
+            verticalAlignment = Alignment.CenterVertically) {
+            DtText(stars(r.rating), DtTheme.type.tiny, if (r.rating < 0) c.textStrong else c.star, Modifier.weight(1f)
+                .semantics { contentDescription = "rating ${r.rating} of ${r.fileName}" })
+            for (n in 0..4) if (r.colorLabels and (1 shl n) != 0)
+                Box(Modifier.padding(start = DtTheme.space.xxs).size(DtTheme.sizes.labelDot).clip(CircleShape).background(c.label(n)))
         }
     }
 }
 
 /** Brief P8d item 3: the list view: one row per photo with its thumbnail, name, stars, labels and badges. */
 @Composable
-private fun PhotoRows(ui: LighttableUi, a: LighttableActions, thumbnail: @Composable (LibraryImage, Modifier) -> Unit) {
+private fun PhotoRows(ui: LighttableUi, a: LighttableActions, state: LazyListState, thumbnail: @Composable (LibraryImage, Modifier) -> Unit) {
     val c = DtTheme.colors
     if (ui.rows.isEmpty()) { Grid(ui, a, rememberLazyGridState(), thumbnail); return }
-    LazyColumn(Modifier.fillMaxSize().semantics { contentDescription = "lighttable list" }, rememberLazyListState()) {
+    LazyColumn(Modifier.fillMaxSize().semantics { contentDescription = "lighttable list" }, state) {
         items(ui.rows, key = { it.key }) { r ->
             val selected = r.key in ui.selection
             Row(
-                Modifier.fillMaxWidth().height(DtTheme.sizes.listRow).background(if (selected) c.selected else c.bg)
+                Modifier.fillMaxWidth().height(DtTheme.sizes.listRow).background(groundOf(r, ui, c.bg))
                     .photoClicks(r, ui, a).selectionRim(selected).padding(horizontal = DtTheme.space.panel),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m),
             ) {
