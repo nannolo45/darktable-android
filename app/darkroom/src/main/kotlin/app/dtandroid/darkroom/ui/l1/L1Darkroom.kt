@@ -95,6 +95,7 @@ fun L1Darkroom(
             Box(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground).pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    controller.l1.fullPhotoTouches++
                     var lifted = false
                     var other = false
                     while (true) {
