@@ -15,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.fillMaxSize
+import app.dtandroid.darkroom.ui.CopyPasteOverlaysFor
 import app.dtandroid.darkroom.ui.LighttableActions
 import app.dtandroid.darkroom.ui.LighttableScreen
 import app.dtandroid.darkroom.ui.LighttableUi
@@ -35,11 +37,17 @@ import kotlinx.serialization.json.buildJsonObject
  * the engine (dtb_metadata_set); history copy and paste reuse the darkroom's [app.dtandroid.darkroom.CopyPaste].
  */
 @Composable
-fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit) {
+fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit, onImportStyles: () -> Unit = {}) {
     val lib by AppLibrary.state.collectAsState()
     val host = AppHost.lighttable
     val st by host.state.collectAsState()
     val cp by vm.controller.copyPaste.state.collectAsState()
+    val sp by vm.controller.stylesPresets.state.collectAsState()
+    val batch by vm.controller.lighttableBatch.job.collectAsState()
+    LaunchedEffect(Unit) { runCatching { vm.controller.stylesPresets.loadStyles() } }
+    // a paste job (plain or selective) that ended: the changed sidecars are read again (unchanged files are skipped)
+    val pasting = cp.job?.running == true
+    LaunchedEffect(pasting) { if (!pasting) AppLibrary.rescan() }
     val scope = rememberCoroutineScope()
     val all = lib.images
     val inCollection = remember(all, st.collection) { all.count { st.collection.matches(it) } }
@@ -83,10 +91,13 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         folders = folderTree(all.filter { it.source == PhotoSourceKind.Folder }, lib.folders.map { it.first }),
         values = values, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
         lplWaiting = lplWaiting, lplSynced = all.filter { it.source is PhotoSourceKind.Lpl && it.key !in lplWaiting }.map { it.key }.toSet(),
-        message = lib.note, busy = message ?: if (lib.scanning) "scanning…" else cp.job?.label,
+        message = lib.note, busy = batch?.label ?: cp.job?.label ?: message ?: if (lib.scanning) "scanning…" else null,
+        stoppable = batch?.running == true || cp.job?.running == true,
+        styles = sp.styles.orEmpty().map { it.name }, styleMode = sp.prefs.mode.json,
         attachedTags = tags, tagSuggestions = recentTags, metadata = metadata,
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
     )
+    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
     LighttableScreen(ui, LighttableActions(
         onDarkroom = { vm.openLastLibraryPhoto() },
         onSettings = { vm.openSettings() },
@@ -105,6 +116,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onAddFolder = onAddFolder,
         onRescan = { AppLibrary.rescan() },
         onCopyIn = onCopyIn,
+        onPhotoList = { vm.show(Screen.LIBRARY) },
         onRate = { list, n -> run("rating") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("rating", JsonPrimitive(n))) } } },
         onLabel = { list, n ->
             // darktable's toggle on a selection: off when every photo has it, else on for all
@@ -126,10 +138,22 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onPaste = { list -> vm.controller.copyPaste.pasteOnto(list.map { AppLibrary.item(it) }); AppLibrary.afterPaste(list) },
         onPasteMode = { vm.controller.copyPaste.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND) },
         onExport = { list -> vm.exportFromLighttable(list) },
+        onSelectiveCopy = { r -> scope.launch { vm.controller.copyPaste.openCopySheetFor(AppLibrary.item(r)) } },
+        onSelectivePaste = { list -> scope.launch { vm.controller.copyPaste.openPasteSheetFor(list.map { AppLibrary.item(it) }) } },
+        onDiscardHistory = { list -> vm.controller.lighttableBatch.discard(list.map { AppLibrary.item(it) }) { AppLibrary.afterBatch(list) } },
+        onCompressHistory = { list -> vm.controller.lighttableBatch.compress(list.map { AppLibrary.item(it) }) { AppLibrary.afterBatch(list) } },
+        onApplyStyle = { list, name -> vm.controller.lighttableBatch.applyStyle(list.map { AppLibrary.item(it) }, name, sp.prefs.mode) { AppLibrary.afterBatch(list) } },
+        onStyleMode = { vm.controller.stylesPresets.setMode(if (sp.prefs.mode == app.dtandroid.engine.api.StyleMode.APPEND) app.dtandroid.engine.api.StyleMode.OVERWRITE else app.dtandroid.engine.api.StyleMode.APPEND) },
+        onCreateStyle = { r, name -> run("create style") { AppLibrary.createStyle(r, name) } },
+        onImportStyles = onImportStyles,
+        onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop() },
     ), gridState = grid) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(r.key, r.xmpMtime) { bmp = AppLibrary.thumbnail(r) }
         bmp?.let { Image(it.asImageBitmap(), r.fileName, m, contentScale = ContentScale.Fit) }
+    }
+    // brief P8a-2: the selective copy / paste sheets of the history stack module
+    CopyPasteOverlaysFor(vm.controller)
     }
 }
 

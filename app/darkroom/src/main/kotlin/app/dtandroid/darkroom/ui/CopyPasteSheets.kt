@@ -58,6 +58,13 @@ fun BoxScope.CopyPasteOverlays(controller: DarkroomController, s: DarkroomState,
     else cp.choosing?.let { chosen -> ChoosePhotos(p, s, chosen, maxW) }
 }
 
+/** Brief P8a-2: the selective copy / paste sheet outside the darkroom (the lighttable's history stack module). */
+@Composable
+fun BoxScope.CopyPasteOverlaysFor(controller: DarkroomController) {
+    val cp by controller.copyPaste.state.collectAsState()
+    cp.sheet?.let { CopySheet(controller.copyPaste, it, DtTheme.sizes.formMaxWidth) }
+}
+
 @Composable
 private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: androidx.compose.ui.unit.Dp?) {
     val c = DtTheme.colors

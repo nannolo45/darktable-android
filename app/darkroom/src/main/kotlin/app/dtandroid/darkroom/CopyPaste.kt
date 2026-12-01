@@ -27,7 +27,12 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
     data class Line(val item: CopyItem, val checked: Boolean, val reset: Boolean = false)
 
     /** The "selective copy" ([paste] false) or "selective paste" sheet. */
-    data class Sheet(val paste: Boolean, val lines: List<Line>, val moduleOrder: String, val copyModuleOrder: Boolean = true)
+    /**
+     * Brief P8a-2: [from] is the lighttable's photo a selective copy reads (null: the open photo); [onto] the lighttable's
+     * photos a selective paste goes to (null: the open photo).
+     */
+    data class Sheet(val paste: Boolean, val lines: List<Line>, val moduleOrder: String, val copyModuleOrder: Boolean = true,
+                     val from: SeriesItem? = null, val onto: List<SeriesItem>? = null)
 
     /** A paste onto several photos under way or just finished: for [app.dtandroid.darkroom.ui.BatchProgress]. */
     data class Job(val total: Int, val done: Int = 0, val failed: Int = 0, val fileName: String = "", val step: String? = null,
@@ -92,6 +97,22 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
         }
     }
 
+    /** Brief P8a-2: the lighttable's "selective copy…" of one photo that is not open (a session of its own). */
+    suspend fun openCopySheetFor(item: SeriesItem) {
+        try {
+            val items = c.withPhotoSession(item.rawPath, item.xmpPath) { it.historyCopyItems() } ?: return
+            _state.update { it.copy(sheet = Sheet(false, items.items.map { i -> Line(i, i.safe) }, items.moduleOrder, from = item)) }
+        } catch (e: EngineException) {
+            c.showMessage(problem(e))
+        }
+    }
+
+    /** Brief P8a-2: the lighttable's "selective paste…" onto [items] (a batch job, as [pasteOnto]). */
+    suspend fun openPasteSheetFor(items: List<SeriesItem>) {
+        val cb = refresh() ?: run { c.showMessage(NOTHING_COPIED); return }
+        _state.update { it.copy(sheet = Sheet(true, cb.items.map { i -> Line(i, i.selected ?: true) }, cb.moduleOrder, cb.copyModuleOrder, onto = items)) }
+    }
+
     /** "selective paste…": the copied items, ticked as the last copy or paste chose them (all after a plain copy). */
     suspend fun openPasteSheet() {
         val cb = refresh() ?: run { c.showMessage(NOTHING_COPIED); return }
@@ -124,7 +145,8 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
         val sh = _state.value.sheet ?: return
         val sel = selectionOf(sh) ?: run { c.showMessage("nothing chosen to copy"); return }
         try {
-            c.engineRead { it.historyCopy(sel) }
+            val from = sh.from
+            if (from != null) c.withPhotoSession(from.rawPath, from.xmpPath) { it.historyCopy(sel) } else c.engineRead { it.historyCopy(sel) }
             closeSheet()
             refresh()
             c.showMessage("${Words.count(sel.items.size, "module")} copied")
@@ -136,7 +158,17 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
     // ------------------------------------------------------------------ paste onto the open photo
 
     /** The selective paste sheet's "append" / "overwrite". */
-    fun closeSheetAndPaste(mode: PasteMode) { c.launch { paste(mode, fromSheet = true) } }
+    fun closeSheetAndPaste(mode: PasteMode) {
+        val sh = _state.value.sheet
+        val onto = sh?.onto
+        if (sh != null && onto != null) {
+            val sel = selectionOf(sh) ?: run { c.showMessage("nothing chosen to paste"); return }
+            setMode(mode); closeSheet()
+            pasteOnto(onto, mode, sel)
+            return
+        }
+        c.launch { paste(mode, fromSheet = true) }
+    }
 
     /** The selective copy sheet's "copy". */
     fun copySelectedLater() { c.launch { copySelected() } }
@@ -183,15 +215,15 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
      * then the darkroom's photo is saved and closed, each XMP is pasted on ([app.dtandroid.engine.api.DarktableEngine.historyPasteFiles])
      * and the photo source is told each photo was edited, so it is marked edited and synced like any edit.
      */
-    fun pasteOnto(items: List<SeriesItem>, mode: PasteMode = _state.value.mode): Boolean {
+    fun pasteOnto(items: List<SeriesItem>, mode: PasteMode = _state.value.mode, selection: HistorySelection? = null): Boolean {
         if (items.isEmpty() || _state.value.job?.running == true) return false
         stop = false
         _state.update { it.copy(job = Job(items.size)) }
-        c.launch { runPaste(items, mode) }
+        c.launch { runPaste(items, mode, selection) }
         return true
     }
 
-    private suspend fun runPaste(items: List<SeriesItem>, mode: PasteMode) {
+    private suspend fun runPaste(items: List<SeriesItem>, mode: PasteMode, selection: HistorySelection? = null) {
         var done = 0
         var failed = 0
         var last: String? = null
@@ -220,7 +252,7 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
                         if (stop) break
                         _state.update { it.copy(job = it.job?.copy(fileName = item.fileName, step = "pasting onto ${item.fileName}")) }
                         val r = try {
-                            engine.historyPasteFiles(listOf(PasteTarget(item.rawPath, item.xmpPath)), mode).first()
+                            engine.historyPasteFiles(listOf(PasteTarget(item.rawPath, item.xmpPath)), mode, selection).first()
                         } catch (e: EngineException) {
                             app.dtandroid.engine.api.PasteResult(item.rawPath, item.xmpPath, e.error, e.detail)
                         }

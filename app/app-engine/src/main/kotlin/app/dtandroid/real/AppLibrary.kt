@@ -264,6 +264,27 @@ object AppLibrary {
 
     private const val PASTE_POLL_MS = 500L
 
+    /** After a lighttable job (style, discard, compress): the photos' folders are read again. */
+    fun afterBatch(list: List<LibraryImage>) {
+        AppEngine.scope.launch {
+            for (f in list.map { File(it.folder) to it.source }.distinct())
+                scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(f.first, f.second) } } }
+            publish()
+        }
+    }
+
+    /** darktable's "create" of the styles module from one photo's history (a session of its own). */
+    suspend fun createStyle(r: LibraryImage, name: String): String? {
+        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        return try {
+            AppHost.controller.withPhotoSession(r.path, r.xmpPath) { e -> e.styleCreate(name) }
+            AppHost.controller.stylesPresets.loadStyles(force = true)
+            "style $name created from ${r.fileName}"
+        } catch (e: EngineException) {
+            e.message ?: "the style could not be created"
+        }
+    }
+
     // ------------------------------------------------------------------ thumbnails
 
     private val thumbDir get() = File(app.cacheDir, "library-thumbs")
