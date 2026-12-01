@@ -1,0 +1,50 @@
+== cr2: mire1.cr2 with exposure.xmp
+PASS C60 cr2: P8b style in a cancelled history group: history, tags and change time as before; kept: tagged; undo keeps the tag: style '_l10n_darktable|_l10n_examples|_l10n_effects|_l10n_day for twilight';cancelled: history 12 -> 14 -> 12 items, change timestamp 63931703567143795 -> 63931703567143795;undo state after the cancel: {"can_undo":true,"can_redo":false};kept: tagged; undone: history 12 items, tag kept as on desktop;
+PASS C59 cr2: P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo: new sidecar: rating, labels, tags, six fields written and read back;the desktop sidecar's metadata kept (rights publisher);test edit: 9 history entries kept (history_end 9), rating and labels read back;metadata_set per photo: 5.0 ms with the test edit's history, 3.6 ms with an empty one (20 runs each, this machine);
+== raf: xtransIV.raf with lens-metadata-xtransIV-modversion-7.xmp
+PASS C60 raf: P8b style in a cancelled history group: history, tags and change time as before; kept: tagged; undo keeps the tag: style '_l10n_darktable|_l10n_examples|_l10n_effects|_l10n_day for twilight';cancelled: history 12 -> 14 -> 12 items, change timestamp 63931703585187526 -> 63931703585187526;undo state after the cancel: {"can_undo":true,"can_redo":false};kept: tagged; undone: history 12 items, tag kept as on desktop;
+PASS C59 raf: P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo: new sidecar: rating, labels, tags, six fields written and read back;test edit: 12 history entries kept (history_end 12), rating and labels read back;metadata_set per photo: 5.3 ms with the test edit's history, 3.4 ms with an empty one (20 runs each, this machine);
+== arw: hlrecovery.arw with spektrafilm.xmp
+PASS C60 arw: P8b style in a cancelled history group: history, tags and change time as before; kept: tagged; undo keeps the tag: style '_l10n_darktable|_l10n_examples|_l10n_effects|_l10n_day for twilight';cancelled: history 12 -> 14 -> 12 items, change timestamp 63931703595962902 -> 63931703595962902;undo state after the cancel: {"can_undo":true,"can_redo":false};kept: tagged; undone: history 12 items, tag kept as on desktop;
+PASS C59 arw: P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo: new sidecar: rating, labels, tags, six fields written and read back;the desktop sidecar's metadata kept (rights );test edit: 14 history entries kept (history_end 14), rating and labels read back;metadata_set per photo: 7.0 ms with the test edit's history, 3.7 ms with an empty one (20 runs each, this machine);
+INFO C58 P8C_6.jpg-default: info 400x600 raw 600x400 orientation 5;size 400x600;preview 341x512;edit 400x600;
+PASS C58 P8C_6.jpg-default: bridge render upright: 400x600 tag None red-corner tr: 230,20,21
+PASS C58 P8C_6.jpg-default/export: upright, tag 1 or none: 400x600 tag 1 red-corner tr: 230,20,21
+PASS C58 P8C_6.jpg-default/desktop: size 400x600 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C58 P8C_6.jpg-default/bridge-xmp: size 400x600 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+INFO C58 P8C_8.jpg-default: info 400x600 raw 600x400 orientation 6;size 400x600;preview 341x512;edit 400x600;
+PASS C58 P8C_8.jpg-default: bridge render upright: 400x600 tag None red-corner bl: 230,20,21
+PASS C58 P8C_8.jpg-default/export: upright, tag 1 or none: 400x600 tag 1 red-corner bl: 230,20,21
+PASS C58 P8C_8.jpg-default/desktop: size 400x600 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C58 P8C_8.jpg-default/bridge-xmp: size 400x600 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+INFO C58 P8C_6.cr2-default: info 2602x3908 raw 3944x2622 orientation 5;size 2602x3908;preview 340x512;edit 2602x3908;
+PASS C58 P8C_6.cr2-default: bridge render upright: 2602x3908 tag None
+PASS C58 P8C_6.cr2-default/export: upright, tag 1 or none: 681x1024 tag 1
+PASS C58 P8C_6.cr2-default/desktop: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C58 P8C_6.cr2-default/bridge-xmp: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+INFO C58 P8C_8.cr2-default: info 2602x3908 raw 3944x2622 orientation 6;size 2602x3908;preview 340x512;edit 2602x3908;
+PASS C58 P8C_8.cr2-default: bridge render upright: 2602x3908 tag None
+PASS C58 P8C_8.cr2-default/export: upright, tag 1 or none: 681x1024 tag 1
+PASS C58 P8C_8.cr2-default/desktop: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C58 P8C_8.cr2-default/bridge-xmp: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+INFO C58 P8C_6.cr2-exposure: info 2602x3908 raw 3944x2622 orientation 5;size 2602x3908;preview 340x512;edit 2602x3908;
+PASS C58 P8C_6.cr2-exposure: bridge render upright: 2602x3908 tag None
+PASS C58 P8C_6.cr2-exposure/export: upright, tag 1 or none: 681x1024 tag 1
+PASS C58 P8C_6.cr2-exposure/desktop: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C58 P8C_6.cr2-exposure/bridge-xmp: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+INFO C58 P8C_8.cr2-exposure: info 2602x3908 raw 3944x2622 orientation 6;size 2602x3908;preview 340x512;edit 2602x3908;
+PASS C58 P8C_8.cr2-exposure: bridge render upright: 2602x3908 tag None
+PASS C58 P8C_8.cr2-exposure/export: upright, tag 1 or none: 681x1024 tag 1
+PASS C58 P8C_8.cr2-exposure/desktop: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C58 P8C_8.cr2-exposure/bridge-xmp: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+INFO C58 P8C_6.cr2-noflip: info 2602x3908 raw 3944x2622 orientation 5;size 2602x3908;preview 340x512;edit 2602x3908;
+PASS C58 P8C_6.cr2-noflip: bridge render upright: 2602x3908 tag None
+PASS C58 P8C_6.cr2-noflip/export: upright, tag 1 or none: 681x1024 tag 1
+PASS C58 P8C_6.cr2-noflip/desktop: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C58 P8C_6.cr2-noflip/bridge-xmp: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+INFO C58 P8C_8.cr2-noflip: info 2602x3908 raw 3944x2622 orientation 6;size 2602x3908;preview 340x512;edit 2602x3908;
+PASS C58 P8C_8.cr2-noflip: bridge render upright: 2602x3908 tag None
+PASS C58 P8C_8.cr2-noflip/export: upright, tag 1 or none: 681x1024 tag 1
+PASS C58 P8C_8.cr2-noflip/desktop: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C58 P8C_8.cr2-noflip/bridge-xmp: size 2602x3908 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS safety: RAW files unchanged
