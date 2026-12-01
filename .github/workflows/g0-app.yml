@@ -127,10 +127,10 @@ jobs:
         id: tests
         run: |
           set +e
-          # brief P8a: gdb, so that darktable's crash handler writes a backtrace (run_tests.sh adds it to the failed test's log)
+          # brief P8a: run_tests.sh adds darktable's backtrace file to a crashed test's log when the handler wrote one (gdb installed by hand for a diagnosis run)
           # brief P4b, C36: an OpenCL device on the CPU (PoCL) for the bridge's OpenCL path; run_tests.sh gives every
           # darktable-cli reference --disable-opencl, so the references stay CPU renders
-          { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends pocl-opencl-icd ocl-icd-libopencl1 clinfo gdb; } > /tmp/pocl-install.log 2>&1 || echo "PoCL not installed"
+          { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends pocl-opencl-icd ocl-icd-libopencl1 clinfo; } > /tmp/pocl-install.log 2>&1 || echo "PoCL not installed"
           { clinfo -l; ls -l /etc/OpenCL/vendors/ /usr/lib/x86_64-linux-gnu/libOpenCL*; } > /tmp/clinfo.txt 2>&1 || true
           # brief P6g, C48 and C49: spektrafilm's pickers need its data pack (the pinned one the APK carries); given to
           # those two tests only (DTA_SF_XDG), so every other test renders as before
