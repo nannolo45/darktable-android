@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -176,6 +177,24 @@ private fun Modifier.moduleTouch(controller: DarkroomController, s: DarkroomStat
     }
 }
 
+/** Brief P8d item 6: a module's power, `size.touchLarge` square; a tap switches it on or off (one history item). */
+@Composable
+private fun PowerButton(controller: DarkroomController, s: DarkroomState, m: ModuleInstance, modifier: Modifier = Modifier) {
+    val c = DtTheme.colors
+    val on = m.enabled
+    DtIconButton(DtIcon.Power, (if (on) "turn off " else "turn on ") + tileName(m), if (!m.canSwitch) c.textDisabled else if (on) c.accent else c.textMuted,
+        { controller.launch { setEnabled(m.key, !on) } }, modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (on) "on" else "off" },
+        enabled = m.canSwitch && !s.readOnly, keepTint = true)
+}
+
+/** Brief P8d item 6: desktop's "display mask" circle on a module; accent while the mask is shown ([DarkroomController.maskIconTap]). */
+@Composable
+private fun MaskButton(controller: DarkroomController, s: DarkroomState, m: ModuleInstance) {
+    val shown = s.showMask == m.key
+    DtIconButton(DtIcon.Mask, "display mask of ${tileName(m)}", if (shown) DtTheme.colors.accent else DtTheme.colors.text, { controller.maskIconTap(m.key) },
+        Modifier.semantics { stateDescription = if (shown) "mask shown" else "mask hidden" })
+}
+
 /** The chosen group's modules as tiles, three per row: power state, name, ×n, mask mark. */
 @Composable
 private fun ModuleTiles(controller: DarkroomController, s: DarkroomState, modifier: Modifier) {
@@ -203,9 +222,10 @@ private fun ModuleTile(controller: DarkroomController, s: DarkroomState, m: Modu
             .moduleTouch(controller, s, m)
             .padding(DtTheme.space.xs),
     ) {
-        if (m.canSwitch) DtIconImage(DtIcon.Power, null, if (on) c.accent else c.textMuted, DtTheme.sizes.icon, Modifier.align(Alignment.TopStart))
-        Row(Modifier.align(Alignment.TopEnd), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs)) {
-            if (masked(s, m)) DtIconImage(DtIcon.Mask, null, c.text, DtTheme.sizes.icon)
+        // brief P8d item 6: power is its own button (a tap switches, the rest of the tile opens); the mask circle shows the mask
+        if (m.canSwitch) PowerButton(controller, s, m, Modifier.align(Alignment.TopStart))
+        Row(Modifier.align(Alignment.TopEnd), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs), verticalAlignment = Alignment.CenterVertically) {
+            if (masked(s, m)) MaskButton(controller, s, m)
             val n = instances(s, m)
             if (n > 1) DtText("×$n", DtTheme.type.tiny, c.textMuted)
         }
@@ -244,13 +264,14 @@ private fun ModuleRows(controller: DarkroomController, s: DarkroomState, modifie
         for (m in mods) {
             val on = m.enabled
             Row(
-                Modifier.fillMaxWidth().height(DtTheme.l1.historyRow).moduleTouch(controller, s, m).padding(horizontal = DtTheme.space.m),
+                Modifier.fillMaxWidth().height(DtTheme.sizes.touchLarge).moduleTouch(controller, s, m).padding(end = DtTheme.space.m),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
+                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
             ) {
-                DtIconImage(DtIcon.Power, null, if (!m.canSwitch) c.textDisabled else if (on) c.accent else c.textMuted, DtTheme.sizes.icon)
+                // brief P8d item 6: a tap on power switches the module (one history item) and does not open it
+                PowerButton(controller, s, m)
                 DtText(tileName(m), DtTheme.type.body, if (on) c.textBright else c.text, Modifier.weight(1f))
-                if (masked(s, m)) DtIconImage(DtIcon.Mask, null, c.text, DtTheme.sizes.icon)
+                if (masked(s, m)) MaskButton(controller, s, m)
                 val n = instances(s, m)
                 if (n > 1) DtText("×$n", DtTheme.type.tiny, c.textMuted)
             }

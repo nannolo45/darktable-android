@@ -3003,6 +3003,18 @@ class DarkroomController(
         requestRender()
     }
 
+    /**
+     * Brief P8d item 6: a tap on a module's mask icon (desktop's "display mask" circle): for the focused module it switches
+     * darktable's mask display (the yellow overlay) on and off; for another module, or when the mask cannot be shown (the
+     * module is off, or its mask is uniform), the masks tab opens on that module's mask.
+     */
+    fun maskIconTap(key: InstanceKey) {
+        val s = _state.value
+        if (s.showMask == key) { setShowMask(null); return }
+        val on = s.modules.firstOrNull { it.key == key }?.enabled == true
+        if (s.expanded == key && on && Masks.displayable(s.maskModes[key])) setShowMask(key) else openMasks(key)
+    }
+
     /** Brief P3d: the masks tab with [key]'s mask (from the mask indicator or a module's "mask…" row). */
     fun openMasks(key: InstanceKey) {
         _state.update { it.copy(view = BottomView.MASKS, overlay = null) }

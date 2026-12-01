@@ -106,15 +106,21 @@ internal fun MaskSlider(slider: Control.Slider, value: Double, enabled: Boolean,
 
 // ----------------------------------------------------------------------- the mask indicator and "mask…"
 
-/** In a module's header whenever its mask mode is not off: a small mask icon; a tap opens the masks tab. */
+/**
+ * In a module's header whenever its mask mode is not off: desktop's "display mask" circle. Brief P8d item 6: a tap shows
+ * the mask on the photo (accent while shown) for the open module, else opens the masks tab on it
+ * ([DarkroomController.maskIconTap]).
+ */
 @Composable
 fun MaskIndicator(controller: DarkroomController, s: DarkroomState, m: ModuleInstance, name: String) {
     val mode = s.maskModes[m.key]
     if (!m.supportsBlending || !Masks.indicated(mode)) return
     val label = MaskMode.of(mode)?.label ?: (mode ?: "")
+    val shown = s.showMask == m.key
     DtIconButton(
-        DtIcon.Mask, "mask of $name: $label. Open the masks tab", DtTheme.colors.text,
-        onClick = { controller.openMasks(m.key) }, iconSize = DtTheme.sizes.maskIndicator,
+        DtIcon.Mask, "display mask of $name: $label", if (shown) DtTheme.colors.accent else DtTheme.colors.text,
+        onClick = { controller.maskIconTap(m.key) }, iconSize = DtTheme.sizes.maskIndicator,
+        modifier = Modifier.semantics { stateDescription = if (shown) "mask shown" else "mask hidden" },
     )
 }
 
