@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
  * small render, as background work ([DarkroomController.bg]: only while the darkroom is quiet, put back for anything
  * the user does). The preview keeps the group open while its bar shows: cancel ends it without the changes, append
  * keeps them (one undo step), apply ends it and applies the style in overwrite mode (darktable's two modes). A
- * cancelled group leaves no trace in the edit: its history, and (bridge test C58) the style's tag and the change
+ * cancelled group leaves no trace in the edit: its history, and (bridge test C60) the style's tag and the change
  * time, are those of before.
  */
 class L1StylePreview internal constructor(private val c: DarkroomController) {
