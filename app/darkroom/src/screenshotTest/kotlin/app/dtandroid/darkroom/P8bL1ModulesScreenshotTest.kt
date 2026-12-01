@@ -66,7 +66,7 @@ class PhoneP8bModulesScreenshots : PUI3aL1Screens() {
         assertEquals(g, c.state.value.group)
         // long press: power
         val m = c.visibleModules(c.state.value).first { it.canSwitch && it.key != exposure }
-        compose.onNodeWithContentDescription("module ${fullName(m)}").performScrollTo().performTouchInput { longClick() }
+        compose.onNodeWithContentDescription("module ${if (m.instanceName.isEmpty() || m.instanceName.startsWith("_builtin_")) m.name else fullName(m)}").performScrollTo().performTouchInput { longClick() }
         waitUntil("${m.name} switched") { c.state.value.modules.first { it.key == m.key }.enabled != m.enabled }
         assertNull("a long press does not open the module", c.state.value.forceShow)
         // rail
