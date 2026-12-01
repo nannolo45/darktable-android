@@ -50,6 +50,7 @@ class P8bTapTest {
     private val res = "p8b-results.txt"
     private var scenario: ActivityScenario<MainActivity>? = null
     private var skin0: Skin? = null
+    private val failures = mutableListOf<String>()
 
     @get:Rule(order = 0) val guard = HangGuard.rule(15)
     @get:Rule(order = 1) val compose = createEmptyComposeRule()
@@ -136,9 +137,20 @@ class P8bTapTest {
         until(tag, "the handle hidden") { !has("panel handle") }
         TestFiles.record(res, "full_photo", "photo open ${c.state.value.info != null}, preview ${c.state.value.preview != null}")
         compose.waitForIdle()
+        val photoBounds = node("photo").fetchSemanticsNode().boundsInRoot
         node("photo").performTouchInput { click(center) }
+        val tapEnd = System.currentTimeMillis() + 5_000
+        while (c.l1.fullPhoto.value != null && System.currentTimeMillis() < tapEnd) { compose.waitForIdle(); Thread.sleep(50) }
+        val tapped = c.l1.fullPhoto.value == null
+        TestFiles.record(res, "full_photo_tap", "back by a tap: $tapped (photo node $photoBounds, roots ${runCatching { compose.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().size }.getOrNull()})")
+        if (!tapped) {
+            // the rest of the scenario still runs (and is reported); the missing tap fails the test at the end
+            failures += "a tap on the photo did not leave full photo"
+            dump("fullphoto")
+            scenario!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        }
         until(tag, "back from full photo") { c.l1.fullPhoto.value == null && has("panel handle") }
-        TestFiles.record(res, "divider", "tools by action, full photo by a pull, back by a tap: ok")
+        TestFiles.record(res, "divider", "tools by action, full photo by a pull, back ${if (tapped) "by a tap" else "by system back (tap NOT taken)"}")
 
         // 2. history tab: the scrubber to step 1 and back to the end
         tap(tag, "tool history")
@@ -221,6 +233,7 @@ class P8bTapTest {
         until(tag, "more") { has("more image information") }
         assertTrue("snapshots still in more", !has("more snapshots"))
         TestFiles.record(res, "settings", "snapshots on the bar, not in more: ok; bar ${c.l1.prefs.value.bar.map { it.key }}")
+        assertTrue("failures: $failures", failures.isEmpty())
     }
 
     /** the descriptions of the style tiles shown (not folders, not the preview bar) */
