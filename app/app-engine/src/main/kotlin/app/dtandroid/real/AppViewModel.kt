@@ -92,7 +92,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val agent: LplAgent get() = AppHost.agent
     val servers: ServerStore get() = AppHost.servers
 
-    private val _screen = MutableStateFlow(Screen.LIBRARY)
+    // brief P8a-2 (reviewer, 1 Dec 2026): the app starts on the lighttable; the photo list is reached from its left panel
+    private val _screen = MutableStateFlow(Screen.GRID)
     val screen: StateFlow<Screen> = _screen.asStateFlow()
 
     private val _library = MutableStateFlow(LibraryState())

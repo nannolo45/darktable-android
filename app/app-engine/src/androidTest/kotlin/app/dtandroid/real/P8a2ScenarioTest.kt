@@ -31,7 +31,7 @@ import java.io.File
  * public test RAWs (added through the index: Android's folder picker cannot be driven from a test); both rated from the
  * right panel; filter ★2+; sort by rating; open in the darkroom from the grid; change exposure; back to the lighttable
  * with the collection, sort and filter kept; the cell shows "edited"; select two; paste the history onto both through
- * the right panel's history stack. Styles applied from the lighttable and the export of both are not in this PR.
+ * the right panel's history stack; apply a style to both; export both to this device.
  */
 @RunWith(AndroidJUnit4::class)
 class P8a2ScenarioTest {
@@ -146,6 +146,30 @@ class P8a2ScenarioTest {
         compose.onAllNodesWithText("paste")[0].let { n -> runCatching { n.performScrollTo() }; n.performClick() }
         waitFor("b edited", 300_000) { AppLibrary.index.get(b.path, 0)?.edited == true }
         TestFiles.record(res, "select_two_paste", "passed")
+
+        // apply a style to both (the styles module of the right panel; darktable's shipped styles are in the engine)
+        waitFor("styles listed") { c.stylesPresets.state.value.styles?.isNotEmpty() == true }
+        val style = c.stylesPresets.state.value.styles!!.first().name
+        val before2 = File(b.path + ".xmp").readText().length
+        scenario!!.onActivity { AppHost.lighttable.update(store = false) { it.copy(rightOpen = true) } }
+        tap("module styles closed")
+        tap("apply style $style")
+        waitFor("style job done", 300_000) { c.lighttableBatch.job.value?.running == false }
+        val job = c.lighttableBatch.job.value!!
+        assertEquals(job.message, 2, job.done)
+        assertTrue("b's sidecar changed by the style", File(b.path + ".xmp").readText().length != before2)
+        TestFiles.record(res, "style_on_two", "${job.message}")
+
+        // export both to this device (the export screen of the darkroom, its series = the two photos)
+        val two = AppLibrary.state.value.images.filter { it.folder == folder.path && it.version == 0 }
+        scenario!!.onActivity { it.vm.exportFromLighttable(two) }
+        waitFor("export screen") { c.state.value.overlay is app.dtandroid.darkroom.Overlay.Export }
+        assertTrue("export started", c.exports.start())
+        waitFor("exported", 600_000) { c.exports.job.value?.running == false }
+        val ex = c.exports.job.value!!
+        assertEquals("both exported", 2, ex.finished)
+        TestFiles.record(res, "export_both", "${ex.finished} of ${ex.total}")
+        scenario!!.onActivity { it.vm.leaveDarkroom() }
 
         for (f in AppLibrary.index.folders()) AppLibrary.index.removeFolder(f)
         folder.deleteRecursively()

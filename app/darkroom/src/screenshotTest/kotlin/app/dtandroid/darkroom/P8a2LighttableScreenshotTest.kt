@@ -68,6 +68,7 @@ abstract class P8a2LighttableBase {
         lplWaiting = setOf(rows.last().key),
         attachedTags = listOf("places|Europe|harbour" to 1), tagSuggestions = listOf("subjects|boats", "places|Europe|harbour"),
         metadata = mapOf("title" to "harbour at dawn", "description" to null),
+        styles = listOf("darktable|basic|contrast", "film|warm"), canPaste = true,
     )
 
     protected fun shot(tokens: DtTokens, name: String, ui: LighttableUi, actions: LighttableActions = LighttableActions()) {
@@ -122,7 +123,9 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         sort = Sort(listOf(SortLevel(SortKey.RATING, true), SortLevel(SortKey.CAPTURE_TIME)), groupDuplicates = true), columns = 3)
     @Test fun leftInfo() = shot(DtTokens.load(), "phone-darktable-p8a2-02b-left-info", base.copy(leftOpen = true, leftModules = setOf(LeftModule.IMPORT, LeftModule.INFO)))
     @Test fun rightTagsMetadata() = shot(DtTokens.load(), "phone-darktable-p8a2-03b-right-tags-metadata",
-        base.copy(rightOpen = true, selection = setOf(rows[0].key, rows[1].key), rightModules = setOf(RightModule.TAGGING, RightModule.METADATA, RightModule.HISTORY)))
+        base.copy(rightOpen = true, selection = setOf(rows[0].key, rows[1].key), rightModules = setOf(RightModule.HISTORY, RightModule.STYLES, RightModule.TAGGING)))
+    @Test fun rightMetadata() = shot(DtTokens.load(), "phone-darktable-p8a2-03c-right-metadata",
+        base.copy(rightOpen = true, selection = setOf(rows[0].key, rows[1].key), rightModules = setOf(RightModule.METADATA)))
     @Test fun empty() = shot(DtTokens.load(), "phone-darktable-p8a2-05-empty", base.copy(rows = emptyList(), inCollection = 16, filters = Filters(RatingFilter.RejectedOnly)))
 
     @Test fun tapOpensLongPressSelectsAndToolbar() {

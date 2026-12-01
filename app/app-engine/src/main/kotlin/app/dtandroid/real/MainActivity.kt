@@ -207,7 +207,8 @@ class MainActivity : ComponentActivity() {
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
                     screen == Screen.LIBRARY -> LibraryScreen(vm, onOpen = { openPhotos.launch(arrayOf("*/*")) }, onOpenInLpl = { o, id -> openInLpl(o, id) })
                     // brief P8a-2: the lighttable (direction B)
-                    screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) })
+                    screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) },
+                        onImportStyles = { importStyles.launch(arrayOf("*/*")) })
                     screen == Screen.FIRST_RUN -> FirstRunPage(vm, onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
@@ -226,13 +227,13 @@ class MainActivity : ComponentActivity() {
 
     private fun back() {
         when (vm.screen.value) {
-            Screen.LIBRARY -> finish()
+            Screen.LIBRARY -> vm.openGrid()
             Screen.FIRST_RUN -> vm.firstRunStep.value.let { if (it > 0) vm.firstRunStep(it - 1) else finish() }
             // brief P8a-2: system back closes an open panel first
             Screen.GRID -> AppHost.lighttable.state.value.let { st ->
                 if (st.leftOpen || st.rightOpen) AppHost.lighttable.update(store = false) { it.copy(leftOpen = false, rightOpen = false) }
                 else if (st.selection.isNotEmpty()) AppHost.lighttable.update(store = false) { it.copy(selection = emptySet()) }
-                else vm.show(Screen.LIBRARY)
+                else finish()
             }
             Screen.DARKROOM ->
                 if (vm.controller.state.value.layoutEditor) vm.controller.launch { closeLayoutEditor() }

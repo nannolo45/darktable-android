@@ -72,7 +72,7 @@ val LibraryImage.key: String get() = "$path#$version"
 /** The modules of the lighttable's two panels (darktable's left and right panels, reduced for the phone). */
 enum class LeftModule(val label: String) { IMPORT("import"), COLLECTIONS("collections"), RECENT("recently used collections"), INFO("image information") }
 enum class RightModule(val label: String) {
-    SELECTED("selected image[s]"), RATING("rating & color labels"), HISTORY("history stack"), TAGGING("tagging"), METADATA("metadata editor"),
+    SELECTED("selected image[s]"), RATING("rating & color labels"), HISTORY("history stack"), STYLES("styles"), TAGGING("tagging"), METADATA("metadata editor"),
 }
 
 /**
@@ -111,6 +111,11 @@ data class LighttableUi(
     val metadata: Map<String, String?> = emptyMap(),
     val canPaste: Boolean = false,
     val pasteMode: String = "append",
+    /** brief P8a-2: darktable's styles (stored names, `a|b` shown as groups), the mode they are applied in */
+    val styles: List<String> = emptyList(),
+    val styleMode: String = "append",
+    /** a job over several photos is running (its line is [busy]): stop is offered */
+    val stoppable: Boolean = false,
 ) {
     /** what the right panel acts on: the selection, else the photo of the last tap (darktable's "act on") */
     val actOn: List<LibraryImage> get() = if (selection.isNotEmpty()) rows.filter { it.key in selection } else listOfNotNull(info)
@@ -142,6 +147,8 @@ class LighttableActions(
     val onAddFolder: () -> Unit = {},
     val onRescan: () -> Unit = {},
     val onCopyIn: () -> Unit = {},
+    /** the photo list (LightPhotoLibrary's photos with their sync state, photos copied in) */
+    val onPhotoList: () -> Unit = {},
     val onRate: (List<LibraryImage>, Int) -> Unit = { _, _ -> },
     val onLabel: (List<LibraryImage>, Int) -> Unit = { _, _ -> },
     val onRemove: (List<LibraryImage>) -> Unit = {},
@@ -151,6 +158,14 @@ class LighttableActions(
     val onPaste: (List<LibraryImage>) -> Unit = {},
     val onPasteMode: () -> Unit = {},
     val onDiscardHistory: (List<LibraryImage>) -> Unit = {},
+    val onCompressHistory: (List<LibraryImage>) -> Unit = {},
+    val onSelectiveCopy: (LibraryImage) -> Unit = {},
+    val onSelectivePaste: (List<LibraryImage>) -> Unit = {},
+    val onApplyStyle: (List<LibraryImage>, String) -> Unit = { _, _ -> },
+    val onStyleMode: () -> Unit = {},
+    val onCreateStyle: (LibraryImage, String) -> Unit = { _, _ -> },
+    val onImportStyles: () -> Unit = {},
+    val onStop: () -> Unit = {},
     val onAttachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
     val onDetachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
     val onMetadata: (List<LibraryImage>, String, String) -> Unit = { _, _, _ -> },
@@ -164,6 +179,8 @@ private sealed interface LtSheet {
     data class RuleValue(val index: Int) : LtSheet
     data object Confirm : LtSheet
     data object NewTag : LtSheet
+    data object NewStyle : LtSheet
+    data object Discard : LtSheet
     data class Field(val name: String) : LtSheet
 }
 
@@ -202,7 +219,10 @@ fun LighttableScreen(
                     RightPanel(ui, a, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
                 }
             }
-            ui.busy?.let { Line(it, Modifier.semantics { contentDescription = "lighttable busy" }) }
+            ui.busy?.let { b -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Line(b, Modifier.semantics { contentDescription = "lighttable busy" }) }
+                if (ui.stoppable) DtTextButton("stop", a.onStop, compact = true)
+            } }
             Divider()
             BottomBar(ui, a)
         }
@@ -428,11 +448,12 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
             ModuleHeader(m.label, isOpen) { a.onLeftModule(m) }
             if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.m)) {
                 when (m) {
-                    LeftModule.IMPORT -> Buttons {
+                    LeftModule.IMPORT -> { Buttons {
                         DtTextButton("add folder…", a.onAddFolder, compact = true)
                         DtTextButton("rescan", a.onRescan, compact = true)
                         DtTextButton("copy from an app…", a.onCopyIn, compact = true)
                     }
+                        Buttons { DtTextButton("photo list (LightPhotoLibrary)…", a.onPhotoList, compact = true) } }
                     LeftModule.COLLECTIONS -> CollectionsModule(ui, a, open)
                     LeftModule.RECENT -> {
                         if (ui.recent.isEmpty()) Line("none yet")
@@ -557,10 +578,29 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                     RightModule.HISTORY -> {
                         Buttons {
                             DtTextButton("copy", { act.singleOrNull()?.let(a.onCopyHistory) }, compact = true, enabled = act.size == 1)
-                            DtTextButton("paste", { a.onPaste(act) }, compact = true, enabled = ui.canPaste && act.isNotEmpty())
-                            DtTextButton("mode: ${ui.pasteMode}", a.onPasteMode, compact = true)
+                            DtTextButton("selective copy…", { act.singleOrNull()?.let(a.onSelectiveCopy) }, compact = true, enabled = act.size == 1)
                         }
-                        Buttons { DtTextButton("discard history", { a.onDiscardHistory(act) }, compact = true, enabled = act.isNotEmpty()) }
+                        Buttons {
+                            DtTextButton("paste", { a.onPaste(act) }, compact = true, enabled = ui.canPaste && act.isNotEmpty())
+                            DtTextButton("selective paste…", { a.onSelectivePaste(act) }, compact = true, enabled = ui.canPaste && act.isNotEmpty())
+                        }
+                        Buttons { DtTextButton("mode: ${ui.pasteMode}", a.onPasteMode, compact = true) }
+                        Buttons {
+                            DtTextButton("compress history", { a.onCompressHistory(act) }, compact = true, enabled = act.isNotEmpty())
+                            DtTextButton("discard history…", { open(LtSheet.Discard) }, compact = true, enabled = act.isNotEmpty())
+                        }
+                    }
+                    RightModule.STYLES -> {
+                        Buttons {
+                            DtTextButton("mode: ${ui.styleMode}", a.onStyleMode, compact = true)
+                            DtTextButton("create…", { open(LtSheet.NewStyle) }, compact = true, enabled = act.size == 1)
+                            DtTextButton("import…", a.onImportStyles, compact = true)
+                        }
+                        if (ui.styles.isEmpty()) Line("no styles yet")
+                        for (st in ui.styles) Row(Modifier.fillMaxWidth().clickable(enabled = act.isNotEmpty(), role = Role.Button) { a.onApplyStyle(act, st) }
+                            .padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs).semantics { contentDescription = "apply style $st" }) {
+                            DtText(st.split('|').joinToString(" | "), DtTheme.type.small, DtTheme.colors.text, middle = true)
+                        }
                     }
                     RightModule.TAGGING -> {
                         if (ui.attachedTags.isEmpty()) Line("no tags attached")
@@ -620,6 +660,20 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             Note("The files go to Android's trash where the phone has one, else they are deleted. Photos from LightPhotoLibrary are only removed from this phone.")
             SheetItem("delete", true) { a.onDelete(pendingDelete); close() }
             SheetItem("cancel", true) { close() }
+        }
+        LtSheet.Discard -> Sheet("discard the history of ${ui.actOn.size} image(s)?", close, maxW) {
+            Note("Back to the default edit, as when the photo was first imported. Rating, labels, tags and metadata stay.")
+            SheetItem("discard history", true) { a.onDiscardHistory(ui.actOn); close() }
+            SheetItem("cancel", true) { close() }
+        }
+        LtSheet.NewStyle -> TextEntrySheet("new style", "name", "", number = false, onClose = close) { t ->
+            val name = t.trim()
+            val one = ui.actOn.singleOrNull()
+            when {
+                name.isEmpty() -> "type a name"
+                one == null -> "choose one image"
+                else -> { a.onCreateStyle(one, name); close(); null }
+            }
         }
         LtSheet.NewTag -> TextEntrySheet("new tag", "a|b|c", "", number = false, onClose = close) { t ->
             val name = t.trim()
