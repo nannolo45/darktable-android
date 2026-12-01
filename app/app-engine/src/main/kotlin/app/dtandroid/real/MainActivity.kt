@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import kotlinx.coroutines.launch
 import app.dtandroid.darkroom.HostAction
+import app.dtandroid.darkroom.HostKind
 import app.dtandroid.darkroom.ui.DarkroomScreen
 import app.dtandroid.darkroom.ui.ImportFiles
 import app.dtandroid.darkroom.ui.LayoutFiles
@@ -181,11 +182,13 @@ class MainActivity : ComponentActivity() {
             override fun handleOnBackPressed() = back()
         })
         val actions = listOf(
-            HostAction("sync now") { syncCurrent() },
-            HostAction("open in LightPhotoLibrary") { openCurrentInLpl() },
+            // brief P8b section 5: kinds, values and visibility for the l1 file menu (other skins list them as before)
+            HostAction("sync now", kind = HostKind.SYNC, value = { vm.currentSyncText() }, shown = { vm.currentLplPhoto() != null }) { syncCurrent() },
+            HostAction("open in LightPhotoLibrary", kind = HostKind.OPEN_IN_LPL, shown = { vm.currentLplPhoto() != null }) { openCurrentInLpl() },
+            HostAction("share…", kind = HostKind.SHARE) { sharePhoto() },
             // brief P3g: "export…" (the export screen) is the darkroom's own menu entry; the JPEG to a chosen file stays
-            HostAction("export JPEG to a file…") { exportJpeg.launch(vm.exportName()) },
-            HostAction("save XMP…") { saveXmp.launch(vm.xmpName()) },
+            HostAction("export JPEG to a file…", kind = HostKind.JPEG_FILE) { exportJpeg.launch(vm.exportName()) },
+            HostAction("save XMP…", kind = HostKind.SAVE_XMP) { saveXmp.launch(vm.xmpName()) },
         )
         if (savedInstanceState == null) handle(intent)
         // brief P8a: the library index; its folders are checked for new photos when the setting is on
@@ -325,6 +328,15 @@ class MainActivity : ComponentActivity() {
                 app.dtandroid.lpl.SyncOutcome.NOT_HELD -> "not on this phone"
             })
             if (o == app.dtandroid.lpl.SyncOutcome.WAITING) SyncJob.schedule(applicationContext)
+        }
+    }
+
+    /** Brief P8b section 5: the open photo as a JPEG to Android's share sheet. */
+    private fun sharePhoto() {
+        vm.shareJpeg { uri ->
+            val i = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            startActivity(Intent.createChooser(i, "share the photo"))
         }
     }
 

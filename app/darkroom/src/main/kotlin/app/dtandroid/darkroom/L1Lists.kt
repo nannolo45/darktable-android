@@ -43,9 +43,6 @@ object L1HistoryFold {
 /** An entry of "more" (brief P8b item 2); [tab] is the bar tab that makes it leave "more" when on the bar. */
 enum class L1MoreItem(val label: String, val tab: L1Tab?) {
     SNAPSHOTS("snapshots", L1Tab.SNAPSHOTS),
-    VERSIONS("versions", L1Tab.VERSIONS),
-    EXPORT("export", L1Tab.EXPORT),
-    INFO("image information", null),
     HISTORY("history", L1Tab.HISTORY),
     STYLES("styles", L1Tab.STYLES),
     MASKS("masks", L1Tab.MASKS),
@@ -63,14 +60,15 @@ enum class L1MoreItem(val label: String, val tab: L1Tab?) {
 data class L1MoreSection(val title: String, val items: List<L1MoreItem>)
 
 object L1More {
+    // brief P8b section 5: "more" is the edit menu; versions, export and image information are in the file menu (⋮).
+    // History, styles, masks and modules are listed in "workspace" only when taken off the bar.
     private val SECTIONS = listOf(
-        "this photo" to listOf(L1MoreItem.SNAPSHOTS, L1MoreItem.VERSIONS, L1MoreItem.EXPORT, L1MoreItem.INFO,
-            L1MoreItem.HISTORY, L1MoreItem.STYLES, L1MoreItem.MASKS),
         "copy & paste" to listOf(L1MoreItem.COPY, L1MoreItem.SELECTIVE_COPY, L1MoreItem.PASTE, L1MoreItem.SELECTIVE_PASTE, L1MoreItem.PASTE_ONTO),
-        "workspace" to listOf(L1MoreItem.LAYOUT, L1MoreItem.QUICK, L1MoreItem.SETTINGS, L1MoreItem.MODULES),
+        "workspace" to listOf(L1MoreItem.SNAPSHOTS, L1MoreItem.LAYOUT, L1MoreItem.QUICK, L1MoreItem.SETTINGS,
+            L1MoreItem.HISTORY, L1MoreItem.STYLES, L1MoreItem.MASKS, L1MoreItem.MODULES),
     )
 
-    /** "more": what is not on [bar], in its three sections (a section left empty is left out). */
+    /** "more": what is not on [bar], in its sections (a section left empty is left out). */
     fun sections(bar: List<L1Tab>): List<L1MoreSection> = SECTIONS
         .map { (title, items) -> L1MoreSection(title, items.filter { it.tab == null || it.tab !in bar }) }
         .filter { it.items.isNotEmpty() }

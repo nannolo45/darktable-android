@@ -42,7 +42,7 @@ import java.io.File
  * the photo back; the history tab: the scrubber to step 1 and back to the end (the photo changes, the history stays);
  * the modules grid: exposure opened from its tile and changed; the styles grid: a style previewed and cancelled
  * (history unchanged), previewed again and applied (history changed); settings: "snapshots" put on the bar shows
- * there and leaves "more". Results (with the style preview time, x86_64 emulator) go to files/p2b-test/p8b-results.txt;
+ * there and leaves "more"; the ⋮ file menu opens versions and export (section 5). Results (with the style preview time, x86_64 emulator) go to files/p2b-test/p8b-results.txt;
  * a missing node leaves the semantic tree in files/p2b-test/p8b-tree-<step>.txt.
  */
 @RunWith(AndroidJUnit4::class)
@@ -85,6 +85,16 @@ class P8bTapTest {
     private fun tap(tag: String, desc: String, substring: Boolean = false) {
         until(tag, "\"$desc\"") { has(desc, substring) }
         node(desc, substring).let { runCatching { it.performScrollTo() }; it.performClick() }
+        compose.waitForIdle()
+    }
+
+    /**
+     * The top bar's ⋮ by its click action: touches at the top of this small emulator window were lost twice
+     * (p2b 46555931958: no menu, the styles tab unchanged), while the menu itself is what is tested here.
+     */
+    private fun menu(tag: String) {
+        until(tag, "the ⋮ button") { has("more") }
+        node("more").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
     }
 
@@ -224,7 +234,24 @@ class P8bTapTest {
         TestFiles.record(res, "styles", "preview + cancel: history unchanged (${hist.items.size} items); apply: ${hist.items.size} -> " +
             "${c.state.value.history.items.size} items")
 
-        // 5. settings: snapshots on the bar (masks off it), shown on the bar and gone from "more"
+        // 5. the file menu (⋮, brief P8b section 5): versions, then export
+        menu(tag)
+        until(tag, "the file menu") { has("file menu") }
+        if (c.state.value.versionsAvailable) {
+            tap(tag, "file versions", substring = true)
+            until(tag, "the versions sheet") { c.state.value.overlay == app.dtandroid.darkroom.Overlay.Versions }
+            TestFiles.record(res, "file_menu_versions", "the versions sheet opened from ⋮")
+        } else {
+            TestFiles.record(res, "file_menu_versions", "versions not offered for this photo (no version host): row disabled")
+        }
+        compose.runOnIdle { c.setOverlay(null) }
+        menu(tag)
+        tap(tag, "file export…", substring = true)
+        until(tag, "the export screen") { c.state.value.overlay == app.dtandroid.darkroom.Overlay.Export }
+        TestFiles.record(res, "file_menu_export", "the export screen opened from ⋮")
+        compose.runOnIdle { c.setOverlay(null) }
+
+        // 6. settings: snapshots on the bar (masks off it), shown on the bar and gone from "more"
         scenario!!.onActivity { it.vm.show(Screen.SETTINGS) }
         tap(tag, "remove masks from the bar")
         tap(tag, "add snapshots to the bar")
@@ -232,7 +259,7 @@ class P8bTapTest {
         scenario!!.onActivity { it.vm.show(Screen.DARKROOM) }
         until(tag, "the snapshots tab") { has("tool snapshots") }
         tap(tag, "tool more")
-        until(tag, "more") { has("more image information") }
+        until(tag, "more") { has("more module layout", substring = true) }
         assertTrue("snapshots still in more", !has("more snapshots"))
         TestFiles.record(res, "settings", "snapshots on the bar, not in more: ok; bar ${c.l1.prefs.value.bar.map { it.key }}")
         assertTrue("failures: $failures", failures.isEmpty())

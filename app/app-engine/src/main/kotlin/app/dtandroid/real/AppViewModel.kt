@@ -387,6 +387,41 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Brief P8b section 5: "share…" in the darkroom's file menu: the open photo exported as "export…" to a file does
+     * (JPEG, quality 95), into the cache folder the share sheet may read, then [onReady] with its address.
+     */
+    fun shareJpeg(onReady: (Uri) -> Unit) {
+        val name = exportName()
+        val ctx = getApplication<Application>()
+        AppEngine.scope.launch {
+            val out = File(File(ctx.cacheDir, "shared").apply { mkdirs() }, name)
+            try {
+                controller.showMessage("preparing $name to share…")
+                controller.export(out.path, ExportOptions(quality = 95, profile = ExportProfile.IMAGE))
+                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.exports", out)
+                controller.showMessage("")
+                withContext(Dispatchers.Main) { onReady(uri) }
+            } catch (e: EngineException) {
+                controller.showMessage("not shared: ${e.message}")
+            } catch (e: Exception) {
+                controller.showMessage("not shared: the file could not be written ($e)")
+            }
+        }
+    }
+
+    /** Brief P8b section 5: the open photo's sync state for the file menu; null when it is not from LightPhotoLibrary. */
+    fun currentSyncText(): String? {
+        val p = currentLplPhoto() ?: return null
+        val r = agent.record(p.first, p.second) ?: return "not on this phone"
+        return when {
+            r.readOnly -> app.dtandroid.lpl.UserText.NEWER_DARKTABLE
+            controller.state.value.lastEdit == app.dtandroid.darkroom.ui.PhotoList.NOT_SYNCED_HERE || agent.isDirty(r) -> "not synced yet"
+            r.status == app.dtandroid.lpl.PhotoStatus.SYNCED -> "synced"
+            else -> statusLine(this, r, null)
+        }
+    }
+
     /** "save XMP": the open photo's edit as a darktable sidecar, to [target]. Refused for read-only photos. */
     fun saveXmpTo(target: Uri) {
         val name = xmpName()

@@ -49,8 +49,14 @@ class PhoneVersionsScreenshots : ScreenshotBase() {
         val c = show(tokens = DtTokens.load(Skin.L1), group = null) { versionHost = object : VersionHost {} }
         compose.onNodeWithContentDescription("more").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("duplicate…").assertExists()
+        // brief P8b section 5: l1's ⋮ is the file menu; its "versions" row opens the same sheet as "duplicate…"
+        compose.onNodeWithContentDescription("file versions", substring = true).assertExists()
         settle(c)
         capture("phone-versions-l1-more")
+        compose.onNodeWithContentDescription("file versions", substring = true).performClick()
+        compose.waitForIdle()
+        val end = System.currentTimeMillis() + 10_000
+        while (c.state.value.overlay != Overlay.Versions && System.currentTimeMillis() < end) { compose.waitForIdle(); Thread.sleep(10) }
+        assertEquals(Overlay.Versions, c.state.value.overlay)
     }
 }

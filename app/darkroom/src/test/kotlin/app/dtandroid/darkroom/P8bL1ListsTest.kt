@@ -52,10 +52,11 @@ class P8bL1ListsTest {
             for (i in all - items.toSet()) assertTrue("$i missing from more with $bar", i.tab != null && i.tab in bar)
             assertTrue(sections.all { it.items.isNotEmpty() })
         }
+        // brief P8b section 5: copy & paste and workspace; versions, export, image information are in the file menu
         val default = L1More.sections(L1Tab.DEFAULT_BAR)
-        assertEquals(listOf("this photo", "copy & paste", "workspace"), default.map { it.title })
-        assertEquals(listOf(L1MoreItem.SNAPSHOTS, L1MoreItem.VERSIONS, L1MoreItem.EXPORT, L1MoreItem.INFO), default[0].items)
-        assertEquals(listOf(L1MoreItem.LAYOUT, L1MoreItem.QUICK, L1MoreItem.SETTINGS), default[2].items)
+        assertEquals(listOf("copy & paste", "workspace"), default.map { it.title })
+        assertEquals(listOf(L1MoreItem.SNAPSHOTS, L1MoreItem.LAYOUT, L1MoreItem.QUICK, L1MoreItem.SETTINGS), default[1].items)
+        assertFalse(L1MoreItem.entries.any { it.label in setOf("versions", "export", "image information") })
         // copy & paste on the bar: its section leaves "more"
         val cp = L1More.sections(L1Tab.normalize(listOf(L1Tab.COPY_PASTE)))
         assertFalse(cp.any { it.title == "copy & paste" })
