@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -136,6 +137,12 @@ fun MaskRow(controller: DarkroomController, s: DarkroomState, m: ModuleInstance)
 
 // ----------------------------------------------------------------------- the masks tab
 
+/**
+ * Brief P8d item 7: the masks tab. Nothing chosen: the list of the edit's masks (one row per module instance with a
+ * drawn, parametric or drawn & parametric mask: name, type, shapes, the "display mask" eye; its shapes below when
+ * unfolded), "+ new mask" on top. A row chosen: its detail with the existing controls (desktop's blending masks), and
+ * "‹ masks" back to the list. The data and the XMP are written as before (darktable's mask logic, [Masks]).
+ */
 @Composable
 fun MasksTab(controller: DarkroomController, s: DarkroomState, ms: MasksState, modifier: Modifier = Modifier) {
     val c = DtTheme.colors
@@ -144,18 +151,73 @@ fun MasksTab(controller: DarkroomController, s: DarkroomState, ms: MasksState, m
     val ro = s.readOnly
     Column(modifier.fillMaxWidth().background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = sp.panel, vertical = sp.xs)) {
         val inst = moduleOf(s, ms.key)
-        ListControl("module", inst?.let { fullName(it) } ?: "choose…", enabled = true) { masks.openSheet(MaskSheet.Modules) }
-        val m = ms.module
-        when {
-            inst == null || m == null -> Note("choose the module whose mask to edit")
-            !m.supported -> Note("${fullName(inst)} has no blending")
-            else -> ModuleMaskSection(controller, s, ms, inst, ro)
+        if (inst == null) {
+            MasksList(controller, s, ms, ro)
+        } else {
+            Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).clickable(role = Role.Button) { masks.deselect() }
+                .semantics { contentDescription = "back to the masks" }, verticalAlignment = Alignment.CenterVertically) {
+                DtIconImage(DtIcon.Back, null, c.text, DtTheme.sizes.icon)
+                DtText("masks", DtTheme.type.label, c.text, Modifier.padding(start = sp.xs))
+            }
+            DtText(fullName(inst), DtTheme.type.body, c.textStrong, Modifier.padding(vertical = sp.xs))
+            val m = ms.module
+            when {
+                m == null -> Note("reading the mask…")
+                !m.supported -> Note("${fullName(inst)} has no blending")
+                else -> ModuleMaskSection(controller, s, ms, inst, ro)
+            }
         }
         ms.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.xs), maxLines = 3) }
-        Spacer(Modifier.height(sp.m))
-        Divider()
-        Manager(controller, s, ms)
+        if (inst == null) {
+            Spacer(Modifier.height(sp.m))
+            Divider()
+            Manager(controller, s, ms)
+        }
         Spacer(Modifier.height(sp.xxl))
+    }
+}
+
+/** Brief P8d item 7: the modes that make a module's row in the list of masks. */
+fun listedMask(engineMode: String?): Boolean =
+    MaskMode.of(engineMode ?: "off").let { it == MaskMode.DRAWN || it == MaskMode.PARAMETRIC || it == MaskMode.BOTH }
+
+@Composable
+private fun MasksList(controller: DarkroomController, s: DarkroomState, ms: MasksState, ro: Boolean) {
+    val c = DtTheme.colors
+    val sp = DtTheme.space
+    val masks = controller.masks
+    DtTextButton("+ new mask", { masks.openSheet(MaskSheet.NewMaskModule) }, Modifier.fillMaxWidth().padding(vertical = sp.xs)
+        .semantics { contentDescription = "new mask" }, enabled = !ro)
+    val listed = s.modules.filter { it.supportsBlending && listedMask(s.maskModes[it.key]) }
+    if (listed.isEmpty()) { Note("no masks in this edit yet"); return }
+    var open by remember { mutableStateOf(emptySet<InstanceKey>()) }
+    for (m in listed) {
+        val shapes = ms.forms.filter { !it.isGroup && m.key in it.users }
+        val unfolded = m.key in open
+        val shown = s.showMask == m.key
+        Row(
+            Modifier.fillMaxWidth().height(DtTheme.sizes.touchLarge).clickable(role = Role.Button) { controller.launch { masks.select(m.key) } }
+                .semantics { contentDescription = "mask of ${fullName(m)}" },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.xs),
+        ) {
+            DtIconButton(DtIcon.ChevronDown, if (unfolded) "fold shapes of ${fullName(m)}" else "unfold shapes of ${fullName(m)}", c.textMuted,
+                { open = if (unfolded) open - m.key else open + m.key }, if (unfolded) Modifier else Modifier.rotate(-90f), enabled = shapes.isNotEmpty())
+            Column(Modifier.weight(1f)) {
+                DtText(fullName(m), DtTheme.type.label, c.textStrong)
+                DtText((MaskMode.of(s.maskModes[m.key] ?: "")?.label ?: "") + " · ${shapes.size} ${if (shapes.size == 1) "shape" else "shapes"}",
+                    DtTheme.type.small, c.textMuted)
+            }
+            DtIconButton(DtIcon.Eye, "display mask of ${fullName(m)}", if (shown) c.accent else c.textMuted, {
+                if (shown) controller.setShowMask(null)
+                else if (m.enabled && Masks.displayable(s.maskModes[m.key])) controller.setShowMask(m.key)
+            }, Modifier.semantics { stateDescription = if (shown) "mask shown" else "mask hidden" }, enabled = m.enabled, keepTint = true)
+        }
+        if (unfolded) for (f in shapes) Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).padding(start = DtTheme.sizes.touch),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+            DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon)
+            DtText(Masks.shapeLabel(f), DtTheme.type.small, c.text)
+        }
+        Divider()
     }
 }
 
@@ -444,6 +506,18 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
     val ro = s.readOnly
     fun form(id: Int) = ms.forms.firstOrNull { it.id == id }
     when (sheet) {
+        // brief P8d item 7: "+ new mask": the module (the focused one first), then the shape or parametric
+        MaskSheet.NewMaskModule -> Sheet("new mask on…", close, maxW) {
+            val all = masks.blendingModules()
+            val first = all.sortedBy { if (it.key == s.expanded) 0 else 1 }
+            for (m in first) SheetItem(fullName(m) + if (m.key == s.expanded) " · focused" else "", enabled = true, selected = m.key == s.expanded) {
+                masks.openSheet(MaskSheet.NewMaskShape(m.key))
+            }
+        }
+        is MaskSheet.NewMaskShape -> Sheet("new mask: draw a shape or use parametric", close, maxW) {
+            for (t in ShapeType.entries) SheetItem(t.key, enabled = true) { controller.launch { masks.newMask(sheet.key, t) } }
+            SheetItem("parametric", enabled = true) { controller.launch { masks.newMask(sheet.key, null) } }
+        }
         MaskSheet.Modules -> Sheet("module whose mask to edit", close, maxW) {
             for (m in masks.blendingModules()) {
                 val marked = Masks.indicated(s.maskModes[m.key])
