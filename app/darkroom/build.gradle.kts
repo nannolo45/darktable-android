@@ -52,6 +52,8 @@ dependencies {
     api(project(":ui-icons"))
     // brief P3f: the versions file logic (sidecar names, the XMP version name) is the LPL module's, pure Kotlin
     api(project(":lpl"))
+    // brief P8a-2: the lighttable shows the library index's rows (pure Kotlin)
+    api(project(":library"))
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.ui:ui")

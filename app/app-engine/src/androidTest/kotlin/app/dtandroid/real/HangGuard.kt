@@ -18,6 +18,9 @@ import java.util.concurrent.TimeUnit
 object HangGuard {
     fun rule(minutes: Long): TestRule = RuleChain
         .outerRule(object : TestWatcher() {
+            // brief P8a-2: the first run (shown on a fresh install) is not part of the other tests; P8a2 tests show it themselves
+            override fun starting(d: Description) { runCatching { FirstRun.markDone(TestFiles.ctx) } }
+
             override fun failed(e: Throwable, d: Description) {
                 runCatching {
                     val sb = StringBuilder("${d.displayName}: $e\n\n## darkroom scheduler\n")
