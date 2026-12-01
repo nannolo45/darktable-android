@@ -145,7 +145,7 @@ private object L1TabNow {
     fun tab(c: DarkroomController): L1Tab = app.dtandroid.darkroom.ui.l1.L1Model.selectedTab(c.state.value, c.l1.page.value, c.l1.prefs.value.bar)
 }
 
-/** Brief P8b item 2: settings › interface › "darkroom bottom bar" with the lightcraft-style skin. */
+/** Brief P8b item 2: settings › interface › "darkroom bottom bar" with the touch skin. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")

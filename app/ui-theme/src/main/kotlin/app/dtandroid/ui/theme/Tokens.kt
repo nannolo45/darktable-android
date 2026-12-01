@@ -376,7 +376,7 @@ enum class Skin(val key: String, val files: List<String>, val label: String) {
     DARKTABLE("darktable", emptyList(), "darktable"),
     MODERN("modern", listOf("modern-tokens.json"), "modern"),
     /** brief PUI3a: the modern skin's tokens and l1-tokens.json; the darkroom's second phone layout */
-    L1("l1", listOf("modern-tokens.json", "l1-tokens.json"), "lightcraft-style");
+    L1("l1", listOf("modern-tokens.json", "l1-tokens.json"), "touch");
 
     companion object {
         fun fromKey(k: String?): Skin = entries.firstOrNull { it.key == k } ?: DARKTABLE

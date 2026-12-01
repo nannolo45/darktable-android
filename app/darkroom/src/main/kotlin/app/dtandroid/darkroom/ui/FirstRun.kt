@@ -83,7 +83,7 @@ fun FirstRunScreen(ui: FirstRunUi, a: FirstRunActions, modifier: Modifier = Modi
                     Title("choose a look")
                     SkinChooser(ui.skin, a.onSkin)
                     Text("darktable: the desktop application's look. modern: softer corners and an accent colour. " +
-                        "lightcraft-style: modern's look with a second phone darkroom. You can change it in settings.", muted = true)
+                        "touch: modern's look with a phone darkroom: tabs at the bottom, modules in groups. You can change it in settings.", muted = true)
                 }
                 else -> {
                     Title("ready")

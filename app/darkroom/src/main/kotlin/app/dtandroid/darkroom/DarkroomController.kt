@@ -2915,7 +2915,7 @@ class DarkroomController(
     /** Brief P8b: the l1 styles grid's thumbnails and the style preview on the photo (L1StylePreview.kt). */
     val l1Styles: L1StylePreview by lazy { L1StylePreview(this) }
 
-    /** Brief P8b: the lightcraft-style darkroom's choices (divider stop, bottom bar, views) and its full-photo state. */
+    /** Brief P8b: the touch darkroom's choices (divider stop, bottom bar, views) and its full-photo state. */
     val l1: L1Store by lazy { L1Store() }
 
     /** Brief P8b: the l1 divider is being dragged: the photo is only re-fitted; its preview for the new size is asked on release. */

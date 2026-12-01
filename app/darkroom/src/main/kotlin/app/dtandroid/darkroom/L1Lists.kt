@@ -2,7 +2,7 @@
 package app.dtandroid.darkroom
 
 /**
- * Brief P8b: lists the lightcraft-style (l1) panels show, worked out without drawing so they are tested on the JVM.
+ * Brief P8b: lists the touch (l1) panels show, worked out without drawing so they are tested on the JVM.
  */
 
 /** One history step as the history tab needs it: the instance it changed, its name for the list, on or off. */

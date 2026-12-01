@@ -18,7 +18,7 @@ import kotlinx.serialization.json.putJsonObject
 import java.io.File
 
 /**
- * Brief P8b: the lightcraft-style (l1) darkroom's own choices: where the divider between photo and panel stands, the
+ * Brief P8b: the touch (l1) darkroom's own choices: where the divider between photo and panel stands, the
  * bottom bar's tabs, how "more", the modules and the styles are shown. Kept by [L1Store]; the other skins ignore them.
  */
 
