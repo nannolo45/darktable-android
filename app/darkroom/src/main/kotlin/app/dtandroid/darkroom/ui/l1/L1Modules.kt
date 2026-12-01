@@ -75,15 +75,18 @@ internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live
         }
         val list: @Composable (Modifier) -> Unit = { m -> ModuleList(controller, s, live, tablet = false, modifier = m, l1 = true) }
         when {
-            // the module alone, the quick access panel, a search: the list as today
-            opened || view == L1ModulesView.LIST || s.search.isNotEmpty() -> list(Modifier.weight(1f))
+            // the module alone: the list as today
+            opened || view == L1ModulesView.LIST -> list(Modifier.weight(1f))
+            // a search shows its modules as tiles or rows, without the groups
             view == L1ModulesView.GRID -> Column(Modifier.weight(1f).fillMaxWidth()) {
-                GroupChips(controller, s)
-                if (s.group == GroupTab.Quick) list(Modifier.weight(1f)) else ModuleTiles(controller, s, Modifier.weight(1f))
+                val searching = s.search.isNotEmpty()
+                if (!searching) GroupChips(controller, s)
+                if (s.group == GroupTab.Quick && !searching) list(Modifier.weight(1f)) else ModuleTiles(controller, s, Modifier.weight(1f))
             }
             else -> Row(Modifier.weight(1f).fillMaxWidth()) {
+                val searching = s.search.isNotEmpty()
                 GroupRail(controller, s)
-                if (s.group == GroupTab.Quick) list(Modifier.weight(1f)) else ModuleRows(controller, s, Modifier.weight(1f))
+                if (s.group == GroupTab.Quick && !searching) list(Modifier.weight(1f)) else ModuleRows(controller, s, Modifier.weight(1f))
             }
         }
     }

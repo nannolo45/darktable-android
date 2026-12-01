@@ -212,6 +212,9 @@ class L1Store {
         update { it.withStop(tab, s) }
     }
 
+    /** Touches seen on the full photo since the start (for the emulator scenario's report). */
+    @Volatile var fullPhotoTouches = 0
+
     /** Leave full photo (a tap on the photo, system back). False when the photo was not full screen. */
     fun back(): Boolean {
         if (_fullPhoto.value == null) return false
