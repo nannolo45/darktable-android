@@ -44,3 +44,6 @@ Brief P8b section 5 (the l1 file menu) added `share.svg`, `sync.svg`, `saveFile.
 
 Brief P8e redrew `settings.svg` as a cog (eight teeth around a hole; the earlier drawing read as a sun) and
 added `syncOff.svg` (the sync arrows struck through), the lighttable tile's "not synced yet" mark.
+
+Brief P8g added the lighttable tab bar's icons: `filter.svg` (a funnel), `sort.svg` (arrows down and up) and
+`perRow.svg` (a small and a large square: thumbnails per row).
