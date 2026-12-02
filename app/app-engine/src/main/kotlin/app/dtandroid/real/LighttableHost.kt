@@ -191,10 +191,13 @@ class LighttableHost(private val file: File?) {
         })
 
         /** a stored collection; one saved before P8f has no modes: its rules narrow down (and), as then */
-        fun parseCollection(e: JsonElement): Collection? = Collection.fromSaved((e as? JsonArray ?: return null).mapNotNull { r ->
-            val o = r as? JsonObject ?: return@mapNotNull null
-            Triple(o["kind"]?.jsonPrimitive?.contentOrNull, o["value"]?.jsonPrimitive?.contentOrNull, o["mode"]?.jsonPrimitive?.contentOrNull)
-        })
+        fun parseCollection(e: JsonElement): Collection? {
+            val list = e as? JsonArray ?: return null
+            return Collection.fromSaved(list.mapNotNull { r ->
+                val o = r as? JsonObject ?: return@mapNotNull null
+                Triple(o["kind"]?.jsonPrimitive?.contentOrNull, o["value"]?.jsonPrimitive?.contentOrNull, o["mode"]?.jsonPrimitive?.contentOrNull)
+            })
+        }
 
         fun sortJson(s: Sort): JsonElement = buildJsonObject {
             put("levels", JsonArray(s.levels.map { l -> buildJsonObject { put("key", l.key.key); put("descending", l.descending) } }))
