@@ -29,6 +29,8 @@ import app.dtandroid.darkroom.ui.key
 import app.dtandroid.library.Collection
 import app.dtandroid.library.CollectionKind
 import app.dtandroid.library.CollectionRule
+import app.dtandroid.library.FilterProp
+import app.dtandroid.library.FilterRule
 import app.dtandroid.library.Filters
 import app.dtandroid.library.LibraryImage
 import app.dtandroid.library.PhotoSourceKind
@@ -167,7 +169,9 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         var filters: Filters? = null
         var list: Boolean? = null
         val a = LighttableActions(onFilters = { filters = it }, onListView = { list = it })
-        snap(DtTokens.load(Skin.MODERN), "phone-p8d-08-list-modern", base.copy(listView = true, selection = setOf(rows[0].key)), a)
+        // brief P8f item 1: the colour labels are a rule of their own (here with no label chosen yet)
+        val withLabels = Filters(listOf(FilterRule(FilterProp.RATING), FilterRule(FilterProp.COLOR_LABEL)))
+        snap(DtTokens.load(Skin.MODERN), "phone-p8d-08-list-modern", base.copy(listView = true, selection = setOf(rows[0].key), filters = withLabels), a)
         compose.onNodeWithContentDescription("lighttable list").assertExists()
         compose.onNodeWithContentDescription("columns 4").assertDoesNotExist()
         compose.onNodeWithContentDescription("show as grid").performClick()
@@ -175,7 +179,7 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithContentDescription("filter all + rejected").performClick()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "phone-p8d-09-filter-sheet-modern.png").path)
-        compose.onNodeWithContentDescription("label filter blue").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("label filter blue").performClick()
         assertEquals(0b1000, filters!!.labels)
     }
 

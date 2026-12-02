@@ -73,7 +73,12 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
         compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)
     }
 
-    private fun bounds(description: String) = compose.onNodeWithContentDescription(description, substring = true).getBoundsInRoot()
+    /**
+     * the drawers and sheets merge their content into one node (they are clickable): a part's own bounds are in the unmerged
+     * tree
+     */
+    private fun bounds(description: String, unmerged: Boolean = false) =
+        compose.onNodeWithContentDescription(description, substring = true, useUnmergedTree = unmerged).getBoundsInRoot()
 
     /** the bar's parts left to right inside the screen, the grid / list control first with both segments */
     private fun assertBarFits(list: Boolean) {
@@ -105,12 +110,12 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
         // the three rules and "+ add rule" are on the screen without scrolling (360 x 780 dp and up)
         val root = compose.onRoot().getBoundsInRoot()
         for (d in listOf("filter rule rating", "filter rule color label", "filter rule file type", "add filter rule")) {
-            val b = bounds(d)
+            val b = bounds(d, unmerged = true)
             assertTrue("$d on the screen: $b", b.top >= root.top && b.bottom <= root.bottom)
         }
         compose.onNodeWithContentDescription("rating range ★★+").assertExists()
         // one tap on a cell: that rating alone
-        compose.onNodeWithContentDescription("rating cell ★4").performClick()
+        compose.onNodeWithContentDescription("rating cell ★4", useUnmergedTree = true).performClick()
         assertEquals(RatingFilter.Range(4, 4), filters!!.rating)
         compose.onNodeWithContentDescription("switch off file type").performClick()
         assertEquals(false, filters!!.rules[2].on)
@@ -157,8 +162,8 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
             compose.onNodeWithContentDescription("section LightPhotoLibrary").assertExists()
             compose.onNodeWithContentDescription("module import content").assertExists()
             // the module's content is indented under its band
-            val band = bounds("module import open")
-            val content = bounds("module import content")
+            val band = bounds("module import open", unmerged = true)
+            val content = bounds("module import content", unmerged = true)
             assertTrue("content indented: $band / $content", content.left > band.left)
         }
         var ignore: Boolean? = null
