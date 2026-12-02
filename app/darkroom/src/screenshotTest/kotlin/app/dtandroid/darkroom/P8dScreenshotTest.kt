@@ -140,10 +140,14 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
             "_l10n_darktable|_l10n_basic|contrast", "film|warm", "bw")
         for (skin in Skin.entries) {
             snap(DtTokens.load(skin), "phone-p8d-04-left-${skin.key}", base.copy(leftOpen = true, lpl = lpl))
-            compose.onNodeWithText("open photos…").assertExists()
+            compose.onNodeWithText("copy & import…").assertExists()
             compose.onNodeWithContentDescription("LightPhotoLibrary status").assertExists()
             // one photo: its rating and labels are on
             snap(DtTokens.load(skin), "phone-p8d-05-right-single-${skin.key}", base.copy(rightOpen = true, selection = setOf(rows[2].key)))
+            // brief P8g: rating and labels are in the "metadata" tab of "actions on selection"
+            compose.onNodeWithText("metadata").performClick()
+            compose.waitForIdle()
+            compose.onRoot().captureRoboImage(File(outDir, "phone-p8d-05-right-single-${skin.key}-metadata.png").path)
             compose.onNodeWithContentDescription("rate ${rows[2].rating}").assertExists()
             // two photos with different ratings and labels: mixed
             val sel = setOf(rows[1].key, rows[2].key)

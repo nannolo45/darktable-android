@@ -80,11 +80,11 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
     private fun bounds(description: String, unmerged: Boolean = false) =
         compose.onNodeWithContentDescription(description, substring = true, useUnmergedTree = unmerged).getBoundsInRoot()
 
-    /** the bar's parts left to right inside the screen, the grid / list control first with both segments */
+    /** the bar's tabs left to right inside the screen (brief P8g: layout, filter, sort, n / row) */
     private fun assertBarFits(list: Boolean) {
         val root = compose.onRoot().getBoundsInRoot()
         assertEquals(widthDp.toFloat(), (root.right - root.left).value, 1f)
-        val parts = listOf("show as grid", "show as list", "filter ", "sort ") + if (list) emptyList() else listOf("columns ")
+        val parts = listOf(if (list) "show as grid" else "show as list", "filter ", "sort ", if (list) "per row" else "columns ")
         val boxes = parts.map { bounds(it) }
         for ((p, b) in parts.zip(boxes)) assertTrue("$p inside the screen: $b", b.left >= root.left && b.right <= root.right)
         for (i in 1 until boxes.size) assertTrue("${parts[i - 1]} before ${parts[i]}", boxes[i - 1].right <= boxes[i].left)
@@ -157,9 +157,10 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
     @Test fun leftDrawerSections() {
         for (skin in Skin.entries) {
             snap("phone-p8f-05-left-drawer-${skin.key}-${widthDp}dp", base.copy(leftOpen = true, lpl = lpl, ignoreNonRaw = true,
-                leftModules = setOf(LeftModule.IMPORT, LeftModule.COLLECTIONS)), tokens = DtTokens.load(skin))
-            compose.onNodeWithContentDescription("section open photos").assertExists()
-            compose.onNodeWithContentDescription("section LightPhotoLibrary").assertExists()
+                leftModules = setOf(LeftModule.IMPORT, LeftModule.LPL, LeftModule.COLLECTIONS)), tokens = DtTokens.load(skin))
+            // brief P8g: everything in the drawer is a module ("open photos" is import's "copy & import…")
+            compose.onNodeWithText("copy & import…").assertExists()
+            compose.onNodeWithContentDescription("module LightPhotoLibrary content").assertExists()
             compose.onNodeWithContentDescription("module import content").assertExists()
             // the module's content is indented under its band
             val band = bounds("module import open", unmerged = true)
@@ -168,8 +169,8 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
         }
         var ignore: Boolean? = null
         snap("phone-p8f-06-right-drawer-${widthDp}dp", base.copy(rightOpen = true, selection = setOf(rows[0].key),
-            rightModules = setOf(RightModule.SELECTED, RightModule.RATING)), LighttableActions(onIgnoreNonRaw = { ignore = it }))
-        compose.onNodeWithContentDescription("module rating & color labels content").assertExists()
+            rightModules = setOf(RightModule.SELECTED, RightModule.ACTIONS)), LighttableActions(onIgnoreNonRaw = { ignore = it }))
+        compose.onNodeWithContentDescription("module actions on selection content").assertExists()
         snap("phone-p8f-05-left-drawer-off-${widthDp}dp", base.copy(leftOpen = true), LighttableActions(onIgnoreNonRaw = { ignore = it }))
         compose.onNodeWithText("ignore non-raw files").performClick()
         assertEquals(true, ignore)

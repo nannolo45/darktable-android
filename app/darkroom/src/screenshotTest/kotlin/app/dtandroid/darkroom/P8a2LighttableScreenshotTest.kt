@@ -157,6 +157,8 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithContentDescription("photo IMG_0003.CR2").performTouchInput { longClick() }
         compose.onNodeWithContentDescription("quick rating").assertExists()
         compose.onNodeWithText("close").performClick()
+        // brief P8g: "n / row" opens a small − n + popup
+        compose.onNodeWithContentDescription("columns 4").performClick()
         compose.onNodeWithText("+").performClick()
         assertEquals(5, columns)
         // brief P8f item 1: rating presets from the rating rule's menu, "+ add rule"
