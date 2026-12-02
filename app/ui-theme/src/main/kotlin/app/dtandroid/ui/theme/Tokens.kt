@@ -120,6 +120,10 @@ class DtSizes(t: TokenSource) {
     val cellOverlay = t.dp("size.cellOverlay")
     /** brief P8e item 1: the widest a pill of the lighttable's bottom bar gets (its words are shortened at a word) */
     val barPill = t.dp("size.barPill")
+    /** brief P8f item 7: one segment of the grid / list control */
+    val segment = t.dp("size.segment")
+    /** brief P8f item 1: the height of the rating range widget's cells */
+    val ratingCell = t.dp("size.ratingCell")
     /** brief P8e item 4: an icon among a tile's badge chips (the not-synced mark) */
     val badgeIcon = t.dp("size.badgeIcon")
     val drawerWidth = t.dp("size.drawerWidth")
@@ -241,6 +245,10 @@ class DtSpace(t: TokenSource) {
     val xxl = t.dp("space.xxl")
     val xxxl = t.dp("space.xxxl")
     val menuIndent = t.dp("space.menuIndent")
+    /** brief P8f item 3: a drawer module's content, indented under its header band */
+    val moduleIndent = t.dp("space.moduleIndent")
+    /** brief P8f item 3: the gap under a drawer module's content, before the next module's divider */
+    val moduleGap = t.dp("space.moduleGap")
 }
 
 class DtTextSizes(t: TokenSource) {

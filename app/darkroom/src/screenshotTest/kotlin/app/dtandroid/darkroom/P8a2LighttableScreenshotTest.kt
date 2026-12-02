@@ -21,6 +21,7 @@ import app.dtandroid.darkroom.ui.key
 import app.dtandroid.library.Collection
 import app.dtandroid.library.CollectionKind
 import app.dtandroid.library.CollectionRule
+import app.dtandroid.library.FilterProp
 import app.dtandroid.library.Filters
 import app.dtandroid.library.LibraryImage
 import app.dtandroid.library.PhotoSourceKind
@@ -129,37 +130,59 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         base.copy(rightOpen = true, selection = setOf(rows[0].key, rows[1].key), rightModules = setOf(RightModule.METADATA)))
     @Test fun empty() = shot(DtTokens.load(), "phone-darktable-p8a2-05-empty", base.copy(rows = emptyList(), inCollection = 16, filters = Filters(RatingFilter.RejectedOnly)))
 
-    @Test fun tapOpensLongPressSelectsAndToolbar() {
+    /**
+     * Brief P8f item 4 (replaces P8a-2's "tap opens, long press selects"): a tap on the selected photo opens it, a tap on
+     * another selects only that one, a long press opens the quick sheet; the filter sheet's rating presets and "+ add rule".
+     */
+    @Test fun tapSelectsTapAgainOpensAndToolbar() {
         var opened: String? = null
         var selection = emptySet<String>()
+        var multi: Boolean? = null
         var columns = 0
         var filters: Filters? = null
-        val a = LighttableActions(onOpen = { opened = it.fileName }, onSelection = { selection = it }, onColumns = { columns = it }, onFilters = { filters = it })
-        shot(DtTokens.load(), "phone-darktable-p8a2-07-actions", base, a)
-        compose.onNodeWithContentDescription("photo IMG_0001.CR2").performClick()
-        assertEquals("IMG_0001.CR2", opened)
-        compose.onNodeWithContentDescription("photo IMG_0002.CR2").performTouchInput { longClick() }
-        assertEquals(setOf(rows[1].key), selection)
+        val a = LighttableActions(onOpen = { opened = it.fileName }, onSelect = { s, m -> selection = s; multi = m }, onColumns = { columns = it },
+            onFilters = { filters = it })
+        shot(DtTokens.load(), "phone-darktable-p8a2-07-actions", base.copy(selection = setOf(rows[0].key)), a)
+        compose.onNodeWithContentDescription("photo IMG_0002.CR2").performClick()
+        // a single tap is known once the double tap's time has passed
+        compose.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MS)
+        compose.waitForIdle()
+        assertEquals("a tap on another photo selects only it", setOf(rows[1].key), selection)
+        assertEquals(false, multi)
+        assertEquals(null, opened)
+        compose.onNodeWithContentDescription("photo IMG_0001.CR2 selected").performClick()
+        compose.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MS)
+        compose.waitForIdle()
+        assertEquals("a tap on the selected photo opens it", "IMG_0001.CR2", opened)
+        compose.onNodeWithContentDescription("photo IMG_0003.CR2").performTouchInput { longClick() }
+        compose.onNodeWithContentDescription("quick rating").assertExists()
+        compose.onNodeWithText("close").performClick()
         compose.onNodeWithText("+").performClick()
         assertEquals(5, columns)
-        // brief P8d item 3: rating and labels are in the filter pill's sheet
+        // brief P8f item 1: rating presets from the rating rule's menu, "+ add rule"
         compose.onNodeWithContentDescription("filter all + rejected").performClick()
-        compose.onNodeWithContentDescription("label filter red").performScrollTo().performClick()
-        assertEquals(1, filters!!.labels)
+        compose.onNodeWithContentDescription("rating presets").performClick()
         compose.onNodeWithText("★★+").performClick()
         assertEquals(RatingFilter.AtLeast(2), filters!!.rating)
+        compose.onNodeWithContentDescription("add filter rule").performClick()
+        compose.onNodeWithText("color label").performClick()
+        assertEquals(listOf(FilterProp.RATING, FilterProp.COLOR_LABEL), filters!!.rules.map { it.prop })
     }
 
     @Test fun selectingTapToggles() {
         var selection = setOf(rows[0].key)
         var opened = 0
         val a = LighttableActions(onOpen = { opened++ }, onSelection = { selection = it })
-        shot(DtTokens.load(), "phone-darktable-p8a2-08-selecting", base.copy(selection = selection), a)
+        shot(DtTokens.load(), "phone-darktable-p8a2-08-selecting", base.copy(selection = selection, multiSelect = true), a)
         compose.onNodeWithContentDescription("photo IMG_0002.CR2").performClick()
+        compose.waitForIdle()
         assertEquals(setOf(rows[0].key, rows[1].key), selection)
         assertEquals("a tap while selecting does not open", 0, opened)
     }
 }
+
+/** longer than Android's double tap timeout (300 ms) */
+const val DOUBLE_TAP_WAIT_MS = 1000L
 
 /** Brief P8a-2: the wide layout (tablet, 840 dp and wider): both panels pinned beside the grid. */
 @RunWith(RobolectricTestRunner::class)

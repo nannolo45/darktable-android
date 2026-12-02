@@ -6,6 +6,8 @@ import app.dtandroid.darkroom.ui.RightModule
 import app.dtandroid.library.Collection
 import app.dtandroid.library.CollectionKind
 import app.dtandroid.library.CollectionRule
+import app.dtandroid.library.FilterProp
+import app.dtandroid.library.FilterRule
 import app.dtandroid.library.Filters
 import app.dtandroid.library.RatingFilter
 import app.dtandroid.library.RecentCollection
@@ -58,14 +60,16 @@ class LighttableState(
     val listView: Boolean = false,
     /** brief P8d item 5: the one-time "tap more photos" hint was shown */
     val hintSeen: Boolean = false,
+    /** brief P8f item 4: multi-select is on (not kept between starts, as the selection) */
+    val multi: Boolean = false,
 ) {
     fun copy(
         collection: Collection = this.collection, filters: Filters = this.filters, sort: Sort = this.sort, columns: Int = this.columns,
         selection: Set<String> = this.selection, leftOpen: Boolean = this.leftOpen, rightOpen: Boolean = this.rightOpen,
         leftModules: Set<LeftModule> = this.leftModules, rightModules: Set<RightModule> = this.rightModules,
         recent: List<RecentCollection> = this.recent, tapped: String? = this.tapped, scroll: Map<String, Pair<Int, Int>> = this.scroll,
-        listView: Boolean = this.listView, hintSeen: Boolean = this.hintSeen,
-    ) = LighttableState(collection, filters, sort, columns, selection, leftOpen, rightOpen, leftModules, rightModules, recent, tapped, scroll, listView, hintSeen)
+        listView: Boolean = this.listView, hintSeen: Boolean = this.hintSeen, multi: Boolean = this.multi,
+    ) = LighttableState(collection, filters, sort, columns, selection, leftOpen, rightOpen, leftModules, rightModules, recent, tapped, scroll, listView, hintSeen, multi)
 }
 
 class LighttableHost(private val file: File?) {
@@ -80,12 +84,12 @@ class LighttableHost(private val file: File?) {
     /** A new collection: remembered in "recently used collections" (darktable's last 10) with the sort. */
     fun setCollection(c: Collection) = update {
         val r = RecentCollections().apply { restore(it.recent); use(RecentCollection(c, it.sort)) }
-        it.copy(collection = c, selection = emptySet(), recent = r.items)
+        it.copy(collection = c, selection = emptySet(), multi = false, recent = r.items)
     }
 
     fun restoreRecent(r: RecentCollection) = update {
         val rc = RecentCollections().apply { restore(it.recent); use(r) }
-        it.copy(collection = r.collection, sort = r.sort, selection = emptySet(), recent = rc.items)
+        it.copy(collection = r.collection, sort = r.sort, selection = emptySet(), multi = false, recent = rc.items)
     }
 
     // ------------------------------------------------------------------ file
@@ -95,9 +99,7 @@ class LighttableHost(private val file: File?) {
         val s = _state.value
         val o = buildJsonObject {
             put("collection", collectionJson(s.collection))
-            put("filters", buildJsonObject {
-                put("rating", ratingKey(s.filters.rating)); put("labels", s.filters.labels); put("all_labels", s.filters.allLabels)
-            })
+            put("filters", filtersJson(s.filters))
             put("sort", sortJson(s.sort))
             put("columns", s.columns)
             put("list_view", s.listView)
@@ -122,11 +124,7 @@ class LighttableHost(private val file: File?) {
             val fo = o["filters"]?.jsonObject
             LighttableState(
                 collection = o["collection"]?.let { parseCollection(it) } ?: Collection(),
-                filters = Filters(
-                    rating = fo?.get("rating")?.jsonPrimitive?.contentOrNull?.let { parseRating(it) } ?: RatingFilter.AllExceptRejected,
-                    labels = fo?.get("labels")?.jsonPrimitive?.intOrNull ?: 0,
-                    allLabels = fo?.get("all_labels")?.jsonPrimitive?.booleanOrNull ?: false,
-                ),
+                filters = fo?.let { parseFilters(it) } ?: Filters(),
                 sort = o["sort"]?.let { parseSort(it) } ?: Sort(),
                 columns = (o["columns"]?.jsonPrimitive?.intOrNull ?: 4).coerceIn(1, 8),
                 listView = o["list_view"]?.jsonPrimitive?.booleanOrNull ?: false,
@@ -149,23 +147,54 @@ class LighttableHost(private val file: File?) {
         fun ratingKey(r: RatingFilter): String = when (r) {
             RatingFilter.All -> "all"; RatingFilter.AllExceptRejected -> "not_rejected"; RatingFilter.RejectedOnly -> "rejected"
             RatingFilter.UnstarredOnly -> "unstarred"; is RatingFilter.AtLeast -> "at_least_${r.stars}"
+            is RatingFilter.Range -> "range_${r.min}_${r.max}"
         }
 
         fun parseRating(k: String): RatingFilter? = RatingFilter.CHOICES.firstOrNull { ratingKey(it) == k }
+            ?: Regex("range_(-?\\d)_(-?\\d)").matchEntire(k)?.let { m -> runCatching { RatingFilter.of(m.groupValues[1].toInt(), m.groupValues[2].toInt()) }.getOrNull() }
 
-        fun collectionJson(c: Collection): JsonElement = JsonArray((listOf(c.rule) + c.narrow).map { r ->
-            buildJsonObject { put("kind", r.kind.key); put("value", r.value) }
+        /**
+         * Brief P8f item 1: the filter rules; the P8a-2 fields (rating, labels, all_labels) are written too, so an older
+         * app still opens on the same rating and labels.
+         */
+        fun filtersJson(f: Filters): JsonElement = buildJsonObject {
+            put("rules", JsonArray(f.rules.map { r ->
+                buildJsonObject {
+                    put("prop", r.prop.key); put("on", r.on); put("value", r.value); put("min", r.min); put("max", r.max)
+                    put("labels", r.labels); put("all_labels", r.allLabels)
+                }
+            }))
+            put("rating", ratingKey(f.rating)); put("labels", f.labels); put("all_labels", f.allLabels)
+        }
+
+        /** the filters stored by [filtersJson], or by P8a-2 to P8e (rating, labels, all_labels only) */
+        fun parseFilters(o: JsonObject): Filters {
+            val rules = o["rules"] as? JsonArray
+            if (rules != null) return Filters(rules.mapNotNull { e ->
+                val r = e as? JsonObject ?: return@mapNotNull null
+                fun int(k: String, d: Int) = r[k]?.jsonPrimitive?.intOrNull ?: d
+                val p = FilterProp.of(r["prop"]?.jsonPrimitive?.contentOrNull) ?: return@mapNotNull null
+                val min = int("min", -1).coerceIn(-1, 5)
+                FilterRule(p, r["on"]?.jsonPrimitive?.booleanOrNull ?: true, r["value"]?.jsonPrimitive?.contentOrNull ?: "",
+                    min, int("max", 5).coerceIn(min, 5), int("labels", 0) and 0b11111, r["all_labels"]?.jsonPrimitive?.booleanOrNull ?: false)
+            }.take(Filters.MAX_RULES))
+            return Filters(
+                rating = o["rating"]?.jsonPrimitive?.contentOrNull?.let { parseRating(it) } ?: RatingFilter.AllExceptRejected,
+                labels = o["labels"]?.jsonPrimitive?.intOrNull ?: 0,
+                allLabels = o["all_labels"]?.jsonPrimitive?.booleanOrNull ?: false,
+            )
+        }
+
+        /** brief P8f item 2: each rule with its mode (and / or / except) */
+        fun collectionJson(c: Collection): JsonElement = JsonArray(c.rules.map { r ->
+            buildJsonObject { put("kind", r.kind.key); put("value", r.value); put("mode", r.mode.key) }
         })
 
-        fun parseCollection(e: JsonElement): Collection? {
-            val rules = e.jsonArray.mapNotNull { r ->
-                val o = r.jsonObject
-                val k = CollectionKind.of(o["kind"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null) ?: return@mapNotNull null
-                CollectionRule(k, o["value"]?.jsonPrimitive?.contentOrNull ?: "")
-            }
-            if (rules.isEmpty()) return null
-            return Collection(rules[0], rules.drop(1).take(Collection.MAX_NARROW))
-        }
+        /** a stored collection; one saved before P8f has no modes: its rules narrow down (and), as then */
+        fun parseCollection(e: JsonElement): Collection? = Collection.fromSaved((e as? JsonArray ?: return null).mapNotNull { r ->
+            val o = r as? JsonObject ?: return@mapNotNull null
+            Triple(o["kind"]?.jsonPrimitive?.contentOrNull, o["value"]?.jsonPrimitive?.contentOrNull, o["mode"]?.jsonPrimitive?.contentOrNull)
+        })
 
         fun sortJson(s: Sort): JsonElement = buildJsonObject {
             put("levels", JsonArray(s.levels.map { l -> buildJsonObject { put("key", l.key.key); put("descending", l.descending) } }))

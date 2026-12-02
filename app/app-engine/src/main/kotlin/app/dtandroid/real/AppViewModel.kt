@@ -261,11 +261,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val cr = getApplication<Application>().contentResolver
         viewModelScope.launch {
             _library.update { it.copy(busy = "copying ${Words.count(uris.size, "file")}…", messages = emptyList()) }
+            var skipped = 0
             val r = withContext(Dispatchers.IO) {
-                val incoming = uris.map { u -> WorkFolder.Incoming(displayName(u)) { cr.openInputStream(u) ?: throw java.io.IOException("cannot read $u") } }
+                var incoming = uris.map { u -> WorkFolder.Incoming(displayName(u)) { cr.openInputStream(u) ?: throw java.io.IOException("cannot read $u") } }
+                // brief P8f item 6: "ignore non-raw files" leaves out non-raw photos and their sidecars
+                if (AppHost.settings.values.value.ignoreNonRaw) {
+                    val keep = incoming.filter { f -> f.name.removeSuffix(".xmp").removeSuffix(".XMP").let { app.dtandroid.library.RawFormats.isRaw(it) } }
+                    skipped = incoming.count { !it.name.lowercase().endsWith(".xmp") } - keep.count { !it.name.lowercase().endsWith(".xmp") }
+                    incoming = keep
+                }
                 work.import(incoming)
             }
-            _library.update { it.copy(busy = null, messages = r.messages + "${Words.count(r.imported.size, "photo").replaceFirstChar { it.uppercase() }} copied from this pick") }
+            val skippedLine = if (skipped > 0) listOf("${Words.count(skipped, "non-raw file")} skipped (ignore non-raw files is on)") else emptyList()
+            _library.update { it.copy(busy = null, messages = r.messages + skippedLine + "${Words.count(r.imported.size, "photo").replaceFirstChar { it.uppercase() }} copied from this pick") }
             refreshLibrary()
         }
     }
@@ -314,7 +322,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (i < 0) return
         lastLibrary = rows to i
         val key = "${rows[i].path}#${rows[i].version}"
-        AppHost.lighttable.update { it.copy(selection = setOf(key), tapped = key) }
+        // brief P8f item 4: a single selection (the next tap on another photo replaces it)
+        AppHost.lighttable.update { it.copy(selection = setOf(key), tapped = key, multi = false) }
         _revealDarkroom.value = true
     }
 

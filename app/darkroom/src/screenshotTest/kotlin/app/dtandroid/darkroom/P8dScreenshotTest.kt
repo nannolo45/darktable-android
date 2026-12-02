@@ -122,13 +122,14 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         val a = LighttableActions(onSelection = { selection = it })
         snap(DtTokens.load(Skin.MODERN), "phone-p8d-02-selection-modern", base.copy(selection = selection), a)
         compose.onNodeWithText("3 selected").assertExists()
-        compose.onNodeWithText("select all").performClick()
+        // brief P8f item 4: the header's select all / invert, and "done" ends multi-select (select none is in the right panel)
+        compose.onNodeWithText("all").performClick()
         assertEquals(rows.map { it.key }.toSet(), selection)
         compose.onNodeWithText("invert").performClick()
         assertEquals(rows.map { it.key }.toSet() - setOf(rows[0].key, rows[3].key, rows[4].key), selection)
-        compose.onNodeWithText("select none").performClick()
+        compose.onNodeWithText("done").performClick()
         assertEquals(emptySet<String>(), selection)
-        snap(DtTokens.load(), "phone-p8d-03-selection-hint-darktable", base.copy(selection = setOf(rows[1].key), selectHint = true))
+        snap(DtTokens.load(), "phone-p8d-03-selection-hint-darktable", base.copy(selection = setOf(rows[1].key), multiSelect = true, selectHint = true))
         compose.onNodeWithContentDescription("selection hint").assertExists()
     }
 
