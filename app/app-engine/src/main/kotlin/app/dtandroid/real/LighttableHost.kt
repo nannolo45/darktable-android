@@ -49,8 +49,8 @@ class LighttableState(
     val selection: Set<String> = emptySet(),
     val leftOpen: Boolean = false,
     val rightOpen: Boolean = false,
-    val leftModules: Set<LeftModule> = setOf(LeftModule.COLLECTIONS),
-    val rightModules: Set<RightModule> = setOf(RightModule.SELECTED, RightModule.RATING),
+    val leftModules: Set<LeftModule> = app.dtandroid.darkroom.ui.LighttableUi.DEFAULT_LEFT,
+    val rightModules: Set<RightModule> = app.dtandroid.darkroom.ui.LighttableUi.DEFAULT_RIGHT,
     val recent: List<RecentCollection> = emptyList(),
     /** the key of the photo of the last tap (image information, "act on") */
     val tapped: String? = null,
@@ -130,9 +130,9 @@ class LighttableHost(private val file: File?) {
                 listView = o["list_view"]?.jsonPrimitive?.booleanOrNull ?: false,
                 hintSeen = o["hint_seen"]?.jsonPrimitive?.booleanOrNull ?: false,
                 leftModules = o["left_modules"]?.jsonArray?.mapNotNull { e -> LeftModule.entries.firstOrNull { it.name == e.jsonPrimitive.contentOrNull } }?.toSet()
-                    ?: setOf(LeftModule.COLLECTIONS),
+                    ?: app.dtandroid.darkroom.ui.LighttableUi.DEFAULT_LEFT,
                 rightModules = o["right_modules"]?.jsonArray?.mapNotNull { e -> RightModule.entries.firstOrNull { it.name == e.jsonPrimitive.contentOrNull } }?.toSet()
-                    ?: setOf(RightModule.SELECTED, RightModule.RATING),
+                    ?: app.dtandroid.darkroom.ui.LighttableUi.DEFAULT_RIGHT,
                 recent = o["recent"]?.jsonArray?.mapNotNull { e ->
                     val ro = e.jsonObject
                     val c = ro["collection"]?.let { parseCollection(it) } ?: return@mapNotNull null
