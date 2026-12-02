@@ -29,6 +29,8 @@ import app.dtandroid.darkroom.ui.key
 import app.dtandroid.library.Collection
 import app.dtandroid.library.CollectionKind
 import app.dtandroid.library.CollectionRule
+import app.dtandroid.library.FilterProp
+import app.dtandroid.library.FilterRule
 import app.dtandroid.library.Filters
 import app.dtandroid.library.LibraryImage
 import app.dtandroid.library.PhotoSourceKind
@@ -122,13 +124,14 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         val a = LighttableActions(onSelection = { selection = it })
         snap(DtTokens.load(Skin.MODERN), "phone-p8d-02-selection-modern", base.copy(selection = selection), a)
         compose.onNodeWithText("3 selected").assertExists()
-        compose.onNodeWithText("select all").performClick()
+        // brief P8f item 4: the header's select all / invert, and "done" ends multi-select (select none is in the right panel)
+        compose.onNodeWithText("all").performClick()
         assertEquals(rows.map { it.key }.toSet(), selection)
         compose.onNodeWithText("invert").performClick()
         assertEquals(rows.map { it.key }.toSet() - setOf(rows[0].key, rows[3].key, rows[4].key), selection)
-        compose.onNodeWithText("select none").performClick()
+        compose.onNodeWithText("done").performClick()
         assertEquals(emptySet<String>(), selection)
-        snap(DtTokens.load(), "phone-p8d-03-selection-hint-darktable", base.copy(selection = setOf(rows[1].key), selectHint = true))
+        snap(DtTokens.load(), "phone-p8d-03-selection-hint-darktable", base.copy(selection = setOf(rows[1].key), multiSelect = true, selectHint = true))
         compose.onNodeWithContentDescription("selection hint").assertExists()
     }
 
@@ -166,7 +169,9 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         var filters: Filters? = null
         var list: Boolean? = null
         val a = LighttableActions(onFilters = { filters = it }, onListView = { list = it })
-        snap(DtTokens.load(Skin.MODERN), "phone-p8d-08-list-modern", base.copy(listView = true, selection = setOf(rows[0].key)), a)
+        // brief P8f item 1: the colour labels are a rule of their own (here with no label chosen yet)
+        val withLabels = Filters(listOf(FilterRule(FilterProp.RATING), FilterRule(FilterProp.COLOR_LABEL)))
+        snap(DtTokens.load(Skin.MODERN), "phone-p8d-08-list-modern", base.copy(listView = true, selection = setOf(rows[0].key), filters = withLabels), a)
         compose.onNodeWithContentDescription("lighttable list").assertExists()
         compose.onNodeWithContentDescription("columns 4").assertDoesNotExist()
         compose.onNodeWithContentDescription("show as grid").performClick()
@@ -174,7 +179,7 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithContentDescription("filter all + rejected").performClick()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "phone-p8d-09-filter-sheet-modern.png").path)
-        compose.onNodeWithContentDescription("label filter blue").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("label filter blue").performClick()
         assertEquals(0b1000, filters!!.labels)
     }
 

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -76,7 +77,7 @@ class P8aScenarioTest {
         compose.waitForIdle()
         val t0 = System.nanoTime()
         // brief P8a-2: the lighttable: long press selects, the right panel rates the selection
-        compose.onAllNodesWithContentDescription("photo ${a.name}")[0].performTouchInput { longClick() }
+        compose.onAllNodesWithContentDescription("photo ${a.name}")[0].performTouchInput { click() }
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("right panel")[0].performClick()
         compose.waitForIdle()

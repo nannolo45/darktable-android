@@ -100,6 +100,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         sharedViews[srv.origin]?.takeIf { it.active }?.let { v -> app.dtandroid.darkroom.ui.SharedUi.banner(v)?.let { srv.origin to (it to v.waiting.isNotEmpty()) } }
     }
     val reveal by vm.revealDarkroom.collectAsState()
+    val prefs by AppHost.settings.values.collectAsState()
     val grid = rememberLazyGridState()
     val scrollKey = st.collection.describe()
     LaunchedEffect(scrollKey) {
@@ -127,7 +128,16 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
         listView = st.listView, lpl = lplLine, selectHint = !st.hintSeen,
         darkroomKey = vm.darkroomKey(), revealDarkroom = reveal,
+        multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw,
     )
+    // brief P8f item 4: the selection and multi-select; the hint (shown the first time multi-select is on) counts as seen
+    // once the mode ends
+    fun select(s: Set<String>, multi: Boolean) {
+        val was = st.multi || st.selection.size > 1
+        val now = multi || s.size > 1
+        val seen = !st.hintSeen && was && !now
+        host.update(store = seen) { it.copy(selection = s, multi = multi, hintSeen = it.hintSeen || seen) }
+    }
     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
     LighttableScreen(ui, LighttableActions(
         onDarkroom = { vm.openLastLibraryPhoto() },
@@ -135,11 +145,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onRevealed = { vm.darkroomRevealed() },
         onOpen = { r -> vm.openLibraryPhoto(rows, rows.indexOf(r)) },
         onTap = { r -> host.update(store = false) { it.copy(tapped = r.key) } },
-        onSelection = { s ->
-            // brief P8d item 5: the hint after the first long press counts as seen once a second photo is added or the selection ends
-            val seen = !st.hintSeen && st.selection.size == 1 && s.size != 1
-            host.update(store = seen) { it.copy(selection = s, hintSeen = it.hintSeen || seen) }
-        },
+        onSelection = { s -> select(s, false) },
+        onSelect = { s, m -> select(s, m) },
+        onIgnoreNonRaw = { v -> runCatching { AppHost.settings.update { it.copy(ignoreNonRaw = v) } } },
         onListView = { v -> host.update { it.copy(listView = v) } },
         onSyncPhotos = { list ->
             list.mapNotNull { AppHost.lplPhotoOf(AppLibrary.item(it)) }.mapNotNull { (o, id) -> AppHost.agent.record(o, id) }.forEach { vm.syncNow(it) }
@@ -171,8 +179,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onAttachTag = { list, t -> run("tag") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("tags", JsonArray((r.tags + t).distinct().map { JsonPrimitive(it) }))) } } },
         onDetachTag = { list, t -> run("tag") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("tags", JsonArray((r.tags - t).map { JsonPrimitive(it) }))) } } },
         onMetadata = { list, k, v -> run(k) { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json(k, JsonPrimitive(v))) } } },
-        onRemove = { list -> AppLibrary.removeFromLibrary(list); host.update(store = false) { it.copy(selection = emptySet()) } },
-        onDelete = { list -> run("delete") { AppLibrary.delete(list) }; host.update(store = false) { it.copy(selection = emptySet()) } },
+        onRemove = { list -> AppLibrary.removeFromLibrary(list); host.update(store = false) { it.copy(selection = emptySet(), multi = false) } },
+        onDelete = { list -> run("delete") { AppLibrary.delete(list) }; host.update(store = false) { it.copy(selection = emptySet(), multi = false) } },
         onDuplicate = { list -> run("duplicate") { AppLibrary.duplicate(list) } },
         onCopyHistory = { r -> run("copy") { AppLibrary.copyHistory(r) } },
         onPaste = { list -> vm.controller.copyPaste.pasteOnto(list.map { AppLibrary.item(it) }); AppLibrary.afterPaste(list) },
@@ -210,20 +218,16 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
 
 private fun json(k: String, v: kotlinx.serialization.json.JsonElement) = buildJsonObject { put(k, v) }
 
-/** The values a collection rule can take, with counts (photos, not versions), per property. */
+/**
+ * The values a collection rule can take, with counts (photos, not versions), per property (brief P8f item 2: every
+ * property of the collections module; grouping counts versions too, as it is about them).
+ */
 private fun valuesOf(all: List<LibraryImage>): Map<CollectionKind, List<Pair<String, Int>>> {
     val photos = all.filter { it.version == 0 }
-    fun count(f: (LibraryImage) -> List<String>) = photos.flatMap(f).groupingBy { it }.eachCount().toList().sortedBy { it.first }
-    return mapOf(
-        CollectionKind.DATE_TAKEN to count { listOfNotNull(it.dateTaken?.take(10)) },
-        CollectionKind.CAMERA to count { listOfNotNull(it.camera) },
-        CollectionKind.LENS to count { listOfNotNull(it.lens) },
-        CollectionKind.TAG to count { it.tags },
-        CollectionKind.RATING to count { listOf(it.rating.toString()) },
-        CollectionKind.COLOR_LABEL to count { r -> (0..4).filter { r.colorLabels and (1 shl it) != 0 }.map { it.toString() } },
-        CollectionKind.FORMAT to count { listOf(it.format) },
-        CollectionKind.LPL to count { listOfNotNull((it.source as? PhotoSourceKind.Lpl)?.server) },
-    )
+    fun count(rows: List<LibraryImage>, f: (LibraryImage) -> List<String>) = rows.flatMap(f).groupingBy { it }.eachCount().toList().sortedBy { it.first }
+    return CollectionKind.entries.filter { it != CollectionKind.FOLDER }.associateWith { k ->
+        count(if (k == CollectionKind.GROUPING) all else photos) { k.valuesOf(it) }
+    }
 }
 
 private const val TAG_SUGGESTIONS = 12

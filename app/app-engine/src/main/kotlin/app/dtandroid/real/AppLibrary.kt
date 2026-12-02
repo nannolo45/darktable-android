@@ -44,7 +44,8 @@ object AppLibrary {
     fun sidecarFolder(dir: File): File =
         if (AppHost.settings.values.value.writeXmpNextToPhoto) dir else File(sidecars, hash(dir.path))
 
-    val scanner: LibraryScanner by lazy { LibraryScanner(index, AndroidExif, sidecarFolder = ::sidecarFolder) }
+    val scanner: LibraryScanner by lazy { LibraryScanner(index, AndroidExif, sidecarFolder = ::sidecarFolder,
+        rawOnly = { AppHost.settings.values.value.ignoreNonRaw }) }
 
     /** Whether the app may read and write files in place: Android's "all files access" (Android 11 and later). */
     fun allFilesAccess(): Boolean = Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()

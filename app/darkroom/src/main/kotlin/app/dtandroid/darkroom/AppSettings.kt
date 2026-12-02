@@ -29,6 +29,8 @@ data class AppPrefs(
     val checkFoldersOnOpen: Boolean = true,
     /** library: the thumbnail cache's size limit, MB */
     val thumbnailCacheMb: Int = THUMBNAIL_CACHE_DEFAULT_MB,
+    /** brief P8f item 6: library: add folder, rescan and open photos skip non-raw files (photos already in stay); default off */
+    val ignoreNonRaw: Boolean = false,
 ) {
     companion object {
         const val THUMBNAIL_CACHE_DEFAULT_MB = 512
@@ -63,6 +65,7 @@ class AppSettings(private val file: File?) {
             writeXmpNextToPhoto = bool("write_xmp_next_to_photo", true),
             checkFoldersOnOpen = bool("check_folders_on_open", true),
             thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
+            ignoreNonRaw = bool("ignore_non_raw", false),
         )
     }
 
@@ -79,6 +82,7 @@ class AppSettings(private val file: File?) {
                 put("write_xmp_next_to_photo", v.writeXmpNextToPhoto)
                 put("check_folders_on_open", v.checkFoldersOnOpen)
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)
+                put("ignore_non_raw", v.ignoreNonRaw)
             }.toString())
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
         }

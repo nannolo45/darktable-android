@@ -3,6 +3,7 @@ package app.dtandroid.real
 
 import android.os.Environment
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -94,7 +95,7 @@ class P8a2ScenarioTest {
 
         // rate a 3 and b 2 from the right panel (long press selects, the panel acts on the selection)
         fun rate(f: File, n: Int) {
-            compose.onAllNodesWithContentDescription("photo ${f.name}")[0].performTouchInput { longClick() }
+            compose.onAllNodesWithContentDescription("photo ${f.name}")[0].performTouchInput { click() }
             compose.waitForIdle()
             tap("right panel")
             tap("rate $n")
@@ -134,7 +135,7 @@ class P8a2ScenarioTest {
         TestFiles.record(res, "darkroom_and_back", "passed")
 
         // copy a's history and paste it onto both (select two, right panel › history stack)
-        compose.onAllNodesWithContentDescription("photo ${a.name}")[0].performTouchInput { longClick() }
+        compose.onAllNodesWithContentDescription("photo ${a.name}")[0].performTouchInput { click() }
         compose.waitForIdle()
         tap("right panel")
         tap("module history stack closed")
