@@ -91,6 +91,12 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
                 app.dtandroid.darkroom.ui.SyncWords.serverLine(srv.deviceName, if (srv.keyRevoked) app.dtandroid.lpl.LinkWords.KEY_REVOKED else conn, waiting, autoSync),
                 if (srv.keyRevoked) app.dtandroid.darkroom.HostAction("enter password") { vm.showServerForm() }
                 else app.dtandroid.darkroom.HostAction("sync now", enabled = mine.isNotEmpty()) { vm.syncAll() },
+                // brief P8g item 2: the status dot
+                when {
+                    srv.keyRevoked || agentErrors[srv.origin] != null -> app.dtandroid.darkroom.ui.LplState.PROBLEM
+                    waiting > 0 -> app.dtandroid.darkroom.ui.LplState.WAITING
+                    else -> app.dtandroid.darkroom.ui.LplState.OK
+                },
             )
         }
     }
@@ -142,6 +148,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     LighttableScreen(ui, LighttableActions(
         onDarkroom = { vm.openLastLibraryPhoto() },
         onSettings = { vm.openSettings() },
+        onLplSettings = { vm.openSettings(lpl = true) },
         onRevealed = { vm.darkroomRevealed() },
         onOpen = { r -> vm.openLibraryPhoto(rows, rows.indexOf(r)) },
         onTap = { r -> host.update(store = false) { it.copy(tapped = r.key) } },

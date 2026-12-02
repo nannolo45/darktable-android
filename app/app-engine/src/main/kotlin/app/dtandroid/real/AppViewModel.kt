@@ -783,7 +783,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------ brief P8a: settings
 
     /** Settings (one page, brief P8a); processing's state is read fresh when it opens. */
-    fun openSettings() { Processing.show(); _screen.value = Screen.SETTINGS }
+    fun openSettings(lpl: Boolean = false) { settingsLpl = lpl; Processing.show(); _screen.value = Screen.SETTINGS }
+
+    /** brief P8g item 2: settings were opened from the LightPhotoLibrary module: its section opens first */
+    var settingsLpl = false
+        private set
 
     /** Settings › interface › module layout: darktable's "manage module layouts" (with the quick access panel). */
     fun openLayouts() {

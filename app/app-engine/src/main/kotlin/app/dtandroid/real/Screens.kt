@@ -230,6 +230,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onCrashLog = { vm.show(Screen.CRASH_LOG) },
             onL1 = { vm.controller.l1.update(it) },
         ),
+        initiallyOpen = if (vm.settingsLpl) setOf(app.dtandroid.darkroom.ui.SettingsGroup.LPL) else setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE),
     )
 }
 
