@@ -35,6 +35,11 @@ class LibraryScanner(
     private val now: () -> Long = System::currentTimeMillis,
     /** where the sidecars of a photo folder are: the folder itself (darktable's way), or a folder of the app's (setting off) */
     private val sidecarFolder: (File) -> File = { it },
+    /**
+     * brief P8f item 6: "ignore non-raw files": non-raw files ([RawFormats]) not in the library yet are not added; those
+     * already in it stay (and are kept up to date)
+     */
+    private val rawOnly: () -> Boolean = { false },
 ) {
     data class Result(val files: Int, val added: Int, val updated: Int, val removed: Int, val unchanged: Int, val ms: Long) {
         operator fun plus(o: Result) = Result(files + o.files, added + o.added, updated + o.updated, removed + o.removed, unchanged + o.unchanged, ms + o.ms)
@@ -54,6 +59,7 @@ class LibraryScanner(
         for (r in index.under(root.path)) if (r.source == source) known[r.path to r.version] = r
         val seen = HashSet<Pair<String, Int>>()
         var files = 0; var added = 0; var updated = 0; var unchanged = 0
+        val ignoreNonRaw = rawOnly()
         val removed = index.transaction {
             for (dir in folders(root)) {
                 val entries = dir.listFiles() ?: continue
@@ -68,6 +74,7 @@ class LibraryScanner(
                 if (sdir != dir) for (f in sdir.listFiles().orEmpty()) if (f.isFile && f.name.endsWith(".xmp")) xmps[f.name] = f
                 val versions = versionsOf(images.keys, xmps.keys)
                 for ((name, file) in images) {
+                    if (ignoreNonRaw && !RawFormats.isRaw(name) && (file.path to 0) !in known) continue
                     files++
                     val size = file.length()
                     val mtime = file.lastModified()

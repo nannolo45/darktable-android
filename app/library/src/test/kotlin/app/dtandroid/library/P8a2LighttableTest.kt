@@ -137,7 +137,8 @@ class P8a2LighttableTest {
         // narrowing: and
         assertEquals(listOf("2.raf"), c(CollectionKind.CAMERA, "Fuji", CollectionRule(CollectionKind.FOLDER, "/p/trip")))
         assertEquals(emptyList<String>(), c(CollectionKind.CAMERA, "Fuji", CollectionRule(CollectionKind.FOLDER, "/p/trip"), CollectionRule(CollectionKind.RATING, "3")))
-        assertTrue(runCatching { Collection(CollectionRule(CollectionKind.FOLDER), List(3) { CollectionRule(CollectionKind.CAMERA) }) }.isFailure)
+        // brief P8f item 2: up to ten rules, as desktop (P8a-2 allowed three)
+        assertTrue(runCatching { Collection(CollectionRule(CollectionKind.FOLDER), List(Collection.MAX_NARROW + 1) { CollectionRule(CollectionKind.CAMERA) }) }.isFailure)
         // the whole pipeline: collection, filters, sort
         val shown = lighttableRows(rows, Collection(CollectionRule(CollectionKind.FOLDER, "")), Filters(RatingFilter.AtLeast(1)), Sort(listOf(SortLevel(SortKey.RATING, true))))
         assertEquals(listOf("1.cr2", "2.raf"), names(shown))
