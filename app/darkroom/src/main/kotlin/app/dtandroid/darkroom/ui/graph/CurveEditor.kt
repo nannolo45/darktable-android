@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import app.dtandroid.darkroom.ui.ControlNote
 import app.dtandroid.darkroom.ui.DtText
 import app.dtandroid.darkroom.ui.PanelContext
+import app.dtandroid.darkroom.key
 import app.dtandroid.engine.api.Histogram
 import app.dtandroid.engine.api.paramAt
 import app.dtandroid.schema.Control
