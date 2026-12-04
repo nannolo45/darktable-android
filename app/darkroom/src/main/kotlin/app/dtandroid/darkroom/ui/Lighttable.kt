@@ -62,6 +62,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.foundation.gestures.scrollBy
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -176,8 +184,12 @@ data class LighttableUi(
     val arrivedBanner: String? = null,
     /** brief P8h item 2: tiles for LightPhotoLibrary photos still arriving (after the collection's photos) */
     val arriving: List<ArrivingTile> = emptyList(),
-    /** brief P8h item 4: what the last delete left undone; null: nothing to say */
+    /** brief P8h item 4 / P8i item 4: what the last delete left undone (a sheet with each photo and why); null: none */
     val deleteResult: DeleteResult? = null,
+    /** brief P8i item 4: a short note at the bottom ("Deleted 5 photos"), gone after a few seconds; null: none */
+    val snackbar: String? = null,
+    /** brief P8i item 2: what a long press on a photo does (settings › interface › lighttable) */
+    val longPress: app.dtandroid.darkroom.LongPressAction = app.dtandroid.darkroom.LongPressAction.SELECT,
 ) {
     /** brief P8f item 4: the selection and its mode */
     val sel: LtSelection get() = LtSelection(selection, multiSelect)
@@ -240,10 +252,27 @@ data class LplIncoming(
 data class LplOutgoing(val name: String, val step: String, val fraction: Float? = null)
 
 /**
- * Brief P8h item 4: one clear result of a delete that left photos: "deleted 5 · 2 not deleted: edits not synced yet";
- * [unsynced] > 0 offers "sync first" and "delete anyway".
+ * Brief P8i item 4 (was P8h item 4's one line): the result of a delete that left photos, shown as a sheet: how many went,
+ * then each photo that stayed with its thumbnail and why ([DeleteLeft]). Photos left for unsynced edits offer "sync them
+ * first" and "delete anyway". [syncedAgain]: those photos have been synced since ("sync them first"): delete them now?
  */
-data class DeleteResult(val text: String, val unsynced: Int)
+data class DeleteResult(val deleted: Int, val left: List<DeleteLeft>, val syncedAgain: Boolean = false) {
+    val unsynced: List<LibraryImage> get() = left.filter { it.unsynced }.map { it.photo }
+
+    /** "Deleted 5 photos. 2 were not deleted:" */
+    val headline: String get() = if (syncedAgain) "${photos(left.size)} synced. Delete ${if (left.size == 1) "it" else "them"} now?"
+        else (if (deleted > 0) "Deleted ${photos(deleted)}. " else "") +
+            (if (left.size == 1) "1 was not deleted:" else "${left.size} were not deleted:").let { if (deleted > 0) it else it.replaceFirstChar { c -> c.uppercase() } }
+}
+
+/** Brief P8i item 4: one photo a delete left, and why ("edits not synced yet", "open in the darkroom", ...). */
+data class DeleteLeft(val photo: LibraryImage, val reason: String, val unsynced: Boolean = false)
+
+/** "1 photo", "5 photos" */
+fun photos(n: Int): String = if (n == 1) "1 photo" else "$n photos"
+
+/** Brief P8i item 4: the snackbar after a delete that left nothing. No "undo": the files are deleted, not moved to a trash. */
+fun deletedSnack(n: Int): String = "Deleted ${photos(n)}"
 
 /** Brief P8h item 2: the lighttable's activity strip: one short line and the bar (null: no fraction known). */
 data class LplStrip(val line: String, val fraction: Float?)
@@ -333,10 +362,16 @@ class LighttableActions(
     val onDeleteSyncFirst: () -> Unit = {},
     val onDeleteAnyway: () -> Unit = {},
     val onDeleteResultDismiss: () -> Unit = {},
+    /** brief P8i item 4: "delete them" after "sync them first" finished ([DeleteResult.syncedAgain]) */
+    val onDeleteAgain: () -> Unit = {},
+    /** brief P8i item 4: the snackbar went (its time is up) */
+    val onSnackbarDone: () -> Unit = {},
 )
 
 private sealed interface LtSheet {
     data object Sort : LtSheet
+    /** brief P8i item 2: the ⋮ of the "n selected" header while a long press selects: quick sheet or the actions panel */
+    data object SelectionMenu : LtSheet
     data object Filter : LtSheet
     /** a collection rule's property; [index] = the number of rules: a new rule */
     data class RuleKind(val index: Int) : LtSheet
@@ -398,12 +433,11 @@ fun LighttableScreen(
     BoxWithConstraints(modifier.fillMaxSize().background(c.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth >= DtTheme.sizes.wideLayout
         Column(Modifier.fillMaxSize()) {
-            Header(ui, a, wide) { pendingDelete = it; sheet = LtSheet.Confirm }
+            Header(ui, a, wide, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
             Divider()
             banner?.invoke()
             ui.lplStrip?.let { ActivityStrip(it, a) }
             ui.arrivedBanner?.let { ArrivedBanner(it, a) }
-            ui.deleteResult?.let { DeleteResultBanner(it, a) }
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
                     LeftPanel(ui, a, fromPanel)
@@ -434,13 +468,21 @@ fun LighttableScreen(
             }
         }
         sheet?.let { s -> Sheets(s, ui, a, pendingDelete, { sheet = it }, filterInDrawer) { sheet = null } }
+        ui.deleteResult?.let { DeleteResultSheet(it, a, thumbnail) }
+        ui.snackbar?.let { t ->
+            LaunchedEffect(t) { kotlinx.coroutines.delay(SNACKBAR_MS); a.onSnackbarDone() }
+            Snackbar(t, Modifier.align(Alignment.BottomCenter).padding(bottom = DtTheme.sizes.bottomTabs + DtTheme.space.m))
+        }
     }
 }
+
+/** Brief P8i item 4: how long the snackbar stays */
+private const val SNACKBAR_MS = 4000L
 
 // ------------------------------------------------------------------ header, filter bar, bottom bar
 
 @Composable
-private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, confirmDelete: (List<LibraryImage>) -> Unit) {
+private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, openSheet: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
     val c = DtTheme.colors
     val n = ui.selection.size
     val all = ui.rows.map { it.key }
@@ -450,12 +492,15 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, confir
             // brief P8d item 5 / P8f item 4: in multi-select the header says how many, offers select all / invert, and
             // "done" leaves the mode (a single selected photo from a tap keeps the normal header)
             DtText("$n selected", DtTheme.type.label, c.textStrong, Modifier.weight(1f).padding(start = DtTheme.space.s)
-                .semantics { contentDescription = "selection count $n" })
+                .semantics { contentDescription = "selection count $n" }, maxLines = 1)
             // brief P8h item 5: "all", "delete…", ⋮ (the other actions on the selection: the right panel) and ✕ (done)
             Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs), verticalAlignment = Alignment.CenterVertically) {
                 DtTextButton("all", { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) } }, compact = true, enabled = n < ui.rows.size)
-                DtTextButton("delete…", { confirmDelete(ui.actOn) }, compact = true, enabled = n > 0)
-                DtIconButton(DtIcon.More, "actions on selection", c.text, { a.onRight(true) })
+                // brief P8i item 4: delete in the destructive colour with the trash icon
+                DtTextButton("delete…", { confirmDelete(ui.actOn) }, compact = true, enabled = n > 0, icon = DtIcon.Trash, destructive = true)
+                // brief P8i item 2: while a long press selects, the quick sheet is reached from here
+                DtIconButton(DtIcon.More, "actions on selection", c.text,
+                    { if (ui.longPress == app.dtandroid.darkroom.LongPressAction.SELECT && n > 0) openSheet(LtSheet.SelectionMenu) else a.onRight(true) })
                 DtIconButton(DtIcon.Close, "done", c.text, { ui.sel.done().let { a.onSelect(it.keys, it.multi) } })
             }
         } else {
@@ -494,20 +539,56 @@ private fun ThinBar(fraction: Float?, modifier: Modifier = Modifier) {
     }
 }
 
-/** Brief P8h item 4: what a delete left undone, with "sync first" / "delete anyway" for unsynced edits. */
+/**
+ * Brief P8i item 4: what a delete left, as a sheet: "Deleted 5 photos. 2 were not deleted:", each photo with its thumbnail
+ * and why, then "sync them first" and "delete anyway" (asks once more) for unsynced edits, and "keep them". After "sync
+ * them first" finished ([DeleteResult.syncedAgain]): "delete them" / "keep them".
+ */
 @Composable
-private fun DeleteResultBanner(r: DeleteResult, a: LighttableActions) {
+private fun BoxScope.DeleteResultSheet(r: DeleteResult, a: LighttableActions, thumbnail: @Composable (LibraryImage, Modifier) -> Unit) {
     val c = DtTheme.colors
-    Column(Modifier.fillMaxWidth().background(c.raised).padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)
-        .semantics { contentDescription = "delete result" }) {
-        DtText(r.text, DtTheme.type.small, c.text, Modifier.fillMaxWidth(), maxLines = 3)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            if (r.unsynced > 0) {
-                DtTextButton("sync first", a.onDeleteSyncFirst, compact = true)
-                DtTextButton("delete anyway", a.onDeleteAnyway, compact = true)
+    var sure by remember(r) { mutableStateOf(false) }
+    Sheet(if (sure) "delete ${photos(r.unsynced.size)} anyway?" else r.headline, a.onDeleteResultDismiss, DtTheme.sizes.formMaxWidth, footer = {
+        Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.m), verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+            when {
+                sure -> {
+                    DtTextButton("delete anyway", { sure = false; a.onDeleteAnyway() }, Modifier.fillMaxWidth(), icon = DtIcon.Trash, destructive = true)
+                    DtTextButton("cancel", { sure = false }, Modifier.fillMaxWidth())
+                }
+                r.syncedAgain -> {
+                    DtTextButton("delete ${if (r.left.size == 1) "it" else "them"}", a.onDeleteAgain, Modifier.fillMaxWidth(), icon = DtIcon.Trash, destructive = true)
+                    DtTextButton("keep ${if (r.left.size == 1) "it" else "them"}", a.onDeleteResultDismiss, Modifier.fillMaxWidth())
+                }
+                else -> {
+                    if (r.unsynced.isNotEmpty()) {
+                        DtTextButton("sync them first", a.onDeleteSyncFirst, Modifier.fillMaxWidth())
+                        DtTextButton("delete anyway", { sure = true }, Modifier.fillMaxWidth(), destructive = true)
+                    }
+                    DtTextButton("keep them", a.onDeleteResultDismiss, Modifier.fillMaxWidth())
+                }
             }
-            DtTextButton("ok", a.onDeleteResultDismiss, compact = true)
         }
+    }) {
+        if (sure) Note("Their edits not synced to LightPhotoLibrary yet are lost.")
+        for (l in r.left) Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xxs).semantics { contentDescription = "not deleted ${l.photo.fileName}" },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
+            Box(Modifier.size(DtTheme.sizes.versionThumbWidth, DtTheme.sizes.versionThumbHeight).clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
+                .background(c.thumbCell)) { thumbnail(l.photo, Modifier.fillMaxSize()) }
+            Column(Modifier.weight(1f)) {
+                DtText(l.photo.fileName + if (l.photo.version > 0) " · version ${l.photo.version}" else "", DtTheme.type.label, c.textStrong, maxLines = 1)
+                if (!r.syncedAgain) DtText(l.reason, DtTheme.type.small, c.textMuted, maxLines = 2)
+            }
+        }
+    }
+}
+
+/** Brief P8i item 4: a short note over the bottom bar (no action: a delete cannot be undone). */
+@Composable
+private fun Snackbar(text: String, modifier: Modifier) {
+    val c = DtTheme.colors
+    Box(modifier.padding(horizontal = DtTheme.space.panel).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.raised)
+        .padding(horizontal = DtTheme.space.xl, vertical = DtTheme.space.m).semantics { contentDescription = "snackbar" }) {
+        DtText(text, DtTheme.type.label, c.textStrong, maxLines = 2)
     }
 }
 
@@ -728,7 +809,9 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
                     else if (scale < 1f / PINCH_STEP) { scale = 1f; a.onColumns((ui.columns + 1).coerceAtMost(LighttableUi.MAX_COLUMNS)) }
                 }
             }
-        }.semantics { contentDescription = "lighttable grid" },
+        }.dragSelect(ui, a, { p -> state.layoutInfo.visibleItemsInfo.firstOrNull {
+            p.x >= it.offset.x && p.x < it.offset.x + it.size.width && p.y >= it.offset.y && p.y < it.offset.y + it.size.height
+        }?.key as? String }) { state.scrollBy(it) }.semantics { contentDescription = "lighttable grid" },
         state = state,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.sizes.thumbGap),
         verticalArrangement = Arrangement.spacedBy(DtTheme.sizes.thumbGap),
@@ -740,6 +823,81 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
         itemsIndexed(ui.arriving, key = { i, t -> "arriving#$i#${t.label}" }) { _, t -> ArrivingCell(t) }
     }
 }
+
+/**
+ * Brief P8i item 1: drag to select, as Android's gallery apps, while a long press is set to "select": hold a photo still
+ * for the long-press time and it is selected (multi-select starts); without lifting, dragging over other photos selects
+ * the range from the first one ([LtDrag]); near the top or bottom edge the list scrolls by itself. A finger that moves
+ * before the long press is a scroll, as before; a second finger ends the drag (the pinch takes over). The events are
+ * watched before the grid and its cells see them ([PointerEventPass.Initial]) and consumed only once the drag runs, so
+ * the cell's tap does not fire on lifting. [keyAt]: the photo's key at a point of the list; [scrollBy]: scroll it.
+ */
+@Composable
+private fun Modifier.dragSelect(ui: LighttableUi, a: LighttableActions, keyAt: (Offset) -> String?, scrollBy: suspend (Float) -> Unit): Modifier {
+    if (ui.longPress != app.dtandroid.darkroom.LongPressAction.SELECT) return this
+    val now by rememberUpdatedState(ui)
+    val act by rememberUpdatedState(a)
+    val hit by rememberUpdatedState(keyAt)
+    val scroll by rememberUpdatedState(scrollBy)
+    val haptic = LocalHapticFeedback.current
+    val edgeDp = DtTheme.sizes.dragScrollEdge
+    val speedDp = DtTheme.sizes.dragScrollSpeed
+    return pointerInput(Unit) {
+        coroutineScope {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val slop = viewConfiguration.touchSlop
+                // the long press: the one finger stays down and still for the long-press time
+                val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    while (true) {
+                        val ev = awaitPointerEvent(PointerEventPass.Initial)
+                        val ch = ev.changes.firstOrNull { it.id == down.id }
+                        if (ch == null || !ch.pressed || ch.isConsumed || ev.changes.count { it.pressed } > 1 ||
+                            (ch.position - down.position).getDistance() > slop) break
+                    }
+                    true
+                }
+                if (ended != null) return@awaitEachGesture
+                val u = now
+                val start = hit(down.position)?.takeIf { k -> u.rows.any { it.key == k } } ?: return@awaitEachGesture
+                val drag = u.sel.dragStart(u.rows.map { it.key }, start)
+                u.rows.firstOrNull { it.key == start }?.let { act.onTap(it) }
+                var last = start
+                fun over(p: Offset) {
+                    val k = hit(p) ?: return
+                    if (k == last || k !in drag.order) return
+                    last = k
+                    drag.at(k).let { act.onSelect(it.keys, it.multi) }
+                }
+                drag.at(start).let { act.onSelect(it.keys, it.multi) }
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                var pos = down.position
+                val edge = edgeDp.toPx(); val speed = speedDp.toPx()
+                val auto = launch {
+                    while (isActive) {
+                        val v = LtDrag.edgeSpeed(pos.y, size.height.toFloat(), edge, speed)
+                        if (v != 0f) { scroll(v); over(pos) }
+                        delay(AUTO_SCROLL_FRAME_MS)
+                    }
+                }
+                try {
+                    while (true) {
+                        val ev = awaitPointerEvent(PointerEventPass.Initial)
+                        val ch = ev.changes.firstOrNull { it.id == down.id }
+                        if (ev.changes.count { it.pressed } > 1) break
+                        ev.changes.forEach { it.consume() }
+                        if (ch == null || !ch.pressed) break
+                        pos = ch.position
+                        over(pos)
+                    }
+                } finally { auto.cancel() }
+            }
+        }
+    }
+}
+
+/** Brief P8i item 1: the auto-scroll's step while dragging near an edge (about one frame) */
+private const val AUTO_SCROLL_FRAME_MS = 16L
 
 /** Brief P8e item 3: item [i] is shown whole in the grid (not cut at the top or bottom edge). */
 private fun LazyGridState.wholeVisible(i: Int): Boolean = layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.let {
@@ -767,7 +925,18 @@ private fun Modifier.photoClicks(r: LibraryImage, ui: LighttableUi, a: Lighttabl
         onClick = { a.onTap(r); go(ui.sel.tap(r.key)) },
         // in multi-select a second tap is a toggle, not half of a double tap
         onDoubleClick = if (ui.sel.multiActive) null else ({ a.onTap(r); go(ui.sel.doubleTap(r.key)) }),
-        onLongClick = { a.onTap(r); quick(r) },
+        // brief P8i item 2: with "select" the grid's drag selection takes the long press (dragSelect); else per the setting
+        onLongClick = when (ui.longPress) {
+            app.dtandroid.darkroom.LongPressAction.SELECT -> null
+            app.dtandroid.darkroom.LongPressAction.QUICK -> ({ a.onTap(r); quick(r) })
+            app.dtandroid.darkroom.LongPressAction.ACTIONS -> ({
+                a.onTap(r)
+                val sel = if (ui.sel.multiActive && r.key in ui.selection) ui.sel else LtSelection(setOf(r.key))
+                if (sel != ui.sel) a.onSelect(sel.keys, sel.multi)
+                if (RightModule.ACTIONS !in ui.rightModules) a.onRightModule(RightModule.ACTIONS)
+                a.onRight(true)
+            })
+        },
     ).semantics { contentDescription = "photo ${r.fileName}" + (if (r.version > 0) " version ${r.version}" else "") + if (selected) " selected" else "" }
 }
 
@@ -867,7 +1036,9 @@ private fun PhotoRows(ui: LighttableUi, a: LighttableActions, state: LazyListSta
                       quick: (LibraryImage) -> Unit) {
     val c = DtTheme.colors
     if (ui.rows.isEmpty()) { Grid(ui, a, rememberLazyGridState(), thumbnail, quick); return }
-    LazyColumn(Modifier.fillMaxSize().semantics { contentDescription = "lighttable list" }, state) {
+    LazyColumn(Modifier.fillMaxSize().dragSelect(ui, a, { p -> state.layoutInfo.visibleItemsInfo.firstOrNull {
+        p.y >= it.offset && p.y < it.offset + it.size
+    }?.key as? String }) { state.scrollBy(it) }.semantics { contentDescription = "lighttable list" }, state) {
         items(ui.rows, key = { it.key }) { r ->
             val selected = r.key in ui.selection
             Row(
@@ -1209,11 +1380,11 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                         if (!metadataTab) {
                             ButtonGrid(3, listOf(
                                 GridButton("remove", act.isNotEmpty()) { a.onRemove(act) },
-                                GridButton("delete…", act.isNotEmpty()) { confirmDelete(act) },
+                                GridButton("delete…", act.isNotEmpty(), destructive = true) { confirmDelete(act) },
                                 GridButton("duplicate", act.isNotEmpty()) { a.onDuplicate(act) },
                             ))
-                            Note("remove: from the library only, the files stay. delete: the files go to Android's trash where it has one; " +
-                                "photos from LightPhotoLibrary are only removed from this phone.")
+                            Note("remove: from the library only, the files stay. delete: the files are deleted from the phone (no trash, " +
+                                "no undo); photos from LightPhotoLibrary are only removed from this phone.")
                         } else {
                             // brief P8d item 4: the acted-on photos' current values in the accent (mixed: outline), spread over the row
                             Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs),
@@ -1280,7 +1451,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
 }
 
 /** Brief P8g item 3: a button of a module's grid. */
-private class GridButton(val label: String, val enabled: Boolean = true, val onClick: () -> Unit)
+private class GridButton(val label: String, val enabled: Boolean = true, val destructive: Boolean = false, val onClick: () -> Unit)
 
 /** Brief P8g item 3: buttons in [columns] equal columns, as desktop's lighttable modules lay them out. */
 @Composable
@@ -1288,7 +1459,7 @@ private fun ButtonGrid(columns: Int, buttons: List<GridButton>) {
     Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs),
         verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
         for (row in buttons.chunked(columns)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
-            for (b in row) DtTextButton(b.label, b.onClick, Modifier.weight(1f), enabled = b.enabled, compact = true)
+            for (b in row) DtTextButton(b.label, b.onClick, Modifier.weight(1f), enabled = b.enabled, compact = true, destructive = b.destructive)
             repeat(columns - row.size) { Box(Modifier.weight(1f)) }
         }
     }
@@ -1411,9 +1582,16 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             }
         }
         is LtSheet.Quick -> ui.rows.firstOrNull { it.key == s.key }?.let { QuickSheet(it, ui, a, open, close) }
+        // brief P8i item 2: the ⋮ of the "n selected" header while a long press selects
+        LtSheet.SelectionMenu -> Sheet("${ui.selection.size} selected", close, maxW) {
+            val first = ui.rows.firstOrNull { it.key in ui.selection }
+            SheetItem("rating, labels, tags…", first != null) { first?.let { open(LtSheet.Quick(it.key)) } }
+            SheetItem("actions on selection…", true) { close(); a.onRight(true) }
+        }
         LtSheet.Confirm -> Sheet("delete ${pendingDelete.size} image(s)?", close, maxW) {
-            Note("The files go to Android's trash where the phone has one, else they are deleted. Photos from LightPhotoLibrary are only removed from this phone.")
-            SheetItem("delete", true) { a.onDelete(pendingDelete); close() }
+            // brief P8i item 4: the folders' files are deleted (File.delete: no MediaStore entry, so no Android trash), no undo
+            Note("The files are deleted from the phone; this cannot be undone. Photos from LightPhotoLibrary are only removed from this phone.")
+            SheetItem("delete", true, destructive = true) { a.onDelete(pendingDelete); close() }
             SheetItem("cancel", true) { close() }
         }
         LtSheet.Discard -> Sheet("discard the history of ${ui.actOn.size} image(s)?", close, maxW) {
@@ -1605,7 +1783,8 @@ private fun BoxScope.QuickSheet(photo: LibraryImage, ui: LighttableUi, a: Lightt
             DtTextButton("tag…", { open(LtSheet.NewTag(targets.map { it.key }.toSet())) }, compact = true)
         }
         Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
-            DtTextButton("select", { ui.sel.enterMulti(photo.key).let { a.onSelect(it.keys, it.multi) }; close() },
+            // brief P8i item 3: "select more" (the photo is already the one acted on; this starts multi-select)
+            DtTextButton("select more", { ui.sel.enterMulti(photo.key).let { a.onSelect(it.keys, it.multi) }; close() },
                 Modifier.weight(1f).semantics { contentDescription = "select ${photo.fileName}" })
             DtTextButton("open", { close(); ui.sel.doubleTap(photo.key).first.let { a.onSelect(it.keys, it.multi) }; a.onOpen(photo) },
                 Modifier.weight(1f), enabled = !ui.sel.multiActive)

@@ -97,7 +97,7 @@ fun SheetSection(label: String) {
 }
 
 @Composable
-fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, onClick: () -> Unit) {
+fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, destructive: Boolean = false, onClick: () -> Unit) {
     val c = DtTheme.colors
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(c.header))
@@ -108,6 +108,7 @@ fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, onClic
         ) {
             DtText(label, DtTheme.type.body, when {
                 !enabled -> c.textDisabled
+                destructive -> c.destructive
                 selected -> c.textBright
                 else -> c.textStrong
             })

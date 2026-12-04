@@ -131,7 +131,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                     GroupHeader(g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
                     if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.m)) {
                         when (g) {
-                            SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions)
+                            SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions) { list = it }
                             SettingsGroup.LIBRARY -> LibraryGroup(ui, actions) { list = it }
                             SettingsGroup.LPL -> LplGroup(ui, actions)
                             SettingsGroup.PROCESSING -> ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
@@ -159,7 +159,7 @@ private fun GroupHeader(label: String, open: Boolean, onToggle: () -> Unit) =
     DtSectionHeader(label, open, "group $label ${if (open) "open" else "closed"}", onToggle)
 
 @Composable
-private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions) {
+private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
     SubHeading("look")
     SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } })
     Note("darktable: the look and darkroom of the desktop application. " +
@@ -178,6 +178,16 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions) {
         "The quick access panel is part of each layout.")
     SubHeading("lighttable start view")
     Line("last collection")
+    // brief P8i item 2: what a long press on a photo does in the lighttable
+    SubHeading("lighttable")
+    Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+        val lp = app.dtandroid.darkroom.LongPressAction.entries
+        ListControl("long press on a photo", ui.prefs.longPress.label, true) {
+            choose(SettingsList("long press on a photo", lp.map { it.label }, lp.indexOf(ui.prefs.longPress)) { i -> a.onPrefs { it.copy(longPress = lp[i]) } })
+        }
+    }
+    Note("select: the photo is selected; keep the finger down and drag over other photos to select them too. " +
+        "The quick sheet (rating, labels, tags) is then in the ⋮ of the \"n selected\" header.")
 }
 
 @Composable
