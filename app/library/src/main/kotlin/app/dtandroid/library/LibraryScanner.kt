@@ -40,6 +40,8 @@ class LibraryScanner(
      * already in it stay (and are kept up to date)
      */
     private val rawOnly: () -> Boolean = { false },
+    /** brief P9d: the NAS folder of the LightPhotoLibrary photo held in the directory (null = not known); only asked for LPL sources */
+    private val nasFolderOf: (File) -> String? = { null },
 ) {
     data class Result(val files: Int, val added: Int, val updated: Int, val removed: Int, val unchanged: Int, val ms: Long) {
         operator fun plus(o: Result) = Result(files + o.files, added + o.added, updated + o.updated, removed + o.removed, unchanged + o.unchanged, ms + o.ms)
@@ -73,6 +75,7 @@ class LibraryScanner(
                 }
                 if (sdir != dir) for (f in sdir.listFiles().orEmpty()) if (f.isFile && f.name.endsWith(".xmp")) xmps[f.name] = f
                 val versions = versionsOf(images.keys, xmps.keys)
+                val nasFolder = if (source is PhotoSourceKind.Lpl) nasFolderOf(dir) else null
                 for ((name, file) in images) {
                     if (ignoreNonRaw && !RawFormats.isRaw(name) && (file.path to 0) !in known) continue
                     files++
@@ -86,7 +89,7 @@ class LibraryScanner(
                         val key = file.path to n
                         seen += key
                         val old = known[key]
-                        if (old != null && old.size == size && old.fileMtime == mtime && old.xmpMtime == xmpMtime) { unchanged++; continue }
+                        if (old != null && old.size == size && old.fileMtime == mtime && old.xmpMtime == xmpMtime && old.nasFolder == nasFolder) { unchanged++; continue }
                         // EXIF: from the row when the file itself did not change, else read once per file
                         val sameFile = old != null && old.size == size && old.fileMtime == mtime && old.exifRead
                         val e = when {
@@ -102,7 +105,7 @@ class LibraryScanner(
                             aperture = e?.aperture, exposureTime = e?.exposureTime, iso = e?.iso, width = e?.width, height = e?.height,
                             rating = x?.rating ?: DEFAULT_RATING_WITHOUT_XMP, colorLabels = x?.colorLabels ?: 0, tags = x?.tags.orEmpty(),
                             title = x?.title, description = x?.description, edited = x?.edited == true, source = source,
-                            added = old?.added ?: now(), exifRead = e != null || old?.exifRead == true,
+                            added = old?.added ?: now(), exifRead = e != null || old?.exifRead == true, nasFolder = nasFolder,
                         ))
                         if (old == null) added++ else updated++
                     }

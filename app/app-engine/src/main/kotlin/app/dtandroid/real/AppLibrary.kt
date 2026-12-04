@@ -16,6 +16,8 @@ import app.dtandroid.library.LibraryImage
 import app.dtandroid.library.LibraryIndex
 import app.dtandroid.library.LibraryScanner
 import app.dtandroid.library.PhotoSourceKind
+import app.dtandroid.library.ThumbCachePolicy
+import app.dtandroid.library.XmpReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,7 +47,7 @@ object AppLibrary {
         if (AppHost.settings.values.value.writeXmpNextToPhoto) dir else File(sidecars, hash(dir.path))
 
     val scanner: LibraryScanner by lazy { LibraryScanner(index, AndroidExif, sidecarFolder = ::sidecarFolder,
-        rawOnly = { AppHost.settings.values.value.ignoreNonRaw }) }
+        rawOnly = { AppHost.settings.values.value.ignoreNonRaw }, nasFolderOf = { Lpl.host.nasFolderOf(it) }) }
 
     /** Whether the app may read and write files in place: Android's "all files access" (Android 11 and later). */
     fun allFilesAccess(): Boolean = Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()
@@ -103,7 +105,11 @@ object AppLibrary {
      * the app's own folders (copied photos, LightPhotoLibrary's), which are small and change without the user's folders
      * changing: an index row whose file went (a photo removed, a batch that arrived) is never shown from a stale index.
      */
-    fun onAppOpen() = if (AppHost.settings.values.value.checkFoldersOnOpen) rescan() else rescan(ownOnly = true)
+    fun onAppOpen() {
+        if (AppHost.settings.values.value.checkFoldersOnOpen) rescan() else rescan(ownOnly = true)
+        // brief P9d: photos taken before the app kept their NAS folder: asked for it once, then the scan names their film rolls
+        AppEngine.scope.launch(Dispatchers.IO) { if (Lpl.host.backfillFolders() > 0) rescan(ownOnly = true) }
+    }
 
     fun addFolder(path: String) {
         AppEngine.scope.launch(Dispatchers.IO) { index.addFolder(path); rescan() }
@@ -314,23 +320,35 @@ object AppLibrary {
 
     private val thumbDir get() = File(app.cacheDir, "library-thumbs")
 
-    private fun thumbFile(img: LibraryImage) = File(thumbDir, hash("${img.path}|${img.version}|${img.xmpMtime}|${img.fileMtime}|$THUMB_FORMAT") + ".jpg")
+    private fun thumbFile(img: LibraryImage, xmp: File) = File(thumbDir, hash(ThumbCachePolicy.key(
+        img.path, img.version, if (xmp.isFile) xmp.lastModified() else 0L, if (xmp.isFile) xmp.length() else 0L, File(img.path).lastModified())) + ".jpg")
+
+    /** A thumbnail and whether it is the final one (brief P9d: an edited photo's placeholder is not; ask again later). */
+    class Thumb(val bitmap: Bitmap?, val final: Boolean)
+
+    suspend fun thumbnail(img: LibraryImage): Bitmap? = thumbnailResult(img).bitmap
 
     /**
      * A thumbnail of [img]: the embedded preview for a photo without history (fast); for an edited one the engine's
-     * picture, rendered in the background. Cached on disk keyed by path, version and the sidecar's time; the cache is
-     * kept under the size set in Settings › library.
+     * picture of the current edit, rendered in the background. Cached on disk keyed by the files as they are now (path,
+     * version, the sidecar's time and size, the photo's time: [ThumbCachePolicy]), not by the index row, which can lag
+     * behind the files after an edit; whether the photo is edited is read from the sidecar itself. When the engine cannot
+     * render yet (it starts after the list), the embedded preview is only a placeholder: it is not kept, and [Thumb.final]
+     * is false so the caller asks again. The cache is kept under the size set in Settings › library.
      */
-    suspend fun thumbnail(img: LibraryImage): Bitmap? = withContext(Dispatchers.IO) {
-        val f = thumbFile(img)
-        if (f.isFile) return@withContext BitmapFactory.decodeFile(f.path)?.also { f.setLastModified(System.currentTimeMillis()) }
-        val bmp = if (!img.edited) embedded(File(img.path)) else rendered(img)
-        if (bmp != null) {
+    suspend fun thumbnailResult(img: LibraryImage): Thumb = withContext(Dispatchers.IO) {
+        val xmp = File(img.xmpPath)
+        val f = thumbFile(img, xmp)
+        if (f.isFile) BitmapFactory.decodeFile(f.path)?.let { f.setLastModified(System.currentTimeMillis()); return@withContext Thumb(it, true) }
+        val edited = if (xmp.isFile) runCatching { XmpReader.read(xmp)?.edited }.getOrNull() ?: img.edited else false
+        val engine = if (edited) rendered(img) else null
+        val bmp = engine ?: embedded(File(img.path))
+        if (bmp != null && ThumbCachePolicy.mayStore(edited, engine != null)) {
             thumbDir.mkdirs()
             runCatching { f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, THUMB_QUALITY, it) } }
             trimThumbs()
         }
-        bmp
+        Thumb(bmp, ThumbCachePolicy.isFinal(edited, engine != null))
     }
 
     private fun embedded(raw: File): Bitmap? = uprightThumbnail(raw)
@@ -357,15 +375,18 @@ object AppLibrary {
         BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s })
     }.getOrNull()
 
+    /** The engine's picture of the photo's current edit; null when the engine is not ready or cannot render it. */
     private suspend fun rendered(img: LibraryImage): Bitmap? {
-        if (AppHost.engineReady(10_000) == null) return embedded(File(img.path))
+        if (AppHost.engineReady(10_000) == null) return null
         return runCatching {
-            val pic = AppHost.controller.withPhotoSession(img.path, img.xmpPath) { e -> e.renderPreview(THUMB_SIZE) } ?: return embedded(File(img.path))
+            val pic = AppHost.controller.withPhotoSession(img.path, img.xmpPath) { e -> e.renderPreview(THUMB_SIZE) } ?: return null
+            // the darkroom's filmstrip shows the same picture (brief P9d)
+            runCatching { AppHost.thumbs.store(item(img), pic) }
             val px = IntArray(pic.width * pic.height)
             val b = pic.rgba
             for (i in px.indices) px[i] = (0xFF shl 24) or ((b[i * 4].toInt() and 0xFF) shl 16) or ((b[i * 4 + 1].toInt() and 0xFF) shl 8) or (b[i * 4 + 2].toInt() and 0xFF)
             Bitmap.createBitmap(px, pic.width, pic.height, Bitmap.Config.ARGB_8888)
-        }.getOrNull() ?: embedded(File(img.path))
+        }.getOrNull()
     }
 
     private fun trimThumbs() {
@@ -380,6 +401,4 @@ object AppLibrary {
 
     private const val THUMB_SIZE = 384
     private const val THUMB_QUALITY = 85
-    /** Brief P8c: thumbnails cached before this were not turned by the EXIF orientation; a new key drops them. */
-    private const val THUMB_FORMAT = "upright1"
 }

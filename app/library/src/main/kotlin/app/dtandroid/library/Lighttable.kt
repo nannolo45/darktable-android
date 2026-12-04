@@ -47,7 +47,7 @@ enum class CollectionKind(val key: String, val label: String, val group: Collect
 
     /** The values a photo has for this property (what the value list counts; dates as `YYYY:MM:DD`). */
     fun valuesOf(img: LibraryImage): List<String> = when (this) {
-        FILM_ROLL, FOLDER -> listOf(img.folder)
+        FILM_ROLL, FOLDER -> listOf(img.rollFolder)
         FILENAME -> listOf(img.fileName)
         FORMAT -> listOf(img.format)
         TAG -> img.tags
@@ -108,7 +108,9 @@ enum class RuleMode(val key: String, val label: String, val word: String) {
  */
 data class CollectionRule(val kind: CollectionKind, val value: String = "", val mode: RuleMode = RuleMode.AND) {
     fun matches(img: LibraryImage): Boolean = when (kind) {
-        CollectionKind.FOLDER -> value.isEmpty() || img.folder == value || img.folder.startsWith("$value/")
+        // brief P9d: a collection saved before it holds the photo's directory on the phone: still found
+        CollectionKind.FOLDER -> value.isEmpty() || img.rollFolder.let { it == value || it.startsWith("$value/") } || img.folder == value || img.folder.startsWith("$value/")
+        CollectionKind.FILM_ROLL -> value.isEmpty() || img.rollFolder == value || img.folder == value
         CollectionKind.DATE_TAKEN -> img.dateTaken?.let { dateMatches(it, value) } == true
         CollectionKind.IMPORT_DATE, CollectionKind.MODIFIED -> kind.valuesOf(img).firstOrNull()?.let { dateMatches(it, value) } == true
         CollectionKind.TAG -> if (value.isEmpty()) img.tags.isNotEmpty() else img.tags.any { it == value || it.startsWith("$value|") }
@@ -273,7 +275,7 @@ data class FilterRule(
             else -> img.format.equals(value, ignoreCase = true)
         }
         FilterProp.TEXT -> value.isBlank() || value.trim().split(Regex("\\s+")).all { w ->
-            listOfNotNull(img.fileName, img.folder, img.title, img.description, img.camera, img.lens).any { it.contains(w, ignoreCase = true) } ||
+            listOfNotNull(img.fileName, img.rollFolder, img.title, img.description, img.camera, img.lens).any { it.contains(w, ignoreCase = true) } ||
                 img.tags.any { it.contains(w, ignoreCase = true) }
         }
         FilterProp.DATE_TAKEN -> value.isEmpty() || CollectionRule(CollectionKind.DATE_TAKEN, value).matches(img)
@@ -471,7 +473,7 @@ data class FolderNode(val path: String, val name: String, val count: Int, val ch
 
 fun folderTree(rows: List<LibraryImage>, roots: List<String>): List<FolderNode> {
     val counts = HashMap<String, Int>()
-    for (r in rows) if (r.version == 0) counts[r.folder] = (counts[r.folder] ?: 0) + 1
+    for (r in rows) if (r.version == 0) counts[r.rollFolder] = (counts[r.rollFolder] ?: 0) + 1
     fun node(path: String): FolderNode {
         val prefix = "$path/"
         val direct = counts.keys.filter { it.startsWith(prefix) }.map { prefix + it.removePrefix(prefix).substringBefore('/') }.distinct().sorted()

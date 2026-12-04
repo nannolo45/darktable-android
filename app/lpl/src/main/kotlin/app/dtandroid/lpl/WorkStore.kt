@@ -51,6 +51,10 @@ data class PhotoRecord(
     val deletedVersions: List<Int> = emptyList(),
     /** R17: the version LPL shows for the photo (its cover); 0 = the photo's own edit */
     val cover: Int = 0,
+    /** brief P9d: the NAS folder of the photo (its `relpath` without the file name; "" = the top level); null = not known yet */
+    val nasDir: String? = null,
+    /** brief P9d (R21): where the photo was last sent from in LightPhotoLibrary (`Grecia/Athens/Bnw/02`); null = never sent with a place */
+    val place: String? = null,
 ) {
     val key get() = server to id
 
@@ -136,6 +140,8 @@ class WorkStore(val root: File) {
         r.lastEdit?.let { put("last_edit", it.toJson()) }
         if (r.versionsCap) put("versions_cap", true)
         if (r.cover != 0) put("cover", r.cover)
+        r.nasDir?.let { put("nas_dir", it) }
+        r.place?.let { put("place", it) }
         if (r.versions.isNotEmpty()) put("versions", kotlinx.serialization.json.buildJsonArray {
             for (v in r.versions) add(buildJsonObject {
                 put("n", v.n); put("synced_hash", v.syncedHash); put("read_only", v.readOnly); put("preview_pending", v.previewPending); if (v.posting) put("posting", true)
@@ -165,6 +171,8 @@ class WorkStore(val root: File) {
             versionsCap = o["versions_cap"].bool() ?: false,
             deletedVersions = o["deleted_versions"].arr().orEmpty().mapNotNull { it.long()?.toInt() },
             cover = o["cover"].long()?.toInt() ?: 0,
+            nasDir = o["nas_dir"].str(),
+            place = o["place"].str(),
         )
     }
 

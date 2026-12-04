@@ -32,7 +32,9 @@ interface ThumbnailStore {
  * rendered again, which the app does in the background when the engine is free.
  */
 class FileThumbnailStore(private val dir: File) : ThumbnailStore {
-    private fun file(item: SeriesItem) = File(dir, item.fileName + ".thumb")
+    // brief P9d: the photo's path is part of the name (file names repeat across folders; the library's photos are many)
+    private fun stem(item: SeriesItem) = item.fileName + "." + Integer.toHexString(item.rawPath.hashCode())
+    private fun file(item: SeriesItem) = File(dir, stem(item) + ".thumb")
 
     override fun load(item: SeriesItem): RenderedImage? {
         val f = file(item)
@@ -56,8 +58,8 @@ class FileThumbnailStore(private val dir: File) : ThumbnailStore {
         return !f.isFile || (xmp.isFile && xmp.lastModified() > f.lastModified())
     }
 
-    override fun loadPicture(item: SeriesItem): RenderedImage? = RgbaFile.read(File(dir, item.fileName + ".picture"))
-    override fun storePicture(item: SeriesItem, image: RenderedImage) = RgbaFile.write(File(dir, item.fileName + ".picture"), image)
+    override fun loadPicture(item: SeriesItem): RenderedImage? = RgbaFile.read(File(dir, stem(item) + ".picture"))
+    override fun storePicture(item: SeriesItem, image: RenderedImage) = RgbaFile.write(File(dir, stem(item) + ".picture"), image)
 
     override fun store(item: SeriesItem, image: RenderedImage) {
         dir.mkdirs()

@@ -227,6 +227,11 @@ object LplBridge : LplHost {
     override fun photoRoots(): List<Pair<File, String>> =
         LplLocal.work.root.listFiles().orEmpty().filter { it.isDirectory }.map { it to it.name }
 
+    override fun nasFolderOf(dir: File): String? = agent.nasFolderOf(dir)
+
+    override suspend fun backfillFolders(): Int =
+        LplLocal.servers.list().sumOf { s -> runCatching { agent.backfillNasDirs(s.origin) }.getOrDefault(0) }
+
     override fun photosOnPhone(): List<SeriesItem> =
         agent.photos.value.filter { LplLocal.work.hasRaw(it) }.map { LplLocal.itemFor(it.server, it.id) }
 

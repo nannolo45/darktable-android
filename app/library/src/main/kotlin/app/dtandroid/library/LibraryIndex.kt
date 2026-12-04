@@ -71,7 +71,15 @@ data class LibraryImage(
     val added: Long = 0,
     /** EXIF was read (from the file, or from the engine when the file had none it could read) */
     val exifRead: Boolean = false,
-)
+    /**
+     * brief P9d: for a LightPhotoLibrary photo, the NAS folder it lies in (the path relative to the NAS root, `2026/2026-11-28_Safelight`),
+     * as the lighttable shows its folder and film roll; null = not known (yet) or not an LPL photo: [folder] is shown then.
+     */
+    val nasFolder: String? = null,
+) {
+    /** What the lighttable shows and collects as the photo's folder; its last part is the film roll's name (brief P9d). */
+    val rollFolder: String get() = nasFolder ?: folder
+}
 
 /**
  * Brief P8a: the library index in SQLite: one row per image and version, the folders the user added. The scan
@@ -89,6 +97,8 @@ class LibraryIndex(private val db: Sql) {
             tags TEXT NOT NULL DEFAULT '', title TEXT, description TEXT, edited INTEGER NOT NULL DEFAULT 0,
             source TEXT NOT NULL, added INTEGER NOT NULL, exif_read INTEGER NOT NULL DEFAULT 0,
             UNIQUE(path, version))""")
+        // brief P9d: a column added to indexes made before it
+        if (db.query("PRAGMA table_info(images)") { it.string(1) }.none { it == "nas_folder" }) db.exec("ALTER TABLE images ADD COLUMN nas_folder TEXT")
         db.exec("CREATE INDEX IF NOT EXISTS images_folder ON images(folder)")
         db.exec("CREATE TABLE IF NOT EXISTS folders (path TEXT PRIMARY KEY, added INTEGER NOT NULL)")
         db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
@@ -136,7 +146,7 @@ class LibraryIndex(private val db: Sql) {
         val values = listOf(img.xmpPath, img.folder, img.fileName, img.format, img.size, img.fileMtime, img.xmpMtime,
             img.dateTaken, img.camera, img.lens, img.focalLength, img.aperture, img.exposureTime, img.iso, img.width, img.height,
             img.rating, img.colorLabels, img.tags.joinToString(TAG_SEPARATOR), img.title, img.description, if (img.edited) 1 else 0,
-            img.source.key, added, if (img.exifRead) 1 else 0)
+            img.source.key, added, if (img.exifRead) 1 else 0, img.nasFolder)
         if (old != null) db.exec("UPDATE images SET ${SET_COLUMNS.joinToString(", ") { "$it = ?" }} WHERE id = ?", values + old.id)
         else db.exec("INSERT INTO images (path, version, ${SET_COLUMNS.joinToString(", ")}) VALUES (?, ?${", ?".repeat(SET_COLUMNS.size)})",
             listOf(img.path, img.version) + values)
@@ -156,7 +166,7 @@ class LibraryIndex(private val db: Sql) {
         exposureTime = r.double(15), iso = r.long(16)?.toInt(), width = r.long(17)?.toInt(), height = r.long(18)?.toInt(),
         rating = r.long(19)!!.toInt(), colorLabels = r.long(20)!!.toInt(),
         tags = r.string(21)!!.split(TAG_SEPARATOR).filter { it.isNotEmpty() }, title = r.string(22), description = r.string(23),
-        edited = r.long(24) == 1L, source = PhotoSourceKind.of(r.string(25)!!), added = r.long(26)!!, exifRead = r.long(27) == 1L,
+        edited = r.long(24) == 1L, source = PhotoSourceKind.of(r.string(25)!!), added = r.long(26)!!, exifRead = r.long(27) == 1L, nasFolder = r.string(28),
     )
 
     companion object {
@@ -164,10 +174,10 @@ class LibraryIndex(private val db: Sql) {
         private const val TAG_SEPARATOR = "\n"
         private val SET_COLUMNS = listOf("xmp_path", "folder", "file_name", "format", "size", "file_mtime", "xmp_mtime", "date_taken",
             "camera", "lens", "focal_length", "aperture", "exposure_time", "iso", "width", "height", "rating", "color_labels", "tags",
-            "title", "description", "edited", "source", "added", "exif_read")
+            "title", "description", "edited", "source", "added", "exif_read", "nas_folder")
         private const val COLUMNS = "id, path, version, xmp_path, folder, file_name, format, size, file_mtime, xmp_mtime, date_taken, " +
             "camera, lens, focal_length, aperture, exposure_time, iso, width, height, rating, color_labels, tags, title, description, " +
-            "edited, source, added, exif_read"
+            "edited, source, added, exif_read, nas_folder"
 
         private fun like(s: String) = s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     }

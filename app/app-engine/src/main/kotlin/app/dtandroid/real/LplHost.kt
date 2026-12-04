@@ -65,6 +65,12 @@ interface LplHost {
     /** Folders of LPL photos on the phone with their server key, for the library's scan (`lpl:<key>` sources). */
     fun photoRoots(): List<Pair<File, String>>
 
+    /** Brief P9d: the NAS folder of the LPL photo held in this directory (null = unknown); the lighttable shows it as folder and film roll. */
+    fun nasFolderOf(dir: File): String?
+
+    /** Brief P9d: photos taken before the app kept their NAS folder ask LightPhotoLibrary for it (when it is reachable); how many got one. */
+    suspend fun backfillFolders(): Int
+
     /** LPL photos on the phone as darkroom items (their thumbnails are kept fresh by the app). */
     fun photosOnPhone(): List<SeriesItem>
 
