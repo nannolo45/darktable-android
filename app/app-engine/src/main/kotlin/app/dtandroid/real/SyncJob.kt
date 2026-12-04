@@ -25,14 +25,14 @@ class SyncJob : JobService() {
         if (!LplBridge.on) return false
         running = AppEngine.scope.launch {
             // brief P2i: with automatic syncing off the job sends nothing (and is not scheduled again)
-            val done = runCatching { AppHost.agent.syncPendingAutomatically() ?: true }.getOrDefault(false)
+            val done = runCatching { LplLocal.agent.syncPendingAutomatically() ?: true }.getOrDefault(false)
             // brief P3l: shared styles, presets and layouts with the same pass (it sends nothing while automatic sync is off)
             // brief P6j: an update chosen in the review sheet that stopped goes on here too; the job comes back until it is done
-            val sharedDone = runCatching { AppHost.agent.shared.passAll(); !AppHost.agent.shared.hasJob() }.getOrDefault(false)
+            val sharedDone = runCatching { LplLocal.agent.shared.passAll(); !LplLocal.agent.shared.hasJob() }.getOrDefault(false)
             // brief P6b: the LUT folder with the same pass (nothing while automatic sync is off)
-            runCatching { AppHost.agent.luts.passAll() }
+            runCatching { LplLocal.agent.luts.passAll() }
             // brief P3i: exports that waited for their server go out with the sync (asked for by the user, so also with automatic syncing off)
-            val exported = runCatching { AppHost.agent.sendQueuedExports(); AppHost.agent.queuedExports() == 0 }.getOrDefault(false)
+            val exported = runCatching { LplLocal.agent.sendQueuedExports(); LplLocal.agent.queuedExports() == 0 }.getOrDefault(false)
             jobFinished(params, !(done && exported && sharedDone))
         }
         return true
@@ -81,7 +81,7 @@ class SyncJob : JobService() {
             // brief P2i: the background job is the app syncing by itself: not while automatic syncing is off
             AppHost.init(ctx.applicationContext as android.app.Application)
             if (!LplBridge.on) return
-            if (!AppHost.agent.autoSync && AppHost.agent.queuedExports() == 0) return
+            if (!LplLocal.agent.autoSync && LplLocal.agent.queuedExports() == 0) return
             val js = ctx.getSystemService(JobScheduler::class.java) ?: return
             val info = JobInfo.Builder(ID, ComponentName(ctx, SyncJob::class.java))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)

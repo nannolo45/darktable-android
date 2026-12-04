@@ -71,6 +71,8 @@ class PhoneExportScreenshots : P3gExportScreens() {
         fileName = "IMG_0001.RAF", step = ExportJob.STEP_LPL, photoFraction = 0.85))
     @Test fun lplDisabledDarktable() = lplShot("lpl-disabled", Skin.DARKTABLE, LplOffer.Unavailable("the server has not answered yet: try again in a moment"), null)
     @Test fun lplDisabledModern() = lplShot("lpl-disabled", Skin.MODERN, LplOffer.Unavailable("this photo did not come from LightPhotoLibrary"), null)
+    // brief P9a: no LightPhotoLibrary bridge: the destination is not listed and a remembered choice of it falls back
+    @Test fun lplHiddenModern() = lplShot("lpl-hidden", Skin.MODERN, LplOffer.Hidden, null)
 
     private fun doneJob() = ExportJob(ExportPhase.DONE, ExportTarget.DEVICE, total = 1, finished = 1,
         message = "1 photo · exported to Pictures/darktable on this device")

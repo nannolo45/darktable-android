@@ -38,7 +38,7 @@ import kotlinx.serialization.json.buildJsonObject
  */
 @Composable
 fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit, onImportStyles: () -> Unit = {},
-                   onOpenInLpl: (app.dtandroid.lpl.ServerOrigin, Long) -> Unit = { _, _ -> }) {
+                   onOpenInLpl: (String) -> Unit = {}) {
     val lib by AppLibrary.state.collectAsState()
     val host = AppHost.lighttable
     val st by host.state.collectAsState()
@@ -68,56 +68,27 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
             "description" to act.map { it.description.orEmpty() }.distinct().singleOrNull(),
         )
     }
-    // brief P8h item 6: nothing of LightPhotoLibrary while its bridge add-on is off
-    val bridge by LplBridge.enabled.collectAsState()
-    val lplWaiting = remember(all, bridge) {
-        if (!bridge) emptySet() else all.filter { it.source is PhotoSourceKind.Lpl }.filter { r ->
-            AppHost.lplPhotoOf(AppLibrary.item(r))?.let { (o, id) -> AppHost.agent.record(o, id)?.let { AppHost.agent.isDirty(it) } } == true
-        }.map { it.key }.toSet()
+    // brief P8h item 6: nothing of LightPhotoLibrary while its bridge add-on is off; brief P9a: all of it from the bridge's host
+    val bridge by Lpl.host.enabled.collectAsState()
+    val lpl by Lpl.host.status.collectAsState()
+    val lplWaiting = remember(all, lpl.waiting, bridge) {
+        if (!bridge) emptySet() else all.filter { it.source is PhotoSourceKind.Lpl && AppLibrary.item(it).rawPath in lpl.waiting }.map { it.key }.toSet()
     }
-    // brief P8d item 1: what the removed photo list showed: LightPhotoLibrary's status line with "sync now" (only when
-    // a server is set up), the result of "open photos", the shared styles banner and its review sheet
-    val agentPhotos by vm.agent.photos.collectAsState()
-    val agentErrors by vm.agent.lastError.collectAsState()
-    val retrying by vm.agent.retrying.collectAsState()
-    val online by AppHost.online.collectAsState()
-    val autoSync by vm.agent.settings.autoSync.collectAsState()
+    val arrivedOutside by LplArrivals.outside.collectAsState()
     val copied by vm.library.collectAsState()
-    // brief P8h items 1 and 2: what comes in and goes out, for the module, the strip and the arriving tiles
-    val batches by vm.agent.batches.collectAsState()
-    val downloads by vm.agent.progress.collectAsState()
-    val steps by vm.agent.steps.collectAsState()
-    val incoming = remember(batches, downloads, agentPhotos, bridge) { if (bridge) LplBridge.incoming(batches, downloads, agentPhotos) else null }
-    val outgoing = remember(steps, agentPhotos, bridge) { if (bridge) LplBridge.outgoing(steps, agentPhotos) else emptyList() }
-    val arrivedOutside by LplBridge.arrivedOutside.collectAsState()
-    val lplBase = remember(agentPhotos, agentErrors, retrying, online, autoSync, bridge) {
-        if (!bridge) null else vm.servers.list().firstOrNull()?.let { srv ->
-            val mine = agentPhotos.filter { it.server == srv.origin }
-            val waiting = mine.count { vm.agent.isDirty(it) || it.status == app.dtandroid.lpl.PhotoStatus.DIRTY || it.previewPending }
-            val conn = app.dtandroid.lpl.LinkWords.connection(agentErrors[srv.origin], srv.origin in agentErrors, retrying[srv.origin], online,
-                workWaiting = waiting > 0 || vm.agent.queuedExports() > 0 || mine.any { it.status == app.dtandroid.lpl.PhotoStatus.DOWNLOADING })
-            app.dtandroid.darkroom.ui.LplLine(
-                app.dtandroid.darkroom.ui.SyncWords.serverLine(srv.deviceName, if (srv.keyRevoked) app.dtandroid.lpl.LinkWords.KEY_REVOKED else conn, waiting, autoSync),
-                if (srv.keyRevoked) app.dtandroid.darkroom.HostAction("enter password") { vm.showServerForm() }
-                else app.dtandroid.darkroom.HostAction("sync now", enabled = mine.isNotEmpty()) { vm.syncAll() },
-                // brief P8g item 2: the status dot
-                when {
-                    srv.keyRevoked || agentErrors[srv.origin] != null -> app.dtandroid.darkroom.ui.LplState.PROBLEM
-                    waiting > 0 -> app.dtandroid.darkroom.ui.LplState.WAITING
-                    else -> app.dtandroid.darkroom.ui.LplState.OK
-                },
-            )
-        }
+    // brief P8d item 1: LightPhotoLibrary's status line with "sync now" (only when a server is set up)
+    val lplLine = if (!bridge) null else lpl.line?.let { l ->
+        app.dtandroid.darkroom.ui.LplLine(
+            l.text,
+            when (l.action) {
+                LplLineAction.ENTER_PASSWORD -> app.dtandroid.darkroom.HostAction("enter password", enabled = l.actionEnabled) { vm.showServerForm() }
+                LplLineAction.SYNC_NOW -> app.dtandroid.darkroom.HostAction("sync now", enabled = l.actionEnabled) { Lpl.host.syncAll() }
+            },
+            l.state,
+        ).copy(incoming = lpl.incoming, outgoing = lpl.outgoing, notSynced = lpl.notSynced)
     }
-    val notSynced = remember(agentPhotos, bridge) {
-        if (!bridge) 0 else agentPhotos.count { vm.agent.isDirty(it) || it.status == app.dtandroid.lpl.PhotoStatus.DIRTY }
-    }
-    val lplLine = lplBase?.let { LplBridge.line(it, incoming, outgoing, notSynced) }
-    val sharedViews by vm.agent.shared.views.collectAsState()
-    val review by vm.sharedReview.collectAsState()
-    val bannerOf = if (!bridge) null else vm.servers.list().firstNotNullOfOrNull { srv ->
-        sharedViews[srv.origin]?.takeIf { it.active }?.let { v -> app.dtandroid.darkroom.ui.SharedUi.banner(v)?.let { srv.origin to (it to v.waiting.isNotEmpty()) } }
-    }
+    // brief P3l / P6j: the shared styles banner and its review sheet (LightPhotoLibrary's own screens)
+    val sharedBanner = if (!bridge) null else lplSharedBanner(vm)
     val reveal by vm.revealDarkroom.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
     val grid = rememberLazyGridState()
@@ -150,8 +121,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     LaunchedEffect(syncThenDelete) {
         val list = syncThenDelete
         if (list.isEmpty()) return@LaunchedEffect
-        // the agent's own state, looked at once a second (lplWaiting is only worked out again when the rows change)
-        while (list.any { r -> AppHost.lplPhotoOf(AppLibrary.item(r))?.let { (o, id) -> AppHost.agent.record(o, id)?.let { AppHost.agent.isDirty(it) } } == true })
+        // the bridge's own state, looked at once a second (lplWaiting is only worked out again when the rows change)
+        while (list.any { r -> AppLibrary.item(r).rawPath in Lpl.host.status.value.waiting })
             kotlinx.coroutines.delay(1000)
         deleteLeft = app.dtandroid.darkroom.ui.DeleteResult(0, list.map { app.dtandroid.darkroom.ui.DeleteLeft(it, "synced") }, syncedAgain = true)
         syncThenDelete = emptyList()
@@ -175,9 +146,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         listView = st.listView, lpl = lplLine, selectHint = !st.hintSeen,
         darkroomKey = vm.darkroomKey(), revealDarkroom = reveal,
         multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw,
-        lplStrip = LplBridge.strip(bridge && prefs.lplProgressInLighttable, incoming, outgoing),
-        arrivedBanner = if (bridge) LplBridge.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
-        arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) LplBridge.arrivingTiles(incoming, downloads, agentPhotos) else emptyList(),
+        lplStrip = if (bridge) LplArrivals.strip(prefs.lplProgressInLighttable, lpl) else null,
+        arrivedBanner = if (bridge) LplArrivals.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
+        arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) lpl.arriving else emptyList(),
         deleteResult = deleteLeft, snackbar = snack, longPress = prefs.longPress,
     )
     // brief P8f item 4: the selection and multi-select; the hint (shown the first time multi-select is on) counts as seen
@@ -201,9 +172,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onIgnoreNonRaw = { v -> runCatching { AppHost.settings.update { it.copy(ignoreNonRaw = v) } } },
         onListView = { v -> host.update { it.copy(listView = v) } },
         onSyncPhotos = { list ->
-            list.mapNotNull { AppHost.lplPhotoOf(AppLibrary.item(it)) }.mapNotNull { (o, id) -> AppHost.agent.record(o, id) }.forEach { vm.syncNow(it) }
+            Lpl.host.syncNow(list.map { AppLibrary.item(it) })
         },
-        onOpenInLpl = { r -> AppHost.lplPhotoOf(AppLibrary.item(r))?.let { (o, id) -> onOpenInLpl(o, id) } },
+        onOpenInLpl = { r -> Lpl.host.webAddress(AppLibrary.item(r))?.let { onOpenInLpl(it) } },
         onColumns = { n -> host.update { it.copy(columns = n) } },
         onLeft = { o -> host.update(store = false) { it.copy(leftOpen = o, rightOpen = false) } },
         onRight = { o -> host.update(store = false) { it.copy(rightOpen = o, leftOpen = false) } },
@@ -235,7 +206,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onDeleteAnyway = { deleteLeft?.unsynced?.let { delete(it, anyway = true) } },
         onDeleteSyncFirst = {
             val u = deleteLeft?.unsynced.orEmpty()
-            u.mapNotNull { AppHost.lplPhotoOf(AppLibrary.item(it)) }.mapNotNull { (o, id) -> AppHost.agent.record(o, id) }.forEach { vm.syncNow(it) }
+            Lpl.host.syncNow(u.map { AppLibrary.item(it) })
             deleteLeft = null
             syncThenDelete = u
             snack = "syncing ${app.dtandroid.darkroom.ui.photos(u.size)} · you'll be asked to delete when done"
@@ -243,10 +214,10 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onDeleteResultDismiss = { deleteLeft = null; syncThenDelete = emptyList() },
         onDeleteAgain = { deleteLeft?.left?.map { it.photo }?.let { delete(it, anyway = false) } },
         onSnackbarDone = { snack = null },
-        onLplShowArrived = { LplBridge.showArrived() },
-        onLplStop = { AppHost.stopIncoming() },
-        onLplDismiss = { vm.agent.dismissBatches() },
-        onArrivedDismiss = { LplBridge.dismissArrived() },
+        onLplShowArrived = { LplArrivals.show() },
+        onLplStop = { Lpl.host.stopIncoming() },
+        onLplDismiss = { Lpl.host.dismissIncoming() },
+        onArrivedDismiss = { LplArrivals.dismiss() },
         onLplStrip = {
             host.update { it.copy(leftOpen = true, rightOpen = false, leftModules = it.leftModules + app.dtandroid.darkroom.ui.LeftModule.LPL) }
         },
@@ -264,16 +235,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onCreateStyle = { r, name -> run("create style") { AppLibrary.createStyle(r, name) } },
         onImportStyles = onImportStyles,
         onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop() },
-    ), gridState = grid, banner = bannerOf?.let { (o, b) ->
-        {
-            // brief P6j: while an update runs, the banner shows its progress (Review opens the sheet with it)
-            val progress = sharedViews[o]?.progress
-            app.dtandroid.darkroom.ui.SharedBanner(b.first,
-                onReview = if (b.second || progress != null) ({ vm.openSharedReview(o) }) else null,
-                onDismiss = if (b.second || progress != null) null else ({ vm.dismissSharedSummary(o) }),
-                progress = progress)
-        }
-    }) { r, m ->
+    ), gridState = grid, banner = sharedBanner) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(r.key, r.xmpMtime) { bmp = AppLibrary.thumbnail(r) }
         // brief P8e item 4: fitted into the tile's image area, centred (letterboxed on the tile's ground)
@@ -281,7 +243,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     }
     // brief P8a-2: the selective copy / paste sheets of the history stack module
     CopyPasteOverlaysFor(vm.controller)
-    review?.let { u -> SharedReview(vm, u, sharedViews[u.origin]?.progress) }
+    if (bridge) LplReviewOverlay(vm)
     }
 }
 

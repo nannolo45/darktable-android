@@ -1,6 +1,8 @@
 # The LightPhotoLibrary bridge as an add-on (brief P8h item 6)
 
-Status: **option 2 built (a runtime switch in one app)**; option 3 (a separate add-on app) described here, not built.
+Status: **option 2 built (a runtime switch in one app)**; option 3 chosen by the owner (4 Dec 2026) with one change: the add-on
+is not a new APK but goes into the LightPhotoLibrary shell app (`app/lpl-shell`). Brief P9a. **P9a-1 (order of work steps 1
+and 2) is built**; see "After P9a-1" below. P9a-2 (steps 3 and 4) is not built yet.
 
 ## What the switch does today
 
@@ -46,6 +48,27 @@ for option 3 (each must become a call through the host interface):
 - `:darkroom` and `:library` compile against `:lpl` for shared types (`VersionFiles`, `VersionFolder`, `LutFolder`,
   `SharedSync` views). `VersionFiles` / `VersionFolder` are darktable's naming, not LPL's: they should move to `:library`
   (or a small `:sidecars` module) before a split.
+
+## After P9a-1
+
+```
+:sidecars       pure Kotlin: VersionFiles / VersionFolder / XmpMeta, LutFolder / LutPaths / LutSyncState, AtomicFiles
+:lpl            the agent (depends on :sidecars)
+:lpl-ui         LightPhotoLibrary's own screens (shared styles review), on :darkroom's UI parts
+:darkroom       depends on :sidecars and :library, not on :lpl
+:library        depends on :sidecars, not on :lpl
+app-engine
+  LplHost       the interface the darktable side uses (Lpl.host); no agent type crosses it
+  LplBridge     LplHost in this process (P9a-2: replaced by the AIDL client of the add-on)
+  LplLocal      what AppHost held of LPL: agent, servers, work store, Editor / SharedItems ports, Versions, Source,
+                heartbeat, jobs, sync service questions
+  SyncService / SyncJob / LplScreens / KeystoreSecretBox     the bridge's own files
+  AppViewModel  hand-off, server form, shared review in `// region lpl-addon` blocks (they move with P9a-2)
+```
+
+`tools/app/check-lpl-boundary.py` (app-engine's `preBuild`) fails the build when any other file of app-engine names the
+agent (`app.dtandroid.lpl.`, `LplLocal`, `LplBridge`) outside a `region lpl-addon`, or when `:darkroom` / `:library` depend
+on `:lpl`.
 
 ## Option 3: a separate add-on app
 

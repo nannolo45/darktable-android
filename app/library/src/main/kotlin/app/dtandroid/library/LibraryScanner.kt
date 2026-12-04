@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.library
 
-import app.dtandroid.lpl.VersionFiles
+import app.dtandroid.sidecars.VersionFiles
 import java.io.File
 import java.util.Locale
 

@@ -231,7 +231,7 @@ jobs:
           for attempt in 1 2 3; do
             "$GRADLE" --no-daemon $refresh -Dorg.gradle.workers.max=4 --continue \
               :checkScreenRulesSelfTest :checkScreenRules \
-              :engine-api:test :schema:test :ui-theme:testDebugUnitTest :darkroom:testDebugUnitTest :lpl:test :library:test $DTA_KEYSTORE_ARG :app:assembleDebug 2>&1 | tee /tmp/tests.log
+              :engine-api:test :schema:test :ui-theme:testDebugUnitTest :darkroom:testDebugUnitTest :lpl-ui:testDebugUnitTest :sidecars:test :lpl:test :library:test $DTA_KEYSTORE_ARG :app:assembleDebug 2>&1 | tee /tmp/tests.log
             rc=${PIPESTATUS[0]}
             [ "$rc" = 0 ] && break
             grep -qE "Could not (find|resolve|GET) |status code 429" /tmp/tests.log || break

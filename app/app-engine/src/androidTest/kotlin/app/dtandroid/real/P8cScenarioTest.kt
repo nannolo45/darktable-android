@@ -199,7 +199,7 @@ class P8cScenarioTest {
         for ((id, f) in listOf(81L to jpeg(6), 82L to raw(8))) {
             val s = StubLpl().also { stubs += it }
             s.add(StubLpl.Photo(id, f.name, f.readBytes(), rating = 1))
-            AppHost.servers.put(s.origin, "Phone", null)
+            LplLocal.servers.put(s.origin, "Phone", null)
             scenario = ActivityScenario.launch(handOff(s, id))
             var vm: AppViewModel? = null
             scenario!!.onActivity { vm = it.vm }

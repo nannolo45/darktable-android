@@ -80,7 +80,7 @@ class P2fScenarioTest {
     fun f1_openRightAfterDoneTimeline() {
         val s = StubLpl().also { stubs += it }
         s.add(StubLpl.Photo(71, TestFiles.raw.name, TestFiles.raw.readBytes(), rating = 1))
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val v = openLink(s, 71)
         val c = v.controller
         for (op in heavy) {
@@ -88,7 +88,7 @@ class P2fScenarioTest {
             waitFor("$op on") { j.isCompleted && c.state.value.modules.any { it.op == op && it.enabled } }
         }
         waitFor("preview of the heavy edit") { c.state.value.preview != null }
-        val record = AppHost.agent.record(s.origin, 71)!!
+        val record = LplLocal.agent.record(s.origin, 71)!!
         File(TestFiles.out, "p2f-heavy-edit.xmp").let { f -> c.launch { writeXmp(f.path) }.let { j -> waitFor("xmp written") { j.isCompleted } } }
 
         Timeline.clear()
@@ -102,7 +102,7 @@ class P2fScenarioTest {
         waitFor("LPL preview render started", 120_000) { Timeline.first("LPL preview: render start") != null }
         Timeline.mark("open requested")
         val tOpen = System.nanoTime()
-        scenario!!.onActivity { it.vm.openLplPhoto(AppHost.agent.record(s.origin, 71)!!) }
+        scenario!!.onActivity { it.vm.openLplPhoto(LplLocal.agent.record(s.origin, 71)!!) }
         waitFor("first picture", 600_000) { v.screen.value == Screen.DARKROOM && pictureShown(v) }
         val tFirst = System.nanoTime()
         Timeline.mark("first picture on screen (test)")
@@ -148,7 +148,7 @@ class P2fScenarioTest {
     fun f10_aChangeAtFitRendersThePreviewOnly() {
         val s = StubLpl().also { stubs += it }
         s.add(StubLpl.Photo(101, TestFiles.raw.name, TestFiles.raw.readBytes(), rating = 1))
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val v = openLink(s, 101)
         val c = v.controller
         val e = TestFiles.engine()
@@ -335,7 +335,7 @@ class P2fScenarioTest {
     fun f4_timingsRunOnAPhotoFromLightPhotoLibrary() {
         val s = StubLpl().also { stubs += it }
         s.add(StubLpl.Photo(81, TestFiles.raw.name, TestFiles.raw.readBytes(), rating = 1))
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val v = openLink(s, 81)
         // the heavy edit of f1, so the per-module tables show where its time goes (deliverable 4)
         val c = v.controller
@@ -571,7 +571,7 @@ class P2fScenarioTest {
             // the LightPhotoLibrary preview of the good photo, on a session of its own, right away
             val out = File(TestFiles.out, "p2h-f8-lpl-preview.jpg").apply { delete() }
             val t1 = System.nanoTime()
-            assertTrue("LPL preview of the good photo", AppHost.Editor.renderPreview(raw, xmp, out))
+            assertTrue("LPL preview of the good photo", LplLocal.Editor.renderPreview(raw, xmp, out))
             val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
             android.graphics.BitmapFactory.decodeFile(out.path, o)
             TestFiles.record(res, "f8_lpl_preview_good", "${o.outWidth}x${o.outHeight} ${out.length()} bytes ${(System.nanoTime() - t1) / 1_000_000} ms (emulator)")
@@ -579,7 +579,7 @@ class P2fScenarioTest {
 
             // the junk file's LPL preview: refused without a session
             val junkOut = File(TestFiles.out, "p2h-f8-junk-preview.jpg").apply { delete() }
-            assertEquals(false, AppHost.Editor.renderPreview(junk, File(junk.path + ".xmp"), junkOut))
+            assertEquals(false, LplLocal.Editor.renderPreview(junk, File(junk.path + ".xmp"), junkOut))
             assertTrue(Timeline.first("darkroom: ${junk.name} known to have no picture, no session opened") != null)
 
             // the good photo in the darkroom: its preview is shown

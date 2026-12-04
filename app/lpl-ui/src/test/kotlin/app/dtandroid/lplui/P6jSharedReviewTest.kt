@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package app.dtandroid.darkroom
+package app.dtandroid.lplui
 
-import app.dtandroid.darkroom.ui.SharedUi
+import app.dtandroid.lplui.SharedUi
 import app.dtandroid.lpl.SharedConflict
 import app.dtandroid.lpl.SharedKey
 import app.dtandroid.lpl.SharedKind

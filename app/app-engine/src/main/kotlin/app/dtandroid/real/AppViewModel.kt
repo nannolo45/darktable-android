@@ -44,6 +44,7 @@ import java.io.File
 /** Brief P8a: the product's screens; every one is reachable from the normal interface (listed in the P8a pull request). */
 enum class Screen { GRID, FIRST_RUN, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
 
+// region lpl-addon (brief P9a: LightPhotoLibrary's own screens and calls; they move to the LightPhotoLibrary app in P9a-2)
 /** What the hand-off screen shows (brief P2e item 4). */
 sealed interface HandOffUi {
     data class Invalid(val reason: String) : HandOffUi
@@ -68,6 +69,7 @@ data class ServerForm(
     val then: HandOff? = null,
 )
 
+// endregion lpl-addon
 /** The working folder's photos as the library screen lists them. */
 data class LibraryState(
     val items: List<SeriesItem> = emptyList(),
@@ -75,8 +77,8 @@ data class LibraryState(
     /** messages of the last import, export or save */
     val messages: List<String> = emptyList(),
     val busy: String? = null,
-    /** brief P2e: a photo with an unsynced edit the user asked to remove; asked first */
-    val confirmRemove: PhotoRecord? = null,
+    /** brief P2e: a photo with an unsynced edit the user asked to remove; asked first (brief P9a: its server key and id) */
+    val confirmRemove: String? = null,
 )
 
 /**
@@ -91,8 +93,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The darkroom lives in the process since P2e (the background sync uses its engine session too). */
     val controller get() = AppHost.controller
-    val agent: LplAgent get() = AppHost.agent
-    val servers: ServerStore get() = AppHost.servers
+    // region lpl-addon (brief P9a: LightPhotoLibrary's own screens and calls; they move to the LightPhotoLibrary app in P9a-2)
+    val agent: LplAgent get() = LplLocal.agent
+    val servers: ServerStore get() = LplLocal.servers
+    // endregion lpl-addon
 
     // brief P8a-2 (reviewer, 1 Dec 2026): the app starts on the lighttable; the photo list is reached from its left panel
     private val _screen = MutableStateFlow(Screen.GRID)
@@ -105,6 +109,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** The file name suggested to the save dialogs, kept across a rotation while a dialog is open. */
     var pendingName: String? = null
 
+    // region lpl-addon (brief P9a: LightPhotoLibrary's own screens and calls; they move to the LightPhotoLibrary app in P9a-2)
     private val _handOff = MutableStateFlow<HandOffUi?>(null)
     val handOff: StateFlow<HandOffUi?> = _handOff.asStateFlow()
 
@@ -116,21 +121,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val lplThumbs: StateFlow<Map<Pair<ServerOrigin, Long>, RenderedImage>> = _lplThumbs.asStateFlow()
 
     /** the open-request of an `edit` or `open` job, answered when its first photo is open */
-    private var pendingRequest: AppHost.OpenRequest? = null
+    private var pendingRequest: LplLocal.OpenRequest? = null
 
+    // endregion lpl-addon
     init {
         refreshLibrary()
-        viewModelScope.launch { AppHost.openRequests.collect { onOpenRequest(it) } }
-        // brief P3l: what waited when the app was closed shows at once (the server is asked within the minute)
-        runCatching { agent.shared.showStored() }
+        lplInit()
     }
 
+    // region lpl-addon (brief P9a: LightPhotoLibrary's own screens and calls; they move to the LightPhotoLibrary app in P9a-2)
     // ------------------------------------------------------------------ brief P3l: shared styles, presets and layouts
 
     /** The review sheet with its choices; [dialog] = the conflict or deletion being decided. */
     data class SharedReviewUi(
         val origin: ServerOrigin,
-        val review: app.dtandroid.darkroom.ui.SharedUi.Review,
+        val review: app.dtandroid.lplui.SharedUi.Review,
         val dialog: app.dtandroid.lpl.SharedRow? = null,
         val sameForOthers: Boolean = false,
     )
@@ -142,7 +147,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun openSharedReview(o: ServerOrigin) {
         val v = agent.shared.views.value[o] ?: return
         val take = v.rows.filter { it.change == app.dtandroid.lpl.SharedRow.Change.NEW || it.change == app.dtandroid.lpl.SharedRow.Change.CHANGED }.map { it.meta.id }.toSet()
-        _sharedReview.value = SharedReviewUi(o, app.dtandroid.darkroom.ui.SharedUi.Review(v.rows, take))
+        _sharedReview.value = SharedReviewUi(o, app.dtandroid.lplui.SharedUi.Review(v.rows, take))
         _screen.value = Screen.GRID
     }
 
@@ -156,7 +161,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Brief P6j: a group's tick (all new and changed lines of the group on, or off). */
-    fun toggleSharedGroup(rows: List<app.dtandroid.lpl.SharedRow>) = review { u -> u.copy(review = app.dtandroid.darkroom.ui.SharedUi.toggleGroup(rows, u.review)) }
+    fun toggleSharedGroup(rows: List<app.dtandroid.lpl.SharedRow>) = review { u -> u.copy(review = app.dtandroid.lplui.SharedUi.toggleGroup(rows, u.review)) }
 
     fun openSharedDialog(row: app.dtandroid.lpl.SharedRow) = review { it.copy(dialog = row) }
     fun closeSharedDialog() = review { it.copy(dialog = null) }
@@ -194,7 +199,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         AppEngine.scope.launch {
             try {
                 val done = agent.shared.update(u.origin, app.dtandroid.lpl.SharedChoices(u.review.take, u.review.deletions, u.review.conflicts)) {
-                    AppHost.startSyncIfNeeded()
+                    LplLocal.startSyncIfNeeded()
                 }
                 if (done == null) agent.shared.views.first { it[u.origin]?.progress == null }
                 _sharedReview.update { if (it?.origin == u.origin && it.review.busy) null else it }
@@ -218,15 +223,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         AppEngine.scope.launch { runCatching { agent.shared.passAll() } }
     }
 
+    // endregion lpl-addon
     fun refreshLibrary() = viewModelScope.launch(Dispatchers.IO) {
         val items = work.items()
         val t = items.mapNotNull { i -> thumbs.load(i)?.let { i.fileName to it } }.toMap()
         _library.update { it.copy(items = items, thumbnails = t) }
-        val lt = agent.photos.value.mapNotNull { r ->
-            val f = File(AppHost.work.folder(r.server, r.id), "thumb.rgba")
-            FolderThumb.load(f)?.let { r.key to it }
-        }.toMap()
-        _lplThumbs.value = lt
+        refreshLplThumbs()
         refreshThumbnails()
     }
 
@@ -240,14 +242,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (thumbJob?.isActive == true) return
         thumbJob = AppEngine.scope.launch {
             if (AppEngine.status.value !is AppEngine.Status.Ready) return@launch
-            val lpl = agent.photos.value.filter { AppHost.work.hasRaw(it) }.map { it to AppHost.itemFor(it.server, it.id) }
+            // brief P9a: LightPhotoLibrary's photos on the phone come from the bridge's host
+            val lpl = Lpl.host.photosOnPhone()
             val local = work.items()
-            val todo = (lpl.map { it.second } + local).filter { AppHost.thumbStale(it) }
+            val todo = (lpl + local).filter { AppHost.thumbStale(it) }
             if (todo.isEmpty()) return@launch
             if (controller.renderThumbnails(todo) { AppHost.thumbStale(it) } > 0) {
-                _lplThumbs.value = agent.photos.value.mapNotNull { r ->
-                    FolderThumb.load(File(AppHost.work.folder(r.server, r.id), "thumb.rgba"))?.let { r.key to it }
-                }.toMap()
+                refreshLplThumbs()
                 _library.update { st -> st.copy(thumbnails = local.mapNotNull { i -> AppHost.localThumbs.load(i)?.let { i.fileName to it } }.toMap()) }
             }
         }
@@ -368,9 +369,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val left = current()
         // brief P3k: the photo's sync goes on if the app leaves the screen right after "done": the sync service is
         // started now, while the activity is visible, and counts this hand-over as work until it ends
-        val handing = agent.autoSync && current()?.let { AppHost.lplPhotoOf(it) } != null
-        if (handing) AppHost.handOverStarted()
-        AppHost.startSyncIfNeeded()
+        val handing = Lpl.host.leavingDarkroom(current())
         AppEngine.scope.launch {
             try {
                 controller.closePhoto()
@@ -378,10 +377,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 left?.let { AppLibrary.afterEdit(it) }
                 // brief P2e: previews that waited for the engine (another photo was open) can be made now
                 // brief P2i: not with automatic syncing off ("done" keeps the edit on the phone)
-                if (agent.pending().isNotEmpty()) agent.syncPendingAutomatically()
+                Lpl.host.afterDarkroom()
                 refreshLibrary()
             } finally {
-                if (handing) AppHost.handOverEnded()
+                handing.close()
             }
         }
     }
@@ -445,16 +444,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Brief P8b section 5: the open photo's sync state for the file menu; null when it is not from LightPhotoLibrary. */
-    fun currentSyncText(): String? {
-        val p = currentLplPhoto() ?: return null
-        val r = agent.record(p.first, p.second) ?: return "not on this phone"
-        return when {
-            r.readOnly -> app.dtandroid.lpl.UserText.NEWER_DARKTABLE
-            controller.state.value.lastEdit == app.dtandroid.darkroom.ui.SyncWords.NOT_SYNCED_HERE || agent.isDirty(r) -> "not synced yet"
-            r.status == app.dtandroid.lpl.PhotoStatus.SYNCED -> "synced"
-            else -> statusLine(this, r, null)
-        }
-    }
+    fun currentSyncText(): String? = current()?.let { Lpl.host.syncText(it) }
 
     /** "save XMP": the open photo's edit as a darktable sidecar, to [target]. Refused for read-only photos. */
     fun saveXmpTo(target: Uri) {
@@ -487,6 +477,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // region lpl-addon (brief P9a: LightPhotoLibrary's own screens and calls; they move to the LightPhotoLibrary app in P9a-2)
     // ------------------------------------------------------------------ LightPhotoLibrary (brief P2e)
 
     /** An `lpldt://edit` link arrived (from LPL in a browser, or from the LightPhotoLibrary app). */
@@ -517,7 +508,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Open the hand-off's start photo in the darkroom with the others as filmstrip, in LPL's order. A
      * server the user has not added is not contacted: the screen explains and offers to add it.
      */
-    fun startHandOff(h: HandOff, request: AppHost.OpenRequest? = null) {
+    fun startHandOff(h: HandOff, request: LplLocal.OpenRequest? = null) {
         if (servers.get(h.server) == null) {
             request?.done?.complete(false)
             _handOff.value = HandOffUi.UnknownServer(h)
@@ -534,7 +525,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 agent.progress.collect { m ->
                     m[h.server to h.start]?.let { p ->
                         val name = agent.knownName(h.server, h.start) ?: startName
-                        _handOff.update { u -> if (u is HandOffUi.Fetching && u.handOff == h) u.copy(name = name, text = AppHost.progressText(name, p.done, p.total)) else u }
+                        _handOff.update { u -> if (u is HandOffUi.Fetching && u.handOff == h) u.copy(name = name, text = LplLocal.progressText(name, p.done, p.total)) else u }
                     }
                 }
             }
@@ -552,7 +543,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             watcher.cancel()
             if (_handOff.value.let { it !is HandOffUi.Fetching || it.handOff != h }) return@launch // cancelled
             // brief P3f: the start photo opens the version the link names, else LPL's cover
-            val items = h.ids.map { AppHost.itemFor(h.server, it, version = if (it == h.start) (h.version ?: agent.record(h.server, it)?.cover) else null) }
+            val items = h.ids.map { LplLocal.itemFor(h.server, it, version = if (it == h.start) (h.version ?: agent.record(h.server, it)?.cover) else null) }
             controller.closePhoto() // a photo open from before is saved (and synced) first
             _handOff.value = null
             _screen.value = Screen.DARKROOM
@@ -566,7 +557,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 agent.names(h.server, missing) { id, name ->
                     val i = h.ids.indexOf(id)
                     val cur = controller.state.value.series.items.getOrNull(i)
-                    if (cur != null && !File(cur.rawPath).isFile) controller.replaceItem(i, AppHost.itemFor(h.server, id, name))
+                    if (cur != null && !File(cur.rawPath).isFile) controller.replaceItem(i, LplLocal.itemFor(h.server, id, name))
                 }
             }
         }
@@ -588,7 +579,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         refreshLibrary()
     }
 
-    private fun onOpenRequest(r: AppHost.OpenRequest) {
+    private fun onOpenRequest(r: LplLocal.OpenRequest) {
         if (_screen.value == Screen.DARKROOM) {
             // the user is editing: fetch the photos into the list instead of switching photos under them
             AppEngine.scope.launch {
@@ -605,14 +596,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Open a photo of the working set; the server's other photos are the filmstrip. */
     fun openLplPhoto(r: PhotoRecord) {
         agent.clearNote(r.server, r.id)
-        val list = AppHost.records(r.server)
+        val list = LplLocal.records(r.server)
         val ids = list.map { it.id }
         val h = HandOff(r.server, ids, r.id)
-        if (AppHost.work.hasRaw(r)) {
+        if (LplLocal.work.hasRaw(r)) {
             _screen.value = Screen.DARKROOM
             AppEngine.scope.launch {
                 controller.closePhoto()
-                controller.start(Series("LightPhotoLibrary", ids.map { AppHost.itemFor(r.server, it) }), ids.indexOf(r.id), filmstrip = true)
+                controller.start(Series("LightPhotoLibrary", ids.map { LplLocal.itemFor(r.server, it) }), ids.indexOf(r.id), filmstrip = true)
             }
         } else {
             startHandOff(h)
@@ -639,7 +630,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun remove(r: PhotoRecord, evenUnsynced: Boolean = false) {
         AppEngine.scope.launch {
             when (agent.remove(r.server, r.id, evenUnsynced)) {
-                LplAgent.RemoveResult.Unsynced -> _library.update { it.copy(confirmRemove = r) }
+                LplAgent.RemoveResult.Unsynced -> _library.update { it.copy(confirmRemove = "${r.server.key}/${r.id}") }
                 LplAgent.RemoveResult.OpenInDarkroom -> _library.update { it.copy(messages = listOf("${r.filename} is open in the darkroom"), confirmRemove = null) }
                 LplAgent.RemoveResult.Removed -> { _library.update { it.copy(confirmRemove = null, messages = listOf("${r.filename} removed from this phone")) }; refreshLibrary() }
             }
@@ -690,8 +681,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         } else refreshLibrary()
     }
 
-    /** The LPL photo open in the darkroom, if any. */
-    fun currentLplPhoto(): Pair<ServerOrigin, Long>? = controller.state.value.current?.let { AppHost.lplPhotoOf(it) }
 
     // ------------------------------------------------------------------ servers
 
@@ -763,7 +752,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Remove the server: only when the phone holds none of its photos (they would lose their way back). */
     fun removeServer(o: ServerOrigin) {
-        if (AppHost.records(o).isNotEmpty()) {
+        if (LplLocal.records(o).isNotEmpty()) {
             _server.update { it.copy(error = "remove this server's photos from the phone first") }
             return
         }
@@ -783,8 +772,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     /** Brief P8a: Settings › LightPhotoLibrary: one server's form, or (null) an empty form to add one. */
-    fun openServerFromSettings(origin: ServerOrigin?) {
-        val existing = origin?.let { servers.get(it) }
+    fun openServerFromSettings(key: String?) {
+        val existing = key?.let { k -> servers.list().firstOrNull { it.origin.url == k } }
         _server.value = if (existing != null) ServerForm(existing.origin.url, existing.deviceName, "", existing.origin) else ServerForm()
         serverReturn = Screen.SETTINGS
         _screen.value = Screen.SERVER
@@ -797,6 +786,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         AddressProblem.USER_INFO -> "put the password in its own field, not in the address"
         AddressProblem.NOT_AN_ADDRESS -> "this is not a server address"
     }
+
+    /** Brief P9a: what the view model starts of LightPhotoLibrary: open requests of jobs, the shared items that waited. */
+    private fun lplInit() {
+        viewModelScope.launch { LplLocal.openRequests.collect { onOpenRequest(it) } }
+        // brief P3l: what waited when the app was closed shows at once (the server is asked within the minute)
+        runCatching { agent.shared.showStored() }
+    }
+
+    /** brief P2e: the LPL photos' thumbnails for the old photo list (kept for the instrumented tests) */
+    private fun refreshLplThumbs() {
+        _lplThumbs.value = agent.photos.value.mapNotNull { r ->
+            FolderThumb.load(File(LplLocal.work.folder(r.server, r.id), "thumb.rgba"))?.let { r.key to it }
+        }.toMap()
+    }
+
+    // endregion lpl-addon
 
     // ------------------------------------------------------------------ brief P8a: settings
 

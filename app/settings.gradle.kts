@@ -9,6 +9,8 @@
 //   lpl-shell   the LightPhotoLibrary shell, a second small app (app.dtandroid.lplshell, brief P2c);
 //               no darktable code: only ui-theme and ui-icons
 //   library     the standalone library: index, scan, XMP reader (brief P8a; pure Kotlin)
+//   sidecars    darktable's file naming: version sidecars, the LUT folder, atomic writes (brief P9a; pure Kotlin)
+//   lpl-ui      LightPhotoLibrary's own screens (shared styles review), on the darkroom's UI parts (brief P9a)
 //   lpl         the LightPhotoLibrary agent: client, hand-off link, servers, working set, sync (brief P2e; pure Kotlin)
 //   app-engine  the app on the real engine (brief P2b), since P2e the product: application id app.dtandroid
 //   (the interface preview, module app, moved to app.dtandroid.preview in P2e)
@@ -29,7 +31,7 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "dt-android"
-include(":engine-api", ":schema", ":ui-theme", ":ui-icons", ":darkroom", ":app", ":lpl-shell", ":lpl", ":library")
+include(":engine-api", ":schema", ":ui-theme", ":ui-icons", ":darkroom", ":app", ":lpl-shell", ":lpl", ":library", ":sidecars", ":lpl-ui")
 if (providers.gradleProperty("dta.engineDir").isPresent) {
     include(":engine-jni", ":g0", ":app-engine")
 }

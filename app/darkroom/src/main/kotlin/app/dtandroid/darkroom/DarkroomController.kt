@@ -634,9 +634,9 @@ class DarkroomController(
                     return@fg
                 }
                 val r = folder.finish(n, virgin)
-                if (r is app.dtandroid.lpl.VersionResult.Done) {
+                if (r is app.dtandroid.sidecars.VersionResult.Done) {
                     made = n
-                } else why = "version not made: " + ((r as? app.dtandroid.lpl.VersionResult.Refused)?.why ?: "its file cannot be rewritten")
+                } else why = "version not made: " + ((r as? app.dtandroid.sidecars.VersionResult.Refused)?.why ?: "its file cannot be rewritten")
             } finally { requestRender() }
             Unit
         }
@@ -687,13 +687,13 @@ class DarkroomController(
         val cur = s.current ?: return
         if (s.info == null) return
         cancelRenders()
-        var result: app.dtandroid.lpl.VersionResult? = null
+        var result: app.dtandroid.sidecars.VersionResult? = null
         fg {
             if (n == cur.version) { keepPicture(); saveLocked() }
             result = versionFolderOf(cur).rename(n, name) { f -> runCatching { engine.xmpCheck(f.path).ok }.getOrDefault(false) }
         }
         when (val r = result) {
-            is app.dtandroid.lpl.VersionResult.Done -> {
+            is app.dtandroid.sidecars.VersionResult.Done -> {
                 // the open version's session still holds the old name: the file is read again (its edit was just written)
                 if (n == cur.version) fg {
                     leaveLocked(s.index, false, false)
@@ -701,8 +701,8 @@ class DarkroomController(
                 }
                 refreshVersionRows(if (name.isBlank()) "name of version $n removed" else "version $n is called \"${name.trim()}\"")
             }
-            app.dtandroid.lpl.VersionResult.ReadOnly -> versionLine("version $n was edited with a newer darktable: its file is not changed")
-            is app.dtandroid.lpl.VersionResult.Refused -> versionLine(r.why)
+            app.dtandroid.sidecars.VersionResult.ReadOnly -> versionLine("version $n was edited with a newer darktable: its file is not changed")
+            is app.dtandroid.sidecars.VersionResult.Refused -> versionLine(r.why)
             null -> {}
         }
         requestRender()

@@ -7,8 +7,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import app.dtandroid.darkroom.ui.LutFilesScreen
 import app.dtandroid.darkroom.ui.LutFilesUi
-import app.dtandroid.lpl.LutFile
-import app.dtandroid.lpl.LutSyncState
+import app.dtandroid.sidecars.LutFile
+import app.dtandroid.sidecars.LutSyncState
 import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import app.dtandroid.ui.theme.Skin

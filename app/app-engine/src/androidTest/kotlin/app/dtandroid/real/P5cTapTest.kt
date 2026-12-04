@@ -76,7 +76,7 @@ class P5cTapTest {
     @After fun tearDown() {
         runBlocking { runCatching { AppHost.controller.closePhoto() } }
         scenario?.close()
-        stub?.let { s -> runCatching { AppHost.servers.remove(s.origin) }; s.close() }
+        stub?.let { s -> runCatching { LplLocal.servers.remove(s.origin) }; s.close() }
     }
 
     // ---- helpers
@@ -187,8 +187,8 @@ class P5cTapTest {
         val e = TestFiles.engine()
         val s = StubLpl().also { it.r11 = true; it.agentNames["pc-1"] = "Desktop" }
         stub = s
-        AppHost.servers.put(s.origin, "Phone", null)
-        val agent = AppHost.agent
+        LplLocal.servers.put(s.origin, "Phone", null)
+        val agent = LplLocal.agent
         val name = "p5c tapped style"
         runBlocking {
             agent.heartbeat(); agent.heartbeat()

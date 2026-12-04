@@ -54,7 +54,7 @@ class P4aScenarioTest {
     @Before fun clean() {
         runBlocking {
             runCatching { AppHost.controller.closePhoto() }
-            for (r in AppHost.agent.photos.value) runCatching { AppHost.agent.remove(r.server, r.id, evenUnsynced = true) }
+            for (r in LplLocal.agent.photos.value) runCatching { LplLocal.agent.remove(r.server, r.id, evenUnsynced = true) }
         }
     }
 
@@ -88,25 +88,25 @@ class P4aScenarioTest {
         val s = stub()
         val bytes = TestFiles.raw.readBytes()
         s.add(StubLpl.Photo(101, "P4A_CUT.cr2", bytes, rating = 1))
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val cutAt = minOf(1L shl 20, bytes.size / 2L)
         val gate = CountDownLatch(1)
         s.stallPhoto = 101; s.stallAfter = cutAt; s.stallGate = gate; s.stallThenCut = true
         var failure: Throwable? = null
-        val t = Thread { try { runBlocking { AppHost.agent.take(s.origin, 101) } } catch (e: Throwable) { failure = e } }
+        val t = Thread { try { runBlocking { LplLocal.agent.take(s.origin, 101) } } catch (e: Throwable) { failure = e } }
         t.start()
         waitFor("the first part on the phone", 60_000) {
-            AppHost.agent.record(s.origin, 101)?.let { AppHost.work.part(it).length() >= cutAt } == true
+            LplLocal.agent.record(s.origin, 101)?.let { LplLocal.work.part(it).length() >= cutAt } == true
         }
         // the server goes away in the middle of the transfer: no answers to the resumes either
         s.stop()
         gate.countDown()
         t.join(120_000)
         assertTrue("the take failed: $failure", failure is LplException && (failure as LplException).transient)
-        val r = AppHost.agent.record(s.origin, 101)!!
+        val r = LplLocal.agent.record(s.origin, 101)!!
         assertEquals(PhotoStatus.DOWNLOADING, r.status)
-        assertFalse("nothing partial is the photo's RAW", AppHost.work.raw(r).exists())
-        val kept = AppHost.work.part(r).length()
+        assertFalse("nothing partial is the photo's RAW", LplLocal.work.raw(r).exists())
+        val kept = LplLocal.work.part(r).length()
         TestFiles.record(res, "a_cut", "cut at $cutAt of ${bytes.size} bytes; on the phone after the cut: $kept bytes; failure: ${(failure as LplException).failure}")
         assertEquals(cutAt, kept)
 
@@ -114,18 +114,18 @@ class P4aScenarioTest {
         s.stallAfter = -1
         s.start()
         val t0 = System.nanoTime()
-        val done = runBlocking { AppHost.agent.take(s.origin, 101) }
+        val done = runBlocking { LplLocal.agent.take(s.origin, 101) }
         val ms = (System.nanoTime() - t0) / 1_000_000
         val gets = s.seen("GET", "/api/photos/101/original")
         TestFiles.record(res, "a_resume", "requests: ${gets.map { "${it.status} ${it.range ?: "whole"}" }}; resumed in $ms ms")
         assertEquals("bytes=$cutAt-", gets.last().range)
         assertEquals(206, gets.last().status)
-        assertArrayEquals(bytes, AppHost.work.raw(done).readBytes())
-        assertFalse(AppHost.work.part(done).exists())
+        assertArrayEquals(bytes, LplLocal.work.raw(done).readBytes())
+        assertFalse(LplLocal.work.part(done).exists())
         // the engine opens it and renders
         runBlocking {
             val e = AppEngine.engine
-            e.open(AppHost.work.raw(done).path, AppHost.work.xmp(done).path.takeIf { File(it).isFile })
+            e.open(LplLocal.work.raw(done).path, LplLocal.work.xmp(done).path.takeIf { File(it).isFile })
             try {
                 val img = e.renderPreview(512)
                 assertTrue(img.width > 0 && img.height > 0)
@@ -145,7 +145,7 @@ class P4aScenarioTest {
         TestFiles.engine()
         val s = stub()
         s.add(StubLpl.Photo(111, TestFiles.raw.name, TestFiles.raw.readBytes(), rating = 1))
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         note("b_0_engine_started_no_photo", runBlocking { AppEngine.engine.memoryInfo() })
         scenario = ActivityScenario.launch(Intent(Intent.ACTION_VIEW, Uri.parse(link(s, 111))).addCategory(Intent.CATEGORY_BROWSABLE)
             .setPackage("app.dtandroid").setClassName(TestFiles.ctx, MainActivity::class.java.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

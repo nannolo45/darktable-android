@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import app.dtandroid.darkroom.Lut3dUi
-import app.dtandroid.lpl.LutFile
+import app.dtandroid.sidecars.LutFile
 import app.dtandroid.ui.theme.DtTheme
 import kotlinx.serialization.json.JsonPrimitive
 

@@ -7,8 +7,7 @@ import android.os.Build
 import android.os.Environment
 import app.dtandroid.darkroom.SeriesItem
 import app.dtandroid.darkroom.versionFolderOf
-import app.dtandroid.lpl.LplAgent
-import app.dtandroid.lpl.VersionFiles
+import app.dtandroid.sidecars.VersionFiles
 import app.dtandroid.engine.api.EngineError
 import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.ImageInfo
@@ -88,8 +87,8 @@ object AppLibrary {
                         var r = LibraryScanner.Result.NONE
                         if (!ownOnly && allFilesAccess()) r += scanner.scanAll()
                         r += scanner.scan(File(app.filesDir, "work"), PhotoSourceKind.Copied)
-                        val lpl = AppHost.work.root
-                        for (d in lpl.listFiles().orEmpty()) if (d.isDirectory) r += scanner.scan(d, PhotoSourceKind.Lpl(d.name))
+                        // brief P9a: the folders of LightPhotoLibrary's photos, from the bridge's host
+                        for ((d, key) in Lpl.host.photoRoots()) r += scanner.scan(d, PhotoSourceKind.Lpl(key))
                         "scanned ${r.files} photos in ${r.ms} ms: ${r.added} new, ${r.updated} changed, ${r.removed} gone"
                     }.getOrElse { "the scan stopped: ${it.message}" }
                 }
@@ -184,7 +183,7 @@ object AppLibrary {
         if (error == null) {
             scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(img.folder), img.source) } } }
             // an LPL photo's sidecar changed: it goes back to LightPhotoLibrary as an edit does
-            AppHost.lplPhotoOf(item(img))?.let { (o, id) -> AppHost.syncLater(o, id) }
+            Lpl.host.edited(item(img))
         }
         publish(error)
         return error
@@ -228,12 +227,11 @@ object AppLibrary {
         if (open != null && list.any { it.path == open }) runCatching { AppHost.controller.closePhoto() }
         val outcomes = HashMap<String, LibraryDelete.Outcome>()
         for (r in list) {
-            val lpl = AppHost.lplPhotoOf(item(r)) ?: continue
-            outcomes[r.key] = when (runCatching { AppHost.agent.remove(lpl.first, lpl.second, evenUnsynced) }.getOrNull()) {
-                LplAgent.RemoveResult.Removed -> { AppHost.removedHere(lpl.first, lpl.second); LibraryDelete.Outcome.Deleted(wholePhoto = true) }
-                LplAgent.RemoveResult.Unsynced -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.UNSYNCED)
-                LplAgent.RemoveResult.OpenInDarkroom -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.OPEN)
-                null -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.FAILED)
+            outcomes[r.key] = when (Lpl.host.remove(item(r), evenUnsynced) ?: continue) {
+                LplRemove.REMOVED -> LibraryDelete.Outcome.Deleted(wholePhoto = true)
+                LplRemove.UNSYNCED -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.UNSYNCED)
+                LplRemove.OPEN_IN_DARKROOM -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.OPEN)
+                LplRemove.FAILED -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.FAILED)
             }
         }
         val report = withContext(Dispatchers.IO) {
@@ -251,7 +249,7 @@ object AppLibrary {
         if (AppHost.engineReady() == null) return "darktable's engine did not start"
         for (r in list) {
             val it = item(r)
-            if (!AppHost.Versions.canMake(it)) return "${r.fileName}: LightPhotoLibrary cannot take a new version of it now"
+            if (!Lpl.host.versions.canMake(it)) return "${r.fileName}: LightPhotoLibrary cannot take a new version of it now"
             val folder = versionFolderOf(it)
             // a library folder gets no hidden bookkeeping file next to the photos: the next free number, as darktable
             val n = withContext(Dispatchers.IO) { if (r.source == PhotoSourceKind.Folder) folder.numbers().let { (it.maxOrNull() ?: 0) + 1 } else folder.reserve() }
@@ -263,7 +261,7 @@ object AppLibrary {
             } catch (e: Exception) {
                 return "${r.fileName}: the version could not be written"
             }
-            AppHost.Versions.made(it, n)
+            Lpl.host.versions.made(it, n)
             scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(r.folder), r.source) } } }
         }
         publish()

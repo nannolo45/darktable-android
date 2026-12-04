@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package app.dtandroid.lpl
+package app.dtandroid.sidecars
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -254,7 +254,7 @@ class LutFolder(val root: File, private val stateFile: File) {
 }
 
 /** Copy at most [LutPaths.MAX_BYTES]; more is an error (the contract's limit). */
-internal fun InputStream.copyLimited(out: java.io.OutputStream) {
+fun InputStream.copyLimited(out: java.io.OutputStream) {
     val buf = ByteArray(1 shl 16)
     var total = 0L
     while (true) {
