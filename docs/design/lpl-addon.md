@@ -1,8 +1,11 @@
 # The LightPhotoLibrary bridge as an add-on (brief P8h item 6)
 
-Status: **option 2 built (a runtime switch in one app)**; option 3 chosen by the owner (4 Dec 2026) with one change: the add-on
-is not a new APK but goes into the LightPhotoLibrary shell app (`app/lpl-shell`). Brief P9a. **P9a-1 (order of work steps 1
-and 2) is built**; see "After P9a-1" below. P9a-2 (steps 3 and 4) is not built yet.
+Status (brief P9b, 4 Dec 2026): **final design: two builds of one app plus the runtime switch** (see "After P9b" below and
+PLAN.md 4.7). Option 3 (a separate add-on app, then the bridge inside the LightPhotoLibrary shell app over AIDL, P9a-2) was
+**dropped by the owner on 4 Dec 2026**: "I don't need another separate app at all costs; what I need is for darktable to be
+independent of LPL and just have it as some sort of add-on". The IPC built for it (`:lpl-api`, `DarktableBridgeService`,
+`LplFilesProvider`, `AddonHost`, the `lpl_addon` setting, the shell's `DarktableConnection`) was removed in P9b. The sections
+"After P9a-1" and "Option 3" below are kept as history.
 
 ## What the switch does today
 
@@ -48,6 +51,25 @@ for option 3 (each must become a call through the host interface):
 - `:darkroom` and `:library` compile against `:lpl` for shared types (`VersionFiles`, `VersionFolder`, `LutFolder`,
   `SharedSync` views). `VersionFiles` / `VersionFolder` are darktable's naming, not LPL's: they should move to `:library`
   (or a small `:sidecars` module) before a split.
+
+## After P9b (current)
+
+```
+app-engine (product flavors, dimension "build"; same application id app.dtandroid)
+  src/main      darktable: LplHost (the interface), AppViewModel (holds `lpl: LplVm`), screens; never names :lpl or :lpl-ui
+  src/lpl       the add-on: Lpl (host = LplBridge), LplBridge, LplLocal, LplVm (hand-off, server form, shared review,
+                battery hint), LplScreens, SyncService, SyncJob, KeystoreSecretBox, DarktableEditor; AndroidManifest.xml
+                with INTERNET, ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED, the lpldt://edit link, the job and the service
+  src/plain     NoLpl: Lpl (host = NoLpl, always off), an empty LplVm and empty add-on pages, the LUT files page on the folder
+build.gradle.kts  lplImplementation(:lpl), lplImplementation(:lpl-ui); the plain build has neither
+```
+
+The runtime switch (Settings › add-ons › "LightPhotoLibrary bridge", table above) is unchanged in the lpl build. In the plain
+build Settings › add-ons shows "LightPhotoLibrary: not included in this build", the lighttable has no LightPhotoLibrary module
+or collection property, and the first run does not offer a server. `tools/app/check-lpl-boundary.py` checks `src/main` and
+`src/plain` (no LightPhotoLibrary code, no `region lpl-addon`), the Gradle file (`:lpl`/`:lpl-ui` only in `lpl…` lines) and
+the main manifest (no network permission, link, job or service); CI builds both flavors and checks the plain APK's
+permissions.
 
 ## After P9a-1
 

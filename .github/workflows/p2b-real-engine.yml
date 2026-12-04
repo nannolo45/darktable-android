@@ -249,12 +249,16 @@ jobs:
           start=$(date +%s)
           cd app
           "$GRADLE" --no-daemon -Dorg.gradle.workers.max=4 -Pdta.engineDir=/home/runner/engines -Pdta.versionName="$APP_TAG" $DTA_KEYSTORE_ARG $DTA_SF_ARG \
-            :app-engine:assembleArm64Debug :app-engine:assembleX86_64Debug :app-engine:assembleX86_64DebugAndroidTest :g0:assembleX86_64Debug 2>&1 | tee /tmp/gradle.log
+            :app-engine:assembleArm64LplDebug :app-engine:assembleArm64PlainDebug :app-engine:assembleX86_64LplDebug \
+            :app-engine:assembleX86_64LplDebugAndroidTest :g0:assembleX86_64Debug 2>&1 | tee /tmp/gradle.log
           echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
           mkdir -p /home/runner/apk
-          cp app-engine/build/outputs/apk/arm64/debug/app-engine-arm64-debug.apk /home/runner/apk/dt-android-arm64-v8a.apk
-          cp app-engine/build/outputs/apk/x86_64/debug/app-engine-x86_64-debug.apk /home/runner/apk/dt-android-x86_64.apk
-          cp app-engine/build/outputs/apk/androidTest/x86_64/debug/app-engine-x86_64-debug-androidTest.apk /home/runner/apk/app-engine-x86_64-androidTest.apk
+          # brief P9b: dt-android-*.apk is the lpl build (darktable + LightPhotoLibrary, the owner's app; the file name is
+          # kept so existing download links work); darktable-arm64-v8a.apk is the plain build (darktable only)
+          cp app-engine/build/outputs/apk/arm64Lpl/debug/app-engine-arm64-lpl-debug.apk /home/runner/apk/dt-android-arm64-v8a.apk
+          cp app-engine/build/outputs/apk/arm64Plain/debug/app-engine-arm64-plain-debug.apk /home/runner/apk/darktable-arm64-v8a.apk
+          cp app-engine/build/outputs/apk/x86_64Lpl/debug/app-engine-x86_64-lpl-debug.apk /home/runner/apk/dt-android-x86_64.apk
+          cp app-engine/build/outputs/apk/androidTest/x86_64Lpl/debug/app-engine-x86_64-lpl-debug-androidTest.apk /home/runner/apk/app-engine-x86_64-androidTest.apk
 
       - name: Check and measure the APKs
         run: |
@@ -262,8 +266,9 @@ jobs:
           R=/home/runner/apk/apk-report.txt
           {
             echo "app tag: $APP_TAG"; echo "engine: $ENGINE_TAG"; echo "commit: $GITHUB_SHA"
-            for abi in arm64-v8a x86_64; do
+            for abi in arm64-v8a x86_64 plain-arm64-v8a; do
               a=/home/runner/apk/dt-android-$abi.apk
+              [ "$abi" = plain-arm64-v8a ] && a=/home/runner/apk/darktable-arm64-v8a.apk
               echo; echo "== $abi"
               echo "apk_bytes $(stat -c %s "$a")"
               "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$a" | grep -E "^package:|^application-label:|native-code" || true
@@ -289,6 +294,12 @@ jobs:
               extra=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$a" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" \
                 | grep -vxE "$allowed" || true)
               if [ -n "$extra" ]; then echo "unexpected permissions: $extra"; exit 1; fi
+              # brief P9b: the plain build has no network permission and no LightPhotoLibrary link, job or service
+              if [ "$abi" = plain-arm64-v8a ]; then
+                if "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$a" | grep -E "INTERNET|ACCESS_NETWORK_STATE|RECEIVE_BOOT_COMPLETED"; then echo "PLAIN BUILD HAS A NETWORK PERMISSION"; exit 1; fi
+                if grep -E '"lpldt"|SyncJob|SyncService' /tmp/manifest-tree.txt; then echo "PLAIN BUILD HAS LIGHTPHOTOLIBRARY ENTRIES"; exit 1; fi
+                echo "  plain build: no network permission, no LightPhotoLibrary entries"
+              fi
               if unzip -l "$a" | grep 'lib/.*/libdtbridge.so' >/dev/null; then echo "libdtbridge.so in lib/"; exit 1; fi
               echo "  signature:"; "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$a" | grep -E "Signer #1 certificate (DN|SHA-256)" | sed 's/^/    /'
             done
@@ -298,6 +309,7 @@ jobs:
           } | tee "$R"
           # brief P4d: the block above runs in a pipe, so its "exit 1" does not stop the step; this check does
           if grep -q "missing inside <application>" "$R"; then exit 1; fi
+          if grep -qE "PLAIN BUILD HAS|unexpected permissions|FORBIDDEN FILE" "$R"; then exit 1; fi
 
       - name: Publish the phone APK as a release file
         if: steps.tests.outputs.rc == '0'
@@ -307,8 +319,8 @@ jobs:
           gh release view -R "$GITHUB_REPOSITORY" "$APP_TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$APP_TAG" --prerelease --target "$GITHUB_SHA" \
               --title "dt-android $APP_TAG" \
-              --notes "dt-android (briefs P2b and P2e), built from commit $GITHUB_SHA with engine $ENGINE_TAG: darktable's real engine; photos from LightPhotoLibrary (Edit on this phone) or from the file picker; edits go back to LightPhotoLibrary as XMP with a preview. Application id app.dtandroid. Not the interface preview. Unofficial port of darktable, debug build, not a darktable release. Phone: dt-android-arm64-v8a.apk. Source: this repository at that commit (GPL-3.0-or-later)." || true
-          gh release upload -R "$GITHUB_REPOSITORY" "$APP_TAG" dt-android-arm64-v8a.apk apk-report.txt test-summary.txt --clobber
+              --notes "dt-android (briefs P2b and P2e), built from commit $GITHUB_SHA with engine $ENGINE_TAG: darktable's real engine; photos from LightPhotoLibrary (Edit on this phone) or from the file picker; edits go back to LightPhotoLibrary as XMP with a preview. Application id app.dtandroid. Not the interface preview. Unofficial port of darktable, debug build, not a darktable release. Phone: dt-android-arm64-v8a.apk (darktable + LightPhotoLibrary) or darktable-arm64-v8a.apk (darktable only, brief P9b; same application id, either installs over the other). Source: this repository at that commit (GPL-3.0-or-later)." || true
+          gh release upload -R "$GITHUB_REPOSITORY" "$APP_TAG" dt-android-arm64-v8a.apk darktable-arm64-v8a.apk apk-report.txt test-summary.txt --clobber
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

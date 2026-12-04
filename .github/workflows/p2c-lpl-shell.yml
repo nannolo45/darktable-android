@@ -131,8 +131,8 @@ jobs:
           } | tee "$R"
           "$B/aapt2" dump badging "$A" | grep -q "^package: name='app.dtandroid.lplshell'" || { echo "wrong application id"; exit 1; }
           "$B/aapt2" dump badging "$A" | grep -q "^application-label:'LightPhotoLibrary'" || { echo "wrong label"; exit 1; }
-          # permissions: network only (plus androidx's internal receiver permission and, brief P9a-2, the darktable app's signature permission)
-          extra=$("$B/aapt2" dump permissions "$A" | grep -E "uses-permission" | grep -vE "android.permission.INTERNET|app.dtandroid.permission.LPL_ADDON|app.dtandroid.lplshell.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
+          # permissions: network only (plus androidx's internal receiver permission)
+          extra=$("$B/aapt2" dump permissions "$A" | grep -E "uses-permission" | grep -vE "android.permission.INTERNET|app.dtandroid.lplshell.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" || true)
           if [ -n "$extra" ]; then echo "unexpected permission: $extra"; exit 1; fi
           if unzip -l "$A" | grep -E '\.so$' | grep -v 'libandroidx\.'; then echo "native library not from androidx in APK"; exit 1; fi
           if unzip -l "$A" | grep -iE '\.(jks|keystore|raf|cr2|nef|arw|dng|jpg|jpeg)$'; then echo "unexpected file in APK"; exit 1; fi

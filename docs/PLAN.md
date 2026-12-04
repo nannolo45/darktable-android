@@ -325,34 +325,30 @@ Conflict choices, as R11's dialog: **mine** -> `PUT` with `x-base-sha256` = the 
 
 **Not shared:** which LUT a photo uses (that travels in its XMP); G'MIC's compressed LUTs inside the parameters.
 
-### 4.7 The bridge as an add-on in the LightPhotoLibrary app (brief P9a, agreed 4 Dec 2026)
+### 4.7 darktable without LightPhotoLibrary; the bridge as an add-on of the same app (brief P9b, owner's decision 4 Dec 2026)
 
-The LightPhotoLibrary bridge leaves the darktable app (`app.dtandroid`) and lives in the LightPhotoLibrary Android app
-(`app.dtandroid.lplshell`, the P2c shell). The darktable app carries no LightPhotoLibrary code; without the add-on nothing
-of LightPhotoLibrary shows (Settings › add-ons: "LightPhotoLibrary: not installed").
+darktable does not depend on LightPhotoLibrary. The LightPhotoLibrary bridge is an optional add-on compiled into the same
+app, not a separate app. The owner, 4 Dec 2026: "I don't need another separate app at all costs; what I need is for
+darktable to be independent of LPL and just have it as some sort of add-on, so that I, who use LPL, can have that link on,
+but other users can just find their own darktable-only Android version." This replaces the plan agreed earlier that day
+(P9a-2: the bridge inside the LightPhotoLibrary shell app, over AIDL and a content provider); that IPC was removed in P9b.
 
-- **Hand-off link:** LPL's "Edit on this phone" opens `intent://edit?…#Intent;scheme=lpldt;package=app.dtandroid.lplshell;…`
-  (query unchanged, 4.2). The LightPhotoLibrary app also takes the old shape (`package=app.dtandroid`, forwarded by the
-  darktable app while both exist).
-- **Files:** darktable owns the photo files (its LPL work folder, version XMPs, previews, thumbnails) and the LUT folder.
-  The add-on reads and writes them through darktable's provider `content://app.dtandroid.lplfiles/{work,luts,exports}/…`
-  (paths checked; a RAW is never written over, a download arrives as `.part` and is renamed). No copies of RAW files.
-  The add-on keeps only its own records: server store and keys, photo records, jobs, transfers, shared/LUT sync state.
-- **IPC:** darktable's bound service (`app.dtandroid.lplapi.BIND_DARKTABLE`, AIDL `IDarktable`) and the add-on's callback
-  (`ILplAddon`, registered with `setAddon`); module `app/lpl-api`. Service and provider are protected by the signature
-  permission `app.dtandroid.permission.LPL_ADDON`; both APKs are signed with the same key (CI secret `SIGNING_KEYSTORE_B64`).
-  Both sides check `LplApi.API_VERSION` (1) and do not connect on another number.
-  - add-on → darktable: editor calls (isOpen, darkroomOpen, openVersion, xmpReadOnly, writeIfOpen, reloadIfOpen,
-    renderPreview), shared items (sharedSnapshot, sharedApply, sharedDelete, engineVersion), events (photoArrived,
-    photoRemoved, status, openRequest).
-  - darktable → add-on: remove (removed / unsynced / open in darkroom / failed), syncNow, syncAll, stopIncoming,
-    showSettings, openInLpl, setAutoSync, opened / left / edited, openResult, versions and cover, sync line, export offer
-    and sendExport, LUT fetch.
-- **Background:** the add-on schedules its own sync (JobScheduler, foreground service). Android starts darktable's process
-  for the provider and the service, so XMPs sync with darktable's screen closed. A preview needs the engine: the add-on
-  binds darktable's service, which starts the engine without a screen; previews are rendered one at a time.
-- **Migration** of an install from before P9a: the photo files stay where they are (darktable's); the server store, keys
-  and the agent's records move to the add-on once, with the user's consent; nothing with an unsynced edit is touched.
+- **Two builds** of `app/app-engine` (Gradle product flavors, dimension `build`), the same application id `app.dtandroid`
+  and the same signing key, so either installs over the other with the photos, edits and settings kept:
+  - `plain` ("darktable", release file `darktable-arm64-v8a.apk`): no `:lpl`, no `:lpl-ui`, no LightPhotoLibrary screen,
+    link, sync job, sync service or network permission. Settings › add-ons says "LightPhotoLibrary: not included in this
+    build".
+  - `lpl` ("darktable + LightPhotoLibrary", release file `dt-android-arm64-v8a.apk`, the owner's app): the bridge runs in
+    the app's process and is switched on and off in Settings › add-ons (P8h: on for installs that had a server, off on a
+    fresh install). Only this build declares the `lpldt://edit` link (4.2), INTERNET, the sync job and service.
+- **Seam:** the darktable side (`src/main`) reaches the add-on only through `Lpl.host` (`LplHost`), `AppViewModel.lpl`
+  (`LplVm`) and the add-on's pages; `src/lpl` carries them out (LplBridge, LplLocal, LplVm, LplScreens), `src/plain`
+  defines them as an add-on that is never there (NoLpl). `tools/app/check-lpl-boundary.py` fails the build when `src/main`
+  or `src/plain` names LightPhotoLibrary's code, when `:lpl`/`:lpl-ui` are depended on outside the lpl build, or when the
+  main manifest carries a network permission or a LightPhotoLibrary entry; CI builds both flavors.
+- **Files** stay where they were (`files/lpl/work`, `files/lpl/luts`): the plain build uses the LUT folder as darktable's
+  own; photos left by the lpl build stay in the library index and open as local photos.
+- The LightPhotoLibrary shell app (`app.dtandroid.lplshell`, P2c) stays an LPL web viewer and link handler, as before P9a.
 
 ## 5. Repository and update procedure
 
