@@ -34,6 +34,8 @@ class AppExportDelivery(private val app: Application) : ExportDelivery {
             ExportTarget.DEVICE -> Delivered(toPictures(file, name, mime).toString())
             ExportTarget.LPL -> {
                 // brief P3i (R18): the photo's own server, its id and version; a server that does not answer keeps it for the next sync
+                // brief P8h item 6: nothing goes to LightPhotoLibrary while its bridge add-on is off
+                if (!LplBridge.on) throw IOException("the LightPhotoLibrary bridge is off (settings › add-ons)")
                 val (origin, id) = AppHost.lplPhotoOf(item) ?: throw IOException("this photo is not from LightPhotoLibrary")
                 when (val r = AppHost.agent.sendExport(origin, id, item.version, name, file, progress)) {
                     is LplAgent.ExportOutcome.Sent -> Delivered(r.path)

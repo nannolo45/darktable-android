@@ -194,7 +194,7 @@ class SyncService : Service() {
          * Android 12 and later refuse it (ForegroundServiceStartNotAllowedException): then the background job takes
          * the waiting syncs and false is returned.
          */
-        fun start(ctx: Context): Boolean = try {
+        fun start(ctx: Context): Boolean = if (!LplBridge.on) false else try {
             ctx.startForegroundService(Intent(ctx, SyncService::class.java))
             true
         } catch (e: IllegalStateException) {

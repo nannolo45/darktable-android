@@ -229,6 +229,8 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onProblemReport = { scope.launch { onShare(withContext(Dispatchers.IO) { vm.problemReport(appVersion) }) } },
             onCrashLog = { vm.show(Screen.CRASH_LOG) },
             onL1 = { vm.controller.l1.update(it) },
+            // brief P8h item 6: the LightPhotoLibrary bridge add-on
+            onLplBridge = { on -> tryStore { LplBridge.setOn(on) } },
         ),
         initiallyOpen = if (vm.settingsLpl) setOf(app.dtandroid.darkroom.ui.SettingsGroup.LPL) else setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE),
     )
