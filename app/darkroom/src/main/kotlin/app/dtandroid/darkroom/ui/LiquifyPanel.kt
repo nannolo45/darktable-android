@@ -69,11 +69,11 @@ fun LiquifyPanel(ctx: PanelContext) {
     val sp = DtTheme.space
     val ro = ctx.readOnly
     val scope = ctx.controller
-    Row(Modifier.fillMaxWidth().padding(vertical = sp.xs), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), verticalAlignment = Alignment.CenterVertically) {
         DtText("warps|nodes count:", DtTheme.type.label, c.textMuted, Modifier.weight(1f))
         DtText(u.label, DtTheme.type.label, c.text, Modifier.semantics { contentDescription = "warps|nodes count: ${u.label}" })
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         for (t in LiquifyTool.entries) {
             val on = u.tool == t
             Column(
@@ -94,9 +94,9 @@ fun LiquifyPanel(ctx: PanelContext) {
         LiquifyTool.NODE -> "drag a handle; tap a node to select it; long press a node to delete it; two fingers on a selected node: its size"
         null -> "use a tool to add warps"
     }
-    DtText(hint, DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xs), maxLines = 3)
+    DtText(hint, DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 3)
     if (u.tool == LiquifyTool.LINE || u.tool == LiquifyTool.CURVE) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xs), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1), verticalAlignment = Alignment.CenterVertically) {
             DtText("nodes placed: ${u.path.size}", DtTheme.type.label, c.text, Modifier.weight(1f))
             DtTextButton("finish", { scope.launch { lq.finishPath() } }, enabled = !ro && !u.busy && u.path.size >= 2)
             DtTextButton("cancel", { lq.cancelPath() }, enabled = u.path.isNotEmpty())
@@ -115,20 +115,20 @@ private fun SelectedNode(lq: Liquify, u: LiquifyUi, n: LiqNode, ro: Boolean) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val en = !ro && !u.busy
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "selected node" }) {
-        DtText("selected node: ${n.kind}", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.xs))
+        DtText("selected node: ${n.kind}", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s1))
         if (n.kind == "move") {
             DtText("warp type", DtTheme.type.small, c.textMuted)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 for ((k, label) in WARP_TYPES) DtTextButton(label, { scope.launch { lq.setWarpType(n.index, k) } }, selected = n.warpType == k, enabled = en, compact = true)
             }
         }
         if (n.kind == "curve") {
             DtText("node type", DtTheme.type.small, c.textMuted)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 for ((k, label) in NODE_TYPES) DtTextButton(label, { scope.launch { lq.setNodeType(n.index, k) } }, selected = n.nodeType == k, enabled = en, compact = true)
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.xs), modifier = Modifier.padding(top = sp.xs)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1), modifier = Modifier.padding(top = sp.s1)) {
             if (n.prev >= 0) {
                 DtTextButton(if (n.kind == "curve") "make line" else "make curve", { scope.launch { lq.toggleSegment(n.index) } }, enabled = en, compact = true)
                 DtTextButton("add node", { scope.launch { lq.addNodeBefore(n.index) } }, enabled = en && u.count < u.max, compact = true)

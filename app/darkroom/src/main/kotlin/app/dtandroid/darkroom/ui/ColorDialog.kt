@@ -82,9 +82,9 @@ fun ColorRow(label: String, rgb: Rgb?, enabled: Boolean, onOpen: () -> Unit, tra
     val c = DtTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically) {
         DtText(label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, Modifier.weight(1f))
-        if (rgb != null) DtText(ColorMath.hex(rgb), DtTheme.type.small, c.textMuted, Modifier.padding(end = DtTheme.space.s))
+        if (rgb != null) DtText(ColorMath.hex(rgb), DtTheme.type.small, c.textMuted, Modifier.padding(end = DtTheme.space.s2))
         ColorSwatch(rgb, label, enabled, onOpen)
-        Spacer(Modifier.width(DtTheme.space.s))
+        Spacer(Modifier.width(DtTheme.space.s2))
         trailing()
     }
 }
@@ -119,7 +119,7 @@ fun BoxScope.ColorDialogSheet(
     val hsv = ColorMath.toHsv(rgb)
     Sheet(title, onCancel, maxWidth) {
         // before and after, side by side (the "after" follows every drag)
-        Row(Modifier.fillMaxWidth().padding(vertical = sp.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             Box(Modifier.size(DtTheme.sizes.touch).background(color(initial)).border(DtTheme.sizes.border, c.border).semantics { contentDescription = "colour before" })
             Box(
                 Modifier.size(DtTheme.sizes.touch).background(color(rgb)).border(DtTheme.sizes.border, c.border)
@@ -128,19 +128,19 @@ fun BoxScope.ColorDialogSheet(
             DtText(ColorMath.hex(rgb), DtTheme.type.value, c.textStrong)
         }
         SvField(hue, hsv, enabled) { s, v -> set(ColorMath.fromHsvBytes(Hsv(hue, s, v)), keepHue = true) }
-        Spacer(Modifier.height(sp.s))
+        Spacer(Modifier.height(sp.s2))
         HueStrip(hue, enabled) { h ->
             hue = h
             if (hsv.s > 0.0) set(ColorMath.fromHsvBytes(Hsv(h, hsv.s, hsv.v)), keepHue = true)
         }
-        Spacer(Modifier.height(sp.xs))
+        Spacer(Modifier.height(sp.s1))
         val names = listOf("red", "green", "blue")
         for (ch in 0..2) ChannelSlider(names[ch], ch, rgb, enabled) { set(ColorMath.withByte(rgb, ch, it)) }
         // hex field: "#" optional, 3 or 6 digits; a valid entry applies at once
-        Row(Modifier.fillMaxWidth().padding(vertical = sp.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtText("hex", DtTheme.type.label, c.text)
             Box(
-                Modifier.weight(1f).height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = sp.l),
+                Modifier.weight(1f).height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = sp.s3),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 BasicTextField(
@@ -163,14 +163,14 @@ fun BoxScope.ColorDialogSheet(
         if (hexError) DtText("Type 3 or 6 hex digits, for example #FF8800.", DtTheme.type.small, c.textStrong)
         if (recent.isNotEmpty()) {
             SheetSection("recent colours")
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                 for (h in recent) {
                     val r = ColorMath.parseHex(h) ?: continue
                     ColorSwatch(r, "recent colour $h", enabled, { set(r) })
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = sp.m), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+        Row(Modifier.fillMaxWidth().padding(top = sp.s2), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtTextButton("cancel", onCancel, Modifier.weight(1f).semantics { contentDescription = "cancel colour" })
             DtTextButton("OK", { onOk(rgb) }, Modifier.weight(1f).semantics { contentDescription = "OK colour" }, enabled = enabled)
         }
@@ -227,7 +227,7 @@ private fun ChannelSlider(label: String, channel: Int, rgb: Rgb, enabled: Boolea
     val lo = color(ColorMath.withByte(rgb, channel, 0))
     val hi = color(ColorMath.withByte(rgb, channel, 255))
     fun at(o: Offset) = set(((o.x / w).coerceIn(0f, 1f) * 255f).roundToInt())
-    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         DtText(label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, Modifier.width(DtTheme.sizes.touch))
         var m = Modifier.weight(1f).height(DtTheme.sizes.colorHue).onSizeChanged { w = it.width.coerceAtLeast(1); h = it.height.coerceAtLeast(1) }
             .drawBehind { drawRect(Brush.horizontalGradient(listOf(lo, hi))) }

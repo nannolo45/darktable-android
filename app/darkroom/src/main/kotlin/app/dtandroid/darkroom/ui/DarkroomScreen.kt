@@ -105,7 +105,7 @@ fun DarkroomScreen(
 private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, onBack: () -> Unit, onDone: () -> Unit, menu: Boolean) {
     Column(Modifier.fillMaxSize()) {
         PhoneTopBar(controller, s, onBack, onDone, menu)
-        PhotoView(controller, s, DtTheme.space.m, twoFingerUndo = true, Modifier.fillMaxWidth().height(DtTheme.sizes.photoPhoneHeight))
+        PhotoView(controller, s, DtTheme.space.s2, twoFingerUndo = true, Modifier.fillMaxWidth().height(DtTheme.sizes.photoPhoneHeight))
         InfoLine(s)
         // brief P3a deliverable 4: rotation and straighten while the crop tool is open
         CropRotationRow(controller, s)
@@ -138,11 +138,8 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
 @Composable
 private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack: () -> Unit, onDone: () -> Unit, menu: Boolean) {
     val c = DtTheme.colors
-    Row(
-        Modifier.fillMaxWidth().padding(start = DtTheme.space.xs, end = DtTheme.space.m, top = DtTheme.space.s, bottom = DtTheme.space.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
-    ) {
+    // brief P8k: the shared top bar
+    DtTopBar {
         DtIconButton(DtIcon.Back, "Back", c.text, onBack, iconSize = DtTheme.sizes.iconLarge)
         Row(
             Modifier.weight(1f).height(DtTheme.sizes.touch)
@@ -153,13 +150,13 @@ private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(DtTheme.space.xxs)) {
+            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
                 // brief P2f: shortened in the middle, so the number at the end of the name stays visible
                 DtText(s.current?.fileName ?: "", DtTheme.type.title, c.textStrong, middle = true)
                 DtText(seriesLine(s), DtTheme.type.small, c.textMuted)
             }
             DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon,
-                Modifier.padding(start = DtTheme.space.xs).rotate(if (s.filmstrip) HALF_TURN else NO_TURN))
+                Modifier.padding(start = DtTheme.space.s1).rotate(if (s.filmstrip) HALF_TURN else NO_TURN))
         }
         ExportIndicator(controller, s, compact = true) // brief P3g: the numbers only, the photo's name keeps its room
         VersionsChip(controller, s) // brief P3f
@@ -210,21 +207,21 @@ private fun BottomTabs(controller: DarkroomController, s: DarkroomState) {
 internal fun Notices(s: DarkroomState) {
     val c = DtTheme.colors
     s.readOnlyReason?.let {
-        Box(Modifier.fillMaxWidth().background(c.banner).padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m)
+        Box(Modifier.fillMaxWidth().background(c.banner).padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)
             .semantics { contentDescription = "read only" }) {
             DtText(it, DtTheme.type.label, c.textStrong, maxLines = 4)
         }
     }
     s.message?.let {
-        Box(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)) {
             DtText(it, DtTheme.type.small, c.textMuted, maxLines = 3)
         }
     }
     // brief P2f: the open photo's sync, while it runs (R16)
     s.syncStep?.let {
-        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)) {
             DtText(it, DtTheme.type.small, c.textMuted)
-            ProgressLine(s.syncProgress ?: 0f, Modifier.padding(top = DtTheme.space.xxs))
+            ProgressLine(s.syncProgress ?: 0f, Modifier.padding(top = DtTheme.space.hair))
         }
     }
 }
@@ -233,7 +230,7 @@ internal fun Notices(s: DarkroomState) {
 @Composable
 internal fun LastEditLine(s: DarkroomState) {
     s.lastEdit?.let {
-        Box(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page), contentAlignment = Alignment.Center) {
             DtText(it, DtTheme.type.small, DtTheme.colors.textMuted)
         }
     }
@@ -275,7 +272,7 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
             VerticalDivider(Modifier.fillMaxHeight())
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Notices(s)
-                PhotoView(controller, s, DtTheme.space.xxl, twoFingerUndo = false, Modifier.weight(1f).fillMaxWidth())
+                PhotoView(controller, s, DtTheme.space.s4, twoFingerUndo = false, Modifier.weight(1f).fillMaxWidth())
                 CropRotationRow(controller, s) // brief P3a deliverable 4
                 if (s.picker != null) InfoLine(s) // brief P3c deliverable 4: the picked values under the photo
                 if (s.filmstrip) Filmstrip(controller, s, DtTheme.sizes.filmstripTablet, DtTheme.sizes.thumbTabletWidth, DtTheme.sizes.thumbTabletHeight, centered = true)
@@ -297,15 +294,15 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
 private fun TabletTopBar(controller: DarkroomController, s: DarkroomState, onBack: () -> Unit, onDone: () -> Unit, menu: Boolean) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.tabletTopBar).padding(start = DtTheme.space.s, end = DtTheme.space.panel),
+        Modifier.fillMaxWidth().height(DtTheme.sizes.tabletTopBar).padding(start = DtTheme.space.s2, end = DtTheme.space.page),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.l),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
     ) {
         DtIconButton(DtIcon.Back, "Back", c.text, onBack, iconSize = DtTheme.sizes.iconLarge)
         Row(
             Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xl, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3, Alignment.CenterHorizontally),
         ) {
             DtText(s.current?.fileName ?: "", DtTheme.type.title, c.textStrong, middle = true)
             // brief P3a: with the crop tool open, the size the cropped picture will have
@@ -314,12 +311,12 @@ private fun TabletTopBar(controller: DarkroomController, s: DarkroomState, onBac
             Row(
                 Modifier.height(DtTheme.sizes.touch).clickable(role = Role.Button) { controller.toggleFilmstrip() }
                     .semantics { stateDescription = if (s.filmstrip) "expanded" else "collapsed" }
-                    .padding(horizontal = DtTheme.space.s),
+                    .padding(horizontal = DtTheme.space.s2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 DtText(seriesLine(s), DtTheme.type.label, c.textMuted)
                 DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon,
-                    Modifier.padding(start = DtTheme.space.xs).rotate(if (s.filmstrip) HALF_TURN else NO_TURN))
+                    Modifier.padding(start = DtTheme.space.s1).rotate(if (s.filmstrip) HALF_TURN else NO_TURN))
             }
         }
         ExportIndicator(controller, s) // brief P3g
@@ -345,12 +342,12 @@ internal fun ImageInformation(s: DarkroomState) {
         s.info?.let { "size" to "${it.width} × ${it.height}" },
         s.lastEdit?.let { "last edit" to it },
     )
-    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.l),
-        verticalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s3),
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         for ((k, v) in rows) Row {
             DtText(k, DtTheme.type.label, c.textMuted, Modifier.width(DtTheme.sizes.tabletInfoLabel))
             DtText(v, DtTheme.type.label, c.text, Modifier.weight(1f))
         }
-        Spacer(Modifier.height(DtTheme.space.m))
+        Spacer(Modifier.height(DtTheme.space.s2))
     }
 }

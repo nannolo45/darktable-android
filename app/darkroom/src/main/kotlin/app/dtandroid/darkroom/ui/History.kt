@@ -41,17 +41,17 @@ fun HistoryRows(controller: DarkroomController, s: DarkroomState) {
             if (item.instanceName.isEmpty()) base else "$base ${item.instanceName}"
         }
         Row(
-            Modifier.fillMaxWidth().height(DtTheme.sizes.historyRow)
+            Modifier.fillMaxWidth().height(DtTheme.sizes.row)
                 .background(if (sel) c.selected else c.bg)
                 .alpha(if (n > s.history.end) DtTheme.alpha.dimmed else 1f)
                 .clickable(role = Role.Button) { controller.launch { historyGoto(n) } }
                 .semantics { selected = sel }
-                .padding(horizontal = DtTheme.space.panel),
+                .padding(horizontal = DtTheme.space.page),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val col = if (sel) c.textBright else c.text
             DtText("$n", DtTheme.type.number, col, Modifier.width(DtTheme.sizes.historyNumber))
-            DtText(name, DtTheme.type.body, col, Modifier.weight(1f).padding(start = DtTheme.space.l))
+            DtText(name, DtTheme.type.body, col, Modifier.weight(1f).padding(start = DtTheme.space.s3))
             if (item != null && !item.enabled) DtText("off", DtTheme.type.small, col)
         }
     }
@@ -62,9 +62,9 @@ fun HistoryRows(controller: DarkroomController, s: DarkroomState) {
 fun HistoryActions(controller: DarkroomController, s: DarkroomState, withUndo: Boolean) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.l),
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s3),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
     ) {
         if (withUndo) {
             DtIconButton(DtIcon.Undo, "undo", c.textStrong, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } })
@@ -87,12 +87,12 @@ fun SnapshotsSection(controller: DarkroomController, s: DarkroomState) {
         PanelHeading("snapshots")
         Column(
             Modifier.fillMaxWidth().background(c.panel)
-                .padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m),
-            verticalArrangement = Arrangement.spacedBy(DtTheme.space.xxs),
+                .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2),
+            verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair),
         ) {
             DtTextButton("take snapshot", { controller.launch { takeSnapshot() } }, Modifier.fillMaxWidth(),
                 enabled = s.info != null && !snaps.full)
-            if (snaps.list.isEmpty()) DtText("No snapshots yet.", DtTheme.type.body, c.textMuted, Modifier.padding(vertical = DtTheme.space.s))
+            if (snaps.list.isEmpty()) DtText("No snapshots yet.", DtTheme.type.body, c.textMuted, Modifier.padding(vertical = DtTheme.space.s2))
             for (sn in snaps.list) {
                 val sel = sn.id == snaps.selected
                 Row(
@@ -103,7 +103,7 @@ fun SnapshotsSection(controller: DarkroomController, s: DarkroomState) {
                         Modifier.weight(1f).height(DtTheme.sizes.touch)
                             .clickable(role = Role.Button) { controller.selectSnapshot(sn.id) }
                             .semantics { selected = sel; stateDescription = if (sel) "shown" else "not shown" }
-                            .padding(horizontal = DtTheme.space.panel),
+                            .padding(horizontal = DtTheme.space.page),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         DtText(sn.name, DtTheme.type.body, if (sel) c.textBright else c.text)
@@ -113,9 +113,9 @@ fun SnapshotsSection(controller: DarkroomController, s: DarkroomState) {
             }
             if (snaps.selected != null) {
                 Row(
-                    Modifier.fillMaxWidth().padding(top = DtTheme.space.s),
+                    Modifier.fillMaxWidth().padding(top = DtTheme.space.s2),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m),
+                    horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
                 ) {
                     DtTextButton(if (snaps.split.vertical) "divider: vertical" else "divider: horizontal", { controller.rotateSplit() }, Modifier.weight(1f))
                     DtTextButton("switch sides", { controller.switchSplitSides() }, Modifier.weight(1f))
@@ -128,7 +128,7 @@ fun SnapshotsSection(controller: DarkroomController, s: DarkroomState) {
 /** Phone: the history tab (brief P3h: the snapshots above it, as on desktop's left panel). */
 @Composable
 fun HistoryView(controller: DarkroomController, s: DarkroomState, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().padding(vertical = DtTheme.space.xxs)) {
+    Column(modifier.fillMaxWidth().padding(vertical = DtTheme.space.hair)) {
         SnapshotsSection(controller, s)
         PanelHeading("history")
         HistoryRows(controller, s)

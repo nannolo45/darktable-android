@@ -77,12 +77,12 @@ internal fun L1Handle(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.padding(top = DtTheme.space.xs).size(l1.grabber, l1.grabberHeight).clip(CircleShape).background(c.textMuted)
+            Modifier.padding(top = DtTheme.space.s1).size(l1.grabber, l1.grabberHeight).clip(CircleShape).background(c.textMuted)
         )
         Row(
-            Modifier.fillMaxWidth().weight(1f).padding(horizontal = DtTheme.space.panel).alpha(fade),
+            Modifier.fillMaxWidth().weight(1f).padding(horizontal = DtTheme.space.page).alpha(fade),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
         ) {
             DtText(title, DtTheme.type.label, c.textStrong)
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {

@@ -69,7 +69,7 @@ fun BoxScope.CopyPasteOverlaysFor(controller: DarkroomController) {
 private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: androidx.compose.ui.unit.Dp?) {
     val c = DtTheme.colors
     Sheet(if (sheet.paste) "selective paste" else "selective copy", { p.closeSheet() }, maxW) {
-        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton("select all", { p.selectAll(true) })
             DtTextButton("select none", { p.selectAll(false) })
         }
@@ -83,7 +83,7 @@ private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: andro
         if (!sheet.paste) ToggleControl("module order (${sheet.moduleOrder})", sheet.copyModuleOrder, enabled = true) { p.toggleModuleOrder() }
         if (sheet.lines.isEmpty()) DtText("this photo's history is empty", DtTheme.type.label, c.textMuted)
         val any = sheet.lines.any { it.checked }
-        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton("cancel", { p.closeSheet() })
             if (sheet.paste) {
                 DtTextButton("overwrite", { p.closeSheetAndPaste(PasteMode.OVERWRITE) }, enabled = any)
@@ -104,7 +104,7 @@ private fun BoxScope.ChoosePhotos(p: CopyPaste, s: DarkroomState, chosen: Set<In
             val open = i == s.index && s.info != null
             ToggleControl(if (open) "${item.fileName} · open: use \"paste history\"" else item.fileName, i in chosen, enabled = !open) { p.togglePhoto(i) }
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton("cancel", { p.closeChoice() })
             DtTextButton("paste onto ${chosen.size}", { p.pasteOntoChosen() }, enabled = chosen.isNotEmpty())
         }

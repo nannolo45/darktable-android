@@ -75,26 +75,26 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
     val ro = s.readOnly
     Box(modifier.fillMaxSize().background(c.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sheetHeader).padding(end = sp.panel), verticalAlignment = Alignment.CenterVertically) {
+            DtTopBar {
                 DtIconButton(DtIcon.Back, "close manage module layouts", c.text, { controller.launch { closeLayoutEditor() } }, iconSize = DtTheme.sizes.iconLarge)
-                DtText("manage module layouts", DtTheme.type.title, c.textStrong, Modifier.weight(1f))
+                DtTopBarTitle("manage module layouts")
             }
             Divider()
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Column(Modifier.widthIn(max = DtTheme.sizes.formMaxWidth).fillMaxWidth().padding(horizontal = sp.panel, vertical = sp.m)) {
+                Column(Modifier.widthIn(max = DtTheme.sizes.formMaxWidth).fillMaxWidth().padding(horizontal = sp.page, vertical = sp.s2)) {
                     // ---- preset
                     Heading("preset")
                     ListControl("layout", s.name, enabled = true) { ed.ask(Dialog.ChooseLayout) }
-                    Row(Modifier.fillMaxWidth().padding(vertical = sp.xs), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                         DtTextButton("remove", { ed.ask(Dialog.ConfirmDelete) }, Modifier.weight(1f), enabled = !ro)
                         DtTextButton("duplicate", { ed.ask(Dialog.LayoutName(NameAction.DUPLICATE, ed.defaultName(NameAction.DUPLICATE))) }, Modifier.weight(1f))
                         DtTextButton("rename", { ed.ask(Dialog.LayoutName(NameAction.RENAME, ed.defaultName(NameAction.RENAME))) }, Modifier.weight(1f), enabled = !ro)
                         DtTextButton("new", { ed.ask(Dialog.LayoutName(NameAction.NEW, ed.defaultName(NameAction.NEW))) }, Modifier.weight(1f))
                     }
-                    if (files != null) Row(Modifier.fillMaxWidth().padding(vertical = sp.xs), horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+                    if (files != null) Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                         DtTextButton("import…", { files.pickImport() }, Modifier.weight(1f))
                         DtTextButton("export…", { scope.launch { val (n, b) = ed.export(); files.export(n, b) } }, Modifier.weight(1f), enabled = !ro)
                     }
@@ -124,7 +124,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                     // ---- groups
                     HeadingWithButton("module groups", if (ro) null else ("add group" to { ed.addGroup() }))
                     s.layout.groups.forEachIndexed { i, g ->
-                        Column(Modifier.fillMaxWidth().padding(top = sp.m).background(c.panel)) {
+                        Column(Modifier.fillMaxWidth().padding(top = sp.s2).background(c.panel)) {
                             Row(Modifier.fillMaxWidth().background(c.header), verticalAlignment = Alignment.CenterVertically) {
                                 DtIconButton(groupIcon(g.icon), "group icon: ${g.icon}", c.textStrong, { ed.ask(Dialog.GroupIcon(i)) }, enabled = !ro, keepTint = true)
                                 Box(
@@ -139,7 +139,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                                     DtIconButton(DtIcon.Remove, "remove group", c.text, { ed.removeGroup(i) }, enabled = ed.canRemoveGroup(s.layout))
                                 }
                             }
-                            Column(Modifier.fillMaxWidth().padding(horizontal = sp.m)) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = sp.s2)) {
                                 for ((op, name) in ed.groupModules(i)) {
                                     EntryRow(name ?: op, if (name == null) "not a module of this darktable version; kept" else null,
                                         if (ro) null else ({ ed.removeModule(i, op) }), "remove this module")
@@ -150,16 +150,16 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         DtIconImage(DtIcon.Add, null, c.text, DtTheme.sizes.icon)
-                                        DtText("add module to the group", DtTheme.type.label, c.text, Modifier.padding(start = sp.m))
+                                        DtText("add module to the group", DtTheme.type.label, c.text, Modifier.padding(start = sp.s2))
                                     }
                                 }
                             }
                         }
                     }
-                    if (!ro) Row(Modifier.fillMaxWidth().padding(top = sp.xxl), horizontalArrangement = Arrangement.End) {
+                    if (!ro) Row(Modifier.fillMaxWidth().padding(top = sp.s4), horizontalArrangement = Arrangement.End) {
                         DtTextButton("reset", { ed.reset() }, enabled = s.changed)
                     }
-                    Spacer(Modifier.height(DtTheme.space.xxxl))
+                    Spacer(Modifier.height(DtTheme.space.s5))
                 }
             }
         }
@@ -169,32 +169,30 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
 
 @Composable
 private fun Heading(text: String) {
-    Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.xxl, bottom = DtTheme.space.xs)) {
-        DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(bottom = DtTheme.space.xxs))
+    Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s4, bottom = DtTheme.space.s1)) {
+        DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(bottom = DtTheme.space.hair))
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(DtTheme.colors.textDisabled))
     }
 }
 
 @Composable
 private fun HeadingWithButton(text: String, button: Pair<String, () -> Unit>?) {
-    Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.l), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.s3), verticalAlignment = Alignment.Bottom) {
         Box(Modifier.weight(1f)) { Heading(text) }
         if (button != null) DtIconButton(DtIcon.Add, button.first, DtTheme.colors.text, button.second)
     }
 }
 
 @Composable
-private fun Note(text: String) {
-    DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.xs), maxLines = 6)
-}
+private fun Note(text: String) = DtNote(text, maxLines = 6) // brief P8k: the shared help note
 
 @Composable
 private fun EntryRow(label: String, note: String?, onRemove: (() -> Unit)?, removeLabel: String) {
     val c = DtTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.touch), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(vertical = DtTheme.space.xs)) {
+        Column(Modifier.weight(1f).padding(vertical = DtTheme.space.s1)) {
             DtText(label, DtTheme.type.label, if (note == null) c.text else c.textDisabled, maxLines = 2)
-            if (note != null) DtText(note, DtTheme.type.tiny, c.textDisabled, maxLines = 3)
+            if (note != null) DtText(note, DtTheme.type.small, c.textDisabled, maxLines = 3)
         }
         if (onRemove != null) DtIconButton(DtIcon.Remove, "$removeLabel: $label", c.text, onRemove)
     }
@@ -216,7 +214,7 @@ private fun BoxScope.EditorDialogs(controller: DarkroomController, ed: LayoutEdi
         }
         Dialog.ConfirmDelete -> Sheet("delete preset?", close, maxW) {
             DtText("do you really want to delete the preset `${s.name}'?", DtTheme.type.body, DtTheme.colors.text,
-                Modifier.padding(vertical = DtTheme.space.m), maxLines = 3)
+                Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
             SheetItem("delete", enabled = true) { controller.launch { ed.delete() } }
             SheetItem("cancel", enabled = true, onClick = close)
         }
@@ -237,11 +235,11 @@ private fun BoxScope.EditorDialogs(controller: DarkroomController, ed: LayoutEdi
             for (icon in GroupIcons.all) {
                 val sel = s.layout.groups.getOrNull(d.index)?.icon == icon
                 Row(
-                    Modifier.fillMaxWidth().height(DtTheme.sizes.sheetItem).clickable(role = Role.Button) { ed.setGroupIcon(d.index, icon); ed.ask(null) },
+                    Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(role = Role.Button) { ed.setGroupIcon(d.index, icon); ed.ask(null) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     DtIconImage(groupIcon(icon), null, if (sel) DtTheme.colors.textBright else DtTheme.colors.text, DtTheme.sizes.iconLarge)
-                    DtText("$icon icon", DtTheme.type.body, if (sel) DtTheme.colors.textBright else DtTheme.colors.textStrong, Modifier.padding(start = DtTheme.space.xl))
+                    DtText("$icon icon", DtTheme.type.body, if (sel) DtTheme.colors.textBright else DtTheme.colors.textStrong, Modifier.padding(start = DtTheme.space.s3))
                 }
             }
         }
@@ -276,10 +274,10 @@ private fun BoxScope.PickerSheet(title: String, onClose: () -> Unit, recommended
     val c = DtTheme.colors
     var query by remember { mutableStateOf("") }
     Sheet(title, onClose, DtTheme.sizes.formMaxWidth, scroll = false) {
-        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.sliderTrack).padding(horizontal = DtTheme.space.l),
+        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3),
             verticalAlignment = Alignment.CenterVertically) {
             DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
-            Box(Modifier.weight(1f).padding(start = DtTheme.space.m), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.weight(1f).padding(start = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) DtText("search", DtTheme.type.body, c.textMuted)
                 BasicTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,

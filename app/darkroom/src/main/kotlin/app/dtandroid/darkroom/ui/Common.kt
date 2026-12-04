@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,7 +62,7 @@ fun DtText(
     )
 }
 
-/** A square icon button with a touch target of `size.touch`. */
+/** A square icon button with a touch target of `size.button` (brief P8k: every button is that high). */
 @Composable
 fun DtIconButton(
     icon: DtIcon,
@@ -76,7 +78,7 @@ fun DtIconButton(
     val c = DtTheme.colors
     Box(
         modifier = modifier
-            .size(DtTheme.sizes.touch)
+            .size(DtTheme.sizes.button)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
@@ -85,7 +87,7 @@ fun DtIconButton(
     }
 }
 
-/** darktable's flat text button: header grey, small radius, `size.touch` high. */
+/** darktable's flat text button: header grey, `radius.control`, `size.button` high, `type.label` (brief P8k: every button). */
 @Composable
 fun DtTextButton(
     label: String,
@@ -106,11 +108,11 @@ fun DtTextButton(
     val pressed by source.collectIsPressedAsState()
     Box(
         modifier = modifier
-            .height(DtTheme.sizes.touch)
+            .height(DtTheme.sizes.button)
             .clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
             .background(if (selected || pressed) c.selected else c.raised)
             .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = if (compact) DtTheme.space.m else DtTheme.space.xl),
+            .padding(horizontal = if (compact) DtTheme.space.s2 else DtTheme.space.s3),
         contentAlignment = Alignment.Center,
     ) {
         val tint = when {
@@ -120,7 +122,7 @@ fun DtTextButton(
             else -> c.textStrong
         }
         if (icon == null) DtText(label, DtTheme.type.label, tint)
-        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
             DtIconImage(icon, null, tint, DtTheme.sizes.icon)
             DtText(label, DtTheme.type.label, tint)
         }
@@ -173,17 +175,17 @@ fun VerticalDivider(modifier: Modifier = Modifier) {
 @Composable
 fun PanelHeading(text: String) {
     Box(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.panelHeader).background(DtTheme.colors.header)
-            .padding(horizontal = DtTheme.space.panel),
+        Modifier.fillMaxWidth().height(DtTheme.sizes.moduleHeader).background(DtTheme.colors.header)
+            .padding(horizontal = DtTheme.space.page),
         contentAlignment = Alignment.CenterStart,
-    ) { DtText(text, DtTheme.type.body, DtTheme.colors.textStrong) }
+    ) { DtText(text, DtTheme.type.moduleName, DtTheme.colors.textStrong) }
 }
 
 /** The About screen's "interface" row: one button per skin, the chosen one in the selected state. */
 @Composable
 fun SkinChooser(chosen: app.dtandroid.ui.theme.Skin, onChoose: (app.dtandroid.ui.theme.Skin) -> Unit, modifier: Modifier = Modifier) {
     // one button per line: three labels side by side did not fit a phone's width (the third was cut off)
-    Column(modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+    Column(modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         // brief P8d item 10: the chosen skin in the accent, as every other tab-like choice
         for (s in app.dtandroid.ui.theme.Skin.entries) DtChoice(s.label, if (s == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(s) }, Modifier.fillMaxWidth())
     }
@@ -217,28 +219,28 @@ fun activeTabText(active: Boolean, inactive: Color = DtTheme.colors.text): Color
 fun DtTab(label: String, active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
           style: TextStyle = DtTheme.type.label) {
     Box(
-        modifier.height(DtTheme.sizes.touch).activeTab(active)
+        modifier.height(DtTheme.sizes.button).activeTab(active)
             .clickable(enabled = enabled && !active, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = DtTheme.space.s),
+            .padding(horizontal = DtTheme.space.s2),
         contentAlignment = Alignment.Center,
     ) { DtText(label, style, if (!enabled) DtTheme.colors.textDisabled else activeTabText(active, DtTheme.colors.text)) }
 }
 
 /**
- * Brief P8d items 10 and 11: a collapsible section header (lighttable drawer modules, settings groups): `size.panelHeader`
- * high, the page inset `space.panel` on both sides, the accent mark at its start edge and accent text while open.
+ * Brief P8d items 10 and 11: a collapsible section header (lighttable drawer modules, settings groups): `size.moduleHeader`
+ * high and `type.moduleName` as a darkroom module header (brief P8k), the page inset `space.panel` on both sides, the accent mark at its start edge and accent text while open.
  */
 @Composable
 fun DtSectionHeader(label: String, open: Boolean, description: String, onToggle: () -> Unit) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.panelHeader).background(c.header).activeTab(open, vertical = true)
+        Modifier.fillMaxWidth().height(DtTheme.sizes.moduleHeader).background(c.header).activeTab(open, vertical = true)
             .clickable(role = Role.Button, onClick = onToggle)
             .semantics { contentDescription = description }
-            .padding(horizontal = DtTheme.space.panel),
+            .padding(horizontal = DtTheme.space.page),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DtText(label, DtTheme.type.label, activeTabText(open, c.textStrong), Modifier.weight(1f))
+        DtText(label, DtTheme.type.moduleName, activeTabText(open, c.textStrong), Modifier.weight(1f))
         DtIconImage(DtIcon.ChevronDown, null, if (open) c.accentTab else c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
     }
     Divider()
@@ -258,7 +260,7 @@ fun DtChoice(label: String, state: ChoiceState, onClick: () -> Unit, modifier: M
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
     Box(
-        modifier.height(DtTheme.sizes.touch).clip(shape)
+        modifier.height(DtTheme.sizes.button).clip(shape)
             .background(when (state) { ChoiceState.ON -> c.accent; ChoiceState.MIXED -> c.bg; ChoiceState.OFF -> c.raised })
             .then(if (state == ChoiceState.MIXED) Modifier.border(DtTheme.sizes.tabIndicator, c.accent, shape) else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -267,7 +269,7 @@ fun DtChoice(label: String, state: ChoiceState, onClick: () -> Unit, modifier: M
                 stateDescription = when (state) { ChoiceState.ON -> "on"; ChoiceState.MIXED -> "mixed"; ChoiceState.OFF -> "off" }
                 selected = state == ChoiceState.ON
             }
-            .padding(horizontal = DtTheme.space.s),
+            .padding(horizontal = DtTheme.space.s2),
         contentAlignment = Alignment.Center,
     ) {
         if (content != null) content()
@@ -290,15 +292,52 @@ fun DtPill(text: String, active: Boolean, onClick: () -> Unit, modifier: Modifie
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
     Row(
-        modifier.height(DtTheme.sizes.touch).clip(shape).background(c.raised)
+        modifier.height(DtTheme.sizes.button).clip(shape).background(c.raised)
             .then(if (active) Modifier.border(DtTheme.sizes.tabIndicator, c.accent, shape) else Modifier)
             .clickable(role = Role.DropdownList, onClick = onClick)
             .semantics { contentDescription = description; if (active) stateDescription = "active" }
-            .padding(horizontal = DtTheme.space.m),
+            .padding(horizontal = DtTheme.space.s2),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
     ) {
         DtText(text, DtTheme.type.label, if (active) c.accent else c.textStrong)
         DtIconImage(DtIcon.ChevronDown, null, if (active) c.accent else c.textMuted, DtTheme.sizes.icon)
     }
+}
+
+// ------------------------------------------------------------------ brief P8k: one pattern per kind
+
+/**
+ * Brief P8k: every screen's top bar (darkroom, settings, export, lens lists, module layouts, crash log): at least
+ * `size.topBar` high, `space.s1` before the back button and `space.page` after the last item, items `space.s1` apart.
+ */
+@Composable
+fun DtTopBar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.topBar).padding(start = DtTheme.space.s1, end = DtTheme.space.page),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+        content = content,
+    )
+}
+
+/** Brief P8k: a top bar's title (`type.title`) with an optional muted second line (`type.small`). */
+@Composable
+fun RowScope.DtTopBarTitle(title: String, subtitle: String? = null, modifier: Modifier = Modifier, middle: Boolean = false) {
+    Column(modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+        DtText(title, DtTheme.type.title, DtTheme.colors.textStrong, middle = middle)
+        subtitle?.let { DtText(it, DtTheme.type.small, DtTheme.colors.textMuted, middle = middle) }
+    }
+}
+
+/** Brief P8k: a help note (muted `type.label`, the same everywhere); [modifier] carries the inset of where it sits. */
+@Composable
+fun DtNote(text: String, modifier: Modifier = Modifier, maxLines: Int = 8) {
+    DtText(text, DtTheme.type.label, DtTheme.colors.textMuted, modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), maxLines = maxLines)
+}
+
+/** Brief P8k: a subheading inside a sheet, a panel or a settings group (`type.subheading`, muted), the same everywhere. */
+@Composable
+fun DtSubHeading(text: String, modifier: Modifier = Modifier) {
+    DtText(text, DtTheme.type.subheading, DtTheme.colors.textMuted, modifier.fillMaxWidth().padding(top = DtTheme.space.s3, bottom = DtTheme.space.s1))
 }

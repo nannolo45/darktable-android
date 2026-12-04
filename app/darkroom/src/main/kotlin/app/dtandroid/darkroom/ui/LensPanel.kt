@@ -97,9 +97,9 @@ private fun LensChooserRow(
 ) {
     val sp = DtTheme.space
     val c = DtTheme.colors
-    Column(Modifier.fillMaxWidth().padding(vertical = sp.xs), verticalArrangement = Arrangement.spacedBy(sp.xxs)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = sp.s1), verticalArrangement = Arrangement.spacedBy(sp.hair)) {
         DtText(label, DtTheme.type.label, c.textMuted)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             Box(
                 Modifier.weight(1f).heightIn(min = DtTheme.sizes.touch)
                     .clickable(enabled = !readOnly, role = Role.Button, onClick = onOpen)
@@ -117,13 +117,13 @@ private fun LensChooserRow(
 fun LensValuesRowView(state: LensState?, readOnly: Boolean, onOpen: (LensValueKind) -> Unit) {
     val sp = DtTheme.space
     val c = DtTheme.colors
-    Row(Modifier.fillMaxWidth().padding(vertical = sp.xs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         for (kind in LensValueKind.entries) {
             val v = state?.let { when (kind) { LensValueKind.FOCAL -> it.focal; LensValueKind.APERTURE -> it.aperture; LensValueKind.DISTANCE -> it.distance } }
             Column(
                 Modifier.weight(1f).heightIn(min = DtTheme.sizes.touch).background(c.raised)
                     .clickable(enabled = !readOnly, role = Role.Button) { onOpen(kind) }
-                    .padding(horizontal = sp.s, vertical = sp.xs)
+                    .padding(horizontal = sp.s2, vertical = sp.s1)
                     .semantics { contentDescription = kind.title },
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -223,13 +223,9 @@ fun <T> LensPickerView(
     val c = DtTheme.colors
     val shown = groups.sumOf { it.items.size }
     Column(modifier.imePadding()) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = sp.xs, end = sp.m, top = sp.s, bottom = sp.s),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(sp.xs),
-        ) {
+        DtTopBar {
             DtIconButton(DtIcon.Back, "Back", c.text, onClose, iconSize = DtTheme.sizes.iconLarge)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(sp.xxs)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(sp.hair)) {
                 DtText(title, DtTheme.type.title, c.textStrong)
                 val line = when {
                     loading -> "reading the list…"
@@ -241,7 +237,7 @@ fun <T> LensPickerView(
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (shown == 0) {
-                Column(Modifier.fillMaxSize().padding(sp.panel), verticalArrangement = Arrangement.spacedBy(sp.s)) {
+                Column(Modifier.fillMaxSize().padding(sp.page), verticalArrangement = Arrangement.spacedBy(sp.s2)) {
                     DtText(
                         when {
                             error != null -> error
@@ -256,14 +252,14 @@ fun <T> LensPickerView(
             } else LazyColumn(Modifier.fillMaxSize().semantics { contentDescription = "$title list" }) {
                 for (g in groups) {
                     item(key = "maker:${g.maker}") {
-                        DtText(g.maker.ifBlank { "other" }, DtTheme.type.small, c.textMuted, Modifier.fillMaxWidth().background(c.header).padding(horizontal = sp.panel, vertical = sp.xs))
+                        DtText(g.maker.ifBlank { "other" }, DtTheme.type.small, c.textMuted, Modifier.fillMaxWidth().background(c.header).padding(horizontal = sp.page, vertical = sp.s1))
                     }
                     items(g.items.size, key = { "${g.maker}:$it:${label(g.items[it])}" }) { i ->
                         val item = g.items[i]
                         Column(
                             Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.touch)
                                 .clickable(role = Role.Button) { onPick(item) }
-                                .padding(horizontal = sp.panel, vertical = sp.xs),
+                                .padding(horizontal = sp.page, vertical = sp.s1),
                             verticalArrangement = Arrangement.Center,
                         ) {
                             DtText(label(item), DtTheme.type.body, if (current(item)) c.textBright else c.textStrong, maxLines = 2)
@@ -274,9 +270,9 @@ fun <T> LensPickerView(
             }
         }
         Row(
-            Modifier.fillMaxWidth().background(c.panel).padding(horizontal = sp.panel, vertical = sp.xs),
+            Modifier.fillMaxWidth().background(c.panel).padding(horizontal = sp.page, vertical = sp.s1),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(sp.s),
+            horizontalArrangement = Arrangement.spacedBy(sp.s2),
         ) {
             DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
             Box(Modifier.weight(1f).heightIn(min = DtTheme.sizes.touch), contentAlignment = Alignment.CenterStart) {
@@ -332,9 +328,9 @@ fun LensTypedValue(kind: LensValueKind, readOnly: Boolean, onSet: (Double) -> Un
         val v = LensValues.parseTyped(text)
         if (v == null) error = true else onSet(v)
     }
-    Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         Box(
-            Modifier.weight(1f).height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.l),
+            Modifier.weight(1f).height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (text.isEmpty()) DtText("type a value (${kind.unit})", DtTheme.type.label, c.textMuted)
@@ -352,5 +348,5 @@ fun LensTypedValue(kind: LensValueKind, readOnly: Boolean, onSet: (Double) -> Un
         }
         DtTextButton("set", { submit() }, enabled = !readOnly && text.isNotBlank(), compact = true)
     }
-    if (error) DtText("Enter a number above 0, for example 17.5.", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = DtTheme.space.xs))
+    if (error) DtText("Enter a number above 0, for example 17.5.", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = DtTheme.space.s1))
 }

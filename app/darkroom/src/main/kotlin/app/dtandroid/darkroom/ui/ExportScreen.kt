@@ -79,13 +79,9 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
         var col = Modifier.fillMaxWidth()
         if (maxW != null) col = col.widthIn(max = maxW)
         Column(col) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = DtTheme.space.xs, end = DtTheme.space.m, top = DtTheme.space.s, bottom = DtTheme.space.s),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
-            ) {
+            DtTopBar {
                 DtIconButton(DtIcon.Back, "Back", c.text, close, iconSize = DtTheme.sizes.iconLarge)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.xxs)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
                     DtText("export", DtTheme.type.title, c.textStrong)
                     DtText(listOf(s.current?.fileName ?: "", seriesLine(s)).filter { it.isNotEmpty() }.joinToString(" · "),
                         DtTheme.type.small, c.textMuted, middle = true)
@@ -93,7 +89,7 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 PanelHeading("storage options")
-                Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+                Column(Modifier.padding(horizontal = DtTheme.space.page)) {
                     // brief P3i: LightPhotoLibrary is on offer only for a photo of a server that receives exports; else greyed, with the reason
                     val delivery = ex.delivery
                     val offerTick by (delivery?.lplOfferChanges ?: emptyFlow()).collectAsState(0)
@@ -118,7 +114,7 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                     if (lplReason != null) ControlNote("LightPhotoLibrary is not on offer: $lplReason")
                 }
                 PanelHeading("format options")
-                Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+                Column(Modifier.padding(horizontal = DtTheme.space.page)) {
                     val formats = ExportFormat.entries
                     ListControl("file format", ExportSettings.formatLabel(set.format), !running) {
                         list = ExportList("file format", formats.map { ExportSettings.formatLabel(it) }, formats.indexOf(set.format)) { i -> ex.set { it.withFormat(formats[i]) } }
@@ -130,7 +126,7 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                     if (set.lossy) QualitySlider(set.quality, !running) { q -> ex.set { it.withQuality(q) } }
                 }
                 PanelHeading("global options")
-                Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+                Column(Modifier.padding(horizontal = DtTheme.space.page)) {
                     val sizes = ExportSize.entries
                     ListControl("set size", set.size.label, !running) {
                         list = ExportList("set size", sizes.map { it.label }, sizes.indexOf(set.size)) { i -> ex.set { it.copy(size = sizes[i]) } }
@@ -151,7 +147,7 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                 count > 1 -> "export $count images"
                 else -> "export"
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
                 val blocked = set.target == ExportTarget.LPL && ex.delivery?.lplOffer(s.current) is LplOffer.Unavailable
                 DtTextButton(label, { ex.dismiss(); ex.start() }, Modifier.weight(1f), selected = !running, enabled = !running && s.info != null && !blocked)
             }
@@ -201,11 +197,11 @@ fun ExportIndicator(controller: DarkroomController, s: DarkroomState, compact: B
             Modifier.width(IntrinsicSize.Max).height(DtTheme.sizes.touch)
                 .clickable(role = Role.Button) { controller.exports.open() }
                 .semantics { contentDescription = j.short }
-                .padding(horizontal = DtTheme.space.xs),
+                .padding(horizontal = DtTheme.space.s1),
             verticalArrangement = Arrangement.Center,
         ) {
             DtText(if (compact) j.compact else j.short, DtTheme.type.small, if (j.running) c.textStrong else c.textMuted)
-            Box(Modifier.fillMaxWidth().padding(top = DtTheme.space.xxs).height(DtTheme.sizes.progressLine).background(c.sliderTrack)) {
+            Box(Modifier.fillMaxWidth().padding(top = DtTheme.space.hair).height(DtTheme.sizes.progressLine).background(c.sliderTrack)) {
                 Box(Modifier.fillMaxWidth(j.overall).height(DtTheme.sizes.progressLine).background(c.accent))
             }
         }

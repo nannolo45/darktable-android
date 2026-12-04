@@ -20,12 +20,19 @@ class DtTextStyles(t: DtTokens) {
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 
+    // brief P8k: the type scale (docs/design/ui-consistency.md): title 17, body 15, label 13, small 12
+    /** rows, menu and sheet items, module and section headers */
     val body = base(t.text.body)
+    /** every button, chip, pill, tab, slider label and value; help notes; subheadings */
     val label = base(t.text.label)
+    /** captions: badges, tab bar labels, second lines, counts */
     val small = base(t.text.small)
+    /** brief P8k: an alias of [small] (the scale has no smaller size) */
     val tiny = base(t.text.tiny)
-    /** module names in the top bar and sheet titles: body size, medium weight */
-    val title = body.copy(fontWeight = FontWeight.Medium)
+    /** top bars (screen titles, the photo's name) and sheet titles: `type.title`, medium weight */
+    val title = base(t.text.title).copy(fontWeight = FontWeight.Medium)
+    /** brief P8k: a subheading inside a sheet, a panel or a settings group: label size, medium weight */
+    val subheading = label.copy(fontWeight = FontWeight.Medium)
     /** history step numbers */
     val number = label.copy(fontFamily = FontFamily.Monospace)
     /** module names in the module headers (brief PUI2a: its own size token) */

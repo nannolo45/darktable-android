@@ -64,15 +64,15 @@ fun LutFilesScreen(
     val c = DtTheme.colors
     var ask by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        Row(Modifier.fillMaxWidth().background(c.header).padding(horizontal = sp.panel), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+        Row(Modifier.fillMaxWidth().background(c.header).padding(horizontal = sp.page), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtText("LUT files", DtTheme.type.body, c.textStrong, Modifier.weight(1f))
             if (ui.synced) DtTextButton(if (ui.busy) "syncing…" else "sync now", onSync, enabled = !ui.busy, compact = true)
             DtTextButton("back", onBack, compact = true)
         }
         Divider()
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = sp.panel, vertical = sp.m),
-            verticalArrangement = Arrangement.spacedBy(sp.s)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = sp.page, vertical = sp.s2),
+            verticalArrangement = Arrangement.spacedBy(sp.s2)) {
             val usable = ui.files.count { it.usable }
             DtText("${ui.files.size} files, ${mb(ui.totalBytes)}" + (if (usable != ui.files.size) " · $usable usable here" else ""),
                 DtTheme.type.body, c.textStrong)
@@ -98,7 +98,7 @@ fun LutFilesScreen(
                 DtText(cf.path, DtTheme.type.body, c.textStrong, middle = true)
                 DtText("changed on this phone and${cf.serverDevice?.let { " on $it" } ?: " in LightPhotoLibrary"}: which one to keep?",
                     DtTheme.type.label, c.textBright, maxLines = 3)
-                Row(horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                     DtTextButton("mine", { onResolve(cf.path, "mine") }, compact = true, enabled = !ui.busy)
                     DtTextButton("theirs", { onResolve(cf.path, "theirs") }, compact = true, enabled = !ui.busy)
                     DtTextButton("keep both", { onResolve(cf.path, "both") }, compact = true, enabled = !ui.busy)
@@ -108,7 +108,7 @@ fun LutFilesScreen(
                 Divider()
                 DtText("in LightPhotoLibrary, not on this phone", DtTheme.type.body, c.textStrong)
                 for ((p, size) in ui.missing) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                         Column(Modifier.weight(1f)) {
                             DtText(p, DtTheme.type.body, c.textStrong, middle = true)
                             DtText(mb(size), DtTheme.type.label, c.textMuted)
@@ -120,7 +120,7 @@ fun LutFilesScreen(
             }
             Divider()
             for (f in ui.files) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                     Column(Modifier.weight(1f)) {
                         DtText(f.path, DtTheme.type.body, if (f.usable) c.textStrong else c.textDisabled, middle = true)
                         val st = ui.states[f.path]
@@ -139,10 +139,10 @@ fun LutFilesScreen(
         }
         ask?.let { p ->
             Divider()
-            Column(Modifier.fillMaxWidth().background(c.panel).padding(sp.panel), verticalArrangement = Arrangement.spacedBy(sp.s)) {
+            Column(Modifier.fillMaxWidth().background(c.panel).padding(sp.page), verticalArrangement = Arrangement.spacedBy(sp.s2)) {
                 DtText("Remove $p from this phone? LightPhotoLibrary and your other devices keep it; edits that use it show it as missing here.",
                     DtTheme.type.label, c.textStrong, maxLines = 4)
-                Row(horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                     DtTextButton("remove", { ask = null; onRemove(p) }, compact = true)
                     DtTextButton("cancel", { ask = null }, compact = true)
                 }

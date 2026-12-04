@@ -138,6 +138,13 @@ class DtSizes(t: TokenSource) {
     val sliderTrack = t.dp("size.sliderTrack")
     val radiusControl = t.dp("radius.control")
     val radiusSheet = t.dp("radius.sheet")
+    /** brief P8k: small marks (a module's instance chip, badges) */
+    val radiusMark = t.dp("radius.mark")
+    /** brief P8k: one height per kind: every button (text, icon, choice, pill, tab), chips, list rows, top bars */
+    val button = t.dp("size.button")
+    val buttonCompact = t.dp("size.buttonCompact")
+    val row = t.dp("size.row")
+    val topBar = t.dp("size.topBar")
     val border = t.dp("size.border")
     val icon = t.dp("size.icon")
     val iconLarge = t.dp("size.iconLarge")
@@ -240,15 +247,24 @@ class DtSizes(t: TokenSource) {
 class DtSpace(t: TokenSource) {
     /** no space: for code that needs an explicit zero (paddings, offsets) */
     val none: Dp = 0.dp
-    val xxs = t.dp("space.xxs")
-    val xs = t.dp("space.xs")
-    val s = t.dp("space.s")
-    val m = t.dp("space.m")
-    val l = t.dp("space.l")
-    val xl = t.dp("space.xl")
-    val panel = t.dp("space.panel")
-    val xxl = t.dp("space.xxl")
-    val xxxl = t.dp("space.xxxl")
+    /** brief P8k: the scale (4 / 8 / 12 / 16 / 24), the side inset of every page, sheet and drawer, and a hairline offset */
+    val s1 = t.dp("space.s1")
+    val s2 = t.dp("space.s2")
+    val s3 = t.dp("space.s3")
+    val s4 = t.dp("space.s4")
+    val s5 = t.dp("space.s5")
+    val page = t.dp("space.page")
+    val hair = t.dp("space.hair")
+    // brief P8k: the older names, aliases of the scale, for screens not migrated yet (LightPhotoLibrary's)
+    val xxs: Dp get() = hair
+    val xs: Dp get() = s1
+    val s: Dp get() = s2
+    val m: Dp get() = s2
+    val l: Dp get() = s3
+    val xl: Dp get() = s3
+    val panel: Dp get() = page
+    val xxl: Dp get() = s4
+    val xxxl: Dp get() = s5
     val menuIndent = t.dp("space.menuIndent")
     /** brief P8f item 3: a drawer module's content, indented under its header band */
     val moduleIndent = t.dp("space.moduleIndent")
@@ -261,6 +277,8 @@ class DtTextSizes(t: TokenSource) {
     val label: TextUnit = t.sp("type.label")
     val small: TextUnit = t.sp("type.small")
     val tiny: TextUnit = t.sp("type.tiny")
+    /** brief P8k: top bars and sheet titles */
+    val title: TextUnit = t.sp("type.title")
     val moduleName: TextUnit = t.sp("type.moduleName")
 }
 

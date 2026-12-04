@@ -82,9 +82,9 @@ internal fun L1HistoryTab(controller: DarkroomController, s: DarkroomState, modi
         SnapshotsRow(controller, s)
         Scrubber(controller, s)
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel),
+            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
         ) {
             DtTextButton("steps", { byModule = false }, selected = !byModule, compact = true)
             DtTextButton("by module", { byModule = true }, selected = byModule, compact = true)
@@ -95,7 +95,7 @@ internal fun L1HistoryTab(controller: DarkroomController, s: DarkroomState, modi
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             if (byModule) FoldedRows(controller, s) else StepRows(controller, s)
-            Box(Modifier.fillMaxWidth().padding(DtTheme.space.panel)) {
+            Box(Modifier.fillMaxWidth().padding(DtTheme.space.page)) {
                 DtTextButton("compress history stack", { controller.launch { historyCompress() } }, Modifier.fillMaxWidth(), enabled = !s.readOnly)
             }
         }
@@ -116,23 +116,23 @@ private fun SnapshotsRow(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
     val snaps = s.snapshots
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs).semantics { contentDescription = "snapshots" },
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1).semantics { contentDescription = "snapshots" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
     ) {
         DtTextButton("take snapshot", { controller.launch { takeSnapshot() } }, enabled = s.info != null && !snaps.full, compact = true)
         // the newest snapshots that fit; the snapshots page (bar or "more") lists them all
         for (sn in snaps.list.takeLast(DtTheme.l1.snapshotChips)) {
             val sel = sn.id == snaps.selected
             Row(
-                Modifier.height(DtTheme.l1.historyRow).clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
+                Modifier.height(DtTheme.sizes.buttonCompact).clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
                     .background(if (sel) c.accent else DtTheme.l1.tile)
                     .clickable(role = Role.Button) { controller.selectSnapshot(sn.id) }
                     .semantics { contentDescription = "snapshot ${sn.name}"; selected = sel; stateDescription = if (sel) "shown" else "not shown" }
-                    .padding(start = DtTheme.space.s),
+                    .padding(start = DtTheme.space.s2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                DtText(sn.name, DtTheme.type.small, if (sel) c.bg else c.text)
+                DtText(sn.name, DtTheme.type.label, if (sel) c.bg else c.text)
                 DtIconButton(DtIcon.Close, "delete snapshot ${sn.name}", if (sel) c.bg else c.textMuted, { controller.deleteSnapshot(sn.id) }, iconSize = DtTheme.sizes.icon)
             }
         }
@@ -153,10 +153,10 @@ private fun Scrubber(controller: DarkroomController, s: DarkroomState) {
         }
     }
     val shown = if (dragging) target ?: s.history.end else s.history.end
-    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel), verticalAlignment = Alignment.CenterVertically) {
-        DtText("0", DtTheme.type.tiny, c.textMuted)
+    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
+        DtText("0", DtTheme.type.small, c.textMuted)
         BoxWithConstraints(
-            Modifier.weight(1f).height(DtTheme.sizes.touch).padding(horizontal = DtTheme.space.s)
+            Modifier.weight(1f).height(DtTheme.sizes.touch).padding(horizontal = DtTheme.space.s2)
                 .semantics {
                     contentDescription = "history scrubber"
                     stateDescription = "step $shown of $n"
@@ -184,7 +184,7 @@ private fun Scrubber(controller: DarkroomController, s: DarkroomState) {
                     .size(DtTheme.l1.scrubThumb).clip(CircleShape).background(c.accent)
             )
         }
-        DtText("$n", DtTheme.type.tiny, c.textMuted)
+        DtText("$n", DtTheme.type.small, c.textMuted)
     }
 }
 
@@ -192,17 +192,17 @@ private fun Scrubber(controller: DarkroomController, s: DarkroomState) {
 private fun HistoryLine(n: Int, label: String, extra: String?, selected: Boolean, dimmed: Boolean, onClick: () -> Unit) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.l1.historyRow)
+        Modifier.fillMaxWidth().height(DtTheme.sizes.row)
             .background(if (selected) c.selected else c.panel.copy(alpha = 0f))
             .alpha(if (dimmed) DtTheme.alpha.dimmed else 1f)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected; contentDescription = "history $n $label" }
-            .padding(horizontal = DtTheme.space.panel),
+            .padding(horizontal = DtTheme.space.page),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val col = if (selected) c.textBright else c.text
         DtText("$n", DtTheme.type.number, col, Modifier.width(DtTheme.sizes.historyNumber))
-        DtText(label, DtTheme.type.body, col, Modifier.weight(1f).padding(start = DtTheme.space.l))
+        DtText(label, DtTheme.type.body, col, Modifier.weight(1f).padding(start = DtTheme.space.s3))
         extra?.let { DtText(it, DtTheme.type.small, col) }
     }
 }
@@ -274,7 +274,7 @@ internal fun L1MorePanel(controller: DarkroomController, s: DarkroomState, modif
             if (prefs.moreAsList) {
                 for (i in sec.items) MoreListRow(i.icon(), label(i), enabled(i)) { run(i) }
             } else {
-                for (rowItems in sec.items.chunked(DtTheme.l1.moreColumns)) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.xs)) {
+                for (rowItems in sec.items.chunked(DtTheme.l1.moreColumns)) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.s1)) {
                     for (i in rowItems) MoreTile(i.icon(), label(i), enabled(i), Modifier.weight(1f)) { run(i) }
                     repeat(DtTheme.l1.moreColumns - rowItems.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -308,12 +308,12 @@ private fun MoreTile(icon: DtIcon, label: String, enabled: Boolean, modifier: Mo
         modifier.height(DtTheme.l1.moreTile).alpha(if (enabled) 1f else DtTheme.alpha.dimmed)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "more $label" }
-            .padding(DtTheme.space.xxs),
+            .padding(DtTheme.space.hair),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         DtIconImage(icon, null, c.text, DtTheme.sizes.iconLarge)
-        DtText(label, DtTheme.type.tiny, c.text, Modifier.padding(top = DtTheme.space.xxs), maxLines = 2)
+        DtText(label, DtTheme.type.small, c.text, Modifier.padding(top = DtTheme.space.hair), maxLines = 2)
     }
 }
 
@@ -321,12 +321,12 @@ private fun MoreTile(icon: DtIcon, label: String, enabled: Boolean, modifier: Mo
 private fun MoreListRow(icon: DtIcon, label: String, enabled: Boolean, onClick: () -> Unit) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).alpha(if (enabled) 1f else DtTheme.alpha.dimmed)
+        Modifier.fillMaxWidth().height(DtTheme.sizes.row).alpha(if (enabled) 1f else DtTheme.alpha.dimmed)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "more $label" }
-            .padding(horizontal = DtTheme.space.panel),
+            .padding(horizontal = DtTheme.space.page),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.l),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
     ) {
         DtIconImage(icon, null, c.text, DtTheme.sizes.icon)
         DtText(label, DtTheme.type.body, c.text, Modifier.weight(1f))
@@ -343,13 +343,13 @@ private fun MoreListRow(icon: DtIcon, label: String, enabled: Boolean, onClick: 
 @Composable
 fun L1BarSettings(prefs: L1Prefs, onChange: ((L1Prefs) -> L1Prefs) -> Unit) {
     val c = DtTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s),
-        verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2),
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         // the bar as the darkroom shows it, with the first tab chosen
         Row(
-            Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow).background(c.panel).padding(DtTheme.space.xs)
+            Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow).background(c.panel).padding(DtTheme.space.s1)
                 .semantics { contentDescription = "bar preview: " + prefs.bar.joinToString(", ") { it.label } },
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
         ) {
             val first = prefs.bar.first()
             for (t in prefs.bar) {
@@ -394,7 +394,7 @@ fun L1BarSettings(prefs: L1Prefs, onChange: ((L1Prefs) -> L1Prefs) -> Unit) {
 /** Brief P8d items 9 and 10: one row of choices spread over the width, the chosen one in the accent. */
 @Composable
 private fun Choices(items: List<Pair<String, Boolean>>, onChoose: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         for ((i, p) in items.withIndex()) app.dtandroid.darkroom.ui.DtChoice(p.first,
             if (p.second) app.dtandroid.darkroom.ui.ChoiceState.ON else app.dtandroid.darkroom.ui.ChoiceState.OFF, { onChoose(i) }, Modifier.weight(1f))
     }
@@ -403,9 +403,9 @@ private fun Choices(items: List<Pair<String, Boolean>>, onChoose: (Int) -> Unit)
 @Composable
 private fun BarRow(t: L1Tab, actions: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).semantics(mergeDescendants = false) { contentDescription = "bar tab ${t.label}" },
+        Modifier.fillMaxWidth().height(DtTheme.sizes.row).semantics(mergeDescendants = false) { contentDescription = "bar tab ${t.label}" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
     ) {
         DtIconImage(t.icon(), null, DtTheme.colors.text, DtTheme.sizes.icon)
         DtText(t.label, DtTheme.type.body, DtTheme.colors.text, Modifier.weight(1f))
