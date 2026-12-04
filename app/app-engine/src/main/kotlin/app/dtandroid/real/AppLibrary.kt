@@ -243,7 +243,7 @@ object AppLibrary {
         val report = withContext(Dispatchers.IO) {
             scanLock.withLock { LibraryDelete(index, scanner).run(list) { r -> outcomes[r.key] ?: LibraryDelete.Outcome.NotMine } }
         }
-        withContext(Dispatchers.IO) { for (r in report.deleted) runCatching { thumbFile(r).delete() } }
+        withContext(Dispatchers.IO) { for (r in report.deleted) runCatching { thumbFile(r, File(r.xmpPath)).delete() } }
         publish(report.text)
         return report
     }
