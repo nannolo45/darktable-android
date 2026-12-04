@@ -93,12 +93,14 @@ class SettingsActions(
     val onCrashLog: () -> Unit = {},
     /** brief P8b: a change of the modern darkroom's bottom bar */
     val onL1: ((app.dtandroid.darkroom.L1Prefs) -> app.dtandroid.darkroom.L1Prefs) -> Unit = {},
+    /** brief P8h item 6: settings › add-ons › "LightPhotoLibrary bridge" switched */
+    val onLplBridge: (Boolean) -> Unit = {},
 )
 
 /** The groups of the settings page, in order (brief P8a). */
 enum class SettingsGroup(val label: String) {
     INTERFACE("interface"), LIBRARY("library"), LPL("LightPhotoLibrary"), PROCESSING("darkroom & processing"),
-    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ABOUT("about"),
+    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), ABOUT("about"),
 }
 
 private class SettingsList(val title: String, val entries: List<String>, val chosen: Int, val choose: (Int) -> Unit)
@@ -121,7 +123,10 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
             Divider()
             ui.message?.let { Line(it, Modifier.semantics { contentDescription = "settings message" }) }
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)) {
+                val bridge = ui.prefs.lplBridgeOn(ui.servers.isNotEmpty())
                 for (g in SettingsGroup.entries) {
+                    // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on
+                    if (g == SettingsGroup.LPL && !bridge) continue
                     val isOpen = g.name in open
                     GroupHeader(g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
                     if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.m)) {
@@ -133,6 +138,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                             SettingsGroup.EXPORT -> ExportGroup(ui.export, actions) { list = it }
                             SettingsGroup.STYLES -> StylesGroup(actions)
                             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
+                            SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge) { open = open + SettingsGroup.LPL.name }
                             SettingsGroup.ABOUT -> AboutGroup(ui, actions)
                         }
                     }
@@ -222,8 +228,26 @@ private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
     Buttons { DtTextButton("add server…", a.onAddServer) }
     Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
         ToggleControl("sync automatically", ui.autoSync, true) { a.onAutoSync(!ui.autoSync) }
+        // brief P8h item 2: the activity strip under the lighttable's header
+        ToggleControl("show LightPhotoLibrary progress in the lighttable", ui.prefs.lplProgressInLighttable, true) {
+            a.onPrefs { it.copy(lplProgressInLighttable = !it.lplProgressInLighttable) }
+        }
     }
     Note("Styles, presets, module layouts and LUT files shared through LightPhotoLibrary are switched on and off in each server's page.")
+}
+
+/**
+ * Brief P8h item 6: the add-ons: today the LightPhotoLibrary bridge (a switch; "bridge settings…" opens its group while
+ * it is on).
+ */
+@Composable
+private fun AddonsGroup(ui: SettingsUi, a: SettingsActions, bridge: Boolean, openBridgeSettings: () -> Unit) {
+    Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+        ToggleControl("LightPhotoLibrary bridge", bridge, true) { a.onLplBridge(!bridge) }
+    }
+    Note("Edits photos kept in LightPhotoLibrary on your own server: photos come to the phone, edits go back. " +
+        "Off: the app never contacts LightPhotoLibrary and nothing runs in the background for it; photos already on the phone stay.")
+    if (bridge) Buttons { DtTextButton("bridge settings…", openBridgeSettings) }
 }
 
 @Composable

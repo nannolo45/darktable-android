@@ -99,8 +99,9 @@ import java.util.Locale
 val LibraryImage.key: String get() = "$path#$version"
 
 /**
- * The modules of the lighttable's two panels, in desktop's order (brief P8g items 2 and 3). [LeftModule.LPL] and
- * [RightModule.LPL] are the app's own (LightPhotoLibrary), shown only when it is set up.
+ * The modules of the lighttable's two panels, in desktop's order (brief P8g items 2 and 3). [LeftModule.LPL] is the
+ * LightPhotoLibrary add-on's, shown only while the bridge is on; brief P8h item 1: it is the one place for LightPhotoLibrary
+ * (the right panel's section went into it).
  */
 enum class LeftModule(val label: String) {
     IMPORT("import"), LPL("LightPhotoLibrary"), COLLECTIONS("collections"), FILTERS("collection filters"),
@@ -108,7 +109,7 @@ enum class LeftModule(val label: String) {
 }
 enum class RightModule(val label: String) {
     SELECTED("selected image[s]"), ACTIONS("actions on selection"), HISTORY("history stack"), STYLES("styles"),
-    METADATA("metadata editor"), TAGGING("tagging"), LPL("LightPhotoLibrary"), EXPORT("export"),
+    METADATA("metadata editor"), TAGGING("tagging"), EXPORT("export"),
 }
 
 /**
@@ -169,6 +170,14 @@ data class LighttableUi(
     val multiSelect: Boolean = false,
     /** brief P8f item 6: "ignore non-raw files" for add folder, rescan and open photos */
     val ignoreNonRaw: Boolean = false,
+    /** brief P8h item 2: the thin progress strip under the header while LightPhotoLibrary transfers run; null: none */
+    val lplStrip: LplStrip? = null,
+    /** brief P8h item 3: "N photos arrived from LightPhotoLibrary · they aren't in the current collection"; null: none */
+    val arrivedBanner: String? = null,
+    /** brief P8h item 2: tiles for LightPhotoLibrary photos still arriving (after the collection's photos) */
+    val arriving: List<ArrivingTile> = emptyList(),
+    /** brief P8h item 4: what the last delete left undone; null: nothing to say */
+    val deleteResult: DeleteResult? = null,
 ) {
     /** brief P8f item 4: the selection and its mode */
     val sel: LtSelection get() = LtSelection(selection, multiSelect)
@@ -191,7 +200,70 @@ data class LighttableUi(
  * Brief P8d item 1: the left panel's LightPhotoLibrary section: one status line and its action; brief P8g: [state] colours
  * the dot before the line.
  */
-data class LplLine(val text: String, val action: HostAction?, val state: LplState = LplState.OK)
+data class LplLine(
+    val text: String,
+    val action: HostAction?,
+    val state: LplState = LplState.OK,
+    /** brief P8h item 1: photos coming from LightPhotoLibrary (a batch running, or stopped just now); null: none */
+    val incoming: LplIncoming? = null,
+    /** brief P8h item 1: edits being sent to LightPhotoLibrary now */
+    val outgoing: List<LplOutgoing> = emptyList(),
+    /** brief P8h item 1: edits on the phone that LightPhotoLibrary does not have yet */
+    val notSynced: Int = 0,
+)
+
+/**
+ * Brief P8h item 1: the incoming part of the LightPhotoLibrary module: [done] of [total] photos, the file being copied with
+ * its bytes, an estimate of the time left when there is one; [stoppedLine] after a stop.
+ */
+data class LplIncoming(
+    val done: Int,
+    val total: Int,
+    val fraction: Float,
+    val running: Boolean,
+    val file: String? = null,
+    val bytesDone: Long = 0,
+    val bytesTotal: Long = 0,
+    val etaSeconds: Long? = null,
+    val stoppedLine: String? = null,
+) {
+    val headline: String get() = "↓ $done of $total photos"
+
+    /** "IMG_0042.CR2 · 12.3 / 25.1 MB · about 2 min left" */
+    val fileLine: String? get() = file?.let { f ->
+        listOfNotNull(f, if (bytesTotal > 0) String.format(Locale.ROOT, "%.1f / %.1f MB", bytesDone / 1e6, bytesTotal / 1e6) else null,
+            etaSeconds?.let { etaWords(it) }).joinToString(" · ")
+    }
+}
+
+/** Brief P8h item 1: one edit being sent: the photo's name and its step (sending edit, rendering preview, sending preview). */
+data class LplOutgoing(val name: String, val step: String, val fraction: Float? = null)
+
+/**
+ * Brief P8h item 4: one clear result of a delete that left photos: "deleted 5 · 2 not deleted: edits not synced yet";
+ * [unsynced] > 0 offers "sync first" and "delete anyway".
+ */
+data class DeleteResult(val text: String, val unsynced: Int)
+
+/** Brief P8h item 2: the lighttable's activity strip: one short line and the bar (null: no fraction known). */
+data class LplStrip(val line: String, val fraction: Float?)
+
+/** Brief P8h item 2: a tile for a photo still arriving from LightPhotoLibrary: its name ("n waiting" for the queue) and bar. */
+data class ArrivingTile(val label: String, val fraction: Float?)
+
+/** Brief P8h item 1: "about 40 s left", "about 3 min left". */
+fun etaWords(seconds: Long): String = if (seconds < 60) "about ${maxOf(seconds, 1)} s left" else "about ${(seconds + 30) / 60} min left"
+
+/**
+ * Brief P8h item 2: the strip's line: "↓ 3 of 12 from LPL · ↑ 1 edit sending"; null when nothing moves (no batch running and
+ * no edit being sent).
+ */
+fun lplStripLine(incoming: LplIncoming?, sending: Int): String? {
+    val parts = ArrayList<String>()
+    if (incoming != null && incoming.running) parts += "↓ ${incoming.done} of ${incoming.total} from LPL"
+    if (sending > 0) parts += "↑ $sending edit${if (sending == 1) "" else "s"} sending"
+    return parts.joinToString(" · ").ifEmpty { null }
+}
 
 /** brief P8g item 2: the LightPhotoLibrary status dot: connected and synced, work waiting, a problem */
 enum class LplState { OK, WAITING, PROBLEM }
@@ -249,6 +321,18 @@ class LighttableActions(
     val onRevealed: () -> Unit = {},
     /** brief P8f item 6: "ignore non-raw files" switched */
     val onIgnoreNonRaw: (Boolean) -> Unit = {},
+    /** brief P8h items 1 and 3: "show them": the collection becomes the photos that arrived from LightPhotoLibrary */
+    val onLplShowArrived: () -> Unit = {},
+    /** brief P8h item 1: "stop" of the incoming photos (the running batches end as stopped; what arrived stays) */
+    val onLplStop: () -> Unit = {},
+    /** brief P8h item 2: a tap on the activity strip: the left panel opens on the LightPhotoLibrary module */
+    val onLplStrip: () -> Unit = {},
+    /** brief P8h item 3: "not now" of the arrival banner */
+    val onArrivedDismiss: () -> Unit = {},
+    /** brief P8h item 4: the delete result's "sync first", "delete anyway" and "ok" */
+    val onDeleteSyncFirst: () -> Unit = {},
+    val onDeleteAnyway: () -> Unit = {},
+    val onDeleteResultDismiss: () -> Unit = {},
 )
 
 private sealed interface LtSheet {
@@ -314,9 +398,12 @@ fun LighttableScreen(
     BoxWithConstraints(modifier.fillMaxSize().background(c.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth >= DtTheme.sizes.wideLayout
         Column(Modifier.fillMaxSize()) {
-            Header(ui, a, wide)
+            Header(ui, a, wide) { pendingDelete = it; sheet = LtSheet.Confirm }
             Divider()
             banner?.invoke()
+            ui.lplStrip?.let { ActivityStrip(it, a) }
+            ui.arrivedBanner?.let { ArrivedBanner(it, a) }
+            ui.deleteResult?.let { DeleteResultBanner(it, a) }
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
                     LeftPanel(ui, a, fromPanel)
@@ -331,7 +418,7 @@ fun LighttableScreen(
                 }
             }
             // brief P8f item 4: the first time multi-select is on, the hint says how it works (once)
-            if (ui.selectHint && ui.sel.multiActive) DtText("tap photos to add or remove them · done ends the selection",
+            if (ui.selectHint && ui.sel.multiActive) DtText("tap photos to add or remove them · ✕ ends the selection",
                 DtTheme.type.small, c.accent, Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)
                     .semantics { contentDescription = "selection hint" }, maxLines = 2)
             ui.busy?.let { b -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -353,7 +440,7 @@ fun LighttableScreen(
 // ------------------------------------------------------------------ header, filter bar, bottom bar
 
 @Composable
-private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean) {
+private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, confirmDelete: (List<LibraryImage>) -> Unit) {
     val c = DtTheme.colors
     val n = ui.selection.size
     val all = ui.rows.map { it.key }
@@ -364,10 +451,12 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean) {
             // "done" leaves the mode (a single selected photo from a tap keeps the normal header)
             DtText("$n selected", DtTheme.type.label, c.textStrong, Modifier.weight(1f).padding(start = DtTheme.space.s)
                 .semantics { contentDescription = "selection count $n" })
+            // brief P8h item 5: "all", "delete…", ⋮ (the other actions on the selection: the right panel) and ✕ (done)
             Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs), verticalAlignment = Alignment.CenterVertically) {
                 DtTextButton("all", { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) } }, compact = true, enabled = n < ui.rows.size)
-                DtTextButton("invert", { ui.sel.invert(all).let { a.onSelect(it.keys, it.multi) } }, compact = true)
-                DtTextButton("done", { ui.sel.done().let { a.onSelect(it.keys, it.multi) } }, compact = true, selected = true)
+                DtTextButton("delete…", { confirmDelete(ui.actOn) }, compact = true, enabled = n > 0)
+                DtIconButton(DtIcon.More, "actions on selection", c.text, { a.onRight(true) })
+                DtIconButton(DtIcon.Close, "done", c.text, { ui.sel.done().let { a.onSelect(it.keys, it.multi) } })
             }
         } else {
             if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) })
@@ -379,7 +468,58 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean) {
             }
             DtIconButton(DtIcon.Settings, "settings", c.text, a.onSettings)
         }
-        if (!wide) DtIconButton(DtIcon.ImageInfo, "right panel", if (ui.rightOpen) c.accent else c.text, { a.onRight(!ui.rightOpen) })
+        if (!wide && !ui.sel.multiActive) DtIconButton(DtIcon.ImageInfo, "right panel", if (ui.rightOpen) c.accent else c.text, { a.onRight(!ui.rightOpen) })
+    }
+}
+
+/**
+ * Brief P8h item 2: the activity strip under the header while LightPhotoLibrary transfers run: a thin bar and one short
+ * line; a tap opens the left panel on the LightPhotoLibrary module.
+ */
+@Composable
+private fun ActivityStrip(s: LplStrip, a: LighttableActions) {
+    val c = DtTheme.colors
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = a.onLplStrip).semantics { contentDescription = "LightPhotoLibrary activity" }) {
+        ThinBar(s.fraction)
+        DtText(s.line, DtTheme.type.small, c.textMuted, Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xxs), maxLines = 1)
+    }
+}
+
+/** Brief P8h: a thin progress bar in the accent; [fraction] null: an even half-tone bar (the amount is not known). */
+@Composable
+private fun ThinBar(fraction: Float?, modifier: Modifier = Modifier) {
+    val c = DtTheme.colors
+    Box(modifier.fillMaxWidth().height(DtTheme.sizes.border * 2).background(c.raised)) {
+        Box(Modifier.fillMaxWidth(fraction?.coerceIn(0f, 1f) ?: 1f).fillMaxHeight().background(if (fraction == null) c.textMuted else c.accent))
+    }
+}
+
+/** Brief P8h item 4: what a delete left undone, with "sync first" / "delete anyway" for unsynced edits. */
+@Composable
+private fun DeleteResultBanner(r: DeleteResult, a: LighttableActions) {
+    val c = DtTheme.colors
+    Column(Modifier.fillMaxWidth().background(c.raised).padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)
+        .semantics { contentDescription = "delete result" }) {
+        DtText(r.text, DtTheme.type.small, c.text, Modifier.fillMaxWidth(), maxLines = 3)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            if (r.unsynced > 0) {
+                DtTextButton("sync first", a.onDeleteSyncFirst, compact = true)
+                DtTextButton("delete anyway", a.onDeleteAnyway, compact = true)
+            }
+            DtTextButton("ok", a.onDeleteResultDismiss, compact = true)
+        }
+    }
+}
+
+/** Brief P8h item 3: photos arrived outside the current collection: "show them" / "not now". */
+@Composable
+private fun ArrivedBanner(text: String, a: LighttableActions) {
+    val c = DtTheme.colors
+    Row(Modifier.fillMaxWidth().background(c.raised).padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)
+        .semantics { contentDescription = "arrived banner" }, verticalAlignment = Alignment.CenterVertically) {
+        DtText(text, DtTheme.type.small, c.text, Modifier.weight(1f), maxLines = 3)
+        DtTextButton("show them", a.onLplShowArrived, compact = true)
+        DtTextButton("not now", a.onArrivedDismiss, compact = true)
     }
 }
 
@@ -512,9 +652,9 @@ private fun RowScope.BarTab(icon: DtIcon, label: String, description: String, on
 }
 
 /**
- * Brief P8g item 4 (option C): the lighttable's bottom bar: one muted summary line, shortened at a word, and four equal
- * tabs: layout (grid ↔ list, in the accent), filter (with the number of active rules), sort, and "n / row" (a small − n +
- * popup). Same height (`size.bottomTabs`) as the darkroom's bottom tabs.
+ * Brief P8g item 4 (option C): the lighttable's bottom bar: one muted summary line, shortened at a word, and equal
+ * tabs: layout (grid ↔ list, in the accent), filter (with the number of active rules), sort, "n / row" (a small − n +
+ * popup) and (brief P8h item 5) "select" (multi-select on and off). Same height (`size.bottomTabs`) as the darkroom's bottom tabs.
  */
 @Composable
 private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, perRowOpen: Boolean, onPerRow: (Boolean) -> Unit) {
@@ -532,6 +672,10 @@ private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
             BarTab(DtIcon.Sort, "sort", "sort ${ui.sort.describe()}", { open(LtSheet.Sort) })
             BarTab(DtIcon.PerRow, "${ui.columns} / row", if (list) "per row, grid only" else "columns ${ui.columns}",
                 { onPerRow(!perRowOpen) }, enabled = !list)
+            // brief P8h item 5: multi-select from the bar (a long press on a photo still works)
+            val multi = ui.sel.multiActive
+            BarTab(DtIcon.Check, "select", if (multi) "end selection" else "select photos",
+                { onPerRow(false); (if (multi) ui.sel.done() else ui.sel.enterMulti()).let { a.onSelect(it.keys, it.multi) } }, accent = multi)
         }
     }
 }
@@ -560,7 +704,7 @@ private fun BoxScope.PerRowPopup(ui: LighttableUi, a: LighttableActions, close: 
 private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, thumbnail: @Composable (LibraryImage, Modifier) -> Unit,
                  quick: (LibraryImage) -> Unit = {}) {
     val c = DtTheme.colors
-    if (ui.rows.isEmpty()) {
+    if (ui.rows.isEmpty() && ui.arriving.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(DtTheme.space.panel), verticalArrangement = Arrangement.Center) {
             DtText(if (ui.inCollection == 0) "no images in this collection" else "no image passes the filters", DtTheme.type.label, c.textMuted, maxLines = 3)
             ui.message?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 4) }
@@ -592,6 +736,8 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
         itemsIndexed(ui.rows, key = { _, r -> r.key }) { _, r ->
             Cell(r, ui, a, thumbnail, quick)
         }
+        // brief P8h item 2: photos still arriving from LightPhotoLibrary
+        itemsIndexed(ui.arriving, key = { i, t -> "arriving#$i#${t.label}" }) { _, t -> ArrivingCell(t) }
     }
 }
 
@@ -683,6 +829,7 @@ private fun Cell(r: LibraryImage, ui: LighttableUi, a: LighttableActions, thumbn
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().alpha(if (r.rating < 0) DtTheme.alpha.rejected else 1f)
             .semantics { contentDescription = "image area ${r.fileName}" }, contentAlignment = Alignment.Center) {
             thumbnail(r, Modifier.fillMaxSize())
+            if (selected && ui.sel.multiActive) CheckCircle(Modifier.align(Alignment.TopEnd).padding(DtTheme.space.xxs))
         }
         if (ui.showOverlays) Row(Modifier.fillMaxWidth().height(DtTheme.sizes.cellOverlay).padding(horizontal = DtTheme.space.xxs),
             verticalAlignment = Alignment.CenterVertically) {
@@ -692,6 +839,26 @@ private fun Cell(r: LibraryImage, ui: LighttableUi, a: LighttableActions, thumbn
                 Box(Modifier.padding(start = DtTheme.space.xxs).size(DtTheme.sizes.labelDot).clip(CircleShape).background(c.label(n)))
         }
     }
+}
+
+/** Brief P8h item 2: a tile of a photo still arriving: its name, and a small bar ("waiting" while queued). */
+@Composable
+private fun ArrivingCell(t: ArrivingTile) {
+    val c = DtTheme.colors
+    Column(Modifier.fillMaxWidth().aspectRatio(1f).background(c.thumbCell).padding(DtTheme.space.xs)
+        .semantics { contentDescription = "arriving ${t.label}" }, verticalArrangement = Arrangement.Center) {
+        DtText(t.label, DtTheme.type.tiny, c.textMuted, Modifier.fillMaxWidth(), middle = true)
+        if (t.fraction != null) ThinBar(t.fraction, Modifier.padding(top = DtTheme.space.xs))
+        else DtText("waiting", DtTheme.type.tiny, c.textMuted, Modifier.padding(top = DtTheme.space.xxs))
+    }
+}
+
+/** Brief P8h item 5: the check circle of a selected photo in multi-select. */
+@Composable
+private fun CheckCircle(modifier: Modifier = Modifier) {
+    val c = DtTheme.colors
+    Box(modifier.size(DtTheme.sizes.icon).clip(CircleShape).background(c.accent).semantics { contentDescription = "checked" },
+        contentAlignment = Alignment.Center) { DtIconImage(DtIcon.Check, null, c.bg, DtTheme.sizes.badgeIcon) }
 }
 
 /** Brief P8d item 3: the list view: one row per photo with its thumbnail, name, stars, labels and badges. */
@@ -710,6 +877,7 @@ private fun PhotoRows(ui: LighttableUi, a: LighttableActions, state: LazyListSta
             ) {
                 Box(Modifier.size(DtTheme.sizes.listThumb).background(c.thumbCell).alpha(if (r.rating < 0) DtTheme.alpha.rejected else 1f)) {
                     thumbnail(r, Modifier.fillMaxSize())
+                    if (selected && ui.sel.multiActive) CheckCircle(Modifier.align(Alignment.TopEnd).padding(DtTheme.space.xxs))
                 }
                 Column(Modifier.weight(1f)) {
                     DtText(r.fileName + if (r.version > 0) " (v${r.version})" else "", DtTheme.type.label, c.textStrong, middle = true)
@@ -793,7 +961,7 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
             DtText(label, DtTheme.type.label, activeTabText(open, c.textStrong), Modifier.weight(1f, fill = false))
             chip?.let {
                 DtText(it, DtTheme.type.tiny, c.textMuted, Modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.raised)
-                    .padding(horizontal = DtTheme.space.xs).semantics { contentDescription = "app module" })
+                    .padding(horizontal = DtTheme.space.xs).semantics { contentDescription = "$it module" })
             }
         }
         onReset?.let { DtIconButton(DtIcon.Reset, "reset $label", c.textMuted, it) }
@@ -839,7 +1007,7 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                 LeftModule.FILTERS -> ({ a.onFilters(Filters()) })
                 else -> null
             }
-            DrawerModule(m.label, m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) "app" else null) {
+            DrawerModule(m.label, m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) "add-on" else null) {
                 when (m) {
                     LeftModule.IMPORT -> {
                         Buttons(fill = true) {
@@ -851,19 +1019,7 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                         IgnoreNonRaw(ui, a)
                         Buttons { DtTextButton("rescan folders", a.onRescan, compact = true) }
                     }
-                    LeftModule.LPL -> ui.lpl?.let { l ->
-                        Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xxs),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
-                            val dot = when (l.state) { LplState.OK -> c.syncDone; LplState.WAITING -> c.syncWaiting; LplState.PROBLEM -> c.labelRed }
-                            Box(Modifier.size(DtTheme.sizes.versionDot).clip(CircleShape).background(dot)
-                                .semantics { contentDescription = "LightPhotoLibrary state ${l.state.name.lowercase(Locale.ROOT)}" })
-                            DtText(l.text, DtTheme.type.small, c.text, Modifier.weight(1f).semantics { contentDescription = "LightPhotoLibrary status" }, maxLines = 3)
-                        }
-                        Buttons(fill = true) {
-                            l.action?.let { h -> DtTextButton(h.label, h.run, Modifier.weight(1f), enabled = h.enabled, compact = true) }
-                            DtTextButton("settings…", a.onLplSettings, Modifier.weight(1f), compact = true)
-                        }
-                    }
+                    LeftModule.LPL -> ui.lpl?.let { l -> LplModule(l, ui, a) }
                     LeftModule.COLLECTIONS -> CollectionsModule(ui, a, open)
                     LeftModule.FILTERS -> Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel)) { FilterRules(ui.filters, a, open) }
                     LeftModule.RECENT -> {
@@ -876,6 +1032,57 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                     LeftModule.INFO -> InfoModule(ui.info)
                 }
             }
+        }
+    }
+}
+
+/**
+ * Brief P8h item 1: the LightPhotoLibrary module, the one place for the add-on: the status line with its dot, the photos
+ * coming in (count, bar, file, "show them", "stop"), the edits going out (step and bar, "n edits not synced yet"), "sync
+ * now" and "settings…", and with a selection of LightPhotoLibrary photos "sync selected" and "open in LPL".
+ */
+@Composable
+private fun LplModule(l: LplLine, ui: LighttableUi, a: LighttableActions) {
+    val c = DtTheme.colors
+    val pad = Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xxs)
+    Row(pad, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+        val dot = when (l.state) { LplState.OK -> c.syncDone; LplState.WAITING -> c.syncWaiting; LplState.PROBLEM -> c.labelRed }
+        Box(Modifier.size(DtTheme.sizes.versionDot).clip(CircleShape).background(dot)
+            .semantics { contentDescription = "LightPhotoLibrary state ${l.state.name.lowercase(Locale.ROOT)}" })
+        DtText(l.text, DtTheme.type.small, c.text, Modifier.weight(1f).semantics { contentDescription = "LightPhotoLibrary status" }, maxLines = 3)
+    }
+    l.incoming?.let { i ->
+        Line("incoming (from LPL)", muted = true)
+        Column(pad.semantics { contentDescription = "LightPhotoLibrary incoming" }) {
+            DtText(i.stoppedLine ?: i.headline, DtTheme.type.small, c.textStrong)
+            if (i.running) ThinBar(i.fraction, Modifier.padding(vertical = DtTheme.space.xxs))
+            i.fileLine?.let { DtText(it, DtTheme.type.tiny, c.textMuted, middle = true) }
+        }
+        Buttons {
+            DtTextButton("show them", a.onLplShowArrived, compact = true, enabled = i.done > 0)
+            if (i.running) DtTextButton("stop", a.onLplStop, compact = true)
+        }
+    }
+    if (l.outgoing.isNotEmpty() || l.notSynced > 0) {
+        Line("outgoing (to LPL)", muted = true)
+        for (o in l.outgoing) Column(pad.semantics { contentDescription = "LightPhotoLibrary sending ${o.name}" }) {
+            DtText("${o.name} · ${o.step}", DtTheme.type.small, c.text, middle = true)
+            ThinBar(o.fraction, Modifier.padding(vertical = DtTheme.space.xxs))
+        }
+        if (l.notSynced > 0) DtText("${l.notSynced} edit${if (l.notSynced == 1) "" else "s"} not synced yet", DtTheme.type.small, c.text,
+            pad.semantics { contentDescription = "LightPhotoLibrary not synced" })
+    }
+    Buttons(fill = true) {
+        l.action?.let { h -> DtTextButton(h.label, h.run, Modifier.weight(1f), enabled = h.enabled, compact = true) }
+        DtTextButton("settings…", a.onLplSettings, Modifier.weight(1f), compact = true)
+    }
+    // what the right panel's section did, for LightPhotoLibrary photos among the selection
+    val lplSel = ui.rows.filter { it.key in ui.selection && (it.key in ui.lplWaiting || it.key in ui.lplSynced) }
+    if (lplSel.isNotEmpty()) {
+        Line("selected · ${lplSel.size}", muted = true)
+        Buttons {
+            DtTextButton("sync selected", { a.onSyncPhotos(lplSel) }, compact = true, enabled = lplSel.any { it.key in ui.lplWaiting })
+            DtTextButton("open in LPL", { a.onOpenInLpl(lplSel[0]) }, compact = true, enabled = lplSel.size == 1)
         }
     }
 }
@@ -966,22 +1173,21 @@ private fun InfoModule(img: LibraryImage?) {
 
 /**
  * Brief P8g item 3: the right panel in desktop's order: selected images, actions on selection (images | metadata), history
- * stack, styles, metadata editor, tagging, LightPhotoLibrary (the app's, when set up) and export, under the "acting on" line.
+ * stack, styles, metadata editor, tagging and export, under the "acting on" line (brief P8h item 1: LightPhotoLibrary's
+ * section moved into the left panel's module).
  */
 @Composable
 private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
     val act = ui.actOn
     val c = DtTheme.colors
     var metadataTab by remember { mutableStateOf(false) }
-    val hasLpl = ui.lpl != null || ui.lplWaiting.isNotEmpty() || ui.lplSynced.isNotEmpty()
     fun select(s: LtSelection) = a.onSelect(s.keys, s.multi)
     fun selectKeys(k: Set<String>) = select(LtSelection(k, multi = k.size > 1))
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Line(if (ui.selection.isNotEmpty()) "acting on ${act.size} selected" else if (act.isNotEmpty()) "acting on ${act[0].fileName}" else "select images or tap one",
             Modifier.semantics { contentDescription = "acting on" })
         for (m in RightModule.entries) {
-            if (m == RightModule.LPL && !hasLpl) continue
-            DrawerModule(m.label, m in ui.rightModules, { a.onRightModule(m) }, chip = if (m == RightModule.LPL) "app" else null) {
+            DrawerModule(m.label, m in ui.rightModules, { a.onRightModule(m) }) {
                 when (m) {
                     RightModule.SELECTED -> {
                         val all = ui.rows.map { it.key }
@@ -1065,15 +1271,6 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                                 DtText("+ $t", DtTheme.type.small, c.text, middle = true)
                             }
                         Buttons { DtTextButton("new tag…", { open(LtSheet.NewTag()) }, compact = true, enabled = act.isNotEmpty()) }
-                    }
-                    // brief P8d item 1: the photo list's per-photo actions for LightPhotoLibrary photos
-                    RightModule.LPL -> {
-                        val lplAct = act.filter { it.key in ui.lplWaiting || it.key in ui.lplSynced }
-                        if (lplAct.isEmpty()) Line("no LightPhotoLibrary photo selected", muted = true)
-                        Buttons {
-                            DtTextButton("sync now", { a.onSyncPhotos(lplAct) }, compact = true, enabled = lplAct.any { it.key in ui.lplWaiting })
-                            DtTextButton("open in LightPhotoLibrary", { a.onOpenInLpl(lplAct[0]) }, compact = true, enabled = lplAct.size == 1)
-                        }
                     }
                     RightModule.EXPORT -> Buttons { DtTextButton("export…", { a.onExport(act) }, compact = true, enabled = act.isNotEmpty()) }
                 }

@@ -27,6 +27,9 @@ data class LtSelection(val keys: Set<String> = emptySet(), val multi: Boolean = 
     /** "select" in the long-press sheet: multi-select with [key] in it (and what was selected while already in the mode) */
     fun enterMulti(key: String) = LtSelection(if (multiActive) keys + key else setOf(key), multi = true)
 
+    /** brief P8h item 5: "select" in the bottom bar: multi-select, keeping what is selected */
+    fun enterMulti() = LtSelection(keys, multi = true)
+
     fun selectAll(all: Collection<String>) = LtSelection(all.toSet(), multi = all.size > 1 || multi)
     fun invert(all: Collection<String>) = (all.toSet() - keys).let { LtSelection(it, multi = it.isNotEmpty() && (it.size > 1 || multi)) }
     fun none() = LtSelection()
