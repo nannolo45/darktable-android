@@ -18,10 +18,10 @@ import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 
 /**
- * Brief P9a item 2: the one way the darktable side of the app reaches the LightPhotoLibrary bridge
- * (docs/design/lpl-addon.md, "order of work" steps 2 and 3). Nothing here is a type of the agent (`:lpl`): photos are
- * darkroom items, the lighttable's model is the darkroom's display types. Today [LplBridge] carries it out in the same
- * process; with the add-on in the LightPhotoLibrary app (P9a-2) an AIDL client does, with the same calls.
+ * Brief P9a item 2, P9b: the one way the darktable side of the app reaches the LightPhotoLibrary add-on
+ * (docs/design/lpl-addon.md). Nothing here is a type of the agent (`:lpl`): photos are darkroom items, the lighttable's
+ * model is the darkroom's display types. [Lpl.host] is defined by each build: in the lpl build the bridge in this process
+ * (src/lpl, LplBridge), in the plain build an add-on that is never there (src/plain, NoLpl).
  *
  * Darktable-side files use only [Lpl.host]; tools/app/check-lpl-boundary.py fails the build otherwise.
  */
@@ -121,9 +121,6 @@ interface LplHost {
     suspend fun sendExport(item: SeriesItem, name: String, file: File, progress: (Float) -> Unit): Delivered
     fun exportOffer(item: SeriesItem?): LplOffer
     val exportOfferChanges: Flow<Int>
-
-    /** Brief P9a-2b: "open in LightPhotoLibrary" handled by the bridge itself (the add-on opens its own screen); false: not done. */
-    fun openInLpl(item: SeriesItem): Boolean = false
 
     /** Where "open in LightPhotoLibrary" goes for [item] (`<server>/?photo=<id>`); null when it is not an LPL photo. */
     fun webAddress(item: SeriesItem): String?

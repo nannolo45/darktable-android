@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- dt-android (briefs P2b and P2e): darktable's engine, photos from the file picker and from
-     LightPhotoLibrary. Permissions (brief P2e):
-     - INTERNET: talk to the LightPhotoLibrary server(s) the user added, nothing else (no analytics, no crash upload);
-     - ACCESS_NETWORK_STATE: the background sync job waits for a network (JobScheduler requires it for that);
-     - RECEIVE_BOOT_COMPLETED: that job stays scheduled across a restart of the phone. -->
+<!-- dt-android (brief P2b): darktable's engine, photos from the file picker and from library folders. Brief P9b: this is
+     the darktable app of both builds; it has no network permission. The lpl build adds LightPhotoLibrary's permissions,
+     link, job and service from src/lpl/AndroidManifest.xml. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- brief P3i: a series export goes on with the app in the background (foreground service, type dataSync) and
          shows its progress as a notification (the notification permission of Android 13 and later; without it the
          export still runs, Android shows the service in its task manager) -->
@@ -21,27 +16,6 @@
          into its own folder as before. The app is not published on Google Play (PLAN.md 1). -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
-    <!-- brief P9a-2 (PLAN.md 4.7): the LightPhotoLibrary app (the add-on) binds DarktableBridgeService and reads and writes
-         photo files through LplFilesProvider. Signature permission: only an app signed with this app's key gets it. -->
-    <permission
-        android:name="app.dtandroid.permission.LPL_ADDON"
-        android:label="LightPhotoLibrary add-on"
-        android:protectionLevel="signature" />
-
-    <!-- package visibility (P2c report): to see whether the LightPhotoLibrary app is installed and open a page in it -->
-    <queries>
-        <intent>
-            <action android:name="app.dtandroid.lplshell.OPEN" />
-            <data android:scheme="http" />
-        </intent>
-        <intent>
-            <action android:name="app.dtandroid.lplshell.OPEN" />
-            <data android:scheme="https" />
-        </intent>
-        <!-- brief P9a-2: whether the LightPhotoLibrary app (the add-on) is installed -->
-        <package android:name="app.dtandroid.lplshell" />
-    </queries>
-
     <application
         android:name=".RealApp"
         android:label="@string/app_name"
@@ -49,7 +23,6 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="false"
         android:theme="@style/Theme.Dt">
         <!-- brief P4b: the phone vendor's OpenCL library, opened by darktable only when the GPU is switched on;
@@ -57,21 +30,7 @@
              the app runs without it. libOpenCL_adreno.so: Qualcomm's own name on some phones. -->
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <uses-native-library android:name="libOpenCL_adreno.so" android:required="false" />
-        <!-- singleTask: one window; a hand-off link that arrives while the app is open reaches it (onNewIntent) -->
-        <!-- brief P9a-2: the add-on's IPC (IDarktable) and darktable's photo files (content://app.dtandroid.lplfiles/…) -->
-        <service
-            android:name=".DarktableBridgeService"
-            android:exported="true"
-            android:permission="app.dtandroid.permission.LPL_ADDON">
-            <intent-filter>
-                <action android:name="app.dtandroid.lplapi.BIND_DARKTABLE" />
-            </intent-filter>
-        </service>
-        <provider
-            android:name=".LplFilesProvider"
-            android:authorities="app.dtandroid.lplfiles"
-            android:exported="true"
-            android:permission="app.dtandroid.permission.LPL_ADDON" />
+        <!-- singleTask: one window; a link that arrives while the app is open reaches it (onNewIntent) -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -82,27 +41,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- brief P2e item 4, PLAN.md 4.3 R1: "Edit on this phone" in LightPhotoLibrary -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="lpldt" android:host="edit" />
-            </intent-filter>
         </activity>
-        <!-- brief P2e item 5: retries waiting syncs when a network is available -->
-        <service
-            android:name=".SyncJob"
-            android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- brief P3i: the export's foreground service and its notification -->
         <service
             android:name=".ExportService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-        <!-- brief P3k: LightPhotoLibrary transfers (edits sent, batch downloads) go on with the app in the background -->
-        <service
-            android:name=".SyncService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
         <!-- brief P3g: exported files offered to the share sheet -->

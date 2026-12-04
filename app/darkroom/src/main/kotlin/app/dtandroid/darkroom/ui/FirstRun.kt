@@ -33,6 +33,8 @@ data class FirstRunUi(
     val allFilesAccess: Boolean = false,
     val skin: Skin = Skin.DARKTABLE,
     val hasServer: Boolean = false,
+    /** brief P9b: false in the build without the LightPhotoLibrary add-on (its server is not offered) */
+    val lplIncluded: Boolean = true,
 ) {
     companion object { const val STEPS = 4 }
 }
@@ -76,8 +78,10 @@ fun FirstRunScreen(ui: FirstRunUi, a: FirstRunActions, modifier: Modifier = Modi
                     }
                     for (f in ui.folders) Text(f, muted = true)
                     DtTextButton("add folder…", a.onAddFolder, enabled = ui.allFilesAccess)
-                    Text("Do you also use LightPhotoLibrary? Add its server now, or later in settings.", muted = true)
-                    DtTextButton(if (ui.hasServer) "LightPhotoLibrary server ✓" else "I also use LightPhotoLibrary…", a.onServer)
+                    if (ui.lplIncluded) {
+                        Text("Do you also use LightPhotoLibrary? Add its server now, or later in settings.", muted = true)
+                        DtTextButton(if (ui.hasServer) "LightPhotoLibrary server ✓" else "I also use LightPhotoLibrary…", a.onServer)
+                    }
                 }
                 2 -> {
                     Title("choose a look")

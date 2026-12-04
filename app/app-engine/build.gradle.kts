@@ -3,7 +3,11 @@
 // upstream darktable's engine through the JNI layer over dtbridge.h. Photos come in and go out
 // through Android's file picker, and (brief P2e) from and to LightPhotoLibrary through app/lpl.
 // Since P2e this is the product: application id app.dtandroid, label "dt-android". One APK per ABI (flavors arm64 and
-// x86_64), each carrying the engine tree of its ABI as assets/engine/engine.zip, packed and
+// x86_64) and per build (brief P9b, owner's decision of 4 Dec 2026: darktable does not depend on LightPhotoLibrary):
+//   plain  darktable only: no :lpl, no :lpl-ui, no LightPhotoLibrary screen, link, service, job or network permission;
+//   lpl    darktable with the LightPhotoLibrary add-on (src/lpl), switched on and off in Settings › add-ons (P8h).
+// Both have the same application id, so a phone moves from one build to the other with its photos and edits (an update
+// either way, same key). Each APK carries the engine tree of its ABI as assets/engine/engine.zip, packed and
 // unpacked exactly as the G0 app does.
 import com.android.ide.common.vectordrawable.Svg2Vector
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -195,10 +199,13 @@ android {
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    flavorDimensions += "abi"
+    flavorDimensions += listOf("abi", "build")
     productFlavors {
         create("arm64") { dimension = "abi"; ndk { abiFilters += "arm64-v8a" } }
         create("x86_64") { dimension = "abi"; ndk { abiFilters += "x86_64" } }
+        // brief P9b: the two builds; the same application id (see the top of this file)
+        create("lpl") { dimension = "build" }
+        create("plain") { dimension = "build"; versionNameSuffix = "-plain" }
     }
     // Signing as app/app (main 0071d6a): -Pdta.keystore=<absolute path of a keystore in debug-keystore form>
     // signs the debug build, and with it the instrumented test APK, with the owner's key (CI writes the
@@ -268,11 +275,10 @@ androidComponents {
 dependencies {
     implementation(project(":engine-jni"))
     implementation(project(":darkroom"))
-    implementation(project(":lpl"))
-    // brief P9a-2: the contract between the darktable app and the LightPhotoLibrary app (AIDL)
-    implementation(project(":lpl-api"))
-    // brief P9a: LightPhotoLibrary's own screens (shared styles review) moved out of :darkroom
-    implementation(project(":lpl-ui"))
+    // brief P9b: the LightPhotoLibrary agent and its own screens are in the lpl build only
+    // (tools/app/check-lpl-boundary.py fails the build if the plain build would get them)
+    "lplImplementation"(project(":lpl"))
+    "lplImplementation"(project(":lpl-ui"))
     // brief P8a: the library index (pure Kotlin) and EXIF from the photos (androidx ExifInterface, named by the brief)
     implementation(project(":library"))
     implementation("androidx.exifinterface:exifinterface:1.4.1")
@@ -284,7 +290,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     androidTestImplementation(testFixtures(project(":engine-api")))
-    androidTestImplementation(testFixtures(project(":lpl")))
+    "androidTestLplImplementation"(testFixtures(project(":lpl")))
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test:rules:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")

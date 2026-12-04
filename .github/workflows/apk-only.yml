@@ -75,7 +75,7 @@ jobs:
           cd app
           for attempt in 1 2 3; do
             "$GRADLE" --no-daemon -Dorg.gradle.workers.max=4 -Pdta.engineDir=/home/runner/engines -Pdta.abis=arm64-v8a -Pdta.versionName="$APP_TAG" $DTA_KEYSTORE_ARG $DTA_SF_ARG \
-              :app-engine:assembleArm64Debug 2>&1 | tee /tmp/gradle.log
+              :app-engine:assembleArm64LplDebug :app-engine:assembleArm64PlainDebug 2>&1 | tee /tmp/gradle.log
             rc=${PIPESTATUS[0]}
             [ "$rc" = 0 ] && break
             grep -qE "Could not (find|resolve|GET) |status code 429" /tmp/gradle.log || exit "$rc"
@@ -83,7 +83,9 @@ jobs:
           done
           [ "$rc" = 0 ] || exit "$rc"
           mkdir -p /home/runner/apk
-          cp app-engine/build/outputs/apk/arm64/debug/app-engine-arm64-debug.apk /home/runner/apk/dt-android-arm64-v8a.apk
+          # brief P9b: the lpl build keeps the old file name; the plain build is darktable-arm64-v8a.apk
+          cp app-engine/build/outputs/apk/arm64Lpl/debug/app-engine-arm64-lpl-debug.apk /home/runner/apk/dt-android-arm64-v8a.apk
+          cp app-engine/build/outputs/apk/arm64Plain/debug/app-engine-arm64-plain-debug.apk /home/runner/apk/darktable-arm64-v8a.apk
 
       - name: Publish the phone APK as a release file
         run: |
@@ -91,5 +93,5 @@ jobs:
           gh release view -R "$GITHUB_REPOSITORY" "$APP_TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$APP_TAG" --prerelease --target "$GITHUB_SHA" \
               --title "dt-android $APP_TAG (untested build)" \
-              --notes "Untested build from commit $GITHUB_SHA with engine $ENGINE_TAG (apk-only workflow: no tests ran). Unofficial port of darktable, debug build. Phone: dt-android-arm64-v8a.apk. Source: this repository at that commit (GPL-3.0-or-later)." || true
-          gh release upload -R "$GITHUB_REPOSITORY" "$APP_TAG" dt-android-arm64-v8a.apk --clobber
+              --notes "Untested build from commit $GITHUB_SHA with engine $ENGINE_TAG (apk-only workflow: no tests ran). Unofficial port of darktable, debug build. Phone: dt-android-arm64-v8a.apk (darktable + LightPhotoLibrary) or darktable-arm64-v8a.apk (darktable only). Source: this repository at that commit (GPL-3.0-or-later)." || true
+          gh release upload -R "$GITHUB_REPOSITORY" "$APP_TAG" dt-android-arm64-v8a.apk darktable-arm64-v8a.apk --clobber

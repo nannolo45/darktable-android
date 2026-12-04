@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Brief P9a item 2: the darktable side of the app reaches LightPhotoLibrary only through its host interface.
+"""Brief P9a item 2, P9b: darktable runs without LightPhotoLibrary; the add-on is compiled into the lpl build only.
 
-In app/app-engine/src/main, every file except the bridge's own (BRIDGE_FILES) may not name the LightPhotoLibrary agent:
-no `app.dtandroid.lpl.` reference, no `LplLocal`, no `LplBridge`. A file may keep LightPhotoLibrary's own screens and
-calls in regions marked `// region lpl-addon` ... `// endregion lpl-addon` (they move to the LightPhotoLibrary app in
-P9a-2); there, and in its import lines, the agent's names are allowed, and a name imported from `app.dtandroid.lpl` may
-not appear outside the regions. Comments are not looked at. Also: :darkroom and :library may not depend on :lpl.
+app/app-engine has two builds (product flavors): `plain` (darktable only) and `lpl` (darktable with the LightPhotoLibrary
+add-on). The darktable side is app-engine's `src/main` and `src/plain`: no file there may name LightPhotoLibrary's code
+(no `app.dtandroid.lpl.` or `app.dtandroid.lplui.` reference, no `LplLocal`, no `LplBridge`); it reaches the add-on only
+through `Lpl.host` (LplHost) and the few hooks each build defines (`LplVm`, the add-on's pages), which `src/lpl` carries
+out and `src/plain` leaves empty. Comments and strings are not looked at. Also:
+  - app-engine/build.gradle.kts names :lpl and :lpl-ui only in `lpl...Implementation` lines (the plain build compiles
+    without them; CI builds it);
+  - the main manifest asks for no network permission and declares no LightPhotoLibrary link, job or service (they are in
+    src/lpl/AndroidManifest.xml);
+  - :darkroom and :library do not depend on :lpl.
 
 Prints every violation with file and line; exits 1 when there is one. `--self-test` runs it on fixtures.
 """
@@ -14,12 +19,9 @@ import os
 import re
 import sys
 
-BRIDGE_FILES = {"LplBridge.kt", "LplLocal.kt", "SyncService.kt", "SyncJob.kt", "LplScreens.kt", "KeystoreSecretBox.kt"}
-FORBIDDEN = re.compile(r"app\.dtandroid\.lpl\.|\bLplLocal\b|\bLplBridge\b|\bAppHost\.(agent|servers|work|lplPhotoOf|syncLater)\b")
-BEGIN = re.compile(r"^\s*//\s*region lpl-addon\b")
-END = re.compile(r"^\s*//\s*endregion lpl-addon\b")
-
-
+FORBIDDEN = re.compile(r"app\.dtandroid\.lpl(ui)?\.|\bLplLocal\b|\bLplBridge\b|\bAppHost\.(agent|servers|work|lplPhotoOf|syncLater)\b")
+LPL_PROJECT = re.compile(r'project\(":lpl(-ui)?"\)')
+MANIFEST_FORBIDDEN = re.compile(r"android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)|\blpldt\b|\.SyncJob\b|\.SyncService\b|lplshell")
 def strip_comments(lines):
     """The code of each line, comments blanked (line comments, block comments, KDoc)."""
     out, block = [], False
@@ -54,44 +56,54 @@ def check_source(name, text):
     problems = []
     raw = text.split("\n")
     code = strip_comments(raw)
-    inside, imported = False, set()
-    region = [False] * len(raw)
-    for n, line in enumerate(raw):
-        if BEGIN.match(line):
-            inside = True
-        elif END.match(line):
-            inside = False
-        region[n] = inside
     for n, line in enumerate(code):
-        m = re.match(r"^\s*import app\.dtandroid\.lpl\.(\w+)(?:\s+as\s+(\w+))?", raw[n])
-        if m:
-            imported.add(m.group(2) or m.group(1))
-    has_regions = any(region)
-    for n, line in enumerate(code):
-        if region[n] or raw[n].lstrip().startswith("import "):
-            if raw[n].lstrip().startswith("import app.dtandroid.lpl.") and not has_regions:
-                problems.append(f"{name}:{n + 1}: imports the LightPhotoLibrary agent outside the bridge")
-            continue
         if FORBIDDEN.search(line):
-            problems.append(f"{name}:{n + 1}: names the LightPhotoLibrary agent outside the bridge: {raw[n].strip()}")
-        for w in imported:
-            if re.search(r"\b" + re.escape(w) + r"\b", line):
-                problems.append(f"{name}:{n + 1}: uses {w} (from app.dtandroid.lpl) outside an lpl-addon region")
-    if inside:
-        problems.append(f"{name}: a region lpl-addon is not closed")
+            problems.append(f"{name}:{n + 1}: names LightPhotoLibrary's code on the darktable side: {raw[n].strip()}")
+        if re.match(r"^\s*//\s*(end)?region lpl-addon\b", raw[n]):
+            problems.append(f"{name}:{n + 1}: an lpl-addon region on the darktable side (it belongs in src/lpl since P9b)")
+    return problems
+
+
+def check_gradle(name, text):
+    """:lpl and :lpl-ui only for the lpl build (lplImplementation, androidTestLplImplementation, ...)."""
+    problems = []
+    for n, line in enumerate(text.split("\n")):
+        t = line.strip()
+        if t.startswith("//") or not LPL_PROJECT.search(t):
+            continue
+        if not re.match(r"^\"?(androidTest|test)?[lL]pl(Implementation|Api|CompileOnly)\"?\(", t):
+            problems.append(f"{name}:{n + 1}: :lpl or :lpl-ui outside the lpl build: {t}")
+    return problems
+
+
+def check_manifest(name, text):
+    problems = []
+    for n, line in enumerate(text.split("\n")):
+        if "<!--" in line and "-->" in line and line.strip().startswith("<!--"):
+            continue
+        if MANIFEST_FORBIDDEN.search(line):
+            problems.append(f"{name}:{n + 1}: LightPhotoLibrary or network entry in a manifest of the plain build: {line.strip()}")
     return problems
 
 
 def check_repo(repo):
     problems = []
-    src = os.path.join(repo, "app", "app-engine", "src", "main")
-    for root, _, files in os.walk(src):
-        for f in sorted(files):
-            if not f.endswith(".kt") or f in BRIDGE_FILES:
-                continue
-            p = os.path.join(root, f)
-            with open(p, encoding="utf-8") as fh:
-                problems += check_source(os.path.relpath(p, repo), fh.read())
+    eng = os.path.join(repo, "app", "app-engine")
+    for part in ("main", "plain"):
+        src = os.path.join(eng, "src", part)
+        for root, _, files in os.walk(src):
+            for f in sorted(files):
+                p = os.path.join(root, f)
+                if f.endswith(".kt"):
+                    with open(p, encoding="utf-8") as fh:
+                        problems += check_source(os.path.relpath(p, repo), fh.read())
+                elif f == "AndroidManifest.xml":
+                    with open(p, encoding="utf-8") as fh:
+                        problems += check_manifest(os.path.relpath(p, repo), strip_xml_comments(fh.read()))
+    with open(os.path.join(eng, "build.gradle.kts"), encoding="utf-8") as fh:
+        problems += check_gradle("app/app-engine/build.gradle.kts", fh.read())
+    if not os.path.isdir(os.path.join(eng, "src", "plain")):
+        problems.append("app/app-engine/src/plain: missing (the plain build's no-op add-on hooks)")
     for m in ("darkroom", "library"):
         p = os.path.join(repo, "app", m, "build.gradle.kts")
         with open(p, encoding="utf-8") as fh:
@@ -101,20 +113,32 @@ def check_repo(repo):
     return problems
 
 
+def strip_xml_comments(text):
+    """XML comments blanked, line count kept."""
+    return re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+
+
 def self_test():
     ok = "package x\nimport app.dtandroid.real.Lpl\n// LplLocal in a comment\nfun f() = Lpl.host.syncAll() // LplBridge\nval s = \"LplLocal\"\n"
     bad1 = "package x\nfun f() = LplLocal.agent\n"
     bad2 = "package x\nimport app.dtandroid.lpl.PhotoRecord\nfun f(r: PhotoRecord) {}\n"
-    region = ("package x\nimport app.dtandroid.lpl.PhotoRecord\n// region lpl-addon\nfun f(r: PhotoRecord) = LplLocal.agent\n"
-              "// endregion lpl-addon\nfun g() = 1\n")
-    leak = region + "fun h(r: PhotoRecord) {}\n"
-    open_ = "package x\n// region lpl-addon\nfun f() = 1\n"
+    bad3 = "package x\nfun f() = app.dtandroid.lplui.SharedUi\n"
+    region = "package x\n// region lpl-addon\nfun f() = 1\n// endregion lpl-addon\n"
     assert check_source("ok", ok) == [], check_source("ok", ok)
     assert len(check_source("bad1", bad1)) == 1
-    assert len(check_source("bad2", bad2)) >= 1
-    assert check_source("region", region) == [], check_source("region", region)
-    assert len(check_source("leak", leak)) == 1, check_source("leak", leak)
-    assert len(check_source("open", open_)) == 1
+    assert len(check_source("bad2", bad2)) == 1
+    assert len(check_source("bad3", bad3)) == 1
+    assert len(check_source("region", region)) == 2
+    g_ok = 'dependencies {\n    "lplImplementation"(project(":lpl"))\n    lplImplementation(project(":lpl-ui"))\n' \
+           '    androidTestLplImplementation(testFixtures(project(":lpl")))\n    // implementation(project(":lpl"))\n' \
+           '    implementation(project(":library"))\n}\n'
+    g_bad = 'dependencies {\n    implementation(project(":lpl"))\n    androidTestImplementation(testFixtures(project(":lpl")))\n}\n'
+    assert check_gradle("ok", g_ok) == [], check_gradle("ok", g_ok)
+    assert len(check_gradle("bad", g_bad)) == 2
+    m_ok = '<manifest>\n<!-- no INTERNET here -->\n<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n</manifest>\n'
+    m_bad = '<manifest>\n<uses-permission android:name="android.permission.INTERNET" />\n<data android:scheme="lpldt" />\n</manifest>\n'
+    assert check_manifest("ok", strip_xml_comments(m_ok)) == []
+    assert len(check_manifest("bad", strip_xml_comments(m_bad))) == 2
     print("check-lpl-boundary self-test passed")
 
 
