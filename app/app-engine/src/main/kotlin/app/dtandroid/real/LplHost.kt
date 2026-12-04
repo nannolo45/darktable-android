@@ -47,8 +47,14 @@ interface LplHost {
     fun syncNow(items: List<SeriesItem>)
     fun syncAll()
 
-    /** The module's "stop": no more photos come in from the running batches. */
+    /**
+     * The module's "stop all": no more photos come in from the running, waiting or kept batches (brief P8j item 3: they
+     * are never run again, also after an update).
+     */
     fun stopIncoming()
+
+    /** Brief P8j item 3: the module's "dismiss": batches that ended leave the module and the strip. */
+    fun dismissIncoming()
 
     /** The lighttable's delete of an LPL photo; null when [item] is not one. */
     suspend fun remove(item: SeriesItem, evenUnsynced: Boolean): LplRemove?

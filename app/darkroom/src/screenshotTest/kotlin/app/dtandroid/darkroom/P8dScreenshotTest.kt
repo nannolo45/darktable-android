@@ -124,9 +124,9 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         val a = LighttableActions(onSelection = { selection = it })
         snap(DtTokens.load(Skin.MODERN), "phone-p8d-02-selection-modern", base.copy(selection = selection), a)
         compose.onNodeWithText("3 selected").assertExists()
-        // brief P8f item 4 / P8h item 5: the header's select all, and ✕ ("done") ends multi-select (invert and select none are
-        // in the right panel)
-        compose.onNodeWithText("all").performClick()
+        // brief P8j item 4: select all is in the action bar's "more"; ✕ ("done") in the header ends multi-select
+        compose.onNodeWithContentDescription("more actions on the selection").performClick()
+        compose.onNodeWithText("select all").performClick()
         assertEquals(rows.map { it.key }.toSet(), selection)
         compose.onNodeWithContentDescription("done").performClick()
         assertEquals(emptySet<String>(), selection)

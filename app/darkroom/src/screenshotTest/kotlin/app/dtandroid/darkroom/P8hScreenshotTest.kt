@@ -67,7 +67,7 @@ class P8hScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithText("IMG_0007.CR2 · rendering preview").assertExists()
         compose.onNodeWithText("2 edits not synced yet").assertExists()
         compose.onNodeWithText("add-on").assertExists()
-        compose.onNodeWithText("stop").performScrollTo().performClick()
+        compose.onNodeWithText("stop all").performScrollTo().performClick()
         compose.onNodeWithText("show them").performScrollTo().performClick()
         compose.onNodeWithText("sync selected").performScrollTo().performClick()
         assertEquals(1, stop); assertEquals(1, shown); assertEquals(1, synced)
@@ -117,8 +117,8 @@ class P8hScreenshotTest : P8a2LighttableBase() {
             LighttableActions(onRight = { right = it }, onDelete = { deleted = it.size }))
         compose.onNodeWithText("2 selected").assertExists()
         compose.onAllNodesWithContentDescription("checked", useUnmergedTree = true).assertCountEquals(2)
-        compose.onNodeWithContentDescription("actions on selection").performClick()
-        // brief P8i item 2: while a long press selects, ⋮ offers the quick sheet and the actions panel
+        // brief P8j item 4: the action bar's "more" opens the actions panel; delete is in the action bar
+        compose.onNodeWithContentDescription("more actions on the selection").performClick()
         compose.onNodeWithText("actions on selection…").performClick()
         assertEquals(true, right)
         compose.onNodeWithText("delete…").performClick()

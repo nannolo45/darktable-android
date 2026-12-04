@@ -199,7 +199,10 @@ object LplBridge : LplHost {
         AppEngine.scope.launch { if (!agent.syncPending()) SyncJob.schedule(AppHost.app) }
     }
 
-    override fun stopIncoming() { agent.stopBatches() }
+    // brief P8j item 3: running, waiting and kept jobs; each kept on disk as stopped (never run again, also after an update)
+    override fun stopIncoming() { agent.stopBatches(); LplLocal.stopKeptJobs() }
+
+    override fun dismissIncoming() { agent.dismissBatches() }
 
     override suspend fun remove(item: SeriesItem, evenUnsynced: Boolean): LplRemove? {
         val (o, id) = LplLocal.lplPhotoOf(item) ?: return null

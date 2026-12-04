@@ -61,6 +61,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -354,6 +356,8 @@ class LighttableActions(
     val onLplShowArrived: () -> Unit = {},
     /** brief P8h item 1: "stop" of the incoming photos (the running batches end as stopped; what arrived stays) */
     val onLplStop: () -> Unit = {},
+    /** brief P8j item 3: the batches that ended (stopped, done) leave the module and the strip */
+    val onLplDismiss: () -> Unit = {},
     /** brief P8h item 2: a tap on the activity strip: the left panel opens on the LightPhotoLibrary module */
     val onLplStrip: () -> Unit = {},
     /** brief P8h item 3: "not now" of the arrival banner */
@@ -442,7 +446,11 @@ fun LighttableScreen(
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
                     LeftPanel(ui, a, fromPanel)
                 }
-                Box(Modifier.weight(1f).fillMaxHeight().then(if (!wide) Modifier.edgeSwipes(a) else Modifier)) {
+                // brief P8j item 1: drag to select on the box (it stays while the grid or the list is made again), before
+                // the edge swipes, which ignore what it consumed
+                Box(Modifier.weight(1f).fillMaxHeight().dragSelect(ui, a, { p -> photoAt(p, ui.listView, gridState, listState) }) {
+                    if (ui.listView) listState.scrollBy(it) else gridState.scrollBy(it)
+                }.then(if (!wide) Modifier.edgeSwipes(a) else Modifier)) {
                     val quick: (LibraryImage) -> Unit = { sheet = LtSheet.Quick(it.key) }
                     if (ui.listView) PhotoRows(ui, a, listState, thumbnail, quick) else Grid(ui, a, gridState, thumbnail, quick)
                     if (perRow && !ui.listView) PerRowPopup(ui, a) { perRow = false }
@@ -459,7 +467,7 @@ fun LighttableScreen(
                 Box(Modifier.weight(1f)) { Line(b, Modifier.semantics { contentDescription = "lighttable busy" }) }
                 if (ui.stoppable) DtTextButton("stop", a.onStop, compact = true)
             } }
-            BottomBar(ui, a, { filterInDrawer = false; perRow = false; sheet = it }, perRow) { perRow = it }
+            BottomBar(ui, a, { filterInDrawer = false; perRow = false; sheet = it }, perRow, { perRow = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
         }
         if (!wide) {
             if (ui.leftOpen) Drawer(left = true, onClose = { a.onLeft(false) }) { LeftPanel(ui, a, fromPanel) }
@@ -485,24 +493,14 @@ private const val SNACKBAR_MS = 4000L
 private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, openSheet: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
     val c = DtTheme.colors
     val n = ui.selection.size
-    val all = ui.rows.map { it.key }
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.lighttableHeader).padding(horizontal = DtTheme.space.xs),
         verticalAlignment = Alignment.CenterVertically) {
         if (ui.sel.multiActive) {
-            // brief P8d item 5 / P8f item 4: in multi-select the header says how many, offers select all / invert, and
-            // "done" leaves the mode (a single selected photo from a tap keeps the normal header)
+            // brief P8j item 4 (as LightPhotoLibrary's phone selection): only ✕ (leave multi-select) and "n selected"; the
+            // actions on the selection are in the bottom bar (ActionBar)
+            DtIconButton(DtIcon.Close, "done", c.text, { ui.sel.done().let { a.onSelect(it.keys, it.multi) } })
             DtText("$n selected", DtTheme.type.label, c.textStrong, Modifier.weight(1f).padding(start = DtTheme.space.s)
                 .semantics { contentDescription = "selection count $n" }, maxLines = 1)
-            // brief P8h item 5: "all", "delete…", ⋮ (the other actions on the selection: the right panel) and ✕ (done)
-            Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs), verticalAlignment = Alignment.CenterVertically) {
-                DtTextButton("all", { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) } }, compact = true, enabled = n < ui.rows.size)
-                // brief P8i item 4: delete in the destructive colour with the trash icon
-                DtTextButton("delete…", { confirmDelete(ui.actOn) }, compact = true, enabled = n > 0, icon = DtIcon.Trash, destructive = true)
-                // brief P8i item 2: while a long press selects, the quick sheet is reached from here
-                DtIconButton(DtIcon.More, "actions on selection", c.text,
-                    { if (ui.longPress == app.dtandroid.darkroom.LongPressAction.SELECT && n > 0) openSheet(LtSheet.SelectionMenu) else a.onRight(true) })
-                DtIconButton(DtIcon.Close, "done", c.text, { ui.sel.done().let { a.onSelect(it.keys, it.multi) } })
-            }
         } else {
             if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) })
             // brief P8d item 10: the current view in the accent (the shared tab mark)
@@ -714,9 +712,9 @@ fun activeFilterRules(f: Filters): Int = f.rules.count { r ->
 /** Brief P8g item 4: one tab of the bar: its icon above a short label, a quarter of the width; [badge] > 0 adds a count. */
 @Composable
 private fun RowScope.BarTab(icon: DtIcon, label: String, description: String, onClick: () -> Unit, accent: Boolean = false,
-                            enabled: Boolean = true, badge: Int = 0) {
+                            enabled: Boolean = true, badge: Int = 0, destructive: Boolean = false) {
     val c = DtTheme.colors
-    val tint = when { !enabled -> c.textDisabled; accent -> c.accent; else -> c.text }
+    val tint = when { !enabled -> c.textDisabled; destructive -> c.destructive; accent -> c.accent; else -> c.text }
     Column(
         Modifier.weight(1f).fillMaxHeight().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
@@ -738,7 +736,9 @@ private fun RowScope.BarTab(icon: DtIcon, label: String, description: String, on
  * popup) and (brief P8h item 5) "select" (multi-select on and off). Same height (`size.bottomTabs`) as the darkroom's bottom tabs.
  */
 @Composable
-private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, perRowOpen: Boolean, onPerRow: (Boolean) -> Unit) {
+private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, perRowOpen: Boolean, onPerRow: (Boolean) -> Unit,
+                      confirmDelete: (List<LibraryImage>) -> Unit = {}) {
+    if (ui.sel.multiActive && ui.selection.isNotEmpty()) { ActionBar(ui, a, open, confirmDelete); return }
     val c = DtTheme.colors
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "lighttable bottom bar" }) {
         Divider()
@@ -757,6 +757,27 @@ private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
             val multi = ui.sel.multiActive
             BarTab(DtIcon.Check, "select", if (multi) "end selection" else "select photos",
                 { onPerRow(false); (if (multi) ui.sel.done() else ui.sel.enterMulti()).let { a.onSelect(it.keys, it.multi) } }, accent = multi)
+        }
+    }
+}
+
+/**
+ * Brief P8j item 4 (as LightPhotoLibrary's phone selection): while photos are selected the tab bar is replaced by the
+ * actions on them, full-height equal buttons: "rating & tags" (the quick sheet), "delete…" (destructive), "open" (only
+ * with exactly one photo selected: the darkroom) and "more" (select all / none, actions on selection…, the other bulk
+ * actions). Same height as the tab bar.
+ */
+@Composable
+private fun ActionBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
+    val chosen = ui.rows.filter { it.key in ui.selection }
+    Column(Modifier.fillMaxWidth().semantics { contentDescription = "selection action bar" }) {
+        Divider()
+        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.bottomTabs).padding(horizontal = DtTheme.space.xs), verticalAlignment = Alignment.CenterVertically) {
+            BarTab(DtIcon.Favorite, "rating & tags", "rating and tags of the selection", { chosen.firstOrNull()?.let { open(LtSheet.Quick(it.key)) } },
+                enabled = chosen.isNotEmpty())
+            BarTab(DtIcon.Trash, "delete…", "delete the selection", { confirmDelete(chosen) }, enabled = chosen.isNotEmpty(), destructive = true)
+            if (chosen.size == 1) BarTab(DtIcon.Edit, "open", "open in the darkroom", { a.onSelect(setOf(chosen[0].key), false); a.onOpen(chosen[0]) })
+            BarTab(DtIcon.More, "more", "more actions on the selection", { open(LtSheet.SelectionMenu) })
         }
     }
 }
@@ -809,9 +830,7 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
                     else if (scale < 1f / PINCH_STEP) { scale = 1f; a.onColumns((ui.columns + 1).coerceAtMost(LighttableUi.MAX_COLUMNS)) }
                 }
             }
-        }.dragSelect(ui, a, { p -> state.layoutInfo.visibleItemsInfo.firstOrNull {
-            p.x >= it.offset.x && p.x < it.offset.x + it.size.width && p.y >= it.offset.y && p.y < it.offset.y + it.size.height
-        }?.key as? String }) { state.scrollBy(it) }.semantics { contentDescription = "lighttable grid" },
+        }.semantics { contentDescription = "lighttable grid" },
         state = state,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.sizes.thumbGap),
         verticalArrangement = Arrangement.spacedBy(DtTheme.sizes.thumbGap),
@@ -830,11 +849,17 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
  * the range from the first one ([LtDrag]); near the top or bottom edge the list scrolls by itself. A finger that moves
  * before the long press is a scroll, as before; a second finger ends the drag (the pinch takes over). The events are
  * watched before the grid and its cells see them ([PointerEventPass.Initial]) and consumed only once the drag runs, so
- * the cell's tap does not fire on lifting. [keyAt]: the photo's key at a point of the list; [scrollBy]: scroll it.
+ * the cell's tap does not fire on lifting and the grid does not scroll. [keyAt]: the photo's key at a point of the list;
+ * [scrollBy]: scroll it.
+ *
+ * Brief P8j item 1: on the phone the drag selected nothing after the long press. This handler now sits on the box that
+ * holds the grid or the list (it stays when the grid or list is made again), and a drag under way is kept outside the
+ * gesture's coroutine ([DragRun]): when the handler is restarted in the middle of the gesture (Compose restarts a
+ * pointer handler on a density or view-configuration change, and a restarted handler only sees moves, never the down),
+ * the same finger carries on the drag instead of being ignored until it is lifted.
  */
 @Composable
 private fun Modifier.dragSelect(ui: LighttableUi, a: LighttableActions, keyAt: (Offset) -> String?, scrollBy: suspend (Float) -> Unit): Modifier {
-    if (ui.longPress != app.dtandroid.darkroom.LongPressAction.SELECT) return this
     val now by rememberUpdatedState(ui)
     val act by rememberUpdatedState(a)
     val hit by rememberUpdatedState(keyAt)
@@ -842,59 +867,85 @@ private fun Modifier.dragSelect(ui: LighttableUi, a: LighttableActions, keyAt: (
     val haptic = LocalHapticFeedback.current
     val edgeDp = DtTheme.sizes.dragScrollEdge
     val speedDp = DtTheme.sizes.dragScrollSpeed
+    val held = remember { DragHolder() }
     return pointerInput(Unit) {
         coroutineScope {
             awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                val slop = viewConfiguration.touchSlop
-                // the long press: the one finger stays down and still for the long-press time
-                val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                    while (true) {
-                        val ev = awaitPointerEvent(PointerEventPass.Initial)
-                        val ch = ev.changes.firstOrNull { it.id == down.id }
-                        if (ch == null || !ch.pressed || ch.isConsumed || ev.changes.count { it.pressed } > 1 ||
-                            (ch.position - down.position).getDistance() > slop) break
+                val first = awaitPointerEvent(PointerEventPass.Initial)
+                // a drag under way when the handler was restarted: the same finger, still down, carries on
+                val resumed = held.run?.takeIf { r -> first.changes.any { it.id == r.pointer && it.pressed } }
+                val run: DragRun
+                if (resumed != null) run = resumed
+                else {
+                    held.run = null
+                    if (now.longPress != app.dtandroid.darkroom.LongPressAction.SELECT) return@awaitEachGesture
+                    val down = first.changes.firstOrNull { it.changedToDownIgnoreConsumed() } ?: return@awaitEachGesture
+                    if (first.changes.count { it.pressed } > 1) return@awaitEachGesture
+                    val slop = viewConfiguration.touchSlop
+                    // the long press: the one finger stays down and still for the long-press time
+                    val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                        while (true) {
+                            val ev = awaitPointerEvent(PointerEventPass.Initial)
+                            val ch = ev.changes.firstOrNull { it.id == down.id }
+                            if (ch == null || !ch.pressed || ch.isConsumed || ev.changes.count { it.pressed } > 1 ||
+                                (ch.position - down.position).getDistance() > slop) break
+                        }
+                        true
                     }
-                    true
+                    if (ended != null) return@awaitEachGesture
+                    val u = now
+                    val start = hit(down.position)?.takeIf { k -> u.rows.any { it.key == k } } ?: return@awaitEachGesture
+                    val drag = u.sel.dragStart(u.rows.map { it.key }, start)
+                    run = DragRun(down.id, drag, start, down.position)
+                    held.run = run
+                    u.rows.firstOrNull { it.key == start }?.let { act.onTap(it) }
+                    drag.at(start).let { act.onSelect(it.keys, it.multi) }
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
-                if (ended != null) return@awaitEachGesture
-                val u = now
-                val start = hit(down.position)?.takeIf { k -> u.rows.any { it.key == k } } ?: return@awaitEachGesture
-                val drag = u.sel.dragStart(u.rows.map { it.key }, start)
-                u.rows.firstOrNull { it.key == start }?.let { act.onTap(it) }
-                var last = start
                 fun over(p: Offset) {
                     val k = hit(p) ?: return
-                    if (k == last || k !in drag.order) return
-                    last = k
-                    drag.at(k).let { act.onSelect(it.keys, it.multi) }
+                    if (k == run.last || k !in run.drag.order) return
+                    run.last = k
+                    run.drag.at(k).let { act.onSelect(it.keys, it.multi) }
                 }
-                drag.at(start).let { act.onSelect(it.keys, it.multi) }
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                var pos = down.position
                 val edge = edgeDp.toPx(); val speed = speedDp.toPx()
                 val auto = launch {
                     while (isActive) {
-                        val v = LtDrag.edgeSpeed(pos.y, size.height.toFloat(), edge, speed)
-                        if (v != 0f) { scroll(v); over(pos) }
+                        val v = LtDrag.edgeSpeed(run.pos.y, size.height.toFloat(), edge, speed)
+                        if (v != 0f) { scroll(v); over(run.pos) }
                         delay(AUTO_SCROLL_FRAME_MS)
                     }
                 }
                 try {
+                    var ev = if (resumed != null) first else null
                     while (true) {
-                        val ev = awaitPointerEvent(PointerEventPass.Initial)
-                        val ch = ev.changes.firstOrNull { it.id == down.id }
-                        if (ev.changes.count { it.pressed } > 1) break
-                        ev.changes.forEach { it.consume() }
+                        val e = ev ?: awaitPointerEvent(PointerEventPass.Initial)
+                        ev = null
+                        val ch = e.changes.firstOrNull { it.id == run.pointer }
+                        if (e.changes.count { it.pressed } > 1) break
+                        e.changes.forEach { it.consume() }
                         if (ch == null || !ch.pressed) break
-                        pos = ch.position
-                        over(pos)
+                        run.pos = ch.position
+                        over(run.pos)
                     }
+                    held.run = null   // lifted (or a second finger): the drag is over; a restart keeps it (no finally)
                 } finally { auto.cancel() }
             }
         }
     }
 }
+
+/** Brief P8j item 1: a drag to select under way, kept outside the gesture's coroutine (see [dragSelect]). */
+private class DragRun(val pointer: PointerId, val drag: LtDrag, var last: String, var pos: Offset)
+
+private class DragHolder { var run: DragRun? = null }
+
+/** Brief P8j item 1: the key of the photo at [p] (the box's coordinates: the grid or list fills it), or null. */
+private fun photoAt(p: Offset, list: Boolean, grid: LazyGridState, rows: LazyListState): String? =
+    if (list) rows.layoutInfo.visibleItemsInfo.firstOrNull { p.y >= it.offset && p.y < it.offset + it.size }?.key as? String
+    else grid.layoutInfo.visibleItemsInfo.firstOrNull {
+        p.x >= it.offset.x && p.x < it.offset.x + it.size.width && p.y >= it.offset.y && p.y < it.offset.y + it.size.height
+    }?.key as? String
 
 /** Brief P8i item 1: the auto-scroll's step while dragging near an edge (about one frame) */
 private const val AUTO_SCROLL_FRAME_MS = 16L
@@ -1036,9 +1087,7 @@ private fun PhotoRows(ui: LighttableUi, a: LighttableActions, state: LazyListSta
                       quick: (LibraryImage) -> Unit) {
     val c = DtTheme.colors
     if (ui.rows.isEmpty()) { Grid(ui, a, rememberLazyGridState(), thumbnail, quick); return }
-    LazyColumn(Modifier.fillMaxSize().dragSelect(ui, a, { p -> state.layoutInfo.visibleItemsInfo.firstOrNull {
-        p.y >= it.offset && p.y < it.offset + it.size
-    }?.key as? String }) { state.scrollBy(it) }.semantics { contentDescription = "lighttable list" }, state) {
+    LazyColumn(Modifier.fillMaxSize().semantics { contentDescription = "lighttable list" }, state) {
         items(ui.rows, key = { it.key }) { r ->
             val selected = r.key in ui.selection
             Row(
@@ -1089,10 +1138,12 @@ private fun BoxScope.Drawer(left: Boolean, onClose: () -> Unit, content: @Compos
  * The events are only watched (never consumed), so a tap there still reaches the photo under it.
  */
 @Composable
-private fun Modifier.edgeSwipes(a: LighttableActions): Modifier {
+private fun Modifier.edgeSwipes(actions: LighttableActions): Modifier {
     val inset = DtTheme.sizes.edgeSwipeInset
     val strip = DtTheme.sizes.edgeSwipeWidth
-    return pointerInput(a) {
+    // brief P8j item 1: keyed on nothing (the actions are new at each recomposition and restarted it each time)
+    val a by rememberUpdatedState(actions)
+    return pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val i = inset.toPx(); val w = strip.toPx(); val x = down.position.x
@@ -1103,7 +1154,8 @@ private fun Modifier.edgeSwipes(a: LighttableActions): Modifier {
             while (true) {
                 val ev = awaitPointerEvent(PointerEventPass.Initial)
                 val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                if (!ch.pressed) break
+                // brief P8j item 1: a drag to select (it consumes) never opens a drawer
+                if (!ch.pressed || ch.isConsumed) break
                 dx += ch.positionChange().x
                 if (left && dx > SWIPE_OPEN_PX) { a.onLeft(true); break }
                 if (right && dx < -SWIPE_OPEN_PX) { a.onRight(true); break }
@@ -1231,7 +1283,10 @@ private fun LplModule(l: LplLine, ui: LighttableUi, a: LighttableActions) {
         }
         Buttons {
             DtTextButton("show them", a.onLplShowArrived, compact = true, enabled = i.done > 0)
-            if (i.running) DtTextButton("stop", a.onLplStop, compact = true)
+            // brief P8j item 3: "stop all": everything coming in (running, waiting, kept for later) ends as stopped and is
+            // never sent again; "dismiss": a stopped or finished batch leaves the module and the strip
+            if (i.running) DtTextButton("stop all", a.onLplStop, compact = true)
+            else DtTextButton("dismiss", a.onLplDismiss, compact = true)
         }
     }
     if (l.outgoing.isNotEmpty() || l.notSynced > 0) {
@@ -1583,10 +1638,22 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
         }
         is LtSheet.Quick -> ui.rows.firstOrNull { it.key == s.key }?.let { QuickSheet(it, ui, a, open, close) }
         // brief P8i item 2: the ⋮ of the "n selected" header while a long press selects
+        // brief P8j item 4: the action bar's "more"
         LtSheet.SelectionMenu -> Sheet("${ui.selection.size} selected", close, maxW) {
-            val first = ui.rows.firstOrNull { it.key in ui.selection }
-            SheetItem("rating, labels, tags…", first != null) { first?.let { open(LtSheet.Quick(it.key)) } }
-            SheetItem("actions on selection…", true) { close(); a.onRight(true) }
+            val all = ui.rows.map { it.key }
+            val chosen = ui.rows.filter { it.key in ui.selection }
+            SheetItem("select all", ui.selection.size < all.size) { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) }; close() }
+            // none: multi-select ends with the last photo, the tab bar comes back
+            SheetItem("select none", ui.selection.isNotEmpty()) { a.onSelect(emptySet(), false); close() }
+            SheetItem("invert selection", all.isNotEmpty()) { ui.sel.invert(all).let { a.onSelect(it.keys, it.multi) }; close() }
+            SheetItem("actions on selection…", true) {
+                close()
+                if (RightModule.ACTIONS !in ui.rightModules) a.onRightModule(RightModule.ACTIONS)
+                a.onRight(true)
+            }
+            SheetItem("duplicate", chosen.isNotEmpty()) { a.onDuplicate(chosen); close() }
+            SheetItem("paste history", ui.canPaste && chosen.isNotEmpty()) { a.onPaste(chosen); close() }
+            SheetItem("export…", chosen.isNotEmpty()) { a.onExport(chosen); close() }
         }
         LtSheet.Confirm -> Sheet("delete ${pendingDelete.size} image(s)?", close, maxW) {
             // brief P8i item 4: the folders' files are deleted (File.delete: no MediaStore entry, so no Android trash), no undo

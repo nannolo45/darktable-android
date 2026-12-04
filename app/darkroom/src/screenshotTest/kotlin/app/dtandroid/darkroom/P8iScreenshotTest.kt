@@ -124,10 +124,12 @@ class P8iScreenshotTest : P8a2LighttableBase() {
         var right: Boolean? = null
         show("phone-p8i-06-multi-header", base.copy(multiSelect = true, selection = setOf(rows[0].key)), LighttableActions(onRight = { right = it }))
         compose.onNodeWithText("1 selected").assertExists()
-        compose.onNodeWithContentDescription("actions on selection").performClick()
+        // brief P8j item 4: the action bar replaced the header's trash and ⋮
+        compose.onNodeWithContentDescription("more actions on the selection").performClick()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "phone-p8i-07-selection-menu.png").path)
-        compose.onNodeWithText("rating, labels, tags…").performClick()
+        compose.onNodeWithText("close").performClick()
+        compose.onNodeWithContentDescription("rating and tags of the selection").performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription("quick rating").assertExists()
         compose.onNodeWithText("select more").assertExists()

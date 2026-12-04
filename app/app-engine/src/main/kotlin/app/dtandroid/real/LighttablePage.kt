@@ -216,6 +216,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onSnackbarDone = { snack = null },
         onLplShowArrived = { LplArrivals.show() },
         onLplStop = { Lpl.host.stopIncoming() },
+        onLplDismiss = { Lpl.host.dismissIncoming() },
         onArrivedDismiss = { LplArrivals.dismiss() },
         onLplStrip = {
             host.update { it.copy(leftOpen = true, rightOpen = false, leftModules = it.leftModules + app.dtandroid.darkroom.ui.LeftModule.LPL) }

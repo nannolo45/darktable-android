@@ -579,7 +579,11 @@ object LplLocal {
 
     private suspend fun runJob(origin: ServerOrigin, job: Job) {
         // R13: a job handed out again (never reported done) that already ran here is reported, not run twice
-        agent.ranBefore(origin, job)?.let { agent.jobDone(origin, job, it); return }
+        // brief P8j item 3: one stopped (here or by LPL; also before the app was updated) is reported stopped, not run
+        agent.endedBefore(origin, job)?.let { st ->
+            if (st == app.dtandroid.lpl.TransferState.STOPPED) agent.reportStopped(origin, job) else agent.jobDone(origin, job, st == app.dtandroid.lpl.TransferState.DONE)
+            return
+        }
         val ok = when (job.kind) {
             "sync", "release" -> agent.runSyncOrRelease(origin, job)
             "edit" -> if (agent.runsAsBatch(origin, job)) {
@@ -611,6 +615,19 @@ object LplLocal {
         if (ids.isEmpty()) return true
         val r = OpenRequest(origin, ids, job.kind == "edit", CompletableDeferred())
         return if (_openRequests.tryEmit(r)) withTimeoutOrNull(30 * 60_000L) { r.done.await() } ?: false else false
+    }
+
+    /**
+     * Brief P8j item 3: the edit jobs kept on disk for the screen are stopped too (the module's "stop all"): each is
+     * kept on disk as stopped, so it is reported stopped (never run) when it is run or handed out again.
+     */
+    @Synchronized
+    fun stopKeptJobs() {
+        val f = keptJobs
+        if (f.isFile) f.readLines().forEach { l ->
+            val p = l.split(' ')
+            if (p.size >= 3 && p[2] == "edit") ServerOrigin.parseExact(p[0])?.let { o -> p[1].toLongOrNull()?.let { agent.markStopped(o, it) } }
+        }
     }
 
     /** Run jobs kept from the last heartbeat (called when the app is in the foreground again). */

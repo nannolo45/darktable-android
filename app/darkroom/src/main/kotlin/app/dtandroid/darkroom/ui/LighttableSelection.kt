@@ -62,7 +62,9 @@ data class LtDrag(val order: List<String>, val base: Set<String>, val start: Str
         val a = order.indexOf(start)
         val b = order.indexOf(current).takeIf { it >= 0 } ?: a
         val range = if (a < 0) setOf(start) else order.subList(minOf(a, b), maxOf(a, b) + 1).toSet()
-        return LtSelection(if (remove) base - range else base + range, multi = true)
+        // brief P8j item 4: a drag that takes out the last selected photo ends multi-select, as a tap does
+        val k = if (remove) base - range else base + range
+        return LtSelection(k, multi = k.isNotEmpty())
     }
 
     companion object {

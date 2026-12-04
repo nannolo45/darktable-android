@@ -53,10 +53,11 @@ class P8iDragSelectTest {
         assertTrue(d.remove)
         assertEquals(setOf("a", "b", "d", "e"), d.at("c").keys)
         assertEquals(setOf("a", "b"), d.at("e").keys)
-        // everything taken out while the finger is down: multi-select stays on
+        // brief P8j item 4 (the owner's decision, replacing P8i's "stays on"): everything taken out ends multi-select,
+        // as the last tap does; dragging back selects again
         val all = LtSelection(setOf("c", "d"), multi = true).dragStart(order, "c").at("d")
         assertEquals(emptySet<String>(), all.keys)
-        assertTrue(all.multi)
+        assertFalse(all.multi)
     }
 
     @Test
