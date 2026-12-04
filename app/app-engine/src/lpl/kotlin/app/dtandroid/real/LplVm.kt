@@ -1,0 +1,476 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.real
+
+import android.app.Application
+import androidx.lifecycle.viewModelScope
+import app.dtandroid.darkroom.Series
+import app.dtandroid.engine.api.RenderedImage
+import app.dtandroid.lpl.AddressInput
+import app.dtandroid.lpl.AddressProblem
+import app.dtandroid.lpl.HandOff
+import app.dtandroid.lpl.HandOffResult
+import app.dtandroid.lpl.LplAgent
+import app.dtandroid.lpl.LplClient
+import app.dtandroid.lpl.LplException
+import app.dtandroid.lpl.LplFailure
+import app.dtandroid.lpl.PhotoRecord
+import app.dtandroid.lpl.ServerCheckResult
+import app.dtandroid.lpl.ServerNotAddedException
+import app.dtandroid.lpl.ServerOrigin
+import app.dtandroid.lpl.ServerStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** What the hand-off screen shows (brief P2e item 4). */
+sealed interface HandOffUi {
+    data class Invalid(val reason: String) : HandOffUi
+    /** the link names a server the user has not added: explain, offer to add it, then continue */
+    data class UnknownServer(val handOff: HandOff) : HandOffUi
+    data class Fetching(val handOff: HandOff, val name: String, val text: String) : HandOffUi
+    data class Failed(val handOff: HandOff, val text: String) : HandOffUi
+    /** brief P8h item 6: a link from LightPhotoLibrary while the bridge add-on is off: offer to turn it on */
+    data class BridgeOff(val handOff: HandOff) : HandOffUi
+}
+
+/** The "server" screen: add the LPL server, or change its password or this device's name (brief P2e item 2). */
+data class ServerForm(
+    val address: String = "",
+    val deviceName: String = "",
+    val password: String = "",
+    /** the server being changed; null = adding one */
+    val editing: ServerOrigin? = null,
+    val busy: String? = null,
+    val error: String? = null,
+    /** a hand-off waiting for this server to be added */
+    val then: HandOff? = null,
+)
+
+/**
+ * Brief P9b: LightPhotoLibrary's part of the app's view model, in the lpl build only (until P9a it was the `lpl-addon`
+ * regions of [AppViewModel]): hand-off links, the server form, the shared styles review, the battery hint, the old photo
+ * list's LPL photos. The plain build's [LplVm] (src/plain) has the same calls the darktable side makes, doing nothing.
+ */
+class LplVm(private val vm: AppViewModel) {
+    val agent: LplAgent get() = LplLocal.agent
+    val servers: ServerStore get() = LplLocal.servers
+    private val _handOff = MutableStateFlow<HandOffUi?>(null)
+    val handOff: StateFlow<HandOffUi?> = _handOff.asStateFlow()
+
+    private val _server = MutableStateFlow(ServerForm())
+    val serverForm: StateFlow<ServerForm> = _server.asStateFlow()
+
+    /** brief P2e: the LPL photos' thumbnails, by server and id */
+    private val _lplThumbs = MutableStateFlow<Map<Pair<ServerOrigin, Long>, RenderedImage>>(emptyMap())
+    val lplThumbs: StateFlow<Map<Pair<ServerOrigin, Long>, RenderedImage>> = _lplThumbs.asStateFlow()
+
+    /** the open-request of an `edit` or `open` job, answered when its first photo is open */
+    private var pendingRequest: LplLocal.OpenRequest? = null
+
+    // ------------------------------------------------------------------ brief P3l: shared styles, presets and layouts
+
+    /** The review sheet with its choices; [dialog] = the conflict or deletion being decided. */
+    data class SharedReviewUi(
+        val origin: ServerOrigin,
+        val review: app.dtandroid.lplui.SharedUi.Review,
+        val dialog: app.dtandroid.lpl.SharedRow? = null,
+        val sameForOthers: Boolean = false,
+    )
+
+    private val _sharedReview = MutableStateFlow<SharedReviewUi?>(null)
+    val sharedReview: StateFlow<SharedReviewUi?> = _sharedReview.asStateFlow()
+
+    /** Open the review sheet of [o]: new and changed items ticked, conflicts and deletions still to decide. */
+    fun openSharedReview(o: ServerOrigin) {
+        val v = agent.shared.views.value[o] ?: return
+        val take = v.rows.filter { it.change == app.dtandroid.lpl.SharedRow.Change.NEW || it.change == app.dtandroid.lpl.SharedRow.Change.CHANGED }.map { it.meta.id }.toSet()
+        _sharedReview.value = SharedReviewUi(o, app.dtandroid.lplui.SharedUi.Review(v.rows, take))
+        vm.show(Screen.GRID)
+    }
+
+    fun closeSharedReview() { _sharedReview.value = null }
+
+    private fun review(f: (SharedReviewUi) -> SharedReviewUi) = _sharedReview.update { it?.let(f) }
+
+    fun toggleShared(id: Long) = review { u ->
+        val t = u.review.take
+        u.copy(review = u.review.copy(take = if (id in t) t - id else t + id))
+    }
+
+    /** Brief P6j: a group's tick (all new and changed lines of the group on, or off). */
+    fun toggleSharedGroup(rows: List<app.dtandroid.lpl.SharedRow>) = review { u -> u.copy(review = app.dtandroid.lplui.SharedUi.toggleGroup(rows, u.review)) }
+
+    fun openSharedDialog(row: app.dtandroid.lpl.SharedRow) = review { it.copy(dialog = row) }
+    fun closeSharedDialog() = review { it.copy(dialog = null) }
+    fun toggleSameForOthers() = review { it.copy(sameForOthers = !it.sameForOthers) }
+
+    /** The conflict dialog's choice; with "same choice for the others", every open conflict of this update gets it ("both" only where it is possible). */
+    fun chooseConflict(choice: String) = review { u ->
+        val row = u.dialog ?: return@review u
+        val targets = if (u.sameForOthers) u.review.rows.filter { it.change == app.dtandroid.lpl.SharedRow.Change.CONFLICT } else listOf(row)
+        val m = HashMap(u.review.conflicts)
+        for (r in targets) {
+            val deletion = r.meta.deleted || r.conflict?.deleted == true
+            m[r.meta.id] = if (choice == "both" && deletion) (if (r == row) "mine" else m[r.meta.id] ?: continue) else choice
+        }
+        u.copy(review = u.review.copy(conflicts = m), dialog = null)
+    }
+
+    /** The deletion dialog's choice: true = delete here too, false = keep on this phone, null = decide later. */
+    fun chooseDeletion(delete: Boolean?) = review { u ->
+        val row = u.dialog ?: return@review u
+        val m = HashMap(u.review.deletions)
+        if (delete == null) m.remove(row.meta.id) else m[row.meta.id] = delete
+        u.copy(review = u.review.copy(deletions = m), dialog = null)
+    }
+
+    /**
+     * "Update n": everything chosen is done now; the banner then says what was taken in and what kept waiting.
+     * Brief P6j: the sheet shows the progress and can be hidden (the list's banner then shows it); the sync service keeps
+     * the update going with the app in the background; if the server stops answering the update waits and goes on by
+     * itself, and the sheet closes when it ends.
+     */
+    fun runSharedUpdate() {
+        val u = _sharedReview.value ?: return
+        review { it.copy(review = it.review.copy(busy = true, error = null)) }
+        AppEngine.scope.launch {
+            try {
+                val done = agent.shared.update(u.origin, app.dtandroid.lpl.SharedChoices(u.review.take, u.review.deletions, u.review.conflicts)) {
+                    LplLocal.startSyncIfNeeded()
+                }
+                if (done == null) agent.shared.views.first { it[u.origin]?.progress == null }
+                _sharedReview.update { if (it?.origin == u.origin && it.review.busy) null else it }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                review { it.copy(review = it.review.copy(busy = false, error = "The update stopped: " + ((e as? app.dtandroid.lpl.LplException)?.userText ?: e.message))) }
+            }
+        }
+    }
+
+    fun dismissSharedSummary(o: ServerOrigin) = agent.shared.dismissSummary(o)
+
+    /** Settings › LightPhotoLibrary: sharing on or off, the kinds, the policy. A change is told to the server at the next pass, started now. */
+    fun setSharedSettings(v: app.dtandroid.lpl.SharedSettings.Values) {
+        try {
+            agent.shared.settings.set(v)
+        } catch (e: java.io.IOException) {
+            _server.update { it.copy(error = "the change could not be saved on this phone (storage full?)") }
+            return
+        }
+        AppEngine.scope.launch { runCatching { agent.shared.passAll() } }
+    }
+
+    // ------------------------------------------------------------------ LightPhotoLibrary (brief P2e)
+
+    /** An `lpldt://edit` link arrived (from LPL in a browser, or from the LightPhotoLibrary app). */
+    fun handOffLink(link: String) {
+        when (val r = HandOff.parse(link)) {
+            is HandOffResult.Invalid -> { _handOff.value = HandOffUi.Invalid(r.reason); vm.show(Screen.HANDOFF) }
+            is HandOffResult.Ok -> if (!LplBridge.on) { _handOff.value = HandOffUi.BridgeOff(r.handOff); vm.show(Screen.HANDOFF) }
+                else startHandOff(r.handOff)
+        }
+    }
+
+    /** Brief P8h item 6: "turn it on" on the hand-off screen: the bridge goes on and the link is opened. */
+    fun turnBridgeOnFor(h: HandOff) {
+        runCatching { LplBridge.setOn(true) }
+        startHandOff(h)
+    }
+
+    /**
+     * Open the hand-off's start photo in the darkroom with the others as filmstrip, in LPL's order. A
+     * server the user has not added is not contacted: the screen explains and offers to add it.
+     */
+    fun startHandOff(h: HandOff, request: LplLocal.OpenRequest? = null) {
+        if (servers.get(h.server) == null) {
+            request?.done?.complete(false)
+            _handOff.value = HandOffUi.UnknownServer(h)
+            vm.show(Screen.HANDOFF)
+            return
+        }
+        pendingRequest?.done?.complete(false)
+        pendingRequest = request
+        val startName = agent.knownName(h.server, h.start) ?: "photo ${h.start}"
+        _handOff.value = HandOffUi.Fetching(h, startName, "asking LightPhotoLibrary for the photo…")
+        vm.show(Screen.HANDOFF)
+        AppEngine.scope.launch {
+            val watcher = launch {
+                agent.progress.collect { m ->
+                    m[h.server to h.start]?.let { p ->
+                        val name = agent.knownName(h.server, h.start) ?: startName
+                        _handOff.update { u -> if (u is HandOffUi.Fetching && u.handOff == h) u.copy(name = name, text = LplLocal.progressText(name, p.done, p.total)) else u }
+                    }
+                }
+            }
+            try {
+                agent.take(h.server, h.start)
+            } catch (e: LplException) {
+                watcher.cancel()
+                fail(h, e.userText)
+                return@launch
+            } catch (e: ServerNotAddedException) {
+                watcher.cancel()
+                fail(h, "this server is not in the app's list")
+                return@launch
+            }
+            watcher.cancel()
+            if (_handOff.value.let { it !is HandOffUi.Fetching || it.handOff != h }) return@launch // cancelled
+            // brief P3f: the start photo opens the version the link names, else LPL's cover
+            val items = h.ids.map { LplLocal.itemFor(h.server, it, version = if (it == h.start) (h.version ?: agent.record(h.server, it)?.cover) else null) }
+            vm.controller.closePhoto() // a photo open from before is saved (and synced) first
+            _handOff.value = null
+            vm.show(Screen.DARKROOM)
+            vm.controller.start(Series(h.title ?: "LightPhotoLibrary", items), h.ids.indexOf(h.start).coerceAtLeast(0), filmstrip = true)
+            pendingRequest?.done?.complete(vm.controller.state.value.info != null)
+            pendingRequest = null
+            // names for the placeholders, in the background; nothing is downloaded up front
+            // (photos held already are named; the one after the start photo may be downloading ahead meanwhile)
+            val missing = h.ids.filterIndexed { i, _ -> !File(items[i].rawPath).isFile }
+            if (missing.isNotEmpty()) runCatching {
+                agent.names(h.server, missing) { id, name ->
+                    val i = h.ids.indexOf(id)
+                    val cur = vm.controller.state.value.series.items.getOrNull(i)
+                    if (cur != null && !File(cur.rawPath).isFile) vm.controller.replaceItem(i, LplLocal.itemFor(h.server, id, name))
+                }
+            }
+        }
+    }
+
+    private fun fail(h: HandOff, text: String) {
+        pendingRequest?.done?.complete(false)
+        pendingRequest = null
+        _handOff.value = HandOffUi.Failed(h, text)
+        vm.refreshLibrary()
+    }
+
+    /** "back" on the hand-off screen: stop waiting (a download carries on and resumes later). */
+    fun cancelHandOff() {
+        pendingRequest?.done?.complete(false)
+        pendingRequest = null
+        _handOff.value = null
+        vm.show(Screen.GRID)
+        vm.refreshLibrary()
+    }
+
+    private fun onOpenRequest(r: LplLocal.OpenRequest) {
+        if (vm.screen.value == Screen.DARKROOM) {
+            // the user is editing: fetch the photos into the list instead of switching photos under them
+            AppEngine.scope.launch {
+                var ok = true
+                for (id in r.ids.take(1)) ok = runCatching { agent.take(r.origin, id) }.isSuccess && ok
+                vm.controller.showMessage(if (r.ids.size == 1) "1 photo arrived from LightPhotoLibrary; it is in the list" else "${r.ids.size} photos arrived from LightPhotoLibrary; they are in the list")
+                r.done.complete(ok)
+            }
+            return
+        }
+        startHandOff(HandOff(r.origin, r.ids.take(HandOff.MAX_IDS), r.ids.first()), r)
+    }
+
+    /** Open a photo of the working set; the server's other photos are the filmstrip. */
+    fun openLplPhoto(r: PhotoRecord) {
+        agent.clearNote(r.server, r.id)
+        val list = LplLocal.records(r.server)
+        val ids = list.map { it.id }
+        val h = HandOff(r.server, ids, r.id)
+        if (LplLocal.work.hasRaw(r)) {
+            vm.show(Screen.DARKROOM)
+            AppEngine.scope.launch {
+                vm.controller.closePhoto()
+                vm.controller.start(Series("LightPhotoLibrary", ids.map { LplLocal.itemFor(r.server, it) }), ids.indexOf(r.id), filmstrip = true)
+            }
+        } else {
+            startHandOff(h)
+        }
+    }
+
+    fun syncNow(r: PhotoRecord) {
+        agent.clearNote(r.server, r.id)
+        AppEngine.scope.launch {
+            agent.sync(r.server, r.id)
+            if (agent.pending().isNotEmpty()) SyncJob.schedule(vm.getApplication<Application>())
+            vm.refreshLibrary()
+        }
+    }
+
+    fun syncAll() {
+        AppEngine.scope.launch {
+            if (!agent.syncPending()) SyncJob.schedule(vm.getApplication<Application>())
+            vm.refreshLibrary()
+        }
+    }
+
+    /** "remove from this phone": asks first when the photo has an edit LPL does not have. */
+    fun remove(r: PhotoRecord, evenUnsynced: Boolean = false) {
+        AppEngine.scope.launch {
+            when (agent.remove(r.server, r.id, evenUnsynced)) {
+                LplAgent.RemoveResult.Unsynced -> vm.updateLibrary { it.copy(confirmRemove = "${r.server.key}/${r.id}") }
+                LplAgent.RemoveResult.OpenInDarkroom -> vm.updateLibrary { it.copy(messages = listOf("${r.filename} is open in the darkroom"), confirmRemove = null) }
+                LplAgent.RemoveResult.Removed -> { vm.updateLibrary { it.copy(confirmRemove = null, messages = listOf("${r.filename} removed from this phone")) }; vm.refreshLibrary() }
+            }
+        }
+    }
+
+
+    /**
+     * Brief P2i: the "sync automatically" switch. Switched on again: what waited is sent now, and the background
+     * job takes over what cannot be sent yet.
+     */
+    // brief P3k item 6: whether Android exempts the app from battery optimisation (read again when the app is resumed,
+    // so coming back from the system's list shows the new state)
+    private val _batteryExempt = MutableStateFlow(true)
+    val batteryExempt: StateFlow<Boolean> = _batteryExempt.asStateFlow()
+
+    fun refreshBattery() {
+        val app = vm.getApplication<Application>()
+        val pm = app.getSystemService(android.os.PowerManager::class.java)
+        _batteryExempt.value = pm?.isIgnoringBatteryOptimizations(app.packageName) == true
+    }
+
+    /** The system's list of apps and their battery optimisation (no permission needed for this screen). */
+    fun openBatterySettings() {
+        val app = vm.getApplication<Application>()
+        runCatching {
+            app.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure { _server.update { f -> f.copy(error = "this phone has no battery optimisation list") } }
+    }
+
+    fun setAutoSync(on: Boolean) {
+        try {
+            agent.settings.setAutoSync(on)
+        } catch (e: java.io.IOException) {
+            _server.update { it.copy(error = "the change could not be saved on this phone (storage full?)") }
+            return
+        }
+        if (on) AppEngine.scope.launch {
+            if (agent.pending().isNotEmpty() && agent.syncPendingAutomatically() == false) SyncJob.schedule(vm.getApplication<Application>())
+            vm.refreshLibrary()
+        } else vm.refreshLibrary()
+    }
+
+
+    // ------------------------------------------------------------------ servers
+
+    fun showServerForm(prefill: HandOff? = null) {
+        val existing = prefill?.server?.let { servers.get(it) } ?: if (prefill == null) servers.list().firstOrNull() else null
+        _server.value = if (existing != null) ServerForm(existing.origin.url, existing.deviceName, "", existing.origin, then = prefill)
+                        else ServerForm(prefill?.server?.url ?: "", "", "", null, then = prefill)
+        serverReturn = Screen.GRID
+        vm.show(Screen.SERVER)
+    }
+
+    fun editServerForm(f: ServerForm) { _server.value = f.copy(error = null) }
+
+    /**
+     * "check and save": the address is checked with a request (https first when no scheme was typed,
+     * then http), LPL must answer, and the password must be accepted. Only then is the server stored.
+     */
+    fun saveServer() {
+        val f = _server.value
+        if (f.busy != null) return
+        val name = ServerStore.cleanName(f.deviceName)
+        if (name == null) { _server.update { it.copy(error = "give this device a name, for example Phone") }; return }
+        val tries = if (f.editing != null) listOf(f.editing) else when (val a = ServerOrigin.candidates(f.address)) {
+            is AddressInput.Invalid -> { _server.update { it.copy(error = addressText(a.problem)) }; return }
+            is AddressInput.Ok -> a.tries
+        }
+        _server.update { it.copy(busy = "checking ${tries.first().url}…", error = null) }
+        vm.viewModelScope.launch(Dispatchers.IO) {
+            // when only the name changes, the saved password stays
+            val keep = f.editing != null && f.password.isEmpty()
+            val pw = if (keep) runCatching { servers.password(f.editing!!) }.getOrNull() else f.password.ifEmpty { null }
+            var result: Pair<ServerOrigin, ServerCheckResult>? = null
+            for (o in tries) {
+                _server.update { it.copy(busy = "checking ${o.url}…") }
+                val r = LplClient(o, { pw }).check(pw)
+                result = o to r
+                if (r !is ServerCheckResult.Failed) break
+            }
+            val (origin, r) = result!!
+            val error = when (r) {
+                is ServerCheckResult.Lpl -> when {
+                    r.passwordOk -> null
+                    pw == null -> "this LightPhotoLibrary asks for a password"
+                    else -> "wrong password"
+                }
+                ServerCheckResult.NotLpl -> "${origin.url} answers, but it is not LightPhotoLibrary"
+                is ServerCheckResult.Failed -> if (r.error.failure == LplFailure.TLS) "${origin.url}: ${r.error.userText}" else "${origin.url}: the server is not reachable (check the address and that the phone is on the right network)"
+            }
+            if (error != null) { _server.update { it.copy(busy = null, error = error) }; return@launch }
+            try {
+                if (f.editing != null && f.editing != origin) servers.remove(f.editing)
+                // brief P7a (R7): only the name changed and the phone signs in with its own key: the key stays
+                if (keep && servers.get(origin)?.hasKey == true) servers.rename(origin, name)
+                else servers.put(origin, name, pw)
+            } catch (e: java.io.IOException) {
+                _server.update { it.copy(busy = null, error = "the server could not be saved on this phone (storage full?)") }
+                return@launch
+            }
+            agent.resetClients()
+            _server.value = ServerForm()
+            withContext(Dispatchers.Main) {
+                val then = f.then
+                if (then != null && then.server == origin) startHandOff(then)
+                else { vm.show(serverReturn); vm.refreshLibrary() }
+                AppHost.foreground()
+            }
+        }
+    }
+
+    /** Remove the server: only when the phone holds none of its photos (they would lose their way back). */
+    fun removeServer(o: ServerOrigin) {
+        if (LplLocal.records(o).isNotEmpty()) {
+            _server.update { it.copy(error = "remove this server's photos from the phone first") }
+            return
+        }
+        try {
+            servers.remove(o)
+        } catch (e: java.io.IOException) {
+            _server.update { it.copy(error = "the change could not be saved on this phone (storage full?)") }
+            return
+        }
+        agent.resetClients()
+        _server.value = ServerForm()
+        vm.show(serverReturn)
+    }
+
+    /** Brief P8a: where the server form goes back to (the list, or the settings page it was opened from). */
+    var serverReturn: Screen = Screen.GRID
+        private set
+
+    /** Brief P8a: Settings › LightPhotoLibrary: one server's form, or (null) an empty form to add one. */
+    fun openServerFromSettings(key: String?) {
+        val existing = key?.let { k -> servers.list().firstOrNull { it.origin.url == k } }
+        _server.value = if (existing != null) ServerForm(existing.origin.url, existing.deviceName, "", existing.origin) else ServerForm()
+        serverReturn = Screen.SETTINGS
+        vm.show(Screen.SERVER)
+    }
+
+    private fun addressText(p: AddressProblem) = when (p) {
+        AddressProblem.EMPTY -> "type the server's address, for example 192.0.2.10:8080"
+        AddressProblem.SPACES -> "the address cannot contain spaces"
+        AddressProblem.SCHEME -> "only http:// and https:// addresses"
+        AddressProblem.USER_INFO -> "put the password in its own field, not in the address"
+        AddressProblem.NOT_AN_ADDRESS -> "this is not a server address"
+    }
+
+    /** Brief P9a: what the view model starts of LightPhotoLibrary (called from its init): open requests of jobs, the shared items that waited. */
+    fun start() {
+        vm.viewModelScope.launch { LplLocal.openRequests.collect { onOpenRequest(it) } }
+        // brief P3l: what waited when the app was closed shows at once (the server is asked within the minute)
+        runCatching { agent.shared.showStored() }
+    }
+
+    /** brief P2e: the LPL photos' thumbnails for the old photo list (kept for the instrumented tests) */
+    fun refreshThumbs() {
+        _lplThumbs.value = agent.photos.value.mapNotNull { r ->
+            FolderThumb.load(File(LplLocal.work.folder(r.server, r.id), "thumb.rgba"))?.let { r.key to it }
+        }.toMap()
+    }
+}

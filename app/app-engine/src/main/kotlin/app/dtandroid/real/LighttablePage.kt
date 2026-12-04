@@ -81,7 +81,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         app.dtandroid.darkroom.ui.LplLine(
             l.text,
             when (l.action) {
-                LplLineAction.ENTER_PASSWORD -> app.dtandroid.darkroom.HostAction("enter password", enabled = l.actionEnabled) { vm.showServerForm() }
+                LplLineAction.ENTER_PASSWORD -> app.dtandroid.darkroom.HostAction("enter password", enabled = l.actionEnabled) { vm.lpl.showServerForm() }
                 LplLineAction.SYNC_NOW -> app.dtandroid.darkroom.HostAction("sync now", enabled = l.actionEnabled) { Lpl.host.syncAll() }
             },
             l.state,
@@ -145,7 +145,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
         listView = st.listView, lpl = lplLine, selectHint = !st.hintSeen,
         darkroomKey = vm.darkroomKey(), revealDarkroom = reveal,
-        multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw,
+        multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw, lplIncluded = Lpl.included,
         lplStrip = if (bridge) LplArrivals.strip(prefs.lplProgressInLighttable, lpl) else null,
         arrivedBanner = if (bridge) LplArrivals.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
         arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) lpl.arriving else emptyList(),
@@ -174,7 +174,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onSyncPhotos = { list ->
             Lpl.host.syncNow(list.map { AppLibrary.item(it) })
         },
-        onOpenInLpl = { r -> if (!Lpl.host.openInLpl(AppLibrary.item(r))) Lpl.host.webAddress(AppLibrary.item(r))?.let { onOpenInLpl(it) } },
+        onOpenInLpl = { r -> Lpl.host.webAddress(AppLibrary.item(r))?.let { onOpenInLpl(it) } },
         onColumns = { n -> host.update { it.copy(columns = n) } },
         onLeft = { o -> host.update(store = false) { it.copy(leftOpen = o, rightOpen = false) } },
         onRight = { o -> host.update(store = false) { it.copy(rightOpen = o, leftOpen = false) } },

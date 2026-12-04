@@ -133,7 +133,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     fun tryStore(what: () -> Unit) { message = runCatching(what).exceptionOrNull()?.let { "the change could not be saved on this phone" } }
     app.dtandroid.darkroom.ui.SettingsScreen(
         app.dtandroid.darkroom.ui.SettingsUi(
-            addonState = remember(tick, lplStatus) { AddonHost.state() },
+            lplIncluded = Lpl.included,
             prefs = prefs, processing = processing, export = export, servers = servers, autoSync = autoSync,
             folders = library.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n) }, allFilesAccess = allFiles,
             cacheBytes = storage?.first, copiedBytes = storage?.second,
@@ -150,9 +150,9 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onRescan = { AppLibrary.rescan() },
             onAllFilesAccess = onAllFilesAccess,
             onFirstRun = { FirstRun.reset(AppHost.app); vm.startFirstRun() },
-            onServer = { key -> vm.openServerFromSettings(key) },
-            onAddServer = { vm.openServerFromSettings(null) },
-            onAutoSync = { vm.setAutoSync(it) },
+            onServer = { key -> vm.lpl.openServerFromSettings(key) },
+            onAddServer = { vm.lpl.openServerFromSettings(null) },
+            onAutoSync = { vm.lpl.setAutoSync(it) },
             onGpu = { Processing.setGpu(it, vm.controller, appVersion) },
             onMemory = { Processing.setMemory(it) },
             onCopyGpu = { processing.gpuDetails?.let(onCopy) },
@@ -166,8 +166,6 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onL1 = { vm.controller.l1.update(it) },
             // brief P8h item 6: the LightPhotoLibrary bridge add-on
             onLplBridge = { on -> tryStore { Lpl.host.setOn(on) } },
-            // brief P9a-2b: LightPhotoLibrary through the LightPhotoLibrary app (the add-on)
-            onLplAddon = { on -> tryStore { Lpl.useAddon(on) }; tick++ },
         ),
         initiallyOpen = if (vm.settingsLpl) setOf(app.dtandroid.darkroom.ui.SettingsGroup.LPL) else setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE),
     )
@@ -190,11 +188,11 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
     val allFiles by vm.allFiles.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
     app.dtandroid.darkroom.ui.FirstRunScreen(
-        app.dtandroid.darkroom.ui.FirstRunUi(step, lib.folders.map { it.first }, allFiles, prefs.skin, Lpl.host.hasServer()),
+        app.dtandroid.darkroom.ui.FirstRunUi(step, lib.folders.map { it.first }, allFiles, prefs.skin, Lpl.host.hasServer(), lplIncluded = Lpl.included),
         app.dtandroid.darkroom.ui.FirstRunActions(
             onStep = { vm.firstRunStep(it) }, onSkip = { vm.endFirstRun() }, onDone = { vm.endFirstRun() },
             onAddFolder = onAddFolder, onAllFilesAccess = onAllFilesAccess,
-            onServer = { vm.openServerFromSettings(null) },
+            onServer = { vm.lpl.openServerFromSettings(null) },
             onSkin = { s -> runCatching { AppHost.settings.setSkin(s) } },
         ),
     )

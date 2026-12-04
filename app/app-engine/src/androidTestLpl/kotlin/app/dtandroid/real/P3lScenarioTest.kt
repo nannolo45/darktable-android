@@ -181,15 +181,15 @@ class P3lScenarioTest {
         scenario!!.moveToState(Lifecycle.State.RESUMED)
         scenario!!.onActivity { a ->
             a.vm.show(Screen.GRID)
-            a.vm.openSharedReview(s.origin)
-            a.vm.openSharedDialog(row)
+            a.vm.lpl.openSharedReview(s.origin)
+            a.vm.lpl.openSharedDialog(row)
         }
         Thread.sleep(1_000) // the list, its banner, the sheet and the dialog are drawn
         scenario!!.onActivity { a ->
-            assertNotNull(a.vm.sharedReview.value?.dialog)
-            a.vm.chooseConflict("both")
-            assertEquals("both", a.vm.sharedReview.value!!.review.conflicts[row.meta.id])
-            a.vm.runSharedUpdate()
+            assertNotNull(a.vm.lpl.sharedReview.value?.dialog)
+            a.vm.lpl.chooseConflict("both")
+            assertEquals("both", a.vm.lpl.sharedReview.value!!.review.conflicts[row.meta.id])
+            a.vm.lpl.runSharedUpdate()
         }
         var vm: AppViewModel? = null
         scenario!!.onActivity { vm = it.vm }

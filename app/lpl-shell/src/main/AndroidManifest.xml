@@ -6,12 +6,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- brief P9a-2: the darktable app's signature permission: bind its service, use its photo files (PLAN.md 4.7) -->
-    <uses-permission android:name="app.dtandroid.permission.LPL_ADDON" />
-
-    <queries>
-        <package android:name="app.dtandroid" />
-    </queries>
 
     <application
         android:label="@string/app_name"

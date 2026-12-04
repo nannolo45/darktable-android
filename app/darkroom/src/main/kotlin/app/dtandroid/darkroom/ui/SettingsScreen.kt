@@ -52,8 +52,8 @@ data class ServerLine(val key: String, val title: String, val line: String)
  */
 data class SettingsUi(
     val prefs: AppPrefs = AppPrefs(),
-    /** brief P9a-2b: the LightPhotoLibrary app (the add-on) */
-    val addonState: AddonState = AddonState.NOT_INSTALLED,
+    /** brief P9b: false in the build without the LightPhotoLibrary add-on (no LightPhotoLibrary group, one line in add-ons) */
+    val lplIncluded: Boolean = true,
     val processing: ProcessingUi = ProcessingUi(),
     val export: ExportSettings = ExportSettings(),
     val folders: List<FolderLine> = emptyList(),
@@ -97,8 +97,6 @@ class SettingsActions(
     val onL1: ((app.dtandroid.darkroom.L1Prefs) -> app.dtandroid.darkroom.L1Prefs) -> Unit = {},
     /** brief P8h item 6: settings › add-ons › "LightPhotoLibrary bridge" switched */
     val onLplBridge: (Boolean) -> Unit = {},
-    /** brief P9a-2b: settings › add-ons › "use the LightPhotoLibrary app for LightPhotoLibrary" switched */
-    val onLplAddon: (Boolean) -> Unit = {},
 )
 
 /** The groups of the settings page, in order (brief P8a). */
@@ -127,7 +125,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
             Divider()
             ui.message?.let { Line(it, Modifier.semantics { contentDescription = "settings message" }) }
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)) {
-                val bridge = ui.prefs.lplBridgeOn(ui.servers.isNotEmpty())
+                val bridge = ui.lplIncluded && ui.prefs.lplBridgeOn(ui.servers.isNotEmpty())
                 for (g in SettingsGroup.entries) {
                     // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on
                     if (g == SettingsGroup.LPL && !bridge) continue
@@ -256,16 +254,11 @@ private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
  */
 @Composable
 private fun AddonsGroup(ui: SettingsUi, a: SettingsActions, bridge: Boolean, openBridgeSettings: () -> Unit) {
+    // brief P9b: the build without the add-on says so in one line
+    if (!ui.lplIncluded) { Line("LightPhotoLibrary: not included in this build"); return }
     Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
         ToggleControl("LightPhotoLibrary bridge", bridge, true) { a.onLplBridge(!bridge) }
-        // brief P9a-2b: the LightPhotoLibrary app (the add-on): its state, and whether this app uses it
-        ToggleControl("use the LightPhotoLibrary app for LightPhotoLibrary", ui.prefs.lplAddon, ui.addonState != AddonState.NOT_INSTALLED) {
-            a.onLplAddon(!ui.prefs.lplAddon)
-        }
     }
-    Note("LightPhotoLibrary app: ${ui.addonState.words}. " + if (ui.addonState == AddonState.NOT_INSTALLED)
-        "Install it from the same releases as this app to edit LightPhotoLibrary's photos through it." else
-        "On: LightPhotoLibrary's photos and edits go through that app (it needs to be signed like this one).")
     Note("Edits photos kept in LightPhotoLibrary on your own server: photos come to the phone, edits go back. " +
         "Off: the app never contacts LightPhotoLibrary and nothing runs in the background for it; photos already on the phone stay.")
     if (bridge) Buttons { DtTextButton("bridge settings…", openBridgeSettings) }
@@ -364,12 +357,4 @@ fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandr
         for (m in app.dtandroid.ui.theme.ThemeMode.entries) DtChoice(m.label, if (m == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(m) },
             Modifier.weight(1f), description = "theme ${m.label}")
     }
-}
-
-/** Brief P9a-2b: the LightPhotoLibrary app (the add-on) as Settings › add-ons shows it. */
-enum class AddonState(val words: String) {
-    NOT_INSTALLED("not installed"),
-    INSTALLED("installed, not connected"),
-    OTHER_VERSION("installed, but another version of the connection: update both apps"),
-    CONNECTED("connected"),
 }

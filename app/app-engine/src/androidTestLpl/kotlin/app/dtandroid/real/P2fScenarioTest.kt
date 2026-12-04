@@ -102,7 +102,7 @@ class P2fScenarioTest {
         waitFor("LPL preview render started", 120_000) { Timeline.first("LPL preview: render start") != null }
         Timeline.mark("open requested")
         val tOpen = System.nanoTime()
-        scenario!!.onActivity { it.vm.openLplPhoto(LplLocal.agent.record(s.origin, 71)!!) }
+        scenario!!.onActivity { it.vm.lpl.openLplPhoto(LplLocal.agent.record(s.origin, 71)!!) }
         waitFor("first picture", 600_000) { v.screen.value == Screen.DARKROOM && pictureShown(v) }
         val tFirst = System.nanoTime()
         Timeline.mark("first picture on screen (test)")
@@ -126,7 +126,7 @@ class P2fScenarioTest {
         TestFiles.record(res, "f1_done_to_preview_posted_ms", ms(tDone, tPreviewPosted)!!)
         TestFiles.record(res, "f1_lpl_preview_cancelled_for_the_open_ms", ms(tDone, cancelledAt) ?: "not cancelled")
         TestFiles.record(res, "f1_done_to_lpl_preview_finished_ms", ms(tDone, renderEnd) ?: "none")
-        TestFiles.record(res, "f1_list_thumbnail_before_reopen", v.lplThumbs.value.containsKey(record.key))
+        TestFiles.record(res, "f1_list_thumbnail_before_reopen", v.lpl.lplThumbs.value.containsKey(record.key))
         File(TestFiles.out, "p2f-f1-timeline.txt").writeText(Timeline.text() + "\n")
 
         // acceptance (brief P2f): a picture at once, and the real preview without waiting for background work

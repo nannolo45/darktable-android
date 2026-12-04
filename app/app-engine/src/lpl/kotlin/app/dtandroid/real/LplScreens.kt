@@ -82,10 +82,10 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, hint
  */
 @Composable
 fun ServerScreen(vm: AppViewModel) = Page {
-    val f by vm.serverForm.collectAsState()
+    val f by vm.lpl.serverForm.collectAsState()
     Column(Modifier.fillMaxSize()) {
         TopBar(if (f.editing != null) "LightPhotoLibrary server" else "add LightPhotoLibrary") {
-            DtTextButton("back", { vm.show(vm.serverReturn) })
+            DtTextButton("back", { vm.show(vm.lpl.serverReturn) })
         }
         Divider()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)) {
@@ -93,15 +93,15 @@ fun ServerScreen(vm: AppViewModel) = Page {
                 Paragraph("The link you opened comes from ${it.server.url}. The app only talks to servers you add here. " +
                     "Add this one if it is your LightPhotoLibrary; the photo opens afterwards.")
             }
-            Field("server address", f.address, { vm.editServerForm(f.copy(address = it)) }, "for example 192.0.2.10:8080",
+            Field("server address", f.address, { vm.lpl.editServerForm(f.copy(address = it)) }, "for example 192.0.2.10:8080",
                 enabled = f.editing == null && f.busy == null)
             // brief P7a (R7): the phone's key was revoked in LightPhotoLibrary: the password gets it a new one
             val revoked = f.editing?.let { LplLocal.servers.get(it)?.keyRevoked } == true
             if (revoked) Paragraph("LightPhotoLibrary revoked this phone's key. Type the password: the phone then gets a new key with it.")
-            Field("password", f.password, { vm.editServerForm(f.copy(password = it)) },
+            Field("password", f.password, { vm.lpl.editServerForm(f.copy(password = it)) },
                 if (revoked) "the password of LightPhotoLibrary" else if (f.editing != null) "unchanged (type to change)" else "leave empty if LightPhotoLibrary has none",
                 password = true, enabled = f.busy == null)
-            Field("name of this device in LightPhotoLibrary", f.deviceName, { vm.editServerForm(f.copy(deviceName = it)) }, "for example Phone",
+            Field("name of this device in LightPhotoLibrary", f.deviceName, { vm.lpl.editServerForm(f.copy(deviceName = it)) }, "for example Phone",
                 enabled = f.busy == null)
             Paragraph("LightPhotoLibrary shows this name next to the photos you edit here (\"on Phone: waiting to sync\"). " +
                 "The password is kept encrypted on this phone and sent only to this server. A LightPhotoLibrary that gives devices " +
@@ -109,15 +109,15 @@ fun ServerScreen(vm: AppViewModel) = Page {
             f.busy?.let { Paragraph(it, muted = true) }
             f.error?.let { Paragraph(it) }
             Row(Modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
-                DtTextButton(if (f.editing != null) "check and save" else "check and add", { vm.saveServer() }, enabled = f.busy == null)
-                f.editing?.let { o -> DtTextButton("remove server", { vm.removeServer(o) }, enabled = f.busy == null) }
+                DtTextButton(if (f.editing != null) "check and save" else "check and add", { vm.lpl.saveServer() }, enabled = f.busy == null)
+                f.editing?.let { o -> DtTextButton("remove server", { vm.lpl.removeServer(o) }, enabled = f.busy == null) }
             }
             if (f.editing != null) Paragraph("this install's id: ${LplLocal.servers.installId}", muted = true)
             // brief P2i: the app's one LightPhotoLibrary setting besides the server (default on)
             val auto by LplLocal.agent.settings.autoSync.collectAsState()
             Divider()
             Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)) {
-                ToggleControl("sync automatically", auto, enabled = true) { vm.setAutoSync(!auto) }
+                ToggleControl("sync automatically", auto, enabled = true) { vm.lpl.setAutoSync(!auto) }
             }
             Paragraph(
                 if (auto) "On: an edit is sent to LightPhotoLibrary when you tap \"done\", and later in the background when the phone was offline."
@@ -133,12 +133,12 @@ fun ServerScreen(vm: AppViewModel) = Page {
                 LplLocal.agent.capsChanged.collectAsState().value
                 Divider()
                 app.dtandroid.lplui.SharedSettingsSection(sv, views[o], LplLocal.agent.exports.capsOf(o)?.contains("shared"),
-                    { vm.setSharedSettings(it) }, { vm.openSharedReview(o) })
+                    { vm.lpl.setSharedSettings(it) }, { vm.lpl.openSharedReview(o) })
             }
             // brief P3k item 6: background syncs need the app to be let alone by Android's battery optimisation
-            val exempt by vm.batteryExempt.collectAsState()
+            val exempt by vm.lpl.batteryExempt.collectAsState()
             Divider()
-            app.dtandroid.darkroom.ui.BatteryHint(exempt) { vm.openBatterySettings() }
+            app.dtandroid.darkroom.ui.BatteryHint(exempt) { vm.lpl.openBatterySettings() }
         }
     }
 }
@@ -146,9 +146,9 @@ fun ServerScreen(vm: AppViewModel) = Page {
 /** A link from LightPhotoLibrary is being opened (brief P2e item 4). */
 @Composable
 fun HandOffScreen(vm: AppViewModel) = Page {
-    val u by vm.handOff.collectAsState()
+    val u by vm.lpl.handOff.collectAsState()
     Column(Modifier.fillMaxSize()) {
-        TopBar("from LightPhotoLibrary") { DtTextButton("back", { vm.cancelHandOff() }) }
+        TopBar("from LightPhotoLibrary") { DtTextButton("back", { vm.lpl.cancelHandOff() }) }
         Divider()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             when (val s = u) {
@@ -163,8 +163,8 @@ fun HandOffScreen(vm: AppViewModel) = Page {
                     Paragraph("The link asks to open ${app.dtandroid.darkroom.Words.count(s.handOff.ids.size, "photo")} from ${s.handOff.server.url}, which is not in the app's list. " +
                         "The app contacts only servers you have added.")
                     Row(Modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
-                        DtTextButton("add this server", { vm.showServerForm(s.handOff) })
-                        DtTextButton("not now", { vm.cancelHandOff() })
+                        DtTextButton("add this server", { vm.lpl.showServerForm(s.handOff) })
+                        DtTextButton("not now", { vm.lpl.cancelHandOff() })
                     }
                 }
                 is HandOffUi.Fetching -> {
@@ -178,16 +178,16 @@ fun HandOffScreen(vm: AppViewModel) = Page {
                     Paragraph("The link asks to open ${app.dtandroid.darkroom.Words.count(s.handOff.ids.size, "photo")} from LightPhotoLibrary. " +
                         "The bridge is an add-on: while it is off the app does not contact LightPhotoLibrary. Turn it on in settings › add-ons, or here.")
                     Row(Modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
-                        DtTextButton("turn it on", { vm.turnBridgeOnFor(s.handOff) })
-                        DtTextButton("not now", { vm.cancelHandOff() })
+                        DtTextButton("turn it on", { vm.lpl.turnBridgeOnFor(s.handOff) })
+                        DtTextButton("not now", { vm.lpl.cancelHandOff() })
                     }
                 }
                 is HandOffUi.Failed -> {
                     PanelHeading("the photo could not be opened")
                     Paragraph(s.text)
                     Row(Modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
-                        DtTextButton("try again", { vm.startHandOff(s.handOff) })
-                        DtTextButton("back to the list", { vm.cancelHandOff() })
+                        DtTextButton("try again", { vm.lpl.startHandOff(s.handOff) })
+                        DtTextButton("back to the list", { vm.lpl.cancelHandOff() })
                     }
                 }
             }
@@ -197,16 +197,16 @@ fun HandOffScreen(vm: AppViewModel) = Page {
 
 /** Brief P3l / P6j: the review sheet of LightPhotoLibrary's shared styles, presets and layouts (brief P8d: over the lighttable). */
 @Composable
-internal fun androidx.compose.foundation.layout.BoxScope.SharedReview(vm: AppViewModel, u: AppViewModel.SharedReviewUi, progress: app.dtandroid.lpl.SharedProgress?) {
-    SharedReviewSheet(u.review.copy(progress = progress, busy = u.review.busy || progress != null), { vm.toggleShared(it) }, { vm.openSharedDialog(it) }, { vm.openSharedDialog(it) },
-        { vm.closeSharedReview() }, { vm.runSharedUpdate() }, { vm.toggleSharedGroup(it) })
+internal fun androidx.compose.foundation.layout.BoxScope.SharedReview(vm: AppViewModel, u: LplVm.SharedReviewUi, progress: app.dtandroid.lpl.SharedProgress?) {
+    SharedReviewSheet(u.review.copy(progress = progress, busy = u.review.busy || progress != null), { vm.lpl.toggleShared(it) }, { vm.lpl.openSharedDialog(it) }, { vm.lpl.openSharedDialog(it) },
+        { vm.lpl.closeSharedReview() }, { vm.lpl.runSharedUpdate() }, { vm.lpl.toggleSharedGroup(it) })
     u.dialog?.let { row ->
         if (row.change == app.dtandroid.lpl.SharedRow.Change.DELETED) {
-            SharedDeletionDialog(row, { vm.chooseDeletion(true) }, { vm.chooseDeletion(false) }, { vm.chooseDeletion(null) })
+            SharedDeletionDialog(row, { vm.lpl.chooseDeletion(true) }, { vm.lpl.chooseDeletion(false) }, { vm.lpl.chooseDeletion(null) })
         } else {
             val others = u.review.rows.count { it.change == app.dtandroid.lpl.SharedRow.Change.CONFLICT && it.meta.id != row.meta.id }
             SharedConflictDialog(row, LplLocal.servers.get(u.origin)?.deviceName ?: "this phone", u.sameForOthers, others,
-                { vm.toggleSameForOthers() }, { vm.chooseConflict(it) }, { vm.closeSharedDialog() })
+                { vm.lpl.toggleSameForOthers() }, { vm.lpl.chooseConflict(it) }, { vm.lpl.closeSharedDialog() })
         }
     }
 }
@@ -258,8 +258,8 @@ fun lplSharedBanner(vm: AppViewModel): (@Composable () -> Unit)? {
         // brief P6j: while an update runs, the banner shows its progress (Review opens the sheet with it)
         val progress = sharedViews[o]?.progress
         SharedBanner(text,
-            onReview = if (waiting || progress != null) ({ vm.openSharedReview(o) }) else null,
-            onDismiss = if (waiting || progress != null) null else ({ vm.dismissSharedSummary(o) }),
+            onReview = if (waiting || progress != null) ({ vm.lpl.openSharedReview(o) }) else null,
+            onDismiss = if (waiting || progress != null) null else ({ vm.lpl.dismissSharedSummary(o) }),
             progress = progress)
     }
 }
@@ -268,6 +268,6 @@ fun lplSharedBanner(vm: AppViewModel): (@Composable () -> Unit)? {
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.LplReviewOverlay(vm: AppViewModel) {
     val sharedViews by LplLocal.agent.shared.views.collectAsState()
-    val review by vm.sharedReview.collectAsState()
+    val review by vm.lpl.sharedReview.collectAsState()
     review?.let { u -> SharedReview(vm, u, sharedViews[u.origin]?.progress) }
 }

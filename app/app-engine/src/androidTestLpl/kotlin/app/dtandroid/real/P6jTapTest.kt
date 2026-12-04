@@ -166,7 +166,7 @@ class P6jTapTest {
         tapText("t1", "Update 40")
         until("t1", "the progress \"Updating n of 40\"") { hasTextNode("Updating ", substring = true) && hasTextNode(" of 40", substring = true) }
         val shown = compose.onAllNodes(hasText(" of 40", substring = true)).fetchSemanticsNodes().size
-        until("t1", "the sheet closed after the update") { vm.sharedReview.value == null }
+        until("t1", "the sheet closed after the update") { vm.lpl.sharedReview.value == null }
         val c = counts("p6j t1 ")
         TestFiles.record(res, "t1_counts", c.size)
         TestFiles.record(res, "t1_summary", LplLocal.agent.shared.views.value[s.origin]!!.lastUpdate.toString())
@@ -197,7 +197,7 @@ class P6jTapTest {
         assertEquals("every preset once", (1..40).associate { "p6j t2 preset %02d".format(it) to 1 }, counts("p6j t2 "))
         assertEquals("40 taken in", agent.shared.views.value[s.origin]!!.lastUpdate)
         scenario!!.moveToState(Lifecycle.State.RESUMED)
-        until("t2", "the sheet closed") { vm.sharedReview.value == null }
+        until("t2", "the sheet closed") { vm.lpl.sharedReview.value == null }
         TestFiles.record(res, "t2", "passed")
     }
 

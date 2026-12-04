@@ -5,7 +5,7 @@
 CLAUDE.md rule 5 and PLAN.md 3.6: screens take colours, text sizes, spacing and
 control sizes only from ui-theme's tokens, and icons only from ui-icons'
 registry. This scans the Kotlin sources of the screen modules (by default
-app/darkroom, app/lpl-ui, app/app, app/lpl-shell and app/app-engine, main sources) and prints every violation with file,
+app/darkroom, app/lpl-ui, app/app, app/lpl-shell and app/app-engine, main sources; app-engine's lpl and plain sources) and prints every violation with file,
 line and rule. Exit status 1 if there is any.
 
     tools/app/check-screen-rules.py [source dir ...]
@@ -114,7 +114,8 @@ def main(argv):
     if argv[1:2] == ["--self-test"]:
         return self_test(here)
     repo = os.path.dirname(os.path.dirname(here))
-    dirs = argv[1:] or [os.path.join(repo, "app", m, "src", "main") for m in ("darkroom", "lpl-ui", "app", "lpl-shell", "app-engine")]
+    dirs = argv[1:] or [os.path.join(repo, "app", m, "src", "main") for m in ("darkroom", "lpl-ui", "app", "lpl-shell", "app-engine")] + \
+        [os.path.join(repo, "app", "app-engine", "src", f) for f in ("lpl", "plain")]  # brief P9b: the two builds' own sources
     files, problems = check(dirs)
     for p in problems:
         print("%s:%d: %s: %s" % p)

@@ -20,6 +20,8 @@ val checkScreenRules by tasks.registering(Exec::class) {
     inputs.dir("lpl-shell/src/main")
     inputs.dir("lpl-ui/src/main")
     inputs.dir("app-engine/src/main")
+    inputs.dir("app-engine/src/lpl")
+    inputs.dir("app-engine/src/plain")
     outputs.file(report)
     commandLine("python3", script.path)
     doFirst { report.get().asFile.parentFile.mkdirs() }
@@ -32,8 +34,10 @@ val checkScreenRulesSelfTest by tasks.registering(Exec::class) {
     commandLine("python3", rootDir.resolve("../tools/app/check-screen-rules.py").path, "--self-test")
 }
 
-// Brief P9a item 2: the darktable side of the app reaches LightPhotoLibrary only through LplHost, and :darkroom and
-// :library do not depend on :lpl (tools/app/check-lpl-boundary.py); the build of app-engine fails otherwise.
+// Brief P9a item 2, P9b: the darktable side of the app (app-engine's main and plain sources) never names LightPhotoLibrary's
+// code; it reaches the add-on only through LplHost, whose LightPhotoLibrary implementation is in the lpl build's own
+// sources; only that build depends on :lpl and :lpl-ui, and :darkroom and :library never do
+// (tools/app/check-lpl-boundary.py); the build of app-engine fails otherwise.
 val checkLplBoundary by tasks.registering(Exec::class) {
     description = "Fail when the darktable side of the app names the LightPhotoLibrary agent outside the bridge"
     group = "verification"
@@ -41,6 +45,9 @@ val checkLplBoundary by tasks.registering(Exec::class) {
     val report = layout.buildDirectory.file("check-lpl-boundary.txt")
     inputs.file(script)
     inputs.dir("app-engine/src/main")
+    inputs.dir("app-engine/src/plain")
+    inputs.file("app-engine/build.gradle.kts")
+    inputs.dir("app-engine/src/lpl")
     inputs.file("darkroom/build.gradle.kts")
     inputs.file("library/build.gradle.kts")
     outputs.file(report)

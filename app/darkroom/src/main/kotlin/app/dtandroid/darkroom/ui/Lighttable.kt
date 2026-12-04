@@ -192,6 +192,8 @@ data class LighttableUi(
     val snackbar: String? = null,
     /** brief P8i item 2: what a long press on a photo does (settings › interface › lighttable) */
     val longPress: app.dtandroid.darkroom.LongPressAction = app.dtandroid.darkroom.LongPressAction.SELECT,
+    /** brief P9b: false in the build without the LightPhotoLibrary add-on: its collection property is not offered */
+    val lplIncluded: Boolean = true,
 ) {
     /** brief P8f item 4: the selection and its mode */
     val sel: LtSelection get() = LtSelection(selection, multiSelect)
@@ -1607,7 +1609,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             val cur = ui.collection.rules.getOrNull(s.index)
             for (g in CollectionGroup.entries) {
                 SheetSection(g.label)
-                for (k in CollectionKind.entries.filter { it.group == g }) SheetItem(k.label, true, selected = cur?.kind == k) {
+                for (k in CollectionKind.entries.filter { it.group == g && (ui.lplIncluded || it != CollectionKind.LPL) }) SheetItem(k.label, true, selected = cur?.kind == k) {
                     val r = CollectionRule(k, if (k == CollectionKind.LPL) CollectionRule.LPL_ANY else "", cur?.mode ?: RuleMode.AND)
                     a.onCollection(setRule(ui.collection, s.index, r)); open(LtSheet.RuleValue(s.index))
                 }

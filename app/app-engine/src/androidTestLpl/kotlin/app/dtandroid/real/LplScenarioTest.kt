@@ -165,15 +165,15 @@ class LplScenarioTest {
         TestFiles.engine()
         scenario = ActivityScenario.launch(handOffIntent(link(s, listOf(41), 41)))
         val v = vm()
-        waitFor("hand-off screen asks about the server") { v.handOff.value is HandOffUi.UnknownServer }
+        waitFor("hand-off screen asks about the server") { v.lpl.handOff.value is HandOffUi.UnknownServer }
         Thread.sleep(3000)
         assertEquals("nothing was sent to a server the user has not added", 0, s.seen.size)
         // the user taps "add this server", enters the password and a name, and saves
-        scenario!!.onActivity { it.vm.showServerForm((v.handOff.value as HandOffUi.UnknownServer).handOff) }
-        assertEquals(s.url, v.serverForm.value.address)
-        scenario!!.onActivity { it.vm.editServerForm(v.serverForm.value.copy(password = "wrong", deviceName = "Phone")); it.vm.saveServer() }
-        waitFor("wrong password reported") { v.serverForm.value.error == "wrong password" }
-        scenario!!.onActivity { it.vm.editServerForm(v.serverForm.value.copy(password = "pw-for-the-emulator-test")); it.vm.saveServer() }
+        scenario!!.onActivity { it.vm.lpl.showServerForm((v.lpl.handOff.value as HandOffUi.UnknownServer).handOff) }
+        assertEquals(s.url, v.lpl.serverForm.value.address)
+        scenario!!.onActivity { it.vm.lpl.editServerForm(v.lpl.serverForm.value.copy(password = "wrong", deviceName = "Phone")); it.vm.lpl.saveServer() }
+        waitFor("wrong password reported") { v.lpl.serverForm.value.error == "wrong password" }
+        scenario!!.onActivity { it.vm.lpl.editServerForm(v.lpl.serverForm.value.copy(password = "pw-for-the-emulator-test")); it.vm.lpl.saveServer() }
         waitFor("darkroom after adding", 300_000) { v.screen.value == Screen.DARKROOM && v.controller.state.value.info != null }
         assertEquals("pw-for-the-emulator-test", s.seen.last { it.path.startsWith("/api/photos/41/") }.token)
         val stored = File(TestFiles.ctx.filesDir, "lpl/servers.json").readText()
@@ -315,7 +315,7 @@ class LplScenarioTest {
         val j = v.controller.launch { setParam(InstanceKey("exposure", 0), "exposure", JsonPrimitive(1.0)) }
         waitFor("refused change done") { j.isCompleted }
         scenario!!.onActivity { it.vm.leaveDarkroom() }
-        scenario!!.onActivity { it.vm.syncNow(LplLocal.agent.record(s.origin, 61)!!) }
+        scenario!!.onActivity { it.vm.lpl.syncNow(LplLocal.agent.record(s.origin, 61)!!) }
         TestFiles.shell("cmd jobscheduler run -f ${TestFiles.ctx.packageName} 4201")
         Thread.sleep(8000)
         assertTrue(s.seen.none { it.method == "POST" && it.path.startsWith("/api/photos/61/") })
@@ -336,7 +336,7 @@ class LplScenarioTest {
         TestFiles.engine()
         scenario = ActivityScenario.launch(handOffIntent("lpldt://edit?server=http%3A%2F%2Fuser%3Apw%40192.0.2.10&ids=1"))
         val v = vm()
-        waitFor("refused") { v.handOff.value is HandOffUi.Invalid }
+        waitFor("refused") { v.lpl.handOff.value is HandOffUi.Invalid }
         TestFiles.record(res, "l6", "passed")
     }
 }

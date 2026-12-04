@@ -13,19 +13,10 @@ import java.io.File
 
 /**
  * Brief P9a-2: what the LightPhotoLibrary bridge asks of the darkroom and the engine (PLAN.md 4.1 "EditorPort", 4.5
- * "SharedPort"), with darktable's own types only. The in-process bridge ([LplLocal.Editor], [LplLocal.SharedItems]) and
- * the add-on's IPC ([DarktableBridgeService]) both call it.
+ * "SharedPort"), with darktable's own types only. The bridge ([LplLocal.Editor], [LplLocal.SharedItems]) calls it.
+ * Brief P9b: in the lpl build only (the IPC of the separate add-on app, which also called it, was removed).
  */
 object DarktableEditor {
-    /** darktable's LPL work folder (photo files are darktable's: PLAN.md 4.7) */
-    val workRoot: File get() = File(AppHost.app.filesDir, "lpl/work")
-
-    /** darktable's LUT folder (lut3d's def_path; AppEngine sets it) */
-    val lutRoot: File get() = File(AppHost.app.filesDir, "lpl/luts")
-
-    /** files the add-on hands over for an export to LightPhotoLibrary */
-    val exportRoot: File get() = File(AppHost.app.cacheDir, "export")
-
     suspend fun xmpReadOnly(xmp: File): Boolean {
         if (!xmp.isFile || AppHost.engineReady() == null) return false
         return try { !AppEngine.engine.xmpCheck(xmp.path).ok } catch (e: EngineException) { false }
