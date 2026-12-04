@@ -195,6 +195,8 @@ kotlin {
 
 dependencies {
     implementation(project(":ui-theme"))
+    // brief P9a-2: the contract between the darktable app and the LightPhotoLibrary app (AIDL)
+    implementation(project(":lpl-api"))
     implementation(project(":ui-icons"))
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.ui:ui")

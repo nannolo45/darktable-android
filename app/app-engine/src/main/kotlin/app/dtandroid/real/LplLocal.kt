@@ -153,93 +153,34 @@ object LplLocal {
      * adds or replaces it and never changes which one is active.
      */
     object SharedItems : SharedPort {
-        private suspend fun ready() { AppHost.engineReady() ?: throw IllegalStateException("the engine did not start") }
-
         override suspend fun snapshot(): List<SharedLocal> {
-            ready()
-            val engine = AppHost.controller.bg("shared items") { e -> sharedLocalsOf(e.sharedSnapshot()) }
-            val mine = AppHost.layouts.list().filter { !it.writeProtected }.map { SharedLayout.local(it.name, it.params) }
-            return engine + mine
+            val (engine, layouts) = DarktableEditor.sharedSnapshot()
+            return sharedLocalsOf(engine) + layouts.map { (n, p) -> SharedLayout.local(n, p) }
         }
 
         override suspend fun apply(body: JsonObject): Boolean {
             val key = SharedKey.of(body) ?: return false
-            if (key.kind == SharedKind.LAYOUT) {
-                val text = SharedLayout.params(body) ?: return false
-                // a name of a built-in layout is refused by the store: reported as not usable here
-                if (runCatching { AppHost.layouts.write(key.name, text) }.isFailure) return false
-                runCatching { AppHost.controller.loadLayout() }
-                return true
-            }
-            ready()
-            val usable = AppHost.controller.bg("shared apply") { e -> e.sharedApply(body) }
-            if (usable && key.kind == SharedKind.STYLE) runCatching { AppHost.controller.stylesPresets.loadStyles(force = true) }
-            return usable
+            if (key.kind == SharedKind.LAYOUT) return DarktableEditor.applyLayout(key.name, SharedLayout.params(body) ?: return false)
+            return DarktableEditor.applyEngine(body, key.kind == SharedKind.STYLE)
         }
 
-        override suspend fun engineVersion(): String? =
-            (AppEngine.status.value as? AppEngine.Status.Ready)?.let { "${it.info.darktableVersion} ${AppEngine.engineId}" }
+        override suspend fun engineVersion(): String? = DarktableEditor.engineVersion()
 
         override suspend fun delete(key: SharedKey) {
-            if (key.kind == SharedKind.LAYOUT) {
-                runCatching { AppHost.layouts.delete(key.name) }
-                runCatching { AppHost.controller.loadLayout() }
-                return
-            }
-            ready()
-            try {
-                AppHost.controller.bg("shared delete") { e -> e.sharedDelete(key.kind.json, key.operation, key.opVersion, key.name) }
-            } catch (e: EngineException) {
-                if (e.error != EngineError.NOT_FOUND) throw e
-            }
-            if (key.kind == SharedKind.STYLE) runCatching { AppHost.controller.stylesPresets.loadStyles(force = true) }
+            if (key.kind == SharedKind.LAYOUT) DarktableEditor.deleteLayout(key.name)
+            else DarktableEditor.deleteEngine(key.kind.json, key.operation, key.opVersion, key.name)
         }
     }
 
-    /** The darkroom and the engine as the agent needs them (PLAN.md 4.1, brief P2e item 5). */
+    /** The darkroom and the engine as the agent needs them (PLAN.md 4.1, brief P2e item 5); brief P9a-2: [DarktableEditor]. */
     object Editor : EditorPort {
-        override suspend fun xmpReadOnly(xmp: File): Boolean {
-            if (!xmp.isFile || AppHost.engineReady() == null) return false
-            return try { !AppEngine.engine.xmpCheck(xmp.path).ok } catch (e: EngineException) { false }
-        }
-
-        override suspend fun writeIfOpen(raw: File, xmp: File) = AppHost.controller.saveIfOpen(raw.path)
-
-        override suspend fun reloadIfOpen(raw: File, xmp: File) = AppHost.controller.reloadMetadataIfOpen(raw.path, xmp.path)
-
-        /**
-         * The preview LightPhotoLibrary shows: 1920 px on the longer side, JPEG quality 90.
-         *
-         * Brief P2f: rendered as background work through the bridge's full pipe (render_region over the whole
-         * image at the preview's scale), which is darktable's export pipe type (engine/src/render.c), and
-         * encoded here. Unlike dtb_export it can be cancelled between modules: when the user opens a photo
-         * or changes something, this render stops and is started again when the darkroom is quiet
-         * ([DarkroomController.bg]). Before P2f it was dtb_export under the darkroom's lock, which nothing
-         * could interrupt, so a photo opened right after "done" waited for it with a black frame.
-         * Difference: the output profile is the edit's own (colorout; sRGB unless the user changed it), where
-         * the export forced sRGB; the emulator test f2 measures the two against each other.
-         */
-        override suspend fun renderPreview(raw: File, xmp: File, out: File): Boolean {
-            if (AppHost.engineReady(10_000) == null) return false
-            val tmp = File(out.parentFile, "preview-tmp.jpg")
-            tmp.delete()
-            return try {
-                val img = AppHost.controller.withPhotoSession(raw.path, xmp.path) { e -> AppHost.previewPicture(e) } ?: return false
-                PreviewJpeg.write(img, tmp, AppHost.PREVIEW_QUALITY)
-                tmp.isFile && tmp.length() > 0 && tmp.renameTo(out)
-            } catch (e: EngineException) {
-                false
-            } catch (e: java.io.IOException) {
-                false
-            } finally {
-                tmp.delete()
-            }
-        }
-
-        override fun isOpen(raw: File) = AppHost.controller.openRawPath() == raw.path
-        override fun darkroomOpen() = AppHost.controller.openRawPath() != null
-        override fun openVersion(raw: File): Int =
-            AppHost.controller.state.value.takeIf { it.info != null }?.current?.takeIf { it.rawPath == raw.path }?.version ?: 0
+        override suspend fun xmpReadOnly(xmp: File) = DarktableEditor.xmpReadOnly(xmp)
+        override suspend fun writeIfOpen(raw: File, xmp: File) = DarktableEditor.writeIfOpen(raw)
+        override suspend fun reloadIfOpen(raw: File, xmp: File) = DarktableEditor.reloadIfOpen(raw, xmp)
+        override suspend fun renderPreview(raw: File, xmp: File, out: File) = DarktableEditor.renderPreview(raw, xmp, out)
+        override fun isOpen(raw: File) = DarktableEditor.isOpen(raw)
+        override fun darkroomOpen() = DarktableEditor.darkroomOpen()
+        override fun openVersion(raw: File): Int = DarktableEditor.openVersion(raw)
     }
 
     /** Brief P3f: versions of the open photo: files for every photo, LightPhotoLibrary's sync state and calls for its photos. */

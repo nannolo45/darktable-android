@@ -69,7 +69,7 @@ def check_source(name, text):
     has_regions = any(region)
     for n, line in enumerate(code):
         if region[n] or raw[n].lstrip().startswith("import "):
-            if raw[n].lstrip().startswith("import app.dtandroid.lpl") and not has_regions:
+            if raw[n].lstrip().startswith("import app.dtandroid.lpl.") and not has_regions:
                 problems.append(f"{name}:{n + 1}: imports the LightPhotoLibrary agent outside the bridge")
             continue
         if FORBIDDEN.search(line):
