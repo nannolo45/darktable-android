@@ -55,8 +55,8 @@ class P6jTapTest {
 
     @After fun tearDown() {
         scenario?.close()
-        runBlocking { for (k in cleanup) runCatching { AppHost.SharedItems.delete(k) } }
-        stub?.let { s -> runCatching { AppHost.servers.remove(s.origin) }; s.close() }
+        runBlocking { for (k in cleanup) runCatching { LplLocal.SharedItems.delete(k) } }
+        stub?.let { s -> runCatching { LplLocal.servers.remove(s.origin) }; s.close() }
     }
 
     private fun dump(tag: String) {
@@ -130,20 +130,20 @@ class P6jTapTest {
     private fun setUp(tag: String, presets: Int, styles: Int): StubLpl {
         val s = StubLpl().also { it.r11 = true; it.agentNames["pc-1"] = "Desktop" }
         stub = s
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         TestFiles.engine()
         runBlocking {
-            AppHost.agent.heartbeat(); AppHost.agent.heartbeat()
+            LplLocal.agent.heartbeat(); LplLocal.agent.heartbeat()
             for (i in 1..presets) pcPut(s, preset("p6j $tag preset %02d".format(i)))
             for (i in 1..styles) pcPut(s, style("p6j $tag style %02d".format(i)))
-            AppHost.agent.shared.pass(s.origin, throwing = true)
+            LplLocal.agent.shared.pass(s.origin, throwing = true)
         }
-        assertEquals(presets + styles, AppHost.agent.shared.views.value[s.origin]!!.waiting.size)
+        assertEquals(presets + styles, LplLocal.agent.shared.views.value[s.origin]!!.waiting.size)
         return s
     }
 
     private fun counts(prefix: String): Map<String, Int> = runBlocking {
-        AppHost.SharedItems.snapshot().filter { it.key.name.startsWith(prefix) }.groupingBy { it.key.name }.eachCount()
+        LplLocal.SharedItems.snapshot().filter { it.key.name.startsWith(prefix) }.groupingBy { it.key.name }.eachCount()
     }
 
     private fun launch(): AppViewModel {
@@ -169,17 +169,17 @@ class P6jTapTest {
         until("t1", "the sheet closed after the update") { vm.sharedReview.value == null }
         val c = counts("p6j t1 ")
         TestFiles.record(res, "t1_counts", c.size)
-        TestFiles.record(res, "t1_summary", AppHost.agent.shared.views.value[s.origin]!!.lastUpdate.toString())
+        TestFiles.record(res, "t1_summary", LplLocal.agent.shared.views.value[s.origin]!!.lastUpdate.toString())
         assertEquals("every preset once", (1..40).associate { "p6j t1 preset %02d".format(it) to 1 }, c)
         assertTrue("progress was shown: $shown", shown > 0)
-        assertEquals("40 taken in · 5 still waiting", AppHost.agent.shared.views.value[s.origin]!!.lastUpdate)
+        assertEquals("40 taken in · 5 still waiting", LplLocal.agent.shared.views.value[s.origin]!!.lastUpdate)
         TestFiles.record(res, "t1", "passed")
     }
 
     @Test fun t2_appToTheBackgroundMidUpdate() {
         val s = setUp("t2", 40, 0)
         s.delayMs = 400
-        val agent = AppHost.agent
+        val agent = LplLocal.agent
         val vm = launch()
         tapText("t2", "Review")
         tapText("t2", "Update 40")
@@ -207,14 +207,14 @@ class P6jTapTest {
         val bodies = listOf(preset("p6j t3 preset"), style("p6j t3 style"), layout)
         for (b in bodies) {
             cleanup += SharedKey.of(b)!!
-            assertTrue(AppHost.SharedItems.apply(b)); assertTrue(AppHost.SharedItems.apply(b))
+            assertTrue(LplLocal.SharedItems.apply(b)); assertTrue(LplLocal.SharedItems.apply(b))
         }
         val c = counts("p6j t3 ")
         TestFiles.record(res, "t3_counts", c)
         assertEquals(mapOf("p6j t3 preset" to 1, "p6j t3 style" to 1, "p6j t3 layout" to 1), c)
         val styles = TestFiles.engine().styles().count { it.name == "p6j t3 style" }
         assertEquals("one style row", 1, styles)
-        val kinds = AppHost.SharedItems.snapshot().filter { it.key.name.startsWith("p6j t3 ") }.map { it.key.kind }.toSet()
+        val kinds = LplLocal.SharedItems.snapshot().filter { it.key.name.startsWith("p6j t3 ") }.map { it.key.kind }.toSet()
         assertEquals(setOf(SharedKind.PRESET, SharedKind.STYLE, SharedKind.LAYOUT), kinds)
         TestFiles.record(res, "t3", "passed")
     }

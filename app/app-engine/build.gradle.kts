@@ -293,4 +293,4 @@ dependencies {
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
 }
 
-tasks.named("preBuild") { dependsOn(":checkScreenRules") }
+tasks.named("preBuild") { dependsOn(":checkScreenRules", ":checkLplBoundary", ":checkLplBoundarySelfTest") }

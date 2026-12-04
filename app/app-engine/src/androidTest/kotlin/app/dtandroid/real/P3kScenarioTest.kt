@@ -47,15 +47,15 @@ class P3kScenarioTest {
     @Before fun clean() {
         runBlocking {
             runCatching { AppHost.controller.closePhoto() }
-            for (r in AppHost.agent.photos.value) runCatching { AppHost.agent.remove(r.server, r.id, evenUnsynced = true) }
+            for (r in LplLocal.agent.photos.value) runCatching { LplLocal.agent.remove(r.server, r.id, evenUnsynced = true) }
         }
         waitFor("no sync service left from before", 120_000) { !SyncService.running }
         SyncService.titles.clear()
-        TestFiles.record(res, "before", "photos left ${AppHost.agent.photos.value.size}, queued exports ${AppHost.agent.queuedExports()}, work ${AppHost.syncWork()}")
+        TestFiles.record(res, "before", "photos left ${LplLocal.agent.photos.value.size}, queued exports ${LplLocal.agent.queuedExports()}, work ${LplLocal.syncWork()}")
     }
 
     @After fun tearDown() {
-        runCatching { AppHost.agent.settings.setAutoSync(true) }
+        runCatching { LplLocal.agent.settings.setAutoSync(true) }
         scenario?.let { sc ->
             runCatching { sc.moveToState(Lifecycle.State.RESUMED) }
             runCatching { sc.onActivity { it.vm.leaveDarkroom() } }
@@ -110,7 +110,7 @@ class P3kScenarioTest {
     fun s1_doneThenBackgroundSendsXmpAndPreview() {
         val s = stub()
         rawPhoto(s, 81)
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val v = openLink(s, 81)
         change(v, 0.7)
         val before = SyncService.created.get()
@@ -140,16 +140,16 @@ class P3kScenarioTest {
         // the first original stops after 64 KiB until the activity is stopped
         val gate = CountDownLatch(1)
         s.stallPhoto = 91; s.stallAfter = 65_536; s.stallGate = gate
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         TestFiles.engine()
         val before = SyncService.created.get()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         // the job is queued once the app's own heartbeat runs, so the foreground takes it (not a background heartbeat)
-        waitFor("the app's heartbeat", 60_000) { AppHost.inForeground }
-        val job = s.queueJob(AppHost.servers.installId, "edit", listOf(91, 92), open = false)
+        waitFor("the app's heartbeat", 60_000) { LplLocal.inForeground }
+        val job = s.queueJob(LplLocal.servers.installId, "edit", listOf(91, 92), open = false)
         val t0 = System.currentTimeMillis()
         fun phase(what: String) = TestFiles.record(res, "s2_phase", "+${System.currentTimeMillis() - t0} ms $what; job ${job.status}; " +
-            "copying ${AppHost.agent.transfers.copying()}; batches ${AppHost.agent.batches.value.values}; service ${SyncService.running}")
+            "copying ${LplLocal.agent.transfers.copying()}; batches ${LplLocal.agent.batches.value.values}; service ${SyncService.running}")
         waitFor("the batch is copying", 120_000) { s.seen("GET", "/api/photos/91/original").isNotEmpty() }
         phase("copying seen")
         var seen = SyncService.running
@@ -178,12 +178,12 @@ class P3kScenarioTest {
     fun s3_automaticSyncOffNoServiceNothingSent() {
         val s = stub()
         rawPhoto(s, 101)
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val v = openLink(s, 101)
-        AppHost.agent.settings.setAutoSync(false)
+        LplLocal.agent.settings.setAutoSync(false)
         change(v, -0.3)
         val before = SyncService.created.get()
-        val w = AppHost.syncWork()
+        val w = LplLocal.syncWork()
         doneAndLeave()
         var seen = false
         val end = System.currentTimeMillis() + 15_000
@@ -201,7 +201,7 @@ class P3kScenarioTest {
     fun s4_unreachableServerStopsTheServiceAndSchedulesTheJob() {
         val s = stub()
         rawPhoto(s, 111)
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val v = openLink(s, 111)
         change(v, 0.4)
         val js = TestFiles.ctx.getSystemService(JobScheduler::class.java)

@@ -51,7 +51,7 @@ class P3lScenarioTest {
 
     @After fun tearDown() {
         scenario?.close()
-        stub?.let { s -> runCatching { AppHost.servers.remove(s.origin) }; s.close() }
+        stub?.let { s -> runCatching { LplLocal.servers.remove(s.origin) }; s.close() }
     }
 
     private fun waitFor(what: String, ms: Long = 120_000, cond: () -> Boolean) {
@@ -99,7 +99,7 @@ class P3lScenarioTest {
     private fun newStub(): StubLpl {
         val s = StubLpl().also { it.r11 = true; it.agentNames["pc-1"] = "Desktop" }
         stub = s
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         return s
     }
 
@@ -109,12 +109,12 @@ class P3lScenarioTest {
     fun l1_takeInFromAPcAndNothingGoesBack() = runBlocking<Unit> {
         val e = TestFiles.engine()
         val s = newStub()
-        val agent = AppHost.agent
+        val agent = LplLocal.agent
         // supervisor's question: which user presets (writeprotect 0) of processing modules a fresh library has
-        val presets0 = AppHost.SharedItems.snapshot().filter { it.key.kind == SharedKind.PRESET }
+        val presets0 = LplLocal.SharedItems.snapshot().filter { it.key.kind == SharedKind.PRESET }
         TestFiles.record(res, "l1_fresh_presets", presets0.joinToString(" | ") { "${it.key.operation} v${it.key.opVersion} '${it.key.name}' ${it.body["row"]}" })
         agent.heartbeat(); agent.heartbeat()
-        assertTrue("shared in caps: ${s.heartbeats[AppHost.servers.installId]}", s.heartbeats[AppHost.servers.installId]!!.contains("\"shared\""))
+        assertTrue("shared in caps: ${s.heartbeats[LplLocal.servers.installId]}", s.heartbeats[LplLocal.servers.installId]!!.contains("\"shared\""))
         val layoutText = "1|0ꬹ1|||exposure/exposureꬹp3l group|basic||exposure|colorbalancergb"
         pcPut(s, style("p3l shared style", "0000003f"))
         pcPut(s, preset("p3l shared preset", 3))
@@ -137,7 +137,7 @@ class P3lScenarioTest {
         assertEquals("3 taken in · 1 need a newer darktable", summary)
         assertTrue(e.styles().any { it.name == "p3l shared style" })
         assertTrue(e.presets("channelmixerrgb", 0).any { it.name == "p3l shared preset" && !it.builtin })
-        val mine = AppHost.SharedItems.snapshot()
+        val mine = LplLocal.SharedItems.snapshot()
         assertNotNull(mine.firstOrNull { it.key == SharedKey(SharedKind.LAYOUT, "modulegroups", 1, "p3l shared layout") })
         assertEquals("a received layout is not made active", currentBefore, AppHost.controller.state.value.layoutName)
         assertNull(mine.firstOrNull { it.key.name == "p3l future preset" })
@@ -158,14 +158,14 @@ class P3lScenarioTest {
         TestFiles.record(res, "l1", "passed")
         // leave nothing behind for the next scenario
         runCatching { e.sharedDelete("preset", "channelmixerrgb", 3, "p3l shared preset") }
-        runCatching { AppHost.SharedItems.delete(SharedKey(SharedKind.LAYOUT, "modulegroups", 1, "p3l shared layout")) }
+        runCatching { LplLocal.SharedItems.delete(SharedKey(SharedKind.LAYOUT, "modulegroups", 1, "p3l shared layout")) }
     }
 
     @Test
     fun l2_conflictKeepBothFromTheReviewSheet() {
         val e = TestFiles.engine()
         val s = newStub()
-        val agent = AppHost.agent
+        val agent = LplLocal.agent
         runBlocking {
             agent.heartbeat(); agent.heartbeat()
             e.sharedApply(style("p3l both", "0000803f"))

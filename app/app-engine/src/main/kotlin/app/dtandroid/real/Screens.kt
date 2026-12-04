@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
-import app.dtandroid.lplui.SharedConflictDialog
-import app.dtandroid.lplui.SharedDeletionDialog
-import app.dtandroid.lplui.SharedReviewSheet
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,13 +49,7 @@ import app.dtandroid.darkroom.ui.DtTextButton
 import app.dtandroid.darkroom.ui.PanelHeading
 import app.dtandroid.darkroom.ui.toImageBitmap
 import app.dtandroid.engine.api.RenderedImage
-import app.dtandroid.lpl.PhotoRecord
-import app.dtandroid.lpl.PhotoStatus
-import app.dtandroid.lpl.Step
 import app.dtandroid.darkroom.HostAction
-import app.dtandroid.lpl.Progress
-import app.dtandroid.lpl.ServerOrigin
-import app.dtandroid.lpl.UserText
 import app.dtandroid.ui.theme.DtTheme
 import java.io.File
 import java.util.Locale
@@ -117,58 +108,6 @@ fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: 
     }
 }
 
-/** Brief P3l / P6j: the review sheet of LightPhotoLibrary's shared styles, presets and layouts (brief P8d: over the lighttable). */
-@Composable
-internal fun androidx.compose.foundation.layout.BoxScope.SharedReview(vm: AppViewModel, u: AppViewModel.SharedReviewUi, progress: app.dtandroid.lpl.SharedProgress?) {
-    SharedReviewSheet(u.review.copy(progress = progress, busy = u.review.busy || progress != null), { vm.toggleShared(it) }, { vm.openSharedDialog(it) }, { vm.openSharedDialog(it) },
-        { vm.closeSharedReview() }, { vm.runSharedUpdate() }, { vm.toggleSharedGroup(it) })
-    u.dialog?.let { row ->
-        if (row.change == app.dtandroid.lpl.SharedRow.Change.DELETED) {
-            SharedDeletionDialog(row, { vm.chooseDeletion(true) }, { vm.chooseDeletion(false) }, { vm.chooseDeletion(null) })
-        } else {
-            val others = u.review.rows.count { it.change == app.dtandroid.lpl.SharedRow.Change.CONFLICT && it.meta.id != row.meta.id }
-            SharedConflictDialog(row, vm.servers.get(u.origin)?.deviceName ?: "this phone", u.sameForOthers, others,
-                { vm.toggleSameForOthers() }, { vm.chooseConflict(it) }, { vm.closeSharedDialog() })
-        }
-    }
-}
-
-/**
- * The status in plain words, one line, with the contract's state behind it (brief P2e item 3, P2f item 5):
- * a step that runs (R16) says what happens now.
- */
-internal fun statusLine(vm: AppViewModel, r: PhotoRecord, p: Progress?, step: Step? = null, autoSync: Boolean = vm.agent.autoSync): String {
-    val dirty = vm.agent.isDirty(r)
-    step?.let { st ->
-        val pct = st.progress?.let { String.format(Locale.ROOT, " %d %%", (it * 100).toInt()) } ?: ""
-        return when (st.step) {
-            Step.DOWNLOADING -> "downloading$pct"
-            Step.SENDING_EDIT -> "syncing: sending the edit"
-            Step.RENDERING_PREVIEW -> "syncing: making the preview"
-            Step.SENDING_PREVIEW -> "syncing: sending the preview"
-            else -> st.step
-        }
-    }
-    val words = when (r.status) {
-        PhotoStatus.DOWNLOADING -> if (p != null) AppHost.progressText("", p.done, p.total).replace("downloading … ", "downloading ")
-                                   else "download not complete · continues when you open it"
-        PhotoStatus.OPENING, PhotoStatus.READY -> "ready to edit"
-        PhotoStatus.EDITING -> "open in the darkroom"
-        // brief P2i: with automatic sync off nothing waits: the edit stays here until "sync now"
-        PhotoStatus.DIRTY -> if (autoSync) UserText.WAITING else app.dtandroid.darkroom.ui.SyncWords.NOT_SYNCED_HERE
-        PhotoStatus.SYNCING -> "syncing"
-        PhotoStatus.SYNCED -> if (dirty) (if (autoSync) UserText.WAITING else app.dtandroid.darkroom.ui.SyncWords.NOT_SYNCED_HERE)
-                              else "synced" + if (r.previewPending) " · preview still to send" else ""
-        PhotoStatus.ERROR -> "error"
-    }
-    val extra = when {
-        r.readOnly -> UserText.NEWER_DARKTABLE
-        r.error.isNotEmpty() && r.status != PhotoStatus.SYNCED -> r.error
-        else -> null
-    }
-    return if (extra != null) "$words · $extra" else words
-}
-
 /**
  * Brief P8a: the settings page (one page, replaces the photo list's "…" menu and the about, timings and processing pages).
  * Every group's values come from the app's stores; the page itself is darkroom's [app.dtandroid.darkroom.ui.SettingsScreen].
@@ -182,19 +121,14 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     val l1 by vm.controller.l1.prefs.collectAsState() // brief P8b
     val processing by Processing.ui.collectAsState()
     val export by vm.controller.exports.defaults.collectAsState()
-    val autoSync by vm.agent.settings.autoSync.collectAsState()
-    val photos by vm.agent.photos.collectAsState()
+    // brief P9a: the LightPhotoLibrary group from the bridge's host
+    val autoSync by Lpl.host.autoSync.collectAsState()
+    val lplStatus by Lpl.host.status.collectAsState()
     var message by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableStateOf(0) }
     var storage by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     LaunchedEffect(tick) { storage = withContext(Dispatchers.IO) { vm.cacheBytes() to vm.copiedBytes() } }
-    val servers = remember(photos, tick) {
-        vm.servers.list().map { srv ->
-            app.dtandroid.darkroom.ui.ServerLine(srv.origin.url, srv.origin.url.substringAfter("://"),
-                "this device: ${srv.deviceName}" + (if (srv.keyRevoked) " · ${app.dtandroid.lpl.LinkWords.KEY_REVOKED}" else "") +
-                    " · ${photos.count { it.server == srv.origin }} photos on this phone")
-        }
-    }
+    val servers = remember(lplStatus, tick) { Lpl.host.servers() }
     val scope = rememberCoroutineScope()
     fun tryStore(what: () -> Unit) { message = runCatching(what).exceptionOrNull()?.let { "the change could not be saved on this phone" } }
     app.dtandroid.darkroom.ui.SettingsScreen(
@@ -215,7 +149,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onRescan = { AppLibrary.rescan() },
             onAllFilesAccess = onAllFilesAccess,
             onFirstRun = { FirstRun.reset(AppHost.app); vm.startFirstRun() },
-            onServer = { key -> vm.servers.list().firstOrNull { it.origin.url == key }?.let { vm.openServerFromSettings(it.origin) } },
+            onServer = { key -> vm.openServerFromSettings(key) },
             onAddServer = { vm.openServerFromSettings(null) },
             onAutoSync = { vm.setAutoSync(it) },
             onGpu = { Processing.setGpu(it, vm.controller, appVersion) },
@@ -230,7 +164,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onCrashLog = { vm.show(Screen.CRASH_LOG) },
             onL1 = { vm.controller.l1.update(it) },
             // brief P8h item 6: the LightPhotoLibrary bridge add-on
-            onLplBridge = { on -> tryStore { LplBridge.setOn(on) } },
+            onLplBridge = { on -> tryStore { Lpl.host.setOn(on) } },
         ),
         initiallyOpen = if (vm.settingsLpl) setOf(app.dtandroid.darkroom.ui.SettingsGroup.LPL) else setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE),
     )
@@ -253,7 +187,7 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
     val allFiles by vm.allFiles.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
     app.dtandroid.darkroom.ui.FirstRunScreen(
-        app.dtandroid.darkroom.ui.FirstRunUi(step, lib.folders.map { it.first }, allFiles, prefs.skin, vm.servers.list().isNotEmpty()),
+        app.dtandroid.darkroom.ui.FirstRunUi(step, lib.folders.map { it.first }, allFiles, prefs.skin, Lpl.host.hasServer()),
         app.dtandroid.darkroom.ui.FirstRunActions(
             onStep = { vm.firstRunStep(it) }, onSkip = { vm.endFirstRun() }, onDone = { vm.endFirstRun() },
             onAddFolder = onAddFolder, onAllFilesAccess = onAllFilesAccess,
@@ -274,37 +208,5 @@ fun CrashLogPage(onCopy: (String) -> Unit, onBack: () -> Unit) = Page {
         onCopy = { onCopy(app.dtandroid.darkroom.robust.CrashLog.format(entries.asReversed())) },
         onClear = { AppHost.crashLog.clear(); tick++ },
         onBack = onBack,
-    )
-}
-
-/** Brief P6b: Settings › LUT files, from the phone's LUT folder and the LUT exchange with LightPhotoLibrary. */
-@Composable
-fun LutFilesPage(vm: AppViewModel) = Page {
-    val luts = AppHost.agent.luts
-    val views by luts.views.collectAsState()
-    val version by luts.folder.version.collectAsState()
-    var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
-    var files by remember { mutableStateOf(emptyList<app.dtandroid.sidecars.LutFile>()) }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(version) { files = withContext(Dispatchers.IO) { luts.folder.files() } }
-    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { luts.showStored() } }
-    val origin = vm.servers.list().map { it.origin }.firstOrNull { views[it]?.active == true }
-    val view = origin?.let { views[it] }
-    val auto by AppHost.agent.settings.autoSync.collectAsState()
-    val download by AppHost.agent.settings.lutAutoDownload.collectAsState()
-    val missing = view?.states.orEmpty().filterValues { it == app.dtandroid.sidecars.LutSyncState.ONLY_LPL }.keys
-        .filter { app.dtandroid.sidecars.LutPaths.wanted(it) }.sorted().map { it to (view?.entries?.get(it)?.size ?: 0L) }
-    app.dtandroid.darkroom.ui.LutFilesScreen(
-        app.dtandroid.darkroom.ui.LutFilesUi(files, files.sumOf { it.size }, view?.states.orEmpty(), view?.conflicts.orEmpty(),
-            synced = view != null, autoSync = auto, autoDownload = download, missing = missing, error = view?.error, message = message, busy = busy),
-        onGet = { p -> busy = true; scope.launch { message = luts.fetch(p); busy = false } },
-        onGetAll = { busy = true; scope.launch { message = luts.fetchAll(missing.map { it.first }); busy = false } },
-        onAutoDownload = { on -> message = runCatching { AppHost.agent.settings.setLutAutoDownload(on) }.exceptionOrNull()?.let { "the change could not be saved on this phone" } },
-        onRemove = { p -> message = if (luts.remove(p)) "removed $p from this phone" else "$p could not be removed" },
-        onResolve = { p, choice -> if (origin != null) { busy = true; scope.launch { message = luts.resolve(origin, p, choice); busy = false } } },
-        onAdd = { AppHost.pickLuts?.invoke("") },
-        onSync = { busy = true; scope.launch { runCatching { luts.passAll(transfer = true) }; busy = false } },
-        onBack = { vm.show(Screen.SETTINGS) },
     )
 }
