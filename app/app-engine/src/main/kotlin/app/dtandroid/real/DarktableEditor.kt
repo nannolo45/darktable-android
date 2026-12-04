@@ -81,7 +81,7 @@ object DarktableEditor {
     }
 
     /** A module layout from LightPhotoLibrary: added or replaced (a built-in name is refused); the active one stays. */
-    fun applyLayout(name: String, params: String): Boolean {
+    suspend fun applyLayout(name: String, params: String): Boolean {
         if (runCatching { AppHost.layouts.write(name, params) }.isFailure) return false
         runCatching { AppHost.controller.loadLayout() }
         return true
@@ -95,7 +95,7 @@ object DarktableEditor {
         return usable
     }
 
-    fun deleteLayout(name: String) {
+    suspend fun deleteLayout(name: String) {
         runCatching { AppHost.layouts.delete(name) }
         runCatching { AppHost.controller.loadLayout() }
     }
