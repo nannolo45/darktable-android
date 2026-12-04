@@ -283,6 +283,8 @@ jobs:
         run: |
           cd /home/runner/apk
           cp /home/runner/emu/results.txt emulator-test-results.txt 2>/dev/null || true
+          # brief P9a-2b: a run with skip_emulator has no emulator results; the release says so
+          [ -f emulator-test-results.txt ] || echo "emulator test skipped for this build (workflow_dispatch skip_emulator)" > emulator-test-results.txt
           shots=$(ls /home/runner/emu/shots/*.png 2>/dev/null || true)
           gh release view -R "$GITHUB_REPOSITORY" "$SHELL_TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$SHELL_TAG" --prerelease --target "$GITHUB_SHA" \
