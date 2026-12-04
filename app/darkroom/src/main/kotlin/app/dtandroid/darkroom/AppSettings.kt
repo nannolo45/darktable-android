@@ -38,6 +38,8 @@ data class AppPrefs(
     val lplBridge: Boolean? = null,
     /** brief P8h item 2: the thin progress strip under the lighttable header while LightPhotoLibrary transfers run; default on */
     val lplProgressInLighttable: Boolean = true,
+    /** brief P8i item 2: what a long press on a photo in the lighttable does; default: select (drag to select more) */
+    val longPress: LongPressAction = LongPressAction.SELECT,
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -46,6 +48,20 @@ data class AppPrefs(
     companion object {
         const val THUMBNAIL_CACHE_DEFAULT_MB = 512
         val THUMBNAIL_CACHE_CHOICES_MB = listOf(128, 256, 512, 1024, 2048)
+    }
+}
+
+/** Brief P8i item 2: settings › interface › lighttable › "long press on a photo". [key] is the stored value. */
+enum class LongPressAction(val key: String, val label: String) {
+    /** the photo is selected, multi-select starts, and dragging without lifting selects the range (Android's gallery) */
+    SELECT("select", "select (drag to select more)"),
+    /** the rating, labels and tags sheet (the long press before P8i) */
+    QUICK("quick", "quick sheet"),
+    /** the photo is selected and the right panel opens on "actions on selection" */
+    ACTIONS("actions", "open the actions panel");
+
+    companion object {
+        fun fromKey(k: String?): LongPressAction = entries.firstOrNull { it.key == k } ?: SELECT
     }
 }
 
@@ -79,6 +95,7 @@ class AppSettings(private val file: File?) {
             ignoreNonRaw = bool("ignore_non_raw", false),
             lplBridge = (o["lpl_bridge"] as? JsonPrimitive)?.booleanOrNull,
             lplProgressInLighttable = bool("lpl_progress_in_lighttable", true),
+            longPress = LongPressAction.fromKey(str("lighttable_long_press")),
         )
     }
 
@@ -98,6 +115,7 @@ class AppSettings(private val file: File?) {
                 put("ignore_non_raw", v.ignoreNonRaw)
                 v.lplBridge?.let { put("lpl_bridge", it) }
                 put("lpl_progress_in_lighttable", v.lplProgressInLighttable)
+                put("lighttable_long_press", v.longPress.key)
             }.toString())
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
         }

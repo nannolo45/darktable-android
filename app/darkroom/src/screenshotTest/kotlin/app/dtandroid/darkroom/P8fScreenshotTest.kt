@@ -181,7 +181,8 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
         var selected: Pair<Set<String>, Boolean>? = null
         var opened = 0
         val a = LighttableActions(onRate = { l, n -> rated = l.map { it.fileName } to n }, onSelect = { s, m -> selected = s to m }, onOpen = { opened++ })
-        snap("phone-p8f-07-long-press-${widthDp}dp", base, a)
+        // brief P8i: the long press set to the quick sheet (the default now selects)
+        snap("phone-p8f-07-long-press-${widthDp}dp", base.copy(longPress = LongPressAction.QUICK), a)
         // photo 3 has three stars: tapping ★3 again sets 0, as desktop
         compose.onNodeWithContentDescription("photo IMG_0003.CR2").performTouchInput { longClick() }
         compose.waitForIdle()
@@ -195,7 +196,7 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
         compose.onNodeWithContentDescription("select IMG_0003.CR2").performClick()
         assertEquals(setOf(rows[2].key) to true, selected)
         // part of a multi-selection: the sheet acts on the selection
-        snap("phone-p8f-08-long-press-selection-${widthDp}dp", base.copy(selection = setOf(rows[0].key, rows[3].key), multiSelect = true), a)
+        snap("phone-p8f-08-long-press-selection-${widthDp}dp", base.copy(selection = setOf(rows[0].key, rows[3].key), multiSelect = true, longPress = LongPressAction.QUICK), a)
         compose.onNodeWithContentDescription("photo IMG_0004.CR2 selected").performTouchInput { longClick() }
         compose.waitForIdle()
         compose.onNodeWithText("2 selected photos").assertExists()

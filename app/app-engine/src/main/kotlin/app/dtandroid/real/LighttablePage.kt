@@ -129,8 +129,12 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         }
     }
     var message by remember { mutableStateOf<String?>(null) }
-    // brief P8h item 4: what the last delete left undone (with the photos whose edits are not synced yet)
-    var deleteLeft by remember { mutableStateOf<Pair<String, List<LibraryImage>>?>(null) }
+    // brief P8h item 4 / P8i item 4: what the last delete left (each photo and why), shown as a sheet; when nothing was
+    // left, a snackbar (no undo: the files are deleted, see AppLibrary.delete). [syncThenDelete]: "sync them first" was
+    // chosen; once those photos are synced the sheet asks again.
+    var deleteLeft by remember { mutableStateOf<app.dtandroid.darkroom.ui.DeleteResult?>(null) }
+    var snack by remember { mutableStateOf<String?>(null) }
+    var syncThenDelete by remember { mutableStateOf<List<LibraryImage>>(emptyList()) }
     fun delete(list: List<LibraryImage>, anyway: Boolean) {
         deleteLeft = null
         scope.launch {
@@ -138,9 +142,19 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
             val r = AppLibrary.delete(list, evenUnsynced = anyway)
             vm.forgetLibraryPhotos(r.deleted)
             message = null
-            deleteLeft = if (r.refused.isEmpty()) null else r.text to r.unsynced
-            if (r.refused.isEmpty()) message = r.text
+            if (r.refused.isEmpty()) snack = app.dtandroid.darkroom.ui.deletedSnack(r.deleted.size)
+            else deleteLeft = app.dtandroid.darkroom.ui.DeleteResult(r.deleted.size, r.refused.map { (p, why) ->
+                app.dtandroid.darkroom.ui.DeleteLeft(p, why.text, unsynced = why == app.dtandroid.library.LibraryDelete.Problem.UNSYNCED) })
         }
+    }
+    LaunchedEffect(syncThenDelete) {
+        val list = syncThenDelete
+        if (list.isEmpty()) return@LaunchedEffect
+        // the agent's own state, looked at once a second (lplWaiting is only worked out again when the rows change)
+        while (list.any { r -> AppHost.lplPhotoOf(AppLibrary.item(r))?.let { (o, id) -> AppHost.agent.record(o, id)?.let { AppHost.agent.isDirty(it) } } == true })
+            kotlinx.coroutines.delay(1000)
+        deleteLeft = app.dtandroid.darkroom.ui.DeleteResult(0, list.map { app.dtandroid.darkroom.ui.DeleteLeft(it, "synced") }, syncedAgain = true)
+        syncThenDelete = emptyList()
     }
     fun run(what: String, block: suspend () -> String?) {
         scope.launch { message = what + "…"; message = block() }
@@ -164,7 +178,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         lplStrip = LplBridge.strip(bridge && prefs.lplProgressInLighttable, incoming, outgoing),
         arrivedBanner = if (bridge) LplBridge.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
         arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) LplBridge.arrivingTiles(incoming, downloads, agentPhotos) else emptyList(),
-        deleteResult = deleteLeft?.let { (t, u) -> app.dtandroid.darkroom.ui.DeleteResult(t, u.size) },
+        deleteResult = deleteLeft, snackbar = snack, longPress = prefs.longPress,
     )
     // brief P8f item 4: the selection and multi-select; the hint (shown the first time multi-select is on) counts as seen
     // once the mode ends
@@ -218,12 +232,17 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onMetadata = { list, k, v -> run(k) { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json(k, JsonPrimitive(v))) } } },
         onRemove = { list -> AppLibrary.removeFromLibrary(list); host.update(store = false) { it.copy(selection = emptySet(), multi = false) } },
         onDelete = { list -> delete(list, anyway = false); host.update(store = false) { it.copy(selection = emptySet(), multi = false) } },
-        onDeleteAnyway = { deleteLeft?.second?.let { delete(it, anyway = true) } },
+        onDeleteAnyway = { deleteLeft?.unsynced?.let { delete(it, anyway = true) } },
         onDeleteSyncFirst = {
-            deleteLeft?.second?.mapNotNull { AppHost.lplPhotoOf(AppLibrary.item(it)) }?.mapNotNull { (o, id) -> AppHost.agent.record(o, id) }?.forEach { vm.syncNow(it) }
+            val u = deleteLeft?.unsynced.orEmpty()
+            u.mapNotNull { AppHost.lplPhotoOf(AppLibrary.item(it)) }.mapNotNull { (o, id) -> AppHost.agent.record(o, id) }.forEach { vm.syncNow(it) }
             deleteLeft = null
+            syncThenDelete = u
+            snack = "syncing ${app.dtandroid.darkroom.ui.photos(u.size)} · you'll be asked to delete when done"
         },
-        onDeleteResultDismiss = { deleteLeft = null },
+        onDeleteResultDismiss = { deleteLeft = null; syncThenDelete = emptyList() },
+        onDeleteAgain = { deleteLeft?.left?.map { it.photo }?.let { delete(it, anyway = false) } },
+        onSnackbarDone = { snack = null },
         onLplShowArrived = { LplBridge.showArrived() },
         onLplStop = { vm.agent.stopBatches() },
         onArrivedDismiss = { LplBridge.dismissArrived() },

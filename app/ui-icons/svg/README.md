@@ -47,3 +47,5 @@ added `syncOff.svg` (the sync arrows struck through), the lighttable tile's "not
 
 Brief P8g added the lighttable tab bar's icons: `filter.svg` (a funnel), `sort.svg` (arrows down and up) and
 `perRow.svg` (a small and a large square: thumbnails per row).
+
+Brief P8i added `trash.svg`, the delete button of the lighttable's multi-select header (drawn in the destructive colour).

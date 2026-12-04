@@ -37,8 +37,46 @@ data class LtSelection(val keys: Set<String> = emptySet(), val multi: Boolean = 
     /** "done" in the "n selected" header: the mode ends, nothing stays selected */
     fun done() = LtSelection()
 
+    /**
+     * Brief P8i item 1: a long press on [key] starts a drag selection over the photos in [order] (the order shown). Already
+     * in multi-select, the selection so far stays the base; a drag that starts on a selected photo takes the range out.
+     */
+    fun dragStart(order: List<String>, key: String): LtDrag =
+        LtDrag(order, if (multiActive) keys else emptySet(), key, remove = multiActive && key in keys)
+
     companion object {
         /** back from the darkroom: the darkroom's photo is the selection (brief P8e item 3), a single one */
         fun returnedFromDarkroom(key: String) = LtSelection(setOf(key))
+    }
+}
+
+/**
+ * Brief P8i item 1: drag to select, as Android's gallery apps: from the long-pressed photo [start] to the photo under the
+ * finger, every photo in between (in [order]) joins the [base] selection, or with [remove] leaves it. Photos outside the
+ * range keep their state from [base], so dragging back shrinks the range. Multi-select stays on, also when the selection
+ * becomes empty while the finger is still down.
+ */
+data class LtDrag(val order: List<String>, val base: Set<String>, val start: String, val remove: Boolean) {
+    /** the selection with the finger over [current] (a key not in [order]: just the start photo) */
+    fun at(current: String): LtSelection {
+        val a = order.indexOf(start)
+        val b = order.indexOf(current).takeIf { it >= 0 } ?: a
+        val range = if (a < 0) setOf(start) else order.subList(minOf(a, b), maxOf(a, b) + 1).toSet()
+        return LtSelection(if (remove) base - range else base + range, multi = true)
+    }
+
+    companion object {
+        /**
+         * Auto-scroll near an edge: pixels to scroll this frame (negative: up) with the finger at [y] in a box [height] high;
+         * [edge] the band at the top and bottom where it scrolls, faster the closer to (or past) the edge, at most [max].
+         */
+        fun edgeSpeed(y: Float, height: Float, edge: Float, max: Float): Float {
+            val e = edge.coerceAtMost(height / 4f).coerceAtLeast(1f)
+            return when {
+                y < e -> -max * ((e - y) / e).coerceAtMost(1f)
+                y > height - e -> max * ((y - (height - e)) / e).coerceAtMost(1f)
+                else -> 0f
+            }
+        }
     }
 }
