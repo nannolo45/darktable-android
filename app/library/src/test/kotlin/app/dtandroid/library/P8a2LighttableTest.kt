@@ -103,7 +103,7 @@ class P8a2LighttableTest {
         val rows = listOf(red, redGreen, none)
         val any = Filters(rating = RatingFilter.All).toggleLabel(0).toggleLabel(2)
         assertEquals(listOf("red.cr2", "rg.cr2"), names(rows.filter { any.matches(it) }))
-        assertEquals(listOf("rg.cr2"), names(rows.filter { any.copy(allLabels = true).matches(it) }))
+        assertEquals(listOf("rg.cr2"), names(rows.filter { Filters(rating = RatingFilter.All, labels = 0b00101, allLabels = true).matches(it) }))
         assertEquals(rows, rows.filter { Filters(rating = RatingFilter.All).matches(it) })
         assertEquals(0, any.toggleLabel(0).toggleLabel(2).labels)
     }
