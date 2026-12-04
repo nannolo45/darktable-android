@@ -59,7 +59,7 @@ abstract class P9cScreens : ScreenshotBase() {
 
     private fun has(desc: String, state: String) =
         compose.onAllNodes(hasContentDescription(desc, substring = true)).fetchSemanticsNodes().any { n ->
-            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.StateDescription)?.contains(state) == true
+            runCatching { n.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription] }.getOrNull()?.contains(state) == true
         }
 
     @Test fun toneEqualizerHistogramAndCursor() {
