@@ -6,7 +6,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
@@ -59,7 +58,9 @@ abstract class P9cScreens : ScreenshotBase() {
     }
 
     private fun has(desc: String, state: String) =
-        compose.onAllNodes(hasContentDescription(desc, substring = true) and hasStateDescription(state, substring = true)).fetchSemanticsNodes().isNotEmpty()
+        compose.onAllNodes(hasContentDescription(desc, substring = true)).fetchSemanticsNodes().any { n ->
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.StateDescription)?.contains(state) == true
+        }
 
     @Test fun toneEqualizerHistogramAndCursor() {
         val c = show(tokens = tokens) {
