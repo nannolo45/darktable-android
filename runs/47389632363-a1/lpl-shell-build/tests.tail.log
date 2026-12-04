@@ -1,0 +1,110 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :lpl-api:preBuild UP-TO-DATE
+> Task :lpl-api:preDebugBuild UP-TO-DATE
+> Task :lpl-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lpl-api:generateDebugResValues
+> Task :lpl-api:generateDebugResources
+> Task :lpl-api:packageDebugResources
+> Task :lpl-api:processDebugNavigationResources
+> Task :lpl-api:compileDebugAidl
+> Task :lpl-shell:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lpl-api:javaPreCompileDebug
+> Task :checkScreenRules UP-TO-DATE
+> Task :lpl-shell:preBuild UP-TO-DATE
+> Task :lpl-shell:preDebugBuild UP-TO-DATE
+> Task :lpl-shell:generateDebugBuildConfig
+> Task :lpl-api:parseDebugLocalResources
+> Task :lpl-api:compileDebugLibraryResources
+> Task :ui-icons:preBuild UP-TO-DATE
+> Task :ui-icons:preDebugBuild UP-TO-DATE
+> Task :ui-icons:writeDebugAarMetadata
+> Task :ui-theme:preBuild UP-TO-DATE
+> Task :ui-theme:preDebugBuild UP-TO-DATE
+> Task :lpl-api:writeDebugAarMetadata
+> Task :ui-theme:writeDebugAarMetadata
+> Task :ui-icons:processDebugNavigationResources
+> Task :lpl-api:generateDebugRFile
+> Task :lpl-shell:checkDebugAarMetadata
+> Task :ui-theme:processDebugNavigationResources
+> Task :lpl-shell:processDebugNavigationResources
+> Task :lpl-shell:generateDebugResValues
+> Task :lpl-shell:compileDebugNavigationResources
+> Task :lpl-shell:shellIcons
+> Task :ui-icons:convertIcons
+> Task :ui-icons:generateDebugResValues
+> Task :ui-icons:generateDebugResources
+> Task :ui-icons:packageDebugResources
+> Task :ui-theme:generateDebugResValues
+> Task :ui-theme:generateDebugResources
+> Task :ui-theme:packageDebugResources
+> Task :lpl-shell:mapDebugSourceSetPaths
+> Task :lpl-shell:generateDebugResources
+> Task :lpl-shell:packageDebugResources
+> Task :lpl-shell:createDebugCompatibleScreenManifests
+> Task :lpl-api:extractDeepLinksDebug
+> Task :lpl-shell:parseDebugLocalResources
+> Task :lpl-shell:extractDeepLinksDebug
+> Task :ui-icons:extractDeepLinksDebug
+> Task :ui-icons:processDebugManifest
+> Task :lpl-api:processDebugManifest
+> Task :ui-theme:extractDeepLinksDebug
+> Task :ui-theme:processDebugManifest
+> Task :lpl-shell:mergeDebugResources
+> Task :ui-icons:compileDebugLibraryResources
+> Task :lpl-shell:processDebugMainManifest
+> Task :lpl-shell:processDebugManifest
+> Task :ui-theme:compileDebugLibraryResources
+> Task :lpl-shell:processDebugManifestForPackage
+> Task :ui-icons:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-icons:javaPreCompileDebug
+> Task :ui-theme:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:javaPreCompileDebug
+> Task :lpl-shell:javaPreCompileDebug
+> Task :lpl-shell:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui-theme:parseDebugLocalResources
+> Task :lpl-shell:javaPreCompileDebugUnitTest
+> Task :ui-icons:parseDebugLocalResources
+> Task :ui-theme:generateDebugRFile
+> Task :ui-theme:packTokens
+> Task :ui-icons:generateDebugRFile
+> Task :lpl-shell:processDebugResources
+> Task :lpl-api:compileDebugKotlin
+> Task :ui-icons:compileDebugKotlin
+> Task :lpl-api:compileDebugJavaWithJavac
+> Task :lpl-api:bundleLibRuntimeToJarDebug
+> Task :lpl-api:processDebugJavaRes
+> Task :lpl-api:bundleLibCompileToJarDebug
+> Task :ui-icons:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-icons:bundleLibCompileToJarDebug
+> Task :ui-icons:bundleLibRuntimeToJarDebug
+> Task :ui-icons:processDebugJavaRes
+> Task :ui-theme:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui-theme:javaPreCompileDebugUnitTest
+> Task :ui-theme:generateDebugUnitTestStubRFile
+
+> Task :ui-theme:compileDebugKotlin
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:376:70 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:383:82 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:387:98 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+
+> Task :ui-theme:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-theme:bundleLibCompileToJarDebug
+> Task :ui-theme:bundleLibRuntimeToJarDebug
+> Task :ui-theme:processDebugJavaRes
+> Task :ui-theme:compileDebugUnitTestKotlin
+> Task :ui-theme:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui-theme:processDebugUnitTestJavaRes
+> Task :ui-theme:testDebugUnitTest
+> Task :lpl-shell:compileDebugKotlin
+> Task :lpl-shell:compileDebugJavaWithJavac
+> Task :lpl-shell:bundleDebugClassesToRuntimeJar
+> Task :lpl-shell:processDebugJavaRes
+> Task :lpl-shell:bundleDebugClassesToCompileJar
+> Task :lpl-shell:compileDebugUnitTestKotlin
+> Task :lpl-shell:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :lpl-shell:processDebugUnitTestJavaRes
+> Task :lpl-shell:testDebugUnitTest
+
+BUILD SUCCESSFUL in 47s
+82 actionable tasks: 81 executed, 1 up-to-date
