@@ -14,6 +14,8 @@ interface ILplAddon {
     oneway void syncNow(in List<String> raws);
     oneway void syncAll();
     oneway void stopIncoming();
+    /** brief P8j item 3: batches that ended leave the module */
+    oneway void dismissIncoming();
     oneway void showSettings();
     oneway void openInLpl(String raw);
     oneway void setAutoSync(boolean on);

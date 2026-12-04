@@ -122,6 +122,9 @@ interface LplHost {
     fun exportOffer(item: SeriesItem?): LplOffer
     val exportOfferChanges: Flow<Int>
 
+    /** Brief P9a-2b: "open in LightPhotoLibrary" handled by the bridge itself (the add-on opens its own screen); false: not done. */
+    fun openInLpl(item: SeriesItem): Boolean = false
+
     /** Where "open in LightPhotoLibrary" goes for [item] (`<server>/?photo=<id>`); null when it is not an LPL photo. */
     fun webAddress(item: SeriesItem): String?
 }

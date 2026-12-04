@@ -281,6 +281,13 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent?) {
         if (intent?.action != Intent.ACTION_VIEW) return
         val link = intent.dataString ?: return
+        // brief P9a-2b: the old link shape (package app.dtandroid) goes on to the LightPhotoLibrary app when it carries
+        // LightPhotoLibrary; it hands the photos back over the add-on's IPC
+        if (AppHost.settings.values.value.lplAddon && AddonHost.installed()) {
+            val fwd = Intent(Intent.ACTION_VIEW, intent.data).setPackage(app.dtandroid.lplapi.LplApi.ADDON_PACKAGE)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+            if (runCatching { startActivity(fwd) }.isSuccess) return
+        }
         vm.handOffLink(link)
     }
 
@@ -337,6 +344,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openCurrentInLpl() {
+        // brief P9a-2b: the LightPhotoLibrary app opens the photo itself when it carries LightPhotoLibrary
+        if (vm.controller.state.value.current?.let { Lpl.host.openInLpl(it) } == true) return
         val address = vm.controller.state.value.current?.let { Lpl.host.webAddress(it) }
         if (address == null) { vm.controller.showMessage("this photo is not from LightPhotoLibrary"); return }
         openInLpl(address)

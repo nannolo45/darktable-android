@@ -36,6 +36,11 @@ data class AppPrefs(
      * server is set up, see [lplBridgeOn]); a fresh install is off
      */
     val lplBridge: Boolean? = null,
+    /**
+     * brief P9a-2b: LightPhotoLibrary goes through the LightPhotoLibrary app (the add-on, over IPC) instead of the bridge
+     * inside this app; default off until the add-on carries everything (PLAN.md 4.7)
+     */
+    val lplAddon: Boolean = false,
     /** brief P8h item 2: the thin progress strip under the lighttable header while LightPhotoLibrary transfers run; default on */
     val lplProgressInLighttable: Boolean = true,
     /** brief P8i item 2: what a long press on a photo in the lighttable does; default: select (drag to select more) */
@@ -94,6 +99,7 @@ class AppSettings(private val file: File?) {
             thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
             ignoreNonRaw = bool("ignore_non_raw", false),
             lplBridge = (o["lpl_bridge"] as? JsonPrimitive)?.booleanOrNull,
+            lplAddon = bool("lpl_addon", false),
             lplProgressInLighttable = bool("lpl_progress_in_lighttable", true),
             longPress = LongPressAction.fromKey(str("lighttable_long_press")),
         )
@@ -114,6 +120,7 @@ class AppSettings(private val file: File?) {
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)
                 put("ignore_non_raw", v.ignoreNonRaw)
                 v.lplBridge?.let { put("lpl_bridge", it) }
+                put("lpl_addon", v.lplAddon)
                 put("lpl_progress_in_lighttable", v.lplProgressInLighttable)
                 put("lighttable_long_press", v.longPress.key)
             }.toString())

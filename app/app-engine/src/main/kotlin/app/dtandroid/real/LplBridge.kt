@@ -41,7 +41,14 @@ import java.util.Locale
 
 /** Brief P9a: the bridge the app runs with (P9a-2: the AIDL client of the add-on, or none). */
 object Lpl {
-    val host: LplHost get() = LplBridge
+    /** Brief P9a-2b: the LightPhotoLibrary app (the add-on) when Settings › add-ons says so, else the bridge in this app. */
+    val host: LplHost get() = if (AppHost.settings.values.value.lplAddon) AddonHost else LplBridge
+
+    /** Settings › add-ons › "use the LightPhotoLibrary app": the bridge in this app stops (its heartbeat, jobs, service). */
+    fun useAddon(on: Boolean) {
+        AppHost.settings.update { it.copy(lplAddon = on) }
+        if (on) LplBridge.standBy() else LplBridge.init()
+    }
 }
 
 /**
@@ -73,8 +80,17 @@ object LplBridge : LplHost {
         val prefs = AppHost.settings.values.value
         val hasServer = runCatching { LplLocal.servers.list().isNotEmpty() }.getOrDefault(false)
         if (prefs.lplBridge == null) runCatching { AppHost.settings.update { it.copy(lplBridge = hasServer) } }
-        _on.value = AppHost.settings.values.value.lplBridgeOn(hasServer)
+        // brief P9a-2b: while the LightPhotoLibrary app carries LightPhotoLibrary, the bridge in this app stands by
+        _on.value = AppHost.settings.values.value.let { !it.lplAddon && it.lplBridgeOn(hasServer) }
         if (_on.value) collectArrivals()
+    }
+
+    /** Brief P9a-2b: the add-on took over: nothing of this bridge runs (the setting lpl_bridge stays as it was). */
+    @Synchronized
+    fun standBy() {
+        _on.value = false
+        arrivals?.cancel(); arrivals = null
+        LplLocal.bridgeOff()
     }
 
     @Synchronized
