@@ -215,7 +215,10 @@ sealed interface RatingFilter {
     }
 
     companion object {
-        val CHOICES: List<RatingFilter> = listOf(All, AllExceptRejected, RejectedOnly, UnstarredOnly) + (1..5).map { AtLeast(it) }
+        // brief P9a: lazy. Built eagerly, the list could hold null: when a nested object (All, …) is the first class touched,
+        // its initialisation starts this companion's before the object itself is set (it depended on which test ran first;
+        // with the shared-review tests moved to :lpl-ui, 50 lighttable screenshot tests met it: NullPointerException in [of])
+        val CHOICES: List<RatingFilter> by lazy { listOf(All, AllExceptRejected, RejectedOnly, UnstarredOnly) + (1..5).map { AtLeast(it) } }
 
         /** the preset for [min]..[max] when there is one, else a [Range] (the ends in either order) */
         fun of(min: Int, max: Int): RatingFilter {
