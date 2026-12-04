@@ -61,4 +61,63 @@ class P8jStoppedJobsTest {
         assertEquals("nothing copied", 0, originals())
         assertEquals("stopped", rec.status)
     }
+
+    @Test fun handedOutAgainItIsReportedStoppedAndNotListedAsQueued() = runBlocking {
+        val (rec, _) = stoppedThenGone()
+        val after = newAgent()
+        val again = after.heartbeat().first { it.second.id == rec.id }.second
+        assertEquals(TransferState.STOPPED, after.endedBefore(o, again))
+        after.heartbeat()
+        val hb = Json.parseToJsonElement(stub.heartbeats[id]!!).jsonObject
+        assertTrue("not entered as a queued transfer", hb["transfers"]!!.jsonArray.none { it.jsonObject["job"]!!.jsonPrimitive.content.toLong() == rec.id })
+        assertTrue("nothing for the strip", after.batches.value.isEmpty())
+        after.reportStopped(o, again)   // what AppHost.runJob does with it
+        assertEquals("stopped", rec.status)
+        assertEquals(0, originals())
+    }
+
+    @Test fun aJobKeptForLaterThatIsMarkedStoppedIsNeverRun() = runBlocking {
+        val agent = newAgent()
+        val rec = stub.queueJob(id, "edit", listOf(11))
+        agent.markStopped(o, rec.id)
+        val job = agent.heartbeat().first { it.second.id == rec.id }.second
+        assertEquals(TransferState.STOPPED, agent.endedBefore(o, job))
+        assertEquals(TransferState.STOPPED, agent.runEditJob(o, job).state)
+        assertEquals(0, originals())
+        assertEquals("stopped", rec.status)
+    }
+
+    @Test fun aStopFromLplIsRememberedToo() = runBlocking {
+        val agent = newAgent()
+        val rec = stub.queueJob(id, "edit", listOf(11, 12))
+        agent.heartbeat()
+        stub.cancelJobs += rec.id
+        agent.heartbeat()
+        rec.status = "queued"
+        val after = newAgent()
+        val again = after.heartbeat().first { it.second.id == rec.id }.second
+        assertEquals(TransferState.STOPPED, after.endedBefore(o, again))
+    }
+
+    @Test fun dismissClearsWhatEnded() = runBlocking {
+        val agent = newAgent()
+        val rec = stub.queueJob(id, "edit", listOf(11, 12))
+        val job = agent.heartbeat().first { it.second.id == rec.id }.second
+        agent.stopBatches()
+        assertEquals(TransferState.STOPPED, agent.runEditJob(o, job).state)
+        assertNotNull(agent.batches.value[o]?.stoppedLine)
+        agent.dismissBatches()
+        assertTrue(agent.batches.value.isEmpty())
+    }
+
+    @Test fun oldRanJobsFilesStillRead() {
+        val f = File(tmp.root, "ran.txt")
+        f.writeText("${o.key} 5 ok\n${o.key} 6 failed\n")
+        val r = RanJobs(f)
+        assertEquals(TransferState.DONE, r.state(o, 5))
+        assertEquals(TransferState.FAILED, r.state(o, 6))
+        r.remember(o, 7, TransferState.STOPPED)
+        assertEquals(TransferState.STOPPED, RanJobs(f).state(o, 7))
+        assertEquals(false, RanJobs(f).result(o, 7))
+    }
 }

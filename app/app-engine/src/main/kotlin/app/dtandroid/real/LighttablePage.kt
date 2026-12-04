@@ -244,7 +244,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onDeleteAgain = { deleteLeft?.left?.map { it.photo }?.let { delete(it, anyway = false) } },
         onSnackbarDone = { snack = null },
         onLplShowArrived = { LplBridge.showArrived() },
-        onLplStop = { vm.agent.stopBatches() },
+        onLplStop = { AppHost.stopIncoming() },
+        onLplDismiss = { vm.agent.dismissBatches() },
         onArrivedDismiss = { LplBridge.dismissArrived() },
         onLplStrip = {
             host.update { it.copy(leftOpen = true, rightOpen = false, leftModules = it.leftModules + app.dtandroid.darkroom.ui.LeftModule.LPL) }

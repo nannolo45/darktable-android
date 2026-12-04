@@ -965,8 +965,10 @@ class LplAgent(
         pairIfDue(origin, deviceName, a.serverCaps)
         // `cancel` comes only from a server that knows `caps`: only then are edit jobs run as batches
         if (a.cancel != null) batchServers += origin
-        transfers.applyCancel(origin, a.cancel)
-        if (a.cancel != null) for (j in a.jobs) if (j.kind == "edit") transfers.receive(origin, j.id, j.ids)
+        for (j in transfers.applyCancel(origin, a.cancel)) ranJobs.remember(origin, j, RanJobs.STOPPED)
+        // brief P8j item 3: a job that already ended here (stopped above all) is not entered again: handed out again,
+        // it is only reported (AppHost's runJob, [endedBefore]); entered, it would be listed as queued for ever
+        if (a.cancel != null) for (j in a.jobs) if (j.kind == "edit" && ranJobs.state(origin, j.id) == null) transfers.receive(origin, j.id, j.ids)
         a
     } catch (e: LplException) {
         null // shown on the list screen; the next heartbeat tries again
@@ -1147,7 +1149,19 @@ class LplAgent(
     fun runsAsBatch(origin: ServerOrigin, job: Job) = job.kind == "edit" && (isBatchServer(origin) || !job.open)
 
     /** The "stop" button: this phone's running and waiting batch jobs end as `stopped` (what arrived is kept). */
-    fun stopBatches() = transfers.stopAll()
+    fun stopBatches() {
+        // brief P8j item 3: kept on disk at once: a job stopped here is never run, even after the app was restarted or
+        // updated before it could report the stop (LightPhotoLibrary then hands it out again, R13)
+        for ((o, j) in transfers.stopAll()) ranJobs.remember(o, j, RanJobs.STOPPED)
+    }
+
+    /** Brief P8j item 3: a job not entered yet (kept on disk for the screen) is stopped too: it is reported, never run. */
+    fun markStopped(origin: ServerOrigin, job: Long) {
+        if (ranJobs.state(origin, job) == null) ranJobs.remember(origin, job, RanJobs.STOPPED)
+    }
+
+    /** Brief P8j item 3: "dismiss": the batches that ended leave the module and the strip. */
+    fun dismissBatches() = transfers.dismiss()
 
     /** How an edit job ended on this phone: the photos to open (copied or already there), unless stopped. */
     class EditOutcome(val state: String, val toOpen: List<Long>)
@@ -1159,6 +1173,10 @@ class LplAgent(
      */
     suspend fun runEditJob(origin: ServerOrigin, job: Job): EditOutcome = withContext(Dispatchers.IO) {
         val ids = jobIds(origin, job).distinct()
+        // brief P8j item 3: stopped before (on this phone, or by LightPhotoLibrary), also before an update or restart
+        if (ranJobs.state(origin, job.id) == TransferState.STOPPED && !transfers.holds(origin, job.id)) {
+            reportStopped(origin, job); return@withContext EditOutcome(TransferState.STOPPED, emptyList())
+        }
         transfers.receive(origin, job.id, ids)
         if (!transfers.begin(origin, job.id)) { finishJob(origin, job, TransferState.STOPPED); return@withContext EditOutcome(TransferState.STOPPED, emptyList()) }
         val stop = { transfers.shouldStop(origin, job.id) }
@@ -1199,7 +1217,7 @@ class LplAgent(
     /** A job ended: the final state in a heartbeat at once, then `/done` with the lists; held until `/done` is answered. */
     suspend fun finishJob(origin: ServerOrigin, job: Job, state: String) = withContext(Dispatchers.IO) {
         transfers.finish(origin, job.id, state)
-        ranJobs.remember(origin, job.id, state == TransferState.DONE)
+        ranJobs.remember(origin, job.id, RanJobs.of(state))
         val s = servers.list().firstOrNull { it.origin == origin }
         if (s != null) heartbeatTo(origin, s.deviceName)?.let { a -> synchronized(extraJobs) { for (j in a.jobs) extraJobs += origin to j } }
         try {
@@ -1212,7 +1230,7 @@ class LplAgent(
         // a batch job whose end could not be reported before: report it again with its lists
         val held = transfers.state(origin, job.id)?.takeIf { transfers.holds(origin, job.id) && it != TransferState.QUEUED && it != TransferState.RUNNING }
         if (held != null) { finishJob(origin, job, held); return@withContext }
-        ranJobs.remember(origin, job.id, ok)
+        ranJobs.remember(origin, job.id, if (ok) RanJobs.DONE else RanJobs.FAILED)
         try { net(origin) { it.jobDone(job.id, ok) } } catch (e: LplException) { /* LPL hands it out again (R13); it is then reported, not run */ }
     }
 
@@ -1221,6 +1239,18 @@ class LplAgent(
      * ran is not run twice: [ranBefore] gives its result, and the caller reports it again.
      */
     fun ranBefore(origin: ServerOrigin, job: Job): Boolean? = ranJobs.result(origin, job.id)
+
+    /**
+     * Brief P8j item 3: how a job handed out again ended here: [TransferState.DONE], [TransferState.FAILED] or
+     * [TransferState.STOPPED] (stopped on this phone or by LightPhotoLibrary, also before it started); null: never.
+     */
+    fun endedBefore(origin: ServerOrigin, job: Job): String? = ranJobs.state(origin, job.id)
+
+    /** Brief P8j item 3: a stopped job handed out again: reported stopped (with its lists while held), never run. */
+    suspend fun reportStopped(origin: ServerOrigin, job: Job) = withContext(Dispatchers.IO) {
+        if (transfers.holds(origin, job.id)) { finishJob(origin, job, TransferState.STOPPED); return@withContext }
+        try { net(origin) { it.jobDone(job.id, TransferState.STOPPED, null) } } catch (e: LplException) { /* handed out again; reported again */ }
+    }
 
     private val ranJobs = RanJobs(File(work.root.parentFile ?: work.root, "ran-jobs.txt"))
 
@@ -1304,24 +1334,44 @@ class LplAgent(
     }
 }
 
-/** The ids of jobs this app ran, with their result, kept on disk (the last [MAX] of them). */
+/**
+ * The ids of jobs this app ran, with how they ended, kept on disk (the last [MAX] of them): one line per job,
+ * `<server> <id> ok|failed|stopped`. Brief P8j item 3: `stopped` (new; files from before have only ok and failed)
+ * is written the moment a stop is acted on, also for a job that never started.
+ */
 internal class RanJobs(private val file: File) {
-    private val lines = LinkedHashMap<String, Boolean>()
+    private val lines = LinkedHashMap<String, String>()
 
     init {
         runCatching { file.readLines() }.getOrNull()?.forEach { l ->
             val p = l.split(' ')
-            if (p.size == 3) lines[p[0] + " " + p[1]] = p[2] == "ok"
+            if (p.size == 3 && p[2] in WORDS) lines[p[0] + " " + p[1]] = p[2]
         }
     }
 
-    @Synchronized fun result(origin: ServerOrigin, id: Long): Boolean? = lines["${origin.key} $id"]
+    @Synchronized fun result(origin: ServerOrigin, id: Long): Boolean? = lines["${origin.key} $id"]?.let { it == OK }
 
-    @Synchronized fun remember(origin: ServerOrigin, id: Long, ok: Boolean) {
-        lines["${origin.key} $id"] = ok
-        while (lines.size > MAX) lines.remove(lines.keys.first())
-        runCatching { file.parentFile?.mkdirs(); atomicWrite(file, lines.entries.joinToString("") { "${it.key} ${if (it.value) "ok" else "failed"}\n" }.toByteArray()) }
+    /** [DONE], [FAILED] or [STOPPED]; null: never ran here */
+    @Synchronized fun state(origin: ServerOrigin, id: Long): String? = when (lines["${origin.key} $id"]) {
+        OK -> DONE; STOPPED -> STOPPED; null -> null; else -> FAILED
     }
 
-    companion object { const val MAX = 500 }
+    @Synchronized fun remember(origin: ServerOrigin, id: Long, state: String) {
+        val k = "${origin.key} $id"
+        lines.remove(k)   // the newest last: the oldest is dropped first
+        lines[k] = when (state) { DONE -> OK; STOPPED -> STOPPED; else -> FAILED_WORD }
+        while (lines.size > MAX) lines.remove(lines.keys.first())
+        runCatching { file.parentFile?.mkdirs(); atomicWrite(file, lines.entries.joinToString("") { "${it.key} ${it.value}\n" }.toByteArray()) }
+    }
+
+    companion object {
+        const val MAX = 500
+        const val DONE = TransferState.DONE
+        const val FAILED = TransferState.FAILED
+        const val STOPPED = TransferState.STOPPED
+        private const val OK = "ok"
+        private const val FAILED_WORD = "failed"
+        private val WORDS = setOf(OK, FAILED_WORD, STOPPED)
+        fun of(state: String) = when (state) { DONE -> DONE; STOPPED -> STOPPED; else -> FAILED }
+    }
 }

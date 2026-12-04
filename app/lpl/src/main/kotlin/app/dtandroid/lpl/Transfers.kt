@@ -121,20 +121,40 @@ class TransferBook {
      * The whole `cancel` of an answer (replace, never add up); null = an old server, nothing changes.
      * A queued job in the list ends as stopped at once; a running one is told by [shouldStop].
      */
-    @Synchronized fun applyCancel(o: ServerOrigin, c: Cancel?) {
-        if (c == null) return
+    @Synchronized fun applyCancel(o: ServerOrigin, c: Cancel?): List<Long> {
+        if (c == null) return emptyList()
         cancelJobs[o] = c.jobs
         cancelPhotos[o] = c.photos
-        for ((k, e) in entries) if (k.first == o && e.held && e.state == TransferState.QUEUED && e.job in c.jobs) { e.stopped = true; e.state = TransferState.STOPPED }
+        val out = ArrayList<Long>()
+        for ((k, e) in entries) if (k.first == o && e.held && e.job in c.jobs) {
+            out += e.job
+            if (e.state == TransferState.QUEUED) { e.stopped = true; e.state = TransferState.STOPPED }
+        }
         refresh()
+        return out
     }
 
-    /** The user's Stop on this phone: every held job of [o] (or of all servers) ends as stopped. */
-    @Synchronized fun stopAll(o: ServerOrigin? = null) {
+    /**
+     * The user's Stop on this phone: every held job of [o] (or of all servers) ends as stopped. Returns those jobs (brief
+     * P8j item 3: the caller keeps them on disk as stopped, so a job handed out again is never run).
+     */
+    @Synchronized fun stopAll(o: ServerOrigin? = null): List<Pair<ServerOrigin, Long>> {
+        val out = ArrayList<Pair<ServerOrigin, Long>>()
         for ((k, e) in entries) if ((o == null || k.first == o) && e.held) {
             e.stopped = true
             if (e.state == TransferState.QUEUED) e.state = TransferState.STOPPED
+            out += k
         }
+        refresh()
+        return out
+    }
+
+    /**
+     * Brief P8j item 3: "dismiss": what ended (stopped, done, failed) leaves the list. A job still held as stopped is no
+     * longer reported either; it is reported stopped with `/done` when LightPhotoLibrary hands it out again.
+     */
+    @Synchronized fun dismiss(o: ServerOrigin? = null) {
+        entries.entries.removeAll { (k, e) -> (o == null || k.first == o) && (!e.held || (e.state != TransferState.QUEUED && e.state != TransferState.RUNNING)) }
         refresh()
     }
 
