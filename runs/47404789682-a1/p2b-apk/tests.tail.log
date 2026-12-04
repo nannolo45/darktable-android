@@ -1,0 +1,300 @@
+  /home/runner/work/darktable-android/darktable-android/tools/app/check-screen-rules-fixtures/bad/Bad.kt:16: literal colour: val k = 0xff262626 // VIOLATION
+  /home/runner/work/darktable-android/darktable-android/tools/app/check-screen-rules-fixtures/bad/Bad.kt:18: Material component (brings its own colours and sizes): import androidx.compose.material3.Text // VIOLATION
+
+> Task :checkScreenRules
+check-screen-rules: 137 files, 0 violations
+
+> Task :engine-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-api:processResources NO-SOURCE
+> Task :engine-api:processTestFixturesResources NO-SOURCE
+> Task :engine-api:processTestResources NO-SOURCE
+> Task :schema:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :schema:packSchema
+> Task :schema:processResources
+> Task :schema:processTestResources
+> Task :ui-theme:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:preBuild UP-TO-DATE
+> Task :ui-theme:preDebugBuild UP-TO-DATE
+> Task :ui-theme:generateDebugResValues
+> Task :ui-theme:generateDebugResources
+> Task :ui-theme:packageDebugResources
+> Task :ui-theme:processDebugNavigationResources
+> Task :ui-theme:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui-theme:javaPreCompileDebug
+> Task :ui-theme:javaPreCompileDebugUnitTest
+> Task :ui-theme:packTokens
+> Task :library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sidecars:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:parseDebugLocalResources
+> Task :sidecars:processResources NO-SOURCE
+> Task :library:processResources NO-SOURCE
+> Task :darkroom:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :darkroom:preBuild
+> Task :darkroom:preDebugBuild
+> Task :darkroom:generateDebugResValues
+> Task :darkroom:generateDebugResources
+> Task :darkroom:packageDebugResources
+> Task :darkroom:processDebugNavigationResources
+> Task :ui-theme:generateDebugRFile
+> Task :darkroom:parseDebugLocalResources
+> Task :ui-theme:generateDebugUnitTestStubRFile
+> Task :darkroom:generateDebugRFile
+> Task :ui-icons:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-icons:convertIcons
+> Task :ui-icons:preBuild UP-TO-DATE
+> Task :ui-icons:preDebugBuild UP-TO-DATE
+> Task :ui-icons:generateDebugResValues
+> Task :ui-icons:generateDebugResources
+> Task :ui-icons:packageDebugResources
+> Task :ui-icons:processDebugNavigationResources
+> Task :ui-icons:parseDebugLocalResources
+> Task :ui-icons:generateDebugRFile
+> Task :ui-icons:compileDebugKotlin
+> Task :ui-icons:javaPreCompileDebug
+> Task :ui-icons:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-icons:bundleLibCompileToJarDebug
+> Task :darkroom:javaPreCompileDebug
+> Task :darkroom:preDebugUnitTestBuild
+> Task :darkroom:writeDebugAarMetadata
+> Task :ui-icons:writeDebugAarMetadata
+> Task :ui-theme:writeDebugAarMetadata
+
+> Task :ui-theme:compileDebugKotlin
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:394:70 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:401:82 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:405:98 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+
+> Task :sidecars:compileKotlin
+> Task :ui-theme:compileDebugJavaWithJavac NO-SOURCE
+> Task :darkroom:checkDebugUnitTestAarMetadata
+> Task :ui-theme:bundleLibRuntimeToJarDebug
+> Task :ui-theme:bundleLibCompileToJarDebug
+> Task :ui-theme:processDebugJavaRes
+> Task :sidecars:compileJava NO-SOURCE
+> Task :sidecars:classes UP-TO-DATE
+> Task :sidecars:jar
+> Task :ui-theme:compileDebugUnitTestKotlin
+> Task :ui-theme:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui-theme:processDebugUnitTestJavaRes
+> Task :engine-api:compileKotlin
+> Task :ui-theme:testDebugUnitTest
+> Task :darkroom:generateDebugUnitTestResValues
+> Task :darkroom:compileDebugLibraryResources
+> Task :darkroom:mapDebugUnitTestSourceSetPaths
+> Task :darkroom:generateDebugUnitTestResources
+> Task :library:compileKotlin
+> Task :library:compileJava NO-SOURCE
+> Task :library:classes UP-TO-DATE
+> Task :library:jar
+> Task :darkroom:extractDeepLinksDebug
+> Task :ui-icons:extractDeepLinksDebug
+> Task :darkroom:processDebugManifest
+> Task :ui-icons:processDebugManifest
+> Task :ui-theme:extractDeepLinksDebug
+> Task :ui-theme:processDebugManifest
+> Task :darkroom:mergeDebugUnitTestResources
+> Task :darkroom:processDebugUnitTestManifest
+> Task :ui-theme:compileDebugLibraryResources
+> Task :darkroom:javaPreCompileDebugUnitTest
+> Task :darkroom:generateDebugUnitTestAssets UP-TO-DATE
+> Task :darkroom:mergeDebugShaders
+> Task :darkroom:compileDebugShaders NO-SOURCE
+> Task :darkroom:generateDebugAssets UP-TO-DATE
+> Task :ui-icons:compileDebugLibraryResources
+> Task :darkroom:mergeDebugAssets
+> Task :ui-icons:mergeDebugShaders
+> Task :ui-icons:compileDebugShaders NO-SOURCE
+> Task :ui-icons:generateDebugAssets UP-TO-DATE
+> Task :ui-icons:mergeDebugAssets
+> Task :ui-theme:mergeDebugShaders
+> Task :ui-theme:compileDebugShaders NO-SOURCE
+> Task :ui-theme:generateDebugAssets UP-TO-DATE
+> Task :ui-theme:mergeDebugAssets
+> Task :darkroom:mergeDebugUnitTestAssets
+> Task :ui-icons:bundleLibRuntimeToJarDebug
+> Task :ui-icons:processDebugJavaRes
+> Task :lpl:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :darkroom:processDebugUnitTestResources
+> Task :darkroom:packageDebugUnitTestForUnitTest
+> Task :darkroom:generateDebugUnitTestConfig
+> Task :lpl:packShared
+> Task :lpl:processResources
+> Task :lpl-ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lpl-ui:preBuild
+> Task :lpl-ui:preDebugBuild
+> Task :lpl-ui:generateDebugResValues
+> Task :lpl-ui:generateDebugResources
+> Task :lpl-ui:packageDebugResources
+> Task :lpl-ui:processDebugNavigationResources
+> Task :lpl-ui:parseDebugLocalResources
+> Task :lpl-ui:generateDebugRFile
+> Task :lpl-ui:javaPreCompileDebug
+> Task :lpl-ui:preDebugUnitTestBuild
+> Task :lpl-ui:writeDebugAarMetadata
+> Task :lpl-ui:checkDebugUnitTestAarMetadata
+> Task :lpl-ui:compileDebugLibraryResources
+> Task :lpl-ui:generateDebugUnitTestResValues
+> Task :lpl-ui:mapDebugUnitTestSourceSetPaths
+> Task :lpl-ui:generateDebugUnitTestResources
+> Task :lpl-ui:extractDeepLinksDebug
+> Task :lpl-ui:processDebugManifest
+> Task :lpl-ui:processDebugUnitTestManifest
+> Task :lpl-ui:javaPreCompileDebugUnitTest
+> Task :lpl-ui:generateDebugUnitTestAssets UP-TO-DATE
+> Task :lpl-ui:mergeDebugShaders
+> Task :lpl-ui:compileDebugShaders NO-SOURCE
+> Task :lpl-ui:generateDebugAssets UP-TO-DATE
+> Task :lpl-ui:mergeDebugAssets
+> Task :lpl-ui:mergeDebugUnitTestAssets
+> Task :sidecars:compileTestKotlin NO-SOURCE
+> Task :sidecars:compileTestJava NO-SOURCE
+> Task :sidecars:processTestResources NO-SOURCE
+> Task :sidecars:testClasses UP-TO-DATE
+> Task :sidecars:test NO-SOURCE
+> Task :lpl:processTestFixturesResources NO-SOURCE
+> Task :lpl:processTestResources NO-SOURCE
+> Task :lpl-ui:mergeDebugUnitTestResources
+> Task :lpl-ui:processDebugUnitTestResources
+> Task :lpl-ui:packageDebugUnitTestForUnitTest
+> Task :lpl-ui:generateDebugUnitTestConfig
+> Task :library:processTestResources
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:javaPreCompileDebug
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:checkDebugDuplicateClasses
+> Task :library:compileTestKotlin
+> Task :lpl:compileKotlin
+> Task :app:mergeExtDexDebug
+> Task :engine-api:compileJava NO-SOURCE
+> Task :engine-api:classes UP-TO-DATE
+> Task :engine-api:jar
+> Task :lpl:compileJava NO-SOURCE
+> Task :lpl:classes
+> Task :lpl:jar
+> Task :engine-api:compileTestFixturesKotlin
+> Task :engine-api:compileTestFixturesJava NO-SOURCE
+> Task :engine-api:testFixturesClasses UP-TO-DATE
+> Task :engine-api:testFixturesJar
+> Task :library:compileTestJava NO-SOURCE
+> Task :library:testClasses
+> Task :engine-api:compileTestKotlin
+> Task :lpl:compileTestFixturesKotlin
+> Task :schema:compileKotlin
+
+> Task :library:test
+P8A_TIMING scan of 10000 photos (2 500 sidecars, 20 folders), x86_64 workspace, not phone numbers: first scan 2841 ms, rescan without changes 331 ms, reading all rows 71 ms (making the files 1747 ms)
+
+> Task :engine-api:compileTestJava NO-SOURCE
+> Task :engine-api:testClasses UP-TO-DATE
+> Task :engine-api:test
+> Task :schema:compileJava NO-SOURCE
+> Task :schema:classes
+> Task :schema:jar
+> Task :lpl:compileTestFixturesJava NO-SOURCE
+> Task :lpl:testFixturesClasses UP-TO-DATE
+> Task :lpl:testFixturesJar
+> Task :ui-theme:bundleLibRuntimeToDirDebug
+> Task :ui-icons:bundleLibRuntimeToDirDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :darkroom:mergeDebugJniLibFolders
+> Task :darkroom:mergeDebugNativeLibs NO-SOURCE
+> Task :darkroom:copyDebugJniLibsProjectOnly
+> Task :ui-icons:mergeDebugJniLibFolders
+> Task :ui-icons:mergeDebugNativeLibs NO-SOURCE
+> Task :ui-icons:copyDebugJniLibsProjectOnly
+> Task :ui-theme:mergeDebugJniLibFolders
+> Task :ui-theme:mergeDebugNativeLibs NO-SOURCE
+> Task :ui-theme:copyDebugJniLibsProjectOnly
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :schema:compileTestKotlin
+> Task :schema:compileTestJava NO-SOURCE
+> Task :schema:testClasses
+> Task :schema:test
+> Task :lpl:compileTestKotlin
+> Task :lpl:compileTestJava NO-SOURCE
+> Task :lpl:testClasses UP-TO-DATE
+> Task :darkroom:compileDebugKotlin
+
+> Task :lpl:test
+P6J_TIMING cores=4 arch=amd64
+P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=1476 per_item_ms=7.38
+P6J_TIMING items=200 parallel=1 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=1698 per_item_ms=8.49
+P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=1234 per_item_ms=6.17
+P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=false book_bytes=0 total_ms=262 per_item_ms=1.31
+P6J_TIMING items=200 parallel=1 delay_ms=20 book_on_disk=true book_bytes=96227 total_ms=5255 per_item_ms=26.28
+P6J_TIMING items=200 parallel=4 delay_ms=20 book_on_disk=true book_bytes=96227 total_ms=1854 per_item_ms=9.27
+P6J_TIMING items=200 parallel=4 delay_ms=20 book_on_disk=false book_bytes=0 total_ms=1259 per_item_ms=6.30
+P6J_TIMING speedup_0ms=1.38 speedup_20ms=2.83
+
+> Task :darkroom:compileDebugKotlin
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/DarkroomController.kt:302:22 Condition is always 'true'.
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:1153:33 Condition is always 'true'.
+
+> Task :darkroom:compileDebugJavaWithJavac NO-SOURCE
+> Task :darkroom:processDebugJavaRes
+> Task :darkroom:bundleLibRuntimeToJarDebug
+> Task :darkroom:bundleLibCompileToJarDebug
+> Task :darkroom:bundleLibRuntimeToDirDebug
+> Task :lpl-ui:compileDebugKotlin
+> Task :lpl-ui:compileDebugJavaWithJavac NO-SOURCE
+> Task :lpl-ui:bundleLibRuntimeToJarDebug
+> Task :lpl-ui:bundleLibCompileToJarDebug
+> Task :lpl-ui:compileDebugUnitTestKotlin
+> Task :lpl-ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :lpl-ui:processDebugJavaRes
+> Task :lpl-ui:processDebugUnitTestJavaRes
+> Task :darkroom:compileDebugUnitTestKotlin
+> Task :lpl-ui:testDebugUnitTest
+
+> Task :darkroom:compileDebugUnitTestKotlin
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/test/kotlin/app/dtandroid/darkroom/PhotoSourceTest.kt:40:13 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/test/kotlin/app/dtandroid/darkroom/PhotoSourceTest.kt:56:55 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+
+> Task :darkroom:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :darkroom:processDebugUnitTestJavaRes
+> Task :darkroom:testDebugUnitTest
+> Task :app:mergeLibDexDebug
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac
+> Task :app:dexBuilderDebug
+> Task :app:processDebugJavaRes
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 12m 48s
+181 actionable tasks: 181 executed
