@@ -21,6 +21,13 @@
          into its own folder as before. The app is not published on Google Play (PLAN.md 1). -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
+    <!-- brief P9a-2 (PLAN.md 4.7): the LightPhotoLibrary app (the add-on) binds DarktableBridgeService and reads and writes
+         photo files through LplFilesProvider. Signature permission: only an app signed with this app's key gets it. -->
+    <permission
+        android:name="app.dtandroid.permission.LPL_ADDON"
+        android:label="LightPhotoLibrary add-on"
+        android:protectionLevel="signature" />
+
     <!-- package visibility (P2c report): to see whether the LightPhotoLibrary app is installed and open a page in it -->
     <queries>
         <intent>
@@ -31,6 +38,8 @@
             <action android:name="app.dtandroid.lplshell.OPEN" />
             <data android:scheme="https" />
         </intent>
+        <!-- brief P9a-2: whether the LightPhotoLibrary app (the add-on) is installed -->
+        <package android:name="app.dtandroid.lplshell" />
     </queries>
 
     <application
@@ -49,6 +58,20 @@
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <uses-native-library android:name="libOpenCL_adreno.so" android:required="false" />
         <!-- singleTask: one window; a hand-off link that arrives while the app is open reaches it (onNewIntent) -->
+        <!-- brief P9a-2: the add-on's IPC (IDarktable) and darktable's photo files (content://app.dtandroid.lplfiles/…) -->
+        <service
+            android:name=".DarktableBridgeService"
+            android:exported="true"
+            android:permission="app.dtandroid.permission.LPL_ADDON">
+            <intent-filter>
+                <action android:name="app.dtandroid.lplapi.BIND_DARKTABLE" />
+            </intent-filter>
+        </service>
+        <provider
+            android:name=".LplFilesProvider"
+            android:authorities="app.dtandroid.lplfiles"
+            android:exported="true"
+            android:permission="app.dtandroid.permission.LPL_ADDON" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
