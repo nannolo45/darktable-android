@@ -46,10 +46,16 @@ import java.io.File
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
 class P8iScreenshotTest : P8a2LighttableBase() {
     private val ui = mutableStateOf(base)
+    private val acts = mutableStateOf(LighttableActions())
+    private var started = false
 
+    /** the content is set once per test (Compose allows one setContent); a second show() swaps the state */
     private fun show(name: String, start: LighttableUi, a: LighttableActions = LighttableActions()) {
-        ui.value = start
-        compose.setContent { DtTheme(DtTokens.load()) { LighttableScreen(ui.value, a) { _, m -> Box(m.background(DtTheme.colors.sliderTrack)) } } }
+        ui.value = start; acts.value = a
+        if (!started) {
+            started = true
+            compose.setContent { DtTheme(DtTokens.load()) { LighttableScreen(ui.value, acts.value) { _, m -> Box(m.background(DtTheme.colors.sliderTrack)) } } }
+        }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)
     }
