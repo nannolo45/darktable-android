@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.lpl
 
+import app.dtandroid.sidecars.VersionFiles
+import app.dtandroid.sidecars.VersionRow
+import app.dtandroid.sidecars.XmpMeta
+import app.dtandroid.sidecars.VersionResult
+import app.dtandroid.sidecars.VersionFolder
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals

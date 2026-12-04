@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.lpl
 
+import app.dtandroid.sidecars.atomicWrite
+import app.dtandroid.sidecars.readWhole
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

@@ -93,7 +93,7 @@ class LplScenarioTest {
         rawPhoto(s, 21)
         s.add(StubLpl.Photo(22, "OTHER_0022.CR2", ByteArray(1000) { it.toByte() }))
         s.add(StubLpl.Photo(23, "OTHER_0023.CR2", ByteArray(2000) { it.toByte() }))
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val md5 = TestFiles.md5(TestFiles.raw)
         val v = openLink(link(s, listOf(22, 21, 23), 21))
         val st = v.controller.state.value
@@ -104,9 +104,9 @@ class LplScenarioTest {
         // the photo after the open one is fetched ahead of time; the one before is not fetched at all
         waitFor("next photo fetched ahead") { s.seen("GET", "/api/photos/23/original").isNotEmpty() }
         assertTrue("photo 22 not downloaded", s.seen("GET", "/api/photos/22/original").isEmpty())
-        val r0 = AppHost.agent.record(s.origin, 21)!!
+        val r0 = LplLocal.agent.record(s.origin, 21)!!
         assertEquals(PhotoStatus.EDITING, r0.status)
-        TestFiles.record(res, "l1_downloaded_bytes", File(AppHost.work.raw(r0).path).length())
+        TestFiles.record(res, "l1_downloaded_bytes", File(LplLocal.work.raw(r0).path).length())
         change(v, 1.3)
         val t0 = System.nanoTime()
         scenario!!.onActivity { it.vm.leaveDarkroom() }   // "done"
@@ -124,10 +124,10 @@ class LplScenarioTest {
         BitmapFactory.decodeByteArray(pv, 0, pv.size, o)
         TestFiles.record(res, "l1_preview", "${o.outWidth}x${o.outHeight} ${pv.size} bytes")
         assertEquals(1920, maxOf(o.outWidth, o.outHeight))
-        waitFor("synced") { AppHost.agent.record(s.origin, 21)!!.status == PhotoStatus.SYNCED }
+        waitFor("synced") { LplLocal.agent.record(s.origin, 21)!!.status == PhotoStatus.SYNCED }
         // the RAW was never sent and never changed
         assertTrue(s.seen.none { it.method == "POST" && it.bodyBytes >= TestFiles.raw.length() })
-        assertEquals(md5, TestFiles.md5(AppHost.work.raw(AppHost.agent.record(s.origin, 21)!!)))
+        assertEquals(md5, TestFiles.md5(LplLocal.work.raw(LplLocal.agent.record(s.origin, 21)!!)))
         // the heartbeat reports the device and its working set
         waitFor("heartbeat with the working set") { s.heartbeats.values.any { it.contains("\"id\":21") && it.contains("\"status\":\"synced\"") } }
         val hb = s.heartbeats.values.last()
@@ -139,21 +139,21 @@ class LplScenarioTest {
     fun l2_offlineEditIsDirtyThenTheBackgroundJobSyncsIt() {
         val s = stub()
         rawPhoto(s, 31)
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val v = openLink(link(s, listOf(31), 31))
         s.stop()                                   // the server is gone (no connection)
         change(v, -0.4)
         scenario!!.onActivity { it.vm.leaveDarkroom() }
         waitFor("dirty with a plain reason") {
-            AppHost.agent.record(s.origin, 31)!!.let { it.status == PhotoStatus.DIRTY && it.error == "LightPhotoLibrary is not reachable right now" }
+            LplLocal.agent.record(s.origin, 31)!!.let { it.status == PhotoStatus.DIRTY && it.error == "LightPhotoLibrary is not reachable right now" }
         }
-        TestFiles.record(res, "l2_offline_status", AppHost.agent.record(s.origin, 31)!!.status.word)
+        TestFiles.record(res, "l2_offline_status", LplLocal.agent.record(s.origin, 31)!!.status.word)
         s.start()                                  // back on the same port
         // run the background job now, as Android would when a network is there
         val out = TestFiles.shell("cmd jobscheduler run -f ${TestFiles.ctx.packageName} 4201")
         TestFiles.record(res, "l2_jobscheduler", out.trim().replace('\n', ' '))
         waitFor("synced by the background job") { s.photos[31]!!.xmpPosts == 1 && s.photos[31]!!.previewPosts == 1 }
-        waitFor("status synced") { AppHost.agent.record(s.origin, 31)!!.status == PhotoStatus.SYNCED }
+        waitFor("status synced") { LplLocal.agent.record(s.origin, 31)!!.status == PhotoStatus.SYNCED }
         TestFiles.record(res, "l2", "passed")
     }
 
@@ -186,13 +186,13 @@ class LplScenarioTest {
     fun l4_aJobOfEachKind() {
         val s = stub()
         rawPhoto(s, 51); rawPhoto(s, 52, "SECOND.cr2"); rawPhoto(s, 53, "THIRD.cr2")
-        AppHost.servers.put(s.origin, "Phone", null)
-        val id = AppHost.servers.installId
+        LplLocal.servers.put(s.origin, "Phone", null)
+        val id = LplLocal.servers.installId
         TestFiles.engine()
-        kotlinx.coroutines.runBlocking { AppHost.agent.take(s.origin, 51) }
-        val r51 = AppHost.agent.record(s.origin, 51)!!
+        kotlinx.coroutines.runBlocking { LplLocal.agent.take(s.origin, 51) }
+        val r51 = LplLocal.agent.record(s.origin, 51)!!
         // an edit LPL does not have yet (as the darkroom would write it)
-        val x = AppHost.work.xmp(r51)
+        val x = LplLocal.work.xmp(r51)
         x.writeText(x.readText().replace("</rdf:RDF>", "<!-- edited --></rdf:RDF>"))
         val sync = s.queueJob(id, "sync", listOf(51))
         val release = s.queueJob(id, "release", listOf(51))
@@ -217,10 +217,10 @@ class LplScenarioTest {
         assertTrue(s.photos[51]!!.xmpPosts >= 1)
         assertTrue(s.photos[51]!!.xmp!!.decodeToString().contains("<!-- edited -->"))
         TestFiles.record(res, "l4_xmp_posts_51", s.photos[51]!!.xmpPosts)
-        assertTrue("released: gone from the phone", AppHost.agent.record(s.origin, 51) == null && !AppHost.work.folder(s.origin, 51).exists())
+        assertTrue("released: gone from the phone", LplLocal.agent.record(s.origin, 51) == null && !LplLocal.work.folder(s.origin, 51).exists())
         // open: the darkroom shows 52; edit (arriving while editing): 53 fetched into the list
         assertEquals("SECOND.cr2", v.controller.state.value.current?.fileName)
-        assertNotNull(AppHost.agent.record(s.origin, 53))
+        assertNotNull(LplLocal.agent.record(s.origin, 53))
         // brief P2i: run 44704862471 showed the background thumbnail pass starting to render photo 51 after the
         // release job had removed it (darktable opened the deleted file). When it does, wait for that pass to
         // finish and check again: its thumbnail must not bring the folder back (before P2i it did)
@@ -233,7 +233,7 @@ class LplScenarioTest {
             Thread.sleep(500)
         }
         TestFiles.record(res, "l4_late_thumbnail_render_of_51", lateRender)
-        assertTrue("released: still gone after the background work", AppHost.agent.record(s.origin, 51) == null && !AppHost.work.folder(s.origin, 51).exists())
+        assertTrue("released: still gone after the background work", LplLocal.agent.record(s.origin, 51) == null && !LplLocal.work.folder(s.origin, 51).exists())
         TestFiles.record(res, "l4", "passed")
         } finally {
             val t = app.dtandroid.darkroom.Timeline.text()
@@ -256,15 +256,15 @@ class LplScenarioTest {
         val s = stub()
         s.batch = true
         rawPhoto(s, 61); rawPhoto(s, 62, "SECOND.cr2")
-        AppHost.servers.put(s.origin, "Phone", null)
-        val job = s.queueJob(AppHost.servers.installId, "edit", listOf(61, 62), open = false)
+        LplLocal.servers.put(s.origin, "Phone", null)
+        val job = s.queueJob(LplLocal.servers.installId, "edit", listOf(61, 62), open = false)
         scenario = ActivityScenario.launch(MainActivity::class.java)
         val v = vm()
         waitFor("the batch job reported", 300_000) { job.status == "done" || job.status == "failed" || job.status == "stopped" }
         assertEquals("done", job.status)
         assertTrue(job.doneBody!!.contains("\"arrived\":[61,62]"))
-        assertEquals(app.dtandroid.lpl.PhotoStatus.READY, AppHost.agent.record(s.origin, 61)?.status)
-        assertEquals(app.dtandroid.lpl.PhotoStatus.READY, AppHost.agent.record(s.origin, 62)?.status)
+        assertEquals(app.dtandroid.lpl.PhotoStatus.READY, LplLocal.agent.record(s.origin, 61)?.status)
+        assertEquals(app.dtandroid.lpl.PhotoStatus.READY, LplLocal.agent.record(s.origin, 62)?.status)
         // the controller is shared by the scenarios: what an earlier one left open is not this job's doing
         assertTrue("the darkroom was not opened", v.screen.value != Screen.DARKROOM &&
             v.controller.state.value.current?.rawPath?.contains(s.origin.key) != true)
@@ -280,23 +280,23 @@ class LplScenarioTest {
     fun l7_aLateThumbnailDoesNotBringAReleasedPhotoBack() = kotlinx.coroutines.runBlocking<Unit> {
         val s = stub()
         rawPhoto(s, 57)
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         TestFiles.engine()
-        AppHost.agent.take(s.origin, 57)
-        val item = AppHost.itemFor(s.origin, 57)
-        val dir = AppHost.work.folder(s.origin, 57)
+        LplLocal.agent.take(s.origin, 57)
+        val item = LplLocal.itemFor(s.origin, 57)
+        val dir = LplLocal.work.folder(s.origin, 57)
         val img = app.dtandroid.engine.api.RenderedImage(4, 4, ByteArray(64) { 0x7f })
         AppHost.thumbs.store(item, img)
         assertTrue("stored while held", File(dir, "thumb.rgba").isFile)
-        val release = s.queueJob(AppHost.servers.installId, "release", listOf(57))
-        for ((o, j) in AppHost.agent.heartbeat().filter { it.first == s.origin }) AppHost.agent.jobDone(o, j, AppHost.agent.runSyncOrRelease(o, j))
+        val release = s.queueJob(LplLocal.servers.installId, "release", listOf(57))
+        for ((o, j) in LplLocal.agent.heartbeat().filter { it.first == s.origin }) LplLocal.agent.jobDone(o, j, LplLocal.agent.runSyncOrRelease(o, j))
         assertEquals("done", release.status)
         assertFalse("removed", dir.exists())
         // the background thumbnail pass and a closing darkroom finishing late
         AppHost.thumbs.store(item, img)
         AppHost.thumbs.storePicture(item, img)
         assertFalse("released: gone from the phone", dir.exists())
-        assertTrue(AppHost.agent.record(s.origin, 57) == null)
+        assertTrue(LplLocal.agent.record(s.origin, 57) == null)
         TestFiles.record(res, "l7", "passed")
     }
 
@@ -307,19 +307,19 @@ class LplScenarioTest {
         val newer = File(TestFiles.ctx.cacheDir, "newer.xmp")
         TestFiles.writeXmpWithUnknownModule(newer)
         p.xmp = newer.readBytes()
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val v = openLink(link(s, listOf(61), 61))
         assertTrue(v.controller.state.value.readOnly)
-        assertTrue(AppHost.agent.record(s.origin, 61)!!.readOnly)
-        val before = AppHost.work.xmp(AppHost.agent.record(s.origin, 61)!!).readBytes()
+        assertTrue(LplLocal.agent.record(s.origin, 61)!!.readOnly)
+        val before = LplLocal.work.xmp(LplLocal.agent.record(s.origin, 61)!!).readBytes()
         val j = v.controller.launch { setParam(InstanceKey("exposure", 0), "exposure", JsonPrimitive(1.0)) }
         waitFor("refused change done") { j.isCompleted }
         scenario!!.onActivity { it.vm.leaveDarkroom() }
-        scenario!!.onActivity { it.vm.syncNow(AppHost.agent.record(s.origin, 61)!!) }
+        scenario!!.onActivity { it.vm.syncNow(LplLocal.agent.record(s.origin, 61)!!) }
         TestFiles.shell("cmd jobscheduler run -f ${TestFiles.ctx.packageName} 4201")
         Thread.sleep(8000)
         assertTrue(s.seen.none { it.method == "POST" && it.path.startsWith("/api/photos/61/") })
-        assertTrue("the XMP was not rewritten", before.contentEquals(AppHost.work.xmp(AppHost.agent.record(s.origin, 61)!!).readBytes()))
+        assertTrue("the XMP was not rewritten", before.contentEquals(LplLocal.work.xmp(LplLocal.agent.record(s.origin, 61)!!).readBytes()))
         TestFiles.record(res, "l5", "passed")
     }
 

@@ -12,7 +12,7 @@ object FirstRun {
     private fun marker(ctx: Context) = File(ctx.applicationContext.filesDir, "settings/first-run-done")
 
     fun due(ctx: Context): Boolean =
-        !marker(ctx).exists() && AppHost.servers.list().isEmpty() && AppLibrary.index.folders().isEmpty()
+        !marker(ctx).exists() && !Lpl.host.hasServer() && AppLibrary.index.folders().isEmpty()
 
     fun markDone(ctx: Context) { runCatching { marker(ctx).apply { parentFile?.mkdirs() }.writeText("done\n") } }
 

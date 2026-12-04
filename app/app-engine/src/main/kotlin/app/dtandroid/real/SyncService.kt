@@ -38,7 +38,7 @@ class SyncService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         AppHost.init(application)
-        if (intent?.action == ACTION_STOP) AppHost.agent.stopBatches()  // the same as the list's "stop" (P2k)
+        if (intent?.action == ACTION_STOP) LplLocal.agent.stopBatches()  // the same as the list's "stop" (P2k)
         channel(this)
         val started = runCatching {
             startForeground(NOTIFICATION_ID, build(this, SyncNotice.of(null, 0, 0, 0, null)), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
@@ -69,9 +69,9 @@ class SyncService : Service() {
         // still runs the background job later; cancelled again when this run ends with nothing left
         SyncJob.scheduleSafetyNet(this)
         while (true) {
-            AppHost.serviceHeartbeat()
-            val w0 = AppHost.syncWork()
-            if (w0.autoSync) counter.update(AppHost.waitingClosed())
+            LplLocal.serviceHeartbeat()
+            val w0 = LplLocal.syncWork()
+            if (w0.autoSync) counter.update(LplLocal.waitingClosed())
             // one sync pass at a time, at most every ~10 s (as the foreground loop looks at queued exports)
             // brief P6j: an update of shared styles, presets and layouts runs (or waits for its server): the pass carries it on
             if (pass?.isActive != true && beats - lastPass >= PASS_BEATS && ((w0.autoSync && w0.editsClosed > 0) || w0.exports > 0 || w0.sharedUpdate)) {
@@ -79,36 +79,36 @@ class SyncService : Service() {
                 lastPass = beats
                 leftBefore = w0.editsClosed + w0.exports
                 pass = AppEngine.scope.launch {
-                    runCatching { AppHost.agent.syncPendingAutomatically() }
-                    if (AppHost.agent.queuedExports() > 0) runCatching { AppHost.agent.sendQueuedExports() }
+                    runCatching { LplLocal.agent.syncPendingAutomatically() }
+                    if (LplLocal.agent.queuedExports() > 0) runCatching { LplLocal.agent.sendQueuedExports() }
                     // brief P3l: the sync pass also sends shared styles, presets and layouts changed on this phone
-                    runCatching { AppHost.agent.shared.passAll() }
+                    runCatching { LplLocal.agent.shared.passAll() }
                     // brief P6b: and the LUT folder
-                    runCatching { AppHost.agent.luts.passAll() }
+                    runCatching { LplLocal.agent.luts.passAll() }
                 }
                 passWasRunning = true
             }
             beats++
-            val steps = AppHost.agent.steps.value.values
+            val steps = LplLocal.agent.steps.value.values
             // brief P4a: say so when the connection is gone or a call is being repeated
-            val link = app.dtandroid.lpl.LinkWords.notice(AppHost.waitingServerUnreachable(), AppHost.agent.retrying.value.isNotEmpty(), AppHost.online.value)
-            val notice = SyncNotice.of(SyncNotice.sum(AppHost.agent.batches.value.values), counter.total, counter.done, w0.exports,
+            val link = app.dtandroid.lpl.LinkWords.notice(LplLocal.waitingServerUnreachable(), LplLocal.agent.retrying.value.isNotEmpty(), AppHost.online.value)
+            val notice = SyncNotice.of(SyncNotice.sum(LplLocal.agent.batches.value.values), counter.total, counter.done, w0.exports,
                 steps.firstOrNull { it.progress != null }?.progress, link,
-                AppHost.agent.shared.views.value.values.firstNotNullOfOrNull { it.progress })
+                LplLocal.agent.shared.views.value.values.firstNotNullOfOrNull { it.progress })
             titles += notice.title
             nm.notify(NOTIFICATION_ID, build(this, notice))
-            delay(AppHost.HEARTBEAT_MS)
+            delay(LplLocal.HEARTBEAT_MS)
             val passRunning = pass?.isActive == true
             if (passWasRunning && !passRunning) {
                 // a pass ended: did it move anything?
-                val now = AppHost.syncWork()
+                val now = LplLocal.syncWork()
                 stalled = if (now.editsClosed + now.exports < leftBefore) 0 else stalled + 1
             }
             passWasRunning = passRunning
-            val w = AppHost.syncWork().let {
+            val w = LplLocal.syncWork().let {
                 it.copy(
                     inFlight = it.inFlight || passRunning,
-                    unreachable = attempted && !passRunning && (AppHost.waitingServerUnreachable() || AppHost.agent.shared.jobWaiting()),
+                    unreachable = attempted && !passRunning && (LplLocal.waitingServerUnreachable() || LplLocal.agent.shared.jobWaiting()),
                     stalledPasses = stalled,
                 )
             }
@@ -118,7 +118,7 @@ class SyncService : Service() {
                     trace("stopping: $next ($w)")
                     lastStop = next.name
                     // a last heartbeat, so LPL sees the final states
-                    runCatching { AppHost.serviceHeartbeat() }
+                    runCatching { LplLocal.serviceHeartbeat() }
                     if (next == BackgroundSync.Next.STOP_HANDOVER) SyncJob.schedule(this)
                     if (next == BackgroundSync.Next.STOP_DONE) SyncJob.cancelSafetyNet(this)
                     // only if no start came in meanwhile (onPause, "done", a batch): that one's work is looked at again;

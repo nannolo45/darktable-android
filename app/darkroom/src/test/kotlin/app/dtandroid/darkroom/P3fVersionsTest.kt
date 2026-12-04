@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom
 
-import app.dtandroid.lpl.VersionFiles
+import app.dtandroid.sidecars.VersionFiles
 import app.dtandroid.schema.Control
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking

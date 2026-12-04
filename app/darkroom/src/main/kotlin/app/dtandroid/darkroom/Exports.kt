@@ -196,6 +196,8 @@ data class ExportJob(
 sealed interface LplOffer {
     data object Available : LplOffer
     data class Unavailable(val reason: String) : LplOffer
+    /** brief P9a: no LightPhotoLibrary bridge (add-on absent or switched off): the destination is not listed at all */
+    data object Hidden : LplOffer
 }
 
 /** What [ExportDelivery.deliver] hands back: where the file went, and whether it only waits to be sent ([queued]). */
@@ -281,6 +283,10 @@ class Exports internal constructor(private val c: DarkroomController) {
             val offer = d.lplOffer(st.current)
             if (offer is LplOffer.Unavailable) {
                 _job.value = ExportJob(ExportPhase.FAILED, s.target, 1, message = offer.reason)
+                return false
+            }
+            if (offer is LplOffer.Hidden) {
+                _job.value = ExportJob(ExportPhase.FAILED, s.target, 1, message = "LightPhotoLibrary is not available (settings › add-ons)")
                 return false
             }
         }

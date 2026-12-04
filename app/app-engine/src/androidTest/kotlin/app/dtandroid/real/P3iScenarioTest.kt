@@ -109,7 +109,7 @@ class P3iScenarioTest {
         TestFiles.engine()
         val s = StubLpl().also { it.r18 = true; stub = it }
         s.add(StubLpl.Photo(21, TestFiles.raw.name, TestFiles.raw.readBytes(), rating = 1))
-        AppHost.servers.put(s.origin, "Phone", null)
+        LplLocal.servers.put(s.origin, "Phone", null)
         val link = "lpldt://edit?server=${URLEncoder.encode(s.url, "UTF-8")}&ids=21&start=21&title=Test"
         scenario = ActivityScenario.launch(
             Intent(Intent.ACTION_VIEW, Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE)
@@ -117,7 +117,7 @@ class P3iScenarioTest {
         val c = AppHost.controller
         waitFor("darkroom with the photo open", 300_000) { c.state.value.info != null }
         // the heartbeat's answer says the server receives exports
-        waitFor("server_caps with exports", 60_000) { AppHost.agent.receivesExports(s.origin) == true }
+        waitFor("server_caps with exports", 60_000) { LplLocal.agent.receivesExports(s.origin) == true }
         c.exports.dismiss()
         c.exports.set { it.copy(target = ExportTarget.LPL) }
         assertTrue(c.exports.delivery!!.lplOffer(c.state.value.current) is app.dtandroid.darkroom.LplOffer.Available)

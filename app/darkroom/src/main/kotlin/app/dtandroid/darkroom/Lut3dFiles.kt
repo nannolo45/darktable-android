@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom
 
-import app.dtandroid.lpl.LutFolder
-import app.dtandroid.lpl.LutLevel
+import app.dtandroid.sidecars.LutFolder
+import app.dtandroid.sidecars.LutLevel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -103,9 +103,9 @@ class Lut3dFiles(private val c: DarkroomController) {
         val ask = ArrayList<Pair<String, String>>()
         for ((name, bytes) in files) {
             when (val r = f.import(name, subfolder, { bytes.inputStream() })) {
-                is app.dtandroid.lpl.LutImport.Added -> added += r.path
-                is app.dtandroid.lpl.LutImport.Exists -> { ask += name to subfolder; synchronized(pendingBytes) { pendingBytes[name to subfolder] = bytes } }
-                is app.dtandroid.lpl.LutImport.Refused -> refused += "${r.name}: ${r.reason}"
+                is app.dtandroid.sidecars.LutImport.Added -> added += r.path
+                is app.dtandroid.sidecars.LutImport.Exists -> { ask += name to subfolder; synchronized(pendingBytes) { pendingBytes[name to subfolder] = bytes } }
+                is app.dtandroid.sidecars.LutImport.Refused -> refused += "${r.name}: ${r.reason}"
             }
         }
         _ui.update {
@@ -123,8 +123,8 @@ class Lut3dFiles(private val c: DarkroomController) {
         var msg: String? = null
         if (replace && bytes != null) {
             msg = when (val r = f.import(first.first, first.second, { bytes.inputStream() }, replace = true)) {
-                is app.dtandroid.lpl.LutImport.Added -> "replaced ${r.path}"
-                is app.dtandroid.lpl.LutImport.Refused -> "not added: ${r.name}: ${r.reason}"
+                is app.dtandroid.sidecars.LutImport.Added -> "replaced ${r.path}"
+                is app.dtandroid.sidecars.LutImport.Refused -> "not added: ${r.name}: ${r.reason}"
                 else -> null
             }
         }

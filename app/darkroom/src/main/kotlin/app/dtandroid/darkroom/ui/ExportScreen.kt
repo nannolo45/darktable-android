@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,11 +94,14 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 PanelHeading("storage options")
                 Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
-                    val targets = ExportTarget.entries
                     // brief P3i: LightPhotoLibrary is on offer only for a photo of a server that receives exports; else greyed, with the reason
                     val delivery = ex.delivery
                     val offerTick by (delivery?.lplOfferChanges ?: emptyFlow()).collectAsState(0)
                     val offer = if (offerTick >= 0) delivery?.lplOffer(s.current) ?: LplOffer.Unavailable("this build cannot send to LightPhotoLibrary") else LplOffer.Available
+                    // brief P9a: without the LightPhotoLibrary bridge the destination is not listed; a remembered choice of it falls back
+                    val hidden = offer is LplOffer.Hidden
+                    val targets = ExportTarget.entries.filter { !hidden || it != ExportTarget.LPL }
+                    LaunchedEffect(hidden, set.target) { if (hidden && set.target == ExportTarget.LPL) ex.set { it.copy(target = ExportTarget.entries.first { t -> t != ExportTarget.LPL }) } }
                     val lplReason = (offer as? LplOffer.Unavailable)?.reason
                     val off = targets.indices.filter { targets[it] == ExportTarget.LPL && lplReason != null }.toSet()
                     ListControl("target storage", set.target.label, !running) {

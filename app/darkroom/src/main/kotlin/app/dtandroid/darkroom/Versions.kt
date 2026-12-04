@@ -2,8 +2,8 @@
 package app.dtandroid.darkroom
 
 import app.dtandroid.engine.api.RenderedImage
-import app.dtandroid.lpl.VersionFiles
-import app.dtandroid.lpl.VersionFolder
+import app.dtandroid.sidecars.VersionFiles
+import app.dtandroid.sidecars.VersionFolder
 import java.io.File
 
 /**

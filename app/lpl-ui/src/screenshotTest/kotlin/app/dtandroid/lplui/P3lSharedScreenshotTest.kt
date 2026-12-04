@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package app.dtandroid.darkroom
+package app.dtandroid.lplui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,12 +18,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import app.dtandroid.darkroom.ui.SharedBanner
-import app.dtandroid.darkroom.ui.SharedConflictDialog
-import app.dtandroid.darkroom.ui.SharedDeletionDialog
-import app.dtandroid.darkroom.ui.SharedReviewSheet
-import app.dtandroid.darkroom.ui.SharedSettingsSection
-import app.dtandroid.darkroom.ui.SharedUi
+import app.dtandroid.lplui.SharedBanner
+import app.dtandroid.lplui.SharedConflictDialog
+import app.dtandroid.lplui.SharedDeletionDialog
+import app.dtandroid.lplui.SharedReviewSheet
+import app.dtandroid.lplui.SharedSettingsSection
+import app.dtandroid.lplui.SharedUi
 import app.dtandroid.lpl.SharedConflict
 import app.dtandroid.lpl.SharedKey
 import app.dtandroid.lpl.SharedKind

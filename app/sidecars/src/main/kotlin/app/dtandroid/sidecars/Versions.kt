@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-package app.dtandroid.lpl
+package app.dtandroid.sidecars
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream

@@ -21,7 +21,7 @@ import app.dtandroid.darkroom.Series
 import app.dtandroid.darkroom.SeriesItem
 import app.dtandroid.darkroom.key
 import app.dtandroid.darkroom.ui.lut3dPath
-import app.dtandroid.lpl.LutImport
+import app.dtandroid.sidecars.LutImport
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -155,7 +155,7 @@ class P6bTapTest {
     }
 
     @Test fun t1_chooseALutFromTheFolder() {
-        val folder = AppHost.agent.luts.folder
+        val folder = LplLocal.agent.luts.folder
         folder.remove("film/warm.cube")
         val imp = folder.import("warm.cube", "film", { warmCube().inputStream() }, replace = true)
         assertTrue("imported: $imp", imp is LutImport.Added)
@@ -179,13 +179,13 @@ class P6bTapTest {
     }
 
     @Test fun t2_aMissingFileSaysSo() {
-        val folder = AppHost.agent.luts.folder
+        val folder = LplLocal.agent.luts.folder
         folder.import("warm.cube", "film", { warmCube().inputStream() }, replace = true)
         val (c, _) = openPhoto("missing")
         openModule("t2", c, "LUT 3D")
         runBlocking { c.chooseLutFile(key, "film/warm.cube") }
         until("t2", "filepath set") { lut3dPath(module(c).params) == "film/warm.cube" }
-        assertTrue(AppHost.agent.luts.remove("film/warm.cube"))
+        assertTrue(LplLocal.agent.luts.remove("film/warm.cube"))
         until("t2", "the missing line") { hasTextNode("LUT file not on this phone: film/warm.cube") }
         TestFiles.record(res, "t2", "passed")
         folder.unmark("film/warm.cube")

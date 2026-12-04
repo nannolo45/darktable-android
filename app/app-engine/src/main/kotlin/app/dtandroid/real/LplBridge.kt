@@ -1,106 +1,144 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.darkroom.DarkroomController
+import app.dtandroid.darkroom.Delivered
+import app.dtandroid.darkroom.LplOffer
+import app.dtandroid.darkroom.LutHost
+import app.dtandroid.darkroom.PhotoSource
+import app.dtandroid.darkroom.SeriesItem
+import app.dtandroid.darkroom.VersionHost
+import app.dtandroid.darkroom.VersionSync
 import app.dtandroid.darkroom.ui.ArrivingTile
 import app.dtandroid.darkroom.ui.LplIncoming
-import app.dtandroid.darkroom.ui.LplLine
 import app.dtandroid.darkroom.ui.LplOutgoing
-import app.dtandroid.darkroom.ui.LplStrip
-import app.dtandroid.darkroom.ui.lplStripLine
-import app.dtandroid.library.Collection
-import app.dtandroid.library.CollectionKind
-import app.dtandroid.library.CollectionRule
+import app.dtandroid.darkroom.ui.LplState
+import app.dtandroid.darkroom.ui.ServerLine
+import app.dtandroid.darkroom.ui.SyncWords
 import app.dtandroid.lpl.BatchView
+import app.dtandroid.lpl.LinkWords
+import app.dtandroid.lpl.LplAgent
 import app.dtandroid.lpl.PhotoRecord
 import app.dtandroid.lpl.PhotoStatus
+import app.dtandroid.lpl.Progress
 import app.dtandroid.lpl.ServerOrigin
 import app.dtandroid.lpl.Step
+import app.dtandroid.lpl.SyncOutcome
+import app.dtandroid.lpl.UserText
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.IOException
+import java.util.Locale
+
+/** Brief P9a: the bridge the app runs with (P9a-2: the AIDL client of the add-on, or none). */
+object Lpl {
+    val host: LplHost get() = LplBridge
+}
 
 /**
- * Brief P8h item 6: the LightPhotoLibrary bridge as an add-on, switched on and off in Settings › add-ons. This is the one
- * host interface the rest of the app asks: whether the bridge is on, what the lighttable shows of it (the module, the
- * activity strip, the arrival banner, tiles of photos still arriving), and what happens when a photo arrives. Off: no
- * heartbeat, no network, no sync service, no background job; photos already on the phone stay and open as they are.
- * See docs/design/lpl-addon.md for the boundary and what a separate add-on app would need.
+ * Brief P8h item 6, P9a item 2: the LightPhotoLibrary bridge, carried out in this process ([LplHost] over [LplLocal]).
+ * Switched on and off in Settings › add-ons. Off: no heartbeat, no network, no sync service, no background job, nothing
+ * of LightPhotoLibrary on the screens (the module, the strip, the banner, "export to LightPhotoLibrary", the darkroom's
+ * sync state and "set as cover"); photos already on the phone stay and open as they are.
+ * See docs/design/lpl-addon.md for the boundary; P9a-2 replaces this object by an AIDL client of the add-on.
  */
-object LplBridge {
+object LplBridge : LplHost {
     private val _on = MutableStateFlow(false)
-    /** Whether the bridge is on now (collected by the screens). */
-    val enabled: StateFlow<Boolean> = _on.asStateFlow()
+    override val enabled: StateFlow<Boolean> = _on.asStateFlow()
 
     /** Whether the bridge is on (for code that does not collect). */
     val on: Boolean get() = _on.value
 
     private var arrivals: Job? = null
 
+    override var onArrived: ((File, String) -> Unit)? = null
+
+    private val agent: LplAgent get() = LplLocal.agent
+
     /**
      * At the app's start: the setting, written once for an install from before P8h (on when a server is set up, so an
      * existing setup keeps working; a fresh install is off).
      */
     @Synchronized
-    fun init() {
+    override fun init() {
         val prefs = AppHost.settings.values.value
-        val hasServer = runCatching { AppHost.servers.list().isNotEmpty() }.getOrDefault(false)
+        val hasServer = runCatching { LplLocal.servers.list().isNotEmpty() }.getOrDefault(false)
         if (prefs.lplBridge == null) runCatching { AppHost.settings.update { it.copy(lplBridge = hasServer) } }
         _on.value = AppHost.settings.values.value.lplBridgeOn(hasServer)
         if (_on.value) collectArrivals()
     }
 
-    /** Settings › add-ons › "LightPhotoLibrary bridge". Throws [java.io.IOException] when the setting cannot be stored. */
     @Synchronized
-    fun setOn(on: Boolean) {
+    override fun setOn(on: Boolean) {
         AppHost.settings.update { it.copy(lplBridge = on) }
         _on.value = on
-        if (on) { collectArrivals(); AppHost.foreground() } else { arrivals?.cancel(); arrivals = null; AppHost.bridgeOff() }
+        if (on) { collectArrivals(); AppHost.foreground() } else { arrivals?.cancel(); arrivals = null; LplLocal.bridgeOff() }
     }
-
-    // ------------------------------------------------------------------ item 3: arrivals
-
-    private val _arrivedOutside = MutableStateFlow<Set<String>>(emptySet())
-    /** Brief P8h item 3: photos (paths) that arrived while outside the lighttable's collection, until "show them" or "not now". */
-    val arrivedOutside: StateFlow<Set<String>> = _arrivedOutside.asStateFlow()
 
     private fun collectArrivals() {
         if (arrivals?.isActive == true) return
         arrivals = AppEngine.scope.launch {
-            AppHost.agent.arrivals.collect { (o, id) -> arrived(o, id) }
+            agent.arrivals.collect { (o, id) -> onArrived?.invoke(LplLocal.work.folder(o, id), o.key) }
         }
     }
 
-    /** A photo's original is on the phone: index its folder now; note it when the lighttable's collection does not show it. */
-    private fun arrived(o: ServerOrigin, id: Long) {
-        AppLibrary.arrived(AppHost.work.folder(o, id), o.key) { rows ->
-            val c = AppHost.lighttable.state.value.collection
-            val outside = rows.filter { it.version == 0 && !c.matches(it) }.map { it.path }
-            if (outside.isNotEmpty()) _arrivedOutside.update { it + outside }
+    // ------------------------------------------------------------------ the lighttable (brief P8h items 1 and 2)
+
+    override val status: StateFlow<LplStatus> by lazy {
+        val a = agent
+        merge(a.photos, a.lastError, a.retrying, AppHost.online, a.settings.autoSync, a.batches, a.progress, a.steps, _on)
+            .map { compute() }
+            .stateIn(AppEngine.scope, SharingStarted.Eagerly, LplStatus())
+    }
+
+    private fun compute(): LplStatus {
+        if (!on) return LplStatus()
+        val a = agent
+        val photos = a.photos.value
+        val downloads = a.progress.value
+        val incoming = incoming(a.batches.value, downloads, photos)
+        val outgoing = outgoing(a.steps.value, photos)
+        val errors = a.lastError.value
+        val autoSync = a.settings.autoSync.value
+        val line = LplLocal.servers.list().firstOrNull()?.let { srv ->
+            val mine = photos.filter { it.server == srv.origin }
+            val waiting = mine.count { a.isDirty(it) || it.status == PhotoStatus.DIRTY || it.previewPending }
+            val conn = LinkWords.connection(errors[srv.origin], srv.origin in errors, a.retrying.value[srv.origin], AppHost.online.value,
+                workWaiting = waiting > 0 || a.queuedExports() > 0 || mine.any { it.status == PhotoStatus.DOWNLOADING })
+            LplModuleLine(
+                SyncWords.serverLine(srv.deviceName, if (srv.keyRevoked) LinkWords.KEY_REVOKED else conn, waiting, autoSync),
+                if (srv.keyRevoked) LplLineAction.ENTER_PASSWORD else LplLineAction.SYNC_NOW,
+                srv.keyRevoked || mine.isNotEmpty(),
+                // brief P8g item 2: the status dot
+                when {
+                    srv.keyRevoked || errors[srv.origin] != null -> LplState.PROBLEM
+                    waiting > 0 -> LplState.WAITING
+                    else -> LplState.OK
+                },
+            )
         }
+        return LplStatus(
+            line = line, incoming = incoming, outgoing = outgoing,
+            notSynced = photos.count { a.isDirty(it) || it.status == PhotoStatus.DIRTY },
+            waiting = photos.filter { a.isDirty(it) }.map { LplLocal.work.raw(it).path }.toSet(),
+            arriving = arrivingTiles(incoming, downloads, photos),
+        )
     }
-
-    /** "show them": the collection becomes LightPhotoLibrary's photos (every server). */
-    fun showArrived() {
-        AppHost.lighttable.setCollection(Collection(CollectionRule(CollectionKind.LPL, CollectionRule.LPL_ANY)))
-        _arrivedOutside.value = emptySet()
-    }
-
-    fun dismissArrived() { _arrivedOutside.value = emptySet() }
-
-    /** "N photos arrived from LightPhotoLibrary · they aren't in the current collection"; null when none waits. */
-    fun bannerText(n: Int): String? = if (n <= 0) null else
-        "$n photo${if (n == 1) "" else "s"} arrived from LightPhotoLibrary · ${if (n == 1) "it isn't" else "they aren't"} in the current collection"
-
-    // ------------------------------------------------------------------ items 1 and 2: what the lighttable shows
 
     /** when each download was first seen, and its bytes then (for the estimate of the time left) */
     private val firstSeen = java.util.concurrent.ConcurrentHashMap<Pair<ServerOrigin, Long>, Pair<Long, Long>>()
 
     /** Brief P8h item 1: the incoming part from the batches of every server; null when no batch is running or just stopped. */
-    fun incoming(batches: Map<ServerOrigin, BatchView>, progress: Map<Pair<ServerOrigin, Long>, app.dtandroid.lpl.Progress>,
+    fun incoming(batches: Map<ServerOrigin, BatchView>, progress: Map<Pair<ServerOrigin, Long>, Progress>,
                  records: List<PhotoRecord>, now: Long = System.currentTimeMillis()): LplIncoming? {
         firstSeen.keys.retainAll(progress.keys)
         for ((k, p) in progress) firstSeen.putIfAbsent(k, now to p.done)
@@ -132,16 +170,8 @@ object LplBridge {
             LplOutgoing(r.filename, s.step, s.progress?.toFloat())
         }
 
-    /** Brief P8h item 2: the strip while something moves; null when the setting is off or nothing runs. */
-    fun strip(show: Boolean, incoming: LplIncoming?, outgoing: List<LplOutgoing>): LplStrip? {
-        if (!show) return null
-        val line = lplStripLine(incoming, outgoing.size) ?: return null
-        val fraction = incoming?.takeIf { it.running }?.fraction ?: outgoing.firstOrNull()?.fraction
-        return LplStrip(line, fraction)
-    }
-
     /** Brief P8h item 2: tiles for the photos being copied now, and one for those still waiting in the batch. */
-    fun arrivingTiles(incoming: LplIncoming?, progress: Map<Pair<ServerOrigin, Long>, app.dtandroid.lpl.Progress>,
+    fun arrivingTiles(incoming: LplIncoming?, progress: Map<Pair<ServerOrigin, Long>, Progress>,
                       records: List<PhotoRecord>): List<ArrivingTile> {
         if (incoming == null || !incoming.running) return emptyList()
         val now = progress.mapNotNull { (k, p) ->
@@ -153,9 +183,213 @@ object LplBridge {
         return now + if (waiting > 0) listOf(ArrivingTile("$waiting more", null)) else emptyList()
     }
 
-    /** The module's line with its parts (the status line, its action and dot are made by the lighttable page as before). */
-    fun line(base: LplLine, incoming: LplIncoming?, outgoing: List<LplOutgoing>, notSynced: Int): LplLine =
-        base.copy(incoming = incoming, outgoing = outgoing, notSynced = notSynced)
+    override fun isLpl(item: SeriesItem): Boolean = LplLocal.lplPhotoOf(item) != null
+
+    override fun syncNow(items: List<SeriesItem>) {
+        val photos = items.mapNotNull { LplLocal.lplPhotoOf(it) }.distinct()
+        if (photos.isEmpty()) return
+        for ((o, id) in photos) agent.clearNote(o, id)
+        AppEngine.scope.launch {
+            for ((o, id) in photos) runCatching { agent.sync(o, id) }
+            if (agent.pending().isNotEmpty()) SyncJob.schedule(AppHost.app)
+        }
+    }
+
+    override fun syncAll() {
+        AppEngine.scope.launch { if (!agent.syncPending()) SyncJob.schedule(AppHost.app) }
+    }
+
+    override fun stopIncoming() { agent.stopBatches() }
+
+    override suspend fun remove(item: SeriesItem, evenUnsynced: Boolean): LplRemove? {
+        val (o, id) = LplLocal.lplPhotoOf(item) ?: return null
+        return when (runCatching { agent.remove(o, id, evenUnsynced) }.getOrNull()) {
+            LplAgent.RemoveResult.Removed -> { LplLocal.removedHere(o, id); LplRemove.REMOVED }
+            LplAgent.RemoveResult.Unsynced -> LplRemove.UNSYNCED
+            LplAgent.RemoveResult.OpenInDarkroom -> LplRemove.OPEN_IN_DARKROOM
+            null -> LplRemove.FAILED
+        }
+    }
+
+    override fun edited(item: SeriesItem) {
+        LplLocal.lplPhotoOf(item)?.let { (o, id) -> LplLocal.syncLater(o, id) }
+    }
+
+    override fun photoRoots(): List<Pair<File, String>> =
+        LplLocal.work.root.listFiles().orEmpty().filter { it.isDirectory }.map { it to it.name }
+
+    override fun photosOnPhone(): List<SeriesItem> =
+        agent.photos.value.filter { LplLocal.work.hasRaw(it) }.map { LplLocal.itemFor(it.server, it.id) }
+
+    // ------------------------------------------------------------------ settings
+
+    override fun servers(): List<ServerLine> {
+        val photos = agent.photos.value
+        return LplLocal.servers.list().map { srv ->
+            ServerLine(srv.origin.url, srv.origin.url.substringAfter("://"),
+                "this device: ${srv.deviceName}" + (if (srv.keyRevoked) " · ${LinkWords.KEY_REVOKED}" else "") +
+                    " · ${photos.count { it.server == srv.origin }} photos on this phone")
+        }
+    }
+
+    override fun hasServer(): Boolean = runCatching { LplLocal.servers.list().isNotEmpty() }.getOrDefault(false)
+
+    override val autoSync: StateFlow<Boolean> get() = agent.settings.autoSync
+
+    /** Brief P2i: switched on again, what waited is sent now and the background job takes over the rest. */
+    override fun setAutoSync(on: Boolean) {
+        agent.settings.setAutoSync(on)
+        if (on) AppEngine.scope.launch {
+            if (agent.pending().isNotEmpty() && agent.syncPendingAutomatically() == false) SyncJob.schedule(AppHost.app)
+        }
+    }
+
+    // ------------------------------------------------------------------ the darkroom
+
+    /** Brief P3f, P9a: with the bridge off a photo's versions show as local ones and "set as cover" is not offered. */
+    override val versions: VersionHost = object : VersionHost {
+        override fun canMake(item: SeriesItem) = LplLocal.Versions.canMake(item)
+        override fun syncOf(item: SeriesItem, n: Int) = if (!on) VersionSync.LOCAL else LplLocal.Versions.syncOf(item, n)
+        override fun made(item: SeriesItem, n: Int) = LplLocal.Versions.made(item, n)
+        override suspend fun delete(item: SeriesItem, n: Int) = LplLocal.Versions.delete(item, n)
+        override fun cover(item: SeriesItem) = if (!on) 0 else LplLocal.Versions.cover(item)
+        override fun canSetCover(item: SeriesItem) = on && LplLocal.Versions.canSetCover(item)
+        override suspend fun setCover(item: SeriesItem, n: Int) =
+            if (!on) "the LightPhotoLibrary bridge is off (settings › add-ons)" else LplLocal.Versions.setCover(item, n)
+    }
+
+    override val source: PhotoSource get() = LplLocal.Source
+
+    override val luts: LutHost = object : LutHost {
+        override val folder get() = agent.luts.folder
+        override fun pickFromPhone(subfolder: String) { AppHost.pickLuts?.invoke(subfolder) }
+        override fun onServer(path: String) = on && agent.luts.onServer(path) != null
+        override suspend fun fetch(path: String) = if (!on) "the LightPhotoLibrary bridge is off (settings › add-ons)" else agent.luts.fetch(path)
+    }
+
+    override fun attachDarkroom(c: DarkroomController) = LplLocal.attachDarkroom(c)
+
+    override fun photoFolder(item: SeriesItem): File? = LplLocal.photoFolder(item)
+
+    override fun writeIfHeld(item: SeriesItem, what: String, write: (File) -> Unit) = LplLocal.writeHeld(item, what, write)
+
+    /** Brief P8b section 5: the open photo's sync state for the file menu. */
+    override fun syncText(item: SeriesItem): String? {
+        if (!on) return null
+        val (o, id) = LplLocal.lplPhotoOf(item) ?: return null
+        val r = agent.record(o, id) ?: return "not on this phone"
+        return when {
+            r.readOnly -> UserText.NEWER_DARKTABLE
+            AppHost.controller.state.value.lastEdit == SyncWords.NOT_SYNCED_HERE || agent.isDirty(r) -> "not synced yet"
+            r.status == PhotoStatus.SYNCED -> "synced"
+            else -> statusLine(r, null)
+        }
+    }
+
+    override suspend fun syncOne(item: SeriesItem): String {
+        val (o, id) = LplLocal.lplPhotoOf(item) ?: return "this photo is not from LightPhotoLibrary"
+        val outcome = agent.sync(o, id)
+        val r = agent.record(o, id)
+        if (outcome == SyncOutcome.WAITING) SyncJob.schedule(AppHost.app)
+        return when (outcome) {
+            SyncOutcome.SYNCED -> if (r?.previewPending == true) "synced; the preview follows when you leave the photo" else "synced"
+            SyncOutcome.WAITING -> "waiting to sync: ${r?.error ?: "not reachable"}"
+            SyncOutcome.READ_ONLY -> "edited with a newer darktable: never sent back"
+            SyncOutcome.FAILED -> r?.error ?: "not synced"
+            SyncOutcome.NOT_HELD -> "not on this phone"
+        }
+    }
+
+    /**
+     * Brief P3k: the photo's sync goes on if the app leaves the screen right after "done": the sync service is started
+     * now, while the activity is visible, and counts this hand-over as work until it ends.
+     */
+    override fun leavingDarkroom(item: SeriesItem?): AutoCloseable {
+        val handing = on && agent.autoSync && item?.let { LplLocal.lplPhotoOf(it) } != null
+        if (handing) LplLocal.handOverStarted()
+        LplLocal.startSyncIfNeeded()
+        return AutoCloseable { if (handing) LplLocal.handOverEnded() }
+    }
+
+    /** Brief P2e: previews that waited for the engine can be made now; brief P2i: not with automatic syncing off. */
+    override suspend fun afterDarkroom() {
+        if (on && agent.pending().isNotEmpty()) agent.syncPendingAutomatically()
+    }
+
+    override fun foreground() {
+        LplLocal.foreground()
+        if (on) LplLocal.runKeptJobs()
+    }
+
+    /** Brief P3k: started while the activity is still visible (Android 12 and later refuse it from the background). */
+    override fun pausing() { LplLocal.startSyncIfNeeded() }
+
+    override fun background() = LplLocal.background()
+
+    // ------------------------------------------------------------------ export (brief P3i, R18)
+
+    override suspend fun sendExport(item: SeriesItem, name: String, file: File, progress: (Float) -> Unit): Delivered {
+        // brief P8h item 6: nothing goes to LightPhotoLibrary while its bridge add-on is off
+        if (!on) throw IOException("the LightPhotoLibrary bridge is off (settings › add-ons)")
+        val (origin, id) = LplLocal.lplPhotoOf(item) ?: throw IOException("this photo is not from LightPhotoLibrary")
+        return when (val r = agent.sendExport(origin, id, item.version, name, file, progress)) {
+            is LplAgent.ExportOutcome.Sent -> Delivered(r.path)
+            LplAgent.ExportOutcome.Queued -> Delivered("waiting for the next sync", queued = true)
+        }
+    }
+
+    /** LightPhotoLibrary is on offer for a photo of a server whose last heartbeat answer says `exports`; not listed with the bridge off. */
+    override fun exportOffer(item: SeriesItem?): LplOffer {
+        if (!on) return LplOffer.Hidden
+        val (origin, _) = item?.let { LplLocal.lplPhotoOf(it) } ?: return LplOffer.Unavailable("this photo did not come from LightPhotoLibrary")
+        if (LplLocal.servers.get(origin) == null) return LplOffer.Unavailable("its server is no longer in the list")
+        return when (agent.receivesExports(origin)) {
+            true -> LplOffer.Available
+            false -> LplOffer.Unavailable("this server cannot receive exports yet: update LightPhotoLibrary")
+            null -> LplOffer.Unavailable("the server has not answered yet: try again in a moment")
+        }
+    }
+
+    override val exportOfferChanges: Flow<Int> get() = merge(agent.capsChanged, _on.map { if (it) 1 else 0 })
+
+    override fun webAddress(item: SeriesItem): String? =
+        LplLocal.lplPhotoOf(item)?.let { (o, id) -> "${o.url}/?photo=$id" }
+
+    /**
+     * The status in plain words, one line, with the contract's state behind it (brief P2e item 3, P2f item 5):
+     * a step that runs (R16) says what happens now.
+     */
+    internal fun statusLine(r: PhotoRecord, p: Progress?, step: Step? = null, autoSync: Boolean = agent.autoSync): String {
+        val dirty = agent.isDirty(r)
+        step?.let { st ->
+            val pct = st.progress?.let { String.format(Locale.ROOT, " %d %%", (it * 100).toInt()) } ?: ""
+            return when (st.step) {
+                Step.DOWNLOADING -> "downloading$pct"
+                Step.SENDING_EDIT -> "syncing: sending the edit"
+                Step.RENDERING_PREVIEW -> "syncing: making the preview"
+                Step.SENDING_PREVIEW -> "syncing: sending the preview"
+                else -> st.step
+            }
+        }
+        val words = when (r.status) {
+            PhotoStatus.DOWNLOADING -> if (p != null) LplLocal.progressText("", p.done, p.total).replace("downloading … ", "downloading ")
+                                       else "download not complete · continues when you open it"
+            PhotoStatus.OPENING, PhotoStatus.READY -> "ready to edit"
+            PhotoStatus.EDITING -> "open in the darkroom"
+            // brief P2i: with automatic sync off nothing waits: the edit stays here until "sync now"
+            PhotoStatus.DIRTY -> if (autoSync) UserText.WAITING else SyncWords.NOT_SYNCED_HERE
+            PhotoStatus.SYNCING -> "syncing"
+            PhotoStatus.SYNCED -> if (dirty) (if (autoSync) UserText.WAITING else SyncWords.NOT_SYNCED_HERE)
+                                  else "synced" + if (r.previewPending) " · preview still to send" else ""
+            PhotoStatus.ERROR -> "error"
+        }
+        val extra = when {
+            r.readOnly -> UserText.NEWER_DARKTABLE
+            r.error.isNotEmpty() && r.status != PhotoStatus.SYNCED -> r.error
+            else -> null
+        }
+        return if (extra != null) "$words · $extra" else words
+    }
 
     /** brief P8h item 1: an estimate of the time left is shown only after a few seconds of copying */
     private const val ETA_AFTER_S = 3.0
