@@ -32,7 +32,7 @@ class P8hDeleteTest {
         scanner = LibraryScanner(index, ExifReader { null })
     }
 
-    @After fun close() = db.close()
+    @After fun close() { if (::db.isInitialized) db.close() }
 
     private fun photo(dir: File, name: String): File = File(dir, name).apply { parentFile.mkdirs(); writeBytes(ByteArray(16) { 1 }) }
 

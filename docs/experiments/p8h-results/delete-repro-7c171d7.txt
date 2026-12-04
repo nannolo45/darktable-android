@@ -1,0 +1,18 @@
+# P8h item 4: P8hDeleteTest on commit 7c171d7 (the old delete loop), CI run 47332511483 (p2b-real-engine, job apk)
+# lines from the job log; timestamps removed
+[36;1m    :engine-api:test :schema:test :ui-theme:testDebugUnitTest :darkroom:testDebugUnitTest :lpl:test :library:test $DTA_KEYSTORE_ARG :app:assembleDebug 2>&1 | tee /tmp/tests.log[0m
+> Task :library:testClasses
+> Task :library:test
+P8hDeleteTest > onePhotoRefusedNamesIt FAILED
+    kotlin.UninitializedPropertyAccessException at P8hDeleteTest.kt:35
+P8hDeleteTest > everyPhotoIsProcessedAndRefusalsAreCollected FAILED
+    java.lang.AssertionError at P8hDeleteTest.kt:72
+P8hDeleteTest > deletedPhotosAreNotBackAfterTheAppOpensAgain FAILED
+    java.lang.AssertionError at P8hDeleteTest.kt:91
+29 tests completed, 3 failed
+> Task :library:test FAILED
+Execution failed for task ':library:test'.
+library      app.dtandroid.library.P8hDeleteTest                                    tests   4  failed  3  errors  0  skipped  0
+FAILED library: app.dtandroid.library.P8hDeleteTest.onePhotoRefusedNamesIt: kotlin.UninitializedPropertyAccessException: lateinit property db has not been initialized
+FAILED library: app.dtandroid.library.P8hDeleteTest.everyPhotoIsProcessedAndRefusalsAreCollected: java.lang.AssertionError: expected:<[DSC_1.NEF, IMG_0002.CR2, IMG_0002.CR2, IMG_0004.CR2, IMG_0005.CR2]> but was:<[DSC_1.NEF]>
+FAILED library: app.dtandroid.library.P8hDeleteTest.deletedPhotosAreNotBackAfterTheAppOpensAgain: java.lang.AssertionError: expected:<[IMG_0001.CR2]> but was:<[DSC_1.NEF, IMG_0001.CR2, IMG_0002.CR2, IMG_0002.CR2, IMG_0003.CR2, IMG_0004.CR2, IMG_0005.CR2]>

@@ -21,7 +21,7 @@ class P8hLplAddonTest {
     @Test fun bridgeSettingMigratesOlderInstallsAndIsKept() {
         val f = File(tmp.root, "settings/app.json")
         // an install from before P8h: no value stored; on only where a server is set up
-        f.parentFile.mkdirs(); f.writeText("""{"interface":"darktable"}""")
+        f.parentFile!!.mkdirs(); f.writeText("""{"interface":"darktable"}""")
         val old = AppSettings(f).values.value
         assertNull(old.lplBridge)
         assertTrue(old.lplBridgeOn(hasServer = true))
