@@ -1,0 +1,221 @@
+l1_linkDownloadDarkroomChangeDoneSync(app.dtandroid.real.LplScenarioTest): java.lang.AssertionError: timed out: darkroom with the photo open
+
+## darkroom scheduler
+lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+
+## timeline
++0 ms	darkroom: open mire1.cr2 asked
++1 ms	darkroom: engine open start
++269 ms	darkroom: engine open end
++306 ms	darkroom: preview render start (1024 px)
++505 ms	darkroom: preview rendered 1024x681 in 199 ms
++505 ms	darkroom: preview shown
++1022 ms	darkroom: preview render start (1024 px)
++1210 ms	darkroom: preview rendered 1024x681 in 187 ms
++1210 ms	darkroom: preview shown
++1256 ms	darkroom: preview render start (1024 px)
++1477 ms	darkroom: open mire1.cr2 asked
++1478 ms	darkroom: engine open start
++1599 ms	darkroom: engine open end
++1631 ms	darkroom: preview render start (1080 px)
++1785 ms	darkroom: preview rendered 1080x719 in 154 ms
++1785 ms	darkroom: preview shown
++1797 ms	darkroom: region render start (978x1358 at scale 1.000)
++1926 ms	darkroom: region shown
++1930 ms	darkroom: preview render start (1080 px)
++1943 ms	darkroom: preview rendered 1080x719 in 12 ms
++1943 ms	darkroom: preview shown
++1956 ms	darkroom: region render start (978x1358 at scale 1.000)
++1963 ms	darkroom: region render cancelled
++2357 ms	darkroom: preview render start (1080 px)
++2438 ms	darkroom: preview rendered 1080x719 in 80 ms
++2438 ms	darkroom: preview shown
++2446 ms	darkroom: region render start (978x1358 at scale 1.000)
++2519 ms	darkroom: region shown
++2828 ms	darkroom: open mire1.cr2 asked
++2840 ms	darkroom: engine open start
++3058 ms	darkroom: engine open end
++3111 ms	darkroom: preview render start (1024 px)
++10767 ms	darkroom: preview render start (1024 px)
++11917 ms	styles: 534 read in 150 ms
+
+## threads
+"Signal Catcher" WAITING
+"HeapTaskDaemon" WAITING
+"ReferenceQueueDaemon" WAITING
+    at java.lang.Object.wait(Native Method)
+    at java.lang.Object.wait(Object.java:442)
+    at java.lang.Object.wait(Object.java:568)
+    at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+    at java.lang.Daemons$Daemon.run(Daemons.java:140)
+    at java.lang.Thread.run(Thread.java:1012)
+"FinalizerDaemon" WAITING
+    at java.lang.Object.wait(Native Method)
+    at java.lang.Object.wait(Object.java:442)
+    at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+    at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+    at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+    at java.lang.Daemons$Daemon.run(Daemons.java:140)
+    at java.lang.Thread.run(Thread.java:1012)
+"FinalizerWatchdogDaemon" WAITING
+    at java.lang.Object.wait(Native Method)
+    at java.lang.Object.wait(Object.java:442)
+    at java.lang.Object.wait(Object.java:568)
+    at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+    at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+    at java.lang.Daemons$Daemon.run(Daemons.java:140)
+    at java.lang.Thread.run(Thread.java:1012)
+"Jit thread pool worker thread 0" RUNNABLE
+"Profile Saver" RUNNABLE
+"main" RUNNABLE
+    at kotlin.ResultKt.createFailure(Unknown Source:0)
+    at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:38)
+    at kotlinx.coroutines.DispatchedTaskKt.resume(DispatchedTask.kt:233)
+    at kotlinx.coroutines.DispatchedTaskKt.resumeUnconfined(DispatchedTask.kt:175)
+    at kotlinx.coroutines.DispatchedTaskKt.dispatch(DispatchedTask.kt:147)
+    at kotlinx.coroutines.CancellableContinuationImpl.dispatchResume(CancellableContinuationImpl.kt:470)
+    at kotlinx.coroutines.CancellableContinuationImpl.cancel(CancellableContinuationImpl.kt:214)
+    at kotlinx.coroutines.CancellableContinuationImpl.parentCancelled$kotlinx_coroutines_core(CancellableContinuationImpl.kt:221)
+    at kotlinx.coroutines.ChildContinuation.invoke(CancellableContinuationImpl.kt:698)
+    at kotlinx.coroutines.JobSupport.notifyCancelling(JobSupport.kt:1604)
+    at kotlinx.coroutines.JobSupport.tryMakeCancelling(JobSupport.kt:826)
+    at kotlinx.coroutines.JobSupport.makeCancelling(JobSupport.kt:786)
+    at kotlinx.coroutines.JobSupport.cancelImpl$kotlinx_coroutines_core(JobSupport.kt:702)
+    at kotlinx.coroutines.JobSupport.cancelInternal(JobSupport.kt:663)
+    at kotlinx.coroutines.JobSupport.cancel(JobSupport.kt:648)
+    at kotlinx.coroutines.Job$DefaultImpls.cancel$default(Job.kt:207)
+    at androidx.compose.ui.platform.WindowRecomposerPolicy$createAndInstallWindowRecomposer$1.onViewDetachedFromWindow(WindowRecomposer.android.kt:254)
+    at android.view.View.dispatchDetachedFromWindow(View.java:21433)
+    at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3957)
+    at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+    at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+    at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+    at android.view.ViewRootImpl.dispatchDetachedFromWindow(ViewRootImpl.java:5384)
+    at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8815)
+    at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+    at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+    at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+    at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+    at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+    at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+    at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+    at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+    at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+    at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+    at android.os.Handler.dispatchMessage(Handler.java:106)
+    at android.os.Looper.loopOnce(Looper.java:201)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.app.ActivityThread.main(ActivityThread.java:7924)
+    at java.lang.reflect.Method.invoke(Native Method)
+    at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+"binder:3469_1" RUNNABLE
+"binder:3469_2" RUNNABLE
+"binder:3469_3" RUNNABLE
+"Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+    at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+    at java.lang.Thread.getStackTrace(Thread.java:1841)
+    at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+    at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+    at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+    at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+    at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+    at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+    at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+    at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+    at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+    at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+    at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+    at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+    at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+    at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+    at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+    at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+    at org.junit.runners.Suite.runChild(Suite.java:128)
+    at org.junit.runners.Suite.runChild(Suite.java:27)
+    at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+    at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+    at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+    at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+    at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+    at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+    at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+    at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+    at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+    at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+    at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+    at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+"DefaultDispatcher-worker-1" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"DefaultDispatcher-worker-2" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"DefaultDispatcher-worker-3" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"dt-engine" WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+    at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+    at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+    at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+    at java.lang.Thread.run(Thread.java:1012)
+"InstrumentationConnectionThread" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.os.HandlerThread.run(HandlerThread.java:67)
+"RenderThread" RUNNABLE
+"DefaultDispatcher-worker-4" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"hwuiTask0" RUNNABLE
+"hwuiTask1" RUNNABLE
+"ConnectivityThread" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.os.HandlerThread.run(HandlerThread.java:67)
+"queued-work-looper" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.os.HandlerThread.run(HandlerThread.java:67)
+"binder:3469_4" RUNNABLE
+"DefaultDispatcher-worker-5" TIMED_WAITING
+    at jdk.internal.misc.Unsafe.park(Native Method)
+    at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+    at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+"UiAutomation" RUNNABLE
+    at android.os.MessageQueue.nativePollOnce(Native Method)
+    at android.os.MessageQueue.next(MessageQueue.java:335)
+    at android.os.Looper.loopOnce(Looper.java:161)
+    at android.os.Looper.loop(Looper.java:288)
+    at android.os.HandlerThread.run(HandlerThread.java:67)
