@@ -89,11 +89,11 @@ internal fun L1Panel(
 internal fun BackRow(label: String, onClick: () -> Unit) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.l1.backRow).clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "back to $label" }.padding(horizontal = DtTheme.space.panel),
+        Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "back to $label" }.padding(horizontal = DtTheme.space.page),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtIconImage(DtIcon.Back, null, c.accent, DtTheme.sizes.icon)
-        DtText(label, DtTheme.type.label, c.accent, Modifier.padding(start = DtTheme.space.xs))
+        DtText(label, DtTheme.type.label, c.accent, Modifier.padding(start = DtTheme.space.s1))
     }
 }

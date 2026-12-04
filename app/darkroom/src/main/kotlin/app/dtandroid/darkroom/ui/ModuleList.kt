@@ -86,7 +86,7 @@ fun groupIcon(name: String): DtIcon =
 private fun TabFace(icon: DtIcon, name: String, description: String, col: androidx.compose.ui.graphics.Color) {
     Column(Modifier.semantics { contentDescription = description }, horizontalAlignment = Alignment.CenterHorizontally) {
         DtIconImage(icon, null, col, DtTheme.sizes.icon)
-        DtText(name, DtTheme.type.tiny, col, Modifier.padding(horizontal = DtTheme.space.xxs))
+        DtText(name, DtTheme.type.small, col, Modifier.padding(horizontal = DtTheme.space.hair))
     }
 }
 
@@ -95,11 +95,11 @@ private fun TabFace(icon: DtIcon, name: String, description: String, col: androi
 internal fun SearchLine(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.bg).padding(start = DtTheme.space.panel),
+        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.bg).padding(start = DtTheme.space.page),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
-        Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.m), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
             if (s.search.isEmpty()) DtText("search modules by name or tag", DtTheme.type.label, c.textMuted)
             BasicTextField(
                 value = s.search,
@@ -132,7 +132,7 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
         if (i >= 0) listState.animateScrollToItem(i + 1)
     }
     LazyColumn((if (l1) modifier.fillMaxSize() else modifier.fillMaxSize().background(DtTheme.colors.bg)), state = listState) {
-        item { Spacer(Modifier.height(DtTheme.space.xxs)) }
+        item { Spacer(Modifier.height(DtTheme.space.hair)) }
         if (s.group == GroupTab.Quick && s.search.isEmpty() && s.forceShow == null) {
             item { QuickPanel(controller, s, live, flat = l1) }
         } else {
@@ -145,14 +145,14 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
                         else -> "No module in this group."
                     },
                     DtTheme.type.label, DtTheme.colors.textMuted,
-                    Modifier.padding(horizontal = DtTheme.space.xxl, vertical = DtTheme.space.xxxl), maxLines = 3,
+                    Modifier.padding(horizontal = DtTheme.space.s4, vertical = DtTheme.space.s5), maxLines = 3,
                 )
             }
             items(mods, key = { "${it.op}/${it.priority}" }) { m ->
                 ModuleBlock(controller, s, live, m, tablet, l1)
             }
         }
-        item { Spacer(Modifier.height(DtTheme.space.xxl)) }
+        item { Spacer(Modifier.height(DtTheme.space.s4)) }
     }
 }
 
@@ -207,7 +207,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
                 modifier = Modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (m.enabled) "on" else "off" },
             )
         } else {
-            Spacer(Modifier.width(DtTheme.space.panel))
+            Spacer(Modifier.width(DtTheme.space.page))
         }
         Row(
             Modifier.weight(1f).height(DtTheme.sizes.moduleHeader)
@@ -217,7 +217,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
         ) {
             DtText(m.name, DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim, Modifier.weight(1f, fill = false))
             if (m.instanceName.isNotEmpty()) {
-                DtText(m.instanceName, DtTheme.type.moduleName, c.textDim, Modifier.padding(start = DtTheme.space.s))
+                DtText(m.instanceName, DtTheme.type.moduleName, c.textDim, Modifier.padding(start = DtTheme.space.s2))
             }
         }
         // brief P3d: the module has a mask (also when closed); a tap opens the masks tab
@@ -231,7 +231,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
         }
         if (chevron) {
             DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon,
-                Modifier.padding(start = DtTheme.space.xs, end = DtTheme.space.panel).rotate(if (open) CHEVRON_OPEN else CHEVRON_CLOSED))
+                Modifier.padding(start = DtTheme.space.s1, end = DtTheme.space.page).rotate(if (open) CHEVRON_OPEN else CHEVRON_CLOSED))
         }
     }
 }
@@ -266,13 +266,13 @@ private fun InstancesMenuInline(controller: DarkroomController, s: DarkroomState
     val c = DtTheme.colors
     Column(
         Modifier.fillMaxWidth()
-            .padding(start = DtTheme.space.menuIndent, end = DtTheme.space.m, bottom = DtTheme.space.s, top = DtTheme.space.xxs)
+            .padding(start = DtTheme.space.menuIndent, end = DtTheme.space.s2, bottom = DtTheme.space.s2, top = DtTheme.space.hair)
             .background(c.bg).border(DtTheme.sizes.border, c.border),
     ) {
         for (it in instanceMenu(controller, s, m)) {
             Box(
-                Modifier.fillMaxWidth().height(DtTheme.sizes.menuItem).clickable(enabled = it.enabled, role = Role.Button, onClick = it.run)
-                    .padding(horizontal = DtTheme.space.xl),
+                Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(enabled = it.enabled, role = Role.Button, onClick = it.run)
+                    .padding(horizontal = DtTheme.space.s3),
                 contentAlignment = Alignment.CenterStart,
             ) { DtText(it.label, DtTheme.type.body, if (it.enabled) c.textStrong else c.textDisabled) }
         }
@@ -294,15 +294,15 @@ private fun QuickPanel(controller: DarkroomController, s: DarkroomState, live: M
     Column(Modifier.fillMaxWidth()) {
         if (blocks.isEmpty()) DtText(
             "The quick access panel of this layout is empty. Add widgets in \"manage module layouts\" (the menu at the end of the tabs).",
-            DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(horizontal = sp.xxl, vertical = sp.xxxl), maxLines = 4,
+            DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(horizontal = sp.s4, vertical = sp.s5), maxLines = 4,
         )
         for (b in blocks) {
             if (!flat) QuickHeader(controller, s, b)
             val bg = if (flat) Modifier else Modifier.background(DtTheme.colors.panel)
-            Column(Modifier.fillMaxWidth().then(bg).padding(start = sp.panel, end = sp.panel, top = sp.xs, bottom = sp.s)) {
+            Column(Modifier.fillMaxWidth().then(bg).padding(start = sp.page, end = sp.page, top = sp.s1, bottom = sp.s2)) {
                 if (b.severalInstances) DtText(
                     "this quick access widget is disabled as there are multiple instances of this module present. Please use the full module to access this widget...",
-                    DtTheme.type.tiny, DtTheme.colors.textMuted, Modifier.padding(vertical = sp.xs), maxLines = 3,
+                    DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 3,
                 )
                 val m = b.instance
                 for (e in b.entries) {
@@ -313,7 +313,7 @@ private fun QuickPanel(controller: DarkroomController, s: DarkroomState, live: M
                         continue
                     }
                     if (!controller.quickVisible(m, e)) continue
-                    if (flat) DtText(b.moduleName, DtTheme.type.tiny, DtTheme.colors.textDim, Modifier.alpha(dragFade() ?: 1f).padding(top = sp.xs))
+                    if (flat) DtText(b.moduleName, DtTheme.type.small, DtTheme.colors.textDim, Modifier.alpha(dragFade() ?: 1f).padding(top = sp.s1))
                     SingleControl(c, PanelContext(controller, s, live, ms, m, s.readOnly), e.label, disabled = b.severalInstances)
                 }
             }
@@ -326,7 +326,7 @@ private fun QuickHeader(controller: DarkroomController, s: DarkroomState, b: Dar
     val c = DtTheme.colors
     val m = b.instance
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.moduleHeader).background(c.header).padding(top = DtTheme.space.xxs),
+        Modifier.fillMaxWidth().height(DtTheme.sizes.moduleHeader).background(c.header).padding(top = DtTheme.space.hair),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (b.onOff != null && m != null && m.canSwitch) {
@@ -339,7 +339,7 @@ private fun QuickHeader(controller: DarkroomController, s: DarkroomState, b: Dar
                 modifier = Modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (m.enabled) "on" else "off" },
             )
         } else {
-            Spacer(Modifier.width(DtTheme.space.panel))
+            Spacer(Modifier.width(DtTheme.space.page))
         }
         DtText(b.moduleName, DtTheme.type.moduleName, if (m?.enabled == true) c.textStrong else c.textDim, Modifier.weight(1f))
         if (m != null) MaskIndicator(controller, s, m, b.moduleName) // brief P3d

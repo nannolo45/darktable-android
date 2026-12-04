@@ -227,9 +227,9 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
     val satLow = DtTheme.colors.curveSatLow
     val satHigh = DtTheme.colors.curveSatHigh
     val vc = LocalViewConfiguration.current
-    val insetDp = DtTheme.space.l
+    val insetDp = DtTheme.space.s3
     val touchDp = DtTheme.sizes.touch
-    val stripDp = DtTheme.space.s
+    val stripDp = DtTheme.space.s2
     val nowNodes by rememberUpdatedState(nodes)
     val nowParams by rememberUpdatedState(params)
     val nowView by rememberUpdatedState(view)
@@ -243,7 +243,7 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
     // saturation curve: the gradient strip under the graph (desktop: white at no saturation, purple at full)
     val strip = op == "satcurvergb"
 
-    Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), contentAlignment = Alignment.Center) {
         Box(
             Modifier.widthIn(max = graphSide()).fillMaxWidth().aspectRatio(1f).background(look.bg)
                 .semantics { contentDescription = "curve graph"; stateDescription = "${nodes.size} nodes" + if (view.zoom > 1.0) ", zoom ${"%.1f".format(view.zoom)}" else "" }
@@ -471,7 +471,7 @@ private fun LevelsEditor(ctx: PanelContext) {
     val look = graphLook()
     val tint = if (independent) listOf(DtTheme.colors.curveRed, DtTheme.colors.curveGreen, DtTheme.colors.curveBlue)[ch] else look.line
     val vc = LocalViewConfiguration.current
-    val insetDp = DtTheme.space.l
+    val insetDp = DtTheme.space.s3
     val touchDp = DtTheme.sizes.touch
     val nowLevels by rememberUpdatedState(levels)
     val lastTap = remember { mutableLongStateOf(0L) }
@@ -479,7 +479,7 @@ private fun LevelsEditor(ctx: PanelContext) {
     val darkFill = look.nodeFill
     val greyFill = DtTheme.colors.sliderFill
 
-    Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs)) {
+    Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) {
         Box(
             Modifier.fillMaxWidth().height(touchDp * 3).background(look.bg)
                 .semantics { contentDescription = "levels graph"; stateDescription = "black ${fmt(levels[0])}, grey ${fmt(levels[1])}, white ${fmt(levels[2])}" }
@@ -568,13 +568,13 @@ private fun ToneEqEditor(ctx: PanelContext) {
     val sigma = ToneEqMath.sigmaOf(params)
     val look = graphLook()
     val vc = LocalViewConfiguration.current
-    val insetDp = DtTheme.space.l
+    val insetDp = DtTheme.space.s3
     val nowGains by rememberUpdatedState(gains)
     val lastTap = remember { mutableLongStateOf(0L) }
     val editable = !ctx.readOnly
     val curve = remember(gains.toList(), sigma) { ToneEqMath.curve(gains, sigma, 64) }
 
-    Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs)) {
+    Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(EQ_ASPECT).background(look.bg)
                 .semantics { contentDescription = "tone equalizer graph" }
@@ -652,12 +652,12 @@ private fun ToneEqEditor(ctx: PanelContext) {
     Row(Modifier.fillMaxWidth()) {
         for (i in 0 until ToneEqMath.CHANNELS) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                DtText(if (i == ToneEqMath.CHANNELS - 1) "0" else "${i - 8}", DtTheme.type.tiny, if (i == active) DtTheme.colors.textBright else DtTheme.colors.textMuted)
+                DtText(if (i == ToneEqMath.CHANNELS - 1) "0" else "${i - 8}", DtTheme.type.small, if (i == active) DtTheme.colors.textBright else DtTheme.colors.textMuted)
             }
         }
     }
     val shown = if (active >= 0) "${if (active == 8) "0" else (active - 8).toString()} EV: ${"%+.2f".format(gains[active])} EV" else "drag a point up or down; +2 EV at the top, -2 EV at the bottom"
-    DtText(shown, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.xs), maxLines = 2)
+    DtText(shown, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 2)
 }
 
 private const val EQ_ASPECT = 2.1f

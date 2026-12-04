@@ -34,16 +34,16 @@ fun BatchProgress(
     val c = DtTheme.colors
     Column(
         modifier.fillMaxWidth().semantics { contentDescription = listOfNotNull(label, step).joinToString(": ") }
-            .padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs),
+            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             Column(Modifier.weight(1f)) {
                 DtText(label, DtTheme.type.body, c.textStrong)
                 step?.let { DtText(it, DtTheme.type.small, c.textMuted) }
             }
             onCancel?.let { DtTextButton(cancelLabel, it) }
         }
-        Box(Modifier.fillMaxWidth().padding(top = DtTheme.space.xs).height(DtTheme.sizes.progressLine).background(c.sliderTrack)) {
+        Box(Modifier.fillMaxWidth().padding(top = DtTheme.space.s1).height(DtTheme.sizes.progressLine).background(c.sliderTrack)) {
             Box(Modifier.fillMaxWidth(fraction?.coerceIn(0f, 1f) ?: INDETERMINATE_SHARE).height(DtTheme.sizes.progressLine).background(c.accent))
         }
     }

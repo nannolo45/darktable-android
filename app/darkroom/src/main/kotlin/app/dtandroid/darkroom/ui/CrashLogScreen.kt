@@ -35,21 +35,17 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
     val c = DtTheme.colors
     var asking by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
-        ) {
-            DtText("crash log", DtTheme.type.title, c.textStrong, Modifier.weight(1f))
+        DtTopBar(Modifier.padding(start = DtTheme.space.s3)) {
+            DtTopBarTitle("crash log")
             DtTextButton("copy", onCopy, enabled = entries.isNotEmpty(), compact = true)
             DtTextButton("clear", { asking = true }, enabled = entries.isNotEmpty(), compact = true)
             DtTextButton("back", onBack, compact = true)
         }
         Divider()
         if (asking) {
-            Column(Modifier.fillMaxWidth().background(c.header).padding(DtTheme.space.panel).semantics { contentDescription = "clear question" }) {
+            Column(Modifier.fillMaxWidth().background(c.header).padding(DtTheme.space.page).semantics { contentDescription = "clear question" }) {
                 DtText("Delete all ${entries.size} entries of the crash log?", DtTheme.type.label, c.textStrong, maxLines = 3)
-                Row(Modifier.padding(top = DtTheme.space.s), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+                Row(Modifier.padding(top = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                     DtTextButton("delete", { asking = false; onClear() })
                     DtTextButton("keep", { asking = false })
                 }
@@ -59,11 +55,11 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
         DtText(
             "Kept on this phone only; nothing is sent. Crashes of the app, of the engine, \"not responding\" stops, " +
                 "stops by Android for low memory, and engine errors the app showed. \"copy\" puts the text on the clipboard.",
-            DtTheme.type.small, c.textMuted, Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s), maxLines = 6,
+            DtTheme.type.small, c.textMuted, Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2), maxLines = 6,
         )
         if (entries.isEmpty()) {
             DtText("no entries", DtTheme.type.label, c.text,
-                Modifier.fillMaxWidth().padding(DtTheme.space.panel).semantics { contentDescription = "crash log empty" })
+                Modifier.fillMaxWidth().padding(DtTheme.space.page).semantics { contentDescription = "crash log empty" })
         } else {
             LazyColumn(Modifier.weight(1f).fillMaxWidth().semantics { contentDescription = "crash log entries: ${entries.size}" }) {
                 items(entries.asReversed(), key = { "${it.time}-${it.kind}-${it.text.hashCode()}" }) { e -> Entry(e) }
@@ -79,12 +75,12 @@ private fun Entry(e: CrashEntry) {
     val lines = e.text.trimEnd().lines()
     Column(
         Modifier.fillMaxWidth().clickable { open = !open }
-            .padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s),
+            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2),
     ) {
         DtText(CrashLog.heading(e), DtTheme.type.label, c.textStrong, maxLines = 2)
         DtText(
             (if (open) lines else lines.take(PREVIEW_LINES)).joinToString("\n"),
-            DtTheme.type.small, c.text, Modifier.fillMaxWidth().padding(top = DtTheme.space.xxs),
+            DtTheme.type.small, c.text, Modifier.fillMaxWidth().padding(top = DtTheme.space.hair),
             maxLines = if (open) Int.MAX_VALUE else PREVIEW_LINES,
         )
         if (!open && lines.size > PREVIEW_LINES) DtText("… ${lines.size - PREVIEW_LINES} more lines", DtTheme.type.small, c.textMuted)

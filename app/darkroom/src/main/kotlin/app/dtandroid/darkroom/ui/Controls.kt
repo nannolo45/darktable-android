@@ -95,7 +95,7 @@ fun ModulePanel(ctx: PanelContext, modifier: Modifier = Modifier) {
     val bg = DtTheme.colors.panel.let { if (fade == null) it else it.copy(alpha = it.alpha * fade) }
     Column(
         modifier.fillMaxWidth().background(bg)
-            .padding(start = sp.panel, end = sp.panel, top = sp.xs, bottom = sp.m),
+            .padding(start = sp.page, end = sp.page, top = sp.s1, bottom = sp.s2),
     ) {
         if (ctx.module.op == app.dtandroid.darkroom.RETOUCH_OP) {
             // brief P3m: retouch's and the colour look up table's editors are hand-built, inside the module as desktop
@@ -117,7 +117,7 @@ fun ModulePanel(ctx: PanelContext, modifier: Modifier = Modifier) {
         } else if (ctx.module.editableCount == 0) {
             DtText(
                 "The editor for this module is not available yet. It still renders and can be switched.",
-                DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(vertical = sp.s), maxLines = 3,
+                DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(vertical = sp.s2), maxLines = 3,
             )
         } else {
             Controls(ctx.module.controls, ctx)
@@ -197,7 +197,7 @@ private fun ControlBody(c: Control, ctx: PanelContext) {
         is Control.Page -> Controls(c.children, ctx)
         is Control.Group -> Controls(c.children, ctx)
         is Control.Label -> if (!c.label.isNullOrBlank()) {
-            DtText(c.label!!.trim(), DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.xs), maxLines = 3)
+            DtText(c.label!!.trim(), DtTheme.type.subheading, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 3)
         }
         is Control.ButtonRow -> ButtonRowView(c, ctx)
         // brief P3c: a picker button that stands alone (white balance's "from image area", levels' black, gray, white)
@@ -234,15 +234,15 @@ fun SingleControl(c: Control, ctx: PanelContext, label: String, disabled: Boolea
 /** One short line under a control that cannot be used yet, saying what it waits for (brief P2j). */
 @Composable
 fun ControlNote(text: String) {
-    DtText(text, DtTheme.type.tiny, DtTheme.colors.textDisabled, Modifier.padding(bottom = DtTheme.space.xs), maxLines = 2)
+    DtText(text, DtTheme.type.small, DtTheme.colors.textDisabled, Modifier.padding(bottom = DtTheme.space.s1), maxLines = 2)
 }
 
 /** A quick access entry the app cannot use yet: its name, greyed out, and why. */
 @Composable
 fun UnavailableControl(label: String, reason: String?) {
-    Column(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.sliderRow).padding(vertical = DtTheme.space.xs), verticalArrangement = Arrangement.Center) {
+    Column(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.sliderRow).padding(vertical = DtTheme.space.s1), verticalArrangement = Arrangement.Center) {
         DtText(label, DtTheme.type.label, DtTheme.colors.textDisabled)
-        if (reason != null) DtText(reason, DtTheme.type.tiny, DtTheme.colors.textDisabled, maxLines = 2)
+        if (reason != null) DtText(reason, DtTheme.type.small, DtTheme.colors.textDisabled, maxLines = 2)
     }
 }
 
@@ -349,7 +349,7 @@ fun SliderControl(
                 detectTapGestures(onDoubleTap = { onReset() }, onLongPress = { onExact() })
             }
             DtText(label, DtTheme.type.label, textColor, labelModifier)
-            DtText(text, DtTheme.type.value, textColor, Modifier.padding(start = DtTheme.space.m))
+            DtText(text, DtTheme.type.value, textColor, Modifier.padding(start = DtTheme.space.s2))
         }
         // brief P3a deliverable 5: the bar resets on a double tap (desktop: double click on the slider); its long
         // press stays exact entry. Its touch area is the bar and the gap above it, from under the label row.
@@ -358,7 +358,7 @@ fun SliderControl(
             detectTapGestures(onDoubleTap = { onReset() }, onLongPress = { onExact() })
         }
         Column(barModifier.semantics { contentDescription = "$label bar" }) {
-        Spacer(Modifier.height(DtTheme.space.s))
+        Spacer(Modifier.height(DtTheme.space.s2))
         val round = DtTheme.shapes.sliderThumbRound
         val thumb = z.sliderThumbRound
         // brief PUI2a: `round` draws a circle in the accent colour on the track; the bar's height grows to hold it
@@ -492,10 +492,10 @@ fun ListControl(label: String, entry: String, enabled: Boolean, onOpen: () -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtText(label, DtTheme.type.label, col, Modifier.weight(1f))
-        Box(Modifier.weight(1f).padding(start = DtTheme.space.m), contentAlignment = Alignment.CenterEnd) {
+        Box(Modifier.weight(1f).padding(start = DtTheme.space.s2), contentAlignment = Alignment.CenterEnd) {
             DtText(entry, DtTheme.type.label, col)
         }
-        DtIconImage(DtIcon.ChevronDown, null, col, DtTheme.sizes.icon, Modifier.padding(start = DtTheme.space.xs))
+        DtIconImage(DtIcon.ChevronDown, null, col, DtTheme.sizes.icon, Modifier.padding(start = DtTheme.space.s1))
     }
 }
 
@@ -541,7 +541,7 @@ fun ToggleControl(label: String, on: Boolean, enabled: Boolean, onToggle: () -> 
     ) {
         DtText(label, DtTheme.type.label, col, Modifier.weight(1f), maxLines = 2)
         Box(
-            Modifier.padding(start = DtTheme.space.m).size(DtTheme.sizes.checkbox)
+            Modifier.padding(start = DtTheme.space.s2).size(DtTheme.sizes.checkbox)
                 .border(DtTheme.sizes.border, col).background(if (on) c.header else c.sliderTrack),
             contentAlignment = Alignment.Center,
         ) {
@@ -554,8 +554,8 @@ fun ToggleControl(label: String, on: Boolean, enabled: Boolean, onToggle: () -> 
 
 @Composable
 private fun SectionLabel(text: String) {
-    Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.m)) {
-        DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(bottom = DtTheme.space.xxs))
+    Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s2)) {
+        DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(bottom = DtTheme.space.hair))
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(DtTheme.colors.textDisabled))
     }
 }
@@ -571,7 +571,7 @@ private fun Collapsible(c: Control.Collapsible, ctx: PanelContext) {
         DtIconImage(DtIcon.ChevronDown, null, DtTheme.colors.textMuted, DtTheme.sizes.icon,
             Modifier.rotate(if (open) HALF_TURN else NO_TURN))
     }
-    if (open) Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.m)) { Controls(c.children, ctx) }
+    if (open) Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.s2)) { Controls(c.children, ctx) }
 }
 
 private const val HALF_TURN = 180f
@@ -584,7 +584,7 @@ private fun TabsBlock(c: Control.Tabs, ctx: PanelContext) {
     // brief P3c: the chosen page is the controller's (a picker takes its channel from it)
     val selected = ctx.controller.tabPage(ctx.state, ctx.key, c.id)
     val page = pages.getOrElse(selected) { pages[0] }
-    Column(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) {
         DtTabRow(pages, page, { ctx.controller.chooseTab(ctx.key, c.id, pages.indexOf(it)) }, DtTheme.sizes.touch) { p, sel ->
             DtText(p.label ?: "", DtTheme.type.label, if (sel) DtTheme.colors.textBright else DtTheme.colors.textDim)
         }
@@ -644,7 +644,7 @@ fun PickerButton(ctx: PanelContext, controlId: Int, sensitive: Boolean = true) {
 private fun ActionButtonRow(c: Control.Unsupported, ctx: PanelContext) {
     val b = ctx.module.actionButtons[c.id] ?: return
     Row(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         if (b.choices.size > 1) DtText(b.label, DtTheme.type.label, if (ctx.readOnly) DtTheme.colors.textDisabled else DtTheme.colors.text, Modifier.weight(1f), maxLines = 2)
         for ((i, ch) in b.choices.withIndex()) {
             DtTextButton(ch.label, onClick = { ctx.controller.launch { pressActionButton(ctx.key, c.id, i) } },

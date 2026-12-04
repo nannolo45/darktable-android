@@ -114,7 +114,7 @@ fun BandEditor(ctx: PanelContext) {
     val params = ctx.instance.params
     val view = remember(op, params) { BandModels.build(op, params) }
     if (view == null) {
-        DtText("The editor for this module's curves could not read its parameters.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s), maxLines = 3)
+        DtText("The editor for this module's curves could not read its parameters.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
     } else {
         BandEditorBody(ctx, view)
     }
@@ -145,7 +145,7 @@ private fun BandEditorBody(ctx: PanelContext, view: BandView) {
     holder.view = view; holder.tabIndex = tabIndex; holder.tab = tab; holder.radius = radius; holder.brush = brushOn
     holder.hitPx = hitPx; holder.inset = inset; holder.stripPx = graphStrip
 
-    Column(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) {
         DtTabRow(view.tabs, view.tabs[tabIndex], { t -> ctx.controller.chooseTab(ctx.key, tabsId, view.tabs.indexOf(t)); live = null }, DtTheme.sizes.touch) { t, sel ->
             DtText(t.label, DtTheme.type.label, if (sel) DtTheme.colors.textBright else DtTheme.colors.textDim)
         }
@@ -168,7 +168,7 @@ private fun BandEditorBody(ctx: PanelContext, view: BandView) {
         // the strip under a hue, lightness or chroma axis: the colour of the position (data, from ui-theme)
         if (!view.xStrip && view.axis != BandAxis.FREQUENCY) AxisStrip(ctx, view, tab, inset)
         AxisWords(view)
-        Column(Modifier.padding(top = DtTheme.space.xs)) {
+        Column(Modifier.padding(top = DtTheme.space.s1)) {
             val slider = remember(view.defaultRadius, view.radiusMin) { radiusSlider(view.defaultRadius, view.radiusMin) }
             SliderControl("brush radius", slider, radius, !ctx.readOnly, onDrag = { radius = it }, onDragEnd = {}, onReset = { radius = view.defaultRadius }, onExact = {})
         }
@@ -247,7 +247,7 @@ private fun AxisWords(view: BandView) {
     // brief P6f: the y axis's words where desktop writes them in the graph (lowlight: night / day vision; denoise: noisy / smooth)
     view.yWords?.let { (bottom, top) ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            DtText("$bottom (bottom) to $top (top)", DtTheme.type.tiny, DtTheme.colors.textMuted)
+            DtText("$bottom (bottom) to $top (top)", DtTheme.type.small, DtTheme.colors.textMuted)
         }
     }
     // raw denoise's graph has no words on desktop
@@ -259,8 +259,8 @@ private fun AxisWords(view: BandView) {
         else -> null
     } ?: return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        DtText(words.first, DtTheme.type.tiny, DtTheme.colors.textMuted)
-        DtText(words.second, DtTheme.type.tiny, DtTheme.colors.textMuted)
+        DtText(words.first, DtTheme.type.small, DtTheme.colors.textMuted)
+        DtText(words.second, DtTheme.type.small, DtTheme.colors.textMuted)
     }
 }
 

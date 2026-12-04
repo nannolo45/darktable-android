@@ -36,6 +36,7 @@ import app.dtandroid.darkroom.L1Page
 import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.ui.DtText
 import app.dtandroid.darkroom.ui.SheetSection
+import app.dtandroid.darkroom.ui.SheetHeader
 import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
@@ -94,12 +95,10 @@ internal fun BoxScope.L1FileMenu(controller: DarkroomController, s: DarkroomStat
             .background(c.panel)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
             .semantics { contentDescription = "file menu" }
-            .padding(start = DtTheme.space.panel, end = DtTheme.space.panel, bottom = DtTheme.space.l),
+            .padding(start = DtTheme.space.page, end = DtTheme.space.page, bottom = DtTheme.space.s3),
     ) {
-        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sheetHeader), verticalAlignment = Alignment.CenterVertically) {
-            DtText(s.current?.fileName ?: "photo", DtTheme.type.title, c.textStrong, Modifier.weight(1f), middle = true)
-            DtText("the file", DtTheme.type.small, c.textMuted)
-        }
+        // brief P8k: the shared sheet header (the menu closes with a tap beside it, as before)
+        SheetHeader(s.current?.fileName ?: "photo", onClose = null, middle = true) { DtText("the file", DtTheme.type.small, c.textMuted) }
         Column(Modifier.heightIn(max = DtTheme.sizes.sheetMaxHeight).verticalScroll(rememberScrollState())) {
             for ((title, rows) in sections) {
                 SheetSection(title)
@@ -113,11 +112,11 @@ internal fun BoxScope.L1FileMenu(controller: DarkroomController, s: DarkroomStat
 private fun FileLine(r: FileRow) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.sheetItem).alpha(if (r.enabled) 1f else DtTheme.alpha.dimmed)
+        Modifier.fillMaxWidth().height(DtTheme.sizes.row).alpha(if (r.enabled) 1f else DtTheme.alpha.dimmed)
             .clickable(enabled = r.enabled, role = Role.Button, onClick = r.run)
             .semantics { contentDescription = "file ${r.label}" + (r.value?.let { ", $it" } ?: "") },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.l),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
     ) {
         DtIconImage(r.icon, null, c.text, DtTheme.sizes.icon)
         DtText(r.label, DtTheme.type.body, c.textStrong, Modifier.weight(1f))

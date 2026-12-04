@@ -112,13 +112,9 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     var list by remember { mutableStateOf<SettingsList?>(null) }
     Box(modifier.fillMaxSize().background(c.bg)) {
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = DtTheme.space.xs, end = DtTheme.space.panel, top = DtTheme.space.s, bottom = DtTheme.space.s),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
-            ) {
+            DtTopBar {
                 DtIconButton(DtIcon.Back, "Back", c.text, actions.onBack, iconSize = DtTheme.sizes.iconLarge)
-                DtText("settings", DtTheme.type.title, c.textStrong, Modifier.weight(1f))
+                DtTopBarTitle("settings")
             }
             Divider()
             ui.message?.let { Line(it, Modifier.semantics { contentDescription = "settings message" }) }
@@ -129,7 +125,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                     if (g == SettingsGroup.LPL && !bridge) continue
                     val isOpen = g.name in open
                     GroupHeader(g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
-                    if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.m)) {
+                    if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2)) {
                         when (g) {
                             SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions) { list = it }
                             SettingsGroup.LIBRARY -> LibraryGroup(ui, actions) { list = it }
@@ -180,7 +176,7 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     Line("last collection")
     // brief P8i item 2: what a long press on a photo does in the lighttable
     SubHeading("lighttable")
-    Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
         val lp = app.dtandroid.darkroom.LongPressAction.entries
         ListControl("long press on a photo", ui.prefs.longPress.label, true) {
             choose(SettingsList("long press on a photo", lp.map { it.label }, lp.indexOf(ui.prefs.longPress)) { i -> a.onPrefs { it.copy(longPress = lp[i]) } })
@@ -196,7 +192,7 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
     if (ui.allFilesAccess != null) {
         SubHeading("folders")
         if (ui.folders.isEmpty()) Line("no folders yet")
-        for (f in ui.folders) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel), verticalAlignment = Alignment.CenterVertically) {
+        for (f in ui.folders) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
             DtText("${f.path} · ${f.photos}", DtTheme.type.small, DtTheme.colors.text, Modifier.weight(1f), middle = true)
             a.onRemoveFolder?.let { r -> DtTextButton("remove", { r(f.path) }, compact = true) }
         }
@@ -212,7 +208,7 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
         }
     }
     a.onFirstRun?.let { Buttons { DtTextButton("show the first run again", it) } }
-    Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
         ToggleControl("write .xmp next to the photo", p.writeXmpNextToPhoto, true) { a.onPrefs { it.copy(writeXmpNextToPhoto = !it.writeXmpNextToPhoto) } }
         ToggleControl("check folders for new photos when the app opens", p.checkFoldersOnOpen, true) { a.onPrefs { it.copy(checkFoldersOnOpen = !it.checkFoldersOnOpen) } }
         val choices = AppPrefs.THUMBNAIL_CACHE_CHOICES_MB
@@ -230,13 +226,13 @@ private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
     if (ui.servers.isEmpty()) Line("no server added")
     for (s in ui.servers) Column(
         Modifier.fillMaxWidth().clickable(role = Role.Button) { a.onServer(s.key) }
-            .padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs),
+            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
     ) {
         DtText(s.title, DtTheme.type.label, DtTheme.colors.text, middle = true)
         DtText(s.line, DtTheme.type.small, DtTheme.colors.textMuted, maxLines = 2)
     }
     Buttons { DtTextButton("add server…", a.onAddServer) }
-    Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
         ToggleControl("sync automatically", ui.autoSync, true) { a.onAutoSync(!ui.autoSync) }
         // brief P8h item 2: the activity strip under the lighttable's header
         ToggleControl("show LightPhotoLibrary progress in the lighttable", ui.prefs.lplProgressInLighttable, true) {
@@ -252,7 +248,7 @@ private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
  */
 @Composable
 private fun AddonsGroup(ui: SettingsUi, a: SettingsActions, bridge: Boolean, openBridgeSettings: () -> Unit) {
-    Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
         ToggleControl("LightPhotoLibrary bridge", bridge, true) { a.onLplBridge(!bridge) }
     }
     Note("Edits photos kept in LightPhotoLibrary on your own server: photos come to the phone, edits go back. " +
@@ -263,7 +259,7 @@ private fun AddonsGroup(ui: SettingsUi, a: SettingsActions, bridge: Boolean, ope
 @Composable
 private fun ExportGroup(set: ExportSettings, a: SettingsActions, choose: (SettingsList) -> Unit) {
     Note("What the export screen starts with.")
-    Column(Modifier.padding(horizontal = DtTheme.space.panel)) {
+    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
         val targets = listOf(ExportTarget.DEVICE, ExportTarget.SHARE)
         ListControl("target storage", set.target.label, true) {
             choose(SettingsList("target storage", targets.map { it.label }, targets.indexOf(set.target)) { i -> a.onExport { it.copy(target = targets[i]) } })
@@ -324,32 +320,26 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
 }
 
 @Composable
-private fun SubHeading(text: String) {
-    DtText(text, DtTheme.type.label, DtTheme.colors.textStrong,
-        Modifier.fillMaxWidth().padding(start = DtTheme.space.panel, end = DtTheme.space.panel, top = DtTheme.space.m, bottom = DtTheme.space.xs))
-}
+private fun SubHeading(text: String) = DtSubHeading(text, Modifier.padding(horizontal = DtTheme.space.page)) // brief P8k: the shared subheading
 
 @Composable
 private fun Buttons(content: @Composable () -> Unit) {
-    Row(Modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) { content() }
+    Row(Modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) { content() }
 }
 
 @Composable
-private fun Note(text: String) {
-    DtText(text, DtTheme.type.small, DtTheme.colors.textMuted,
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs), maxLines = 8)
-}
+private fun Note(text: String) = DtNote(text, Modifier.padding(horizontal = DtTheme.space.page)) // brief P8k: the shared help note
 
 @Composable
 private fun Line(text: String, modifier: Modifier = Modifier) {
     DtText(text, DtTheme.type.small, DtTheme.colors.text,
-        modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xxs), maxLines = 4)
+        modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair), maxLines = 4)
 }
 
 /** Brief P8d item 8: dark, light or follow system, the chosen one in the accent (as every tab-like choice). */
 @Composable
 fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandroid.ui.theme.ThemeMode) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         for (m in app.dtandroid.ui.theme.ThemeMode.entries) DtChoice(m.label, if (m == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(m) },
             Modifier.weight(1f), description = "theme ${m.label}")
     }

@@ -63,10 +63,10 @@ fun ParametricSection(controller: DarkroomController, s: DarkroomState, ro: Bool
         }
         val specs = ParamChannels.of(p.space)
         if (specs.isEmpty()) {
-            DtText("parametric masks are not offered in this colour space", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s), maxLines = 3)
+            DtText("parametric masks are not offered in this colour space", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s2), maxLines = 3)
         }
         for (rowSpecs in specs.chunked(4)) {
-            Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 for (spec in rowSpecs) {
                     val n = p.elements.count { it.base == spec.base }
                     ChannelButton(spec.label, n > 0, !ro, Modifier.weight(1f)) { controller.launch { pm.addChannel(spec) } }
@@ -78,7 +78,7 @@ fun ParametricSection(controller: DarkroomController, s: DarkroomState, ro: Bool
             key(el.id) { ChannelRow(controller, s, el, ro) }
         }
     }
-    p.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.xs), maxLines = 3) }
+    p.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.s1), maxLines = 3) }
 }
 
 @Composable
@@ -102,7 +102,7 @@ internal fun ChannelRow(controller: DarkroomController, s: DarkroomState, el: Pa
     val sp = DtTheme.space
     val pm = controller.parametric
     val label = ParamChannels.of(el.space).firstOrNull { it.base == el.base }?.label ?: el.base
-    Column(Modifier.fillMaxWidth().padding(top = sp.s)) {
+    Column(Modifier.fillMaxWidth().padding(top = sp.s2)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             DtText(label, DtTheme.type.label, c.textStrong, Modifier.weight(1f))
             if (el.whole) {
@@ -119,7 +119,7 @@ internal fun ChannelRow(controller: DarkroomController, s: DarkroomState, el: Pa
         SliderLine(controller, s, el, false, "$label input range", ro)
         if (el.showOutput) SliderLine(controller, s, el, true, "$label output range", ro)
         if (!el.showOutput && !RangeMath.isFull(el.outRange)) {
-            DtText("an output range is set and still applies", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xxs), maxLines = 2)
+            DtText("an output range is set and still applies", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.hair), maxLines = 2)
         }
         if (el.boostSupported) BoostSlider(label, el.id, el.boost, !ro) { controller.launch { pm.setBoost(el.id, it) } }
     }

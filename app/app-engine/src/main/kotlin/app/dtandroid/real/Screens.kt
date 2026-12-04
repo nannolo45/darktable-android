@@ -46,6 +46,8 @@ import androidx.compose.ui.semantics.semantics
 import app.dtandroid.darkroom.ui.Divider
 import app.dtandroid.darkroom.ui.DtText
 import app.dtandroid.darkroom.ui.DtTextButton
+import app.dtandroid.darkroom.ui.DtTopBar
+import app.dtandroid.darkroom.ui.DtTopBarTitle
 import app.dtandroid.darkroom.ui.PanelHeading
 import app.dtandroid.darkroom.ui.toImageBitmap
 import app.dtandroid.engine.api.RenderedImage
@@ -62,12 +64,9 @@ internal fun Page(content: @Composable () -> Unit) {
 
 @Composable
 internal fun TopBar(title: String, buttons: @Composable () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s),
-    ) {
-        DtText(title, DtTheme.type.title, DtTheme.colors.textStrong, Modifier.weight(1f))
+    // brief P8k: the shared top bar (no back button here: the title starts at the page inset)
+    DtTopBar(Modifier.padding(start = DtTheme.space.s3)) {
+        DtTopBarTitle(title)
         buttons()
     }
 }
@@ -75,7 +74,7 @@ internal fun TopBar(title: String, buttons: @Composable () -> Unit) {
 @Composable
 internal fun Paragraph(text: String, muted: Boolean = false) {
     DtText(text, DtTheme.type.label, if (muted) DtTheme.colors.textMuted else DtTheme.colors.text,
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs), maxLines = 40)
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), maxLines = 40)
 }
 
 /** First start: unpacking darktable's data (once), then starting the engine. */
@@ -86,7 +85,7 @@ fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: 
             is AppEngine.Status.Unpacking -> {
                 Paragraph("preparing darktable's engine (only after installing or updating the app)")
                 Paragraph(String.format(Locale.ROOT, "unpacking… %d %%", (status.progress * 100).toInt()), muted = true)
-                Box(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m)
+                Box(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)
                     .height(DtTheme.sizes.sliderTrack).background(DtTheme.colors.sliderTrack)) {
                     Box(Modifier.fillMaxWidth(status.progress.coerceIn(0f, 1f)).height(DtTheme.sizes.sliderTrack).background(DtTheme.colors.sliderFill))
                 }
@@ -96,10 +95,10 @@ fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: 
                 PanelHeading("the engine did not start")
                 Paragraph(status.text)
                 // brief P2g: a failed start does not need the app to be killed
-                Row(Modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s)) {
+                Row(Modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
                     DtTextButton("try again", onRetry)
                     // brief P4a: the crash log is reachable without a working engine
-                    DtTextButton("crash log", onCrashLog, Modifier.padding(start = DtTheme.space.s))
+                    DtTextButton("crash log", onCrashLog, Modifier.padding(start = DtTheme.space.s2))
                 }
                 Paragraph("if it fails again, please send a screenshot of this page", muted = true)
             }

@@ -130,7 +130,7 @@ fun MaskIndicator(controller: DarkroomController, s: DarkroomState, m: ModuleIns
 fun MaskRow(controller: DarkroomController, s: DarkroomState, m: ModuleInstance) {
     if (!m.supportsBlending) return
     val mode = MaskMode.of(s.maskModes[m.key] ?: "off")?.label ?: (s.maskModes[m.key] ?: "")
-    Box(Modifier.fillMaxWidth().background(DtTheme.colors.panel).padding(horizontal = DtTheme.space.panel)) {
+    Box(Modifier.fillMaxWidth().background(DtTheme.colors.panel).padding(horizontal = DtTheme.space.page)) {
         ListControl("mask…", mode, enabled = true) { controller.openMasks(m.key) }
     }
 }
@@ -149,7 +149,7 @@ fun MasksTab(controller: DarkroomController, s: DarkroomState, ms: MasksState, m
     val sp = DtTheme.space
     val masks = controller.masks
     val ro = s.readOnly
-    Column(modifier.fillMaxWidth().background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = sp.panel, vertical = sp.xs)) {
+    Column(modifier.fillMaxWidth().background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = sp.page, vertical = sp.s1)) {
         val inst = moduleOf(s, ms.key)
         if (inst == null) {
             MasksList(controller, s, ms, ro)
@@ -157,9 +157,9 @@ fun MasksTab(controller: DarkroomController, s: DarkroomState, ms: MasksState, m
             Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).clickable(role = Role.Button) { masks.deselect() }
                 .semantics { contentDescription = "back to the masks" }, verticalAlignment = Alignment.CenterVertically) {
                 DtIconImage(DtIcon.Back, null, c.text, DtTheme.sizes.icon)
-                DtText("masks", DtTheme.type.label, c.text, Modifier.padding(start = sp.xs))
+                DtText("masks", DtTheme.type.label, c.text, Modifier.padding(start = sp.s1))
             }
-            DtText(fullName(inst), DtTheme.type.body, c.textStrong, Modifier.padding(vertical = sp.xs))
+            DtText(fullName(inst), DtTheme.type.body, c.textStrong, Modifier.padding(vertical = sp.s1))
             val m = ms.module
             when {
                 m == null -> Note("reading the mask…")
@@ -167,14 +167,14 @@ fun MasksTab(controller: DarkroomController, s: DarkroomState, ms: MasksState, m
                 else -> ModuleMaskSection(controller, s, ms, inst, ro)
             }
         }
-        ms.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.xs), maxLines = 3) }
+        ms.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.s1), maxLines = 3) }
         // the detail keeps desktop's mask manager (every group and shape) under the module's controls
         if (inst != null) {
-            Spacer(Modifier.height(sp.m))
+            Spacer(Modifier.height(sp.s2))
             Divider()
             Manager(controller, s, ms)
         }
-        Spacer(Modifier.height(sp.xxl))
+        Spacer(Modifier.height(sp.s4))
     }
 }
 
@@ -187,7 +187,7 @@ private fun MasksList(controller: DarkroomController, s: DarkroomState, ms: Mask
     val c = DtTheme.colors
     val sp = DtTheme.space
     val masks = controller.masks
-    DtTextButton("+ new mask", { masks.openSheet(MaskSheet.NewMaskModule) }, Modifier.fillMaxWidth().padding(vertical = sp.xs)
+    DtTextButton("+ new mask", { masks.openSheet(MaskSheet.NewMaskModule) }, Modifier.fillMaxWidth().padding(vertical = sp.s1)
         .semantics { contentDescription = "new mask" }, enabled = !ro)
     val listed = s.modules.filter { it.supportsBlending && listedMask(s.maskModes[it.key]) }
     if (listed.isEmpty()) { Note("no masks in this edit yet"); return }
@@ -199,7 +199,7 @@ private fun MasksList(controller: DarkroomController, s: DarkroomState, ms: Mask
         Row(
             Modifier.fillMaxWidth().height(DtTheme.sizes.touchLarge).clickable(role = Role.Button) { controller.launch { masks.select(m.key) } }
                 .semantics { contentDescription = "mask of ${fullName(m)}" },
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.xs),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s1),
         ) {
             DtIconButton(DtIcon.ChevronDown, if (unfolded) "fold shapes of ${fullName(m)}" else "unfold shapes of ${fullName(m)}", c.textMuted,
                 { open = if (unfolded) open - m.key else open + m.key }, if (unfolded) Modifier else Modifier.rotate(-90f), enabled = shapes.isNotEmpty())
@@ -214,7 +214,7 @@ private fun MasksList(controller: DarkroomController, s: DarkroomState, ms: Mask
             }, Modifier.semantics { stateDescription = if (shown) "mask shown" else "mask hidden" }, enabled = m.enabled, keepTint = true)
         }
         if (unfolded) for (f in shapes) Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).padding(start = DtTheme.sizes.touch),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
             DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon)
             DtText(Masks.shapeLabel(f), DtTheme.type.small, c.text)
         }
@@ -223,7 +223,7 @@ private fun MasksList(controller: DarkroomController, s: DarkroomState, ms: Mask
 }
 
 @Composable
-private fun Note(text: String) = DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s), maxLines = 3)
+private fun Note(text: String) = DtNote(text, maxLines = 3) // brief P8k: the shared help note
 
 @Composable
 private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, ms: MasksState, inst: ModuleInstance, ro: Boolean) {
@@ -235,7 +235,7 @@ private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, 
     SheetSection("mask")
     val mode = m.mode
     for (row in listOf(listOf(MaskMode.OFF, MaskMode.UNIFORM, MaskMode.DRAWN), listOf(MaskMode.PARAMETRIC, MaskMode.BOTH))) {
-        Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
             for (md in row) {
                 // P3d 2c: the engine reads drawn & parametric as a drawn tree holding parametric elements
                 val hasParam = pst.all.isNotEmpty()
@@ -278,15 +278,15 @@ private fun DrawnShapes(controller: DarkroomController, ms: MasksState, inst: Mo
     val masks = controller.masks
     val n = m.members.size
     DtText(if (n == 0) "no shapes in this module's mask yet" else "group \"${fullName(inst)}\" · $n ${if (n == 1) "member" else "members"}",
-        DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xs))
+        DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1))
     // P3d 2c: the group a new shape goes into (tap a group row in the tree to choose it)
     val target = Masks.target(ms)
     val targetName = target?.takeIf { it != m.rootId }?.let { g -> ms.forms.firstOrNull { it.id == g }?.let { Masks.shapeLabel(it) } } ?: fullName(inst)
-    DtText("new shapes go into: $targetName", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = sp.xs).semantics { contentDescription = "new shapes go into: $targetName" }, maxLines = 2)
+    DtText("new shapes go into: $targetName", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = sp.s1).semantics { contentDescription = "new shapes go into: $targetName" }, maxLines = 2)
     if (target != null && target != m.rootId) {
         DtTextButton("use the module's group", { masks.useModuleGroup() }, Modifier.fillMaxWidth(), enabled = !ro, compact = true)
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         for (t in ShapeType.entries) {
             Column(
                 Modifier.weight(1f).height(DtTheme.sizes.shapeButton).background(c.raised)
@@ -299,7 +299,7 @@ private fun DrawnShapes(controller: DarkroomController, ms: MasksState, inst: Mo
             }
         }
     }
-    Spacer(Modifier.height(sp.xs))
+    Spacer(Modifier.height(sp.s1))
     DtTextButton("use an existing shape…", { masks.openSheet(MaskSheet.Existing) }, Modifier.fillMaxWidth(), enabled = !ro)
     AddParametric(controller, target, ro)
     // P3d 2a: the mask as a tree (MaskTree.kt) replaces stage 1's single "combine shapes" row and flat member rows
@@ -316,9 +316,9 @@ private fun AddParametric(controller: DarkroomController, target: Int?, ro: Bool
     DtTextButton("add parametric…", { open = !open }, Modifier.fillMaxWidth(), selected = open, enabled = !ro)
     if (open) {
         val specs = ParamChannels.of(p.space)
-        if (specs.isEmpty()) DtText("parametric masks are not offered in this colour space", DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = sp.s), maxLines = 3)
+        if (specs.isEmpty()) DtText("parametric masks are not offered in this colour space", DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = sp.s2), maxLines = 3)
         for (rowSpecs in specs.chunked(4)) {
-            Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 for (spec in rowSpecs) {
                     ChannelButton(spec.label, false, !ro, Modifier.weight(1f)) {
                         open = false
@@ -342,7 +342,7 @@ private fun MemberRow(controller: DarkroomController, ms: MasksState, f: MaskSha
             .clickable(role = Role.Button) { controller.launch { masks.selectShape(f.id) } },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon, Modifier.padding(end = sp.m))
+        DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon, Modifier.padding(end = sp.s2))
         DtText(name, DtTheme.type.label, c.textStrong, Modifier.weight(1f))
         DtIconButton(DtIcon.Invert, "invert $name", if (mem.inverse) c.textBright else c.textMuted, enabled = !ro,
             onClick = { controller.launch { masks.setMemberInvert(f.id, !mem.inverse) } },
@@ -393,7 +393,7 @@ private fun Manager(controller: DarkroomController, s: DarkroomState, ms: MasksS
         ) {
             DtText(title, DtTheme.type.label, c.textStrong, Modifier.weight(1f))
             DtText("${g.members.size} ${if (g.members.size == 1) "shape" else "shapes"}", DtTheme.type.small, c.textMuted)
-            DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.padding(start = sp.xs))
+            DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.padding(start = sp.s1))
         }
         if (open) {
             if (g.members.isEmpty()) Note("no shapes")
@@ -418,8 +418,8 @@ private fun ManagerRow(controller: DarkroomController, ms: MasksState, f: MaskSh
             .semantics { contentDescription = "shape $name"; stateDescription = if (ms.selected == f.id) "shown on the photo" else "" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Spacer(Modifier.width(sp.m))
-        DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon, Modifier.padding(end = sp.m))
+        Spacer(Modifier.width(sp.s2))
+        DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon, Modifier.padding(end = sp.s2))
         Column(Modifier.weight(1f)) {
             DtText(name, DtTheme.type.label, c.textStrong)
             if (f.users.size > 1) DtText("used by ${f.users.size} modules", DtTheme.type.small, c.textMuted)
@@ -453,11 +453,11 @@ fun DrawPanel(controller: DarkroomController, s: DarkroomState, d: DrawTool, mod
     val c = DtTheme.colors
     val sp = DtTheme.space
     val masks = controller.masks
-    Column(modifier.fillMaxWidth().background(c.panel).padding(horizontal = sp.panel, vertical = sp.s)) {
+    Column(modifier.fillMaxWidth().background(c.panel).padding(horizontal = sp.page, vertical = sp.s2)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             DtText("${moduleOf(s, d.key)?.let { fullName(it) } ?: d.key.op} · ${if (d.editing != null) "edit " else ""}${d.type.key}", DtTheme.type.body, c.textStrong)
-            DtText(if (d.editing != null) EDIT_HINTS[d.type] ?: "" else HINTS[d.type] ?: "", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xxs), maxLines = 2)
-            if (d.editing != null && d.usedBy > 1) DtText("used by ${d.usedBy} modules", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = sp.xxs))
+            DtText(if (d.editing != null) EDIT_HINTS[d.type] ?: "" else HINTS[d.type] ?: "", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.hair), maxLines = 2)
+            if (d.editing != null && d.usedBy > 1) DtText("used by ${d.usedBy} modules", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = sp.hair))
             val size = maskSlider(11, "size", 0.005, 0.5, 0.05, 100.0, 1, " %")
             val feather = maskSlider(12, "feather", 0.0, 0.5, 0.05, 100.0, 1, " %")
             val hardness = maskSlider(13, "hardness", 0.0, 1.0, 0.66, 100.0, 0, " %")
@@ -473,7 +473,7 @@ fun DrawPanel(controller: DarkroomController, s: DarkroomState, d: DrawTool, mod
                 ShapeType.PATH -> emptyList()
             }
             for ((sl, v) in sliders) MaskSlider(sl, v, enabled = true, live = true) { masks.setDrawValue(sl.label ?: "", it) }
-            Row(Modifier.fillMaxWidth().padding(vertical = sp.xs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 when (d.type) {
                     ShapeType.BRUSH -> {
                         if (d.editing == null) DtTextButton("undo stroke", { masks.undoStroke() }, Modifier.weight(1f), enabled = d.strokes.isNotEmpty(), compact = true)
@@ -487,9 +487,9 @@ fun DrawPanel(controller: DarkroomController, s: DarkroomState, d: DrawTool, mod
                     else -> Unit
                 }
             }
-            DtText("two fingers move and zoom the photo", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xxs))
+            DtText("two fingers move and zoom the photo", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.hair))
         }
-        Row(Modifier.fillMaxWidth().padding(top = sp.xs), horizontalArrangement = Arrangement.spacedBy(sp.m)) {
+        Row(Modifier.fillMaxWidth().padding(top = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtTextButton("cancel", { masks.cancelDraw() }, Modifier.weight(1f))
             DtTextButton("done", { controller.launch { masks.finishDraw() } }, Modifier.weight(1f), selected = d.canFinish, enabled = d.canFinish)
         }

@@ -90,7 +90,7 @@ private fun TreeRowView(controller: DarkroomController, s: DarkroomState, ms: Ma
     val selected = ms.selected == id
     val open = id in ms.expanded
     var indent: Dp = sp.none
-    repeat(row.depth) { indent += sp.l }
+    repeat(row.depth) { indent += sp.s3 }
     Row(
         Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(if (selected) c.selected else c.panel)
             // P3d 2c: a group row chooses where new shapes go; a shape row opens its edit; a parametric element row opens its controls
@@ -107,7 +107,7 @@ private fun TreeRowView(controller: DarkroomController, s: DarkroomState, ms: Ma
                 // as the expanders of the module panel: pointing up while open
                 modifier = Modifier.rotate(if (open) OPEN_TURN else CLOSED_TURN).semantics { stateDescription = if (open) "expanded" else "collapsed" })
         } else {
-            DtIconImage(shapeIcon(f?.type ?: ""), null, c.text, DtTheme.sizes.icon, Modifier.padding(horizontal = sp.s))
+            DtIconImage(shapeIcon(f?.type ?: ""), null, c.text, DtTheme.sizes.icon, Modifier.padding(horizontal = sp.s2))
         }
         Column(Modifier.weight(1f)) {
             DtText(name, DtTheme.type.label, c.textStrong, maxLines = 1)

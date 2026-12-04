@@ -67,12 +67,12 @@ fun LutPanel(ctx: PanelContext) {
     val ro = ctx.readOnly
     val p = LutPatches.of(ctx.instance.params)
     if (p == null) {
-        DtText("this module's parameters could not be read", DtTheme.type.label, c.textMuted, Modifier.padding(vertical = sp.s))
+        DtText("this module's parameters could not be read", DtTheme.type.label, c.textMuted, Modifier.padding(vertical = sp.s2))
         return
     }
     val sel = u.patch.coerceIn(0, (p.n - 1).coerceAtLeast(0))
     PatchGrid(lut, p, sel, ro)
-    Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1), verticalAlignment = Alignment.CenterVertically) {
         DtTextButton(if (u.picking) "picking…" else "pick", { lut.togglePicking() }, Modifier.semantics { contentDescription = "pick a colour on the photo" },
             selected = u.picking, enabled = !ro, compact = true)
         u.picked?.let { lab ->
@@ -88,7 +88,7 @@ fun LutPanel(ctx: PanelContext) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             DtText("patch", DtTheme.type.label, c.text, Modifier.weight(1f))
             DtTextButton("previous", { lut.select(sel - 1) }, enabled = sel > 0, compact = true)
-            DtText("patch #$sel", DtTheme.type.label, c.textStrong, Modifier.padding(horizontal = sp.s).semantics { contentDescription = "patch #$sel" })
+            DtText("patch #$sel", DtTheme.type.label, c.textStrong, Modifier.padding(horizontal = sp.s2).semantics { contentDescription = "patch #$sel" })
             DtTextButton("next", { lut.select(sel + 1) }, enabled = sel < p.n - 1, compact = true)
         }
         val o = p.offsets(sel)
@@ -97,10 +97,10 @@ fun LutPanel(ctx: PanelContext) {
         MaskSlider(bSlider, o.blueYellow, !ro, live = false) { v -> ctx.controller.launch { lut.setOffset("blue-yellow", v) } }
         MaskSlider(cSlider, o.saturation, !ro, live = false) { v -> ctx.controller.launch { lut.setOffset("saturation", v) } }
     } else {
-        DtText("no patches: pick a colour and add one, or choose a preset", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s), maxLines = 2)
+        DtText("no patches: pick a colour and add one, or choose a preset", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s2), maxLines = 2)
     }
     u.menu?.takeIf { it < p.n }?.let { i -> PatchMenu(ctx, lut, i, u.picked != null, ro) }
-    u.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.xs).semantics { contentDescription = "look up table note: $it" }, maxLines = 3) }
+    u.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.s1).semantics { contentDescription = "look up table note: $it" }, maxLines = 3) }
 }
 
 @Composable
@@ -161,11 +161,11 @@ private fun PatchGrid(lut: Lut, p: LutPatches, sel: Int, ro: Boolean) {
 @Composable
 private fun PatchMenu(ctx: PanelContext, lut: Lut, i: Int, picked: Boolean, ro: Boolean) {
     val sp = DtTheme.space
-    DtText("patch #$i", DtTheme.type.label, DtTheme.colors.textStrong, Modifier.padding(top = sp.xs))
-    Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    DtText("patch #$i", DtTheme.type.label, DtTheme.colors.textStrong, Modifier.padding(top = sp.s1))
+    Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         DtTextButton("replace source with picked colour", { ctx.controller.launch { lut.replaceSource(i) } }, Modifier.weight(1f), enabled = !ro && picked, compact = true)
     }
-    Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         DtTextButton("reset", { ctx.controller.launch { lut.reset(i) } }, Modifier.weight(1f), enabled = !ro, compact = true)
         DtTextButton("delete", { ctx.controller.launch { lut.delete(i) } }, Modifier.weight(1f), enabled = !ro, compact = true)
         DtTextButton("close", { lut.openMenu(null) }, Modifier.weight(1f), compact = true)

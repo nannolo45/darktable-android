@@ -54,21 +54,21 @@ fun CheckerRows(id: Int, ctx: PanelContext) {
         return
     }
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "color checker" }) {
-        DtText("chart", DtTheme.type.label, c.textMuted, Modifier.padding(top = sp.xs))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+        DtText("chart", DtTheme.type.label, c.textMuted, Modifier.padding(top = sp.s1))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
             u.charts.forEachIndexed { i, name ->
                 DtTextButton(name, { scope.launch { ck.setChart(i) } }, selected = i == u.chart, enabled = !u.busy, compact = true)
             }
         }
-        DtText("optimize for", DtTheme.type.label, c.textMuted, Modifier.padding(top = sp.xs))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+        DtText("optimize for", DtTheme.type.label, c.textMuted, Modifier.padding(top = sp.s1))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
             CheckerNodes.OPTIMIZATIONS.forEachIndexed { i, name ->
                 DtTextButton(name, { ck.setOptimization(i) }, selected = i == u.optimization, enabled = !u.busy, compact = true)
             }
         }
         MaskSlider(safetySlider, u.safety, !u.busy, live = false) { v -> scope.launch { ck.setSafety(v) } }
         DtText("move the frame's four corners onto the chart's corner marks", DtTheme.type.small, c.textMuted, maxLines = 2)
-        Row(Modifier.fillMaxWidth().padding(vertical = sp.xs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
             DtTextButton("recompute", { scope.launch { ck.calibrate() } }, enabled = !u.busy && u.box != null)
             DtTextButton("validate", { scope.launch { ck.validate() } }, enabled = !u.busy && u.box != null)
             DtTextButton("accept", { scope.launch { ck.accept() } }, enabled = !u.busy && u.profile != null)

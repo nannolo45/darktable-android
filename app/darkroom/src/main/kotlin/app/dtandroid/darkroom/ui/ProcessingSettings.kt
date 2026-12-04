@@ -56,8 +56,8 @@ fun ProcessingSettings(
     var confirmForce by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
             Heading("use the GPU (OpenCL)")
-            Row(Modifier.padding(horizontal = DtTheme.space.panel).semantics { contentDescription = "gpu ${if (ui.gpu) "on" else "off"}" },
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+            Row(Modifier.padding(horizontal = DtTheme.space.page).semantics { contentDescription = "gpu ${if (ui.gpu) "on" else "off"}" },
+                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                 DtTextButton("off", { onGpu(false) }, selected = !ui.gpu, enabled = !ui.busy)
                 DtTextButton("on", { onGpu(true) }, selected = ui.gpu, enabled = !ui.busy)
             }
@@ -68,23 +68,23 @@ fun ProcessingSettings(
             ui.gpuNote?.let { Line(it, Modifier.semantics { contentDescription = "gpu note" }) }
             // brief P4e: a GPU slower than the CPU stays off unless the user confirms twice
             if (ui.gpuSlower != null && !ui.gpu) {
-                if (!confirmForce) Row(Modifier.padding(horizontal = DtTheme.space.panel)) {
+                if (!confirmForce) Row(Modifier.padding(horizontal = DtTheme.space.page)) {
                     DtTextButton("use the GPU anyway", { confirmForce = true }, enabled = !ui.busy)
                 } else {
                     Line("The GPU was slower than the processor in the test, so editing will likely be slower with it. Use it anyway?",
                         Modifier.semantics { contentDescription = "gpu force confirm" })
-                    Row(Modifier.padding(horizontal = DtTheme.space.panel), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+                    Row(Modifier.padding(horizontal = DtTheme.space.page), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                         DtTextButton("yes, use the GPU", { confirmForce = false; onGpuForce() }, enabled = !ui.busy)
                         DtTextButton("cancel", { confirmForce = false }, enabled = !ui.busy)
                     }
                 }
             }
-            Row(Modifier.padding(horizontal = DtTheme.space.panel)) {
+            Row(Modifier.padding(horizontal = DtTheme.space.page)) {
                 DtTextButton("copy GPU details", onCopyGpu, enabled = ui.gpuDetails != null && !ui.busy)
             }
 
             Heading("processing memory")
-            Row(Modifier.padding(horizontal = DtTheme.space.panel), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+            Row(Modifier.padding(horizontal = DtTheme.space.page), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                 for (ch in listOf(ProcessingResources.Choice.LESS, ProcessingResources.Choice.NORMAL, ProcessingResources.Choice.MORE))
                     DtTextButton(ch.label, { onMemory(ch) }, selected = ch == ui.memory, enabled = !ui.busy)
             }
@@ -100,17 +100,14 @@ fun ProcessingSettings(
 @Composable
 private fun Heading(text: String) {
     DtText(text, DtTheme.type.label, DtTheme.colors.textStrong,
-        Modifier.fillMaxWidth().padding(start = DtTheme.space.panel, end = DtTheme.space.panel, top = DtTheme.space.l, bottom = DtTheme.space.s))
+        Modifier.fillMaxWidth().padding(start = DtTheme.space.page, end = DtTheme.space.page, top = DtTheme.space.s3, bottom = DtTheme.space.s2))
 }
 
 @Composable
-private fun Note(text: String) {
-    DtText(text, DtTheme.type.small, DtTheme.colors.textMuted,
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s), maxLines = 8)
-}
+private fun Note(text: String) = DtNote(text, Modifier.padding(horizontal = DtTheme.space.page)) // brief P8k: the shared help note
 
 @Composable
 private fun Line(text: String, modifier: Modifier = Modifier) {
     DtText(text, DtTheme.type.small, DtTheme.colors.text,
-        modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xxs), maxLines = 8)
+        modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair), maxLines = 8)
 }

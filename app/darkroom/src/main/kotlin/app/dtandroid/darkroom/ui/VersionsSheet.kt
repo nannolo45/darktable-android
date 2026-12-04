@@ -53,10 +53,10 @@ internal fun VersionsChip(controller: DarkroomController, s: DarkroomState) {
     Row(
         Modifier.height(DtTheme.sizes.touch).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.raised)
             .clickable(role = Role.Button) { controller.launch { openVersions() } }
-            .padding(horizontal = DtTheme.space.m)
+            .padding(horizontal = DtTheme.space.s2)
             .semantics { contentDescription = "versions, $label" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
     ) {
         DtIconImage(DtIcon.Versions, null, c.textStrong, DtTheme.sizes.icon)
         DtText(label, DtTheme.type.label, c.textStrong)
@@ -88,7 +88,7 @@ fun BoxScope.VersionsOverlays(controller: DarkroomController, s: DarkroomState, 
                 DtText(
                     if (row != null && row.sync != VersionSync.LOCAL) "Its file is deleted from the phone; LightPhotoLibrary keeps a copy in its backup folder."
                     else "Its file is deleted from the phone. This cannot be undone.",
-                    DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s), maxLines = 3,
+                    DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3,
                 )
                 SheetItem("delete", enabled = true) { controller.launch { deleteVersion(o.n); setOverlay(Overlay.Versions) } }
                 SheetItem("keep it", enabled = true) { controller.setOverlay(Overlay.Versions) }
@@ -103,8 +103,8 @@ private fun BoxScope.Peek(s: DarkroomState) {
     val c = DtTheme.colors
     val bmp = remember(s.peek) { s.peek?.toImageBitmap() }
     Box(Modifier.matchParentSize().background(c.scrim), contentAlignment = Alignment.Center) {
-        if (bmp != null) Image(bmp, null, Modifier.fillMaxSize().padding(DtTheme.space.l), contentScale = ContentScale.Fit)
-        s.peekNote?.let { DtText(it, DtTheme.type.label, c.textBright, Modifier.padding(DtTheme.space.xl), maxLines = 3) }
+        if (bmp != null) Image(bmp, null, Modifier.fillMaxSize().padding(DtTheme.space.s3), contentScale = ContentScale.Fit)
+        s.peekNote?.let { DtText(it, DtTheme.type.label, c.textBright, Modifier.padding(DtTheme.space.s3), maxLines = 3) }
     }
 }
 
@@ -121,12 +121,12 @@ private fun VersionsSheetContent(controller: DarkroomController, s: DarkroomStat
             SheetItem(if (row.n == 0) "delete (not for version 0)" else "delete…", enabled = row.n != 0) { menu = null; controller.setOverlay(Overlay.VersionDelete(row.n)) }
         }
     }
-    Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
+    Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         val enabled = s.info != null && !s.readOnly
         IconTextButton(DtIcon.Duplicate, "Duplicate", enabled, Modifier.weight(1f)) { controller.launch { duplicate(virgin = false) } }
         IconTextButton(DtIcon.DuplicateVirgin, "Virgin duplicate", enabled, Modifier.weight(1f)) { controller.launch { duplicate(virgin = true) } }
     }
-    DtText(s.versionNote ?: "Tap a row to open it. Hold a row to peek.", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s), maxLines = 3)
+    DtText(s.versionNote ?: "Tap a row to open it. Hold a row to peek.", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
 }
 
 @Composable
@@ -136,7 +136,7 @@ private fun IconTextButton(icon: DtIcon, label: String, enabled: Boolean, modifi
         modifier.height(DtTheme.sizes.touch).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.raised)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2, Alignment.CenterHorizontally),
     ) {
         DtIconImage(icon, null, if (enabled) c.textStrong else c.textDisabled, DtTheme.sizes.icon)
         DtText(label, DtTheme.type.label, if (enabled) c.textStrong else c.textDisabled)
@@ -151,7 +151,7 @@ private fun VersionRow(controller: DarkroomController, row: VersionUiRow, menuOp
     val title = "v${row.n}" + (if (row.name.isNotEmpty()) " · ${row.name}" else "") + (if (row.cover) " · cover" else "")
     val line = (if (row.edited) "edited" else "no edits") + " · " + row.sync.word
     Row(
-        Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xxs)
+        Modifier.fillMaxWidth().padding(vertical = DtTheme.space.hair)
             .then(if (row.current) Modifier.border(DtTheme.sizes.border, c.textBright, RoundedCornerShape(DtTheme.sizes.radiusControl)) else Modifier)
             .pointerInput(row.n) {
                 detectTapGestures(
@@ -162,15 +162,15 @@ private fun VersionRow(controller: DarkroomController, row: VersionUiRow, menuOp
             }
             .semantics { contentDescription = "$title, $line"; stateDescription = if (row.current) "in use" else "" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
     ) {
         Box(Modifier.size(DtTheme.sizes.versionThumbWidth, DtTheme.sizes.versionThumbHeight).background(c.photoBackground)) {
             if (bmp != null) Image(bmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else DtText("v${row.n}", DtTheme.type.tiny, c.textMuted, Modifier.align(Alignment.Center))
+            else DtText("v${row.n}", DtTheme.type.small, c.textMuted, Modifier.align(Alignment.Center))
         }
         Column(Modifier.weight(1f)) {
             DtText(title, DtTheme.type.body, c.textStrong)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
                 Box(Modifier.size(DtTheme.sizes.versionDot).clip(CircleShape).background(when (row.sync) {
                     VersionSync.SYNCED -> c.syncDone
                     VersionSync.WAITING -> c.syncWaiting

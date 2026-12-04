@@ -48,9 +48,9 @@ import app.dtandroid.ui.theme.DtTheme
 internal fun L1TopBar(controller: DarkroomController, s: DarkroomState, fade: Float, onBack: () -> Unit, export: HostAction?, modifier: Modifier) {
     val c = DtTheme.colors
     Row(
-        modifier.fillMaxWidth().alpha(fade).background(DtTheme.l1.shade).padding(horizontal = DtTheme.space.xs),
+        modifier.fillMaxWidth().alpha(fade).background(DtTheme.l1.shade).padding(horizontal = DtTheme.space.s1),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.hair),
     ) {
         DtIconButton(DtIcon.Back, "Back", c.textBright, onBack, iconSize = DtTheme.sizes.iconLarge)
         val pill = L1Model.seriesPill(s)
@@ -64,8 +64,8 @@ internal fun L1TopBar(controller: DarkroomController, s: DarkroomState, fade: Fl
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    Modifier.height(DtTheme.l1.pillHeight).clip(CircleShape)
-                        .background(if (s.filmstrip) c.accent else DtTheme.l1.pill).padding(horizontal = DtTheme.space.l),
+                    Modifier.height(DtTheme.sizes.buttonCompact).clip(CircleShape)
+                        .background(if (s.filmstrip) c.accent else DtTheme.l1.pill).padding(horizontal = DtTheme.space.s3),
                     contentAlignment = Alignment.Center,
                 ) { DtText(pill, DtTheme.type.value, if (s.filmstrip) c.bg else c.textBright) }
             }
@@ -88,8 +88,8 @@ internal fun L1TopBar(controller: DarkroomController, s: DarkroomState, fade: Fl
 @Composable
 internal fun L1Pill(text: String, modifier: Modifier) {
     Box(
-        modifier.padding(top = DtTheme.space.m).height(DtTheme.l1.pillHeight).clip(CircleShape).background(DtTheme.l1.pill)
-            .padding(horizontal = DtTheme.space.xl).semantics { contentDescription = "dragging $text" },
+        modifier.padding(top = DtTheme.space.s2).height(DtTheme.sizes.buttonCompact).clip(CircleShape).background(DtTheme.l1.pill)
+            .padding(horizontal = DtTheme.space.s3).semantics { contentDescription = "dragging $text" },
         contentAlignment = Alignment.Center,
     ) { DtText(text, DtTheme.type.value, DtTheme.colors.textBright) }
 }
@@ -141,12 +141,12 @@ private fun SectionCell(sec: L1Section, selected: Boolean, compact: Boolean, mod
                 else -> groupIcon(sec.icon ?: "")
             }
             DtIconImage(icon, null, col, DtTheme.sizes.icon)
-            DtText(sec.label, DtTheme.type.tiny, col, Modifier.padding(horizontal = DtTheme.space.xxs))
+            DtText(sec.label, DtTheme.type.small, col, Modifier.padding(horizontal = DtTheme.space.hair))
         } else {
-            DtText(sec.label, DtTheme.type.label, col, Modifier.padding(horizontal = DtTheme.space.xxs))
+            DtText(sec.label, DtTheme.type.label, col, Modifier.padding(horizontal = DtTheme.space.hair))
         }
         // the short mark under a group with a changed module
-        val markModifier = Modifier.padding(top = DtTheme.space.xxs).size(DtTheme.l1.sectionMarkWidth, DtTheme.l1.sectionMark)
+        val markModifier = Modifier.padding(top = DtTheme.space.hair).size(DtTheme.l1.sectionMarkWidth, DtTheme.l1.sectionMark)
         if (sec.marked) Box(markModifier.clip(CircleShape).background(c.accent)) else Spacer(markModifier)
     }
 }
@@ -167,13 +167,13 @@ internal fun L1Tabs(controller: DarkroomController, s: DarkroomState, prefs: L1P
         L1Labels.NEVER -> false
     }
     if (vertical) {
-        Column(Modifier.width(DtTheme.l1.sideColumn).fillMaxHeight().alpha(fade).background(bg).padding(DtTheme.space.xs),
-            verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs, Alignment.CenterVertically)) {
+        Column(Modifier.width(DtTheme.l1.sideColumn).fillMaxHeight().alpha(fade).background(bg).padding(DtTheme.space.s1),
+            verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1, Alignment.CenterVertically)) {
             for (t in prefs.bar) TabCell(t, t == chosen, label(t), tabEnabled(s, t), Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow)) { tap(t) }
         }
     } else {
-        Row(Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow).alpha(fade).background(bg).padding(DtTheme.space.xs),
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+        Row(Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow).alpha(fade).background(bg).padding(DtTheme.space.s1),
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
             for (t in prefs.bar) TabCell(t, t == chosen, label(t), tabEnabled(s, t), Modifier.weight(1f).fillMaxHeight()) { tap(t) }
         }
     }
@@ -221,6 +221,6 @@ internal fun TabCell(t: L1Tab, selected: Boolean, showLabel: Boolean, enabled: B
         verticalArrangement = Arrangement.Center,
     ) {
         DtIconImage(t.icon(), null, col, DtTheme.sizes.icon)
-        if (showLabel) DtText(t.short, DtTheme.type.tiny, col)
+        if (showLabel) DtText(t.short, DtTheme.type.small, col)
     }
 }
