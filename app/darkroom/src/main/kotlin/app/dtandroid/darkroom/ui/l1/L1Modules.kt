@@ -97,7 +97,7 @@ internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live
 @Composable
 private fun ModulesHeader(controller: DarkroomController, s: DarkroomState, view: L1ModulesView) {
     val c = DtTheme.colors
-    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).padding(start = DtTheme.space.panel), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.button).padding(start = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button) { controller.setOverlay(Overlay.Layouts) }
                 .semantics { contentDescription = "module layout ${s.layoutName}" },
@@ -116,24 +116,24 @@ private fun ModulesHeader(controller: DarkroomController, s: DarkroomState, view
 private fun GroupChips(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs),
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
-        verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
     ) {
         for (sec in L1Model.chips(s)) {
             val sel = sec.tab == s.group
             Row(
-                Modifier.height(DtTheme.l1.chip).clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
+                Modifier.height(DtTheme.sizes.buttonCompact).clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
                     .background(if (sel) c.accent else DtTheme.l1.tile)
                     .clickable(role = Role.Tab) { if (!sel) controller.selectGroup(sec.tab) }
                     .semantics { contentDescription = "chip ${sec.label}" + if (sec.marked) ", has changes" else ""; selected = sel }
-                    .padding(horizontal = DtTheme.space.m),
+                    .padding(horizontal = DtTheme.space.s2),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs),
+                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.hair),
             ) {
                 DtIconImage(sectionIcon(sec), null, if (sel) c.bg else c.text, DtTheme.sizes.icon)
-                DtText(sec.label, DtTheme.type.small, if (sel) c.bg else c.text)
-                if (sec.marked) DtText("•", DtTheme.type.small, if (sel) c.bg else c.accent)
+                DtText(sec.label, DtTheme.type.label, if (sel) c.bg else c.text)
+                if (sec.marked) DtText("•", DtTheme.type.label, if (sel) c.bg else c.accent)
             }
         }
     }
@@ -196,14 +196,14 @@ private fun MaskButton(controller: DarkroomController, s: DarkroomState, m: Modu
 private fun ModuleTiles(controller: DarkroomController, s: DarkroomState, modifier: Modifier) {
     val mods = controller.visibleModules(s)
     val cols = DtTheme.l1.tileColumns
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.panel),
-        verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
-        if (mods.isEmpty()) DtText("No module in this group.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(DtTheme.space.l))
-        for (row in mods.chunked(cols)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page),
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+        if (mods.isEmpty()) DtText("No module in this group.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(DtTheme.space.s3))
+        for (row in mods.chunked(cols)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
             for (m in row) ModuleTile(controller, s, m, Modifier.weight(1f))
             repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
         }
-        Spacer(Modifier.height(DtTheme.space.l))
+        Spacer(Modifier.height(DtTheme.space.s3))
     }
 }
 
@@ -216,14 +216,14 @@ private fun ModuleTile(controller: DarkroomController, s: DarkroomState, m: Modu
         modifier.height(DtTheme.l1.moduleTile).clip(shape).background(DtTheme.l1.tile)
             .then(if (on) Modifier.border(DtTheme.l1.tileOutline, c.accent, shape) else Modifier)
             .moduleTouch(controller, s, m)
-            .padding(DtTheme.space.xs),
+            .padding(DtTheme.space.s1),
     ) {
         // brief P8d item 6: power is its own button (a tap switches, the rest of the tile opens); the mask circle shows the mask
         if (m.canSwitch) PowerButton(controller, s, m, Modifier.align(Alignment.TopStart))
-        Row(Modifier.align(Alignment.TopEnd), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xxs), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.align(Alignment.TopEnd), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.hair), verticalAlignment = Alignment.CenterVertically) {
             if (masked(s, m)) MaskButton(controller, s, m)
             val n = instances(s, m)
-            if (n > 1) DtText("×$n", DtTheme.type.tiny, c.textMuted)
+            if (n > 1) DtText("×$n", DtTheme.type.small, c.textMuted)
         }
         DtText(tileName(m), DtTheme.type.small, if (on) c.textBright else c.text, Modifier.align(Alignment.BottomStart), maxLines = 2)
     }
@@ -244,7 +244,7 @@ private fun GroupRail(controller: DarkroomController, s: DarkroomState) {
                 verticalArrangement = Arrangement.Center,
             ) {
                 DtIconImage(sectionIcon(sec), null, if (sel) c.bg else c.text, DtTheme.sizes.icon)
-                DtText(sec.label, DtTheme.type.tiny, if (sel) c.bg else c.text, Modifier.padding(horizontal = DtTheme.space.xxs))
+                DtText(sec.label, DtTheme.type.small, if (sel) c.bg else c.text, Modifier.padding(horizontal = DtTheme.space.hair))
             }
         }
     }
@@ -256,20 +256,20 @@ private fun ModuleRows(controller: DarkroomController, s: DarkroomState, modifie
     val c = DtTheme.colors
     val mods = controller.visibleModules(s)
     Column(modifier.verticalScroll(rememberScrollState())) {
-        if (mods.isEmpty()) DtText("No module in this group.", DtTheme.type.label, c.textMuted, Modifier.padding(DtTheme.space.l))
+        if (mods.isEmpty()) DtText("No module in this group.", DtTheme.type.label, c.textMuted, Modifier.padding(DtTheme.space.s3))
         for (m in mods) {
             val on = m.enabled
             Row(
-                Modifier.fillMaxWidth().height(DtTheme.sizes.touchLarge).moduleTouch(controller, s, m).padding(end = DtTheme.space.m),
+                Modifier.fillMaxWidth().height(DtTheme.sizes.touchLarge).moduleTouch(controller, s, m).padding(end = DtTheme.space.s2),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
             ) {
                 // brief P8d item 6: a tap on power switches the module (one history item) and does not open it
                 PowerButton(controller, s, m)
                 DtText(tileName(m), DtTheme.type.body, if (on) c.textBright else c.text, Modifier.weight(1f))
                 if (masked(s, m)) MaskButton(controller, s, m)
                 val n = instances(s, m)
-                if (n > 1) DtText("×$n", DtTheme.type.tiny, c.textMuted)
+                if (n > 1) DtText("×$n", DtTheme.type.small, c.textMuted)
             }
         }
     }

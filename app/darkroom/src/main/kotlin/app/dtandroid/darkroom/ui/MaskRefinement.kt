@@ -51,7 +51,7 @@ fun RefinementSection(controller: DarkroomController, s: DarkroomState, ro: Bool
     if (p.refineOpen && b != null) {
         Column(Modifier.fillMaxWidth()) {
             RefineSlider(slider(11, "details threshold", -1.0, 1.0, 100.0, 0, " %"), b.details ?: 0.0, !ro && raw) { controller.launch { pm.setRefine("details", it) } }
-            if (!raw) DtText("details threshold needs a RAW photo", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.xxs), maxLines = 2)
+            if (!raw) DtText("details threshold needs a RAW photo", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.hair), maxLines = 2)
             val guide = ParametricMasks.GUIDES.firstOrNull { it.first == p.guide }?.second ?: p.guide
             ListControl("feathering guide", guide, enabled = !ro) { pm.openSheet(ParamSheet.Guide) }
             RefineSlider(slider(12, "feathering radius", 0.0, 250.0, 1.0, 1, " px"), b.featheringRadius ?: 0.0, !ro) { controller.launch { pm.setRefine("feathering_radius", it) } }

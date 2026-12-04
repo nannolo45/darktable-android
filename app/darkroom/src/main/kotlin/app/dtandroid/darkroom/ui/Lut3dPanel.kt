@@ -73,8 +73,8 @@ fun Lut3dFileRowView(
 ) {
     val sp = DtTheme.space
     val c = DtTheme.colors
-    Column(Modifier.fillMaxWidth().padding(vertical = sp.xs), verticalArrangement = Arrangement.spacedBy(sp.xs)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+    Column(Modifier.fillMaxWidth().padding(vertical = sp.s1), verticalArrangement = Arrangement.spacedBy(sp.s1)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtText("LUT file", DtTheme.type.label, c.text)
             DtText(path.ifEmpty { "none" }, DtTheme.type.body, if (exists) c.textStrong else c.textMuted, Modifier.weight(1f), middle = true)
             if (!readOnly) DtTextButton(if (open) "close" else "choose…", { if (open) onClose() else onOpen() }, compact = true)
@@ -88,7 +88,7 @@ fun Lut3dFileRowView(
         ui.message?.let { DtText(it, DtTheme.type.label, c.textMuted, maxLines = 4) }
         ui.askReplace.firstOrNull()?.let { (name, sub) ->
             DtText("${if (sub.isEmpty()) "" else "$sub/"}$name is already in the LUT folder. Replace it?", DtTheme.type.label, c.textStrong, maxLines = 3)
-            Row(horizontalArrangement = Arrangement.spacedBy(sp.s)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                 DtTextButton("replace", { onReplace(true) }, compact = true)
                 DtTextButton("keep the one here", { onReplace(false) }, compact = true)
             }
@@ -102,7 +102,7 @@ private fun Lut3dChooser(ui: Lut3dUi, onEnter: (String) -> Unit, onUp: () -> Uni
     val sp = DtTheme.space
     val c = DtTheme.colors
     val lv = ui.level
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(sp.xs)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(sp.s1)) {
         Divider()
         DtText("LUT folder${if (lv.dir.isEmpty()) "" else " / ${lv.dir}"}", DtTheme.type.label, c.textMuted, middle = true)
         if (lv.dir.isNotEmpty()) ChooserLine("..  up one folder", c.text, enabled = true, onClick = onUp)
@@ -121,7 +121,7 @@ private fun FileLine(f: LutFile, onChoose: (String) -> Unit) {
     if (f.usable) ChooserLine(f.name, DtTheme.colors.textStrong, enabled = true) { onChoose(f.path) }
     else Column(Modifier.fillMaxWidth()) {
         ChooserLine(f.name, DtTheme.colors.textDisabled, enabled = false) {}
-        DtText(f.reason ?: "", DtTheme.type.label, DtTheme.colors.textDisabled, Modifier.padding(start = DtTheme.space.m), maxLines = 2)
+        DtText(f.reason ?: "", DtTheme.type.label, DtTheme.colors.textDisabled, Modifier.padding(start = DtTheme.space.s2), maxLines = 2)
     }
 }
 
@@ -129,7 +129,7 @@ private fun FileLine(f: LutFile, onChoose: (String) -> Unit) {
 private fun ChooserLine(text: String, color: androidx.compose.ui.graphics.Color, enabled: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.touch).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = DtTheme.space.m),
+            .padding(horizontal = DtTheme.space.s2),
         verticalAlignment = Alignment.CenterVertically,
     ) { DtText(text, DtTheme.type.body, color, Modifier.weight(1f), middle = true) }
 }

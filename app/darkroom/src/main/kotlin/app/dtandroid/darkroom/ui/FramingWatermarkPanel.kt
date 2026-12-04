@@ -114,7 +114,7 @@ private fun ChooserRow(label: String, value: String, enabled: Boolean, onOpen: (
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtText(label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, Modifier.weight(1f))
-        DtText(value, DtTheme.type.value, if (enabled) c.textStrong else c.textDisabled, Modifier.padding(start = DtTheme.space.m), maxLines = 1, middle = true)
+        DtText(value, DtTheme.type.value, if (enabled) c.textStrong else c.textDisabled, Modifier.padding(start = DtTheme.space.s2), maxLines = 1, middle = true)
     }
 }
 
@@ -126,9 +126,9 @@ private fun WatermarkText(ctx: PanelContext, current: String, enabled: Boolean) 
     var focused by remember { mutableStateOf(false) }
     val commit = { if (text != current) ctx.controller.framing.setText(ctx.key, "text", text.take(511)) }
     Row(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically) {
-        DtText("text", DtTheme.type.label, if (enabled) c.text else c.textDisabled, Modifier.padding(end = DtTheme.space.m))
+        DtText("text", DtTheme.type.label, if (enabled) c.text else c.textDisabled, Modifier.padding(end = DtTheme.space.s2))
         Box(
-            Modifier.weight(1f).height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.l),
+            Modifier.weight(1f).height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (text.isEmpty()) DtText("text for \$(WATERMARK_TEXT)", DtTheme.type.label, c.textMuted)
@@ -154,7 +154,7 @@ private fun AlignmentGrid(ctx: PanelContext) {
     val c = DtTheme.colors
     val fw = ctx.controller.framing
     val cur = fw.alignment(ctx.instance)
-    Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically) {
         DtText("alignment", DtTheme.type.label, if (ctx.readOnly) c.textDisabled else c.text, Modifier.weight(1f))
         Column(verticalArrangement = Arrangement.spacedBy(DtTheme.sizes.border)) {
             for (row in 0..2) Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.sizes.border)) {

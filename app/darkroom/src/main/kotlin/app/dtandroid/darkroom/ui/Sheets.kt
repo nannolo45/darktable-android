@@ -72,15 +72,9 @@ fun BoxScope.Sheet(
             .background(c.panel)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
             .imePadding()
-            .padding(start = DtTheme.space.panel, end = DtTheme.space.panel, top = DtTheme.space.s, bottom = DtTheme.space.xxxl),
+            .padding(start = DtTheme.space.page, end = DtTheme.space.page, top = DtTheme.space.s2, bottom = DtTheme.space.s5),
     ) {
-        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sheetHeader), verticalAlignment = Alignment.CenterVertically) {
-            DtText(title, DtTheme.type.title, c.textStrong, Modifier.weight(1f))
-            Box(
-                Modifier.height(DtTheme.sizes.touch).clickable(role = Role.Button, onClick = onClose).padding(horizontal = DtTheme.space.xl),
-                contentAlignment = Alignment.Center,
-            ) { DtText("close", DtTheme.type.label, c.text) }
-        }
+        SheetHeader(title, onClose)
         // with a footer the content takes what is left above it (the footer is never pushed off a short screen)
         val body = if (footer != null) Modifier.weight(1f, fill = false) else Modifier
         if (scroll) Column(body.heightIn(max = DtTheme.sizes.sheetMaxHeight).verticalScroll(rememberScrollState())) {
@@ -90,11 +84,29 @@ fun BoxScope.Sheet(
     }
 }
 
-/** A section heading inside a list (darktable's combobox sections, brief P2j). */
+/**
+ * Brief P8k: the one sheet header: `size.sheetHeader` high, the title in `type.title` at the start, then [trailing] (a
+ * caption) and the text button "close" (`type.label`, accent, `size.button` high) at the end; [onBack] puts a back button
+ * before the title. Every sheet and drop-down menu uses it (Sheet, the styles and presets panel, the l1 file menu).
+ */
 @Composable
-fun SheetSection(label: String) {
-    DtText(label, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.m, bottom = DtTheme.space.xxs))
+fun SheetHeader(title: String, onClose: (() -> Unit)?, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null,
+                backDescription: String = "back", middle: Boolean = false, trailing: (@Composable () -> Unit)? = null) {
+    val c = DtTheme.colors
+    Row(modifier.fillMaxWidth().height(DtTheme.sizes.sheetHeader), verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) DtIconButton(app.dtandroid.ui.icons.DtIcon.Back, backDescription, c.text, onBack)
+        DtText(title, DtTheme.type.title, c.textStrong, Modifier.weight(1f), middle = middle)
+        trailing?.invoke()
+        if (onClose != null) Box(
+            Modifier.height(DtTheme.sizes.button).clickable(role = Role.Button, onClick = onClose).padding(start = DtTheme.space.s3),
+            contentAlignment = Alignment.CenterEnd,
+        ) { DtText("close", DtTheme.type.label, c.accent) }
+    }
 }
+
+/** A section heading inside a list (darktable's combobox sections, brief P2j); brief P8k: the shared subheading. */
+@Composable
+fun SheetSection(label: String) = DtSubHeading(label)
 
 @Composable
 fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, destructive: Boolean = false, onClick: () -> Unit) {
@@ -102,8 +114,8 @@ fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, destru
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(c.header))
         Box(
-            Modifier.fillMaxWidth().height(DtTheme.sizes.sheetItem).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-                .padding(horizontal = DtTheme.space.xxs),
+            Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .padding(horizontal = DtTheme.space.hair),
             contentAlignment = Alignment.CenterStart,
         ) {
             DtText(label, DtTheme.type.body, when {
@@ -284,7 +296,7 @@ internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: Strin
     val focus = remember { FocusRequester() }
     Sheet(title, onClose, DtTheme.sizes.tabletRightPanel + DtTheme.sizes.tabletLeftPanel) {
         Box(
-            Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.l),
+            Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3),
             contentAlignment = Alignment.CenterStart,
         ) {
             BasicTextField(
@@ -298,7 +310,7 @@ internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: Strin
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
         }
-        DtText(error ?: hint, DtTheme.type.small, if (error != null) c.textStrong else c.textMuted, Modifier.padding(vertical = DtTheme.space.s))
+        DtText(error ?: hint, DtTheme.type.small, if (error != null) c.textStrong else c.textMuted, Modifier.padding(vertical = DtTheme.space.s2))
         SheetItem("set", enabled = true) { error = onSet(text) }
     }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }

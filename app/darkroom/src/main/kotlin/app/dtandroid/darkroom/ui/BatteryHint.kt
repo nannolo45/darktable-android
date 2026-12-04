@@ -18,7 +18,7 @@ import app.dtandroid.ui.theme.DtTheme
 @Composable
 fun BatteryHint(exempt: Boolean, onOpenSettings: () -> Unit) {
     val c = DtTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)) {
         DtText(
             if (exempt) "battery optimisation: off for this app (syncs can run in the background)"
             else "battery optimisation: on for this app (Android may stop syncs in the background)",
@@ -26,7 +26,7 @@ fun BatteryHint(exempt: Boolean, onOpenSettings: () -> Unit) {
             Modifier.fillMaxWidth().semantics { contentDescription = if (exempt) "battery exempt" else "battery not exempt" },
             maxLines = 4,
         )
-        DtTextButton("battery settings…", onOpenSettings, Modifier.padding(vertical = DtTheme.space.s))
+        DtTextButton("battery settings…", onOpenSettings, Modifier.padding(vertical = DtTheme.space.s2))
         DtText(
             "Some phones also need \"allow background activity\" or \"auto-launch\" turned on for this app in their own settings.",
             DtTheme.type.label, c.textMuted, Modifier.fillMaxWidth(), maxLines = 6,

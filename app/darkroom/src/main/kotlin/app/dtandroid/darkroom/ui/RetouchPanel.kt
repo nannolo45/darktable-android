@@ -104,7 +104,7 @@ fun RetouchPanel(ctx: PanelContext) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         DtText("shapes: ${st?.count ?: 0}", DtTheme.type.label, c.text, Modifier.weight(1f).semantics { contentDescription = "shapes: ${st?.count ?: 0}" })
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         for (t in RetouchTool.entries) {
             val on = u.tool == t
             Column(
@@ -122,8 +122,8 @@ fun RetouchPanel(ctx: PanelContext) {
         }
     }
     ToggleControl("show and edit shapes", u.showShapes, true) { rt.toggleShowShapes() }
-    DtText("algorithms", DtTheme.type.label, c.text, Modifier.padding(top = sp.xs))
-    Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    DtText("algorithms", DtTheme.type.label, c.text, Modifier.padding(top = sp.s1))
+    Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         // desktop's order (packed from the end): heal, clone, fill, blur
         for (a in listOf("heal", "clone", "fill", "blur")) {
             AlgoButton(a, st?.algorithm == a, !ro && st != null, Modifier.weight(1f),
@@ -132,7 +132,7 @@ fun RetouchPanel(ctx: PanelContext) {
         }
     }
     if (u.selected != null) DtText("long-press an algorithm to change the selected shape's (clone and heal, blur and fill)",
-        DtTheme.type.small, c.textMuted, Modifier.padding(bottom = sp.xxs), maxLines = 2)
+        DtTheme.type.small, c.textMuted, Modifier.padding(bottom = sp.hair), maxLines = 2)
     ToggleControl("display masks", u.displayMasks, true) { rt.toggleDisplayMasks() }
     ToggleControl("temporarily switch off shapes", u.suppress, true) { rt.toggleSuppress() }
 
@@ -193,9 +193,9 @@ fun RetouchPanel(ctx: PanelContext) {
             }
         }
     } else if (st != null && st.count > 0 && u.tool == null) {
-        DtText("tap a shape on the photo to select it; drag its target or source to move it", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xs), maxLines = 2)
+        DtText("tap a shape on the photo to select it; drag its target or source to move it", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 2)
     }
-    u.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.xs).semantics { contentDescription = "retouch note: $it" }, maxLines = 3) }
+    u.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.s1).semantics { contentDescription = "retouch note: $it" }, maxLines = 3) }
 }
 
 private fun scaleName(b: app.dtandroid.darkroom.WaveletBar, i: Int): String = when {
@@ -234,7 +234,7 @@ private fun WaveletBarRow(bar: app.dtandroid.darkroom.WaveletBar, enabled: Boole
 
 @Composable
 private fun Section(text: String) {
-    DtText(text, DtTheme.type.label, DtTheme.colors.textStrong, Modifier.padding(top = DtTheme.space.s, bottom = DtTheme.space.xxs))
+    DtText(text, DtTheme.type.label, DtTheme.colors.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.hair))
 }
 
 @Composable
@@ -246,7 +246,7 @@ private fun ToolSection(rt: Retouch, u: RetouchUi, t: RetouchTool, ro: Boolean) 
         RetouchTool.PATH -> "tap the path's points; tap the first point or done to close it"
         RetouchTool.BRUSH -> "paint the spot with one finger"
     }
-    DtText(hint + if (u.continuous) " · several shapes: tap the button again to stop" else "", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xs), maxLines = 3)
+    DtText(hint + if (u.continuous) " · several shapes: tap the button again to stop" else "", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 3)
     when (t) {
         RetouchTool.CIRCLE -> {
             MaskSlider(sizeSlider, u.size, !ro, live = true) { rt.setNewValue("size", it) }
@@ -262,8 +262,8 @@ private fun ToolSection(rt: Retouch, u: RetouchUi, t: RetouchTool, ro: Boolean) 
             MaskSlider(sizeSlider, u.size, !ro, live = true) { rt.setNewValue("size", it) }
             MaskSlider(hardSlider, u.hardness, !ro, live = true) { rt.setNewValue("hardness", it) }
         }
-        RetouchTool.PATH -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
-            DtText("${u.pathPoints.size} points", DtTheme.type.label, c.text, Modifier.weight(1f).padding(top = sp.s))
+        RetouchTool.PATH -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
+            DtText("${u.pathPoints.size} points", DtTheme.type.label, c.text, Modifier.weight(1f).padding(top = sp.s2))
             DtTextButton("cancel", { rt.cancelPath() }, enabled = u.pathPoints.isNotEmpty(), compact = true)
             DtTextButton("done", { rtLaunch(rt) }, enabled = u.pathPoints.size >= 3 && !ro, compact = true)
         }
@@ -277,7 +277,7 @@ private fun rtLaunch(rt: Retouch) = rt.finishPathLater()
 private fun AlgoButton(label: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onTap: () -> Unit, onLong: () -> Unit) {
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
-    var m = modifier.height(DtTheme.sizes.touch).clip(shape).background(if (selected) c.selected else c.raised)
+    var m = modifier.height(DtTheme.sizes.button).clip(shape).background(if (selected) c.selected else c.raised)
     if (selected) m = m.border(DtTheme.sizes.border, c.accent, shape)
     Box(
         m.pointerInput(label, enabled) { if (enabled) detectTapGestures(onTap = { onTap() }, onLongPress = { onLong() }) }
@@ -296,7 +296,7 @@ private fun AlgoButton(label: String, selected: Boolean, enabled: Boolean, modif
 @Composable
 private fun Choice(label: String, values: List<String>, current: String, enabled: Boolean, onChoose: (String) -> Unit) {
     val sp = DtTheme.space
-    Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         DtText(label, DtTheme.type.label, DtTheme.colors.text, Modifier.weight(1f))
         for (v in values) DtTextButton(v, { if (v != current) onChoose(v) }, Modifier.semantics { contentDescription = "$label $v" }, selected = v == current, enabled = enabled, compact = true)
     }
@@ -316,7 +316,7 @@ private fun FillColor(rt: Retouch, rgb: List<Double>, picking: Boolean, ro: Bool
                 .pointerInput(ro) { if (!ro) detectTapGestures(onTap = { open = !open }) }
                 .semantics { role = Role.Button; contentDescription = "fill color"; stateDescription = if (open) "open" else "closed" },
         )
-        Spacer(Modifier.size(sp.s))
+        Spacer(Modifier.size(sp.s2))
         DtTextButton(if (picking) "picking…" else "pick", { scope.togglePicking() }, Modifier.semantics { contentDescription = "pick fill color from image" },
             selected = picking, enabled = !ro, compact = true)
     }

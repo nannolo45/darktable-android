@@ -53,14 +53,14 @@ class FirstRunActions(
 fun FirstRunScreen(ui: FirstRunUi, a: FirstRunActions, modifier: Modifier = Modifier) {
     val c = DtTheme.colors
     Column(modifier.fillMaxSize().background(c.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.s), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically) {
             DtText("${ui.step + 1} of ${FirstRunUi.STEPS}", DtTheme.type.small, c.textMuted,
                 Modifier.weight(1f).semantics { contentDescription = "first run step ${ui.step + 1}" })
             if (ui.step < FirstRunUi.STEPS - 1) DtTextButton("skip", a.onSkip, compact = true)
         }
         Divider()
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)
-            .padding(horizontal = DtTheme.space.panel), verticalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
+            .padding(horizontal = DtTheme.space.page), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             when (ui.step) {
                 0 -> {
                     Title("darktable on this phone")
@@ -97,7 +97,7 @@ fun FirstRunScreen(ui: FirstRunUi, a: FirstRunActions, modifier: Modifier = Modi
             }
         }
         Divider()
-        Row(Modifier.fillMaxWidth().padding(DtTheme.space.l), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+        Row(Modifier.fillMaxWidth().padding(DtTheme.space.s3), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             if (ui.step > 0) DtTextButton("back", { a.onStep(ui.step - 1) })
             Row(Modifier.weight(1f)) {}
             if (ui.step < FirstRunUi.STEPS - 1) DtTextButton("next", { a.onStep(ui.step + 1) }, selected = true)
@@ -107,7 +107,7 @@ fun FirstRunScreen(ui: FirstRunUi, a: FirstRunActions, modifier: Modifier = Modi
 }
 
 @Composable
-private fun Title(text: String) = DtText(text, DtTheme.type.title, DtTheme.colors.textStrong, Modifier.padding(top = DtTheme.space.l), maxLines = 2)
+private fun Title(text: String) = DtText(text, DtTheme.type.title, DtTheme.colors.textStrong, Modifier.padding(top = DtTheme.space.s3), maxLines = 2)
 
 @Composable
 private fun Text(text: String, muted: Boolean = false) =

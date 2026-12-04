@@ -25,7 +25,7 @@ class TokensTest {
         assertEquals(Color(0xFFB9B9B9), t.colors.text)
         assertEquals(Color(0xFFD4D4D4), t.colors.textStrong)
         assertEquals(Color(0xFFF1F1F1), t.colors.textBright)
-        assertEquals(Color(0xFF9E9E9E), t.colors.textMuted)
+        assertEquals(Color(0xFFA8A8A8), t.colors.textMuted) // brief P8k: 4.5:1 on the header grey
         assertEquals(Color(0xFF848484), t.colors.textDisabled)
         assertEquals(Color(0xFF242424), t.colors.sliderTrack)
         assertEquals(Color(0xFF8A8A8A), t.colors.sliderFill)
@@ -35,7 +35,7 @@ class TokensTest {
         assertEquals(48.dp, t.sizes.sliderRow)
         assertEquals(6.dp, t.sizes.sliderTrack)
         assertEquals(4.dp, t.sizes.radiusControl)
-        assertEquals(listOf(14f, 13f, 12f, 11f), listOf(t.text.body, t.text.label, t.text.small, t.text.tiny).map { it.value })
+        assertEquals(listOf(15f, 13f, 12f, 12f), listOf(t.text.body, t.text.label, t.text.small, t.text.tiny).map { it.value }) // brief P8k
     }
 
     @Test
@@ -104,8 +104,8 @@ class TokensTest {
         assertEquals(Color(0xFF333333), t.colors.border)
         assertEquals(Color(0xFFD08A3C), t.colors.accent)
         assertEquals(Color(0xFFD08A3C), t.colors.sliderFill)
-        assertEquals(8.dp, t.sizes.radiusControl)
-        assertEquals(8.dp, t.sizes.radiusSheet)
+        assertEquals(10.dp, t.sizes.radiusControl) // brief P8k
+        assertEquals(16.dp, t.sizes.radiusSheet)
         assertEquals(4.dp, t.sizes.sliderTrack)
         assertEquals(15f, t.text.moduleName.value)
         assertEquals(13f, t.text.label.value)
@@ -177,5 +177,27 @@ class TokensTest {
         assertEquals(Skin.MODERN, Skin.fromKey("l1"))
         assertEquals(listOf("darktable", "modern"), Skin.entries.map { it.key })
         try { DtTokens.load("""{"shape.darkroom": "tabs"}"""); fail() } catch (e: TokenException) { /* expected */ }
+    }
+
+    /** Brief P8k: one small scale in every skin and mode (docs/design/ui-consistency.md). */
+    @Test
+    fun theScaleIsSmallInEverySkin() {
+        for (skin in Skin.entries) for (light in listOf(false, true)) {
+            val t = DtTokens.load(skin, light)
+            val name = "${skin.key} ${if (light) "light" else "dark"}"
+            assertEquals(name, listOf(17f, 15f, 13f, 12f), listOf(t.text.title, t.text.body, t.text.label, t.text.small).map { it.value })
+            assertEquals(name, t.text.body, t.text.moduleName)
+            assertEquals(name, listOf(2, 4, 8, 12, 16, 24, 16), with(t.space) { listOf(hair, s1, s2, s3, s4, s5, page) }.map { it.value.toInt() })
+            assertEquals(name, 44.dp, t.sizes.button)
+            assertEquals(name, 36.dp, t.sizes.buttonCompact)
+            assertEquals(name, 48.dp, t.sizes.row)
+            assertEquals(name, 56.dp, t.sizes.topBar)
+            assertEquals(name, t.sizes.buttonCompact, t.l1.chip)
+            assertEquals(name, t.sizes.buttonCompact, t.l1.pillHeight)
+            for (s in listOf(t.sizes.button, t.sizes.row, t.sizes.moduleHeader, t.sizes.sheetHeader, t.sizes.touch, t.l1.backRow, t.l1.historyRow))
+                assertTrue("$name $s", s >= 44.dp)
+            assertTrue(name, t.sizes.radiusMark <= t.sizes.radiusControl)
+            checkContrast(t)
+        }
     }
 }

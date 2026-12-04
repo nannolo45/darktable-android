@@ -874,7 +874,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
 private fun SplitLabel(text: String, modifier: Modifier) {
     val c = DtTheme.colors
     DtText(text, DtTheme.type.small, c.textBright,
-        modifier.padding(DtTheme.space.m).background(c.scrim).padding(horizontal = DtTheme.space.s, vertical = DtTheme.space.xxs)
+        modifier.padding(DtTheme.space.s2).background(c.scrim).padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.hair)
             .semantics { contentDescription = text })
 }
 
@@ -1029,7 +1029,7 @@ fun CropRotationRow(controller: DarkroomController, s: DarkroomState, modifier: 
     val sl = controller.rotationSlider() ?: return
     val key = controller.rotationKey(s) ?: return
     val value = t.rotationLive ?: controller.rotationValue(s)
-    androidx.compose.foundation.layout.Row(modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel), verticalAlignment = Alignment.CenterVertically) {
+    androidx.compose.foundation.layout.Row(modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             SliderControl(
                 label = sl.label ?: "rotation",
@@ -1043,7 +1043,7 @@ fun CropRotationRow(controller: DarkroomController, s: DarkroomState, modifier: 
             )
         }
         DtTextButton("straighten", { controller.cropStraighten(!t.straighten) }, selected = t.straighten, compact = true,
-            modifier = Modifier.padding(start = DtTheme.space.m)
+            modifier = Modifier.padding(start = DtTheme.space.s2)
                 .semantics { contentDescription = "straighten: draw a line along a horizon or a wall" })
     }
 }
@@ -1057,7 +1057,7 @@ fun WorkingNote(text: String, progress: Float?, modifier: Modifier = Modifier) {
     val c = DtTheme.colors
     androidx.compose.foundation.layout.Column(modifier.fillMaxWidth().background(c.scrim)
         .semantics { contentDescription = text }) {
-        DtText(text, DtTheme.type.small, c.textBright, Modifier.padding(horizontal = DtTheme.space.m, vertical = DtTheme.space.xs))
+        DtText(text, DtTheme.type.small, c.textBright, Modifier.padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1))
         if (progress != null) ProgressLine(progress)
     }
 }
@@ -1110,9 +1110,9 @@ fun Filmstrip(controller: DarkroomController, s: DarkroomState, height: Dp, thum
     val c = DtTheme.colors
     LazyRow(
         Modifier.fillMaxWidth().height(height).background(c.filmstrip),
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs, if (centered) Alignment.CenterHorizontally else Alignment.Start),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1, if (centered) Alignment.CenterHorizontally else Alignment.Start),
         verticalAlignment = Alignment.CenterVertically,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = DtTheme.space.m),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = DtTheme.space.s2),
     ) {
         itemsIndexed(s.series.items) { i, item ->
             val thumb = s.thumbnails[i]
@@ -1121,7 +1121,7 @@ fun Filmstrip(controller: DarkroomController, s: DarkroomState, height: Dp, thum
             val expanded = versions != null && s.stripExpanded == i
             Row(
                 Modifier.then(if (expanded) Modifier.background(c.panel) else Modifier),
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -1134,7 +1134,7 @@ fun Filmstrip(controller: DarkroomController, s: DarkroomState, height: Dp, thum
                 ) {
                     if (bmp != null) Image(bmp, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     // brief P2e: a photo not on the phone yet (or without a thumbnail) shows its name
-                    else DtText(item.fileName, DtTheme.type.tiny, c.textMuted, Modifier.align(Alignment.Center).padding(DtTheme.space.xs), maxLines = 3)
+                    else DtText(item.fileName, DtTheme.type.small, c.textMuted, Modifier.align(Alignment.Center).padding(DtTheme.space.s1), maxLines = 3)
                     if (versions != null) {
                         // strip versions: how many versions, and which one is open when it is not the original
                         val label = if (item.version > 0) "v${item.version}·${versions.size}" else "${versions.size}"
@@ -1142,12 +1142,12 @@ fun Filmstrip(controller: DarkroomController, s: DarkroomState, height: Dp, thum
                             Modifier.align(Alignment.TopEnd)
                                 .background(if (expanded) c.accent else c.scrim)
                                 .clickable(role = Role.Button) { controller.toggleStripVersions(i) }
-                                .padding(horizontal = DtTheme.space.xxs)
+                                .padding(horizontal = DtTheme.space.hair)
                                 .semantics {
                                     contentDescription = "${versions.size} versions of ${item.fileName}"
                                     stateDescription = if (expanded) "expanded" else "collapsed"
                                 },
-                        ) { DtText(label, DtTheme.type.tiny, if (expanded) c.bg else c.textBright) }
+                        ) { DtText(label, DtTheme.type.small, if (expanded) c.bg else c.textBright) }
                     }
                 }
                 if (expanded && versions != null) {
@@ -1165,8 +1165,8 @@ fun Filmstrip(controller: DarkroomController, s: DarkroomState, height: Dp, thum
                                 .semantics { contentDescription = "Version ${v.n}${if (v.name.isNotBlank()) ", ${v.name}" else ""} of ${item.fileName}" },
                         ) {
                             if (vb != null) Image(vb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                            DtText(if (v.n == 0) "orig" else "v${v.n}", DtTheme.type.tiny, c.textBright,
-                                Modifier.align(Alignment.BottomStart).background(c.scrim).padding(horizontal = DtTheme.space.xxs), maxLines = 1)
+                            DtText(if (v.n == 0) "orig" else "v${v.n}", DtTheme.type.small, c.textBright,
+                                Modifier.align(Alignment.BottomStart).background(c.scrim).padding(horizontal = DtTheme.space.hair), maxLines = 1)
                         }
                     }
                 }

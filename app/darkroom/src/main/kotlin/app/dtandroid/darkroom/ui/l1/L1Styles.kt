@@ -64,7 +64,7 @@ internal fun L1StylesTab(controller: DarkroomController, s: DarkroomState, files
         // brief P8d item 9: list / grid is chosen in settings › interface (not here)
         StylesSearch(controller, sp.search)
         if (prefs.stylesView == L1StylesView.LIST) {
-            Column(Modifier.weight(1f).padding(horizontal = DtTheme.space.panel)) {
+            Column(Modifier.weight(1f).padding(horizontal = DtTheme.space.page)) {
                 StylesList(controller, s, sp, files, Modifier.weight(1f), onStyle = preview, search = false)
             }
         } else {
@@ -94,12 +94,12 @@ private fun StylesGrid(controller: DarkroomController, s: DarkroomState, files: 
             BackRow(label) { controller.l1.setStylesFolder(L1StyleTree.segments(folder).dropLast(1).joinToString("|")) }
         }
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.panel)
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)
                 .semantics { contentDescription = "styles grid" },
-            verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs),
+            verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
         ) {
             if (styles == null) DtText(if (sp.loading) "reading styles…" else "no styles yet", DtTheme.type.label, DtTheme.colors.textMuted)
-            for (row in entries.chunked(cols)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+            for (row in entries.chunked(cols)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
                 for (e in row) when (e) {
                     is L1StyleEntry.Folder -> FolderTile(e, Modifier.weight(1f)) { controller.l1.setStylesFolder(e.path) }
                     is L1StyleEntry.Style -> StyleTile(e, ps.thumbs[controller.l1Styles.key(s, e.name)]?.let { remember(it) { it.toImageBitmap() } },
@@ -108,7 +108,7 @@ private fun StylesGrid(controller: DarkroomController, s: DarkroomState, files: 
                 repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
             if (styles != null && entries.isEmpty()) DtText("no style matches", DtTheme.type.label, DtTheme.colors.textMuted)
-            Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                 DtTextButton("create style…", { controller.stylesPresets.setPage(SpPage.StyleCreate) }, Modifier.weight(1f), enabled = s.info != null, compact = true)
                 if (files != null) DtTextButton("import…", { files.pickImport() }, compact = true)
             }
@@ -123,14 +123,14 @@ private fun FolderTile(f: L1StyleEntry.Folder, modifier: Modifier, onClick: () -
         modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(DtTheme.l1.tile)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "style folder ${f.label}, ${f.count} styles" }
-            .padding(DtTheme.space.xs),
+            .padding(DtTheme.space.s1),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
             DtIconImage(DtIcon.Folder, null, c.text, DtTheme.sizes.iconLarge)
         }
         DtText(f.label, DtTheme.type.small, c.text)
-        DtText("${f.count}", DtTheme.type.tiny, c.textMuted)
+        DtText("${f.count}", DtTheme.type.small, c.textMuted)
     }
 }
 
@@ -142,7 +142,7 @@ private fun StyleTile(e: L1StyleEntry.Style, thumb: androidx.compose.ui.graphics
             .alpha(if (enabled) 1f else DtTheme.alpha.dimmed)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "style ${e.label}"; stateDescription = if (thumb != null) "preview ready" else "preview not ready" }
-            .padding(DtTheme.space.xs),
+            .padding(DtTheme.space.s1),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.photoBackground),
@@ -151,7 +151,7 @@ private fun StyleTile(e: L1StyleEntry.Style, thumb: androidx.compose.ui.graphics
             else DtIconImage(DtIcon.Styles, null, c.textMuted, DtTheme.sizes.icon)
             if (e.favorite) DtIconImage(DtIcon.FavoriteOn, null, c.accent, DtTheme.sizes.icon, Modifier.align(Alignment.TopEnd))
         }
-        DtText(e.label, DtTheme.type.small, c.text, Modifier.padding(top = DtTheme.space.xxs))
+        DtText(e.label, DtTheme.type.small, c.text, Modifier.padding(top = DtTheme.space.hair))
     }
 }
 
@@ -162,10 +162,10 @@ private fun StyleTile(e: L1StyleEntry.Style, thumb: androidx.compose.ui.graphics
 @Composable
 internal fun L1StyleBar(controller: DarkroomController, name: String, busy: Boolean, modifier: Modifier) {
     val c = DtTheme.colors
-    Column(modifier.background(c.panel).padding(DtTheme.space.s).semantics { contentDescription = "style preview $name" },
-        verticalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+    Column(modifier.background(c.panel).padding(DtTheme.space.s2).semantics { contentDescription = "style preview $name" },
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         DtText("style · ${name.split('|').last().trim().removePrefix("_l10n_")}", DtTheme.type.label, c.textStrong)
-        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton("cancel", { controller.launch { l1Styles.cancel() } }, Modifier.weight(1f), enabled = !busy)
             DtTextButton("append", { controller.launch { l1Styles.append() } }, Modifier.weight(1f), enabled = !busy)
             DtTextButton("apply", { controller.launch { l1Styles.apply() } }, Modifier.weight(1f), enabled = !busy, selected = true)

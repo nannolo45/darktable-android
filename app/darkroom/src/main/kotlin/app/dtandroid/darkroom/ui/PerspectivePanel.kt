@@ -62,8 +62,8 @@ fun PerspectivePanel(ctx: PanelContext) {
     val scope = ctx.controller
     var menu by remember { mutableStateOf<String?>(null) }
 
-    DtText("structure", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s, bottom = sp.xxs))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    DtText("structure", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s2, bottom = sp.hair))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         StructureButton("rectangle", DtIcon.PerspectiveRectangle, st?.rectangleOn == true, !ro && st != null, Modifier.weight(1f),
             onTap = { menu = null; scope.launch { perspective.structure("rectangle") } }, onLong = null)
         StructureButton("find lines", DtIcon.PerspectiveFindLines, st?.linesFoundOn == true, !ro && st != null, Modifier.weight(1f),
@@ -71,15 +71,15 @@ fun PerspectivePanel(ctx: PanelContext) {
         StructureButton("draw lines", DtIcon.PerspectiveDrawLines, st?.drawnOn == true, !ro && st != null, Modifier.weight(1f),
             onTap = { menu = null; scope.launch { perspective.structure("drawn") } }, onLong = null)
     }
-    if (menu == "find") Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    if (menu == "find") Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         for ((label, e) in listOf("edges" to "edges", "detail" to "detail", "edges + detail" to "both")) {
             DtTextButton(label, { menu = null; scope.launch { perspective.structure("lines_found", e) } },
                 Modifier.weight(1f).semantics { contentDescription = "find lines, enhance $label" }, enabled = !ro, compact = true)
         }
     }
     val fitOn = !ro && st?.fitEnabled == true
-    DtText("fit", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s, bottom = sp.xxs))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+    DtText("fit", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s2, bottom = sp.hair))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         for (axis in listOf("vertical", "horizontal", "both")) {
             FitButton(axis, fitOn, Modifier.weight(1f), onTap = { menu = null; scope.launch { perspective.fit(axis) } },
                 onLong = { menu = if (menu == axis) null else axis })
@@ -87,7 +87,7 @@ fun PerspectivePanel(ctx: PanelContext) {
     }
     menu?.takeIf { it != "find" }?.let { axis ->
         val variants = if (axis == "both") listOf(FitVariant.ROTATION, FitVariant.SHIFT, FitVariant.NO_SHEAR) else listOf(FitVariant.ROTATION, FitVariant.SHIFT)
-        Row(Modifier.fillMaxWidth().padding(vertical = sp.xxs), horizontalArrangement = Arrangement.spacedBy(sp.xs)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
             for (v in variants) DtTextButton(v.label, { menu = null; scope.launch { perspective.fit(axis, v) } },
                 Modifier.weight(1f).semantics { contentDescription = "fit $axis, ${v.label}" }, enabled = fitOn, compact = true)
         }
@@ -98,15 +98,15 @@ fun PerspectivePanel(ctx: PanelContext) {
             "drawn" -> "drag along an edge to draw a line; drag an end to move it; long-press a line to delete it"
             else -> "tap a line to use it, long-press to leave it out; ${st.vertical} vertical and ${st.horizontal} horizontal lines used"
         }
-        DtText(hint, DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.xs).semantics { contentDescription = "structure: $hint" }, maxLines = 3)
+        DtText(hint, DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1).semantics { contentDescription = "structure: $hint" }, maxLines = 3)
         if (st.method == "lines_found" || st.method == "drawn")
             ToggleControl("select by area (drag a box; long-press first to leave lines out)", u.areaMode, !ro) { ps.toggleAreaMode() }
     }
     ToggleControl("show guides", u.showGuides, true) { ps.toggleGuides() }
     (u.note ?: st?.message)?.let {
-        DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.xs).semantics { contentDescription = "perspective note: $it" }, maxLines = 3)
+        DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.s1).semantics { contentDescription = "perspective note: $it" }, maxLines = 3)
     }
-    DtText("set by fit, or by hand", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s, bottom = sp.xxs))
+    DtText("set by fit, or by hand", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s2, bottom = sp.hair))
 }
 
 @Composable
@@ -131,7 +131,7 @@ private fun FitButton(axis: String, enabled: Boolean, modifier: Modifier, onTap:
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
     Box(
-        modifier.height(DtTheme.sizes.touch).clip(shape).background(c.raised)
+        modifier.height(DtTheme.sizes.button).clip(shape).background(c.raised)
             .pointerInput(axis, enabled) { if (enabled) detectTapGestures(onTap = { onTap() }, onLongPress = { onLong() }) }
             .semantics { role = Role.Button; contentDescription = "fit $axis" },
         contentAlignment = Alignment.Center,

@@ -85,12 +85,12 @@ fun StylesPanel(controller: DarkroomController, s: DarkroomState, files: ImportF
                 val d = sp.page as? SpPage.StyleDetail
                 if (d != null) {
                     PanelTitle(DtNames.leaf(d.name), onBack = { controller.stylesPresets.setPage(null) }, onClose = close)
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.panel)) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
                         StyleDetail(controller, s, sp, d.name, tablet = true)
                     }
                 } else {
                     PanelTitle("styles", onBack = null, onClose = close)
-                    Column(Modifier.weight(1f).padding(horizontal = DtTheme.space.panel)) {
+                    Column(Modifier.weight(1f).padding(horizontal = DtTheme.space.page)) {
                         StylesList(controller, s, sp, files, Modifier.weight(1f))
                     }
                 }
@@ -98,7 +98,7 @@ fun StylesPanel(controller: DarkroomController, s: DarkroomState, files: ImportF
             is Overlay.Presets -> {
                 val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority }
                 PanelTitle("${m?.let { fullName(it) } ?: ""} · presets", onBack = null, onClose = close)
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.panel)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
                     PresetsList(controller, s, sp, o.key, files)
                 }
             }
@@ -109,18 +109,10 @@ fun StylesPanel(controller: DarkroomController, s: DarkroomState, files: ImportF
 
 @Composable
 private fun PanelTitle(title: String, onBack: (() -> Unit)?, onClose: () -> Unit) {
-    val c = DtTheme.colors
-    Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.sheetHeader).background(c.header).padding(end = DtTheme.space.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (onBack != null) DtIconButton(DtIcon.Back, "back to the list", c.text, onBack) else Box(Modifier.width(DtTheme.space.panel))
-        DtText(title, DtTheme.type.title, c.textStrong, Modifier.weight(1f))
-        Box(
-            Modifier.height(DtTheme.sizes.touch).clickable(role = Role.Button, onClick = onClose).padding(horizontal = DtTheme.space.xl),
-            contentAlignment = Alignment.Center,
-        ) { DtText("close", DtTheme.type.label, c.text) }
-    }
+    // brief P8k: the shared sheet header, on the panel's header band
+    SheetHeader(title, onClose, Modifier.background(DtTheme.colors.header)
+        .padding(start = if (onBack == null) DtTheme.space.page else DtTheme.space.none, end = DtTheme.space.page),
+        onBack = onBack, backDescription = "back to the list")
 }
 
 /**
@@ -162,7 +154,7 @@ fun BoxScope.StylesOverlays(controller: DarkroomController, s: DarkroomState, ta
         is SpPage.ImportAsk -> ImportAskSheet(controller, p, maxW)
         is SpPage.ImportResult -> Sheet("import", back, maxW) {
             for (l in p.lines) {
-                Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s)) {
+                Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2)) {
                     Column(Modifier.weight(1f)) {
                         DtText(l.file, DtTheme.type.label, DtTheme.colors.textStrong)
                         DtText(l.text, DtTheme.type.small, if (l.imported) DtTheme.colors.text else DtTheme.colors.textMuted, maxLines = 4)
@@ -238,7 +230,7 @@ fun PresetsList(controller: DarkroomController, s: DarkroomState, sp: StylesPres
         }
     }
     if (sp.presetsFor == key && list.isEmpty()) Note("no presets for this module")
-    Box(Modifier.fillMaxWidth().height(DtTheme.space.m))
+    Box(Modifier.fillMaxWidth().height(DtTheme.space.s2))
     if (active != null && !active.builtin) {
         SheetItem("edit this preset…", enabled = true) { controller.stylesPresets.setPage(SpPage.PresetEdit(active.name)) }
         SheetItem("delete this preset", enabled = true) { controller.stylesPresets.setPage(SpPage.PresetDelete(active.name)) }
@@ -259,19 +251,19 @@ private fun PresetRow(p: Preset, r: TreeRow.Leaf, enabled: Boolean, onApply: () 
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(c.header))
         Row(
-            Modifier.fillMaxWidth().height(DtTheme.sizes.sheetItem)
+            Modifier.fillMaxWidth().height(DtTheme.sizes.row)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onApply)
                 .semantics {
                     contentDescription = "preset ${DtNames.display(p.name)}"
                     stateDescription = when { p.active == true -> "current"; !p.usable -> "for another module version"; else -> "" }
                 }
-                .padding(start = DtTheme.space.xxl * r.depth + DtTheme.space.xxs),
+                .padding(start = DtTheme.space.s4 * r.depth + DtTheme.space.hair),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(DtTheme.sizes.iconLarge)) {
                 if (p.active == true) DtIconImage(DtIcon.Check, null, c.textBright, DtTheme.sizes.icon)
             }
-            Column(Modifier.weight(1f).padding(start = DtTheme.space.xs)) {
+            Column(Modifier.weight(1f).padding(start = DtTheme.space.s1)) {
                 DtText(r.label, DtTheme.type.body, when {
                     !p.usable -> c.textDisabled
                     p.active == true -> c.textBright
@@ -300,7 +292,7 @@ fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPrese
                search: Boolean = true) {
     val styles = sp.styles
     if (search) StylesSearch(controller, sp.search)
-    Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         DtTextButton("create style from this edit…", { controller.stylesPresets.setPage(SpPage.StyleCreate) }, Modifier.weight(1f),
             enabled = s.info != null, compact = true)
         if (files != null) DtTextButton("import…", { files.pickImport() }, compact = true)
@@ -343,11 +335,11 @@ fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPrese
 internal fun StylesSearch(controller: DarkroomController, text: String) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.sliderTrack).padding(start = DtTheme.space.l),
+        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.sliderTrack).padding(start = DtTheme.space.s3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
-        Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.m), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
             if (text.isEmpty()) DtText("filter style names", DtTheme.type.label, c.textMuted)
             BasicTextField(
                 value = text,
@@ -369,16 +361,16 @@ private fun FolderRow(r: TreeRow.Group, onToggle: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(c.header))
         Row(
-            Modifier.fillMaxWidth().height(DtTheme.sizes.sheetItem).clickable(role = Role.Button, onClick = onToggle)
+            Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(role = Role.Button, onClick = onToggle)
                 .semantics { contentDescription = "folder ${r.label}"; stateDescription = if (r.open) "expanded" else "collapsed" }
-                .padding(start = DtTheme.space.xxl * r.depth + DtTheme.space.xxs),
+                .padding(start = DtTheme.space.s4 * r.depth + DtTheme.space.hair),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(DtTheme.sizes.iconLarge)) {
                 DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.rotate(if (r.open) NO_TURN else QUARTER_TURN))
             }
-            DtText(r.label, DtTheme.type.body, c.text, Modifier.weight(1f).padding(start = DtTheme.space.xs))
-            DtText("${r.count}", DtTheme.type.small, c.textMuted, Modifier.padding(end = DtTheme.space.l))
+            DtText(r.label, DtTheme.type.body, c.text, Modifier.weight(1f).padding(start = DtTheme.space.s1))
+            DtText("${r.count}", DtTheme.type.small, c.textMuted, Modifier.padding(end = DtTheme.space.s3))
         }
     }
 }
@@ -389,13 +381,13 @@ private fun StyleRow(st: Style, label: String, depth: Int, favorite: Boolean, on
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(c.header))
         Row(
-            Modifier.fillMaxWidth().height(DtTheme.sizes.sheetItem),
+            Modifier.fillMaxWidth().height(DtTheme.sizes.row),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button) { onOpen(st.name) }
                     .semantics { contentDescription = "style ${DtNames.display(st.name)}" }
-                    .padding(start = DtTheme.space.xxl * depth + DtTheme.space.xxs + DtTheme.sizes.iconLarge + DtTheme.space.xs),
+                    .padding(start = DtTheme.space.s4 * depth + DtTheme.space.hair + DtTheme.sizes.iconLarge + DtTheme.space.s1),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
@@ -417,12 +409,12 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
     val st = sp.styles?.firstOrNull { it.name == name }
     if (st == null) { Note("this style no longer exists"); return }
     val names = s.modules.associate { it.op to it.name }
-    DtText(DtNames.display(st.name), DtTheme.type.label, c.textMuted, Modifier.padding(top = DtTheme.space.s), maxLines = 3)
-    if (st.description.isNotEmpty()) DtText(st.description, DtTheme.type.body, c.text, Modifier.padding(top = DtTheme.space.s), maxLines = 6)
+    DtText(DtNames.display(st.name), DtTheme.type.label, c.textMuted, Modifier.padding(top = DtTheme.space.s2), maxLines = 3)
+    if (st.description.isNotEmpty()) DtText(st.description, DtTheme.type.body, c.text, Modifier.padding(top = DtTheme.space.s2), maxLines = 6)
     SheetSection("modules · ${st.items.size}")
     for (it in st.items.sortedBy { i -> i.num }) {
         val module = controller.schema.modules[it.op]?.name ?: names[it.op] ?: it.op
-        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.xs), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 DtText(if (it.instanceName.isEmpty()) module else "$module ${it.instanceName}", DtTheme.type.body,
                     if (it.problem == null) c.textStrong else c.textDisabled)
@@ -431,17 +423,17 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
             if (!it.enabled) DtText("off", DtTheme.type.small, c.textMuted)
         }
     }
-    if (st.hasModuleOrder) DtText("includes a module order", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.xs))
+    if (st.hasModuleOrder) DtText("includes a module order", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1))
     SheetSection("mode")
     val mode = sp.prefs.mode
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         for ((m, label) in listOf(StyleMode.APPEND to "append", StyleMode.OVERWRITE to "overwrite")) {
             DtTextButton(label, { controller.stylesPresets.setMode(m) }, Modifier.weight(1f).semantics { stateDescription = if (m == mode) "selected" else "" },
                 selected = m == mode)
         }
     }
     DtText(if (mode == StyleMode.APPEND) "the style's modules are added on top of this edit"
-        else "this edit is replaced by darktable's default edit plus the style", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.xs), maxLines = 2)
+        else "this edit is replaced by darktable's default edit plus the style", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 2)
     when {
         s.readOnly -> Note("this photo is read-only: styles cannot be applied")
         !st.usable -> Note("this style cannot be applied with this app (see above)")
@@ -451,7 +443,7 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
             // phone: the sheet closes so the photo is seen; tablet: the list stays beside the photo
             if (stylesPresets.applyStyle(name, mode) && !tablet) setOverlay(null)
         }
-    }, Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s), enabled = st.usable && !s.readOnly && s.info != null)
+    }, Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), enabled = st.usable && !s.readOnly && s.info != null)
     sp.note?.let { Note(it) }
     val fav = name in sp.prefs.favorites
     SheetItem(if (fav) "remove from favorites" else "add to favorites", enabled = true) { controller.stylesPresets.toggleFavorite(name) }
@@ -471,7 +463,7 @@ private fun BoxScope.StyleCreateSheet(controller: DarkroomController, s: Darkroo
         Field(name, "name", { name = it })
         Field(desc, "description", { desc = it })
         if (items.isEmpty()) Note("can't create style out of unaltered image")
-        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.m)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton("select all", { chosen = items.map { it.num }.toSet() }, Modifier.weight(1f), compact = true)
             DtTextButton("select none", { chosen = emptySet() }, Modifier.weight(1f), compact = true)
         }
@@ -495,7 +487,7 @@ private fun BoxScope.ImportAskSheet(controller: DarkroomController, p: SpPage.Im
     val what = if (q.style) "style" else "preset"
     Sheet("overwrite $what?", { controller.stylesPresets.answer(ImportAnswer.CANCEL, true) }, maxW) {
         DtText("$what `${DtNames.display(q.name)}' already exists.\ndo you want to overwrite existing $what?", DtTheme.type.body, DtTheme.colors.text,
-            Modifier.padding(vertical = DtTheme.space.m), maxLines = 6)
+            Modifier.padding(vertical = DtTheme.space.s2), maxLines = 6)
         DtText(q.file, DtTheme.type.small, DtTheme.colors.textMuted)
         if (q.more > 0) ToggleControl("apply this option to all existing ${what}s (${q.more} more)", forAll, enabled = true) { forAll = !forAll }
         SheetItem("overwrite", enabled = true) { controller.stylesPresets.answer(ImportAnswer.OVERWRITE, forAll) }
@@ -507,17 +499,15 @@ private fun BoxScope.ImportAskSheet(controller: DarkroomController, p: SpPage.Im
 // ----------------------------------------------------------------------- small parts
 
 @Composable
-private fun Note(text: String) {
-    DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.fillMaxWidth().padding(vertical = DtTheme.space.m), maxLines = 6)
-}
+private fun Note(text: String) = DtNote(text, maxLines = 6) // brief P8k: the shared help note
 
 @Composable
 private fun Field(value: String, hint: String, onChange: (String) -> Unit) {
     val c = DtTheme.colors
-    Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s)) {
-        DtText(hint, DtTheme.type.small, c.textMuted, Modifier.padding(bottom = DtTheme.space.xxs))
+    Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s2)) {
+        DtText(hint, DtTheme.type.small, c.textMuted, Modifier.padding(bottom = DtTheme.space.hair))
         Box(
-            Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.l),
+            Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3),
             contentAlignment = Alignment.CenterStart,
         ) {
             BasicTextField(
@@ -549,7 +539,7 @@ private fun BoxScope.FormSheet(title: String, fields: List<Pair<String, String>>
 @Composable
 private fun BoxScope.Confirm(title: String, text: String, action: String, note: String?, onClose: () -> Unit, maxW: androidx.compose.ui.unit.Dp?, onYes: () -> Unit) {
     Sheet(title, onClose, maxW) {
-        DtText(text, DtTheme.type.body, DtTheme.colors.text, Modifier.padding(vertical = DtTheme.space.m), maxLines = 6)
+        DtText(text, DtTheme.type.body, DtTheme.colors.text, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 6)
         note?.let { Note(it) }
         SheetItem(action, enabled = true, onClick = onYes)
         SheetItem("cancel", enabled = true, onClick = onClose)
