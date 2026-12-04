@@ -1,0 +1,187 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :checkLplBoundary
+LightPhotoLibrary boundary: passed
+
+> Task :checkLplBoundarySelfTest
+check-lpl-boundary self-test passed
+
+> Task :checkScreenRules UP-TO-DATE
+> Task :app-engine:preBuild
+> Task :app-engine:preArm64DebugBuild
+> Task :app-engine:mergeArm64DebugNativeDebugMetadata NO-SOURCE
+> Task :lpl:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sidecars:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sidecars:compileKotlin UP-TO-DATE
+> Task :sidecars:compileJava NO-SOURCE
+> Task :sidecars:processResources NO-SOURCE
+> Task :sidecars:classes UP-TO-DATE
+> Task :sidecars:jar UP-TO-DATE
+> Task :lpl:compileKotlin UP-TO-DATE
+> Task :lpl:compileJava NO-SOURCE
+> Task :lpl:packShared UP-TO-DATE
+> Task :lpl:processResources UP-TO-DATE
+> Task :lpl:classes UP-TO-DATE
+> Task :lpl:jar UP-TO-DATE
+> Task :library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :library:compileKotlin UP-TO-DATE
+> Task :library:compileJava NO-SOURCE
+> Task :library:processResources NO-SOURCE
+> Task :library:classes UP-TO-DATE
+> Task :library:jar UP-TO-DATE
+> Task :engine-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-api:compileKotlin UP-TO-DATE
+> Task :engine-api:compileJava NO-SOURCE
+> Task :engine-api:processResources NO-SOURCE
+> Task :engine-api:classes UP-TO-DATE
+> Task :engine-api:jar UP-TO-DATE
+> Task :schema:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :schema:compileKotlin UP-TO-DATE
+> Task :schema:compileJava NO-SOURCE
+> Task :schema:packSchema UP-TO-DATE
+> Task :schema:processResources UP-TO-DATE
+> Task :schema:classes UP-TO-DATE
+> Task :schema:jar UP-TO-DATE
+> Task :app-engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app-engine:generateArm64DebugBuildConfig
+> Task :darkroom:preBuild UP-TO-DATE
+> Task :darkroom:preDebugBuild UP-TO-DATE
+> Task :darkroom:writeDebugAarMetadata UP-TO-DATE
+> Task :engine-jni:preBuild UP-TO-DATE
+> Task :engine-jni:preDebugBuild UP-TO-DATE
+> Task :lpl-api:preBuild UP-TO-DATE
+> Task :lpl-api:preDebugBuild UP-TO-DATE
+> Task :lpl-ui:preBuild UP-TO-DATE
+> Task :lpl-ui:preDebugBuild UP-TO-DATE
+> Task :lpl-api:writeDebugAarMetadata
+> Task :engine-jni:writeDebugAarMetadata
+> Task :lpl-ui:writeDebugAarMetadata UP-TO-DATE
+> Task :ui-icons:preBuild UP-TO-DATE
+> Task :ui-icons:preDebugBuild UP-TO-DATE
+> Task :ui-icons:writeDebugAarMetadata UP-TO-DATE
+> Task :ui-theme:preBuild UP-TO-DATE
+> Task :ui-theme:preDebugBuild UP-TO-DATE
+> Task :ui-theme:writeDebugAarMetadata UP-TO-DATE
+> Task :darkroom:processDebugNavigationResources UP-TO-DATE
+> Task :engine-jni:processDebugNavigationResources
+> Task :lpl-api:processDebugNavigationResources
+> Task :app-engine:checkArm64DebugAarMetadata
+> Task :lpl-ui:processDebugNavigationResources UP-TO-DATE
+> Task :ui-icons:processDebugNavigationResources UP-TO-DATE
+> Task :ui-theme:processDebugNavigationResources UP-TO-DATE
+> Task :app-engine:processArm64DebugNavigationResources
+> Task :app-engine:compileArm64DebugNavigationResources
+> Task :app-engine:appIcons
+> Task :app-engine:generateArm64DebugResValues
+> Task :darkroom:generateDebugResValues UP-TO-DATE
+> Task :darkroom:generateDebugResources UP-TO-DATE
+> Task :darkroom:packageDebugResources UP-TO-DATE
+> Task :engine-jni:generateDebugResValues
+> Task :engine-jni:generateDebugResources
+> Task :engine-jni:packageDebugResources
+> Task :lpl-api:generateDebugResValues
+> Task :lpl-api:generateDebugResources
+> Task :lpl-api:packageDebugResources
+> Task :lpl-ui:generateDebugResValues UP-TO-DATE
+> Task :lpl-ui:generateDebugResources UP-TO-DATE
+> Task :lpl-ui:packageDebugResources UP-TO-DATE
+> Task :ui-icons:convertIcons UP-TO-DATE
+> Task :ui-icons:generateDebugResValues UP-TO-DATE
+> Task :ui-icons:generateDebugResources UP-TO-DATE
+> Task :ui-icons:packageDebugResources UP-TO-DATE
+> Task :ui-theme:generateDebugResValues UP-TO-DATE
+> Task :ui-theme:generateDebugResources UP-TO-DATE
+> Task :ui-theme:packageDebugResources UP-TO-DATE
+> Task :app-engine:mapArm64DebugSourceSetPaths
+> Task :app-engine:generateArm64DebugResources
+> Task :app-engine:packageArm64DebugResources
+> Task :app-engine:createArm64DebugCompatibleScreenManifests
+> Task :app-engine:extractDeepLinksArm64Debug
+> Task :darkroom:extractDeepLinksDebug UP-TO-DATE
+> Task :darkroom:processDebugManifest UP-TO-DATE
+> Task :engine-jni:extractDeepLinksDebug
+> Task :app-engine:mergeArm64DebugResources
+> Task :lpl-api:extractDeepLinksDebug
+> Task :app-engine:parseArm64DebugLocalResources
+> Task :lpl-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :lpl-ui:processDebugManifest UP-TO-DATE
+> Task :ui-icons:extractDeepLinksDebug UP-TO-DATE
+> Task :ui-icons:processDebugManifest UP-TO-DATE
+> Task :lpl-api:processDebugManifest
+> Task :engine-jni:processDebugManifest
+> Task :ui-theme:extractDeepLinksDebug UP-TO-DATE
+> Task :ui-theme:processDebugManifest UP-TO-DATE
+> Task :app-engine:processArm64DebugMainManifest
+> Task :app-engine:processArm64DebugManifest
+> Task :darkroom:compileDebugLibraryResources UP-TO-DATE
+> Task :darkroom:parseDebugLocalResources UP-TO-DATE
+> Task :darkroom:generateDebugRFile UP-TO-DATE
+> Task :app-engine:processArm64DebugManifestForPackage
+> Task :engine-jni:compileDebugLibraryResources
+> Task :lpl-api:compileDebugLibraryResources
+> Task :lpl-ui:compileDebugLibraryResources UP-TO-DATE
+> Task :engine-jni:parseDebugLocalResources
+> Task :lpl-ui:parseDebugLocalResources UP-TO-DATE
+> Task :lpl-api:parseDebugLocalResources
+> Task :lpl-ui:generateDebugRFile UP-TO-DATE
+> Task :ui-icons:compileDebugLibraryResources UP-TO-DATE
+> Task :ui-icons:parseDebugLocalResources UP-TO-DATE
+> Task :ui-icons:generateDebugRFile UP-TO-DATE
+> Task :ui-theme:compileDebugLibraryResources UP-TO-DATE
+> Task :ui-theme:parseDebugLocalResources UP-TO-DATE
+> Task :lpl-api:generateDebugRFile
+> Task :engine-jni:generateDebugRFile
+> Task :ui-theme:generateDebugRFile UP-TO-DATE
+> Task :darkroom:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-icons:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-icons:compileDebugKotlin UP-TO-DATE
+> Task :app-engine:processArm64DebugResources
+> Task :ui-icons:javaPreCompileDebug UP-TO-DATE
+> Task :ui-icons:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-icons:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :ui-theme:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:compileDebugKotlin UP-TO-DATE
+> Task :ui-theme:javaPreCompileDebug UP-TO-DATE
+> Task :ui-theme:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-theme:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :darkroom:compileDebugKotlin UP-TO-DATE
+> Task :darkroom:javaPreCompileDebug UP-TO-DATE
+> Task :darkroom:compileDebugJavaWithJavac NO-SOURCE
+> Task :darkroom:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :engine-jni:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-jni:javaPreCompileDebug
+> Task :lpl-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lpl-api:javaPreCompileDebug
+> Task :lpl-ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lpl-ui:compileDebugKotlin UP-TO-DATE
+> Task :lpl-ui:javaPreCompileDebug UP-TO-DATE
+> Task :lpl-ui:compileDebugJavaWithJavac NO-SOURCE
+> Task :lpl-ui:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app-engine:javaPreCompileArm64Debug
+> Task :app-engine:mergeArm64DebugShaders
+> Task :app-engine:compileArm64DebugShaders NO-SOURCE
+> Task :app-engine:generateArm64DebugAssets UP-TO-DATE
+
+> Task :lpl-api:compileDebugAidl FAILED
+ERROR: /home/runner/work/darktable-android/darktable-android/app/lpl-api/src/main/aidl/app/dtandroid/lplapi/IDarktable.aidl:27.57-61: syntax error, unexpected out, expecting annotation or '['
+
+
+> Task :app-engine:packEngineArm64Debug
+> Task :engine-jni:compileDebugKotlin
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':lpl-api:compileDebugAidl'.
+> A failure occurred while executing com.android.build.gradle.tasks.AidlCompile$AidlCompileRunnable
+   > com.android.ide.common.process.ProcessException: Error while executing process /usr/local/lib/android/sdk/build-tools/35.0.0/aidl with arguments {-p/usr/local/lib/android/sdk/platforms/android-36/framework.aidl -o/home/runner/work/darktable-android/darktable-android/app/lpl-api/build/generated/aidl_source_output_dir/debug/out -I/home/runner/work/darktable-android/darktable-android/app/lpl-api/src/main/aidl -I/home/runner/work/darktable-android/darktable-android/app/lpl-api/src/debug/aidl -d/tmp/aidl14823798373509345567.d /home/runner/work/darktable-android/darktable-android/app/lpl-api/src/main/aidl/app/dtandroid/lplapi/IDarktable.aidl}
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 42s
+114 actionable tasks: 46 executed, 68 up-to-date
