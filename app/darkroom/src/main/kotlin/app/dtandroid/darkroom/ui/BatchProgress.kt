@@ -30,6 +30,7 @@ fun BatchProgress(
     step: String? = null,
     onCancel: (() -> Unit)? = null,
     cancelLabel: String = "stop",
+    showBar: Boolean = true,
 ) {
     val c = DtTheme.colors
     Column(
@@ -43,7 +44,7 @@ fun BatchProgress(
             }
             onCancel?.let { DtTextButton(cancelLabel, it) }
         }
-        Box(Modifier.fillMaxWidth().padding(top = DtTheme.space.s1).height(DtTheme.sizes.progressLine).background(c.sliderTrack)) {
+        if (showBar) Box(Modifier.fillMaxWidth().padding(top = DtTheme.space.s1).height(DtTheme.sizes.progressLine).background(c.sliderTrack)) {
             Box(Modifier.fillMaxWidth(fraction?.coerceIn(0f, 1f) ?: INDETERMINATE_SHARE).height(DtTheme.sizes.progressLine).background(c.accent))
         }
     }

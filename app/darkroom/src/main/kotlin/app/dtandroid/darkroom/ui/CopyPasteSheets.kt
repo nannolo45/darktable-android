@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
@@ -49,8 +50,13 @@ fun BoxScope.CopyPasteOverlays(controller: DarkroomController, s: DarkroomState,
     val p = controller.copyPaste
     val maxW = if (tablet) DtTheme.sizes.tabletRightPanel + DtTheme.sizes.tabletLeftPanel else null
     cp.job?.let { j ->
-        BatchProgress(j.label, if (j.running) j.fraction else null, Modifier.align(androidx.compose.ui.Alignment.TopCenter),
-            step = if (j.running) j.step else null,
+        // below the top bar, on the panel colour (it was drawn see-through over the top bar's buttons); a finished
+        // paste shows no bar and closes by itself after a few seconds
+        if (!j.running) LaunchedEffect(j) { kotlinx.coroutines.delay(PASTE_DONE_MS); p.dismissJob() }
+        BatchProgress(j.label, if (j.running) j.fraction else null,
+            Modifier.align(androidx.compose.ui.Alignment.TopCenter).padding(top = DtTheme.sizes.topBar)
+                .background(DtTheme.colors.panel),
+            step = if (j.running) j.step else null, showBar = j.running,
             onCancel = if (j.running) ({ p.stop() }) else ({ p.dismissJob() }), cancelLabel = if (j.running) "stop" else "close")
     }
     val sheet = cp.sheet
@@ -110,3 +116,6 @@ private fun BoxScope.ChoosePhotos(p: CopyPaste, s: DarkroomState, chosen: Set<In
         }
     }
 }
+
+
+private const val PASTE_DONE_MS = 4000L
