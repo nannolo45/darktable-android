@@ -167,9 +167,8 @@ abstract class P6fGraphScreens : ScreenshotBase() {
         val items0 = c.state.value.history.items.size
         val from = at(0.5, 0.7)
         val to = at(0.5, 0.85)
-        compose.onNodeWithContentDescription("curve graph").performTouchInput {
-            down(from); for (i in 1..8) moveTo(from + (to - from) * (i / 8f)); up()
-        }
+        // brief P9c: precise dragging, the finger travels further than the node
+        compose.onNodeWithContentDescription("curve graph").performTouchInput { preciseDrag(from, to) }
         waitUntil("node moved") { abs(CurveLayout.BASECURVE.read(params(c, base), 0)[1].y - 0.85) < 0.03 }
         waitUntil("one item") { c.state.value.history.items.size == items0 + 1 }
     }

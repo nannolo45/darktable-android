@@ -269,6 +269,17 @@ private fun GeneratedSlider(c0: Control.Slider, ctx: PanelContext, sensitive: Bo
         }
         return
     }
+    // brief P9c: a slider with a quad button the engine does (the tone equalizer's "auto-adjust" wands), at its right
+    val quad = ctx.module.actionButtons[c.id]?.takeIf { it.quad }
+    if (quad != null && label == null) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { GeneratedSliderBody(c, ctx, enabled, value, label) }
+            DtIconButton(DtIcon.Wand, quad.label, DtTheme.colors.text,
+                onClick = { ctx.controller.launch { pressActionButton(ctx.key, c.id) } },
+                enabled = sensitive && !ctx.readOnly)
+        }
+        return
+    }
     GeneratedSliderBody(c, ctx, enabled, value, label)
 }
 

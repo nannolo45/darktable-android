@@ -102,6 +102,11 @@ abstract class P3eCurveScreens : ScreenshotBase() {
         return Offset((inset + fx * (size.width - 2 * inset)).toFloat(), (inset + (1 - fy) * (size.height - 2 * inset)).toFloat())
     }
 
+    /** Brief P9c: what is under [from] brought to [to] with precise dragging (the finger travels further). */
+    private fun nodeDrag(desc: String, from: Offset, to: Offset) {
+        compose.onNodeWithContentDescription(desc).performTouchInput { preciseDrag(from, to) }
+    }
+
     private fun drag(desc: String, from: Offset, to: Offset) {
         compose.onNodeWithContentDescription(desc).performTouchInput {
             down(from)
@@ -115,7 +120,7 @@ abstract class P3eCurveScreens : ScreenshotBase() {
         histogram(c)
         val items0 = c.state.value.history.items.size
         // a node dragged: one history item, the nodes in order
-        drag("curve graph", at("curve graph", 0.5, 0.7), at("curve graph", 0.55, 0.9))
+        nodeDrag("curve graph", at("curve graph", 0.5, 0.7), at("curve graph", 0.55, 0.9))
         waitUntil("node moved") { abs(toneL.read(params(c, tone), 0)[1].y - 0.9) < 0.03 }
         waitUntil("one item") { c.state.value.history.items.size == items0 + 1 }
         assertTrue(CurveEdit.valid(toneL.read(params(c, tone), 0)))
@@ -129,8 +134,8 @@ abstract class P3eCurveScreens : ScreenshotBase() {
         assertEquals(0.2, nodes[1].x, 0.03)
         settle(c)
         capture("$name-p3e-05-tonecurve-touched")
-        // a node dragged off the graph is removed
-        drag("curve graph", at("curve graph", nodes[1].x, nodes[1].y), Offset(-200f, at("curve graph", 0.5, 0.8).y))
+        // a node dragged off the graph is removed (brief P9c: the node, not the finger, leaves the graph)
+        nodeDrag("curve graph", at("curve graph", nodes[1].x, nodes[1].y), Offset(-200f, at("curve graph", 0.5, 0.8).y))
         waitUntil("node removed") { toneL.countOf(params(c, tone), 0) == 3 }
         // a double tap puts the curve back
         compose.onNodeWithContentDescription("curve graph").performTouchInput { doubleClick(at("curve graph", 0.8, 0.75)) }
@@ -147,7 +152,7 @@ abstract class P3eCurveScreens : ScreenshotBase() {
         val inset = tokens.space.l.value * density
         val pw = size.width - 2 * inset
         val y = size.height - tokens.sizes.touch.value * density / 2
-        drag("levels graph", Offset(inset, y), Offset((inset + 0.25 * pw).toFloat(), y))
+        nodeDrag("levels graph", Offset(inset, y), Offset((inset + 0.25 * pw).toFloat(), y))
         waitUntil("black moved") { abs(LevelsEdit.read(params(c, levels), 0)[0] - 0.25) < 0.03 }
         waitUntil("one item") { c.state.value.history.items.size == items0 + 1 }
         val l = LevelsEdit.read(params(c, levels), 0)

@@ -331,6 +331,26 @@ JSON of one style (`dtb_styles_list`):
       C53).
     - `graduatednd: set_line` with both ends new is desktop's right-button drag (a new line); the app's gesture is a
       long press, then a drag.
+  - Brief P9c (`engine/src/p9c_actions.c`, `p6f_actions.c`, `p6g_actions.c`; test C61, contract
+    `graphHistogramsAndToneEqualizerAuto`): what desktop's graphs draw behind their curves and the tone equalizer's two
+    quad buttons. The histograms run the module on its input in the bridge's preview pipe (`dtb__module_input`, as the
+    P6g auto actions) and write nothing; a module that is off has none (`DTB_E_ARG`, desktop draws none either).
+    - `toneequal: mask_histogram` → `{bins: 256, low_ev: -8, high_ev: 0, counts[256], max, first_decile,
+      last_decile, average, pixels}`: toneequal.c `compute_luminance_mask` (the luminance estimator, the boosts and the
+      guided filter of the module's parameters, on its input: the mask desktop caches from its preview pipe) and
+      `compute_log_histogram_and_stats` (both copied verbatim): 256 bins over -8..0 EV, `first_decile` and
+      `last_decile` are the 5 % and 95 % points of the extended [-10, +6] EV histogram, `average` their middle.
+      Desktop draws `counts[k] / max * 0.96` filled from the bottom and a warning when `last_decile > -0.1` or
+      `first_decile < -7.9`.
+    - `toneequal: auto {which: exposure | contrast}` → `{values: {exposure_boost | contrast_boost}, histogram_before,
+      switched_on, changed}`: `auto_adjust_exposure_boost` / `auto_adjust_contrast_boost` (adapted: the parameters
+      read through introspection) on that histogram, one history item. On a module that is off, as desktop: switched
+      on, nothing else (`switched_on: true`).
+    - `satcurvergb: histogram` → `{bins: 256, counts[256], log_max, pixels}`: `_update_sat_histogram` (process()'s
+      matrices, `pixel_s_in_norm`, the piece's gamut LUT); desktop draws `log1p(count) / log_max`.
+    - `colorzones: histogram` → `{bins, colorspace: "LCh", counts[4][bins], max[4], pixels}`: the histogram the pipe
+      collects for the module (`_histogram_collect`, LCh, 256 bins); desktop draws the channel of "select by" (0 L,
+      1 C, 2 h) in log scale.
   - Brief P6i (`engine/src/p6i_liquify.c`; tests C55, C56, C57): liquify's nodes. Points are `[x, y]` fractions of
     the processed picture on the bridge's full pipe (`"space": "processed"`, default) or pixels of the full image, the
     space the parameters keep (`"space": "image"`); the mapping is desktop's (`get_point_scale`: every module but

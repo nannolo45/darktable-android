@@ -25,6 +25,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -151,10 +152,13 @@ private fun BandEditorBody(ctx: PanelContext, view: BandView) {
         }
         val marks = pickMarks(ctx, view)
         val tints = listOf(null, DtTheme.colors.curveRed, DtTheme.colors.curveGreen, DtTheme.colors.curveBlue, DtTheme.colors.curveSecond)
-        val frame = frameOf(view, tab, selected, if (brushOn) brushAt else null, radius, marks, tints)
+        // brief P9c: colour zones draws its input's histogram (LCh) on the "select by" axis, not while its picker is armed
+        val zonesHist = if (op == "colorzones") rememberModuleHistogram(ctx, "histogram", emptySet()) else null
+        val histogram = if (op == "colorzones" && ctx.state.picker?.key != ctx.key) BandHistogram.heights(zonesHist, view.axis) else null
+        val frame = frameOf(view, tab, selected, if (brushOn) brushAt else null, radius, marks, tints, histogram)
         Box(
             Modifier.fillMaxWidth().height(if (view.xStrip) band.height + band.strip else band.height)
-                .semantics { contentDescription = "band graph: ${tab.label}" }
+                .semantics { contentDescription = "band graph: ${tab.label}"; if (histogram != null) stateDescription = "histogram" }
                 .drawBehind { BandDraw.draw(this, band, frame, inset, graphStrip) }
                 .then(if (!ctx.readOnly) Modifier.pointerInput(ctx.key, view.op) {
                     awaitEachGesture {
@@ -267,7 +271,7 @@ private fun AxisWords(view: BandView) {
 /** What the graph draws for [tab]: its lines and nodes, the brush while a finger is down, the picked values. */
 private fun frameOf(
     view: BandView, tab: BandTab, selected: Pair<Int, Int>, brushAt: Pair<Double, Double>?, radius: Double, marks: List<BandMark>,
-    tints: List<androidx.compose.ui.graphics.Color?> = emptyList(),
+    tints: List<androidx.compose.ui.graphics.Color?> = emptyList(), histogram: FloatArray? = null,
 ): BandFrame {
     val own = tints.getOrNull(tab.tint)
     // brief P6f: the other channels' curves faint behind (raw denoise, denoise (profiled))
@@ -285,6 +289,7 @@ private fun frameOf(
         lines = lines, nodes = nodes, gridX = view.gridX, gridY = 4, baseY = 0.5f,
         brush = brushAt?.let { BandBrushCircle(it.first.toFloat(), it.second.toFloat(), radius.toFloat()) },
         marks = marks, stripXs = strip, stripSelected = if (strip != null && selected.first == -2) selected.second - 1 else -1,
+        histogram = histogram,
     )
 }
 
@@ -322,6 +327,7 @@ private suspend fun AwaitPointerEventScope.bandGesture(
         if (drag != null && drag.selected >= 0) onSelect(if (drag.mode == BandMode.STRIP) -2 else 0, drag.selected)
         val slop = viewConfiguration.touchSlop
         var upAt = down.uptimeMillis
+        var crossAt = down.position
         val phase = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
             var result = Phase.CANCEL
             while (true) {
@@ -329,7 +335,7 @@ private suspend fun AwaitPointerEventScope.bandGesture(
                 val ch = ev.changes.firstOrNull { it.id == down.id }
                 if (ch == null) { result = Phase.CANCEL; break }
                 if (ch.changedToUp()) { upAt = ch.uptimeMillis; result = Phase.UP; break }
-                if ((ch.position - down.position).getDistance() > slop) { result = Phase.MOVE; break }
+                if ((ch.position - down.position).getDistance() > slop) { crossAt = ch.position; result = Phase.MOVE; break }
             }
             result
         } ?: Phase.LONG
@@ -368,7 +374,11 @@ private suspend fun AwaitPointerEventScope.bandGesture(
                     }
                     if (ch.positionChange() != Offset.Zero) {
                         ch.consume()
-                        current = BandEdit.update(drag, geo.x(ch.position.x), geo.y(ch.position.y))
+                        // brief P9c: precise dragging, from where the finger came down plus PreciseDrag.GAIN of its
+                        // travel past the slop (a node, the brush, a strip mark do not jump to the finger)
+                        val fx = (x0 + PreciseDrag.scaled(crossAt.x.toDouble(), ch.position.x.toDouble()) / geo.gw).coerceIn(0.0, 1.0)
+                        val fy = (y0 - PreciseDrag.scaled(crossAt.y.toDouble(), ch.position.y.toDouble()) / geo.gh).coerceIn(0.0, 1.0)
+                        current = BandEdit.update(drag, fx, fy)
                         onLive(current)
                         if (drag.mode == BandMode.BRUSH) {
                             val c = current.curves[drag.curveIndex]

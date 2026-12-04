@@ -382,6 +382,10 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     DTB_TEST_STYLE="${DTB_TEST_STYLE:-$DT_PREFIX/share/darktable/styles/examples_effects_day for twilight.dtstyle}" \
       drv C60 stylecancel "P8b style in a cancelled history group: history, tags and change time as before; kept: tagged; undo keeps the tag"
   fi
+  # brief P9c: tone equalizer's mask histogram and auto buttons, saturation curve's and colour zones' histograms
+  if want C61; then
+    drv C61 p9cgraphs "P9c graph actions: tone equalizer mask histogram (256 bins, counts = pixels, deciles), auto exposure / contrast (off: switched on only; on: one item each, read back), saturation curve and colour zones histograms; nothing written by a histogram"
+  fi
   if want C13; then
     drv C13 defedit "the default edit equals the bridge's reopened XMP of it"
     if [ -f "$D/fresh.xmp" ]; then

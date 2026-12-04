@@ -132,7 +132,10 @@ object ToneEqMath {
     }
 
     /** The exposure (EV, -8..0) of a pixel, as the band it belongs to. */
-    fun exposureOf(rgb: List<Double?>, params: JsonObject): Double = (ln(luminance(rgb, params)) / ln(2.0)).coerceIn(MIN_EV, 0.0)
+    fun exposureOf(rgb: List<Double?>, params: JsonObject): Double = rawExposureOf(rgb, params).coerceIn(MIN_EV, 0.0)
+
+    /** Brief P9c: the exposure of a pixel in the module's mask, not clamped (desktop's cursor shows it as it is). */
+    fun rawExposureOf(rgb: List<Double?>, params: JsonObject): Double = ln(luminance(rgb, params)) / ln(2.0)
 
     private val METHODS = listOf("DT_TONEEQ_MEAN", "DT_TONEEQ_LIGHTNESS", "DT_TONEEQ_VALUE", "DT_TONEEQ_NORM_1", "DT_TONEEQ_NORM_2", "DT_TONEEQ_NORM_POWER", "DT_TONEEQ_GEOMEAN")
     private val DETAILS = listOf("DT_TONEEQ_NONE", "DT_TONEEQ_AVG_GUIDED", "DT_TONEEQ_GUIDED", "DT_TONEEQ_AVG_EIGF", "DT_TONEEQ_EIGF")

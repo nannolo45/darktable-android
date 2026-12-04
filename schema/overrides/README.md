@@ -96,4 +96,5 @@ out ("not available yet").
 | `action_list` (fields added) | `enabled` (entry field false = greyed out, `reason` field says why), `section` (entry fields that make a heading), `arm_picker` (`when` entry fields, `node`: the entry arms that picker). File: `temperature.json` (settings: `list_settings`, `apply_preset {name, tuning}`) |
 | `bind_action` (fields added) | `hide` (hidden instead of greyed out while `needs` is null), `range_from` (`min`, `max`, `default` from fields of `get`'s answer). File: `temperature.json` (finetune) |
 | `action_button` | a desktop button whose callback the engine does as a module action: `node`, `expect_action_path` or `expect_label`, `label`, `action` (`name`, `args`, `tab_args`). Files: see the P6a report |
+| `action_button` with `quad: true` | brief P9c: the button is a slider's quad (`node` is the slider), drawn as an icon at its right: the tone equalizer's two "auto-adjust" wands (`auto {which}`). File: `toneequal.json` |
 | `raw_pages` | brief P6g: a stack whose page desktop chooses by the image in reload_defaults: `node` (the stack), `raw` (the page for a raw image), `non_raw` (the page otherwise). File: `rawdenoise.json` |

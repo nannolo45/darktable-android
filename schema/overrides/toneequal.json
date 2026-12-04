@@ -1,6 +1,6 @@
 {
   "op": "toneequal",
-  "reason": "brief P2j. curve smoothing writes smoothing = sqrt(2)^(1 + v) (smoothing_callback) and is shown as log(smoothing)/log(sqrt(2)) - 1 (gui_update) in src/iop/toneequal.c; app/schema Formulas.Sqrt2Log.",
+  "reason": "brief P2j. curve smoothing writes smoothing = sqrt(2)^(1 + v) (smoothing_callback) and is shown as log(smoothing)/log(sqrt(2)) - 1 (gui_update) in src/iop/toneequal.c; app/schema Formulas.Sqrt2Log. Brief P9c: the wand quads of \"mask exposure compensation\" and \"mask contrast compensation\" (auto_adjust_exposure_boost, auto_adjust_contrast_boost) are module action auto {which} on the module's luminance-mask histogram.",
   "computed": [
     {
       "node": 13,
@@ -8,6 +8,32 @@
       "formula": "sqrt2_log",
       "params": {
         "value": "smoothing"
+      }
+    }
+  ],
+  "action_button": [
+    {
+      "node": 14,
+      "expect_label": "mask exposure compensation",
+      "quad": true,
+      "label": "auto-adjust the average exposure",
+      "action": {
+        "name": "auto",
+        "args": {
+          "which": "exposure"
+        }
+      }
+    },
+    {
+      "node": 15,
+      "expect_label": "mask contrast compensation",
+      "quad": true,
+      "label": "auto-adjust the contrast",
+      "action": {
+        "name": "auto",
+        "args": {
+          "which": "contrast"
+        }
       }
     }
   ]

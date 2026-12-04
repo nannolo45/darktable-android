@@ -112,11 +112,8 @@ abstract class P3eBandsScreens : ScreenshotBase() {
         fun at(fx: Float, fy: Float) = Offset(inset + fx * gw, inset + (1f - fy) * gh)
         val from = at(0.4f, y0.toFloat())
         val to = at(0.4f, 0.9f)
-        compose.onNodeWithContentDescription("band graph: luma").performTouchInput {
-            down(from)
-            for (i in 1..8) moveTo(from + (to - from) * (i / 8f))
-            up()
-        }
+        // brief P9c: precise dragging, the finger travels further than the node
+        compose.onNodeWithContentDescription("band graph: luma").performTouchInput { preciseDrag(from, to) }
         waitUntil("the node written") { num(c, key, "y[0][2]") > 0.8 }
         settle(c)
         assertEquals("one history item for the drag", before + 1, c.state.value.history.items.size)
@@ -147,11 +144,7 @@ abstract class P3eBandsScreens : ScreenshotBase() {
         fun at(fx: Float, fy: Float) = Offset(inset + fx * gw, inset + (1f - fy) * gh)
         val from = at(0.68f, 0.2f)
         val to = at(0.68f, 0.35f)
-        compose.onNodeWithContentDescription("band graph: hue").performTouchInput {
-            down(from)
-            for (i in 1..6) moveTo(from + (to - from) * (i / 6f))
-            up()
-        }
+        compose.onNodeWithContentDescription("band graph: hue").performTouchInput { preciseDrag(from, to, steps = 6) }
         waitUntil("a node added") { num(c, key, "curve_num_nodes[2]") == 7.0 }
         settle(c)
         assertEquals(before + 1, c.state.value.history.items.size)
