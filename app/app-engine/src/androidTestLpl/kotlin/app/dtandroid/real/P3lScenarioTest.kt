@@ -193,7 +193,7 @@ class P3lScenarioTest {
         }
         var vm: AppViewModel? = null
         scenario!!.onActivity { vm = it.vm }
-        waitFor("update done") { vm!!.sharedReview.value == null }
+        waitFor("update done") { vm!!.lpl.sharedReview.value == null }
         runBlocking {
             val styles = e.styles().map { it.name }
             TestFiles.record(res, "l2_styles", styles.filter { it.startsWith("p3l both") })

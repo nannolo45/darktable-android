@@ -210,7 +210,7 @@ class P5cTapTest {
         tapText("t1", "Update ", substring = true)
         var vm: AppViewModel? = null
         scenario!!.onActivity { vm = it.vm }
-        until("t1", "the sheet closed after the update") { vm!!.sharedReview.value == null }
+        until("t1", "the sheet closed after the update") { vm!!.lpl.sharedReview.value == null }
         val styles = runBlocking { e.styles() }.map { it.name }
         TestFiles.record(res, "t1_styles", styles.filter { it.startsWith("p5c") })
         assertTrue("the shared style is in the engine: $styles", name in styles)
