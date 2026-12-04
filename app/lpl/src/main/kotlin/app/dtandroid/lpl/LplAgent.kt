@@ -94,6 +94,13 @@ class LplAgent(
     /** R16 (brief P2f deliverable 6): what is being done with each photo now, for the list, the darkroom and the heartbeat. */
     val steps: StateFlow<Map<Pair<ServerOrigin, Long>, Step>> = _steps.asStateFlow()
 
+    private val _arrivals = kotlinx.coroutines.flow.MutableSharedFlow<Pair<ServerOrigin, Long>>(extraBufferCapacity = ARRIVALS_BUFFER)
+    /**
+     * Brief P8h item 3: a photo's original was downloaded and is on the phone now (a batch, the darkroom's download, a
+     * hand-off), so the app can index it at once instead of at its next start.
+     */
+    val arrivals: kotlinx.coroutines.flow.SharedFlow<Pair<ServerOrigin, Long>> = _arrivals
+
     private fun step(o: ServerOrigin, id: Long, s: Step?) =
         _steps.update { if (s == null) it - (o to id) else it + ((o to id) to s) }
 
@@ -403,6 +410,7 @@ class LplAgent(
         r = r.copy(status = if (batch) PhotoStatus.READY else PhotoStatus.OPENING, readOnly = ro, error = if (ro) UserText.NEWER_DARKTABLE else "")
         put(r)
         refreshLastEdit(origin, id)
+        _arrivals.tryEmit(origin to id)
         return record(origin, id) ?: r
     }
 
@@ -1289,6 +1297,11 @@ class LplAgent(
 
     /** The user saw the note (opened the photo, synced it by hand): drop it. */
     fun clearNote(o: ServerOrigin, id: Long) = note(o, id, null)
+
+    private companion object {
+        /** brief P8h: arrivals not collected yet (the app collects them at once; a batch is at most a few hundred) */
+        const val ARRIVALS_BUFFER = 256
+    }
 }
 
 /** The ids of jobs this app ran, with their result, kept on disk (the last [MAX] of them). */

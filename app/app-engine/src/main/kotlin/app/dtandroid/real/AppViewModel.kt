@@ -51,6 +51,8 @@ sealed interface HandOffUi {
     data class UnknownServer(val handOff: HandOff) : HandOffUi
     data class Fetching(val handOff: HandOff, val name: String, val text: String) : HandOffUi
     data class Failed(val handOff: HandOff, val text: String) : HandOffUi
+    /** brief P8h item 6: a link from LightPhotoLibrary while the bridge add-on is off: offer to turn it on */
+    data class BridgeOff(val handOff: HandOff) : HandOffUi
 }
 
 /** The "server" screen: add the LPL server, or change its password or this device's name (brief P2e item 2). */
@@ -491,8 +493,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun handOffLink(link: String) {
         when (val r = HandOff.parse(link)) {
             is HandOffResult.Invalid -> { _handOff.value = HandOffUi.Invalid(r.reason); _screen.value = Screen.HANDOFF }
-            is HandOffResult.Ok -> startHandOff(r.handOff)
+            is HandOffResult.Ok -> if (!LplBridge.on) { _handOff.value = HandOffUi.BridgeOff(r.handOff); _screen.value = Screen.HANDOFF }
+                else startHandOff(r.handOff)
         }
+    }
+
+    /** Brief P8h item 6: "turn it on" on the hand-off screen: the bridge goes on and the link is opened. */
+    fun turnBridgeOnFor(h: HandOff) {
+        runCatching { LplBridge.setOn(true) }
+        startHandOff(h)
+    }
+
+    /** Brief P8h item 4: photos deleted from the lighttable leave the darkroom's last filmstrip (it would fetch them again). */
+    fun forgetLibraryPhotos(deleted: List<app.dtandroid.library.LibraryImage>) {
+        val (rows, i) = lastLibrary ?: return
+        val gone = deleted.map { it.path to it.version }.toSet()
+        val cur = rows.getOrNull(i)
+        val kept = rows.filter { (it.path to it.version) !in gone }
+        lastLibrary = if (kept.isEmpty()) null else kept to (cur?.let { c -> kept.indexOfFirst { it.path == c.path && it.version == c.version } }?.takeIf { it >= 0 } ?: 0)
     }
 
     /**

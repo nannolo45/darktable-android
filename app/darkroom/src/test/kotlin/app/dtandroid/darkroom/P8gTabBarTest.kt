@@ -26,7 +26,8 @@ class P8gTabBarTest {
     @Test fun moduleOrder() {
         assertEquals(listOf("import", "LightPhotoLibrary", "collections", "collection filters", "recently used collections", "image information"),
             LeftModule.entries.map { it.label })
+        // brief P8h item 1: LightPhotoLibrary is in the left panel only
         assertEquals(listOf("selected image[s]", "actions on selection", "history stack", "styles", "metadata editor", "tagging",
-            "LightPhotoLibrary", "export"), RightModule.entries.map { it.label })
+            "export"), RightModule.entries.map { it.label })
     }
 }

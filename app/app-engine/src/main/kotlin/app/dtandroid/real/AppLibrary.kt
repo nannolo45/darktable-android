@@ -12,6 +12,7 @@ import app.dtandroid.lpl.VersionFiles
 import app.dtandroid.engine.api.EngineError
 import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.ImageInfo
+import app.dtandroid.library.LibraryDelete
 import app.dtandroid.library.LibraryImage
 import app.dtandroid.library.LibraryIndex
 import app.dtandroid.library.LibraryScanner
@@ -78,14 +79,14 @@ object AppLibrary {
      * Scan every source: the folders (only with all files access), the copied photos and LightPhotoLibrary's photos on
      * this phone. Unchanged files are not read again.
      */
-    fun rescan() {
+    fun rescan(ownOnly: Boolean = false) {
         AppEngine.scope.launch {
             scanLock.withLock {
                 _state.update { it.copy(scanning = true) }
                 val note = withContext(Dispatchers.IO) {
                     runCatching {
                         var r = LibraryScanner.Result.NONE
-                        if (allFilesAccess()) r += scanner.scanAll()
+                        if (!ownOnly && allFilesAccess()) r += scanner.scanAll()
                         r += scanner.scan(File(app.filesDir, "work"), PhotoSourceKind.Copied)
                         val lpl = AppHost.work.root
                         for (d in lpl.listFiles().orEmpty()) if (d.isDirectory) r += scanner.scan(d, PhotoSourceKind.Lpl(d.name))
@@ -98,8 +99,12 @@ object AppLibrary {
         }
     }
 
-    /** At the app's start: scan when "check folders for new photos when the app opens" is on, else show the index. */
-    fun onAppOpen() = if (AppHost.settings.values.value.checkFoldersOnOpen) rescan() else load()
+    /**
+     * At the app's start: scan when "check folders for new photos when the app opens" is on; else (brief P8h item 4) only
+     * the app's own folders (copied photos, LightPhotoLibrary's), which are small and change without the user's folders
+     * changing: an index row whose file went (a photo removed, a batch that arrived) is never shown from a stale index.
+     */
+    fun onAppOpen() = if (AppHost.settings.values.value.checkFoldersOnOpen) rescan() else rescan(ownOnly = true)
 
     fun addFolder(path: String) {
         AppEngine.scope.launch(Dispatchers.IO) { index.addFolder(path); rescan() }
@@ -128,6 +133,23 @@ object AppLibrary {
                 width = info.width, height = info.height, exifRead = true,
             ))
             publish()
+        }
+    }
+
+    /**
+     * Brief P8h item 3: a photo arrived from LightPhotoLibrary (a batch, the darkroom's download, a hand-off): its folder
+     * is indexed now, so the grid shows it without a restart. [onIndexed] gets the rows it added.
+     */
+    fun arrived(folder: File, server: String, onIndexed: (List<LibraryImage>) -> Unit = {}) {
+        AppEngine.scope.launch {
+            val rows = scanLock.withLock {
+                withContext(Dispatchers.IO) {
+                    runCatching { scanner.scan(folder, PhotoSourceKind.Lpl(server)) }
+                    index.under(folder.path)
+                }
+            }
+            publish()
+            if (rows.isNotEmpty()) onIndexed(rows)
         }
     }
 
@@ -194,31 +216,35 @@ object AppLibrary {
      * darktable's "delete": a version's sidecar, or the photo with every sidecar of it. Photos from LightPhotoLibrary are
      * only removed from this phone (never deleted). Android's trash needs MediaStore entries the folders do not have,
      * so the lighttable asks first and then deletes.
+     *
+     * Brief P8h item 4: every photo is processed and the refusals are collected ([LibraryDelete]); before P8h the loop
+     * returned at the first LightPhotoLibrary photo it could not remove, so the rest stayed, and the rows of those already
+     * removed stayed in the index (no scan ran) until a scan at the next start, which only runs with "check folders when
+     * the app opens" on. The darkroom keeps the last photo's session open: a photo being deleted from the lighttable is
+     * closed first (its edit saved), so it no longer counts as open in the darkroom. [evenUnsynced]: "delete anyway".
      */
-    suspend fun delete(list: List<LibraryImage>): String? = withContext(Dispatchers.IO) {
-        var done = 0
+    suspend fun delete(list: List<LibraryImage>, evenUnsynced: Boolean = false): LibraryDelete.Report {
+        val open = AppHost.controller.openRawPath()
+        if (open != null && list.any { it.path == open }) runCatching { AppHost.controller.closePhoto() }
+        val outcomes = HashMap<String, LibraryDelete.Outcome>()
         for (r in list) {
-            val lpl = AppHost.lplPhotoOf(item(r))
-            if (lpl != null) {
-                when (AppHost.agent.remove(lpl.first, lpl.second, false)) {
-                    LplAgent.RemoveResult.Removed -> done++
-                    LplAgent.RemoveResult.Unsynced -> return@withContext "${r.fileName} has an edit LightPhotoLibrary does not have yet: sync it first"
-                    LplAgent.RemoveResult.OpenInDarkroom -> return@withContext "${r.fileName} is open in the darkroom"
-                }
-                continue
+            val lpl = AppHost.lplPhotoOf(item(r)) ?: continue
+            outcomes[r.key] = when (runCatching { AppHost.agent.remove(lpl.first, lpl.second, evenUnsynced) }.getOrNull()) {
+                LplAgent.RemoveResult.Removed -> { AppHost.removedHere(lpl.first, lpl.second); LibraryDelete.Outcome.Deleted(wholePhoto = true) }
+                LplAgent.RemoveResult.Unsynced -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.UNSYNCED)
+                LplAgent.RemoveResult.OpenInDarkroom -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.OPEN)
+                null -> LibraryDelete.Outcome.Refused(LibraryDelete.Problem.FAILED)
             }
-            if (r.version > 0) File(r.xmpPath).delete()
-            else {
-                val dir = File(r.xmpPath).parentFile
-                for (n in VersionFiles.numbers(dir ?: File(r.folder), r.fileName)) VersionFiles.file(dir ?: File(r.folder), r.fileName, n).delete()
-                File(r.path).delete()
-            }
-            done++
         }
-        for (f in list.map { File(it.folder) to it.source }.distinct()) runCatching { scanLock.withLock { scanner.scan(f.first, f.second) } }
-        publish()
-        "deleted $done image(s)"
+        val report = withContext(Dispatchers.IO) {
+            scanLock.withLock { LibraryDelete(index, scanner).run(list) { r -> outcomes[r.key] ?: LibraryDelete.Outcome.NotMine } }
+        }
+        withContext(Dispatchers.IO) { for (r in report.deleted) runCatching { thumbFile(r).delete() } }
+        publish(report.text)
+        return report
     }
+
+    private val LibraryImage.key get() = "$path#$version"
 
     /** darktable's "duplicate": a new version with the same edit (a virgin one when the photo has none yet). */
     suspend fun duplicate(list: List<LibraryImage>): String? {

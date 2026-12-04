@@ -159,6 +159,16 @@ fun HandOffScreen(vm: AppViewModel) = Page {
                     Paragraph(s.text)
                     if (s.handOff.ids.size > 1) Paragraph("${s.handOff.ids.size} photos; the others appear in the filmstrip and are fetched when you open them.", muted = true)
                 }
+                // brief P8h item 6: the bridge add-on is off: nothing was contacted; offer to turn it on
+                is HandOffUi.BridgeOff -> {
+                    PanelHeading("the LightPhotoLibrary bridge is off")
+                    Paragraph("The link asks to open ${app.dtandroid.darkroom.Words.count(s.handOff.ids.size, "photo")} from LightPhotoLibrary. " +
+                        "The bridge is an add-on: while it is off the app does not contact LightPhotoLibrary. Turn it on in settings › add-ons, or here.")
+                    Row(Modifier.padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
+                        DtTextButton("turn it on", { vm.turnBridgeOnFor(s.handOff) })
+                        DtTextButton("not now", { vm.cancelHandOff() })
+                    }
+                }
                 is HandOffUi.Failed -> {
                     PanelHeading("the photo could not be opened")
                     Paragraph(s.text)

@@ -151,7 +151,7 @@ class P8aLibraryIndexTest {
         File(root, "A.CR2.xmp").writeBytes(desktopXmp())   // left by another program: not read with the setting off
         File(side, "A.CR2.xmp").writeText(String(desktopXmp()).replace("xmp:Rating=\"3\"", "xmp:Rating=\"5\""))
         File(side, "A_01.CR2.xmp").writeBytes(desktopXmp())
-        val s = LibraryScanner(index, exif, { clock }) { side }
+        val s = LibraryScanner(index, exif, { clock }, sidecarFolder = { side })
         index.addFolder(root.path)
         s.scanAll()
         assertEquals(5, index.get(a.path, 0)!!.rating)

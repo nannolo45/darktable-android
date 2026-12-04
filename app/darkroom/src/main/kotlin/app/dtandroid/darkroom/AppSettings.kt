@@ -31,7 +31,18 @@ data class AppPrefs(
     val thumbnailCacheMb: Int = THUMBNAIL_CACHE_DEFAULT_MB,
     /** brief P8f item 6: library: add folder, rescan and open photos skip non-raw files (photos already in stay); default off */
     val ignoreNonRaw: Boolean = false,
+    /**
+     * brief P8h item 6: the LightPhotoLibrary bridge add-on is on; null = never chosen (an install from before P8h: on when a
+     * server is set up, see [lplBridgeOn]); a fresh install is off
+     */
+    val lplBridge: Boolean? = null,
+    /** brief P8h item 2: the thin progress strip under the lighttable header while LightPhotoLibrary transfers run; default on */
+    val lplProgressInLighttable: Boolean = true,
 ) {
+    /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
+    fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
+
+
     companion object {
         const val THUMBNAIL_CACHE_DEFAULT_MB = 512
         val THUMBNAIL_CACHE_CHOICES_MB = listOf(128, 256, 512, 1024, 2048)
@@ -66,6 +77,8 @@ class AppSettings(private val file: File?) {
             checkFoldersOnOpen = bool("check_folders_on_open", true),
             thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
             ignoreNonRaw = bool("ignore_non_raw", false),
+            lplBridge = (o["lpl_bridge"] as? JsonPrimitive)?.booleanOrNull,
+            lplProgressInLighttable = bool("lpl_progress_in_lighttable", true),
         )
     }
 
@@ -83,6 +96,8 @@ class AppSettings(private val file: File?) {
                 put("check_folders_on_open", v.checkFoldersOnOpen)
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)
                 put("ignore_non_raw", v.ignoreNonRaw)
+                v.lplBridge?.let { put("lpl_bridge", it) }
+                put("lpl_progress_in_lighttable", v.lplProgressInLighttable)
             }.toString())
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
         }

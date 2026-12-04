@@ -79,7 +79,14 @@ object AppHost {
         app = a
         // installed over the old interface preview (same id until P2e): its sample series is of no use here
         runCatching { File(a.filesDir, "preview-series").takeIf { it.isDirectory }?.deleteRecursively() }
+        // brief P8h item 6: the LightPhotoLibrary bridge add-on (on for installs that had a server set up)
+        runCatching { LplBridge.init() }
     }
+
+    /** Brief P8h item 4: photos removed from this phone by the lighttable's delete in this session: never fetched again unasked. */
+    private val removed: MutableSet<Pair<ServerOrigin, Long>> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    fun removedHere(o: ServerOrigin, id: Long) { removed += o to id }
 
     /** brief P4a: the local crash log (Settings › About › crash log); nothing in it is sent anywhere */
     val crashLog: CrashLog by lazy {
@@ -464,6 +471,14 @@ object AppHost {
     object Source : PhotoSource {
         override suspend fun prepare(item: SeriesItem, progress: (String, Float?) -> Unit): SeriesItem {
             val (origin, id) = lplPhotoOf(item) ?: throw PhotoSourceException("this photo is not on the phone")
+            // brief P8h: a photo deleted here is not downloaded again behind the user's back (a stale filmstrip); with the
+            // bridge off nothing goes to the network: a photo on the phone opens as it is
+            val here = agent.record(origin, id)?.let { work.hasRaw(it) } == true
+            if (!here && (origin to id) in removed) throw PhotoSourceException("${item.fileName} was removed from this phone")
+            if (!LplBridge.on) {
+                if (here) return itemFor(origin, id)
+                throw PhotoSourceException("${item.fileName} is not on the phone, and the LightPhotoLibrary bridge is off (settings › add-ons)")
+            }
             val watcher = AppEngine.scope.launch {
                 agent.progress.collect { m ->
                     m[origin to id]?.let { p -> progress(progressText(item.fileName, p.done, p.total), if (p.total > 0) p.done.toFloat() / p.total else null) }
@@ -486,7 +501,7 @@ object AppHost {
             agent.opened(origin, id)
             val n = next?.let { lplPhotoOf(it) } ?: return
             // brief P2i: with automatic syncing off nothing is downloaded that the user did not ask for
-            if (!File(next.rawPath).isFile && agent.fetchAhead) AppEngine.scope.launch { runCatching { agent.take(n.first, n.second, refresh = false) } }
+            if (!File(next.rawPath).isFile && agent.fetchAhead && LplBridge.on && n !in removed) AppEngine.scope.launch { runCatching { agent.take(n.first, n.second, refresh = false) } }
         }
 
         override fun left(item: SeriesItem) {
@@ -505,6 +520,7 @@ object AppHost {
      * only with automatic syncing on; off, the edit stays on the phone until "sync now".
      */
     fun syncLater(origin: ServerOrigin, id: Long) {
+        if (!LplBridge.on) return
         AppEngine.scope.launch {
             val o = agent.syncAfterDone(origin, id) ?: return@launch
             if (o == SyncOutcome.WAITING) SyncJob.schedule(app)
@@ -533,6 +549,8 @@ object AppHost {
         // brief P4a: thumbnails a memory trim dropped come back from storage
         if (controllerMade) AppEngine.scope.launch { runCatching { controller.restoreThumbnails() } }
         if (loop?.isActive == true) return
+        // brief P8h item 6: with the bridge off nothing of this runs (no heartbeat, no network)
+        if (!LplBridge.on) return
         loop = AppEngine.scope.launch {
             // edits that waited while the app was away are sent now (the app is in front: no battery concern)
             // brief P2i: not with automatic syncing off
@@ -576,7 +594,7 @@ object AppHost {
         if (exportBeat?.isActive == true) return
         exportBeat = AppEngine.scope.launch {
             while (isActive && controller.exports.job.value?.running == true) {
-                if (loop?.isActive != true && servers.list().isNotEmpty()) heartbeatAndKeep()
+                if (loop?.isActive != true && LplBridge.on && servers.list().isNotEmpty()) heartbeatAndKeep()
                 delay(HEARTBEAT_MS)
             }
         }
@@ -611,6 +629,8 @@ object AppHost {
 
     /** What LPL work there is now, for [BackgroundSync] (the service adds its own sync pass and counters). */
     fun syncWork(): SyncWork {
+        // brief P8h item 6: with the bridge off the sync service has nothing to wait for and stops
+        if (!LplBridge.on) return SyncWork(autoSync = false, editsClosed = 0)
         val pending = agent.pending()
         val open = controller.openRawPath()
         val openCount = if (open == null) 0 else pending.count { work.raw(it).path == open }
@@ -662,7 +682,7 @@ object AppHost {
      * background. True when it was asked to start.
      */
     fun startSyncIfNeeded(): Boolean {
-        if (servers.list().isEmpty()) return false
+        if (!LplBridge.on || servers.list().isEmpty()) return false
         val w = syncWork()
         if (!BackgroundSync.shouldStart(w)) return false
         return SyncService.start(app)
@@ -670,7 +690,7 @@ object AppHost {
 
     /** One heartbeat from the sync service, unless the foreground loop or the export's heartbeat already beats. */
     suspend fun serviceHeartbeat() {
-        if (loop?.isActive == true || exportBeat?.isActive == true || servers.list().isEmpty()) return
+        if (loop?.isActive == true || exportBeat?.isActive == true || !LplBridge.on || servers.list().isEmpty()) return
         heartbeatAndKeep()
     }
 
@@ -682,6 +702,7 @@ object AppHost {
     fun background() {
         loop?.cancel()
         loop = null
+        if (!LplBridge.on) return
         AppEngine.scope.launch {
             if (servers.list().isNotEmpty()) {
                 // LPL hands a job out once. Jobs that come with this last heartbeat: sync and release are
@@ -698,6 +719,18 @@ object AppHost {
             // brief P6b: LUT files added or changed on this phone
             runCatching { agent.luts.passAll() }
         }
+    }
+
+    /**
+     * Brief P8h item 6: the bridge was switched off: the heartbeat and the export's heartbeat stop, the background job is
+     * cancelled (the sync service ends at its next pass: [serviceHeartbeat] and [syncWork] give it nothing to do).
+     */
+    @Synchronized
+    fun bridgeOff() {
+        loop?.cancel(); loop = null
+        exportBeat?.cancel(); exportBeat = null
+        sharedPoll?.cancel(); sharedPoll = null
+        SyncJob.cancelAll(app)
     }
 
     private val keptJobs get() = File(app.filesDir, "lpl/kept-jobs.txt")

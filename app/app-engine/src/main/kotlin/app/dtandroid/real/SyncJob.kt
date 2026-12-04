@@ -21,6 +21,8 @@ class SyncJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         AppHost.init(application)
+        // brief P8h item 6: the bridge was switched off after the job was scheduled: nothing to do, not again
+        if (!LplBridge.on) return false
         running = AppEngine.scope.launch {
             // brief P2i: with automatic syncing off the job sends nothing (and is not scheduled again)
             val done = runCatching { AppHost.agent.syncPendingAutomatically() ?: true }.getOrDefault(false)
@@ -65,6 +67,11 @@ class SyncJob : JobService() {
             runCatching { js.schedule(info) }
         }
 
+        /** Brief P8h item 6: the bridge was switched off: both requests go. */
+        fun cancelAll(ctx: Context) {
+            runCatching { ctx.getSystemService(JobScheduler::class.java)?.let { it.cancel(ID); it.cancel(SAFETY_ID) } }
+        }
+
         fun cancelSafetyNet(ctx: Context) {
             runCatching { ctx.getSystemService(JobScheduler::class.java)?.cancel(SAFETY_ID) }
         }
@@ -73,6 +80,7 @@ class SyncJob : JobService() {
         fun schedule(ctx: Context) {
             // brief P2i: the background job is the app syncing by itself: not while automatic syncing is off
             AppHost.init(ctx.applicationContext as android.app.Application)
+            if (!LplBridge.on) return
             if (!AppHost.agent.autoSync && AppHost.agent.queuedExports() == 0) return
             val js = ctx.getSystemService(JobScheduler::class.java) ?: return
             val info = JobInfo.Builder(ID, ComponentName(ctx, SyncJob::class.java))
