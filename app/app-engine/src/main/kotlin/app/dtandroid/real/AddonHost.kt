@@ -66,6 +66,7 @@ object AddonHost : LplHost {
     override fun syncNow(items: List<SeriesItem>) { call(Unit) { it.syncNow(items.mapNotNull { i -> rel(i) }) } }
     override fun syncAll() { call(Unit) { it.syncAll() } }
     override fun stopIncoming() { call(Unit) { it.stopIncoming() } }
+    override fun dismissIncoming() { call(Unit) { it.dismissIncoming() } }
 
     override suspend fun remove(item: SeriesItem, evenUnsynced: Boolean): LplRemove? {
         val r = rel(item) ?: return null
