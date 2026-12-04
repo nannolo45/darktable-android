@@ -134,7 +134,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         rows = rows, inCollection = inCollection, collection = st.collection, filters = st.filters, sort = st.sort,
         columns = st.columns, selection = selection, leftOpen = st.leftOpen, rightOpen = st.rightOpen,
         leftModules = st.leftModules, rightModules = st.rightModules, recent = st.recent,
-        folders = folderTree(all.filter { it.source == PhotoSourceKind.Folder }, lib.folders.map { it.first }),
+        // brief P9d: LightPhotoLibrary's photos join as the tree of their NAS folders (their top folders are the roots)
+        folders = folderTree(all.filter { it.source == PhotoSourceKind.Folder || it.nasFolder != null },
+            lib.folders.map { it.first } + all.mapNotNull { it.nasFolder?.substringBefore('/') }.distinct()),
         values = values, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
         lplWaiting = lplWaiting, lplSynced = if (!bridge) emptySet() else all.filter { it.source is PhotoSourceKind.Lpl && it.key !in lplWaiting }.map { it.key }.toSet(),
         message = (listOfNotNull(lib.note) + copied.messages).joinToString(" · ").ifEmpty { null },
@@ -237,7 +239,17 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop() },
     ), gridState = grid, banner = sharedBanner) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
-        LaunchedEffect(r.key, r.xmpMtime) { bmp = AppLibrary.thumbnail(r) }
+        LaunchedEffect(r.key, r.xmpMtime) {
+            // brief P9d: an edited photo's placeholder (the camera's preview, shown while the engine starts) is replaced by the render of its edit
+            var t = AppLibrary.thumbnailResult(r)
+            bmp = t.bitmap
+            var tries = 0
+            while (!t.final && tries++ < 12) {
+                kotlinx.coroutines.delay(5_000L)
+                t = AppLibrary.thumbnailResult(r)
+                t.bitmap?.let { bmp = it }
+            }
+        }
         // brief P8e item 4: fitted into the tile's image area, centred (letterboxed on the tile's ground)
         bmp?.let { Image(it.asImageBitmap(), r.fileName, m, alignment = androidx.compose.ui.Alignment.Center, contentScale = ContentScale.Fit) }
     }

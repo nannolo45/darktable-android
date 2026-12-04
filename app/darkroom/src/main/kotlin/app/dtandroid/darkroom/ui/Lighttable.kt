@@ -1386,7 +1386,7 @@ private fun InfoModule(img: LibraryImage?) {
     fun f(v: Double?, fmt: String) = v?.let { String.format(Locale.ROOT, fmt, it) }
     val exposure = img.exposureTime?.let { if (it < 1.0) "1/${Math.round(1.0 / it)}" else String.format(Locale.ROOT, "%.1f″", it) }
     val rows = listOf(
-        "filmroll" to img.folder.substringAfterLast('/'), "filename" to img.fileName, "version" to "${img.version}",
+        "filmroll" to img.rollFolder.substringAfterLast('/'), "filename" to img.fileName, "version" to "${img.version}",
         "datetime" to img.dateTaken, "camera" to img.camera, "lens" to img.lens, "aperture" to f(img.aperture, "f/%.1f"),
         "exposure" to exposure, "focal length" to f(img.focalLength, "%.0f mm"), "ISO" to img.iso?.toString(),
         "width" to img.width?.toString(), "height" to img.height?.toString(), "title" to img.title, "description" to img.description,
@@ -1418,13 +1418,13 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                 when (m) {
                     RightModule.SELECTED -> {
                         val all = ui.rows.map { it.key }
-                        val rolls = act.map { it.folder }.toSet()
+                        val rolls = act.map { it.rollFolder }.toSet()
                         ButtonGrid(2, listOf(
                             GridButton("select all") { select(ui.sel.selectAll(all)) },
                             GridButton("select none") { select(ui.sel.none()) },
                             GridButton("invert selection") { select(ui.sel.invert(all)) },
                             // desktop's "select film roll": every photo of the acted-on photos' folders
-                            GridButton("select film roll", act.isNotEmpty()) { selectKeys(ui.rows.filter { it.folder in rolls }.map { it.key }.toSet()) },
+                            GridButton("select film roll", act.isNotEmpty()) { selectKeys(ui.rows.filter { it.rollFolder in rolls }.map { it.key }.toSet()) },
                             GridButton("select untouched", ui.rows.any { !it.edited }) { selectKeys(ui.rows.filter { !it.edited }.map { it.key }.toSet()) },
                         ))
                     }

@@ -196,6 +196,7 @@ class LplVm(private val vm: AppViewModel) {
         }
         pendingRequest?.done?.complete(false)
         pendingRequest = request
+        agent.notePlace(h.server, h.ids, h.place)
         val startName = agent.knownName(h.server, h.start) ?: "photo ${h.start}"
         _handOff.value = HandOffUi.Fetching(h, startName, "asking LightPhotoLibrary for the photo…")
         vm.show(Screen.HANDOFF)

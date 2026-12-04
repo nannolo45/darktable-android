@@ -324,7 +324,7 @@ class LplAgent(
         }
         val x = net(r.server) { it.getXmp(r.id) }
         val f = work.xmp(r)
-        var n = r.copy(checkoutTs = co.serverTime, error = "")
+        var n = r.copy(checkoutTs = co.serverTime, error = "", nasDir = co.nasDir ?: r.nasDir)
         if (WorkStore.sha256(x) != WorkStore.sha256(f)) {
             writeLocal(f, x)
             writeLocal(work.backup(r), x)
@@ -350,9 +350,9 @@ class LplAgent(
             // new photo, or the original on the NAS changed: a partial file of the old one is useless
             r?.let { old -> work.part(old).delete(); File(work.part(old).path + ".etag").delete() }
             r = PhotoRecord(origin, id, name, co.size, co.mtime, co.serverTime, PhotoStatus.DOWNLOADING,
-                added = held?.added ?: nextAdded())
+                added = held?.added ?: nextAdded(), nasDir = co.nasDir ?: held?.nasDir, place = pendingPlaces.remove(origin to id) ?: held?.place)
         } else {
-            r = r.copy(status = PhotoStatus.DOWNLOADING, error = "")
+            r = r.copy(status = PhotoStatus.DOWNLOADING, error = "", nasDir = co.nasDir ?: r.nasDir)
         }
         names[origin to id] = name
         put(r)
@@ -786,6 +786,45 @@ class LplAgent(
     /** R15 for every photo of [origin] the phone holds (the list asks when it opens). */
     suspend fun refreshLastEdits(origin: ServerOrigin) = withContext(Dispatchers.IO) {
         for (r in _photos.value.filter { it.server == origin }) refreshLastEdit(origin, r.id)
+        backfillNasDirs(origin)
+    }
+
+    /**
+     * Brief P9d: photos taken before the app kept their NAS folder get it from LPL's checkout answer (no `agent`, so LPL
+     * notes nothing). Offline or refused: left as they are, the lighttable shows their folder on the phone until then.
+     * @return how many photos got a folder
+     */
+    suspend fun backfillNasDirs(origin: ServerOrigin): Int = withContext(Dispatchers.IO) {
+        var n = 0
+        for (r in _photos.value.filter { it.server == origin && it.nasDir == null }) {
+            val dir = try { client(origin).checkout(r.id).nasDir } catch (e: LplException) { break } catch (e: IllegalStateException) { break } ?: continue
+            if (mutate(origin, r.id) { cur -> cur?.takeIf { it.nasDir == null }?.copy(nasDir = dir) }?.nasDir == dir) n++
+        }
+        n
+    }
+
+    /**
+     * Brief P9d: the folder the lighttable shows for the photo held in [dir] (`<root>/<server key>/<id>`): its NAS folder
+     * (`2026/2026-11-28_Safelight`); a photo at the NAS's top level gets the server's name; null while not known.
+     */
+    fun nasFolderOf(dir: File): String? {
+        val id = dir.name.toLongOrNull() ?: return null
+        val r = _photos.value.firstOrNull { it.id == id && it.server.key == dir.parentFile?.name } ?: return null
+        return r.place ?: r.nasDir?.ifEmpty { r.server.host }
+    }
+
+    private val pendingPlaces = java.util.concurrent.ConcurrentHashMap<Pair<ServerOrigin, Long>, String>()
+
+    /**
+     * Brief P9d (R21): the photos were sent from [place] (a job's or a link's): the latest send wins. Photos held get it now;
+     * the others when they arrive. Null = the send carried none: nothing changes (the earlier place, else the NAS folder, stays).
+     */
+    fun notePlace(origin: ServerOrigin, ids: List<Long>, place: String?) {
+        if (place == null) return
+        for (id in ids) {
+            if (record(origin, id) == null) pendingPlaces[origin to id] = place
+            else mutate(origin, id) { cur -> cur?.takeIf { it.place != place }?.copy(place = place) }
+        }
     }
 
     private fun failed(r: PhotoRecord, e: LplException): SyncOutcome {
@@ -1181,6 +1220,7 @@ class LplAgent(
         if (ranJobs.state(origin, job.id) == TransferState.STOPPED && !transfers.holds(origin, job.id)) {
             reportStopped(origin, job); return@withContext EditOutcome(TransferState.STOPPED, emptyList())
         }
+        notePlace(origin, ids, job.place)
         transfers.receive(origin, job.id, ids)
         if (!transfers.begin(origin, job.id)) { finishJob(origin, job, TransferState.STOPPED); return@withContext EditOutcome(TransferState.STOPPED, emptyList()) }
         val stop = { transfers.shouldStop(origin, job.id) }

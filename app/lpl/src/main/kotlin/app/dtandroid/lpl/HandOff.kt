@@ -13,6 +13,8 @@ data class HandOff(
     val title: String? = null,
     /** R17: the version of [start] to open first (0 = the photo's own edit); null = LPL's cover, as before */
     val version: Int? = null,
+    /** brief P9d (R21): where the photos were sent from in LightPhotoLibrary (`Grecia/Athens/Bnw/02`), cleaned; null = not given */
+    val place: String? = null,
 ) {
     companion object {
         const val MAX_IDS = 200
@@ -72,10 +74,10 @@ data class HandOff(
             val version = params["version"]?.takeIf { it.isNotEmpty() }?.let { v ->
                 if (v.length > 3 || !v.all { it in '0'..'9' }) return HandOffResult.Invalid("the version is not a number") else v.toInt()
             }
-            return HandOffResult.Ok(HandOff(server, list, start, series, title, version))
+            return HandOffResult.Ok(HandOff(server, list, start, series, title, version, place = Place.fromLink(params["place"])))
         }
 
-        private val KNOWN = setOf("server", "ids", "start", "series", "title", "version")
+        private val KNOWN = setOf("server", "ids", "start", "series", "title", "version", "place")
 
         /** A positive whole number of at most 15 digits, digits only. */
         private fun number(s: String): Long? {

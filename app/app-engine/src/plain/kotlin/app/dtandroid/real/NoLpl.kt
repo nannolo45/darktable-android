@@ -56,6 +56,8 @@ object NoLpl : LplHost {
     override suspend fun remove(item: SeriesItem, evenUnsynced: Boolean): LplRemove? = null
     override fun edited(item: SeriesItem) {}
     override fun photoRoots(): List<Pair<File, String>> = emptyList()
+    override fun nasFolderOf(dir: File): String? = null
+    override suspend fun backfillFolders(): Int = 0
     override fun photosOnPhone(): List<SeriesItem> = emptyList()
     override var onArrived: ((File, String) -> Unit)? = null
 

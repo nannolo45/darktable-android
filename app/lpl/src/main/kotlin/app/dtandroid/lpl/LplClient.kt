@@ -79,7 +79,8 @@ class LplClient(
             val kind = j["kind"].str() ?: return@mapNotNull null
             val payload = j["payload"] as? JsonObject
             val ids = payload?.get("ids").arr()?.mapNotNull { it.long() ?: it.str()?.toLongOrNull() } ?: emptyList()
-            Job(id, kind, ids, payload?.get("all").bool() == true, payload?.get("open").bool() != false)
+            Job(id, kind, ids, payload?.get("all").bool() == true, payload?.get("open").bool() != false,
+                Place.join((payload?.get("place") as? kotlinx.serialization.json.JsonArray)?.mapNotNull { it.str() }))
         } ?: throw LplException(LplFailure.BAD_ANSWER, "POST /api/agents/heartbeat: no job list in the answer")
         val c = o["cancel"] as? JsonObject
         val cancel = c?.let { Cancel(it["jobs"].arr().orEmpty().mapNotNull { x -> x.long() }.toSet(), it["photos"].arr().orEmpty().mapNotNull { x -> x.long() }.toSet()) }
@@ -126,6 +127,7 @@ class LplClient(
             serverTime = o["server_time"].num()
                 ?: throw LplException(LplFailure.BAD_ANSWER, "GET /api/photos/$id/checkout: no server time"),
             cover = o["cover"].long()?.toInt() ?: 0,
+            relpath = o["relpath"].str()?.takeIf { it.isNotBlank() },
             sha256 = o["sha256"].str()?.lowercase()?.takeIf { Regex("^[0-9a-f]{64}$").matches(it) },
             versions = o["versions"].arr()?.mapNotNull { e ->
                 val v = e as? JsonObject ?: return@mapNotNull null
@@ -530,7 +532,7 @@ class LplClient(
     companion object {
         /** `checkout_ts` as the PC agent sends it: the server's float time, full precision. */
         /** `caps` of every heartbeat (brief P2k): `batch` = reports transfers, `cancel` = acts on Stop, `open` = honours `payload.open` */
-        val CAPS = listOf("batch", "cancel", "open", "versions", "exports")
+        val CAPS = listOf("batch", "cancel", "open", "versions", "exports", "place")
 
         /** brief P4a: a download in progress is flushed to storage after this many bytes */
         const val SYNC_EVERY = 4L shl 20

@@ -42,7 +42,21 @@ data class Checkout(
      * A download is checked against it before it is used.
      */
     val sha256: String? = null,
-)
+    /** brief P9d: the photo's path on the NAS relative to its root (`relpath` of the answer; LPL has given it since R1); null when absent */
+    val relpath: String? = null,
+) {
+    /** The NAS folder of the photo: [relpath] without the file name; "" = at the top level; null = unknown */
+    val nasDir: String? get() = nasDirOf(relpath)
+
+    companion object {
+        /** The folder part of an LPL `relpath` (`/` or `\` separated, no empty parts); null for a missing or empty path. */
+        fun nasDirOf(relpath: String?): String? {
+            val parts = relpath?.replace('\\', '/')?.split('/')?.filter { it.isNotEmpty() && it != "." && it != ".." }.orEmpty()
+            if (parts.isEmpty()) return null
+            return parts.dropLast(1).joinToString("/")
+        }
+    }
+}
 
 /** R17: one entry of `/checkout`'s `versions`; [n] 0 is the photo's own edit. */
 data class ServerVersion(val n: Int, val name: String, val mtime: Double, val size: Long, val hasFile: Boolean = true)
@@ -52,6 +66,8 @@ data class Job(
     val id: Long, val kind: String, val ids: List<Long>, val all: Boolean,
     /** `payload.open` of an edit job: false = copy the photos, do not open the darkroom */
     val open: Boolean = true,
+    /** brief P9d (R21): `payload.place` of an edit job, cleaned and joined by `/` (`Grecia/Athens/Bnw/02`); null = none */
+    val place: String? = null,
 )
 
 /** [cancel] is null for a server that sends none (an old one): then nothing changes. */
