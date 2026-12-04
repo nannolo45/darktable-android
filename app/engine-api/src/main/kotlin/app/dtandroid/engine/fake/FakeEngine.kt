@@ -720,6 +720,37 @@ class FakeEngine(
                 s.setParams(op, priority, mapOf("rule" to JsonPrimitive("DT_COLORHARMONIZER_COMPLEMENTARY"), "anchor_hue" to JsonPrimitive(0.25)), merge = false)
                 buildJsonObject { put("values", buildJsonObject { put("anchor_hue", 0.25) }); put("rule", 3); put("anchor_hue", 0.25); put("changed", true) }
             }
+            // brief P9c: the graph actions, from the stand-in's picture (FakeGraphHistograms); a module that is off
+            // has no histogram (the engine runs it on the module's input), "auto" on it only switches it on
+            "toneequal" to "mask_histogram", "satcurvergb" to "histogram", "colorzones" to "histogram" -> {
+                if (!s.live()[op to priority]!!.enabled) fail(EngineError.ARG, "$op $priority is switched off (or left out)")
+                val (img, n) = graphPicture(s)
+                when (op) {
+                    "toneequal" -> FakeGraphHistograms.maskHistogram(FakeGraphHistograms.mask(img, n, eqNum(s, op, priority, "exposure_boost", 0.0), eqNum(s, op, priority, "contrast_boost", 0.0)))
+                    "satcurvergb" -> FakeGraphHistograms.saturationHistogram(img, n)
+                    else -> FakeGraphHistograms.lchHistogram(img, n)
+                }
+            }
+            "toneequal" to "auto" -> {
+                requireWritable()
+                val which = (args["which"] as? JsonPrimitive)?.content
+                if (which != "exposure" && which != "contrast") fail(EngineError.ARG, "which: \"exposure\" or \"contrast\"")
+                val cur = s.live()[op to priority]!!
+                if (!cur.enabled) {
+                    s.beginChange()
+                    s.addItem(op, priority, true, cur.params)
+                    buildJsonObject { put("switched_on", true); put("changed", false) }
+                } else {
+                    val eb = eqNum(s, op, priority, "exposure_boost", 0.0)
+                    val cb = eqNum(s, op, priority, "contrast_boost", 0.0)
+                    val (img, n) = graphPicture(s)
+                    val st = FakeGraphHistograms.stats(FakeGraphHistograms.mask(img, n, eb, cb))
+                    val v = FakeGraphHistograms.auto(which == "exposure", st, eb, cb, eqNum(s, op, priority, "feathering", 1.0))
+                    val path = if (which == "exposure") "exposure_boost" else "contrast_boost"
+                    s.setParams(op, priority, mapOf(path to JsonPrimitive(v)), merge = false)
+                    buildJsonObject { put("values", buildJsonObject { put(path, v) }); put("switched_on", false); put("changed", true) }
+                }
+            }
             // brief P6g item 2: graduated density's line, desktop's _set_points_from_grad / _set_grad_from_points on a
             // picture without distortions (the stand-in has none)
             "graduatednd" to "get_line" -> {
@@ -1765,6 +1796,20 @@ class FakeEngine(
         if (!on) fail(EngineError.ARG, "$op $priority is switched off (or left out): desktop's pickers only pick on modules that are on")
         PickResult(pipe, fakeStats(s, a, bypass + (op to priority)), fakeStats(s, a, bypass))
     }
+
+    /** Brief P9c: the stand-in's picture for the graph actions (128 px on the longer side) and its pixel count. */
+    private suspend fun graphPicture(s: Session): Pair<ByteArray, Int> {
+        val bypass = s.bypassOf(RenderOptions())
+        val r = FakeRenderer(s.variant)
+        val o = orientation(s, bypass)
+        val (fw, fh) = r.processedSize(o, 1.0)
+        val scale = min(1.0, 128.0 / max(fw, fh))
+        val (w, h) = r.processedSize(o, scale)
+        return render(s, r, 0, 0, w, h, scale, o, 0, null, bypass).rgba to w * h
+    }
+
+    private fun eqNum(s: Session, op: String, priority: Int, path: String, def: Double): Double =
+        (s.live()[op to priority]!!.params[path] as? JsonPrimitive)?.content?.toDoubleOrNull() ?: def
 
     override suspend fun histogram(maxSize: Int, options: RenderOptions): Histogram = onEngine {
         val s = requireSession()

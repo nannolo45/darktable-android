@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -211,6 +212,10 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     val splitLineWidth = DtTheme.sizes.splitLine
     val splitHandle = DtTheme.sizes.splitHandle
     val maskLook = maskLook()
+    // brief P9c: the tone equalizer's cursor while its panel is open
+    val eqCursor = s.toneEqCursor?.takeIf { it.key == eqKey }
+    val eqText = androidx.compose.ui.text.rememberTextMeasurer()
+    val eqStyle = DtTheme.type.small.copy(color = c.pickerFrame)
     val pickerLook = PickerLook(c.pickerFrame, c.pickerShadow, DtTheme.sizes.pickerLine, DtTheme.sizes.pickerHandle, DtTheme.sizes.pickerPoint)
     val touch = DtTheme.sizes.touch
     val cropLook = CropLook(
@@ -409,6 +414,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         var spinA0 = 0.0
                         var spinSpan0 = 0f
                         var eqPending = currentEq != null && currentTool == null && !draw && !pick && !pickPending && !frame && !line && zoom <= 1.001f
+                        // brief P9c: the finger rests on the photo: the exposure under it is read and shown (desktop's
+                        // hover cursor on the image and its line on the graph); nothing is written
+                        if (eqPending) picturePoint(down.position).let { (px, py) -> if (px in 0f..1f && py in 0f..1f) controller.toneEqHover(currentEq!!, px, py) }
                         var eq = false
                         val eqFrom = down.position
                         do {
@@ -814,6 +822,8 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
             if (tool != null) drawCropFrame(tool.clip, left, top, imgW, imgH, cropLook)
             // brief P3c: the armed picker's area or point
             picker?.selection?.let { sel -> drawPickerSelection(sel, left, top, imgW, imgH, pickerLook) }
+            // brief P9c: the tone equalizer's cursor: a point and the exposure there, as desktop's "%+.1f EV"
+            eqCursor?.let { q -> drawToneEqCursor(q, left, top, imgW, imgH, pickerLook, eqText, eqStyle) }
             // brief P3d: the shape being drawn, or the shape tapped in the masks tab
             if (drawing != null) drawDrawTool(drawing, left, top, imgW, imgH, maskLook)
             else if (!s.before && tool == null && s.view == app.dtandroid.darkroom.BottomView.MASKS) ms.outline?.let { drawMaskOutline(it, left, top, imgW, imgH, maskLook) }
@@ -896,6 +906,32 @@ fun pickerNote(p: PickerState): List<String> = when {
     p.dragging -> listOf("picker · lift the finger to pick")
     p.readout.isEmpty() -> listOf("picker · picking…")
     else -> p.readout
+}
+
+/** Brief P9c: what the tone equalizer's cursor says at the finger: desktop's `%+.1f EV`, "…" while it is read. */
+fun toneEqCursorText(ev: Double?): String = if (ev == null) "… EV" else "%+.1f EV".format(ev)
+
+/**
+ * Brief P9c: the tone equalizer's cursor on the picture drawn at [left], [top], [w] x [h]: a small square at the
+ * point (the picker's point mark) and the exposure there on a dark ground beside it.
+ */
+fun DrawScope.drawToneEqCursor(
+    q: app.dtandroid.darkroom.ToneEqCursor, left: Float, top: Float, w: Float, h: Float, look: PickerLook,
+    measurer: androidx.compose.ui.text.TextMeasurer, style: androidx.compose.ui.text.TextStyle,
+) {
+    val x = left + q.px * w
+    val y = top + q.py * h
+    val p = look.point.toPx()
+    val lw = look.line.toPx()
+    drawRect(look.shadow, Offset(x - p / 2 - lw, y - p / 2 - lw), Size(p + 2 * lw, p + 2 * lw), style = Stroke(lw * 3))
+    drawRect(look.frame, Offset(x - p / 2, y - p / 2), Size(p, p), style = Stroke(lw))
+    val m = measurer.measure(toneEqCursorText(q.ev), style)
+    val pad = lw * 2
+    // beside the point, kept on the picture
+    val tx = (x + p).coerceAtMost(left + w - m.size.width - pad).coerceAtLeast(left)
+    val ty = (y - p - m.size.height).coerceAtLeast(top)
+    drawRect(look.shadow, Offset(tx - pad, ty - pad), Size(m.size.width + 2 * pad, m.size.height + 2 * pad))
+    drawText(m, topLeft = Offset(tx, ty))
 }
 
 /** Brief P3c: the colour picker's colours and sizes, from the tokens. */

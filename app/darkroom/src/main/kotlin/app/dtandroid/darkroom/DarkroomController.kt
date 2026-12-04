@@ -433,7 +433,7 @@ class DarkroomController(
         runCatching { engine.close() }
         fetching = fetch
         _state.update {
-            it.copy(index = index, loading = true, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(),
+            it.copy(index = index, loading = true, toneEqCursor = null, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(),
                 expanded = null, overlay = null, message = null, readOnlyReason = null, info = null, syncStep = null, syncProgress = null, lastEdit = null,
                 cropTool = null, picker = null, showMask = null, maskModes = emptyMap())
         }
@@ -1306,6 +1306,9 @@ class DarkroomController(
                     if (!m.enabled) engine.paramSet(key.op, key.priority, ToneEqMath.BANDS[0], JsonPrimitive(gains[0]))
                     val pick = engine.colorPick(key.op, key.priority, PickRequest(point = listOf(px.toDouble(), py.toDouble())))
                     val mean = pick.input?.mean ?: return@fg null
+                    // brief P9c: the cursor follows the drag's start (desktop's hover cursor and graph line)
+                    val raw = ToneEqMath.rawExposureOf(mean, m.params)
+                    _state.update { it.copy(toneEqCursor = ToneEqCursor(key, px, py, raw)) }
                     ToneEqMath.exposureOf(mean, m.params)
                 } catch (e: EngineException) {
                     _state.update { it.copy(message = e.message) }
@@ -1333,13 +1336,59 @@ class DarkroomController(
     }
 
     private fun toneEqStep(d: EqDrag, total: Double) {
-        // the graph spans 4 EV over its height: the photo's height stands for the same 4 EV
-        val offset = -(total - d.applied) * ToneEqMath.SPAN_EV
+        // the graph spans 4 EV over its height: the photo's height stands for the same 4 EV, at the precise drag's
+        // gain (brief P9c: PreciseDrag.GAIN of the finger's travel)
+        val offset = -(total - d.applied) * ToneEqMath.SPAN_EV * app.dtandroid.darkroom.ui.graph.PreciseDrag.GAIN
         if (offset == 0.0) return
         val next = ToneEqMath.interactive(d.gains, d.controlEv, offset, d.sigma) ?: return
         d.gains = next
         d.applied = total
         curveDrag(d.key, ToneEqMath.writes(next))
+    }
+
+    /** Counts the cursor reads begun: an answer older than the newest read is dropped. */
+    @Volatile private var eqHoverGen = 0
+
+    /**
+     * Brief P9c: the finger rests on the photo while the tone equalizer's panel is open: the exposure of the module's
+     * mask there is read with the module's own picker on its input (as the drag's start, nothing is written) and
+     * shown at the finger and as a line on the graph, as desktop's hover cursor (toneequal.c gui_post_expose,
+     * area_draw "cursor_valid").
+     */
+    fun toneEqHover(key: InstanceKey, px: Float, py: Float) {
+        val gen = ++eqHoverGen
+        _state.update { it.copy(toneEqCursor = ToneEqCursor(key, px, py, it.toneEqCursor?.takeIf { c -> c.key == key }?.ev)) }
+        launch {
+            val m = _state.value.modules.firstOrNull { it.key == key } ?: return@launch
+            if (!m.enabled) return@launch // desktop draws the cursor only while the module is on
+            val ev = fg {
+                try {
+                    val pick = engine.colorPick(key.op, key.priority, PickRequest(point = listOf(px.toDouble(), py.toDouble())))
+                    pick.input?.mean?.let { ToneEqMath.rawExposureOf(it, m.params) }
+                } catch (e: EngineException) {
+                    null
+                }
+            } ?: return@launch
+            if (gen != eqHoverGen) return@launch
+            _state.update { s -> if (s.toneEqCursor?.key == key) s.copy(toneEqCursor = ToneEqCursor(key, px, py, ev)) else s }
+        }
+    }
+
+    /** Brief P9c: the cursor taken away (the panel closed, the photo changed). */
+    fun toneEqCursorClear() {
+        eqHoverGen++
+        if (_state.value.toneEqCursor != null) _state.update { it.copy(toneEqCursor = null) }
+    }
+
+    /**
+     * Brief P9c: a module's own histogram for its graph, as desktop draws it: the tone equalizer's mask histogram
+     * (`mask_histogram`), saturation curve's and colour zones' (`histogram`); null when there is none (the module is
+     * off: the engine runs it on the module's input).
+     */
+    suspend fun moduleHistogramNow(key: InstanceKey, action: String): JsonObject? = try {
+        bg("$action ${key.op}") { it.moduleAction(key.op, key.priority, action) as? JsonObject }
+    } catch (e: EngineException) {
+        null
     }
 
     /** The finger lifts. */

@@ -57,6 +57,8 @@ class BandFrame(
     val stripXs: FloatArray? = null,
     /** the node of [stripXs] under the finger, or -1 */
     val stripSelected: Int = -1,
+    /** brief P9c: the module's histogram behind the curves (colour zones), bar heights 0..1 over the x axis, or null */
+    val histogram: FloatArray? = null,
 )
 
 object BandDraw {
@@ -77,6 +79,14 @@ object BandDraw {
         val grid = band.gridLine.toPx()
         for (i in 1 until f.gridX) drawLineBetween(band.grid, Offset(px(i / f.gridX.toFloat()), py(0f)), Offset(px(i / f.gridX.toFloat()), py(1f)), grid)
         for (i in 1 until f.gridY) drawLineBetween(band.grid, Offset(px(0f), py(i / f.gridY.toFloat())), Offset(px(1f), py(i / f.gridY.toFloat())), grid)
+        // brief P9c: the histogram in the background, as colorzones.c draws self->histogram (grey, half transparent)
+        f.histogram?.let { hs ->
+            val bw = gw / hs.size
+            for (k in hs.indices) {
+                val bh = hs[k].coerceIn(0f, 1f) * gh
+                if (bh > 0f) drawRect(band.grid, Offset(insetPx + k * bw, insetPx + gh - bh), Size(bw + 0.5f, bh))
+            }
+        }
         f.baseY?.let { drawLineBetween(band.base, Offset(px(0f), py(it)), Offset(px(1f), py(it)), band.curveLine.toPx() / 2f) }
         for (m in f.marks) {
             if (m.from != null && m.to != null) {

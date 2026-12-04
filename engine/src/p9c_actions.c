@@ -18,6 +18,7 @@
  */
 #include "dtb_internal.h"
 
+#include "control/control.h" // dt_control_log, used by the guided filters
 #include "common/eigf.h"
 #include "common/fast_guided_filter.h"
 #include "common/luminance_mask.h"

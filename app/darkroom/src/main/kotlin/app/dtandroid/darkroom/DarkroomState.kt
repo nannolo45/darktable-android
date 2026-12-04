@@ -184,6 +184,12 @@ data class DarkroomState(
     /** Brief P3c: the colour picker armed on a control of the open module; null when none is */
     val picker: PickerState? = null,
     /**
+     * Brief P9c: the tone equalizer's cursor on the photo (desktop's hover cursor): where the finger touched (fractions
+     * of the picture) and the exposure of the module's mask there (EV, null while it is being read). The graph marks
+     * that exposure; the photo shows it at the finger.
+     */
+    val toneEqCursor: ToneEqCursor? = null,
+    /**
      * Brief P3c: the pickers' settings by key (exposure's target lightness, ...), as desktop keeps them in its
      * configuration: for the app's run, every photo; a key not here has its default.
      */
@@ -219,3 +225,6 @@ data class DarkroomState(
     val current: SeriesItem? get() = series.items.getOrNull(index)
     val readOnly: Boolean get() = info?.readOnly == true
 }
+
+/** Brief P9c: see [DarkroomState.toneEqCursor]. [ev] is not clamped: outside -8..0 EV desktop draws the mark in orange at the edge. */
+data class ToneEqCursor(val key: InstanceKey, val px: Float, val py: Float, val ev: Double?)

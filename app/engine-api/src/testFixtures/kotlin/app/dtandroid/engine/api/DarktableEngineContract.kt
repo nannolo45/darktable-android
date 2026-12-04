@@ -879,6 +879,54 @@ abstract class DarktableEngineContract {
         assertEquals(n0 + 6, engine.history().items.size)
     }
 
+    /**
+     * Brief P9c (engine-api.md 6.3): the tone equalizer's mask histogram and its two auto-adjust buttons, saturation
+     * curve's and colour zones' histograms. A histogram writes nothing; a module that is off has none (ARG); "auto"
+     * on a module that is off only switches it on (one item), on a module that is on it writes its boost (one item).
+     */
+    @Test
+    fun graphHistogramsAndToneEqualizerAuto() = runBlocking<Unit> {
+        openSample()
+        fun counts(o: JsonObject, k: String = "counts") = (o[k] as kotlinx.serialization.json.JsonArray).map { (it as JsonPrimitive).content.toLong() }
+        fun num(o: JsonObject, k: String) = (o[k] as JsonPrimitive).doubleOrNull!!
+        engine.setEnabled("toneequal", 0, false)
+        engine.historySeal()
+        expect(EngineError.ARG) { engine.moduleAction("toneequal", 0, "mask_histogram") }
+        val n0 = engine.history().items.size
+        val sw = engine.moduleAction("toneequal", 0, "auto", buildJsonObject { put("which", "exposure") }) as JsonObject
+        engine.historySeal()
+        assertEquals(true, (sw["switched_on"] as JsonPrimitive).content.toBoolean())
+        assertEquals(n0 + 1, engine.history().items.size)
+        assertTrue(instance("toneequal").enabled)
+        val h = engine.moduleAction("toneequal", 0, "mask_histogram") as JsonObject
+        assertEquals(256, counts(h).size)
+        assertEquals((h["pixels"] as JsonPrimitive).content.toLong(), counts(h).sum())
+        assertTrue("deciles ordered", num(h, "first_decile") <= num(h, "last_decile"))
+        assertEquals(n0 + 1, engine.history().items.size)
+        val ae = engine.moduleAction("toneequal", 0, "auto", buildJsonObject { put("which", "exposure") }) as JsonObject
+        engine.historySeal()
+        val e = num(ae["values"] as JsonObject, "exposure_boost")
+        assertEquals(e, (instance("toneequal").params.paramAt("exposure_boost") as JsonPrimitive).doubleOrNull!!, 1e-5)
+        engine.moduleAction("toneequal", 0, "auto", buildJsonObject { put("which", "contrast") })
+        engine.historySeal()
+        assertEquals(n0 + 3, engine.history().items.size)
+        expect(EngineError.ARG) { engine.moduleAction("toneequal", 0, "auto", buildJsonObject { put("which", "brightness") }) }
+        engine.setEnabled("satcurvergb", 0, true)
+        engine.setEnabled("colorzones", 0, true)
+        engine.historySeal()
+        val n1 = engine.history().items.size
+        val sh = engine.moduleAction("satcurvergb", 0, "histogram") as JsonObject
+        assertEquals(256, counts(sh).size)
+        assertEquals((sh["pixels"] as JsonPrimitive).content.toLong(), counts(sh).sum())
+        val zh = engine.moduleAction("colorzones", 0, "histogram") as JsonObject
+        val z = (zh["counts"] as kotlinx.serialization.json.JsonArray).map { ch -> (ch as kotlinx.serialization.json.JsonArray).map { (it as JsonPrimitive).content.toLong() } }
+        assertEquals(4, z.size)
+        assertEquals(256, z[0].size)
+        assertEquals((zh["pixels"] as JsonPrimitive).content.toLong(), z[0].sum())
+        assertEquals("LCh", (zh["colorspace"] as JsonPrimitive).content)
+        assertEquals("a histogram writes nothing", n1, engine.history().items.size)
+    }
+
     @Test
     fun coordinatesBetweenOriginalAndPicture() = runBlocking<Unit> {
         openSample()

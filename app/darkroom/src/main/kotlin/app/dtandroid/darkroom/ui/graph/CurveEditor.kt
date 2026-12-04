@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +49,7 @@ import app.dtandroid.schema.Control
 import app.dtandroid.schema.Rules
 import app.dtandroid.ui.theme.DtTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.serialization.json.JsonObject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -94,6 +96,16 @@ private fun graphLook() = GraphLook(
 @Composable
 private fun graphSide(): Dp =
     if (DtTheme.l1.layout) minOf(DtTheme.sizes.curveMaxHeight, DtTheme.l1.panelMaxHeight - DtTheme.sizes.touch * 2) else DtTheme.sizes.curveMaxHeight
+
+/**
+ * The curve graph's box. Brief P9c: in the l1 (modern phone) layout the panel's height leaves a square graph at about
+ * 55 % of the panel's width ("easy to overshoot"): there the graph takes the panel's whole width at that height, as
+ * desktop's curve graphs may be wider than tall (their aspect is a setting); elsewhere it stays square.
+ */
+@Composable
+private fun curveGraphBox(): Modifier =
+    if (DtTheme.l1.layout) Modifier.fillMaxWidth().height(graphSide())
+    else Modifier.widthIn(max = graphSide()).fillMaxWidth().aspectRatio(1f)
 
 /** The page of the channel tabs the graph belongs to; the first channel while the tabs are hidden (desktop goes back to it). */
 private fun channelOf(ctx: PanelContext, channels: Int = 3): Int {
@@ -208,8 +220,11 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
         else -> look.line
     }
     val otherTint = if (op == "satcurvergb") satColours[(1 - ch).coerceIn(0, 1)] else look.line
-    // tone curve and rgb curve draw the picture's histogram behind (base curve and saturation curve do not: see the P6f report)
-    val hist = if (lab || rgb) counts(rememberHistogram(ctx), if (rgb && independent) ch else null) else null
+    // tone curve and rgb curve draw the picture's histogram behind
+    // brief P9c: saturation curve draws its own saturation histogram (satcurvergb.c _commit_sat_histogram: log1p of the
+    // counts over the largest, as the bars here); base curve draws none on desktop
+    val satHist = if (op == "satcurvergb") GraphHistograms.channel(rememberModuleHistogram(ctx, "histogram", setOf("formula"))) else null
+    val hist = if (lab || rgb) counts(rememberHistogram(ctx), if (rgb && independent) ch else null) else satHist
     // the picker armed on this module: what it took, on the graph (desktop: band, line at the mean, "in → out")
     val pickState = ctx.state.picker?.takeIf { it.key == ctx.key }
     val pick = remember(pickState?.moduleInput, pickState?.moduleOutput, pickState?.saturation, params, ch, view) {
@@ -243,10 +258,12 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
     // saturation curve: the gradient strip under the graph (desktop: white at no saturation, purple at full)
     val strip = op == "satcurvergb"
 
+    // brief P9c: the graph and its note in a column (the panel may put the editor in a box)
+    Column(Modifier.fillMaxWidth()) {
     Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.widthIn(max = graphSide()).fillMaxWidth().aspectRatio(1f).background(look.bg)
-                .semantics { contentDescription = "curve graph"; stateDescription = "${nodes.size} nodes" + if (view.zoom > 1.0) ", zoom ${"%.1f".format(view.zoom)}" else "" }
+            curveGraphBox().background(look.bg)
+                .semantics { contentDescription = "curve graph"; stateDescription = "${nodes.size} nodes" + (if (view.zoom > 1.0) ", zoom ${"%.1f".format(view.zoom)}" else "") + (if (hist != null) ", histogram" else "") }
                 .pointerInput(ch, mayEdit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
@@ -306,6 +323,8 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
                             held = sel
                         }
                         var off = false
+                        var anchor = p0
+                        var nodeAt = Offset.Zero
                         var pinchFrom: Pair<Offset, Float>? = null
                         // brief P6g: where the two fingers started, to tell a two-finger tap (zoom reset) from a pinch
                         var pinchStart: Pair<Offset, Float>? = null
@@ -343,13 +362,24 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
                                     if (sel < 0 && add != null) {
                                         cur = add.first; sel = add.second; added = true; held = sel
                                     }
+                                    // brief P9c: precise dragging, the node keeps its place and follows the finger's
+                                    // travel from here at PreciseDrag.GAIN (it does not jump to the finger)
+                                    anchor = c.position
+                                    cur.getOrNull(sel)?.let { nodeAt = Offset(v.screenX(it.x).toFloat(), v.screenY(it.y).toFloat()) }
                                 }
-                                // a node dragged off the graph is dropped there
-                                off = c.position.x < -inset || c.position.x > w + inset || c.position.y < -inset || c.position.y > h + inset
-                                if (!off && moved && sel >= 0) {
-                                    cur = layout.move(cur, sel, fx(c.position), fy(c.position))
-                                    local = cur
-                                    ctx.controller.curveDrag(ctx.key, layout.writes(ch, cur, previous))
+                                if (moved && sel >= 0) {
+                                    val nx = nodeAt.x + PreciseDrag.scaled(anchor.x.toDouble(), c.position.x.toDouble()).toFloat() / pw
+                                    val ny = nodeAt.y - PreciseDrag.scaled(anchor.y.toDouble(), c.position.y.toDouble()).toFloat() / ph
+                                    // a node dragged off the graph is dropped there
+                                    val mx = inset / pw
+                                    val my = inset / ph
+                                    off = nx < -mx || nx > 1f + mx || ny < -my || ny > 1f + my
+                                    if (!off) {
+                                        cur = layout.move(cur, sel, v.valueX(nx.toDouble().coerceIn(0.0, 1.0)).coerceIn(0.0, 1.0),
+                                            v.valueY(ny.toDouble().coerceIn(0.0, 1.0)).coerceIn(0.0, 1.0))
+                                        local = cur
+                                        ctx.controller.curveDrag(ctx.key, layout.writes(ch, cur, previous))
+                                    }
                                 }
                                 c.consume()
                             } else if (c != null && c.pressed) c.consume()
@@ -451,6 +481,7 @@ private fun CurveEditorBody(layout: CurveLayout, ctx: PanelContext) {
         }
     }
     if (note != null) ControlNote(note)
+    }
 }
 
 private fun eval(nodes: List<CurveNode>, type: Int, x: Double) = CurveEdit.eval(nodes, type, x)
@@ -505,15 +536,17 @@ private fun LevelsEditor(ctx: PanelContext) {
                         val handle = LevelsEdit.nearest(start, ((p0.x - inset) / pw).toDouble())
                         held = handle
                         var moved = false
+                        var anchorX = p0.x
                         var up = down.uptimeMillis
                         do {
                             val e = awaitPointerEvent()
                             up = e.changes.maxOf { it.uptimeMillis }
                             val c = e.changes.firstOrNull { it.id == down.id }
                             if (c != null && c.pressed) {
-                                if ((c.position - p0).getDistance() > vc.touchSlop) moved = true
+                                if (!moved && (c.position - p0).getDistance() > vc.touchSlop) { moved = true; anchorX = c.position.x }
                                 if (moved) {
-                                    val next = LevelsEdit.move(start, handle, start[handle] + ((c.position.x - p0.x) / pw).toDouble(), pct)
+                                    // brief P9c: precise dragging (PreciseDrag.GAIN of the finger's travel past the slop)
+                                    val next = LevelsEdit.move(start, handle, start[handle] + PreciseDrag.scaled(anchorX.toDouble(), c.position.x.toDouble()) / pw, pct)
                                     local = next
                                     ctx.controller.curveDrag(ctx.key, LevelsEdit.writes(ch, next))
                                 }
@@ -557,6 +590,27 @@ private fun DrawScope.nodeMarkFilled(cx: Float, cy: Float, look: GraphLook, fill
 
 // ------------------------------------------------------------------------------------------------ tone equalizer
 
+/**
+ * Brief P9c: a module's own histogram for its graph (engine-api.md 6.3: toneequal `mask_histogram`, satcurvergb and
+ * colorzones `histogram`), read again when what it depends on changes: the module's input (the other modules) and
+ * [ownKeys] of its own parameters (not its curve: dragging a node does not change it). Null while the module is off.
+ */
+@Composable
+internal fun rememberModuleHistogram(ctx: PanelContext, action: String, ownKeys: Set<String>): JsonObject? {
+    var h by remember(ctx.key, action) { mutableStateOf<JsonObject?>(null) }
+    val others = ctx.state.modules.filter { it.key != ctx.key }.map { Triple(it.key, it.enabled, it.params) }
+    val own = ownKeys.associateWith { ctx.instance.params[it] }
+    LaunchedEffect(ctx.key, action, ctx.instance.enabled, others, own) {
+        if (!ctx.instance.enabled) { h = null; return@LaunchedEffect }
+        // on its own clock: the controller waits for a quiet moment, whatever drives the composition's time
+        h = withContext(Dispatchers.Default) { ctx.controller.moduleHistogramNow(ctx.key, action) }
+    }
+    return h
+}
+
+/** Brief P9c: the parameters the tone equalizer's mask depends on (toneequal.c compute_luminance_mask). */
+private val MASK_KEYS = setOf("method", "details", "iterations", "blending", "feathering", "quantization", "contrast_boost", "exposure_boost")
+
 @Composable
 private fun ToneEqEditor(ctx: PanelContext) {
     val params = ctx.instance.params
@@ -573,91 +627,152 @@ private fun ToneEqEditor(ctx: PanelContext) {
     val lastTap = remember { mutableLongStateOf(0L) }
     val editable = !ctx.readOnly
     val curve = remember(gains.toList(), sigma) { ToneEqMath.curve(gains, sigma, 64) }
+    // brief P9c: the module's luminance-mask histogram behind the curve, with desktop's warnings at its ends
+    val mask = MaskHistogram.parse(rememberModuleHistogram(ctx, "mask_histogram", MASK_KEYS))
+    val warn = DtTheme.colors.curveSecond
+    // brief P9c: the exposure under the finger on the photo (desktop's hover cursor): a line on the graph there
+    val cursor = ctx.state.toneEqCursor?.takeIf { it.key == ctx.key && ctx.instance.enabled }
+    val cursorEv = cursor?.ev
+    val cursorBand = cursorEv?.let { GraphHistograms.nearestBand(it) } ?: -1
+    val shownBand = if (active >= 0) active else cursorBand
 
-    Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(EQ_ASPECT).background(look.bg)
-                .semantics { contentDescription = "tone equalizer graph" }
-                .pointerInput(editable, sigma) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        val inset = insetDp.toPx()
-                        val ph = (size.height - 2 * inset).coerceAtLeast(1f)
-                        val p0 = down.position
-                        if (!editable) {
-                            do { val e = awaitPointerEvent() } while (e.changes.any { it.pressed })
-                            return@awaitEachGesture
-                        }
-                        down.consume()
-                        if (lastTap.longValue > 0L && down.uptimeMillis - lastTap.longValue <= vc.doubleTapTimeoutMillis) {
-                            lastTap.longValue = 0L
-                            ctx.controller.curveCommit(ctx.key, ToneEqMath.writes(DoubleArray(ToneEqMath.CHANNELS)))
-                            do { val e = awaitPointerEvent(); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed })
-                            return@awaitEachGesture
-                        }
-                        // the band under the finger: the exposure the drag works on (desktop uses the finger's own x)
-                        val band = (p0.x / size.width * ToneEqMath.CHANNELS).toInt().coerceIn(0, ToneEqMath.CHANNELS - 1)
-                        active = band
-                        var g = nowGains
-                        var lastY = p0.y
-                        var moved = false
-                        var up = down.uptimeMillis
-                        do {
-                            val e = awaitPointerEvent()
-                            up = e.changes.maxOf { it.uptimeMillis }
-                            val c = e.changes.firstOrNull { it.id == down.id }
-                            if (c != null && c.pressed) {
-                                if (!moved && (c.position - p0).getDistance() > vc.touchSlop) moved = true
-                                if (moved) {
-                                    val offset = -((c.position.y - lastY) / ph).toDouble() * ToneEqMath.SPAN_EV
-                                    lastY = c.position.y
-                                    val next = ToneEqMath.interactive(g, (band - 8).toDouble(), offset, sigma)
-                                    if (next != null) {
-                                        g = next
-                                        local = next
-                                        ctx.controller.curveDrag(ctx.key, ToneEqMath.writes(next))
-                                    }
-                                }
-                                c.consume()
-                            }
-                        } while (e.changes.any { it.pressed })
-                        ctx.controller.curveEnd(ctx.key)
-                        lastTap.longValue = if (moved) 0L else up
+    Column(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) {
+            Box(
+                Modifier.fillMaxWidth().aspectRatio(EQ_ASPECT).background(look.bg)
+                    .semantics {
+                        contentDescription = "tone equalizer graph"
+                        stateDescription = listOfNotNull(
+                            mask?.let { "mask histogram ${"%.1f".format(it.firstDecile)} to ${"%.1f".format(it.lastDecile)} EV" },
+                            cursorEv?.let { "cursor ${"%.1f".format(it)} EV" },
+                        ).joinToString(", ")
                     }
-                },
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val inset = insetDp.toPx()
-                val ph = size.height - 2 * inset
-                val colW = size.width / ToneEqMath.CHANNELS
-                val gl = look.gridLine.toPx()
-                fun yOf(ev: Double) = inset + ph / 2 - (ev / ToneEqMath.SPAN_EV * ph).toFloat()
-                for (i in -2..2) drawRect(if (i == 0) look.histogram else look.grid, Offset(0f, yOf(i.toDouble()) - gl / 2), Size(size.width, gl))
-                for (i in 0 until ToneEqMath.CHANNELS) drawRect(look.grid, Offset(colW * (i + 0.5f) - gl / 2, inset), Size(gl, ph))
-                // the curve between the first and the last band, flat out to the edges
-                val lw = look.curveLine.toPx()
-                val x0 = colW * 0.5f
-                val x1 = colW * (ToneEqMath.CHANNELS - 0.5f)
-                segment(0f, yOf(curve.first().toDouble()), x0, yOf(curve.first().toDouble()), lw, look.line)
-                for (s in 1 until curve.size) {
-                    val ax = x0 + (x1 - x0) * (s - 1) / (curve.size - 1)
-                    val bx = x0 + (x1 - x0) * s / (curve.size - 1)
-                    segment(ax, yOf(curve[s - 1]), bx, yOf(curve[s]), lw, look.line)
+                    .pointerInput(editable, sigma) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            val inset = insetDp.toPx()
+                            val ph = (size.height - 2 * inset).coerceAtLeast(1f)
+                            val p0 = down.position
+                            if (!editable) {
+                                do { val e = awaitPointerEvent() } while (e.changes.any { it.pressed })
+                                return@awaitEachGesture
+                            }
+                            down.consume()
+                            if (lastTap.longValue > 0L && down.uptimeMillis - lastTap.longValue <= vc.doubleTapTimeoutMillis) {
+                                lastTap.longValue = 0L
+                                ctx.controller.curveCommit(ctx.key, ToneEqMath.writes(DoubleArray(ToneEqMath.CHANNELS)))
+                                do { val e = awaitPointerEvent(); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed })
+                                return@awaitEachGesture
+                            }
+                            // the band under the finger: the exposure the drag works on (desktop uses the finger's own x)
+                            val band = (p0.x / size.width * ToneEqMath.CHANNELS).toInt().coerceIn(0, ToneEqMath.CHANNELS - 1)
+                            active = band
+                            var g = nowGains
+                            var lastY = p0.y
+                            var moved = false
+                            var up = down.uptimeMillis
+                            do {
+                                val e = awaitPointerEvent()
+                                up = e.changes.maxOf { it.uptimeMillis }
+                                val c = e.changes.firstOrNull { it.id == down.id }
+                                if (c != null && c.pressed) {
+                                    // the slop crossed: the drag counts from here (nothing jumps)
+                                    if (!moved && (c.position - p0).getDistance() > vc.touchSlop) { moved = true; lastY = c.position.y }
+                                    if (moved) {
+                                        // brief P9c: precise dragging, PreciseDrag.GAIN of the finger's travel
+                                        val offset = -(PreciseDrag.scaled(lastY.toDouble(), c.position.y.toDouble()) / ph) * ToneEqMath.SPAN_EV
+                                        lastY = c.position.y
+                                        val next = ToneEqMath.interactive(g, (band - 8).toDouble(), offset, sigma)
+                                        if (next != null) {
+                                            g = next
+                                            local = next
+                                            ctx.controller.curveDrag(ctx.key, ToneEqMath.writes(next))
+                                        }
+                                    }
+                                    c.consume()
+                                }
+                            } while (e.changes.any { it.pressed })
+                            ctx.controller.curveEnd(ctx.key)
+                            active = -1
+                            lastTap.longValue = if (moved) 0L else up
+                        }
+                    },
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val inset = insetDp.toPx()
+                    val ph = size.height - 2 * inset
+                    val colW = size.width / ToneEqMath.CHANNELS
+                    val gl = look.gridLine.toPx()
+                    // the exposure axis: -8 EV at the first band's centre, 0 EV at the last's
+                    val x0 = colW * 0.5f
+                    val x1 = colW * (ToneEqMath.CHANNELS - 0.5f)
+                    fun xOf(f: Double) = x0 + (x1 - x0) * f.toFloat()
+                    // brief P9c: the mask histogram, filled from the bottom (desktop's "inset histogram")
+                    if (mask != null) {
+                        val n = mask.counts.size
+                        val bw = (x1 - x0) / n
+                        for (k in 0 until n) {
+                            val bh = (mask.height(k) * size.height).toFloat()
+                            if (bh > 0f) drawRect(look.histogram, Offset(x0 + k * bw, size.height - bh), Size(bw + 0.5f, bh))
+                        }
+                    }
+                    fun yOf(ev: Double) = inset + ph / 2 - (ev / ToneEqMath.SPAN_EV * ph).toFloat()
+                    for (i in -2..2) drawRect(if (i == 0) look.histogram else look.grid, Offset(0f, yOf(i.toDouble()) - gl / 2), Size(size.width, gl))
+                    for (i in 0 until ToneEqMath.CHANNELS) drawRect(look.grid, Offset(colW * (i + 0.5f) - gl / 2, inset), Size(gl, ph))
+                    // the curve between the first and the last band, flat out to the edges
+                    val lw = look.curveLine.toPx()
+                    segment(0f, yOf(curve.first().toDouble()), x0, yOf(curve.first().toDouble()), lw, look.line)
+                    for (s in 1 until curve.size) {
+                        val ax = x0 + (x1 - x0) * (s - 1) / (curve.size - 1)
+                        val bx = x0 + (x1 - x0) * s / (curve.size - 1)
+                        segment(ax, yOf(curve[s - 1]), bx, yOf(curve[s]), lw, look.line)
+                    }
+                    segment(x1, yOf(curve.last()), size.width, yOf(curve.last()), lw, look.line)
+                    for (i in 0 until ToneEqMath.CHANNELS) nodeMark(colW * (i + 0.5f), yOf(gains[i]), look, shownBand == i)
+                    // brief P9c: desktop's warnings where the mask runs past the nodes (a mark in the top corner)
+                    if (mask != null) {
+                        val m = look.nodeSize.toPx()
+                        if (mask.overShadows) warningMark(m, m, m * 1.5f, warn, look.bg)
+                        if (mask.overHighlights) warningMark(size.width - 2.5f * m, m, m * 1.5f, warn, look.bg)
+                    }
+                    // brief P9c: the cursor's exposure as a vertical line (orange and at the edge when outside -8..0 EV)
+                    if (cursorEv != null) {
+                        val (f, outside) = GraphHistograms.cursorAt(cursorEv)
+                        val t = if (outside) lw * 2 else lw * 0.75f
+                        drawRect(if (outside) warn else look.line, Offset(xOf(f) - t / 2, 0f), Size(t, size.height))
+                    }
                 }
-                segment(x1, yOf(curve.last()), size.width, yOf(curve.last()), lw, look.line)
-                for (i in 0 until ToneEqMath.CHANNELS) nodeMark(colW * (i + 0.5f), yOf(gains[i]), look, active == i)
             }
         }
-    }
-    Row(Modifier.fillMaxWidth()) {
-        for (i in 0 until ToneEqMath.CHANNELS) {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                DtText(if (i == ToneEqMath.CHANNELS - 1) "0" else "${i - 8}", DtTheme.type.small, if (i == active) DtTheme.colors.textBright else DtTheme.colors.textMuted)
+        // the band labels in a row of their own, the readout on the line under it (brief P9c: in a column, so that they
+        // never draw over each other whatever box the panel puts the editor in)
+        Row(Modifier.fillMaxWidth()) {
+            for (i in 0 until ToneEqMath.CHANNELS) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    DtText(if (i == ToneEqMath.CHANNELS - 1) "0" else "${i - 8}", DtTheme.type.small, if (i == shownBand) DtTheme.colors.textBright else DtTheme.colors.textMuted)
+                }
             }
         }
+        val shown = when {
+            active >= 0 -> "${if (active == 8) "0" else (active - 8).toString()} EV: ${"%+.2f".format(gains[active])} EV"
+            cursorEv != null -> "under the finger: ${"%+.1f".format(cursorEv)} EV, correction ${"%+.2f".format(ToneEqMath.curveEv(gains, sigma, cursorEv.coerceIn(-8.0, 0.0)))} EV"
+            cursor != null -> "under the finger: reading…"
+            else -> "drag a point up or down; +2 EV at the top, -2 EV at the bottom"
+        }
+        DtText(shown, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), maxLines = 2)
     }
-    val shown = if (active >= 0) "${if (active == 8) "0" else (active - 8).toString()} EV: ${"%+.2f".format(gains[active])} EV" else "drag a point up or down; +2 EV at the top, -2 EV at the bottom"
-    DtText(shown, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 2)
+}
+
+/**
+ * Brief P9c: desktop's warning sign (dtgtk_cairo_paint_warning, orange) reduced to what the screen rules allow: an
+ * orange diamond of side [s] at ([x], [y]) with a bar and a dot in the graph's ground colour, an exclamation mark.
+ */
+private fun DrawScope.warningMark(x: Float, y: Float, s: Float, color: Color, ground: Color) {
+    val c = Offset(x + s / 2, y + s / 2)
+    rotate(45f, c) { drawRect(color, Offset(c.x - s / 2, c.y - s / 2), Size(s, s)) }
+    val bw = s / 6
+    drawRect(ground, Offset(c.x - bw / 2, c.y - s * 0.4f), Size(bw, s * 0.5f))
+    drawRect(ground, Offset(c.x - bw / 2, c.y + s * 0.2f), Size(bw, bw))
 }
 
 private const val EQ_ASPECT = 2.1f
