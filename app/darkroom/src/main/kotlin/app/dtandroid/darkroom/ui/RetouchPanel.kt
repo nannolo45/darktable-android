@@ -277,7 +277,7 @@ private fun rtLaunch(rt: Retouch) = rt.finishPathLater()
 private fun AlgoButton(label: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onTap: () -> Unit, onLong: () -> Unit) {
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
-    var m = modifier.height(DtTheme.sizes.touch).clip(shape).background(if (selected) c.selected else c.raised)
+    var m = modifier.height(DtTheme.sizes.button).clip(shape).background(if (selected) c.selected else c.raised)
     if (selected) m = m.border(DtTheme.sizes.border, c.accent, shape)
     Box(
         m.pointerInput(label, enabled) { if (enabled) detectTapGestures(onTap = { onTap() }, onLongPress = { onLong() }) }

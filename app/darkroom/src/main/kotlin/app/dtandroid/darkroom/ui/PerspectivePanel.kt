@@ -131,7 +131,7 @@ private fun FitButton(axis: String, enabled: Boolean, modifier: Modifier, onTap:
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
     Box(
-        modifier.height(DtTheme.sizes.touch).clip(shape).background(c.raised)
+        modifier.height(DtTheme.sizes.button).clip(shape).background(c.raised)
             .pointerInput(axis, enabled) { if (enabled) detectTapGestures(onTap = { onTap() }, onLongPress = { onLong() }) }
             .semantics { role = Role.Button; contentDescription = "fit $axis" },
         contentAlignment = Alignment.Center,

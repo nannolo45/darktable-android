@@ -85,7 +85,7 @@ fun ParametricSection(controller: DarkroomController, s: DarkroomState, ro: Bool
 internal fun ChannelButton(label: String, on: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
-    var m = modifier.height(DtTheme.sizes.touch).clip(shape).background(if (on) c.selected else c.raised)
+    var m = modifier.height(DtTheme.sizes.button).clip(shape).background(if (on) c.selected else c.raised)
     if (on) m = m.border(DtTheme.sizes.border, c.accent, shape)
     Box(
         m.clickable(enabled = enabled, role = Role.Button, onClick = onClick)

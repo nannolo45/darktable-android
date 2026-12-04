@@ -357,7 +357,7 @@ private fun MemberRow(controller: DarkroomController, ms: MasksState, f: MaskSha
 private fun ModeButton(label: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
-    var m = modifier.height(DtTheme.sizes.touch).clip(shape).background(if (selected) c.selected else c.raised)
+    var m = modifier.height(DtTheme.sizes.button).clip(shape).background(if (selected) c.selected else c.raised)
     if (selected) m = m.border(DtTheme.sizes.border, c.accent, shape)
     Box(
         m.clickable(enabled = enabled, role = Role.Button, onClick = onClick)

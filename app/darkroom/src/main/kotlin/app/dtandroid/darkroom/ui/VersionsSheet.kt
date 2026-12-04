@@ -51,7 +51,7 @@ internal fun VersionsChip(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
     val label = "v${s.current?.version ?: 0}"
     Row(
-        Modifier.height(DtTheme.sizes.touch).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.raised)
+        Modifier.height(DtTheme.sizes.button).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.raised)
             .clickable(role = Role.Button) { controller.launch { openVersions() } }
             .padding(horizontal = DtTheme.space.s2)
             .semantics { contentDescription = "versions, $label" },
@@ -133,7 +133,7 @@ private fun VersionsSheetContent(controller: DarkroomController, s: DarkroomStat
 private fun IconTextButton(icon: DtIcon, label: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = DtTheme.colors
     Row(
-        modifier.height(DtTheme.sizes.touch).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.raised)
+        modifier.height(DtTheme.sizes.button).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.raised)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2, Alignment.CenterHorizontally),
