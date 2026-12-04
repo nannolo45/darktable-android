@@ -119,7 +119,7 @@ fun ServerScreen(vm: AppViewModel) = Page {
                 val views by vm.agent.shared.views.collectAsState()
                 vm.agent.capsChanged.collectAsState().value
                 Divider()
-                app.dtandroid.darkroom.ui.SharedSettingsSection(sv, views[o], vm.agent.exports.capsOf(o)?.contains("shared"),
+                app.dtandroid.lplui.SharedSettingsSection(sv, views[o], vm.agent.exports.capsOf(o)?.contains("shared"),
                     { vm.setSharedSettings(it) }, { vm.openSharedReview(o) })
             }
             // brief P3k item 6: background syncs need the app to be let alone by Android's battery optimisation

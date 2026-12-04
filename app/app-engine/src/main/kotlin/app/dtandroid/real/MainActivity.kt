@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
         if (uris.isEmpty()) return@registerForActivityResult
         val sub = lutSubfolder
         AppEngine.scope.launch {
-            val files = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> readPicked(uri, app.dtandroid.lpl.LutPaths.MAX_BYTES.toInt()) } }
+            val files = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> readPicked(uri, app.dtandroid.sidecars.LutPaths.MAX_BYTES.toInt()) } }
             vm.controller.lut3d.import(files, sub)
             if (files.size < uris.size) vm.controller.lut3d.note("${uris.size - files.size} file(s) could not be read or are larger than 64 MB")
         }

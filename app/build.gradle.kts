@@ -18,6 +18,7 @@ val checkScreenRules by tasks.registering(Exec::class) {
     inputs.dir("darkroom/src/main")
     inputs.dir("app/src/main")
     inputs.dir("lpl-shell/src/main")
+    inputs.dir("lpl-ui/src/main")
     inputs.dir("app-engine/src/main")
     outputs.file(report)
     commandLine("python3", script.path)

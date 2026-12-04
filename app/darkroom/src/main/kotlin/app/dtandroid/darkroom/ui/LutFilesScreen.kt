@@ -17,9 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import app.dtandroid.lpl.LutConflict
-import app.dtandroid.lpl.LutFile
-import app.dtandroid.lpl.LutSyncState
+import app.dtandroid.sidecars.LutConflict
+import app.dtandroid.sidecars.LutFile
+import app.dtandroid.sidecars.LutSyncState
 import app.dtandroid.ui.theme.DtTheme
 import java.util.Locale
 

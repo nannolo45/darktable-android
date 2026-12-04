@@ -130,7 +130,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** The review sheet with its choices; [dialog] = the conflict or deletion being decided. */
     data class SharedReviewUi(
         val origin: ServerOrigin,
-        val review: app.dtandroid.darkroom.ui.SharedUi.Review,
+        val review: app.dtandroid.lplui.SharedUi.Review,
         val dialog: app.dtandroid.lpl.SharedRow? = null,
         val sameForOthers: Boolean = false,
     )
@@ -142,7 +142,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun openSharedReview(o: ServerOrigin) {
         val v = agent.shared.views.value[o] ?: return
         val take = v.rows.filter { it.change == app.dtandroid.lpl.SharedRow.Change.NEW || it.change == app.dtandroid.lpl.SharedRow.Change.CHANGED }.map { it.meta.id }.toSet()
-        _sharedReview.value = SharedReviewUi(o, app.dtandroid.darkroom.ui.SharedUi.Review(v.rows, take))
+        _sharedReview.value = SharedReviewUi(o, app.dtandroid.lplui.SharedUi.Review(v.rows, take))
         _screen.value = Screen.GRID
     }
 
@@ -156,7 +156,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Brief P6j: a group's tick (all new and changed lines of the group on, or off). */
-    fun toggleSharedGroup(rows: List<app.dtandroid.lpl.SharedRow>) = review { u -> u.copy(review = app.dtandroid.darkroom.ui.SharedUi.toggleGroup(rows, u.review)) }
+    fun toggleSharedGroup(rows: List<app.dtandroid.lpl.SharedRow>) = review { u -> u.copy(review = app.dtandroid.lplui.SharedUi.toggleGroup(rows, u.review)) }
 
     fun openSharedDialog(row: app.dtandroid.lpl.SharedRow) = review { it.copy(dialog = row) }
     fun closeSharedDialog() = review { it.copy(dialog = null) }

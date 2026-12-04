@@ -831,7 +831,7 @@ internal object FolderThumb {
             val bytes = java.io.ByteArrayOutputStream(8 + image.rgba.size).also { b ->
                 java.io.DataOutputStream(b).use { s -> s.writeInt(image.width); s.writeInt(image.height); s.write(image.rgba) }
             }.toByteArray()
-            app.dtandroid.lpl.atomicWrite(f, bytes)
+            app.dtandroid.sidecars.atomicWrite(f, bytes)
         }
     }
 }

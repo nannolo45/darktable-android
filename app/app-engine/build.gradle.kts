@@ -269,6 +269,8 @@ dependencies {
     implementation(project(":engine-jni"))
     implementation(project(":darkroom"))
     implementation(project(":lpl"))
+    // brief P9a: LightPhotoLibrary's own screens (shared styles review) moved out of :darkroom
+    implementation(project(":lpl-ui"))
     // brief P8a: the library index (pure Kotlin) and EXIF from the photos (androidx ExifInterface, named by the brief)
     implementation(project(":library"))
     implementation("androidx.exifinterface:exifinterface:1.4.1")

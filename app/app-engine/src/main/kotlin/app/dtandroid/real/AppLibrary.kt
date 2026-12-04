@@ -8,7 +8,7 @@ import android.os.Environment
 import app.dtandroid.darkroom.SeriesItem
 import app.dtandroid.darkroom.versionFolderOf
 import app.dtandroid.lpl.LplAgent
-import app.dtandroid.lpl.VersionFiles
+import app.dtandroid.sidecars.VersionFiles
 import app.dtandroid.engine.api.EngineError
 import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.ImageInfo

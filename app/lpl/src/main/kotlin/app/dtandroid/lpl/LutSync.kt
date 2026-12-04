@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.lpl
 
+import app.dtandroid.sidecars.LutPaths
+import app.dtandroid.sidecars.LutFolder
+import app.dtandroid.sidecars.copyLimited
+import app.dtandroid.sidecars.atomicWrite
+import app.dtandroid.sidecars.readWhole
+import app.dtandroid.sidecars.LutConflict
+import app.dtandroid.sidecars.LutSyncState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -92,20 +99,6 @@ fun LplClient.lutState(agent: String, files: Map<String, Pair<String?, String>>)
     callJson("PUT", "/api/luts/state?agent=${enc(agent)}", body.toString().toByteArray())
 }
 
-/** A path changed on the phone and in LPL; the server's side as last seen. */
-data class LutConflict(val path: String, val serverSha: String, val serverDevice: String?, val serverChangedAt: Double)
-
-/** A path's sync state for the LUT files screen. */
-enum class LutSyncState(val json: String, val words: String) {
-    SYNCED("ok", "in LightPhotoLibrary"),
-    LOCAL("ok", "not sent yet"),
-    CONFLICT("conflict", "changed here and in LightPhotoLibrary"),
-    REMOVED("removed", "removed from this phone"),
-    ONLY_LPL("ok", "in LightPhotoLibrary, not on this phone"),
-    /** P6c: the phone's copy is unchanged and LightPhotoLibrary has another one; never replaced without asking */
-    NEWER_IN_LPL("ok", "newer version in LightPhotoLibrary"),
-    UNUSABLE("unusable", "not usable here"),
-}
 
 /** What the screens show per server. */
 data class LutView(

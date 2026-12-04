@@ -50,8 +50,9 @@ dependencies {
     api(project(":schema"))
     api(project(":ui-theme"))
     api(project(":ui-icons"))
-    // brief P3f: the versions file logic (sidecar names, the XMP version name) is the LPL module's, pure Kotlin
-    api(project(":lpl"))
+    // brief P3f / P9a: the versions file logic (sidecar names, the XMP version name) and the LUT folder, pure Kotlin;
+    // not the LightPhotoLibrary agent (brief P9a: the darktable app ships without it)
+    api(project(":sidecars"))
     // brief P8a-2: the lighttable shows the library index's rows (pure Kotlin)
     api(project(":library"))
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))

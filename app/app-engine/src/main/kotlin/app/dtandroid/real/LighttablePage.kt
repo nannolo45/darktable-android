@@ -116,7 +116,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     val sharedViews by vm.agent.shared.views.collectAsState()
     val review by vm.sharedReview.collectAsState()
     val bannerOf = if (!bridge) null else vm.servers.list().firstNotNullOfOrNull { srv ->
-        sharedViews[srv.origin]?.takeIf { it.active }?.let { v -> app.dtandroid.darkroom.ui.SharedUi.banner(v)?.let { srv.origin to (it to v.waiting.isNotEmpty()) } }
+        sharedViews[srv.origin]?.takeIf { it.active }?.let { v -> app.dtandroid.lplui.SharedUi.banner(v)?.let { srv.origin to (it to v.waiting.isNotEmpty()) } }
     }
     val reveal by vm.revealDarkroom.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
@@ -248,7 +248,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         {
             // brief P6j: while an update runs, the banner shows its progress (Review opens the sheet with it)
             val progress = sharedViews[o]?.progress
-            app.dtandroid.darkroom.ui.SharedBanner(b.first,
+            app.dtandroid.lplui.SharedBanner(b.first,
                 onReview = if (b.second || progress != null) ({ vm.openSharedReview(o) }) else null,
                 onDismiss = if (b.second || progress != null) null else ({ vm.dismissSharedSummary(o) }),
                 progress = progress)

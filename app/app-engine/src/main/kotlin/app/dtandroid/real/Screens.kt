@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
-import app.dtandroid.darkroom.ui.SharedConflictDialog
-import app.dtandroid.darkroom.ui.SharedDeletionDialog
-import app.dtandroid.darkroom.ui.SharedReviewSheet
+import app.dtandroid.lplui.SharedConflictDialog
+import app.dtandroid.lplui.SharedDeletionDialog
+import app.dtandroid.lplui.SharedReviewSheet
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -285,7 +285,7 @@ fun LutFilesPage(vm: AppViewModel) = Page {
     val version by luts.folder.version.collectAsState()
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    var files by remember { mutableStateOf(emptyList<app.dtandroid.lpl.LutFile>()) }
+    var files by remember { mutableStateOf(emptyList<app.dtandroid.sidecars.LutFile>()) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(version) { files = withContext(Dispatchers.IO) { luts.folder.files() } }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { luts.showStored() } }
@@ -293,8 +293,8 @@ fun LutFilesPage(vm: AppViewModel) = Page {
     val view = origin?.let { views[it] }
     val auto by AppHost.agent.settings.autoSync.collectAsState()
     val download by AppHost.agent.settings.lutAutoDownload.collectAsState()
-    val missing = view?.states.orEmpty().filterValues { it == app.dtandroid.lpl.LutSyncState.ONLY_LPL }.keys
-        .filter { app.dtandroid.lpl.LutPaths.wanted(it) }.sorted().map { it to (view?.entries?.get(it)?.size ?: 0L) }
+    val missing = view?.states.orEmpty().filterValues { it == app.dtandroid.sidecars.LutSyncState.ONLY_LPL }.keys
+        .filter { app.dtandroid.sidecars.LutPaths.wanted(it) }.sorted().map { it to (view?.entries?.get(it)?.size ?: 0L) }
     app.dtandroid.darkroom.ui.LutFilesScreen(
         app.dtandroid.darkroom.ui.LutFilesUi(files, files.sumOf { it.size }, view?.states.orEmpty(), view?.conflicts.orEmpty(),
             synced = view != null, autoSync = auto, autoDownload = download, missing = missing, error = view?.error, message = message, busy = busy),

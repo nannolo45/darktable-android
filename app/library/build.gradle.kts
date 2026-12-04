@@ -19,8 +19,8 @@ kotlin {
 }
 
 dependencies {
-    // darktable's sidecar names of versions (VersionFiles, brief P3f)
-    implementation(project(":lpl"))
+    // darktable's sidecar names of versions (VersionFiles, brief P3f; module :sidecars since P9a)
+    implementation(project(":sidecars"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.xerial:sqlite-jdbc:3.50.3.0")
 }

@@ -30,6 +30,8 @@ sourceSets.main {
 }
 
 dependencies {
+    // brief P9a: darktable's version sidecar names, the LUT folder and atomic writes moved to :sidecars
+    api(project(":sidecars"))
     api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     testFixturesApi("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
