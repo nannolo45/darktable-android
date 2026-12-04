@@ -174,7 +174,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onSyncPhotos = { list ->
             Lpl.host.syncNow(list.map { AppLibrary.item(it) })
         },
-        onOpenInLpl = { r -> Lpl.host.webAddress(AppLibrary.item(r))?.let { onOpenInLpl(it) } },
+        onOpenInLpl = { r -> if (!Lpl.host.openInLpl(AppLibrary.item(r))) Lpl.host.webAddress(AppLibrary.item(r))?.let { onOpenInLpl(it) } },
         onColumns = { n -> host.update { it.copy(columns = n) } },
         onLeft = { o -> host.update(store = false) { it.copy(leftOpen = o, rightOpen = false) } },
         onRight = { o -> host.update(store = false) { it.copy(rightOpen = o, leftOpen = false) } },

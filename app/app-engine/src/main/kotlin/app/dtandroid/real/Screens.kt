@@ -133,6 +133,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     fun tryStore(what: () -> Unit) { message = runCatching(what).exceptionOrNull()?.let { "the change could not be saved on this phone" } }
     app.dtandroid.darkroom.ui.SettingsScreen(
         app.dtandroid.darkroom.ui.SettingsUi(
+            addonState = remember(tick, lplStatus) { AddonHost.state() },
             prefs = prefs, processing = processing, export = export, servers = servers, autoSync = autoSync,
             folders = library.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n) }, allFilesAccess = allFiles,
             cacheBytes = storage?.first, copiedBytes = storage?.second,
@@ -165,6 +166,8 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onL1 = { vm.controller.l1.update(it) },
             // brief P8h item 6: the LightPhotoLibrary bridge add-on
             onLplBridge = { on -> tryStore { Lpl.host.setOn(on) } },
+            // brief P9a-2b: LightPhotoLibrary through the LightPhotoLibrary app (the add-on)
+            onLplAddon = { on -> tryStore { Lpl.useAddon(on) }; tick++ },
         ),
         initiallyOpen = if (vm.settingsLpl) setOf(app.dtandroid.darkroom.ui.SettingsGroup.LPL) else setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE),
     )

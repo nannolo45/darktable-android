@@ -18,6 +18,11 @@ on:
       - "tools/app/**"
       - ".github/workflows/p2c-lpl-shell.yml"
   workflow_dispatch:
+    inputs:
+      skip_emulator:
+        description: "brief P9a-2b: build and publish the APK without the long emulator test"
+        type: boolean
+        default: false
 
 # nothing by default; each job asks for what it needs
 permissions: {}
@@ -171,6 +176,7 @@ jobs:
 
   emulator:
     needs: build
+    if: ${{ !inputs.skip_emulator }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -252,7 +258,8 @@ jobs:
 
   release:
     needs: [build, emulator]
-    if: needs.build.outputs.tests_rc == '0' && needs.emulator.outputs.rc == '0'
+    # brief P9a-2b: also when the emulator test was skipped on purpose (workflow_dispatch skip_emulator)
+    if: always() && needs.build.outputs.tests_rc == '0' && (needs.emulator.outputs.rc == '0' || needs.emulator.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -267,6 +274,7 @@ jobs:
           path: /home/runner/apk
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.emulator.result != 'skipped'
         with:
           name: lpl-shell-emulator
           path: /home/runner/emu

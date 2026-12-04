@@ -116,7 +116,15 @@ object AddonLink {
     private val _open = kotlinx.coroutines.flow.MutableSharedFlow<OpenRequest>(extraBufferCapacity = 8)
     val openRequests: kotlinx.coroutines.flow.SharedFlow<OpenRequest> = _open
 
-    fun set(a: ILplAddon?, version: Int) { addon = a; addonApiVersion = version; if (a == null) _status.value = null }
+    private val _connected = MutableStateFlow(false)
+    /** brief P9a-2b: an add-on with this app's API version is registered now */
+    val connected: StateFlow<Boolean> = _connected
+
+    fun set(a: ILplAddon?, version: Int) {
+        addon = a; addonApiVersion = version
+        _connected.value = a != null
+        if (a == null) _status.value = null
+    }
     fun status(b: Bundle?) { _status.value = b }
     fun openRequest(r: OpenRequest) { _open.tryEmit(r) }
 }

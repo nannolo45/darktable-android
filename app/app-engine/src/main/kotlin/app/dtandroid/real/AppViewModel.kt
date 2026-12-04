@@ -127,6 +127,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     init {
         refreshLibrary()
         lplInit()
+        // brief P9a-2b: an `edit` / `open` job from the LightPhotoLibrary app (the add-on) opens its photos here
+        viewModelScope.launch { AddonLink.openRequests.collect { onAddonOpen(it) } }
     }
 
     // region lpl-addon (brief P9a: LightPhotoLibrary's own screens and calls; they move to the LightPhotoLibrary app in P9a-2)
@@ -251,6 +253,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 refreshLplThumbs()
                 _library.update { st -> st.copy(thumbnails = local.mapNotNull { i -> AppHost.localThumbs.load(i)?.let { i.fileName to it } }.toMap()) }
             }
+        }
+    }
+
+    /** Brief P9a-2b: the add-on's open request: the photos (darktable's files) in the darkroom; the answer goes back. */
+    private fun onAddonOpen(r: AddonLink.OpenRequest) {
+        val items = r.raws.map { SeriesItem(it.name, it.path, it.path + ".xmp") }
+        if (items.isEmpty()) { runCatching { AddonLink.addon?.openResult(r.id, false) }; return }
+        _screen.value = Screen.DARKROOM
+        AppEngine.scope.launch {
+            controller.closePhoto()
+            controller.start(Series(r.title, items), r.start.coerceIn(0, items.size - 1), filmstrip = true)
+            runCatching { AddonLink.addon?.openResult(r.id, controller.state.value.info != null) }
         }
     }
 
