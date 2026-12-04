@@ -214,4 +214,4 @@ subheadings, notes); export; lens lists; manage module layouts; crash log; the a
 | 08 | darkroom "more" menu | `phone-p8k-08-darkroom-more-*` |
 
 Before: release `app-preview-214a9c0133e2` (main's UI with this test added, branch `p8k-ui-before`).
-After: release `AFTER_TAG`. Files are at `https://github.com/nannolo45/darktable-android/releases/download/<tag>/<file>`.
+After: release `app-preview-<first 12 characters of the pull request's head commit>` (the pull request names it). Files are at `https://github.com/nannolo45/darktable-android/releases/download/<tag>/<file>`.

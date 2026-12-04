@@ -1237,8 +1237,7 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                             DtTextButton("add to library…", a.onAddFolder, Modifier.weight(1f), compact = true)
                             DtTextButton("copy & import…", a.onCopyIn, Modifier.weight(1f), compact = true)
                         }
-                        DtText("add: reads the files in place · copy: into the app's folder", DtTheme.type.label, c.textMuted,
-                            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair))
+                        DtNote("add: reads the files in place · copy: into the app's folder", Modifier.padding(horizontal = DtTheme.space.page))
                         IgnoreNonRaw(ui, a)
                         Buttons { DtTextButton("rescan folders", a.onRescan, compact = true) }
                     }
@@ -1709,8 +1708,7 @@ private fun BoxScope.FilterSheet(ui: LighttableUi, a: LighttableActions, open: (
 /** Brief P8f item 1 / P8g item 2: the filter rules, "+ add rule" (and "reset" in the sheet; the module has it in its band). */
 @Composable
 private fun FilterRules(f: Filters, a: LighttableActions, open: (LtSheet) -> Unit, withReset: Boolean = false) {
-    if (f.rules.isEmpty()) DtText("no rules: every photo of the collection is shown", DtTheme.type.label, DtTheme.colors.textMuted,
-        Modifier.padding(vertical = DtTheme.space.s1))
+    if (f.rules.isEmpty()) DtNote("no rules: every photo of the collection is shown")
     for ((i, r) in f.rules.withIndex()) FilterRuleBlock(i, r, f, a, open)
     Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         DtTextButton("+ add rule", { open(LtSheet.FilterAdd) }, Modifier.semantics { contentDescription = "add filter rule" },
