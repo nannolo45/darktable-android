@@ -1,0 +1,8 @@
+# P8j item 1 reproduction on P8i's code: branch p8j-repro-drag = 1fc7b1c (main 4d683c7 + P8j tests) with the test import fixed; CI run 47370591211 (p2a-app)
+# aRealTouchSequenceSelectsTheRange and aQuickSwipeStillScrollsAndSelectsNothing PASS on P8i's code; aDragSurvivesAHandlerRestart FAILS (only the start photo stays selected)
+.2057181Z P8jDragSelectTest > aDragSurvivesAHandlerRestart FAILED
+.2086906Z     java.lang.AssertionError at P8jDragSelectTest.kt:118
+.6996491Z 
+.6998758Z 754 tests completed, 1 failed
+.2335329Z darkroom     app.dtandroid.darkroom.P8jDragSelectTest                               tests   3  failed  1  errors  0  skipped  0
+.2368632Z FAILED darkroom: app.dtandroid.darkroom.P8jDragSelectTest.aDragSurvivesAHandlerRestart: java.lang.AssertionError: the drag goes on after the handler restarted expected:<[/storage/emulated/0/DCIM/trip/IMG_0002.CR2#0, /storage/emulated/0/DCIM/trip/IMG_0003.CR2#0, /storage/emulated/0/DCIM/trip/IMG_0004.CR2#0, /storage/emulated/0/DCIM/trip/IMG_0005.CR2#0, /storage/emulated/0/DCIM/trip/IMG_
