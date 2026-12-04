@@ -15,7 +15,7 @@ import re
 import sys
 
 BRIDGE_FILES = {"LplBridge.kt", "LplLocal.kt", "SyncService.kt", "SyncJob.kt", "LplScreens.kt", "KeystoreSecretBox.kt"}
-FORBIDDEN = re.compile(r"app\.dtandroid\.lpl\.|\bLplLocal\b|\bLplBridge\b")
+FORBIDDEN = re.compile(r"app\.dtandroid\.lpl\.|\bLplLocal\b|\bLplBridge\b|\bAppHost\.(agent|servers|work|lplPhotoOf|syncLater)\b")
 BEGIN = re.compile(r"^\s*//\s*region lpl-addon\b")
 END = re.compile(r"^\s*//\s*endregion lpl-addon\b")
 

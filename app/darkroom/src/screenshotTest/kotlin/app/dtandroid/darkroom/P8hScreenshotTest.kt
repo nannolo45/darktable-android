@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import app.dtandroid.darkroom.ui.ArrivingTile
+import app.dtandroid.darkroom.ui.DeleteLeft
 import app.dtandroid.darkroom.ui.DeleteResult
 import app.dtandroid.darkroom.ui.LeftModule
 import app.dtandroid.darkroom.ui.LighttableActions
@@ -90,11 +91,16 @@ class P8hScreenshotTest : P8a2LighttableBase() {
     }
 
     @Test fun deleteResultOffersSyncFirstOrDeleteAnyway() {
+        // brief P8i item 4: the result is a sheet now (P8iScreenshotTest has more); "delete anyway" asks once more
         var anyway = 0; var first = 0
-        show("phone-p8h-04-delete-result", base.copy(deleteResult = DeleteResult("deleted 5 · 2 not deleted: 2 edits not synced yet", 2)),
+        val left = listOf(DeleteLeft(rows[1], "edits not synced yet", unsynced = true), DeleteLeft(rows[2], "edits not synced yet", unsynced = true))
+        show("phone-p8h-04-delete-result", base.copy(deleteResult = DeleteResult(5, left)),
             LighttableActions(onDeleteAnyway = { anyway++ }, onDeleteSyncFirst = { first++ }))
+        compose.onNodeWithText("Deleted 5 photos. 2 were not deleted:").assertExists()
         compose.onNodeWithText("delete anyway").performClick()
-        compose.onNodeWithText("sync first").performClick()
+        assertEquals(0, anyway)
+        compose.onNodeWithText("delete anyway").performClick()
+        compose.onNodeWithText("sync them first").performClick()
         assertEquals(1, anyway); assertEquals(1, first)
     }
 
@@ -112,6 +118,8 @@ class P8hScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithText("2 selected").assertExists()
         compose.onAllNodesWithContentDescription("checked", useUnmergedTree = true).assertCountEquals(2)
         compose.onNodeWithContentDescription("actions on selection").performClick()
+        // brief P8i item 2: while a long press selects, ⋮ offers the quick sheet and the actions panel
+        compose.onNodeWithText("actions on selection…").performClick()
         assertEquals(true, right)
         compose.onNodeWithText("delete…").performClick()
         compose.waitForIdle()

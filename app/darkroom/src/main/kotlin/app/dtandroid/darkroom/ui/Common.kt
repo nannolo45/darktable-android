@@ -95,6 +95,10 @@ fun DtTextButton(
     enabled: Boolean = true,
     /** brief P2f: less padding, where a title needs the room (the phone's top bar) */
     compact: Boolean = false,
+    /** brief P8i item 4: an icon before the label (the trash of "delete") */
+    icon: DtIcon? = null,
+    /** brief P8i item 4: a destructive action (delete): label and icon in `color.destructive` */
+    destructive: Boolean = false,
 ) {
     val c = DtTheme.colors
     // pressed feedback from tokens: the pressed button takes the selected colour (a tap is seen at once)
@@ -109,11 +113,17 @@ fun DtTextButton(
             .padding(horizontal = if (compact) DtTheme.space.m else DtTheme.space.xl),
         contentAlignment = Alignment.Center,
     ) {
-        DtText(label, DtTheme.type.label, when {
+        val tint = when {
             !enabled -> c.textDisabled
+            destructive -> c.destructive
             selected -> c.textBright
             else -> c.textStrong
-        })
+        }
+        if (icon == null) DtText(label, DtTheme.type.label, tint)
+        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.xs)) {
+            DtIconImage(icon, null, tint, DtTheme.sizes.icon)
+            DtText(label, DtTheme.type.label, tint)
+        }
     }
 }
 

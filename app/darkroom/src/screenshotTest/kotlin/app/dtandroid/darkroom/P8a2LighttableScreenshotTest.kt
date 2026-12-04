@@ -142,7 +142,8 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         var filters: Filters? = null
         val a = LighttableActions(onOpen = { opened = it.fileName }, onSelect = { s, m -> selection = s; multi = m }, onColumns = { columns = it },
             onFilters = { filters = it })
-        shot(DtTokens.load(), "phone-darktable-p8a2-07-actions", base.copy(selection = setOf(rows[0].key)), a)
+        // brief P8i: the long press below opens the quick sheet (its setting; the default now selects)
+        shot(DtTokens.load(), "phone-darktable-p8a2-07-actions", base.copy(selection = setOf(rows[0].key), longPress = LongPressAction.QUICK), a)
         compose.onNodeWithContentDescription("photo IMG_0002.CR2").performClick()
         // a single tap is known once the double tap's time has passed
         compose.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MS)

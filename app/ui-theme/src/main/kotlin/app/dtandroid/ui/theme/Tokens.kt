@@ -94,6 +94,8 @@ class DtColors(t: TokenSource) {
     /** brief P3f: the dot of a version's sync state on the versions sheet: synced, waiting to sync */
     val syncDone = t.color("color.syncDone")
     val syncWaiting = t.color("color.syncWaiting")
+    /** brief P8i item 4: destructive actions (delete): the text and icon of the button, and the confirm item */
+    val destructive = t.color("color.destructive")
     /** brief P8a-2, lighttable: darktable's colour labels (0 red .. 4 purple), the stars, the scrim under a cell's overlay, an empty cell */
     val labelRed = t.color("color.labelRed")
     val labelYellow = t.color("color.labelYellow")
@@ -147,6 +149,9 @@ class DtSizes(t: TokenSource) {
     val infoLine = t.dp("size.infoLine")
     val groupTabs = t.dp("size.groupTabs")
     val bottomTabs = t.dp("size.bottomTabs")
+    /** brief P8i item 1: drag to select: the band at the top and bottom of the grid that scrolls, and the fastest scroll per frame */
+    val dragScrollEdge = t.dp("size.dragScrollEdge")
+    val dragScrollSpeed = t.dp("size.dragScrollSpeed")
     val historyRow = t.dp("size.historyRow")
     val historyNumber = t.dp("size.historyNumber")
     val sheetHeader = t.dp("size.sheetHeader")
