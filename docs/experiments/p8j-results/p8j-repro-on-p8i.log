@@ -1,0 +1,21 @@
+# P8j reproduction on P8i's code (commit 1fc7b1c = main 4d683c7 + the P8j tests), CI run 47367217740, job apk (p2b-real-engine)
+# lpl: the item-3 reproduction fails on P8i's code; darkroom: the drag test did not compile in this run (missing import), see p8j-drag-on-p8i.log
+638Z P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=1035 per_item_ms=5.18
+176Z P6J_TIMING items=200 parallel=1 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=1087 per_item_ms=5.44
+733Z P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=699 per_item_ms=3.50
+255Z P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=false book_bytes=0 total_ms=322 per_item_ms=1.61
+288Z P6J_TIMING items=200 parallel=1 delay_ms=20 book_on_disk=true book_bytes=96225 total_ms=4600 per_item_ms=23.00
+231Z P6J_TIMING items=200 parallel=4 delay_ms=20 book_on_disk=true book_bytes=96226 total_ms=1239 per_item_ms=6.20
+259Z P6J_TIMING items=200 parallel=4 delay_ms=20 book_on_disk=false book_bytes=0 total_ms=1065 per_item_ms=5.33
+743Z P6J_TIMING speedup_0ms=1.56 speedup_20ms=3.71
+095Z 
+455Z P8jStoppedJobsTest > aJobStoppedBeforeAnUpdateIsNotCopiedWhenHandedOutAgain FAILED
+093Z     java.lang.AssertionError at P8jStoppedJobsTest.kt:55
+266Z 
+812Z 212 tests completed, 1 failed, 1 skipped
+502Z 
+554Z > Task :lpl:test FAILED
+282Z > Task :darkroom:compileDebugJavaWithJavac NO-SOURCE
+164Z > Task :darkroom:processDebugJavaRes
+809Z FAILED lpl: app.dtandroid.lpl.P8jStoppedJobsTest.aJobStoppedBeforeAnUpdateIsNotCopiedWhenHandedOutAgain: java.lang.AssertionError: the stop is remembered across the update
+.4216346Z ##[group]Run set -o pipefail
