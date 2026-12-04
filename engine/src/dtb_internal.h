@@ -269,6 +269,8 @@ int dtb__module_action_p6f(dt_iop_module_t *m, const char *action, JsonObject *a
 /* brief P6g (p6g_actions.c): levels and basic adjustments "auto", colour harmonizer "analyze", color balance's
  * pickers and optimizers, spektrafilm's two pickers; 1 = no such action */
 int dtb__module_action_p6g(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
+/* brief P9c (p9c_actions.c): tone equalizer's mask histogram and its two auto-adjust buttons; 1 = no such action */
+int dtb__module_action_p9c(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
 /* brief P6e: on Android, a fontconfig configuration with the APK's font and the phone's fonts (before dt_init) */
 void dtb__fonts_setup(const char *datadir, const char *cachedir);
 /* "area": [x0, y0, x1, y1] or "point": [x, y] of a request or action arguments */

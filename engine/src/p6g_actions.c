@@ -2335,6 +2335,66 @@ static int _act_grad_set_line(dt_iop_module_t *m, JsonObject *a, char **res)
   return DTB_OK;
 }
 
+/* ================================================================== */
+/* brief P9c: colour zones' histogram behind its graph                 */
+
+typedef struct _module_hist_t
+{
+  uint32_t *histogram;
+  uint32_t histogram_max[4];
+  uint32_t bins, pixels;
+  gboolean done;
+} _module_hist_t;
+
+/* the histogram the pipe collects for the module (pixelpipe_hb.c _histogram_collect: its input, its histogram_cst,
+ * 256 bins), what colorzones.c _area_draw_callback draws from self->histogram */
+static void _module_hist_fn(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const float *in,
+                            const dt_iop_roi_t *roi_in, void *user)
+{
+  _module_hist_t *a = user;
+  dt_dev_histogram_stats_t saved = piece->histogram_stats;
+  _histogram_collect(piece, in, roi_in, &a->histogram, a->histogram_max);
+  a->pixels = piece->histogram_stats.pixels;
+  a->bins = piece->histogram_stats.bins_count;
+  piece->histogram_stats = saved;
+  a->done = a->histogram != NULL;
+}
+
+static int _act_module_histogram(dt_iop_module_t *m, JsonObject *a, char **res)
+{
+  (void)a;
+  _module_hist_t st = { 0 };
+  int r = dtb__module_input(m, _module_hist_fn, &st);
+  if(r) { dt_free_align(st.histogram); return r; }
+  if(!st.done) return dtb__err(DTB_E_ENGINE, "%s did not run", m->op);
+  JsonBuilder *b = json_builder_new();
+  json_builder_begin_object(b);
+  json_builder_set_member_name(b, "bins");
+  json_builder_add_int_value(b, st.bins);
+  json_builder_set_member_name(b, "colorspace");
+  json_builder_add_string_value(b, m->histogram_cst == IOP_CS_LCH ? "LCh" : m->histogram_cst == IOP_CS_LAB ? "Lab" : "RGB");
+  // four values per bin, as self->histogram: one array per channel
+  json_builder_set_member_name(b, "counts");
+  json_builder_begin_array(b);
+  for(int c = 0; c < 4; c++)
+  {
+    json_builder_begin_array(b);
+    for(uint32_t k = 0; k < st.bins; k++) json_builder_add_int_value(b, st.histogram[4 * k + c]);
+    json_builder_end_array(b);
+  }
+  json_builder_end_array(b);
+  json_builder_set_member_name(b, "max");
+  json_builder_begin_array(b);
+  for(int c = 0; c < 4; c++) json_builder_add_int_value(b, st.histogram_max[c]);
+  json_builder_end_array(b);
+  json_builder_set_member_name(b, "pixels");
+  json_builder_add_int_value(b, st.pixels);
+  json_builder_end_object(b);
+  *res = dtb__json_finish(b);
+  dt_free_align(st.histogram);
+  return DTB_OK;
+}
+
 /* 1 = no such action here */
 int dtb__module_action_p6g(dt_iop_module_t *m, const char *action, JsonObject *args, char **result)
 {
@@ -2345,5 +2405,6 @@ int dtb__module_action_p6g(dt_iop_module_t *m, const char *action, JsonObject *a
   if(dt_iop_module_is(m, "spektrafilm") && !strcmp(action, "pick")) return _act_spektrafilm_pick(m, args, result);
   if(dt_iop_module_is(m, "graduatednd") && !strcmp(action, "get_line")) return _act_grad_get_line(m, args, result);
   if(dt_iop_module_is(m, "graduatednd") && !strcmp(action, "set_line")) return _act_grad_set_line(m, args, result);
+  if(dt_iop_module_is(m, "colorzones") && !strcmp(action, "histogram")) return _act_module_histogram(m, args, result);
   return 1;
 }

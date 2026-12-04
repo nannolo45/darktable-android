@@ -10,6 +10,10 @@
  * module's input (working RGB) through pixel_s_in_norm with the module's
  * formula, the pipe's gamut LUT and the working profile, as
  * color_picker_apply computes them.
+ *
+ *   satcurvergb histogram            brief P9c: the saturation histogram desktop draws behind the graph
+ *                                    (process() on the preview pipe: _update_sat_histogram, _commit_sat_histogram),
+ *                                    on the module's input; nothing is written.
  */
 
 #include "dtb_internal.h"
@@ -224,8 +228,80 @@ static int _act_satcurve_pick(dt_iop_module_t *m, JsonObject *a, char **res)
   return DTB_OK;
 }
 
+/* ---- brief P9c: the saturation histogram behind the graph ---- */
+#define DT_IOP_SATCURVE_HIST_RES 256
+
+typedef struct _sat_hist_t
+{
+  int bins[DT_IOP_SATCURVE_HIST_RES];
+  size_t pixels;
+  gboolean done;
+} _sat_hist_t;
+
+/* process()'s matrices (dt_ioppr_get_pipe_current_profile_info) and _update_sat_histogram's loop, copied from
+ * src/iop/satcurvergb.c; the gamut LUT as the picker takes it (the piece's own once process() built it) */
+static void _sat_hist_fn(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const float *in,
+                         const dt_iop_roi_t *roi_in, void *user)
+{
+  _sat_hist_t *h = user;
+  const dt_iop_satcurve_data_t *d = piece->data;
+  const dt_iop_order_iccprofile_info_t *work_profile = dt_ioppr_get_pipe_current_profile_info(self, piece->pipe);
+  if(!d || !work_profile || piece->colors != 4) return;
+  dt_colormatrix_t inputmatrix = {{0.0f}};
+  dt_colormatrix_t inputmatrix_trans;
+  dt_colormatrix_mul(inputmatrix, XYZ_D50_to_D65_CAT16, work_profile->matrix_in);
+  dt_colormatrix_transpose(inputmatrix_trans, inputmatrix);
+  const float *const gamut_lut = _gamut_lut(self, piece->pipe);
+  // the module's input covers roi_in; process() runs over roi_out, which is the same window for this module
+  const size_t npixels = (size_t)roi_in->width * roi_in->height;
+  const float L_white = Y_to_dt_UCS_L_star(1.f);
+  int local_hist[DT_IOP_SATCURVE_HIST_RES] = {0};
+  for(size_t k = 0; k < npixels; k++)
+  {
+    const float s_in_norm = pixel_s_in_norm(d->formula, in + 4 * k, inputmatrix_trans, gamut_lut, L_white, NULL);
+    const int bin = CLAMP((int)(s_in_norm * (DT_IOP_SATCURVE_HIST_RES - 1)),
+                          0, DT_IOP_SATCURVE_HIST_RES - 1);
+    local_hist[bin]++;
+  }
+  memcpy(h->bins, local_hist, sizeof(local_hist));
+  h->pixels = npixels;
+  h->done = TRUE;
+}
+
+static int _act_satcurve_histogram(dt_iop_module_t *m, JsonObject *a, char **res)
+{
+  (void)a;
+  _sat_hist_t h;
+  memset(&h, 0, sizeof(h));
+  const int r = dtb__module_input(m, _sat_hist_fn, &h);
+  if(r) return r;
+  if(!h.done) return dtb__err(DTB_E_ENGINE, "saturation curve did not run");
+  // _commit_sat_histogram: log1p of each bin, the largest of them
+  float mx = 0.f;
+  JsonBuilder *b = json_builder_new();
+  json_builder_begin_object(b);
+  json_builder_set_member_name(b, "bins");
+  json_builder_add_int_value(b, DT_IOP_SATCURVE_HIST_RES);
+  json_builder_set_member_name(b, "counts");
+  json_builder_begin_array(b);
+  for(int i = 0; i < DT_IOP_SATCURVE_HIST_RES; i++)
+  {
+    json_builder_add_int_value(b, h.bins[i]);
+    mx = MAX(mx, log1pf((float)h.bins[i]));
+  }
+  json_builder_end_array(b);
+  json_builder_set_member_name(b, "log_max");
+  json_builder_add_double_value(b, MAX(mx, 1e-6f));
+  json_builder_set_member_name(b, "pixels");
+  json_builder_add_int_value(b, (gint64)h.pixels);
+  json_builder_end_object(b);
+  *res = dtb__json_finish(b);
+  return DTB_OK;
+}
+
 int dtb__module_action_p6f(dt_iop_module_t *m, const char *action, JsonObject *args, char **result)
 {
   if(dt_iop_module_is(m, "satcurvergb") && !strcmp(action, "pick")) return _act_satcurve_pick(m, args, result);
+  if(dt_iop_module_is(m, "satcurvergb") && !strcmp(action, "histogram")) return _act_satcurve_histogram(m, args, result);
   return 1;
 }
