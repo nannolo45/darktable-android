@@ -53,8 +53,8 @@ class DarktableBridgeService : Service() {
         override fun xmpReadOnly(xmp: String?) = runBlocking { DarktableEditor.xmpReadOnly(work(xmp)) }
         override fun writeIfOpen(raw: String?, xmp: String?) = runBlocking { DarktableEditor.writeIfOpen(work(raw)); true }
         override fun reloadIfOpen(raw: String?, xmp: String?) = runBlocking { DarktableEditor.reloadIfOpen(work(raw), work(xmp)); true }
-        override fun renderPreview(raw: String?, xmp: String?, out: String?) =
-            runBlocking { DarktableEditor.renderPreview(work(raw), work(xmp), work(out)) }
+        override fun renderPreview(raw: String?, xmp: String?, target: String?) =
+            runBlocking { DarktableEditor.renderPreview(work(raw), work(xmp), work(target)) }
 
         override fun sharedSnapshot(): String = runBlocking { DarktableEditor.sharedSnapshotJson() }
 

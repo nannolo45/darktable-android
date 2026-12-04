@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.lplapi;
 
+import android.os.Bundle;
 import app.dtandroid.lplapi.ILplAddon;
 
 /**
@@ -23,8 +24,8 @@ interface IDarktable {
     boolean xmpReadOnly(String xmp);
     boolean writeIfOpen(String raw, String xmp);
     boolean reloadIfOpen(String raw, String xmp);
-    /** The preview LightPhotoLibrary shows, written as JPEG to [out] (relative path); starts the engine when needed. */
-    boolean renderPreview(String raw, String xmp, String out);
+    /** The preview LightPhotoLibrary shows, written as JPEG to [target] (relative path); starts the engine when needed. */
+    boolean renderPreview(String raw, String xmp, String target);
 
     // ---- shared styles, presets and layouts (SharedPort); bodies and keys as JSON text
     String sharedSnapshot();
