@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -106,9 +107,19 @@ object AppLibrary {
      * changing: an index row whose file went (a photo removed, a batch that arrived) is never shown from a stale index.
      */
     fun onAppOpen() {
+        watchLplFolders()
         if (AppHost.settings.values.value.checkFoldersOnOpen) rescan() else rescan(ownOnly = true)
         // brief P9d: photos taken before the app kept their NAS folder: asked for it once, then the scan names their film rolls
         AppEngine.scope.launch(Dispatchers.IO) { if (Lpl.host.backfillFolders() > 0) rescan(ownOnly = true) }
+    }
+
+    private val watching = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** Brief P9e: a place or NAS folder that changed, or a photo that arrived, names the LPL rows again at once (the lighttable updates). */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private fun watchLplFolders() {
+        if (!watching.compareAndSet(false, true)) return
+        AppEngine.scope.launch { Lpl.host.foldersChanged.debounce(400).collect { rescan(ownOnly = true) } }
     }
 
     fun addFolder(path: String) {

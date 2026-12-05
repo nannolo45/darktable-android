@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.lpl
 
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -96,20 +97,52 @@ class P9dFilmRollsTest {
     }
 
     @Test
-    fun theLatestSendDecidesAndAnUnplacedSendChangesNothing() = runBlocking {
+    fun theLatestSendDecidesAndAnUnplacedSendShowsTheNasFolder() = runBlocking {
         // sent before the photo is on the phone: kept until it arrives
         agent.notePlace(o, listOf(11), "Grecia/Athens/Bnw/02")
         val r = agent.take(o, 11)
         assertEquals("Grecia/Athens/Bnw/02", r.place)
         assertEquals("Grecia/Athens/Bnw/02", agent.nasFolderOf(work.folder(o, 11)))
         assertEquals("Grecia/Athens/Bnw/02", work.loadAll().single().place)
-        // a send without a place changes nothing
-        agent.notePlace(o, listOf(11), null)
-        assertEquals("Grecia/Athens/Bnw/02", agent.record(o, 11)!!.place)
         // sent again from another place: the latest wins
         agent.notePlace(o, listOf(11), "2026/2026-11-28_Safelight")
         assertEquals("2026/2026-11-28_Safelight", agent.nasFolderOf(work.folder(o, 11)))
+        // P9e: the latest send named no place: the NAS folder again
+        agent.notePlace(o, listOf(11), null)
+        assertNull(agent.record(o, 11)!!.place)
+        assertEquals("2024", agent.nasFolderOf(work.folder(o, 11)))
+        agent.notePlace(o, listOf(11), "2026/2026-11-28_Safelight")
         // the files did not move
         assertEquals(true, work.raw(agent.record(o, 11)!!).isFile)
+    }
+
+    @Test
+    fun theFolderComesFromTheStateFileWhenTheAgentDoesNotHoldTheRecord() = runBlocking {
+        val r = agent.take(o, 11)
+        // an agent that was built before the record was written (or lost it): the state file on disk still answers
+        val dir = work.folder(o, 11)
+        val late = LplAgent(servers, WorkStore(File(tmp.root, "work2")), FakeEditor(), { "t" })
+        assertEquals("2024", late.nasFolderOf(dir))  // not in its memory: read from the state file
+        val same = LplAgent(servers, work, FakeEditor(), { "t" })
+        same.notePlace(o, listOf(11), "Grecia/Athens/Bnw/02")
+        work.save(r.copy(place = "Grecia/Athens/Bnw/02"))
+        val fresh = LplAgent(servers, WorkStore(File(tmp.root, "work")), FakeEditor(), { "t" })
+        assertEquals("Grecia/Athens/Bnw/02", fresh.nasFolderOf(dir))
+    }
+
+    @Test
+    fun everyChangeOfPlaceOrFolderTicksSoTheLibraryScansAgain() = runBlocking {
+        var ticks = 0
+        val job = kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Unconfined) { agent.foldersChanged.collect { ticks++ } }
+        agent.notePlace(o, listOf(11), "Grecia/Athens/Bnw/02")   // not on the phone yet: nothing to name
+        val before = ticks
+        agent.take(o, 11)                                         // arrives: record, NAS folder, place
+        assertEquals(true, ticks > before)
+        val t1 = ticks
+        agent.notePlace(o, listOf(11), "2026/2026-11-28_Safelight")
+        assertEquals(t1 + 1, ticks)
+        agent.notePlace(o, listOf(11), "2026/2026-11-28_Safelight")  // same place again: nothing changed
+        assertEquals(t1 + 1, ticks)
+        job.cancel()
     }
 }

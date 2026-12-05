@@ -68,6 +68,24 @@ class P9dFilmRollsTest {
     }
 
     @Test
+    fun p9eAFolderOnceKnownIsNeverReplacedByUnknown() {
+        // the agent's records were not there (yet) when the scan asked: the row keeps what it had (P9e)
+        val root = tmp.newFolder("lpl", "s")
+        val a = lplPhoto(root, 11, "DSCF0011.RAF")
+        var nas: String? = "Grecia/Athens/Bnw/02"
+        val scanner = LibraryScanner(index, exif, nasFolderOf = { nas })
+        val src = PhotoSourceKind.Lpl("s")
+        scanner.scan(root, src)
+        nas = null
+        assertEquals(1, scanner.scan(root, src).unchanged)
+        assertEquals("Grecia/Athens/Bnw/02", index.get(a.path, 0)!!.rollFolder)
+        // a new place still wins
+        nas = "2026/2026-11-28_Safelight"
+        assertEquals(1, scanner.scan(root, src).updated)
+        assertEquals("2026/2026-11-28_Safelight", index.get(a.path, 0)!!.rollFolder)
+    }
+
+    @Test
     fun collectionsSavedBeforeStillFindTheirPhotos() {
         val root = tmp.newFolder("lpl", "s")
         val a = lplPhoto(root, 11, "DSCF0011.RAF")

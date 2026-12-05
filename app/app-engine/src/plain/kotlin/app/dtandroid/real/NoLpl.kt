@@ -57,6 +57,7 @@ object NoLpl : LplHost {
     override fun edited(item: SeriesItem) {}
     override fun photoRoots(): List<Pair<File, String>> = emptyList()
     override fun nasFolderOf(dir: File): String? = null
+    override val foldersChanged: kotlinx.coroutines.flow.Flow<Unit> = kotlinx.coroutines.flow.emptyFlow()
     override suspend fun backfillFolders(): Int = 0
     override fun photosOnPhone(): List<SeriesItem> = emptyList()
     override var onArrived: ((File, String) -> Unit)? = null
