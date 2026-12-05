@@ -6,6 +6,9 @@ import app.dtandroid.sidecars.LutFolder
 import app.dtandroid.sidecars.AtomicFiles
 import app.dtandroid.sidecars.atomicWrite
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -166,6 +169,8 @@ class LplAgent(
             val n = change(cur) ?: return cur
             _photos.update { list -> if (list.any { it.key == k }) list.map { if (it.key == k) n else it } else list + n }
             persist(n)
+            // P9e: a new photo, a new place or NAS folder, a photo that arrived: the library's rows are named again
+            if (cur == null || cur.place != n.place || cur.nasDir != n.nasDir || (cur.status == PhotoStatus.DOWNLOADING && n.status != PhotoStatus.DOWNLOADING)) _foldersChanged.tryEmit(Unit)
             return n
         }
     }
@@ -252,7 +257,11 @@ class LplAgent(
         r.versionsCap && (r.deletedVersions.isNotEmpty() || r.versions.any { it.previewPending && !it.readOnly && work.versionXmp(r, it.n).isFile })
 
     /** Set the record (under the photo's mutex: take and sync). */
-    private fun put(r: PhotoRecord) { mutate(r.server, r.id) { r } }
+    /**
+     * Store [r]. P9e: its place is the held record's (only [notePlace] changes it: a copy made before a long download must not
+     * bring back an older place); a NAS folder is never forgotten.
+     */
+    private fun put(r: PhotoRecord) { mutate(r.server, r.id) { cur -> if (cur == null) r else r.copy(place = cur.place, nasDir = r.nasDir ?: cur.nasDir) } }
 
     private fun requireAdded(o: ServerOrigin) {
         if (servers.get(o) == null) throw ServerNotAddedException(o)
@@ -813,16 +822,20 @@ class LplAgent(
         return r.place ?: r.nasDir?.ifEmpty { r.server.host }
     }
 
+    private val _foldersChanged = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    /** P9e: emits when a photo's place or NAS folder changed, or a photo was added or arrived: the library scans its LPL rows again. */
+    val foldersChanged: SharedFlow<Unit> = _foldersChanged
+
     private val pendingPlaces = java.util.concurrent.ConcurrentHashMap<Pair<ServerOrigin, Long>, String>()
 
     /**
      * Brief P9d (R21): the photos were sent from [place] (a job's or a link's): the latest send wins. Photos held get it now;
-     * the others when they arrive. Null = the send carried none: nothing changes (the earlier place, else the NAS folder, stays).
+     * the others when they arrive. Null = the send named no place: an earlier place is dropped, the photo shows its NAS folder
+     * (P9e: the owner's rule, "latest send wins; without a place the NAS folder").
      */
     fun notePlace(origin: ServerOrigin, ids: List<Long>, place: String?) {
-        if (place == null) return
         for (id in ids) {
-            if (record(origin, id) == null) pendingPlaces[origin to id] = place
+            if (record(origin, id) == null) { if (place == null) pendingPlaces.remove(origin to id) else pendingPlaces[origin to id] = place }
             else mutate(origin, id) { cur -> cur?.takeIf { it.place != place }?.copy(place = place) }
         }
     }

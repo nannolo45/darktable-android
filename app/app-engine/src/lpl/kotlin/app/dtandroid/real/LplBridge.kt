@@ -229,6 +229,8 @@ object LplBridge : LplHost {
 
     override fun nasFolderOf(dir: File): String? = agent.nasFolderOf(dir)
 
+    override val foldersChanged: kotlinx.coroutines.flow.Flow<Unit> get() = agent.foldersChanged
+
     override suspend fun backfillFolders(): Int =
         LplLocal.servers.list().sumOf { s -> runCatching { agent.backfillNasDirs(s.origin) }.getOrDefault(0) }
 
