@@ -1,0 +1,1761 @@
+12-05 02:38:54.625  3702  3951 E dt-android-test: l1_linkDownloadDarkroomChangeDoneSync(app.dtandroid.real.LplScenarioTest): java.lang.AssertionError: timed out: darkroom with the photo open
+12-05 02:38:54.625  3702  3951 E dt-android-test: 
+12-05 02:38:54.625  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 02:38:54.625  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 02:38:54.625  3702  3951 E dt-android-test: 
+12-05 02:38:54.625  3702  3951 E dt-android-test: ## timeline
+12-05 02:38:54.625  3702  3951 E dt-android-test: +0 ms	darkroom: open mire1.cr2 asked
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1 ms	darkroom: engine open start
+12-05 02:38:54.625  3702  3951 E dt-android-test: +282 ms	darkroom: engine open end
+12-05 02:38:54.625  3702  3951 E dt-android-test: +316 ms	darkroom: preview render start (1024 px)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +451 ms	darkroom: preview rendered 1024x681 in 134 ms
+12-05 02:38:54.625  3702  3951 E dt-android-test: +451 ms	darkroom: preview shown
+12-05 02:38:54.625  3702  3951 E dt-android-test: +765 ms	darkroom: preview render start (1024 px)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +899 ms	darkroom: preview rendered 1024x681 in 134 ms
+12-05 02:38:54.625  3702  3951 E dt-android-test: +900 ms	darkroom: preview shown
+12-05 02:38:54.625  3702  3951 E dt-android-test: +959 ms	darkroom: preview render start (1024 px)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1120 ms	darkroom: open mire1.cr2 asked
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1121 ms	darkroom: engine open start
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1211 ms	darkroom: engine open end
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1236 ms	darkroom: preview render start (1080 px)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1356 ms	darkroom: preview rendered 1080x719 in 119 ms
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1356 ms	darkroom: preview shown
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1365 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1446 ms	darkroom: region shown
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1456 ms	darkroom: preview render start (1080 px)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1466 ms	darkroom: preview rendered 1080x719 in 9 ms
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1466 ms	darkroom: preview shown
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1481 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1487 ms	darkroom: region render cancelled
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1872 ms	darkroom: preview render start (1080 px)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1939 ms	darkroom: preview rendered 1080x719 in 66 ms
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1939 ms	darkroom: preview shown
+12-05 02:38:54.625  3702  3951 E dt-android-test: +1946 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +2012 ms	darkroom: region shown
+12-05 02:38:54.625  3702  3951 E dt-android-test: +2240 ms	darkroom: open mire1.cr2 asked
+12-05 02:38:54.625  3702  3951 E dt-android-test: +2246 ms	darkroom: engine open start
+12-05 02:38:54.625  3702  3951 E dt-android-test: +2353 ms	darkroom: engine open end
+12-05 02:38:54.625  3702  3951 E dt-android-test: +2380 ms	darkroom: preview render start (1024 px)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +9385 ms	darkroom: preview render start (1024 px)
+12-05 02:38:54.625  3702  3951 E dt-android-test: +10510 ms	styles: 534 read in 206 ms
+12-05 02:38:54.625  3702  3951 E dt-android-test: 
+12-05 02:38:54.625  3702  3951 E dt-android-test: ## threads
+12-05 02:38:54.625  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.BinderProxy.transactNative(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.view.IWindowSession$Stub$Proxy.remove(IWindowSession.java:1356)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.dispatchDetachedFromWindow(ViewRootImpl.java:5409)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8815)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Handler.dispatchMessage(Handler.java:106)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:201)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:38:54.625  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:38:54.625  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:43:55.420  3702  3951 E dt-android-test: l2_offlineEditIsDirtyThenTheBackgroundJobSyncsIt(app.dtandroid.real.LplScenarioTest): java.lang.AssertionError: timed out: darkroom with the photo open
+12-05 02:43:55.420  3702  3951 E dt-android-test: 
+12-05 02:43:55.420  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 02:43:55.420  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 02:43:55.420  3702  3951 E dt-android-test: 
+12-05 02:43:55.420  3702  3951 E dt-android-test: ## timeline
+12-05 02:43:55.420  3702  3951 E dt-android-test: +0 ms	darkroom: open mire1.cr2 asked
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1 ms	darkroom: engine open start
+12-05 02:43:55.420  3702  3951 E dt-android-test: +282 ms	darkroom: engine open end
+12-05 02:43:55.420  3702  3951 E dt-android-test: +316 ms	darkroom: preview render start (1024 px)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +451 ms	darkroom: preview rendered 1024x681 in 134 ms
+12-05 02:43:55.420  3702  3951 E dt-android-test: +451 ms	darkroom: preview shown
+12-05 02:43:55.420  3702  3951 E dt-android-test: +765 ms	darkroom: preview render start (1024 px)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +899 ms	darkroom: preview rendered 1024x681 in 134 ms
+12-05 02:43:55.420  3702  3951 E dt-android-test: +900 ms	darkroom: preview shown
+12-05 02:43:55.420  3702  3951 E dt-android-test: +959 ms	darkroom: preview render start (1024 px)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1120 ms	darkroom: open mire1.cr2 asked
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1121 ms	darkroom: engine open start
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1211 ms	darkroom: engine open end
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1236 ms	darkroom: preview render start (1080 px)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1356 ms	darkroom: preview rendered 1080x719 in 119 ms
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1356 ms	darkroom: preview shown
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1365 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1446 ms	darkroom: region shown
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1456 ms	darkroom: preview render start (1080 px)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1466 ms	darkroom: preview rendered 1080x719 in 9 ms
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1466 ms	darkroom: preview shown
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1481 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1487 ms	darkroom: region render cancelled
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1872 ms	darkroom: preview render start (1080 px)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1939 ms	darkroom: preview rendered 1080x719 in 66 ms
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1939 ms	darkroom: preview shown
+12-05 02:43:55.420  3702  3951 E dt-android-test: +1946 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +2012 ms	darkroom: region shown
+12-05 02:43:55.420  3702  3951 E dt-android-test: +2240 ms	darkroom: open mire1.cr2 asked
+12-05 02:43:55.420  3702  3951 E dt-android-test: +2246 ms	darkroom: engine open start
+12-05 02:43:55.420  3702  3951 E dt-android-test: +2353 ms	darkroom: engine open end
+12-05 02:43:55.420  3702  3951 E dt-android-test: +2380 ms	darkroom: preview render start (1024 px)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +9385 ms	darkroom: preview render start (1024 px)
+12-05 02:43:55.420  3702  3951 E dt-android-test: +10510 ms	styles: 534 read in 206 ms
+12-05 02:43:55.420  3702  3951 E dt-android-test: 
+12-05 02:43:55.420  3702  3951 E dt-android-test: ## threads
+12-05 02:43:55.420  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.BinderProxy.transactNative(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.view.IWindowSession$Stub$Proxy.setOnBackInvokedCallbackInfo(IWindowSession.java:2134)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.window.WindowOnBackInvokedDispatcher.setTopOnBackInvokedCallback(WindowOnBackInvokedDispatcher.java:196)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.window.WindowOnBackInvokedDispatcher.clear(WindowOnBackInvokedDispatcher.java:174)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.window.WindowOnBackInvokedDispatcher.detachFromWindow(WindowOnBackInvokedDispatcher.java:87)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8813)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Handler.dispatchMessage(Handler.java:106)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:201)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:43:55.420  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:43:55.420  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:46:56.204  3702  3951 E dt-android-test: l3_unknownServerIsRefusedUntilAdded(app.dtandroid.real.LplScenarioTest): java.lang.AssertionError: timed out: hand-off screen asks about the server
+12-05 02:46:56.204  3702  3951 E dt-android-test: 
+12-05 02:46:56.204  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 02:46:56.204  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 02:46:56.204  3702  3951 E dt-android-test: 
+12-05 02:46:56.204  3702  3951 E dt-android-test: ## timeline
+12-05 02:46:56.204  3702  3951 E dt-android-test: +0 ms	darkroom: open mire1.cr2 asked
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1 ms	darkroom: engine open start
+12-05 02:46:56.204  3702  3951 E dt-android-test: +282 ms	darkroom: engine open end
+12-05 02:46:56.204  3702  3951 E dt-android-test: +316 ms	darkroom: preview render start (1024 px)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +451 ms	darkroom: preview rendered 1024x681 in 134 ms
+12-05 02:46:56.204  3702  3951 E dt-android-test: +451 ms	darkroom: preview shown
+12-05 02:46:56.204  3702  3951 E dt-android-test: +765 ms	darkroom: preview render start (1024 px)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +899 ms	darkroom: preview rendered 1024x681 in 134 ms
+12-05 02:46:56.204  3702  3951 E dt-android-test: +900 ms	darkroom: preview shown
+12-05 02:46:56.204  3702  3951 E dt-android-test: +959 ms	darkroom: preview render start (1024 px)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1120 ms	darkroom: open mire1.cr2 asked
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1121 ms	darkroom: engine open start
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1211 ms	darkroom: engine open end
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1236 ms	darkroom: preview render start (1080 px)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1356 ms	darkroom: preview rendered 1080x719 in 119 ms
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1356 ms	darkroom: preview shown
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1365 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1446 ms	darkroom: region shown
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1456 ms	darkroom: preview render start (1080 px)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1466 ms	darkroom: preview rendered 1080x719 in 9 ms
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1466 ms	darkroom: preview shown
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1481 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1487 ms	darkroom: region render cancelled
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1872 ms	darkroom: preview render start (1080 px)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1939 ms	darkroom: preview rendered 1080x719 in 66 ms
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1939 ms	darkroom: preview shown
+12-05 02:46:56.204  3702  3951 E dt-android-test: +1946 ms	darkroom: region render start (978x1358 at scale 1.000)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +2012 ms	darkroom: region shown
+12-05 02:46:56.204  3702  3951 E dt-android-test: +2240 ms	darkroom: open mire1.cr2 asked
+12-05 02:46:56.204  3702  3951 E dt-android-test: +2246 ms	darkroom: engine open start
+12-05 02:46:56.204  3702  3951 E dt-android-test: +2353 ms	darkroom: engine open end
+12-05 02:46:56.204  3702  3951 E dt-android-test: +2380 ms	darkroom: preview render start (1024 px)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +9385 ms	darkroom: preview render start (1024 px)
+12-05 02:46:56.204  3702  3951 E dt-android-test: +10510 ms	styles: 534 read in 206 ms
+12-05 02:46:56.204  3702  3951 E dt-android-test: 
+12-05 02:46:56.204  3702  3951 E dt-android-test: ## threads
+12-05 02:46:56.204  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.graphics.HardwareRenderer.nDestroyHardwareResources(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.graphics.HardwareRenderer.clearContent(HardwareRenderer.java:540)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.view.ThreadedRenderer.destroyHardwareResources(ThreadedRenderer.java:502)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.destroyHardwareRenderer(ViewRootImpl.java:8896)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.dispatchDetachedFromWindow(ViewRootImpl.java:5390)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8815)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Handler.dispatchMessage(Handler.java:106)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:201)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:46:56.204  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:46:56.204  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:51:57.292  3702  3951 E dt-android-test: l4_aJobOfEachKind(app.dtandroid.real.LplScenarioTest): java.lang.AssertionError: timed out: all four jobs reported
+12-05 02:51:57.292  3702  3951 E dt-android-test: 
+12-05 02:51:57.292  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 02:51:57.292  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 02:51:57.292  3702  3951 E dt-android-test: 
+12-05 02:51:57.292  3702  3951 E dt-android-test: ## timeline
+12-05 02:51:57.292  3702  3951 E dt-android-test: +0 ms	thumbnail pass: 51/mire1.cr2 render start
+12-05 02:51:57.292  3702  3951 E dt-android-test: +119 ms	thumbnail pass: 51/mire1.cr2 rendered
+12-05 02:51:57.292  3702  3951 E dt-android-test: +125 ms	thumbnail pass: 51/mire1.cr2 store
+12-05 02:51:57.292  3702  3951 E dt-android-test: +137 ms	lpl: thumbnail of 51/mire1.cr2 written
+12-05 02:51:57.292  3702  3951 E dt-android-test: 
+12-05 02:51:57.292  3702  3951 E dt-android-test: ## threads
+12-05 02:51:57.292  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at androidx.customview.poolingcontainer.PoolingContainer.isWithinPoolingContainer(Unknown Source:0)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at androidx.compose.ui.platform.ViewCompositionStrategy$DisposeOnDetachedFromWindowOrReleasedFromPool$installFor$listener$1.onViewDetachedFromWindow(ViewCompositionStrategy.android.kt:91)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.View.dispatchDetachedFromWindow(View.java:21433)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3957)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.dispatchDetachedFromWindow(ViewRootImpl.java:5384)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8815)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Handler.dispatchMessage(Handler.java:106)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:201)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "OkHttp ConnectionPool" TIMED_WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:234)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2123)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:458)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1123)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "Okio Watchdog" WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncTimeout.java:42)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout$Watchdog.run(AsyncTimeout.java:288)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:51:57.292  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:51:57.292  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:56:58.017  3702  3951 E dt-android-test: l5_readOnlyPhotoIsNeverPostedBack(app.dtandroid.real.LplScenarioTest): java.lang.AssertionError: timed out: darkroom with the photo open
+12-05 02:56:58.017  3702  3951 E dt-android-test: 
+12-05 02:56:58.017  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 02:56:58.017  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 02:56:58.017  3702  3951 E dt-android-test: 
+12-05 02:56:58.017  3702  3951 E dt-android-test: ## timeline
+12-05 02:56:58.017  3702  3951 E dt-android-test: +0 ms	thumbnail pass: 51/mire1.cr2 render start
+12-05 02:56:58.017  3702  3951 E dt-android-test: +119 ms	thumbnail pass: 51/mire1.cr2 rendered
+12-05 02:56:58.017  3702  3951 E dt-android-test: +125 ms	thumbnail pass: 51/mire1.cr2 store
+12-05 02:56:58.017  3702  3951 E dt-android-test: +137 ms	lpl: thumbnail of 51/mire1.cr2 written
+12-05 02:56:58.017  3702  3951 E dt-android-test: 
+12-05 02:56:58.017  3702  3951 E dt-android-test: ## threads
+12-05 02:56:58.017  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.BinderProxy.transactNative(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.accessibility.IAccessibilityManager$Stub$Proxy.removeAccessibilityInteractionConnection(IAccessibilityManager.java:779)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.accessibility.AccessibilityManager.removeAccessibilityInteractionConnection(AccessibilityManager.java:1448)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.ViewRootImpl$AccessibilityInteractionConnectionManager.ensureNoConnection(ViewRootImpl.java:10634)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.dispatchDetachedFromWindow(ViewRootImpl.java:5387)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8815)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Handler.dispatchMessage(Handler.java:106)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:201)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "Okio Watchdog" WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncTimeout.java:42)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout$Watchdog.run(AsyncTimeout.java:288)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "binder:3702_6" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "DefaultDispatcher-worker-6" TIMED_WAITING
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 02:56:58.017  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 02:56:58.017  3702  3951 E dt-android-test: "stub-lpl-37617" TERMINATED
+12-05 03:01:59.683  3702  3951 E dt-android-test: l8_aBatchJobWithoutOpeningCopiesThePhotosAndLeavesTheDarkroomClosed(app.dtandroid.real.LplScenarioTest): java.lang.AssertionError: timed out: the batch job reported
+12-05 03:01:59.683  3702  3951 E dt-android-test: 
+12-05 03:01:59.683  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 03:01:59.683  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 03:01:59.683  3702  3951 E dt-android-test: 
+12-05 03:01:59.683  3702  3951 E dt-android-test: ## timeline
+12-05 03:01:59.683  3702  3951 E dt-android-test: +0 ms	thumbnail pass: 51/mire1.cr2 render start
+12-05 03:01:59.683  3702  3951 E dt-android-test: +119 ms	thumbnail pass: 51/mire1.cr2 rendered
+12-05 03:01:59.683  3702  3951 E dt-android-test: +125 ms	thumbnail pass: 51/mire1.cr2 store
+12-05 03:01:59.683  3702  3951 E dt-android-test: +137 ms	lpl: thumbnail of 51/mire1.cr2 written
+12-05 03:01:59.683  3702  3951 E dt-android-test: +602169 ms	lpl: thumbnail of 57/mire1.cr2 written
+12-05 03:01:59.683  3702  3951 E dt-android-test: +602184 ms	lpl: 57/mire1.cr2 removed from the phone (folder deleted)
+12-05 03:01:59.683  3702  3951 E dt-android-test: +602189 ms	lpl: thumbnail of photo 57 not written: the photo is no longer on the phone
+12-05 03:01:59.683  3702  3951 E dt-android-test: +602189 ms	lpl: last picture of photo 57 not written: the photo is no longer on the phone
+12-05 03:01:59.683  3702  3951 E dt-android-test: 
+12-05 03:01:59.683  3702  3951 E dt-android-test: ## threads
+12-05 03:01:59.683  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.graphics.HardwareRenderer.nDestroyHardwareResources(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.graphics.HardwareRenderer.clearContent(HardwareRenderer.java:540)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.view.ThreadedRenderer.destroyHardwareResources(ThreadedRenderer.java:502)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.destroyHardwareRenderer(ViewRootImpl.java:8896)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.dispatchDetachedFromWindow(ViewRootImpl.java:5390)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8815)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Handler.dispatchMessage(Handler.java:106)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:201)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "Okio Watchdog" WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncTimeout.java:42)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout$Watchdog.run(AsyncTimeout.java:288)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "binder:3702_6" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test: "OkHttp ConnectionPool" TIMED_WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:234)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2123)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:458)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1123)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:01:59.683  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:01:59.683  3702  3951 E dt-android-test: "stub-lpl-43661" TERMINATED
+12-05 03:07:00.485  3702  3951 E dt-android-test: f10_aChangeAtFitRendersThePreviewOnly(app.dtandroid.real.P2fScenarioTest): java.lang.AssertionError: timed out: darkroom with the photo open
+12-05 03:07:00.485  3702  3951 E dt-android-test: 
+12-05 03:07:00.485  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 03:07:00.485  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 03:07:00.485  3702  3951 E dt-android-test: 
+12-05 03:07:00.485  3702  3951 E dt-android-test: ## timeline
+12-05 03:07:00.485  3702  3951 E dt-android-test: +0 ms	thumbnail pass: 51/mire1.cr2 render start
+12-05 03:07:00.485  3702  3951 E dt-android-test: +119 ms	thumbnail pass: 51/mire1.cr2 rendered
+12-05 03:07:00.485  3702  3951 E dt-android-test: +125 ms	thumbnail pass: 51/mire1.cr2 store
+12-05 03:07:00.485  3702  3951 E dt-android-test: +137 ms	lpl: thumbnail of 51/mire1.cr2 written
+12-05 03:07:00.485  3702  3951 E dt-android-test: +602169 ms	lpl: thumbnail of 57/mire1.cr2 written
+12-05 03:07:00.485  3702  3951 E dt-android-test: +602184 ms	lpl: 57/mire1.cr2 removed from the phone (folder deleted)
+12-05 03:07:00.485  3702  3951 E dt-android-test: +602189 ms	lpl: thumbnail of photo 57 not written: the photo is no longer on the phone
+12-05 03:07:00.485  3702  3951 E dt-android-test: +602189 ms	lpl: last picture of photo 57 not written: the photo is no longer on the phone
+12-05 03:07:00.485  3702  3951 E dt-android-test: 
+12-05 03:07:00.485  3702  3951 E dt-android-test: ## threads
+12-05 03:07:00.485  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "Okio Watchdog" WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncTimeout.java:42)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout$Watchdog.run(AsyncTimeout.java:288)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "binder:3702_6" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:07:00.485  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:07:00.485  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:12:01.237  3702  3951 E dt-android-test: f1_openRightAfterDoneTimeline(app.dtandroid.real.P2fScenarioTest): java.lang.AssertionError: timed out: darkroom with the photo open
+12-05 03:12:01.237  3702  3951 E dt-android-test: 
+12-05 03:12:01.237  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 03:12:01.237  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 03:12:01.237  3702  3951 E dt-android-test: 
+12-05 03:12:01.237  3702  3951 E dt-android-test: ## timeline
+12-05 03:12:01.237  3702  3951 E dt-android-test: +0 ms	thumbnail pass: 51/mire1.cr2 render start
+12-05 03:12:01.237  3702  3951 E dt-android-test: +119 ms	thumbnail pass: 51/mire1.cr2 rendered
+12-05 03:12:01.237  3702  3951 E dt-android-test: +125 ms	thumbnail pass: 51/mire1.cr2 store
+12-05 03:12:01.237  3702  3951 E dt-android-test: +137 ms	lpl: thumbnail of 51/mire1.cr2 written
+12-05 03:12:01.237  3702  3951 E dt-android-test: +602169 ms	lpl: thumbnail of 57/mire1.cr2 written
+12-05 03:12:01.237  3702  3951 E dt-android-test: +602184 ms	lpl: 57/mire1.cr2 removed from the phone (folder deleted)
+12-05 03:12:01.237  3702  3951 E dt-android-test: +602189 ms	lpl: thumbnail of photo 57 not written: the photo is no longer on the phone
+12-05 03:12:01.237  3702  3951 E dt-android-test: +602189 ms	lpl: last picture of photo 57 not written: the photo is no longer on the phone
+12-05 03:12:01.237  3702  3951 E dt-android-test: 
+12-05 03:12:01.237  3702  3951 E dt-android-test: ## threads
+12-05 03:12:01.237  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Enum.compareTo(Enum.java:184)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at androidx.compose.runtime.Recomposer.cancel(Recomposer.kt:1190)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at androidx.compose.ui.platform.WindowRecomposer_androidKt$createLifecycleAwareWindowRecomposer$1.onViewDetachedFromWindow(WindowRecomposer.android.kt:362)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.View.dispatchDetachedFromWindow(View.java:21433)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3957)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.dispatchDetachedFromWindow(ViewRootImpl.java:5384)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8815)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Handler.dispatchMessage(Handler.java:106)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:201)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "Okio Watchdog" WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncTimeout.java:42)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout$Watchdog.run(AsyncTimeout.java:288)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "binder:3702_6" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:12:01.237  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:12:01.237  3702  3951 E dt-android-test: "stub-lpl-40241" TERMINATED
+12-05 03:17:05.116  3702  3951 E dt-android-test: f4_timingsRunOnAPhotoFromLightPhotoLibrary(app.dtandroid.real.P2fScenarioTest): java.lang.AssertionError: timed out: darkroom with the photo open
+12-05 03:17:05.116  3702  3951 E dt-android-test: 
+12-05 03:17:05.116  3702  3951 E dt-android-test: ## darkroom scheduler
+12-05 03:17:05.116  3702  3951 E dt-android-test: lock free, interactive 0, background idle, dragging false, quiet true, photo null open false, loading false, fetching false, working null
+12-05 03:17:05.116  3702  3951 E dt-android-test: 
+12-05 03:17:05.116  3702  3951 E dt-android-test: ## timeline
+12-05 03:17:05.116  3702  3951 E dt-android-test: +0 ms	thumbnail pass: 51/mire1.cr2 render start
+12-05 03:17:05.116  3702  3951 E dt-android-test: +119 ms	thumbnail pass: 51/mire1.cr2 rendered
+12-05 03:17:05.116  3702  3951 E dt-android-test: +125 ms	thumbnail pass: 51/mire1.cr2 store
+12-05 03:17:05.116  3702  3951 E dt-android-test: +137 ms	lpl: thumbnail of 51/mire1.cr2 written
+12-05 03:17:05.116  3702  3951 E dt-android-test: +602169 ms	lpl: thumbnail of 57/mire1.cr2 written
+12-05 03:17:05.116  3702  3951 E dt-android-test: +602184 ms	lpl: 57/mire1.cr2 removed from the phone (folder deleted)
+12-05 03:17:05.116  3702  3951 E dt-android-test: +602189 ms	lpl: thumbnail of photo 57 not written: the photo is no longer on the phone
+12-05 03:17:05.116  3702  3951 E dt-android-test: +602189 ms	lpl: last picture of photo 57 not written: the photo is no longer on the phone
+12-05 03:17:05.116  3702  3951 E dt-android-test: +1505104 ms	LPL preview: render start
+12-05 03:17:05.116  3702  3951 E dt-android-test: +1505490 ms	LPL preview: render end
+12-05 03:17:05.116  3702  3951 E dt-android-test: +1505720 ms	LPL preview: render start
+12-05 03:17:05.116  3702  3951 E dt-android-test: +1505736 ms	LPL preview: render end
+12-05 03:17:05.116  3702  3951 E dt-android-test: 
+12-05 03:17:05.116  3702  3951 E dt-android-test: ## threads
+12-05 03:17:05.116  3702  3951 E dt-android-test: "Signal Catcher" WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test: "HeapTaskDaemon" WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test: "ReferenceQueueDaemon" WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:232)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "FinalizerDaemon" WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:203)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:224)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "FinalizerWatchdogDaemon" WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:385)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:365)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "Jit thread pool worker thread 0" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "Profile Saver" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "main" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.BinderProxy.transactNative(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.autofill.IAutoFillManager$Stub$Proxy.setHasCallback(IAutoFillManager.java:685)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.autofill.AutofillManager.unregisterCallback(AutofillManager.java:2338)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at androidx.compose.ui.autofill.AutofillCallback.unregister(AutofillCallback.android.kt:66)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at androidx.compose.ui.platform.AndroidComposeView.onDetachedFromWindow(AndroidComposeView.android.kt:2123)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.View.dispatchDetachedFromWindow(View.java:21417)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3957)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.ViewGroup.dispatchDetachedFromWindow(ViewGroup.java:3949)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.dispatchDetachedFromWindow(ViewRootImpl.java:5384)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.doDie(ViewRootImpl.java:8815)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.ViewRootImpl.die(ViewRootImpl.java:8791)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeViewLocked(WindowManagerGlobal.java:506)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.WindowManagerGlobal.removeView(WindowManagerGlobal.java:447)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.view.WindowManagerImpl.removeViewImmediate(WindowManagerImpl.java:206)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.app.ActivityThread.handleDestroyActivity(ActivityThread.java:5483)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.app.servertransaction.DestroyActivityItem.execute(DestroyActivityItem.java:47)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:179)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:97)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2307)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Handler.dispatchMessage(Handler.java:106)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:201)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.reflect.Method.invoke(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "binder:3702_1" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "binder:3702_2" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "binder:3702_3" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "Instr: androidx.test.runner.AndroidJUnitRunner" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at dalvik.system.VMStack.getThreadStackTrace(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Thread.getStackTrace(Thread.java:1841)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at app.dtandroid.real.HangGuard$rule$1.failed(HangGuard.kt:35)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.failedQuietly(TestWatcher.java:90)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher.access$300(TestWatcher.java:52)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:68)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:128)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.Suite.runChild(Suite.java:27)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2361)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "InstrumentationConnectionThread" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "dt-engine" WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.park(LockSupport.java:194)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2081)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:433)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.thread$lambda$0(Engine.kt:85)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine.$r8$lambda$oDRF5EH_LtHKI5kZ_J83oB6ZCGc(Unknown Source:0)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at app.dtandroid.engine.Engine$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Thread.run(Thread.java:1012)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "RenderThread" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "hwuiTask0" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "hwuiTask1" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "ConnectivityThread" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "queued-work-looper" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "binder:3702_4" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "binder:3702_5" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "DefaultDispatcher-worker-2" TIMED_WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "Okio Watchdog" WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:442)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.lang.Object.wait(Object.java:568)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.awaitTimeout(AsyncTimeout.java:313)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout.access$000(AsyncTimeout.java:42)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at com.android.okhttp.okio.AsyncTimeout$Watchdog.run(AsyncTimeout.java:288)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "binder:3702_6" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test: "DefaultDispatcher-worker-4" TIMED_WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "DefaultDispatcher-worker-1" TIMED_WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "DefaultDispatcher-worker-3" TIMED_WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "DefaultDispatcher-worker-5" TIMED_WAITING
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at jdk.internal.misc.Unsafe.park(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-05 03:17:05.116  3702  3951 E dt-android-test: "UiAutomation" RUNNABLE
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.MessageQueue.nativePollOnce(Native Method)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.MessageQueue.next(MessageQueue.java:335)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loopOnce(Looper.java:161)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.Looper.loop(Looper.java:288)
+12-05 03:17:05.116  3702  3951 E dt-android-test:     at android.os.HandlerThread.run(HandlerThread.java:67)
