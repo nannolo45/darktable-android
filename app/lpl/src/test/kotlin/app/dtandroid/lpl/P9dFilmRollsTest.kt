@@ -117,6 +117,20 @@ class P9dFilmRollsTest {
     }
 
     @Test
+    fun theFolderComesFromTheStateFileWhenTheAgentDoesNotHoldTheRecord() = runBlocking {
+        val r = agent.take(o, 11)
+        // an agent that was built before the record was written (or lost it): the state file on disk still answers
+        val dir = work.folder(o, 11)
+        val late = LplAgent(servers, WorkStore(File(tmp.root, "work2")), FakeEditor(), { "t" })
+        assertEquals("2024", late.nasFolderOf(dir))  // not in its memory: read from the state file
+        val same = LplAgent(servers, work, FakeEditor(), { "t" })
+        same.notePlace(o, listOf(11), "Grecia/Athens/Bnw/02")
+        work.save(r.copy(place = "Grecia/Athens/Bnw/02"))
+        val fresh = LplAgent(servers, WorkStore(File(tmp.root, "work")), FakeEditor(), { "t" })
+        assertEquals("Grecia/Athens/Bnw/02", fresh.nasFolderOf(dir))
+    }
+
+    @Test
     fun everyChangeOfPlaceOrFolderTicksSoTheLibraryScansAgain() = runBlocking {
         var ticks = 0
         val job = kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Unconfined) { agent.foldersChanged.collect { ticks++ } }

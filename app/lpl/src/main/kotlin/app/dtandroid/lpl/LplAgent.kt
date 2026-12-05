@@ -818,7 +818,9 @@ class LplAgent(
      */
     fun nasFolderOf(dir: File): String? {
         val id = dir.name.toLongOrNull() ?: return null
-        val r = _photos.value.firstOrNull { it.id == id && it.server.key == dir.parentFile?.name } ?: return null
+        // P9e: the record in memory, else what the photo's state file says (the agent may not hold it yet, or under another key)
+        val r = _photos.value.firstOrNull { it.id == id && it.server.key == dir.parentFile?.name }
+            ?: work.readState(dir)?.takeIf { it.id == id } ?: return null
         return r.place ?: r.nasDir?.ifEmpty { r.server.host }
     }
 

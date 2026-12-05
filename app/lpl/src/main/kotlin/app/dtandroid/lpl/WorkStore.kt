@@ -112,6 +112,11 @@ class WorkStore(val root: File) {
 
     fun loadAll(): List<PhotoRecord> = load().records
 
+    /** P9e: the state written in the photo folder [dir] (`<root>/<server key>/<id>`), whatever the agent holds in memory; null when none. */
+    fun readState(dir: File): PhotoRecord? = runCatching {
+        readWhole(File(dir, "state.json"))?.let { b -> decode(json.parseToJsonElement(b.decodeToString()) as JsonObject) }
+    }.getOrNull()
+
     /** Write the photo's state (whole, atomically). Throws [java.io.IOException] when it cannot be written. */
     fun save(r: PhotoRecord) {
         atomicWrite(stateFile(r.server, r.id), encode(r).toString().toByteArray())
