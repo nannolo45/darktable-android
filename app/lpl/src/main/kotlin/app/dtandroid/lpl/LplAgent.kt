@@ -261,7 +261,7 @@ class LplAgent(
      * Store [r]. P9e: its place is the held record's (only [notePlace] changes it: a copy made before a long download must not
      * bring back an older place); a NAS folder is never forgotten.
      */
-    private fun put(r: PhotoRecord) { mutate(r.server, r.id) { cur -> if (cur == null) r else r.copy(place = cur.place, nasDir = r.nasDir ?: cur.nasDir) } }
+    private fun put(r: PhotoRecord) { mutate(r.server, r.id) { cur -> if (cur == null) r else r.copy(place = cur.place, lastSend = cur.lastSend ?: r.lastSend, nasDir = r.nasDir ?: cur.nasDir) } }
 
     private fun requireAdded(o: ServerOrigin) {
         if (servers.get(o) == null) throw ServerNotAddedException(o)
@@ -359,7 +359,8 @@ class LplAgent(
             // new photo, or the original on the NAS changed: a partial file of the old one is useless
             r?.let { old -> work.part(old).delete(); File(work.part(old).path + ".etag").delete() }
             r = PhotoRecord(origin, id, name, co.size, co.mtime, co.serverTime, PhotoStatus.DOWNLOADING,
-                added = held?.added ?: nextAdded(), nasDir = co.nasDir ?: held?.nasDir, place = pendingPlaces.remove(origin to id) ?: held?.place)
+                added = held?.added ?: nextAdded(), nasDir = co.nasDir ?: held?.nasDir, place = pendingPlaces.remove(origin to id) ?: held?.place,
+                lastSend = pendingSends.remove(origin to id) ?: held?.lastSend)
         } else {
             r = r.copy(status = PhotoStatus.DOWNLOADING, error = "", nasDir = co.nasDir ?: r.nasDir)
         }
@@ -830,16 +831,33 @@ class LplAgent(
 
     private val pendingPlaces = java.util.concurrent.ConcurrentHashMap<Pair<ServerOrigin, Long>, String>()
 
+    private val pendingSends = java.util.concurrent.ConcurrentHashMap<Pair<ServerOrigin, Long>, SendNote>()
+
     /**
-     * Brief P9d (R21): the photos were sent from [place] (a job's or a link's): the latest send wins. Photos held get it now;
-     * the others when they arrive. Null = the send named no place: an earlier place is dropped, the photo shows its NAS folder
-     * (P9e: the owner's rule, "latest send wins; without a place the NAS folder").
+     * Brief P9d (R21): the photos were sent from [place] (a job's or a link's): the latest send with a place wins. Photos held
+     * get it now; the others when they arrive. P9g: null = the send named no place (an older server, a tag list, a link
+     * without one): the place the photo has is kept (P9e dropped it, and a send that lost its place on the way then refiled
+     * a whole strip under its NAS folder). [from] ("job 41", "link") and the time are kept for the image information.
      */
-    fun notePlace(origin: ServerOrigin, ids: List<Long>, place: String?) {
+    fun notePlace(origin: ServerOrigin, ids: List<Long>, place: String?, from: String = "link") {
+        val note = SendNote(System.currentTimeMillis(), from, place != null)
         for (id in ids) {
-            if (record(origin, id) == null) { if (place == null) pendingPlaces.remove(origin to id) else pendingPlaces[origin to id] = place }
-            else mutate(origin, id) { cur -> cur?.takeIf { it.place != place }?.copy(place = place) }
+            if (record(origin, id) == null) {
+                if (place != null) pendingPlaces[origin to id] = place
+                pendingSends[origin to id] = note
+            } else mutate(origin, id) { cur -> cur?.copy(place = place ?: cur.place, lastSend = note) }
         }
+    }
+
+    /** P9g: the image information's line about the place of the photo held in [dir]: "place: … · last send: …". */
+    fun sendNoteOf(dir: File): String? {
+        val id = dir.name.toLongOrNull() ?: return null
+        val r = _photos.value.firstOrNull { it.id == id && it.server.key == dir.parentFile?.name }
+            ?: work.readState(dir)?.takeIf { it.id == id } ?: return null
+        val s = r.lastSend
+        val last = if (s == null) "none recorded" else
+            java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(s.at)) + ", from ${s.from}, place given: ${if (s.placeGiven) "yes" else "no"}"
+        return "place: ${r.place ?: "none"} · last send: $last"
     }
 
     private fun failed(r: PhotoRecord, e: LplException): SyncOutcome {
@@ -1235,7 +1253,7 @@ class LplAgent(
         if (ranJobs.state(origin, job.id) == TransferState.STOPPED && !transfers.holds(origin, job.id)) {
             reportStopped(origin, job); return@withContext EditOutcome(TransferState.STOPPED, emptyList())
         }
-        notePlace(origin, ids, job.place)
+        notePlace(origin, ids, job.place, from = "job ${job.id}")
         transfers.receive(origin, job.id, ids)
         if (!transfers.begin(origin, job.id)) { finishJob(origin, job, TransferState.STOPPED); return@withContext EditOutcome(TransferState.STOPPED, emptyList()) }
         val stop = { transfers.shouldStop(origin, job.id) }

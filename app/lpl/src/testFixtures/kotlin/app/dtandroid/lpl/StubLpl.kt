@@ -56,7 +56,9 @@ class StubLpl(port: Int = 0) : AutoCloseable {
     /** R17: one version on the server: its XMP, when the server first got it, and its preview. */
     class Ver(@Volatile var xmp: ByteArray, val created: Double, @Volatile var name: String = "", @Volatile var preview: ByteArray? = null, @Volatile var posts: Int = 0)
 
-    class JobRec(val id: Long, val agentId: String?, val kind: String, val ids: List<Long>, val all: Boolean = false, val open: Boolean? = null) {
+    class JobRec(val id: Long, val agentId: String?, val kind: String, val ids: List<Long>, val all: Boolean = false, val open: Boolean? = null,
+                 /** P9g: the payload exactly as a real LPL handed it out (JSON text); null = built from ids/all/open */
+                 val rawPayload: String? = null) {
         @Volatile var status = "queued"
         /** brief P2k: the body of the `done` call that ended it */
         @Volatile var doneBody: String? = null
@@ -182,6 +184,10 @@ class StubLpl(port: Int = 0) : AutoCloseable {
 
     fun queueJob(agentId: String?, kind: String, ids: List<Long>, all: Boolean = false, open: Boolean? = null): JobRec =
         JobRec(jobSeq.incrementAndGet(), agentId, kind, ids, all, open).also { jobs += it }
+
+    /** P9g: a job whose payload is the JSON text a real LightPhotoLibrary handed out (captured by web/tests/place-e2e-check.py). */
+    fun queueRawJob(agentId: String?, kind: String, payload: String): JobRec =
+        JobRec(jobSeq.incrementAndGet(), agentId, kind, emptyList(), rawPayload = payload).also { jobs += it }
 
     fun seen(method: String, prefix: String) = synchronized(seen) { seen.filter { it.method == method && it.path.startsWith(prefix) } }
 
@@ -437,7 +443,7 @@ class StubLpl(port: Int = 0) : AutoCloseable {
             jobs.filter { it.status == "queued" && (it.agentId == id || (os != "android" && it.agentId == null)) }.onEach { it.status = "taken" }
         }
         val js = mine.joinToString(",") { j ->
-            val payload = if (j.all) """{"all":true}""" else """{"ids":[${j.ids.joinToString(",")}]${j.open?.let { ",\"open\":$it" } ?: ""}}"""
+            val payload = j.rawPayload ?: if (j.all) """{"all":true}""" else """{"ids":[${j.ids.joinToString(",")}]${j.open?.let { ",\"open\":$it" } ?: ""}}"""
             """{"id":${j.id},"kind":"${j.kind}","payload":$payload}"""
         }
         val cancel = if (batch) ""","cancel":{"jobs":[${synchronized(cancelJobs) { cancelJobs.joinToString(",") }}],"photos":[${synchronized(cancelPhotos) { cancelPhotos.joinToString(",") }}]}""" else ""

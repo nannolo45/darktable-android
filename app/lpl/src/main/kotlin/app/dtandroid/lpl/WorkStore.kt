@@ -55,6 +55,8 @@ data class PhotoRecord(
     val nasDir: String? = null,
     /** brief P9d (R21): where the photo was last sent from in LightPhotoLibrary (`Grecia/Athens/Bnw/02`); null = never sent with a place */
     val place: String? = null,
+    /** P9g: the last send of the photo to this phone (job or link), for the image information; null = none recorded */
+    val lastSend: SendNote? = null,
 ) {
     val key get() = server to id
 
@@ -147,6 +149,7 @@ class WorkStore(val root: File) {
         if (r.cover != 0) put("cover", r.cover)
         r.nasDir?.let { put("nas_dir", it) }
         r.place?.let { put("place", it) }
+        r.lastSend?.let { n -> put("last_send", buildJsonObject { put("at", n.at); put("from", n.from); put("place_given", n.placeGiven) }) }
         if (r.versions.isNotEmpty()) put("versions", kotlinx.serialization.json.buildJsonArray {
             for (v in r.versions) add(buildJsonObject {
                 put("n", v.n); put("synced_hash", v.syncedHash); put("read_only", v.readOnly); put("preview_pending", v.previewPending); if (v.posting) put("posting", true)
@@ -178,6 +181,7 @@ class WorkStore(val root: File) {
             cover = o["cover"].long()?.toInt() ?: 0,
             nasDir = o["nas_dir"].str(),
             place = o["place"].str(),
+            lastSend = (o["last_send"] as? JsonObject)?.let { n -> SendNote(n["at"].long() ?: 0, n["from"].str() ?: "?", n["place_given"].bool() ?: false) },
         )
     }
 
@@ -205,3 +209,6 @@ class WorkStore(val root: File) {
         fun sha256(f: File): String = if (f.isFile) sha256(f.readBytes()) else ""
     }
 }
+
+/** P9g: one send of a photo to this phone: when (ms), from what ("job 41", "link"), and whether it named a place. */
+data class SendNote(val at: Long, val from: String, val placeGiven: Boolean)

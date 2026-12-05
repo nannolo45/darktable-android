@@ -186,8 +186,11 @@ class LplVm(private val vm: AppViewModel) {
     /**
      * Open the hand-off's start photo in the darkroom with the others as filmstrip, in LPL's order. A
      * server the user has not added is not contacted: the screen explains and offers to add it.
+     * P9g: [fromLink] = a hand-off link from LightPhotoLibrary: a send, whose place (R21) is noted. A hand-off the app makes
+     * itself (photos of a job that arrived, a photo opened from the list) is not a send: it never touches the place. Before
+     * P9g it noted its own empty place, which dropped the job's place a moment after the job had set it.
      */
-    fun startHandOff(h: HandOff, request: LplLocal.OpenRequest? = null) {
+    fun startHandOff(h: HandOff, request: LplLocal.OpenRequest? = null, fromLink: Boolean = request == null) {
         if (servers.get(h.server) == null) {
             request?.done?.complete(false)
             _handOff.value = HandOffUi.UnknownServer(h)
@@ -196,7 +199,7 @@ class LplVm(private val vm: AppViewModel) {
         }
         pendingRequest?.done?.complete(false)
         pendingRequest = request
-        agent.notePlace(h.server, h.ids, h.place)
+        if (fromLink) agent.notePlace(h.server, h.ids, h.place, from = "link")
         val startName = agent.knownName(h.server, h.start) ?: "photo ${h.start}"
         _handOff.value = HandOffUi.Fetching(h, startName, "asking LightPhotoLibrary for the photo…")
         vm.show(Screen.HANDOFF)
@@ -286,7 +289,7 @@ class LplVm(private val vm: AppViewModel) {
                 vm.controller.start(Series("LightPhotoLibrary", ids.map { LplLocal.itemFor(r.server, it) }), ids.indexOf(r.id), filmstrip = true)
             }
         } else {
-            startHandOff(h)
+            startHandOff(h, fromLink = false)
         }
     }
 

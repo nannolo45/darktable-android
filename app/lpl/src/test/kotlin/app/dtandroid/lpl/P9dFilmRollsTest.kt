@@ -97,7 +97,7 @@ class P9dFilmRollsTest {
     }
 
     @Test
-    fun theLatestSendDecidesAndAnUnplacedSendShowsTheNasFolder() = runBlocking {
+    fun theLatestSendWithAPlaceDecidesAndAnUnplacedSendKeepsIt() = runBlocking {
         // sent before the photo is on the phone: kept until it arrives
         agent.notePlace(o, listOf(11), "Grecia/Athens/Bnw/02")
         val r = agent.take(o, 11)
@@ -107,10 +107,10 @@ class P9dFilmRollsTest {
         // sent again from another place: the latest wins
         agent.notePlace(o, listOf(11), "2026/2026-11-28_Safelight")
         assertEquals("2026/2026-11-28_Safelight", agent.nasFolderOf(work.folder(o, 11)))
-        // P9e: the latest send named no place: the NAS folder again
+        // P9g (rule of P9e reverted): a send that named no place keeps the place the photo has
         agent.notePlace(o, listOf(11), null)
-        assertNull(agent.record(o, 11)!!.place)
-        assertEquals("2024", agent.nasFolderOf(work.folder(o, 11)))
+        assertEquals("2026/2026-11-28_Safelight", agent.record(o, 11)!!.place)
+        assertEquals("2026/2026-11-28_Safelight", agent.nasFolderOf(work.folder(o, 11)))
         agent.notePlace(o, listOf(11), "2026/2026-11-28_Safelight")
         // the files did not move
         assertEquals(true, work.raw(agent.record(o, 11)!!).isFile)

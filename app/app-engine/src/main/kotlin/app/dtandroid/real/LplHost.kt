@@ -68,6 +68,9 @@ interface LplHost {
     /** Brief P9d: the NAS folder of the LPL photo held in this directory (null = unknown); the lighttable shows it as folder and film roll. */
     fun nasFolderOf(dir: File): String?
 
+    /** P9g: the image information's diagnostic line of the LPL photo held in this directory ("place: … · last send: …"). */
+    fun sendNoteOf(dir: File): String?
+
     /** Brief P9e: ticks when an LPL photo's folder (place or NAS folder) changed or a photo arrived: the library scans its LPL rows again. */
     val foldersChanged: kotlinx.coroutines.flow.Flow<Unit>
 

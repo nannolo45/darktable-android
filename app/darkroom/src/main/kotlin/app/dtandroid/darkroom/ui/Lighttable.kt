@@ -496,16 +496,11 @@ private const val SNACKBAR_MS = 4000L
 @Composable
 private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, openSheet: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
     val c = DtTheme.colors
-    val n = ui.selection.size
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.lighttableHeader).padding(horizontal = DtTheme.space.s1),
         verticalAlignment = Alignment.CenterVertically) {
-        if (ui.sel.multiActive) {
-            // brief P8j item 4 (as LightPhotoLibrary's phone selection): only ✕ (leave multi-select) and "n selected"; the
-            // actions on the selection are in the bottom bar (ActionBar)
-            DtIconButton(DtIcon.Close, "done", c.text, { ui.sel.done().let { a.onSelect(it.keys, it.multi) } })
-            DtText("$n selected", DtTheme.type.title, c.textStrong, Modifier.weight(1f).padding(start = DtTheme.space.s2)
-                .semantics { contentDescription = "selection count $n" }, maxLines = 1)
-        } else {
+        // P9g (owner, as LightPhotoLibrary): every selection command is in the bottom bar (ActionBar: ✕, the count and the
+        // actions); the header stays as it is while photos are selected
+        run {
             if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) })
             // brief P8d item 10: the current view in the accent (the shared tab mark)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -515,7 +510,7 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, openSh
             }
             DtIconButton(DtIcon.Settings, "settings", c.text, a.onSettings)
         }
-        if (!wide && !ui.sel.multiActive) DtIconButton(DtIcon.ImageInfo, "right panel", if (ui.rightOpen) c.accent else c.text, { a.onRight(!ui.rightOpen) })
+        if (!wide) DtIconButton(DtIcon.ImageInfo, "right panel", if (ui.rightOpen) c.accent else c.text, { a.onRight(!ui.rightOpen) })
     }
 }
 
@@ -742,7 +737,8 @@ private fun RowScope.BarTab(icon: DtIcon, label: String, description: String, on
 @Composable
 private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, perRowOpen: Boolean, onPerRow: (Boolean) -> Unit,
                       confirmDelete: (List<LibraryImage>) -> Unit = {}) {
-    if (ui.sel.multiActive && ui.selection.isNotEmpty()) { ActionBar(ui, a, open, confirmDelete); return }
+    // P9g: a photo selected by a single tap shows the actions at once (not only in multi-select)
+    if (ui.selection.isNotEmpty()) { ActionBar(ui, a, open, confirmDelete); return }
     val c = DtTheme.colors
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "lighttable bottom bar" }) {
         Divider()
@@ -777,9 +773,17 @@ private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
 @Composable
 private fun ActionBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
     val chosen = ui.rows.filter { it.key in ui.selection }
+    val c = DtTheme.colors
+    val n = ui.selection.size
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "selection action bar" }) {
         Divider()
+        // P9g: the count where the summary line is (the header no longer changes while photos are selected)
+        DtText("$n selected", DtTheme.type.small, c.textStrong,
+            Modifier.fillMaxWidth().padding(start = DtTheme.space.page, end = DtTheme.space.page, top = DtTheme.space.s1)
+                .semantics { contentDescription = "selection count $n" }, maxLines = 1)
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.bottomTabs).padding(horizontal = DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically) {
+            // P9g (owner): ✕ clears the selection, here with the other selection commands (it ends multi-select too)
+            BarTab(DtIcon.Close, "clear", "done", { ui.sel.done().let { a.onSelect(it.keys, it.multi) } })
             BarTab(DtIcon.Favorite, "rating & tags", "rating and tags of the selection", { chosen.firstOrNull()?.let { open(LtSheet.Quick(it.key)) } },
                 enabled = chosen.isNotEmpty())
             BarTab(DtIcon.Trash, "delete…", "delete the selection", { confirmDelete(chosen) }, enabled = chosen.isNotEmpty(), destructive = true)
@@ -1394,6 +1398,11 @@ private fun InfoModule(img: LibraryImage?) {
     }
 }
 
+/** P9g: the app's diagnostic line about an LPL photo's place, by the folder it is held in (set by the app; none = no line). */
+object LplSendInfo {
+    @Volatile var of: (java.io.File) -> String? = { null }
+}
+
 /** P9f: desktop's image information fields of a photo: film roll, folders (the LPL place or NAS folder for LPL photos), paths, EXIF, dates, rating, labels, tags. */
 internal fun infoRows(img: LibraryImage): List<Pair<String, String?>> {
     fun f(v: Double?, fmt: String) = v?.let { String.format(Locale.ROOT, fmt, it) }
@@ -1406,12 +1415,14 @@ internal fun infoRows(img: LibraryImage): List<Pair<String, String?>> {
         "filmroll" to img.rollFolder.substringAfterLast('/'), "filename" to img.fileName, "version" to "${img.version}",
         "folder" to img.rollFolder,
         (if (lpl) "LPL place / NAS folder" else "source") to (if (lpl) img.nasFolder ?: "(not known yet)" else "phone folder"),
+        // P9g: what the phone knows of the photo's place and its last send (null for other photos: the row is left out)
+        "LPL send" to (if (lpl) runCatching { LplSendInfo.of(java.io.File(img.folder)) }.getOrNull() ?: "place: none · last send: none recorded" else null),
         "path on phone" to img.folder, "full path" to img.path,
         "datetime" to img.dateTaken, "file modified" to date(img.fileMtime), "camera" to img.camera, "lens" to img.lens, "aperture" to f(img.aperture, "f/%.1f"),
         "exposure" to exposure, "focal length" to f(img.focalLength, "%.0f mm"), "ISO" to img.iso?.toString(),
         "width" to img.width?.toString(), "height" to img.height?.toString(), "rating" to rating, "color labels" to labels,
         "title" to img.title, "description" to img.description, "tags" to img.tags.joinToString(", ").ifEmpty { null },
-    )
+    ).filterNot { it.first == "LPL send" && it.second == null }
 }
 
 /**
@@ -1663,6 +1674,8 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
         LtSheet.SelectionMenu -> Sheet("${ui.selection.size} selected", close, maxW) {
             val all = ui.rows.map { it.key }
             val chosen = ui.rows.filter { it.key in ui.selection }
+            // P9g: from a photo selected by a tap: multi-select, keeping it (the "n selected" tab is gone while photos are selected)
+            if (!ui.sel.multiActive) SheetItem("select more", true) { ui.sel.enterMulti().let { a.onSelect(it.keys, it.multi) }; close() }
             SheetItem("select all", ui.selection.size < all.size) { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) }; close() }
             // none: multi-select ends with the last photo, the tab bar comes back
             SheetItem("select none", ui.selection.isNotEmpty()) { a.onSelect(emptySet(), false); close() }

@@ -158,6 +158,18 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithContentDescription("photo IMG_0003.CR2").performTouchInput { longClick() }
         compose.onNodeWithContentDescription("quick rating").assertExists()
         compose.onNodeWithText("close").performClick()
+        // P9g: a selected photo shows the action bar (not the tab bar); its ✕ clears the selection
+        compose.onNodeWithContentDescription("done").performClick()
+        compose.waitForIdle()
+        assertEquals(emptySet<String>(), selection)
+    }
+
+    /** the tab bar without a selection (P9g: with one, the action bar takes its place) */
+    @Test fun toolbarWithoutSelection() {
+        var columns = 0
+        var filters: Filters? = null
+        val a = LighttableActions(onColumns = { columns = it }, onFilters = { filters = it })
+        shot(DtTokens.load(), "phone-darktable-p8a2-07b-toolbar", base.copy(selection = emptySet()), a)
         // brief P8g: "n / row" opens a small − n + popup
         compose.onNodeWithContentDescription("columns 4").performClick()
         compose.onNodeWithText("+").performClick()

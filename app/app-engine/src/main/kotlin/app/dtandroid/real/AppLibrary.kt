@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.darkroom.ui.LplSendInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -46,6 +47,8 @@ object AppLibrary {
     /** Where a folder's sidecars go: next to the photos (darktable's way, the default), else a folder of the app's. */
     fun sidecarFolder(dir: File): File =
         if (AppHost.settings.values.value.writeXmpNextToPhoto) dir else File(sidecars, hash(dir.path))
+
+    init { LplSendInfo.of = { Lpl.host.sendNoteOf(it) } }
 
     val scanner: LibraryScanner by lazy { LibraryScanner(index, AndroidExif, sidecarFolder = ::sidecarFolder,
         rawOnly = { AppHost.settings.values.value.ignoreNonRaw }, nasFolderOf = { Lpl.host.nasFolderOf(it) }) }
