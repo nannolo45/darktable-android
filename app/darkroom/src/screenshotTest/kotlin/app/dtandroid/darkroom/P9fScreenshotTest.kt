@@ -48,16 +48,12 @@ class P9fScreenshotTest : P8a2LighttableBase() {
 
     private fun shot(name: String) { compose.waitForIdle(); compose.onRoot().captureRoboImage(File(outDir, "$name.png").path) }
 
-    @Test fun aSinglyTappedPhotoShowsInTheSelectTabAndEntersMultiSelect() {
+    // P9g: a photo selected by a tap shows the action bar at once (P9gSelectionBarTest); "select more" is in its menu
+    @Test fun aSinglyTappedPhotoShowsTheActionBar() {
         setUp(selection = setOf(rows[2].key))
         compose.onNodeWithText("1 selected").assertExists()
-        compose.onNodeWithContentDescription("1 selected, select more").assertExists()
-        shot("phone-p9f-01-one-selected-tab")
-        compose.onNodeWithContentDescription("1 selected, select more").performClick()
-        compose.waitForIdle()
-        assertEquals(setOf(rows[2].key), ui.selection); assertEquals(true, ui.multiSelect)
         compose.onNodeWithContentDescription("selection action bar").assertExists()
-        shot("phone-p9f-02-multi-keeps-photo")
+        shot("phone-p9f-01-one-selected-tab")
     }
 
     @Test fun noSelectionKeepsTheSelectTab() {

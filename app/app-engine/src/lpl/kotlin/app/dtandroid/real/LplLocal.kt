@@ -537,7 +537,7 @@ object LplLocal {
                     _openRequests.tryEmit(OpenRequest(origin, r.toOpen, true, CompletableDeferred()))
                 }
                 return
-            } else { agent.notePlace(origin, agent.jobIds(origin, job).distinct(), job.place); openOrEdit(origin, job) }
+            } else { agent.notePlace(origin, agent.jobIds(origin, job).distinct(), job.place, from = "job ${job.id}"); openOrEdit(origin, job) }
             "open" -> openOrEdit(origin, job)
             else -> false
         }

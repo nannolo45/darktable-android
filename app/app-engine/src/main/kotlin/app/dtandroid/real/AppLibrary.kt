@@ -47,6 +47,8 @@ object AppLibrary {
     fun sidecarFolder(dir: File): File =
         if (AppHost.settings.values.value.writeXmpNextToPhoto) dir else File(sidecars, hash(dir.path))
 
+    init { app.dtandroid.darkroom.ui.LplSendInfo.of = { Lpl.host.sendNoteOf(it) } }
+
     val scanner: LibraryScanner by lazy { LibraryScanner(index, AndroidExif, sidecarFolder = ::sidecarFolder,
         rawOnly = { AppHost.settings.values.value.ignoreNonRaw }, nasFolderOf = { Lpl.host.nasFolderOf(it) }) }
 
