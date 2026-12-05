@@ -336,6 +336,10 @@ internal fun ImageInformation(s: DarkroomState) {
     val rows = listOfNotNull(
         "filename" to (s.current?.fileName ?: ""),
         "series" to s.series.name,
+        s.current?.let { "version" to "${it.version}" },
+        s.current?.let { c -> java.io.File(c.rawPath).parentFile?.let { "film roll" to it.name } },
+        s.current?.let { c -> java.io.File(c.rawPath).parentFile?.let { "folder" to it.path } },
+        s.current?.let { "full path" to it.rawPath },
         e?.let { "camera" to cameraName(it) },
         e?.let { "lens" to it.lens },
         e?.let { "exposure" to exifLine(it, withCamera = false) },

@@ -392,6 +392,8 @@ private sealed interface LtSheet {
     /** brief P8f item 5: the long-press sheet of a photo */
     data class Quick(val key: String) : LtSheet
     data object Confirm : LtSheet
+    /** P9f: the image information sheet of a photo (desktop's module) */
+    data class Info(val key: String) : LtSheet
     /** a new tag for [keys] (the long-press sheet's photos), else for what the right panel acts on */
     data class NewTag(val keys: Set<String>? = null) : LtSheet
     data object NewStyle : LtSheet
@@ -756,9 +758,12 @@ private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
             BarTab(DtIcon.PerRow, "${ui.columns} / row", if (list) "per row, grid only" else "columns ${ui.columns}",
                 { onPerRow(!perRowOpen) }, enabled = !list)
             // brief P8h item 5: multi-select from the bar (a long press on a photo still works)
+            // P9f: a photo selected by a tap shows in the tab ("1 selected", accent); a tap on it enters multi-select, keeping it
             val multi = ui.sel.multiActive
-            BarTab(DtIcon.Check, "select", if (multi) "end selection" else "select photos",
-                { onPerRow(false); (if (multi) ui.sel.done() else ui.sel.enterMulti()).let { a.onSelect(it.keys, it.multi) } }, accent = multi)
+            val n = ui.selection.size
+            BarTab(DtIcon.Check, if (n > 0 && !multi) "$n selected" else "select",
+                if (multi) "end selection" else if (n > 0) "$n selected, select more" else "select photos",
+                { onPerRow(false); (if (multi) ui.sel.done() else ui.sel.enterMulti()).let { a.onSelect(it.keys, it.multi) } }, accent = multi || n > 0)
         }
     }
 }
@@ -1383,19 +1388,30 @@ private fun FolderRow(n: FolderNode, depth: Int, chosen: String, onChoose: (Stri
 @Composable
 private fun InfoModule(img: LibraryImage?) {
     if (img == null) { Line("tap a photo"); return }
+    for ((k, v) in infoRows(img)) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair)) {
+        DtText(k, DtTheme.type.label, DtTheme.colors.textMuted, Modifier.weight(0.4f))
+        DtText(v ?: "-", DtTheme.type.label, DtTheme.colors.text, Modifier.weight(0.6f), maxLines = 6)
+    }
+}
+
+/** P9f: desktop's image information fields of a photo: film roll, folders (the LPL place or NAS folder for LPL photos), paths, EXIF, dates, rating, labels, tags. */
+internal fun infoRows(img: LibraryImage): List<Pair<String, String?>> {
     fun f(v: Double?, fmt: String) = v?.let { String.format(Locale.ROOT, fmt, it) }
     val exposure = img.exposureTime?.let { if (it < 1.0) "1/${Math.round(1.0 / it)}" else String.format(Locale.ROOT, "%.1f″", it) }
-    val rows = listOf(
+    val lpl = img.source is app.dtandroid.library.PhotoSourceKind.Lpl
+    val rating = when { img.rating < 0 -> "rejected"; img.rating == 0 -> "unstarred"; else -> "${img.rating}★" }
+    val labels = LABEL_NAMES.filterIndexed { i, _ -> img.colorLabels and (1 shl i) != 0 }.joinToString(", ").ifEmpty { null }
+    fun date(ms: Long) = if (ms > 0) java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(java.util.Date(ms)) else null
+    return listOf(
         "filmroll" to img.rollFolder.substringAfterLast('/'), "filename" to img.fileName, "version" to "${img.version}",
-        "datetime" to img.dateTaken, "camera" to img.camera, "lens" to img.lens, "aperture" to f(img.aperture, "f/%.1f"),
+        "folder" to img.rollFolder,
+        (if (lpl) "LPL place / NAS folder" else "source") to (if (lpl) img.nasFolder ?: "(not known yet)" else "phone folder"),
+        "path on phone" to img.folder, "full path" to img.path,
+        "datetime" to img.dateTaken, "file modified" to date(img.fileMtime), "camera" to img.camera, "lens" to img.lens, "aperture" to f(img.aperture, "f/%.1f"),
         "exposure" to exposure, "focal length" to f(img.focalLength, "%.0f mm"), "ISO" to img.iso?.toString(),
-        "width" to img.width?.toString(), "height" to img.height?.toString(), "title" to img.title, "description" to img.description,
-        "tags" to img.tags.joinToString(", ").ifEmpty { null },
+        "width" to img.width?.toString(), "height" to img.height?.toString(), "rating" to rating, "color labels" to labels,
+        "title" to img.title, "description" to img.description, "tags" to img.tags.joinToString(", ").ifEmpty { null },
     )
-    for ((k, v) in rows) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair)) {
-        DtText(k, DtTheme.type.label, DtTheme.colors.textMuted, Modifier.weight(0.4f))
-        DtText(v ?: "-", DtTheme.type.label, DtTheme.colors.text, Modifier.weight(0.6f), maxLines = 3)
-    }
 }
 
 /**
@@ -1425,6 +1441,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             GridButton("invert selection") { select(ui.sel.invert(all)) },
                             // desktop's "select film roll": every photo of the acted-on photos' folders
                             GridButton("select film roll", act.isNotEmpty()) { selectKeys(ui.rows.filter { it.rollFolder in rolls }.map { it.key }.toSet()) },
+                            GridButton("image information", act.size == 1) { act.singleOrNull()?.let { open(LtSheet.Info(it.key)) } },
                             GridButton("select untouched", ui.rows.any { !it.edited }) { selectKeys(ui.rows.filter { !it.edited }.map { it.key }.toSet()) },
                         ))
                     }
@@ -1638,6 +1655,9 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             }
         }
         is LtSheet.Quick -> ui.rows.firstOrNull { it.key == s.key }?.let { QuickSheet(it, ui, a, open, close) }
+        is LtSheet.Info -> Sheet("image information", close, maxW) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).semantics { contentDescription = "image information" }) { InfoModule(ui.rows.firstOrNull { it.key == s.key }) }
+        }
         // brief P8i item 2: the ⋮ of the "n selected" header while a long press selects
         // brief P8j item 4: the action bar's "more"
         LtSheet.SelectionMenu -> Sheet("${ui.selection.size} selected", close, maxW) {
@@ -1646,6 +1666,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             SheetItem("select all", ui.selection.size < all.size) { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) }; close() }
             // none: multi-select ends with the last photo, the tab bar comes back
             SheetItem("select none", ui.selection.isNotEmpty()) { a.onSelect(emptySet(), false); close() }
+            SheetItem("image information", chosen.size == 1) { chosen.singleOrNull()?.let { open(LtSheet.Info(it.key)) } }
             SheetItem("invert selection", all.isNotEmpty()) { ui.sel.invert(all).let { a.onSelect(it.keys, it.multi) }; close() }
             SheetItem("actions on selection…", true) {
                 close()
@@ -1853,6 +1874,7 @@ private fun BoxScope.QuickSheet(photo: LibraryImage, ui: LighttableUi, a: Lightt
             // brief P8i item 3: "select more" (the photo is already the one acted on; this starts multi-select)
             DtTextButton("select more", { ui.sel.enterMulti(photo.key).let { a.onSelect(it.keys, it.multi) }; close() },
                 Modifier.weight(1f).semantics { contentDescription = "select ${photo.fileName}" })
+            DtTextButton("info", { open(LtSheet.Info(photo.key)) }, Modifier.weight(1f).semantics { contentDescription = "image information of ${photo.fileName}" })
             DtTextButton("open", { close(); ui.sel.doubleTap(photo.key).first.let { a.onSelect(it.keys, it.multi) }; a.onOpen(photo) },
                 Modifier.weight(1f), enabled = !ui.sel.multiActive)
         }
