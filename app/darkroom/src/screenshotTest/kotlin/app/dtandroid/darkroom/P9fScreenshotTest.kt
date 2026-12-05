@@ -70,7 +70,7 @@ class P9fScreenshotTest : P8a2LighttableBase() {
         setUp()
         compose.onNodeWithContentDescription("photo IMG_0003.CR2").performTouchInput { longClick() }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("image information of IMG_0003.CR2").performClick()
+        compose.onNodeWithText("info").performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription("image information").assertExists()
         compose.onNodeWithText("full path").assertExists()
