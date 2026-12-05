@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.dtandroid.lpl.P6jSharedTimingTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T00:02:13.581Z" hostname="ip-10-0-138-244" time="8.001">
+  <properties/>
+  <testcase name="twoHundredItems" classname="app.dtandroid.lpl.P6jSharedTimingTest" time="8.001"/>
+  <system-out><![CDATA[P6J_TIMING cores=4 arch=amd64
+P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=507 per_item_ms=2.54
+P6J_TIMING items=200 parallel=1 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=400 per_item_ms=2.00
+P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=true book_bytes=96227 total_ms=253 per_item_ms=1.27
+P6J_TIMING items=200 parallel=4 delay_ms=0 book_on_disk=false book_bytes=0 total_ms=81 per_item_ms=0.41
+P6J_TIMING items=200 parallel=1 delay_ms=20 book_on_disk=true book_bytes=96226 total_ms=4348 per_item_ms=21.74
+P6J_TIMING items=200 parallel=4 delay_ms=20 book_on_disk=true book_bytes=96227 total_ms=1241 per_item_ms=6.21
+P6J_TIMING items=200 parallel=4 delay_ms=20 book_on_disk=false book_bytes=0 total_ms=1070 per_item_ms=5.35
+P6J_TIMING speedup_0ms=1.58 speedup_20ms=3.50
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
