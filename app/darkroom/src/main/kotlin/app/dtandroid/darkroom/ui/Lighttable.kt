@@ -1656,7 +1656,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
         }
         is LtSheet.Quick -> ui.rows.firstOrNull { it.key == s.key }?.let { QuickSheet(it, ui, a, open, close) }
         is LtSheet.Info -> Sheet("image information", close, maxW) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).semantics { contentDescription = "image information" }) { InfoModule(ui.rows.firstOrNull { it.key == s.key }) }
+            Column(Modifier.fillMaxWidth().semantics { contentDescription = "image information" }) { InfoModule(ui.rows.firstOrNull { it.key == s.key }) }
         }
         // brief P8i item 2: the ⋮ of the "n selected" header while a long press selects
         // brief P8j item 4: the action bar's "more"

@@ -36,8 +36,8 @@ import java.io.File
 class P9fScreenshotTest : P8a2LighttableBase() {
     private var ui by mutableStateOf(base)
 
-    private fun setUp(tokens: DtTokens = DtTokens.load(), selection: Set<String> = emptySet()) {
-        ui = base.copy(selection = selection, multiSelect = false, rightModules = emptySet())
+    private fun setUp(tokens: DtTokens = DtTokens.load(), selection: Set<String> = emptySet(), longPress: app.dtandroid.darkroom.LongPressAction = app.dtandroid.darkroom.LongPressAction.SELECT) {
+        ui = base.copy(longPress = longPress, selection = selection, multiSelect = false, rightModules = emptySet())
         compose.setContent {
             DtTheme(tokens) {
                 LighttableScreen(ui, LighttableActions(onSelect = { s, m -> ui = ui.copy(selection = s, multiSelect = m) })) { _, m -> Box(m.background(DtTheme.colors.sliderTrack)) }
