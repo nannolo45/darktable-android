@@ -52,7 +52,11 @@ class P9gSelectionBarTest : P8a2LighttableBase() {
     }
 
     private fun shot(name: String) { compose.waitForIdle(); compose.onRoot().captureRoboImage(File(outDir, "$name.png").path) }
-    private fun tap(name: String) { compose.onNodeWithContentDescription("photo $name", substring = true).performClick(); compose.waitForIdle() }
+    // a single tap is told from a double tap after the double-tap wait (as P8a2LighttableScreenshotTest)
+    private fun tap(name: String) {
+        compose.onNodeWithContentDescription("photo $name", substring = true).performClick()
+        compose.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MS); compose.waitForIdle()
+    }
 
     private fun firstTapShowsTheBar(skin: Skin) {
         setUp(skin)

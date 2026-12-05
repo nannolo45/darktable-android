@@ -76,7 +76,6 @@ class P9fScreenshotTest : P8a2LighttableBase() {
 
     @Test fun infoFromTheSelectionMenuForAnLplPhoto() {
         setUp(selection = setOf(rows.last().key))
-        compose.onNodeWithContentDescription("1 selected, select more").performClick()
         compose.onNodeWithContentDescription("more actions on the selection").performClick()
         compose.onNodeWithText("image information").performClick()
         compose.waitForIdle()
