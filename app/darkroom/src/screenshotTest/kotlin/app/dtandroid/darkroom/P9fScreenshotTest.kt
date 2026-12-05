@@ -67,7 +67,7 @@ class P9fScreenshotTest : P8a2LighttableBase() {
     }
 
     @Test fun infoFromTheLongPressSheet() {
-        setUp()
+        setUp(longPress = app.dtandroid.darkroom.LongPressAction.QUICK)
         compose.onNodeWithContentDescription("photo IMG_0003.CR2").performTouchInput { longClick() }
         compose.waitForIdle()
         compose.onNodeWithText("info").performClick()
