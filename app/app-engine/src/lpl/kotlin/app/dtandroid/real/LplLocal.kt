@@ -495,7 +495,7 @@ object LplLocal {
     @Synchronized
     private fun keepJob(origin: ServerOrigin, job: Job) {
         keptJobs.parentFile?.mkdirs()
-        keptJobs.appendText("${origin.url} ${job.id} ${job.kind} ${if (job.all) "all" else job.ids.joinToString(",")} ${if (job.open) "open" else "closed"}\n")
+        keptJobs.appendText(app.dtandroid.lpl.KeptJob.line(origin, job))
     }
 
     /** Jobs kept from the last heartbeat before the app left the foreground. */
@@ -503,14 +503,7 @@ object LplLocal {
     private fun takeKeptJobs(): List<Pair<ServerOrigin, Job>> {
         val f = keptJobs
         if (!f.isFile) return emptyList()
-        val out = f.readLines().mapNotNull { l ->
-            val p = l.split(' ')
-            if (p.size != 4 && p.size != 5) return@mapNotNull null
-            val o = ServerOrigin.parseExact(p[0]) ?: return@mapNotNull null
-            val id = p[1].toLongOrNull() ?: return@mapNotNull null
-            val all = p[3] == "all"
-            o to Job(id, p[2], if (all) emptyList() else p[3].split(',').mapNotNull { it.toLongOrNull() }, all, open = p.getOrNull(4) != "closed")
-        }
+        val out = f.readLines().mapNotNull { app.dtandroid.lpl.KeptJob.parse(it) }
         f.delete()
         return out
     }
