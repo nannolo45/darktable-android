@@ -51,20 +51,6 @@ class P9mItalianScreenshotTest {
     // the schema in Italian is built here and nowhere else: the other tests' schema stays English
     @After fun english() { Dt10n.use("en"); app.dtandroid.darkroom.AppText.clear() }
 
-    /** The texts on screen that do not fit (hasVisualOverflow), by name of the screen; written for the reviewer. */
-    private fun overflow(name: String): List<String> {
-        val nodes = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)).fetchSemanticsNodes()
-        val cut = nodes.mapNotNull { n ->
-            val out = ArrayList<TextLayoutResult>()
-            n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(out)
-            if (out.firstOrNull()?.hasVisualOverflow == true)
-                n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "?"
-            else null
-        }
-        File(outDir, "it-overflow-$name.txt").writeText(cut.joinToString("\n", postfix = "\n"))
-        return cut
-    }
-
     private val ui = SettingsUi(
         prefs = AppPrefs(skin = Skin.DARKTABLE),
         processing = ProcessingUi(gpu = false, gpuNote = "no OpenCL library was found on this phone",
@@ -80,7 +66,7 @@ class P9mItalianScreenshotTest {
         compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(ui, SettingsActions(), initiallyOpen = open) } }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)
-        overflow(name)
+        compose.assertNoCutOff(outDir, name)
     }
 
     @Test fun settingsInterfaceAndLibrary() {
