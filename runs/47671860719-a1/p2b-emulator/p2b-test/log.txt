@@ -1,0 +1,489 @@
+[dt-android] engine unpacked to /data/user/0/app.dtandroid/files/engine
+Fontconfig error: Cannot load default config file: File not found
+darktable 04477d3-dirty [linux x64 sse2 release]
+Copyright (C) 2012-2026 Johannes Hanika and other contributors.
+
+Compile options:
+  Exiv2                  -> 0.28.9
+  Lensfun                -> 0.3.4
+  OpenMP                 -> ENABLED
+  OpenCL                 -> ENABLED
+  OpenCV                 -> DISABLED - HDR bracket auto-alignment is NOT available
+  Lua                    -> DISABLED
+  Colord                 -> DISABLED
+  Wayland color mgmt     -> DISABLED
+  gPhoto2                -> DISABLED - Camera tethering is NOT available
+  OSMGpsMap              -> DISABLED - Map view is NOT available
+  GMIC                   -> DISABLED - Compressed LUTs are NOT supported
+  GraphicsMagick         -> DISABLED
+  ImageMagick            -> DISABLED
+  libavif                -> DISABLED
+  libheif                -> DISABLED
+  libjxl                 -> DISABLED
+  LibRaw                 -> ENABLED  - Version 0.23.0-Snapshot202611
+  OpenJPEG               -> DISABLED
+  OpenEXR                -> DISABLED
+  WebP                   -> DISABLED
+  AI                     -> DISABLED
+
+See https://www.darktable.org/resources/ for detailed documentation.
+See https://github.com/darktable-org/darktable/issues/new/choose to report bugs.
+
+     0.0022 [g_realpath] path lookup '/system/bin/../share/locale' fails with: 'No such file or directory'
+     0.0022 opendir '/system/bin/../share/locale' fails with: 'No such file or directory'
+     0.0023 [g_realpath] path lookup '/system/bin/../share' fails with: 'No such file or directory'
+     0.0023 opendir '/system/bin/../share' fails with: 'No such file or directory'
+     2.2241 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     2.3267 [dev_pixelpipe] took 0.000 secs (0.000 CPU) initing base buffer [export]
+     2.3292 [dev_pixelpipe] took 0.002 secs (0.008 CPU) [export] processed `rawprepare' on CPU
+     2.3303 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `temperature' on CPU
+     2.3346 [dev_pixelpipe] took 0.004 secs (0.017 CPU) [export] processed `highlights' on CPU
+     2.3608 [resample_plain] plan 0.000 secs (0.001 CPU) resample 0.012 secs (0.044 CPU)
+     2.3621 [dev_pixelpipe] took 0.027 secs (0.094 CPU) [export] processed `demosaic' on CPU
+     2.3624 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     2.3629 [dev_pixelpipe] took 0.000 secs (0.001 CPU) [export] processed `colorin' on CPU
+     2.3634 [dev_pixelpipe] took 0.000 secs (0.001 CPU) [export] processed `colorout' on CPU
+     2.4439 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     2.7257 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     2.8740 [dev_pixelpipe] took 0.001 secs (0.002 CPU) initing base buffer [export]
+     2.8805 [dev_pixelpipe] took 0.006 secs (0.011 CPU) [export] processed `rawprepare' on CPU
+     2.8934 [dev_pixelpipe] took 0.013 secs (0.023 CPU) [export] processed `temperature' on CPU
+     2.9237 [dev_pixelpipe] took 0.028 secs (0.041 CPU) [export] processed `highlights' on CPU
+     2.9772 [resample_plain] plan 0.000 secs (0.002 CPU) resample 0.020 secs (0.043 CPU)
+     2.9779 [dev_pixelpipe] took 0.054 secs (0.091 CPU) [export] processed `demosaic' on CPU
+     2.9832 [dev_pixelpipe] took 0.005 secs (0.002 CPU) [export] processed `exposure' on CPU
+     2.9871 [dev_pixelpipe] took 0.004 secs (0.004 CPU) [export] processed `colorin' on CPU
+     2.9908 [dev_pixelpipe] took 0.004 secs (0.000 CPU) [export] processed `colorout' on CPU
+     2.9967 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     3.1060 [export] creating pixelpipe took 0.105 secs (0.219 CPU)
+     3.1061 [dev_pixelpipe] took 0.000 secs (0.000 CPU) initing base buffer [export]
+     3.1432 [dev_pixelpipe] took 0.037 secs (0.030 CPU) [export] processed `rawprepare' on CPU
+     3.1606 [dev_pixelpipe] took 0.017 secs (0.018 CPU) [export] processed `temperature' on CPU
+     3.1904 [dev_pixelpipe] took 0.030 secs (0.041 CPU) [export] processed `highlights' on CPU
+     3.3749 [dev_pixelpipe] took 0.184 secs (0.319 CPU) [export] processed `demosaic' on CPU
+     3.4221 [dev_pixelpipe] took 0.047 secs (0.069 CPU) [export] processed `exposure' on CPU
+     3.5084 [dev_pixelpipe] took 0.086 secs (0.315 CPU) [export] processed `colorin' on CPU
+     3.5836 [dev_pixelpipe] took 0.075 secs (0.265 CPU) [export] processed `colorout' on CPU
+     3.5937 [resample_plain] took 0.010 secs (0.037 CPU) 1:1 copy/crop of 3908x2602 pixels
+     3.5938 [dev_pixelpipe] took 0.010 secs (0.039 CPU) [export] processed `finalscale' on CPU
+     3.5938 [dev_process_export] pixel pipeline processing took 0.488 secs (1.099 CPU)
+     3.9691 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     4.1219 [dev_pixelpipe] took 0.002 secs (0.004 CPU) initing base buffer [export]
+     4.1247 [dev_pixelpipe] took 0.003 secs (0.008 CPU) [export] processed `rawprepare' on CPU
+     4.1257 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `temperature' on CPU
+     4.1308 [dev_pixelpipe] took 0.005 secs (0.015 CPU) [export] processed `highlights' on CPU
+     4.1526 [resample_plain] plan 0.000 secs (0.001 CPU) resample 0.011 secs (0.039 CPU)
+     4.1536 [dev_pixelpipe] took 0.023 secs (0.082 CPU) [export] processed `demosaic' on CPU
+     4.1542 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `exposure' on CPU
+     4.1562 [dev_pixelpipe] took 0.002 secs (0.007 CPU) [export] processed `colorin' on CPU
+     4.1577 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `colorout' on CPU
+     4.2158 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     4.2204 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     4.2994 [export] creating pixelpipe took 0.076 secs (0.265 CPU)
+     4.2996 [dev_pixelpipe] took 0.000 secs (0.000 CPU) initing base buffer [export]
+     4.3211 [dev_pixelpipe] took 0.021 secs (0.040 CPU) [export] processed `rawprepare' on CPU
+     4.3325 [dev_pixelpipe] took 0.011 secs (0.011 CPU) [export] processed `temperature' on CPU
+     4.3558 [dev_pixelpipe] took 0.023 secs (0.081 CPU) [export] processed `highlights' on CPU
+     4.4515 [dev_pixelpipe] took 0.096 secs (0.264 CPU) [export] processed `demosaic' on CPU
+     4.4826 [dev_pixelpipe] took 0.031 secs (0.049 CPU) [export] processed `exposure' on CPU
+     4.5850 [dev_pixelpipe] took 0.102 secs (0.329 CPU) [export] processed `colorin' on CPU
+     4.6851 [dev_pixelpipe] took 0.100 secs (0.272 CPU) [export] processed `colorout' on CPU
+     4.6996 [resample_plain] took 0.014 secs (0.049 CPU) 1:1 copy/crop of 3908x2602 pixels
+     4.6997 [dev_pixelpipe] took 0.014 secs (0.049 CPU) [export] processed `finalscale' on CPU
+     4.6997 [dev_process_export] pixel pipeline processing took 0.400 secs (1.097 CPU)
+     5.7358 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     5.7390 cannot get iop-order for dtandroidunknownmodule instance 0
+     6.1056 [dev_pixelpipe] took 0.003 secs (0.008 CPU) initing base buffer [export]
+     6.1162 [dev_pixelpipe] took 0.011 secs (0.016 CPU) [export] processed `rawprepare' on CPU
+     6.1184 [dev_pixelpipe] took 0.002 secs (0.003 CPU) [export] processed `temperature' on CPU
+     6.1283 [dev_pixelpipe] took 0.010 secs (0.008 CPU) [export] processed `highlights' on CPU
+     6.1825 [resample_plain] plan 0.000 secs (0.000 CPU) resample 0.028 secs (0.032 CPU)
+     6.1836 [dev_pixelpipe] took 0.055 secs (0.069 CPU) [export] processed `demosaic' on CPU
+     6.1876 [dev_pixelpipe] took 0.003 secs (0.006 CPU) [export] processed `exposure' on CPU
+     6.2023 [dev_pixelpipe] took 0.012 secs (0.022 CPU) [export] processed `colorin' on CPU
+     6.2132 [dev_pixelpipe] took 0.009 secs (0.023 CPU) [export] processed `colorout' on CPU
+     6.2665 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     6.3620 [dev_pixelpipe] took 0.000 secs (0.000 CPU) initing base buffer [export]
+     6.3676 [dev_pixelpipe] took 0.004 secs (0.008 CPU) [export] processed `rawprepare' on CPU
+     6.3695 [dev_pixelpipe] took 0.002 secs (0.005 CPU) [export] processed `temperature' on CPU
+     6.3798 [dev_pixelpipe] took 0.010 secs (0.027 CPU) [export] processed `highlights' on CPU
+     6.4150 [resample_plain] plan 0.000 secs (0.000 CPU) resample 0.015 secs (0.045 CPU)
+     6.4165 [dev_pixelpipe] took 0.036 secs (0.093 CPU) [export] processed `demosaic' on CPU
+     6.4207 [dev_pixelpipe] took 0.004 secs (0.003 CPU) [export] processed `colorin' on CPU
+     6.4303 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.009 secs (0.030 CPU) [colorout]
+     6.4355 [dev_pixelpipe] took 0.014 secs (0.036 CPU) [export] processed `colorout' on CPU
+     6.4406 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     6.7880 [dev_pixelpipe] took 0.001 secs (0.000 CPU) initing base buffer [export]
+     6.9713 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     7.1978 [dev_pixelpipe] took 0.001 secs (0.001 CPU) initing base buffer [export]
+     7.2000 [dev_pixelpipe] took 0.002 secs (0.008 CPU) [export] processed `rawprepare' on CPU
+     7.2022 [dev_pixelpipe] took 0.002 secs (0.004 CPU) [export] processed `temperature' on CPU
+     7.2199 [dev_pixelpipe] took 0.018 secs (0.025 CPU) [export] processed `highlights' on CPU
+     7.2580 [resample_plain] plan 0.000 secs (0.000 CPU) resample 0.014 secs (0.027 CPU)
+     7.2590 [dev_pixelpipe] took 0.039 secs (0.078 CPU) [export] processed `demosaic' on CPU
+     7.2618 [dev_pixelpipe] took 0.003 secs (0.000 CPU) [export] processed `exposure' on CPU
+     7.2736 [dev_pixelpipe] took 0.012 secs (0.035 CPU) [export] processed `colorin' on CPU
+     7.2792 [dev_pixelpipe] took 0.006 secs (0.012 CPU) [export] processed `colorout' on CPU
+     7.2998 [dev_pixelpipe] took 0.001 secs (0.004 CPU) initing base buffer [export]
+     7.3039 [dev_pixelpipe] took 0.004 secs (0.015 CPU) [export] processed `rawprepare' on CPU
+     7.3053 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `temperature' on CPU
+     7.3135 [dev_pixelpipe] took 0.008 secs (0.030 CPU) [export] processed `highlights' on CPU
+     7.3357 [dev_pixelpipe] took 0.022 secs (0.070 CPU) [export] processed `demosaic' on CPU
+     7.3474 [dev_pixelpipe] took 0.012 secs (0.026 CPU) [export] processed `exposure' on CPU
+     7.3740 [dev_pixelpipe] took 0.027 secs (0.058 CPU) [export] processed `colorin' on CPU
+     7.3917 [dev_pixelpipe] took 0.018 secs (0.024 CPU) [export] processed `colorout' on CPU
+     7.3989 [resample_plain] took 0.007 secs (0.005 CPU) 1:1 copy/crop of 1043x1422 pixels
+     7.3989 [dev_pixelpipe] took 0.007 secs (0.008 CPU) [export] processed `finalscale' on CPU
+     7.4499 [dev_pixelpipe] took 0.000 secs (0.001 CPU) initing base buffer [export]
+     7.4522 [dev_pixelpipe] took 0.002 secs (0.005 CPU) [export] processed `rawprepare' on CPU
+     7.4532 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `temperature' on CPU
+     7.4583 [dev_pixelpipe] took 0.005 secs (0.015 CPU) [export] processed `highlights' on CPU
+     7.4894 [resample_plain] plan 0.000 secs (0.000 CPU) resample 0.014 secs (0.040 CPU)
+     7.4903 [dev_pixelpipe] took 0.032 secs (0.080 CPU) [export] processed `demosaic' on CPU
+     7.4916 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `exposure' on CPU
+     7.4967 [dev_pixelpipe] took 0.005 secs (0.016 CPU) [export] processed `colorin' on CPU
+     7.5001 [dev_pixelpipe] took 0.003 secs (0.012 CPU) [export] processed `colorout' on CPU
+     7.5077 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `exposure' on CPU
+     7.5122 [dev_pixelpipe] took 0.004 secs (0.011 CPU) [export] processed `colorin' on CPU
+     7.5159 [dev_pixelpipe] took 0.004 secs (0.013 CPU) [export] processed `colorout' on CPU
+     7.5222 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `exposure' on CPU
+     7.5266 [dev_pixelpipe] took 0.004 secs (0.010 CPU) [export] processed `colorin' on CPU
+     7.5302 [dev_pixelpipe] took 0.004 secs (0.001 CPU) [export] processed `colorout' on CPU
+     7.5357 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `exposure' on CPU
+     7.5405 [dev_pixelpipe] took 0.005 secs (0.008 CPU) [export] processed `colorin' on CPU
+     7.5443 [dev_pixelpipe] took 0.004 secs (0.014 CPU) [export] processed `colorout' on CPU
+     7.5576 [dev_pixelpipe] took 0.005 secs (0.015 CPU) [export] processed `exposure' on CPU
+     7.5620 [dev_pixelpipe] took 0.004 secs (0.016 CPU) [export] processed `colorin' on CPU
+     7.5651 [dev_pixelpipe] took 0.003 secs (0.008 CPU) [export] processed `colorout' on CPU
+     7.5710 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `exposure' on CPU
+     7.5753 [dev_pixelpipe] took 0.004 secs (0.012 CPU) [export] processed `colorin' on CPU
+     7.5785 [dev_pixelpipe] took 0.003 secs (0.009 CPU) [export] processed `colorout' on CPU
+     7.5878 [dev_pixelpipe] took 0.005 secs (0.013 CPU) [export] processed `exposure' on CPU
+     7.5982 [dev_pixelpipe] took 0.010 secs (0.030 CPU) [export] processed `colorin' on CPU
+     7.6063 [dev_pixelpipe] took 0.008 secs (0.014 CPU) [export] processed `colorout' on CPU
+     7.6126 [dev_pixelpipe] took 0.001 secs (0.000 CPU) [export] processed `exposure' on CPU
+     7.6170 [dev_pixelpipe] took 0.004 secs (0.004 CPU) [export] processed `colorin' on CPU
+     7.6203 [dev_pixelpipe] took 0.003 secs (0.012 CPU) [export] processed `colorout' on CPU
+     7.6260 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `exposure' on CPU
+     7.6302 [dev_pixelpipe] took 0.004 secs (0.010 CPU) [export] processed `colorin' on CPU
+     7.6352 [dev_pixelpipe] took 0.005 secs (0.008 CPU) [export] processed `colorout' on CPU
+     7.6405 [dev_pixelpipe] took 0.001 secs (0.000 CPU) [export] processed `exposure' on CPU
+     7.6449 [dev_pixelpipe] took 0.004 secs (0.014 CPU) [export] processed `colorin' on CPU
+     7.6490 [dev_pixelpipe] took 0.004 secs (0.011 CPU) [export] processed `colorout' on CPU
+     7.6541 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `exposure' on CPU
+     7.6584 [dev_pixelpipe] took 0.004 secs (0.013 CPU) [export] processed `colorin' on CPU
+     7.6625 [dev_pixelpipe] took 0.004 secs (0.011 CPU) [export] processed `colorout' on CPU
+     7.6766 [dev_pixelpipe] took 0.005 secs (0.012 CPU) [export] processed `exposure' on CPU
+     7.6812 [dev_pixelpipe] took 0.004 secs (0.008 CPU) [export] processed `colorin' on CPU
+     7.6878 [dev_pixelpipe] took 0.007 secs (0.021 CPU) [export] processed `colorout' on CPU
+     7.6935 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `exposure' on CPU
+     7.6992 [dev_pixelpipe] took 0.006 secs (0.016 CPU) [export] processed `colorin' on CPU
+     7.7024 [dev_pixelpipe] took 0.003 secs (0.011 CPU) [export] processed `colorout' on CPU
+     7.7082 [dev_pixelpipe] took 0.001 secs (0.000 CPU) [export] processed `exposure' on CPU
+     7.7125 [dev_pixelpipe] took 0.004 secs (0.015 CPU) [export] processed `colorin' on CPU
+     7.7169 [dev_pixelpipe] took 0.004 secs (0.012 CPU) [export] processed `colorout' on CPU
+     7.7224 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `exposure' on CPU
+     7.7268 [dev_pixelpipe] took 0.004 secs (0.010 CPU) [export] processed `colorin' on CPU
+     7.7346 [dev_pixelpipe] took 0.008 secs (0.021 CPU) [export] processed `colorout' on CPU
+     7.7396 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `exposure' on CPU
+     7.7440 [dev_pixelpipe] took 0.004 secs (0.014 CPU) [export] processed `colorin' on CPU
+     7.7479 [dev_pixelpipe] took 0.004 secs (0.014 CPU) [export] processed `colorout' on CPU
+     7.7529 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `exposure' on CPU
+     7.7573 [dev_pixelpipe] took 0.004 secs (0.009 CPU) [export] processed `colorin' on CPU
+     7.7657 [dev_pixelpipe] took 0.008 secs (0.020 CPU) [export] processed `colorout' on CPU
+     7.7716 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `exposure' on CPU
+     7.7793 [dev_pixelpipe] took 0.008 secs (0.018 CPU) [export] processed `colorin' on CPU
+     7.7833 [dev_pixelpipe] took 0.004 secs (0.006 CPU) [export] processed `colorout' on CPU
+     7.8442 [dev_pixelpipe] took 0.001 secs (0.000 CPU) initing base buffer [export]
+     7.8474 [dev_pixelpipe] took 0.003 secs (0.000 CPU) [export] processed `rawprepare' on CPU
+     7.8501 [dev_pixelpipe] took 0.003 secs (0.000 CPU) [export] processed `temperature' on CPU
+     7.8565 [dev_pixelpipe] took 0.006 secs (0.016 CPU) [export] processed `highlights' on CPU
+     7.8803 [resample_plain] plan 0.000 secs (0.000 CPU) resample 0.012 secs (0.040 CPU)
+     7.8812 [dev_pixelpipe] took 0.025 secs (0.073 CPU) [export] processed `demosaic' on CPU
+     7.8839 [dev_pixelpipe] took 0.003 secs (0.006 CPU) [export] processed `exposure' on CPU
+     7.8926 [dev_pixelpipe] took 0.008 secs (0.019 CPU) [export] processed `colorin' on CPU
+     7.9010 [dev_pixelpipe] took 0.008 secs (0.024 CPU) [export] processed `colorout' on CPU
+     7.9278 [dev_pixelpipe] took 0.008 secs (0.019 CPU) [export] processed `exposure' on CPU
+     7.9478 [dev_pixelpipe] took 0.020 secs (0.052 CPU) [export] processed `colorin' on CPU
+     7.9692 [dev_pixelpipe] took 0.021 secs (0.061 CPU) [export] processed `colorout' on CPU
+     7.9733 [resample_plain] took 0.004 secs (0.000 CPU) 1:1 copy/crop of 1043x1422 pixels
+     7.9735 [dev_pixelpipe] took 0.004 secs (0.000 CPU) [export] processed `finalscale' on CPU
+     8.2265 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     8.5857 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+     8.7645 [dev_pixelpipe] took 0.001 secs (0.000 CPU) initing base buffer [export]
+     8.7687 [dev_pixelpipe] took 0.004 secs (0.007 CPU) [export] processed `rawprepare' on CPU
+     8.7704 [dev_pixelpipe] took 0.002 secs (0.003 CPU) [export] processed `temperature' on CPU
+     8.7754 [dev_pixelpipe] took 0.005 secs (0.010 CPU) [export] processed `highlights' on CPU
+     8.8071 [resample_plain] plan 0.000 secs (0.002 CPU) resample 0.012 secs (0.035 CPU)
+     8.8081 [dev_pixelpipe] took 0.033 secs (0.091 CPU) [export] processed `demosaic' on CPU
+     8.8105 [dev_pixelpipe] took 0.002 secs (0.005 CPU) [export] processed `exposure' on CPU
+     8.8177 [dev_pixelpipe] took 0.007 secs (0.023 CPU) [export] processed `colorin' on CPU
+     8.8236 [dev_pixelpipe] took 0.006 secs (0.008 CPU) [export] processed `colorout' on CPU
+     8.8612 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.002 secs (0.007 CPU) [colorbalancergb]
+     8.9563 [dev_pixelpipe] took 0.097 secs (0.374 CPU) [export] processed `colorbalancergb' on CPU
+     8.9622 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.006 secs (0.020 CPU) [colorout]
+     8.9682 [dev_pixelpipe] took 0.012 secs (0.033 CPU) [export] processed `colorout' on CPU
+     8.9978 [dev_pixelpipe] took 0.000 secs (0.001 CPU) initing base buffer [export]
+     9.0003 [dev_pixelpipe] took 0.002 secs (0.002 CPU) [export] processed `rawprepare' on CPU
+     9.0013 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `temperature' on CPU
+     9.0106 [dev_pixelpipe] took 0.004 secs (0.013 CPU) [export] processed `highlights' on CPU
+     9.0331 [resample_plain] plan 0.000 secs (0.002 CPU) resample 0.011 secs (0.039 CPU)
+     9.0343 [dev_pixelpipe] took 0.023 secs (0.079 CPU) [export] processed `demosaic' on CPU
+     9.0363 [dev_pixelpipe] took 0.002 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.0433 [dev_pixelpipe] took 0.007 secs (0.012 CPU) [export] processed `colorin' on CPU
+     9.0458 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.002 secs (0.007 CPU) [colorbalancergb]
+     9.1468 [dev_pixelpipe] took 0.103 secs (0.389 CPU) [export] processed `colorbalancergb' on CPU
+     9.1545 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.007 secs (0.024 CPU) [colorout]
+     9.1596 [dev_pixelpipe] took 0.012 secs (0.035 CPU) [export] processed `colorout' on CPU
+     9.1725 [dev_pixelpipe] took 0.000 secs (0.001 CPU) initing base buffer [export]
+     9.1748 [dev_pixelpipe] took 0.002 secs (0.005 CPU) [export] processed `rawprepare' on CPU
+     9.1761 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `temperature' on CPU
+     9.1808 [dev_pixelpipe] took 0.004 secs (0.013 CPU) [export] processed `highlights' on CPU
+     9.2044 [resample_plain] plan 0.000 secs (0.001 CPU) resample 0.012 secs (0.029 CPU)
+     9.2055 [dev_pixelpipe] took 0.025 secs (0.064 CPU) [export] processed `demosaic' on CPU
+     9.2082 [dev_pixelpipe] took 0.003 secs (0.006 CPU) [export] processed `exposure' on CPU
+     9.2164 [dev_pixelpipe] took 0.008 secs (0.023 CPU) [export] processed `colorin' on CPU
+     9.2192 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.003 secs (0.007 CPU) [colorbalancergb]
+     9.3406 [dev_pixelpipe] took 0.124 secs (0.407 CPU) [export] processed `colorbalancergb' on CPU
+     9.3487 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.008 secs (0.027 CPU) [colorout]
+     9.3568 [dev_pixelpipe] took 0.016 secs (0.043 CPU) [export] processed `colorout' on CPU
+     9.3749 [dev_pixelpipe] took 0.002 secs (0.006 CPU) initing base buffer [export]
+     9.3772 [dev_pixelpipe] took 0.002 secs (0.007 CPU) [export] processed `rawprepare' on CPU
+     9.3781 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `temperature' on CPU
+     9.3829 [dev_pixelpipe] took 0.005 secs (0.018 CPU) [export] processed `highlights' on CPU
+     9.4079 [resample_plain] plan 0.000 secs (0.000 CPU) resample 0.013 secs (0.035 CPU)
+     9.4088 [dev_pixelpipe] took 0.026 secs (0.075 CPU) [export] processed `demosaic' on CPU
+     9.4107 [dev_pixelpipe] took 0.002 secs (0.005 CPU) [export] processed `exposure' on CPU
+     9.4115 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `colorin' on CPU
+     9.4121 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.001 secs (0.000 CPU) [colorbalancergb]
+     9.4224 [dev_pixelpipe] took 0.011 secs (0.031 CPU) [export] processed `colorbalancergb' on CPU
+     9.4230 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.001 secs (0.000 CPU) [colorout]
+     9.4241 [dev_pixelpipe] took 0.002 secs (0.003 CPU) [export] processed `colorout' on CPU
+     9.4287 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.4293 [dev_pixelpipe] took 0.001 secs (0.001 CPU) [export] processed `colorin' on CPU
+     9.4296 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.001 CPU) [colorbalancergb]
+     9.4392 [dev_pixelpipe] took 0.010 secs (0.034 CPU) [export] processed `colorbalancergb' on CPU
+     9.4406 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.001 secs (0.004 CPU) [colorout]
+     9.4413 [dev_pixelpipe] took 0.002 secs (0.006 CPU) [export] processed `colorout' on CPU
+     9.4427 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.4433 [dev_pixelpipe] took 0.001 secs (0.001 CPU) [export] processed `colorin' on CPU
+     9.4437 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.001 CPU) [colorbalancergb]
+     9.4534 [dev_pixelpipe] took 0.010 secs (0.037 CPU) [export] processed `colorbalancergb' on CPU
+     9.4539 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.001 secs (0.001 CPU) [colorout]
+     9.4549 [dev_pixelpipe] took 0.001 secs (0.005 CPU) [export] processed `colorout' on CPU
+     9.4563 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.4569 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `colorin' on CPU
+     9.4575 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.001 secs (0.001 CPU) [colorbalancergb]
+     9.4687 [dev_pixelpipe] took 0.012 secs (0.039 CPU) [export] processed `colorbalancergb' on CPU
+     9.4708 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.002 secs (0.005 CPU) [colorout]
+     9.4714 [dev_pixelpipe] took 0.003 secs (0.007 CPU) [export] processed `colorout' on CPU
+     9.4728 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.4734 [dev_pixelpipe] took 0.001 secs (0.001 CPU) [export] processed `colorin' on CPU
+     9.4737 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.000 CPU) [colorbalancergb]
+     9.4830 [dev_pixelpipe] took 0.010 secs (0.034 CPU) [export] processed `colorbalancergb' on CPU
+     9.4881 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.005 secs (0.012 CPU) [colorout]
+     9.4887 [dev_pixelpipe] took 0.006 secs (0.013 CPU) [export] processed `colorout' on CPU
+     9.4935 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.4941 [dev_pixelpipe] took 0.001 secs (0.000 CPU) [export] processed `colorin' on CPU
+     9.4943 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.000 CPU) [colorbalancergb]
+     9.5033 [dev_pixelpipe] took 0.009 secs (0.035 CPU) [export] processed `colorbalancergb' on CPU
+     9.5092 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.002 secs (0.005 CPU) [colorout]
+     9.5099 [dev_pixelpipe] took 0.002 secs (0.007 CPU) [export] processed `colorout' on CPU
+     9.5114 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.5124 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `colorin' on CPU
+     9.5148 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.002 secs (0.007 CPU) [colorbalancergb]
+     9.5237 [dev_pixelpipe] took 0.011 secs (0.041 CPU) [export] processed `colorbalancergb' on CPU
+     9.5317 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.007 secs (0.013 CPU) [colorout]
+     9.5325 [dev_pixelpipe] took 0.008 secs (0.013 CPU) [export] processed `colorout' on CPU
+     9.5382 [dev_pixelpipe] took 0.001 secs (0.001 CPU) initing base buffer [export]
+     9.5404 [dev_pixelpipe] took 0.002 secs (0.008 CPU) [export] processed `rawprepare' on CPU
+     9.5415 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `temperature' on CPU
+     9.5463 [dev_pixelpipe] took 0.005 secs (0.018 CPU) [export] processed `highlights' on CPU
+     9.5680 [resample_plain] plan 0.000 secs (0.001 CPU) resample 0.009 secs (0.036 CPU)
+     9.5691 [dev_pixelpipe] took 0.023 secs (0.071 CPU) [export] processed `demosaic' on CPU
+     9.5717 [dev_pixelpipe] took 0.002 secs (0.007 CPU) [export] processed `exposure' on CPU
+     9.5724 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `colorin' on CPU
+     9.5727 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.000 CPU) [colorbalancergb]
+     9.5783 [dev_pixelpipe] took 0.006 secs (0.022 CPU) [export] processed `colorbalancergb' on CPU
+     9.5788 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.000 secs (0.000 CPU) [colorout]
+     9.5793 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `colorout' on CPU
+     9.5819 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.5825 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `colorin' on CPU
+     9.5827 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.000 CPU) [colorbalancergb]
+     9.5888 [dev_pixelpipe] took 0.006 secs (0.023 CPU) [export] processed `colorbalancergb' on CPU
+     9.5904 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.002 secs (0.005 CPU) [colorout]
+     9.5910 [dev_pixelpipe] took 0.002 secs (0.007 CPU) [export] processed `colorout' on CPU
+     9.5922 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.5927 [dev_pixelpipe] took 0.000 secs (0.001 CPU) [export] processed `colorin' on CPU
+     9.5932 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.001 CPU) [colorbalancergb]
+     9.5988 [dev_pixelpipe] took 0.006 secs (0.019 CPU) [export] processed `colorbalancergb' on CPU
+     9.6004 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.002 secs (0.005 CPU) [colorout]
+     9.6009 [dev_pixelpipe] took 0.002 secs (0.006 CPU) [export] processed `colorout' on CPU
+     9.6233 [resample_plain] plan 0.000 secs (0.002 CPU) resample 0.010 secs (0.033 CPU)
+     9.6245 [dev_pixelpipe] took 0.022 secs (0.070 CPU) [export] processed `demosaic' on CPU
+     9.6418 [dev_pixelpipe] took 0.017 secs (0.041 CPU) [export] processed `exposure' on CPU
+     9.6459 [dev_pixelpipe] took 0.004 secs (0.012 CPU) [export] processed `colorin' on CPU
+     9.6463 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.001 CPU) [colorbalancergb]
+     9.6603 [dev_pixelpipe] took 0.014 secs (0.049 CPU) [export] processed `colorbalancergb' on CPU
+     9.6619 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.002 secs (0.004 CPU) [colorout]
+     9.6629 [dev_pixelpipe] took 0.003 secs (0.007 CPU) [export] processed `colorout' on CPU
+     9.6645 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.6654 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `colorin' on CPU
+     9.6657 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.000 CPU) [colorbalancergb]
+     9.6830 [dev_pixelpipe] took 0.018 secs (0.063 CPU) [export] processed `colorbalancergb' on CPU
+     9.6838 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.001 secs (0.002 CPU) [colorout]
+     9.6847 [dev_pixelpipe] took 0.002 secs (0.004 CPU) [export] processed `colorout' on CPU
+     9.6863 [dev_pixelpipe] took 0.000 secs (0.000 CPU) [export] processed `exposure' on CPU
+     9.6871 [dev_pixelpipe] took 0.001 secs (0.002 CPU) [export] processed `colorin' on CPU
+     9.6875 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.000 secs (0.001 CPU) [colorbalancergb]
+     9.7001 [dev_pixelpipe] took 0.013 secs (0.051 CPU) [export] processed `colorbalancergb' on CPU
+     9.7009 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.001 secs (0.002 CPU) [colorout]
+     9.7017 [dev_pixelpipe] took 0.002 secs (0.006 CPU) [export] processed `colorout' on CPU
+     9.7243 [resample_plain] plan 0.000 secs (0.002 CPU) resample 0.010 secs (0.034 CPU)
+     9.7261 [dev_pixelpipe] took 0.023 secs (0.071 CPU) [export] processed `demosaic' on CPU
+     9.7267 [dev_pixelpipe] took 0.001 secs (0.001 CPU) [export] processed `exposure' on CPU
+     9.7288 [dev_pixelpipe] took 0.002 secs (0.007 CPU) [export] processed `colorin' on CPU
+     9.7294 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.001 secs (0.002 CPU) [colorbalancergb]
+     9.7546 [dev_pixelpipe] took 0.026 secs (0.093 CPU) [export] processed `colorbalancergb' on CPU
+     9.7568 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.002 secs (0.006 CPU) [colorout]
+     9.7585 [dev_pixelpipe] took 0.004 secs (0.012 CPU) [export] processed `colorout' on CPU
+     9.7713 [dev_pixelpipe] took 0.000 secs (0.001 CPU) [export] processed `exposure' on CPU
+     9.7772 [dev_pixelpipe] took 0.006 secs (0.017 CPU) [export] processed `colorin' on CPU
+     9.7779 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.001 secs (0.002 CPU) [colorbalancergb]
+     9.8070 [dev_pixelpipe] took 0.030 secs (0.113 CPU) [export] processed `colorbalancergb' on CPU
+     9.8085 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.001 secs (0.005 CPU) [colorout]
+     9.8114 [dev_pixelpipe] took 0.004 secs (0.014 CPU) [export] processed `colorout' on CPU
+     9.8241 [dev_pixelpipe] took 0.002 secs (0.003 CPU) [export] processed `exposure' on CPU
+     9.8262 [dev_pixelpipe] took 0.002 secs (0.006 CPU) [export] processed `colorin' on CPU
+     9.8268 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.001 secs (0.001 CPU) [colorbalancergb]
+     9.8597 [dev_pixelpipe] took 0.033 secs (0.098 CPU) [export] processed `colorbalancergb' on CPU
+     9.8633 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.003 secs (0.007 CPU) [colorout]
+     9.8656 [dev_pixelpipe] took 0.006 secs (0.007 CPU) [export] processed `colorout' on CPU
+     9.8715 [dev_pixelpipe] took 0.002 secs (0.004 CPU) initing base buffer [export]
+     9.8841 [dev_pixelpipe] took 0.012 secs (0.032 CPU) [export] processed `rawprepare' on CPU
+     9.8863 [dev_pixelpipe] took 0.002 secs (0.005 CPU) [export] processed `temperature' on CPU
+     9.8908 [dev_pixelpipe] took 0.004 secs (0.017 CPU) [export] processed `highlights' on CPU
+     9.9133 [resample_plain] plan 0.000 secs (0.002 CPU) resample 0.011 secs (0.037 CPU)
+     9.9146 [dev_pixelpipe] took 0.024 secs (0.073 CPU) [export] processed `demosaic' on CPU
+     9.9159 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `exposure' on CPU
+     9.9188 [dev_pixelpipe] took 0.003 secs (0.008 CPU) [export] processed `colorin' on CPU
+     9.9199 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.001 secs (0.003 CPU) [colorbalancergb]
+     9.9675 [dev_pixelpipe] took 0.049 secs (0.152 CPU) [export] processed `colorbalancergb' on CPU
+    10.0315 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.064 secs (0.100 CPU) [colorout]
+    10.0606 [dev_pixelpipe] took 0.093 secs (0.136 CPU) [export] processed `colorout' on CPU
+    10.0974 [dev_pixelpipe] took 0.006 secs (0.001 CPU) [export] processed `exposure' on CPU
+    10.1076 [dev_pixelpipe] took 0.010 secs (0.015 CPU) [export] processed `colorin' on CPU
+    10.1101 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.002 secs (0.005 CPU) [colorbalancergb]
+    10.2085 [dev_pixelpipe] took 0.101 secs (0.226 CPU) [export] processed `colorbalancergb' on CPU
+    10.2184 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.010 secs (0.016 CPU) [colorout]
+    10.3016 [dev_pixelpipe] took 0.093 secs (0.107 CPU) [export] processed `colorout' on CPU
+    10.3525 [dev_pixelpipe] took 0.020 secs (0.028 CPU) [export] processed `exposure' on CPU
+    10.3640 [dev_pixelpipe] took 0.011 secs (0.013 CPU) [export] processed `colorin' on CPU
+    10.3698 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.006 secs (0.006 CPU) [colorbalancergb]
+    10.5944 [dev_pixelpipe] took 0.230 secs (0.258 CPU) [export] processed `colorbalancergb' on CPU
+    10.6081 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.014 secs (0.015 CPU) [colorout]
+    10.6245 [dev_pixelpipe] took 0.030 secs (0.027 CPU) [export] processed `colorout' on CPU
+    10.6352 [dev_pixelpipe] took 0.002 secs (0.002 CPU) initing base buffer [export]
+    10.6407 [dev_pixelpipe] took 0.005 secs (0.006 CPU) [export] processed `rawprepare' on CPU
+    10.6435 [dev_pixelpipe] took 0.003 secs (0.004 CPU) [export] processed `temperature' on CPU
+    10.6497 [dev_pixelpipe] took 0.006 secs (0.007 CPU) [export] processed `highlights' on CPU
+    10.7467 [resample_plain] plan 0.000 secs (0.000 CPU) resample 0.056 secs (0.068 CPU)
+    10.7483 [dev_pixelpipe] took 0.099 secs (0.115 CPU) [export] processed `demosaic' on CPU
+    10.7829 [dev_pixelpipe] took 0.035 secs (0.027 CPU) [export] processed `exposure' on CPU
+    10.8050 [dev_pixelpipe] took 0.022 secs (0.020 CPU) [export] processed `colorin' on CPU
+    10.8177 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.013 secs (0.013 CPU) [colorbalancergb]
+    10.9354 [dev_pixelpipe] took 0.130 secs (0.250 CPU) [export] processed `colorbalancergb' on CPU
+    10.9423 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.007 secs (0.017 CPU) [colorout]
+    10.9629 [dev_pixelpipe] took 0.027 secs (0.074 CPU) [export] processed `colorout' on CPU
+    10.9753 [dev_pixelpipe] took 0.002 secs (0.004 CPU) [export] processed `exposure' on CPU
+    10.9850 [dev_pixelpipe] took 0.010 secs (0.013 CPU) [export] processed `colorin' on CPU
+    10.9967 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.012 secs (0.020 CPU) [colorbalancergb]
+    11.1115 [dev_pixelpipe] took 0.126 secs (0.318 CPU) [export] processed `colorbalancergb' on CPU
+    11.1163 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.005 secs (0.015 CPU) [colorout]
+    11.1215 [dev_pixelpipe] took 0.010 secs (0.029 CPU) [export] processed `colorout' on CPU
+    11.1402 [dev_pixelpipe] took 0.001 secs (0.000 CPU) [export] processed `exposure' on CPU
+    11.1459 [dev_pixelpipe] took 0.006 secs (0.016 CPU) [export] processed `colorin' on CPU
+    11.1477 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.002 secs (0.004 CPU) [colorbalancergb]
+    11.2098 [dev_pixelpipe] took 0.064 secs (0.198 CPU) [export] processed `colorbalancergb' on CPU
+    11.2130 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.003 secs (0.011 CPU) [colorout]
+    11.2167 [dev_pixelpipe] took 0.007 secs (0.025 CPU) [export] processed `colorout' on CPU
+    11.2233 [dev_pixelpipe] took 0.000 secs (0.001 CPU) initing base buffer [export]
+    11.2254 [dev_pixelpipe] took 0.002 secs (0.000 CPU) [export] processed `rawprepare' on CPU
+    11.2268 [dev_pixelpipe] took 0.001 secs (0.001 CPU) [export] processed `temperature' on CPU
+    11.2315 [dev_pixelpipe] took 0.005 secs (0.005 CPU) [export] processed `highlights' on CPU
+    11.2540 [resample_plain] plan 0.000 secs (0.002 CPU) resample 0.011 secs (0.034 CPU)
+    11.2549 [dev_pixelpipe] took 0.023 secs (0.072 CPU) [export] processed `demosaic' on CPU
+    11.2580 [dev_pixelpipe] took 0.003 secs (0.001 CPU) [export] processed `exposure' on CPU
+    11.2655 [dev_pixelpipe] took 0.007 secs (0.020 CPU) [export] processed `colorin' on CPU
+    11.2688 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.003 secs (0.010 CPU) [colorbalancergb]
+    11.3671 [dev_pixelpipe] took 0.101 secs (0.386 CPU) [export] processed `colorbalancergb' on CPU
+    11.3745 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.007 secs (0.023 CPU) [colorout]
+    11.3825 [dev_pixelpipe] took 0.015 secs (0.043 CPU) [export] processed `colorout' on CPU
+    11.3944 [dev_pixelpipe] took 0.001 secs (0.002 CPU) initing base buffer [export]
+    11.3966 [dev_pixelpipe] took 0.002 secs (0.005 CPU) [export] processed `rawprepare' on CPU
+    11.3981 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `temperature' on CPU
+    11.4026 [dev_pixelpipe] took 0.004 secs (0.016 CPU) [export] processed `highlights' on CPU
+    11.4330 [resample_plain] plan 0.000 secs (0.002 CPU) resample 0.011 secs (0.037 CPU)
+    11.4381 [dev_pixelpipe] took 0.035 secs (0.099 CPU) [export] processed `demosaic' on CPU
+    11.4405 [dev_pixelpipe] took 0.002 secs (0.000 CPU) [export] processed `exposure' on CPU
+    11.4479 [dev_pixelpipe] took 0.007 secs (0.011 CPU) [export] processed `colorin' on CPU
+    11.4503 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.002 secs (0.007 CPU) [colorbalancergb]
+    11.6440 [dev_pixelpipe] took 0.196 secs (0.479 CPU) [export] processed `colorbalancergb' on CPU
+    11.6580 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.014 secs (0.029 CPU) [colorout]
+    11.6697 [dev_pixelpipe] took 0.025 secs (0.050 CPU) [export] processed `colorout' on CPU
+    11.6960 [dev_pixelpipe] took 0.001 secs (0.000 CPU) initing base buffer [export]
+    11.7026 [dev_pixelpipe] took 0.006 secs (0.017 CPU) [export] processed `rawprepare' on CPU
+    11.7037 [dev_pixelpipe] took 0.001 secs (0.003 CPU) [export] processed `temperature' on CPU
+    11.7085 [dev_pixelpipe] took 0.005 secs (0.008 CPU) [export] processed `highlights' on CPU
+    11.7423 [resample_plain] plan 0.000 secs (0.000 CPU) resample 0.020 secs (0.043 CPU)
+    11.7435 [dev_pixelpipe] took 0.035 secs (0.083 CPU) [export] processed `demosaic' on CPU
+    11.7453 [dev_pixelpipe] took 0.002 secs (0.000 CPU) [export] processed `exposure' on CPU
+    11.7547 [dev_pixelpipe] took 0.009 secs (0.016 CPU) [export] processed `colorin' on CPU
+    11.7608 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.006 secs (0.012 CPU) [colorbalancergb]
+    11.9084 [dev_pixelpipe] took 0.154 secs (0.400 CPU) [export] processed `colorbalancergb' on CPU
+    11.9204 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.012 secs (0.029 CPU) [colorout]
+    11.9339 [dev_pixelpipe] took 0.025 secs (0.051 CPU) [export] processed `colorout' on CPU
+    11.9474 [dev_pixelpipe] took 0.005 secs (0.010 CPU) initing base buffer [export]
+    11.9712 [dev_pixelpipe] took 0.024 secs (0.063 CPU) [export] processed `rawprepare' on CPU
+    11.9796 [dev_pixelpipe] took 0.008 secs (0.000 CPU) [export] processed `temperature' on CPU
+    12.0248 [dev_pixelpipe] took 0.045 secs (0.126 CPU) [export] processed `highlights' on CPU
+    12.2146 [resample_plain] plan 0.000 secs (0.001 CPU) resample 0.088 secs (0.322 CPU)
+    12.2254 [dev_pixelpipe] took 0.200 secs (0.637 CPU) [export] processed `demosaic' on CPU
+    12.2276 [dev_pixelpipe] took 0.002 secs (0.006 CPU) [export] processed `exposure' on CPU
+    12.2388 [dev_pixelpipe] took 0.011 secs (0.033 CPU) [export] processed `colorin' on CPU
+    12.2447 [dev_pixelpipe] took 0.006 secs (0.015 CPU) [export] processed `colorout' on CPU
+    12.2585 [dev_pixelpipe] took 0.001 secs (0.001 CPU) initing base buffer [export]
+    12.2616 [dev_pixelpipe] took 0.003 secs (0.010 CPU) [export] processed `rawprepare' on CPU
+    12.2630 [dev_pixelpipe] took 0.001 secs (0.004 CPU) [export] processed `temperature' on CPU
+    12.2696 [dev_pixelpipe] took 0.007 secs (0.019 CPU) [export] processed `highlights' on CPU
+    12.2893 [dev_pixelpipe] took 0.019 secs (0.043 CPU) [export] processed `demosaic' on CPU
+    12.2961 [dev_pixelpipe] took 0.007 secs (0.012 CPU) [export] processed `exposure' on CPU
+    12.3149 [dev_pixelpipe] took 0.019 secs (0.061 CPU) [export] processed `colorin' on CPU
+    12.3286 [dev_pixelpipe] took 0.014 secs (0.033 CPU) [export] processed `colorout' on CPU
+    12.3354 [resample_plain] took 0.006 secs (0.010 CPU) 1:1 copy/crop of 1144x1565 pixels
+    12.3356 [dev_pixelpipe] took 0.006 secs (0.010 CPU) [export] processed `finalscale' on CPU
+    12.4693 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+    12.5594 [export] creating pixelpipe took 0.086 secs (0.306 CPU)
+    12.5597 [dev_pixelpipe] took 0.000 secs (0.000 CPU) initing base buffer [export]
+    12.5791 [dev_pixelpipe] took 0.019 secs (0.031 CPU) [export] processed `rawprepare' on CPU
+    12.5909 [dev_pixelpipe] took 0.012 secs (0.014 CPU) [export] processed `temperature' on CPU
+    12.6104 [dev_pixelpipe] took 0.019 secs (0.057 CPU) [export] processed `highlights' on CPU
+    12.7866 [dev_pixelpipe] took 0.176 secs (0.389 CPU) [export] processed `demosaic' on CPU
+    12.8356 [dev_pixelpipe] took 0.049 secs (0.058 CPU) [export] processed `exposure' on CPU
+    12.9235 [dev_pixelpipe] took 0.088 secs (0.307 CPU) [export] processed `colorin' on CPU
+    12.9595 [dt_ioppr_transform_image_colorspace] IOP_CS_LAB-->IOP_CS_RGB took 0.036 secs (0.123 CPU) [colorbalancergb]
+    14.3581 [dev_pixelpipe] took 1.434 secs (5.192 CPU) [export] processed `colorbalancergb' on CPU
+    14.4501 [dt_ioppr_transform_image_colorspace] IOP_CS_RGB-->IOP_CS_LAB took 0.091 secs (0.325 CPU) [colorout]
+    14.5122 [dev_pixelpipe] took 0.154 secs (0.541 CPU) [export] processed `colorout' on CPU
+    14.5240 [resample_plain] took 0.012 secs (0.039 CPU) 1:1 copy/crop of 3908x2602 pixels
+    14.5241 [dev_pixelpipe] took 0.012 secs (0.040 CPU) [export] processed `finalscale' on CPU
+    14.5242 [dev_process_export] pixel pipeline processing took 1.965 secs (6.634 CPU)
+    15.0907 [dt_dev_load_raw] loading the image. took 0.000 secs (0.000 CPU)
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 0 name inPosition
+s_glBindAttribLocation: bind attrib 1 name inColor
+s_glBindAttribLocation: bind attrib 2 name inTextureCoords
