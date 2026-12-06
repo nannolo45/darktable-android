@@ -10,6 +10,7 @@ import app.dtandroid.darkroom.ui.LeftModule
 import app.dtandroid.darkroom.ui.LighttableActions
 import app.dtandroid.darkroom.ui.LighttableScreen
 import app.dtandroid.darkroom.ui.RightModule
+import app.dtandroid.darkroom.ui.key
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.schema.Dt10n
 import app.dtandroid.schema.SchemaLoader
