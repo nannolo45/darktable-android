@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.schema.Dt10n
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,41 +39,41 @@ import java.time.LocalDateTime
  */
 @Composable
 internal fun BoxScope.ImportParametersSheet(p: ImportParams, onChange: (ImportParams) -> Unit, onClose: () -> Unit, maxWidth: androidx.compose.ui.unit.Dp?) {
-    Sheet("import parameters", onClose, maxWidth) {
-        DtSubHeading("initial rating")
+    Sheet(stringResource(R.string.imp_title), onClose, maxWidth) {
+        DtSubHeading(Dt10n.tr("initial rating"))
         Row(Modifier.fillMaxWidth().semantics { contentDescription = "initial rating" }, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
             for (n in 0..5) DtTextButton(n.toString(), { onChange(p.copy(initialRating = n)) }, Modifier.weight(1f).semantics { contentDescription = "initial rating $n" },
                 selected = p.initialRating == n, compact = true)
         }
-        DtNote("The stars a photo gets when it comes into the library without a sidecar (desktop: 1). Photos already in the library keep theirs.")
+        DtNote(stringResource(R.string.imp_rating_note))
 
-        DtSubHeading("metadata")
-        ToggleControl("apply metadata", p.applyMetadata, true) { onChange(p.copy(applyMetadata = !p.applyMetadata)) }
+        DtSubHeading(Dt10n.tr("metadata"))
+        ToggleControl(Dt10n.tr("apply metadata"), p.applyMetadata, true) { onChange(p.copy(applyMetadata = !p.applyMetadata)) }
         if (p.applyMetadata) {
-            ParamField("title", p.title) { onChange(p.copy(title = it)) }
-            ParamField("description", p.description) { onChange(p.copy(description = it)) }
-            ParamField("creator", p.creator) { onChange(p.copy(creator = it)) }
-            ParamField("publisher", p.publisher) { onChange(p.copy(publisher = it)) }
-            ParamField("rights", p.rights) { onChange(p.copy(rights = it)) }
-            ParamField("tags", p.tags) { onChange(p.copy(tags = it)) }
-            DtNote("Tags: separated by commas, a|b|c for a hierarchy.")
+            ParamField(Dt10n.tr("title"), p.title) { onChange(p.copy(title = it)) }
+            ParamField(Dt10n.tr("description"), p.description) { onChange(p.copy(description = it)) }
+            ParamField(Dt10n.tr("creator"), p.creator) { onChange(p.copy(creator = it)) }
+            ParamField(Dt10n.tr("publisher"), p.publisher) { onChange(p.copy(publisher = it)) }
+            ParamField(Dt10n.tr("rights"), p.rights) { onChange(p.copy(rights = it)) }
+            ParamField(Dt10n.tr("tags"), p.tags) { onChange(p.copy(tags = it)) }
+            DtNote(stringResource(R.string.imp_tags_note))
         }
-        DtNote("Written once to each new photo that has no sidecar, in the background (stop in the lighttable's line). A photo with a sidecar is never touched.")
+        DtNote(stringResource(R.string.imp_written_note))
 
-        DtSubHeading("copy & import · naming rules")
-        ParamField("import job", p.jobName) { onChange(p.copy(jobName = it)) }
-        ToggleControl("override today's date", p.overrideDate, true) { onChange(p.copy(overrideDate = !p.overrideDate)) }
-        if (p.overrideDate) ParamField("date and time", p.overrideDateText, "2026-12-06 14:30:00") { onChange(p.copy(overrideDateText = it)) }
-        ParamField("film roll name", p.filmRollPattern) { onChange(p.copy(filmRollPattern = it)) }
-        ToggleControl("keep original filename", p.keepOriginalName, true) { onChange(p.copy(keepOriginalName = !p.keepOriginalName)) }
-        if (!p.keepOriginalName) ParamField("file naming pattern", p.filePattern) { onChange(p.copy(filePattern = it)) }
+        DtSubHeading(stringResource(R.string.imp_naming_heading))
+        ParamField(Dt10n.tr("import job"), p.jobName) { onChange(p.copy(jobName = it)) }
+        ToggleControl(Dt10n.tr("override today's date"), p.overrideDate, true) { onChange(p.copy(overrideDate = !p.overrideDate)) }
+        if (p.overrideDate) ParamField(stringResource(R.string.imp_date_time), p.overrideDateText, "2026-12-06 14:30:00") { onChange(p.copy(overrideDateText = it)) }
+        ParamField(stringResource(R.string.imp_film_roll_name), p.filmRollPattern) { onChange(p.copy(filmRollPattern = it)) }
+        ToggleControl(Dt10n.tr("keep original filename"), p.keepOriginalName, true) { onChange(p.copy(keepOriginalName = !p.keepOriginalName)) }
+        if (!p.keepOriginalName) ParamField(Dt10n.tr("file naming pattern"), p.filePattern) { onChange(p.copy(filePattern = it)) }
 
         val example = remember(p) { example(p) }
-        DtNote("A copy lands in $example")
+        DtNote(stringResource(R.string.imp_copy_lands, example))
         val unknown = remember(p.filmRollPattern, p.filePattern, p.keepOriginalName) {
             ImportNaming.unknownIn(p.filmRollPattern) + if (p.keepOriginalName) emptySet() else ImportNaming.unknownIn(p.filePattern)
         }
-        if (unknown.isNotEmpty()) DtNote("Not known here, left empty: ${unknown.joinToString(", ") { "\$($it)" }}")
+        if (unknown.isNotEmpty()) DtNote(stringResource(R.string.imp_unknown, unknown.joinToString(", ") { "\$($it)" }))
         p.problem()?.let { DtNote(it) }
         DtNote("Variables: \$(YEAR) \$(MONTH) \$(DAY) \$(HOUR) \$(MINUTE) \$(SECOND) \$(JOBCODE) \$(SEQUENCE) \$(FILE_NAME) \$(FILE_EXTENSION) \$(EXIF.YEAR) and the other EXIF dates, \$(EXIF.ISO) \$(EXIF.MODEL) \$(EXIF.LENS). The base folder is the app's own copy folder.")
     }

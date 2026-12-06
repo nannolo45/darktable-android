@@ -21,7 +21,9 @@ import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.FileLayoutStore
 import app.dtandroid.engine.api.RenderedImage
 import java.util.concurrent.atomic.AtomicInteger
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.schema.SchemaLoader
+import app.dtandroid.schema.UiSchema
 import app.dtandroid.schema.layout.BuiltinLayouts
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job as CoJob
@@ -77,7 +79,23 @@ object AppHost {
     /** Brief P6b: Android's file picker for LUT files, set by the activity; the subfolder of the LUT folder to fill. */
     @Volatile var pickLuts: ((String) -> Unit)? = null
 
-    val schema by lazy { SchemaLoader.fromResources() }
+    private var schemaValue: UiSchema? = null
+
+    /**
+     * The control schema in the language in use (brief P9m: darktable's own text is applied when it is built). A change of
+     * language ([useLanguage]) builds it again and hands it to the darkroom.
+     */
+    @get:Synchronized val schema: UiSchema
+        get() = schemaValue ?: SchemaLoader.fromResources().also { schemaValue = it }
+
+    /** brief P9m: darktable's text in [code] ("en", "it"): the table, the schema and the darkroom's copy of it. */
+    @Synchronized
+    fun useLanguage(code: String) {
+        if (code == Dt10n.language && schemaValue != null) return
+        Dt10n.use(code)
+        schemaValue = null
+        if (controllerMade) controller.schema = schema
+    }
     private val builtins by lazy { BuiltinLayouts.fromResources() }
     internal val layouts by lazy {
         FileLayoutStore(

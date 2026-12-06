@@ -73,7 +73,7 @@ data class Viewport(val widthPx: Int, val heightPx: Int, val zoom: Float = 1f, v
  */
 class DarkroomController(
     private val engine: DarktableEngine,
-    val schema: UiSchema,
+    schema: UiSchema,
     val builtins: BuiltinLayouts,
     /** module layouts (PLAN.md 3.9); the darkroom shows the current one */
     val layouts: LayoutStore,
@@ -90,6 +90,12 @@ class DarkroomController(
     /** brief P2b: thumbnails kept between starts (the real engine needs a RAW decode per thumbnail); null = render all */
     private val thumbnailStore: ThumbnailStore? = null,
 ) {
+    /**
+     * The control schema. Brief P9m: replaced by the same schema in another language when the app's language changes
+     * (the controls, ids and rules are the same; only darktable's text differs).
+     */
+    @Volatile var schema: UiSchema = schema
+
     /** brief P2e: photos not on the phone yet are fetched through this before they open; null = local files only */
     @Volatile var source: PhotoSource? = null
 
@@ -3093,7 +3099,7 @@ class DarkroomController(
             return listed.filter { m ->
                 if (m.deprecated && !m.enabled) return@filter false
                 val ms = schema.modules[m.op]
-                (ms?.name ?: m.name).lowercase().contains(text) || (ms?.aliases ?: "").lowercase().contains(text) ||
+                (ms?.name ?: m.name).lowercase().contains(text) || m.name.lowercase().contains(text) || (ms?.aliases ?: "").lowercase().contains(text) ||
                     m.instanceName.lowercase().contains(text)
             }.asReversed()
         }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.ui.LplSendInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -146,8 +147,8 @@ object AppLibrary {
                         r += scanner.scan(File(app.filesDir, "work"), PhotoSourceKind.Copied)
                         // brief P9a: the folders of LightPhotoLibrary's photos, from the bridge's host
                         for ((d, key) in Lpl.host.photoRoots()) r += scanner.scan(d, PhotoSourceKind.Lpl(key))
-                        "scanned ${r.files} photos in ${r.ms} ms: ${r.added} new, ${r.updated} changed, ${r.removed} gone"
-                    }.getOrElse { "the scan stopped: ${it.message}" }
+                        AppText.get(R.string.lib_scanned, r.files, r.ms, r.added, r.updated, r.removed)
+                    }.getOrElse { AppText.get(R.string.lib_scan_stopped, it.message) }
                 }
                 _state.update { it.copy(scanning = false) }
                 publish(note)
@@ -183,18 +184,18 @@ object AppLibrary {
     fun rescanFolder(path: String, phone: Boolean) {
         if (!phone) { rescan(ownOnly = true); return }
         AppEngine.scope.launch {
-            if (!allFilesAccess()) { note("not read: the app needs \"all files access\" to read a folder"); return@launch }
+            if (!allFilesAccess()) { note(AppText.get(R.string.lib_not_read_access)); return@launch }
             scanLock.withLock {
                 _state.update { it.copy(scanning = true) }
                 val note = withContext(Dispatchers.IO) {
                     runCatching {
                         val dir = File(path)
-                        if (!dir.isDirectory || dir.listFiles() == null) return@runCatching "${dir.name}: Android does not let the app read this folder"
+                        if (!dir.isDirectory || dir.listFiles() == null) return@runCatching AppText.get(R.string.lib_no_read_folder, dir.name)
                         val r = scanner.scan(dir, PhotoSourceKind.Folder)
                         val formats = index.under(path).filter { it.source == PhotoSourceKind.Folder && it.version == 0 }.groupingBy { it.format }.eachCount()
                             .entries.sortedBy { it.key }.joinToString(", ") { "${it.value} ${it.key}" }
                         "${dir.name}: ${r.files} photos${if (formats.isEmpty()) "" else " ($formats)"} · ${r.added} new, ${r.updated} changed, ${r.removed} gone"
-                    }.getOrElse { "the scan stopped: ${it.message}" }
+                    }.getOrElse { AppText.get(R.string.lib_scan_stopped, it.message) }
                 }
                 _state.update { it.copy(scanning = false) }
                 publish(note)
@@ -223,7 +224,7 @@ object AppLibrary {
     }
 
     fun removeFolder(path: String) {
-        AppEngine.scope.launch(Dispatchers.IO) { index.removeFolder(path); publish("removed $path from the library (the files are untouched)") }
+        AppEngine.scope.launch(Dispatchers.IO) { index.removeFolder(path); publish(AppText.get(R.string.lib_removed_path, path)) }
     }
 
     /** The darkroom item of a row. */
@@ -300,15 +301,15 @@ object AppLibrary {
      * Null when done, else what went wrong in plain words.
      */
     suspend fun setMetadata(img: LibraryImage, values: kotlinx.serialization.json.JsonObject): String? {
-        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
         val error = try {
             withContext(Dispatchers.IO) { File(img.xmpPath).parentFile?.mkdirs() }
             // a few milliseconds, asked by the user: foreground work (background work waits for the darkroom to be quiet)
             AppHost.controller.withEngine { e -> e.metadataSet(img.path, img.xmpPath, values) }
             null
         } catch (e: EngineException) {
-            if (e.error == EngineError.READ_ONLY) "this photo's edit was made with a newer darktable: its sidecar is not changed here"
-            else e.message ?: "the change could not be written"
+            if (e.error == EngineError.READ_ONLY) AppText.get(R.string.lib_newer_darktable)
+            else e.message ?: AppText.get(R.string.lib_change_not_written)
         }
         if (error == null) {
             scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(img.folder), img.source) } } }
@@ -329,7 +330,7 @@ object AppLibrary {
     fun removeTree(path: String) {
         AppEngine.scope.launch(Dispatchers.IO) {
             scanLock.withLock { index.removeTree(path) }
-            publish("removed ${path.substringAfterLast('/')} from the library (the files are untouched)")
+            publish(AppText.get(R.string.lib_removed_name, path.substringAfterLast('/')))
         }
     }
 
@@ -350,13 +351,13 @@ object AppLibrary {
         AppEngine.scope.launch {
             val dir = File(new)
             val problem = when {
-                new == old -> "that is the folder's current place"
-                new.startsWith("$old/") || old.startsWith("$new/") -> "pick the folder the files were moved to, not one inside or above the old one"
-                !allFilesAccess() -> "the app needs \"all files access\""
-                !dir.isDirectory -> "the folder cannot be read"
+                new == old -> AppText.get(R.string.lib_path_same)
+                new.startsWith("$old/") || old.startsWith("$new/") -> AppText.get(R.string.lib_path_inside)
+                !allFilesAccess() -> AppText.get(R.string.lib_needs_access)
+                !dir.isDirectory -> AppText.get(R.string.lib_folder_unreadable)
                 else -> null
             }
-            if (problem != null) { note("path not updated: $problem"); return@launch }
+            if (problem != null) { note(AppText.get(R.string.lib_path_not_updated, problem)); return@launch }
             val open = AppHost.controller.openRawPath()
             if (open != null && open.startsWith("$old/")) runCatching { AppHost.controller.closePhoto() }
             withContext(Dispatchers.IO) {
@@ -385,22 +386,22 @@ object AppLibrary {
     suspend fun renameFolder(path: String, name: String): String? {
         val old = File(path)
         val new = File(old.parentFile ?: return null, name)
-        LibraryScanner.folderNameProblem(name)?.let { note("not renamed: $it"); return null }
-        if (!allFilesAccess()) { note("not renamed: the app needs \"all files access\" to rename a folder"); return null }
+        LibraryScanner.folderNameProblem(name)?.let { note(AppText.get(R.string.lib_not_renamed, it)); return null }
+        if (!allFilesAccess()) { note(AppText.get(R.string.lib_not_renamed_access)); return null }
         val open = AppHost.controller.openRawPath()
         if (open != null && open.startsWith("$path/")) runCatching { AppHost.controller.closePhoto() }
         val problem = withContext(Dispatchers.IO) {
             scanLock.withLock {
                 when {
-                    !old.isDirectory -> "the folder is not there any more"
+                    !old.isDirectory -> AppText.get(R.string.lib_folder_gone)
                     // a name that differs only in case is the same folder on the phone's storage: let Android decide
-                    new.exists() && !new.path.equals(old.path, ignoreCase = true) -> "\"$name\" is already there"
+                    new.exists() && !new.path.equals(old.path, ignoreCase = true) -> AppText.get(R.string.lib_already_there, name)
                     else -> {
                         val nextTo = AppHost.settings.values.value.writeXmpNextToPhoto
                         // the app's sidecar folders are named after the photo folder's path: found before the rename
                         val own = if (nextTo) emptyList() else old.walkTopDown().filter { it.isDirectory }
                             .map { sidecarFolder(it) to it.path }.filter { it.first.isDirectory }.toList()
-                        if (!old.renameTo(new)) "Android did not rename the folder" else {
+                        if (!old.renameTo(new)) AppText.get(R.string.lib_android_no_rename) else {
                             for ((dir, was) in own) runCatching { dir.renameTo(sidecarFolder(File(new.path + was.removePrefix(old.path)))) }
                             index.renameFolder(old.path, new.path) { sidecarFolder(File(it)).path }
                             null
@@ -409,8 +410,8 @@ object AppLibrary {
                 }
             }
         }
-        if (problem != null) { publish("not renamed: $problem"); return null }
-        publish("renamed ${old.name} to $name")
+        if (problem != null) { publish(AppText.get(R.string.lib_not_renamed_problem, problem)); return null }
+        publish(AppText.get(R.string.lib_renamed, old.name, name))
         rescan()
         return new.path
     }
@@ -420,14 +421,14 @@ object AppLibrary {
     /** Run [f] on every photo in turn; the first problem, or "done" with the count. */
     suspend fun each(list: List<LibraryImage>, f: suspend (LibraryImage) -> String?): String? {
         for (r in list) f(r)?.let { return "${r.fileName}: $it" }
-        return if (list.size > 1) "done: ${list.size} images" else null
+        return if (list.size > 1) AppText.get(R.string.lib_done_images, list.size) else null
     }
 
     /** darktable's "remove": out of the library index only; the files stay. */
     fun removeFromLibrary(list: List<LibraryImage>) {
         AppEngine.scope.launch(Dispatchers.IO) {
             for (r in list) index.delete(r.path, r.version)
-            publish("removed ${list.size} image(s) from the library; the files are untouched")
+            publish(AppText.get(R.string.lib_removed_images, list.size))
         }
     }
 
@@ -466,7 +467,7 @@ object AppLibrary {
 
     /** darktable's "duplicate": a new version with the same edit (a virgin one when the photo has none yet). */
     suspend fun duplicate(list: List<LibraryImage>): String? {
-        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
         for (r in list) {
             val it = item(r)
             if (!Lpl.host.versions.canMake(it)) return "${r.fileName}: LightPhotoLibrary cannot take a new version of it now"
@@ -485,15 +486,15 @@ object AppLibrary {
             scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(r.folder), r.source) } } }
         }
         publish()
-        return "duplicated ${list.size} image(s)"
+        return AppText.get(R.string.lib_duplicated, list.size)
     }
 
     /** "copy" of the history stack, from one photo (no darkroom needed: a session of its own). */
     suspend fun copyHistory(r: LibraryImage): String? {
-        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
         val ok = runCatching { AppHost.controller.withPhotoSession(r.path, r.xmpPath) { e -> e.historyCopy(null) } }.isSuccess
         AppHost.controller.copyPaste.refresh()
-        return if (ok) "history of ${r.fileName} copied" else "the history could not be copied"
+        return if (ok) AppText.get(R.string.lib_history_copied, r.fileName) else AppText.get(R.string.lib_history_not_copied)
     }
 
     /** After a paste onto lighttable photos: their folders are read again once the job has ended. */
@@ -520,13 +521,13 @@ object AppLibrary {
 
     /** darktable's "create" of the styles module from one photo's history (a session of its own). */
     suspend fun createStyle(r: LibraryImage, name: String): String? {
-        if (AppHost.engineReady() == null) return "darktable's engine did not start"
+        if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
         return try {
             AppHost.controller.withPhotoSession(r.path, r.xmpPath) { e -> e.styleCreate(name) }
             AppHost.controller.stylesPresets.loadStyles(force = true)
-            "style $name created from ${r.fileName}"
+            AppText.get(R.string.lib_style_created, name, r.fileName)
         } catch (e: EngineException) {
-            e.message ?: "the style could not be created"
+            e.message ?: AppText.get(R.string.lib_style_not_created)
         }
     }
 
