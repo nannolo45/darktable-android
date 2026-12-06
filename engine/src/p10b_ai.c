@@ -206,6 +206,8 @@ static GHashTable *g_jobs = NULL;          // id -> _job_t *
 static GQueue g_q_inter = G_QUEUE_INIT;    // interactive jobs, before
 static GQueue g_q_bg = G_QUEUE_INIT;       // background jobs
 static pthread_t g_thread;
+/* p10b_thread.c (darktable's headers poison pthread_create) */
+int dtb__thread_start(pthread_t *t, void *(*f)(void *), void *arg, size_t stack);
 static gboolean g_thread_up = FALSE;
 static gboolean g_quit = FALSE;
 static int g_next_id = 1;
@@ -1125,11 +1127,7 @@ static int _ensure_worker(void)
   if(g_thread_up) return DTB_OK;
   if(!g_jobs) g_jobs = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, (GDestroyNotify)_job_free);
   g_quit = FALSE;
-  pthread_attr_t attr;
-  pthread_attr_init(&attr);
-  pthread_attr_setstacksize(&attr, (size_t)64 << 20);
-  const int e = pthread_create(&g_thread, &attr, _worker, NULL);
-  pthread_attr_destroy(&attr);
+  const int e = dtb__thread_start(&g_thread, _worker, NULL, (size_t)64 << 20);
   if(e) return dtb__err(DTB_E_ENGINE, "the AI thread could not be started (%d)", e);
   g_thread_up = TRUE;
   return DTB_OK;

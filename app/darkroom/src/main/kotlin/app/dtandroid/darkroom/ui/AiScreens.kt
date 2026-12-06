@@ -68,7 +68,7 @@ fun AiSettingsGroup(ui: AiUi, a: AiActions) {
         ToggleControl("enable AI features", ui.enabled, true) { a.onEnabled(!ui.enabled) }
     }
     DtNote("darktable's AI features: the object shape in the masks, raw denoise and denoise in neural restore (lighttable, " +
-        "and the darkroom's ⋮). Off: nothing of them is shown and no model is loaded.", pad)
+        "and the darkroom's photo menu). Off: nothing of them is shown and no model is loaded.", pad)
     if (!ui.enabled) return
     Column(pad) {
         ToggleControl("download over mobile data", ui.mobileData, true) { a.onMobileData(!ui.mobileData) }
