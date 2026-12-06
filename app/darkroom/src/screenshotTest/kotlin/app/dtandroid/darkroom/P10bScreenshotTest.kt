@@ -4,6 +4,9 @@ package app.dtandroid.darkroom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -100,24 +103,18 @@ class P10bScreenshotTest : P8a2LighttableBase() {
         f.writeBytes("P5\n$w $h\n255\n".toByteArray() + px)
         val tool = ObjectTool(InstanceKey("exposure", 0), phase = "ready", maskFile = f.path, maskVersion = 1, coverage = 0.235,
             points = listOf(ObjectPoint(0.5, 0.5, true), ObjectPoint(0.62, 0.48, true), ObjectPoint(0.3, 0.3, false)))
+        var shown by mutableStateOf(tool)
         compose.setContent {
             DtTheme(DtTokens.load()) {
                 Box(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
                     Box(Modifier.fillMaxSize().background(DtTheme.colors.sliderTrack))
-                    ObjectMaskOverlay(tool, 1.2f, 0.5f, 0.5f, w, h, ObjectToolActions())
+                    ObjectMaskOverlay(shown, 1.2f, 0.5f, 0.5f, w, h, ObjectToolActions())
                 }
             }
         }
         compose.onNodeWithContentDescription("object tool bar").assertExists()
         capture("phone-darktable-p10b-05-object-tool")
-        compose.setContent {
-            DtTheme(DtTokens.load()) {
-                Box(Modifier.fillMaxSize().background(DtTheme.colors.photoBackground)) {
-                    ObjectMaskOverlay(ObjectTool(InstanceKey("exposure", 0), phase = "analysing", progress = 0.3f, step = "analysing the photo"),
-                        1.2f, 0.5f, 0.5f, w, h, ObjectToolActions())
-                }
-            }
-        }
+        shown = ObjectTool(InstanceKey("exposure", 0), phase = "analysing", progress = 0.3f, step = "analysing the photo")
         capture("phone-darktable-p10b-06-object-tool-analysing")
     }
 }
