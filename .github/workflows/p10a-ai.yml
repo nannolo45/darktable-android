@@ -62,7 +62,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: /home/runner/dta-work/dl
-          key: onnxruntime-dl-1.24.3
+          key: onnxruntime-dl-linux-1.24.3
 
       - name: Build darktable with USE_AI, and the bridge, for Linux
         run: |
