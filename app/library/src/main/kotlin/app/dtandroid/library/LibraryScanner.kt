@@ -65,8 +65,10 @@ class LibraryScanner(
         val seen = HashSet<Pair<String, Int>>()
         var files = 0; var added = 0; var updated = 0; var unchanged = 0
         val ignoreNonRaw = rawOnly()
+        // brief P9h: folders removed from the library below an added folder (their rows went when they were removed)
+        val excluded = index.excluded()
         val removed = index.transaction {
-            for (dir in folders(root)) {
+            for (dir in folders(root, excluded)) {
                 val entries = dir.listFiles() ?: continue
                 val images = HashMap<String, File>()
                 val xmps = HashMap<String, File>()
@@ -121,8 +123,8 @@ class LibraryScanner(
         return Result(files, added, updated, removed, unchanged, (System.nanoTime() - t0) / 1_000_000)
     }
 
-    private fun folders(root: File): Sequence<File> =
-        root.walkTopDown().onEnter { it == root || !it.name.startsWith(".") }.filter { it.isDirectory }
+    private fun folders(root: File, excluded: Set<String>): Sequence<File> =
+        root.walkTopDown().onEnter { it == root || (!it.name.startsWith(".") && it.path !in excluded) }.filter { it.isDirectory }
 
     companion object {
         /**
@@ -155,6 +157,16 @@ class LibraryScanner(
             }
             for (v in out.values) v.sort()
             return out
+        }
+
+        /** Brief P9h: why [name] cannot be a folder's new name (null = it can). */
+        fun folderNameProblem(name: String): String? = when {
+            name.isBlank() -> "type a name"
+            name != name.trim() -> "no space at the start or the end"
+            name.startsWith(".") -> "a name starting with a dot is a hidden folder: the library would not read it"
+            name.any { it == '/' || it == '\\' || it == ':' || it == '*' || it == '?' || it == '"' || it == '<' || it == '>' || it == '|' || it < ' ' } ->
+                "not in a folder name: / \\ : * ? \" < > |"
+            else -> null
         }
 
         private val VERSIONED = Regex("""^(.*)_(\d{2,6})(\.[^.]*)$""")

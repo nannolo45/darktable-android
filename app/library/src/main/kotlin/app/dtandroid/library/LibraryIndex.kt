@@ -101,6 +101,8 @@ class LibraryIndex(private val db: Sql) {
         if (db.query("PRAGMA table_info(images)") { it.string(1) }.none { it == "nas_folder" }) db.exec("ALTER TABLE images ADD COLUMN nas_folder TEXT")
         db.exec("CREATE INDEX IF NOT EXISTS images_folder ON images(folder)")
         db.exec("CREATE TABLE IF NOT EXISTS folders (path TEXT PRIMARY KEY, added INTEGER NOT NULL)")
+        // brief P9h: folders below an added folder that were removed from the library: the scan leaves them out
+        db.exec("CREATE TABLE IF NOT EXISTS excluded (path TEXT PRIMARY KEY)")
         db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
         db.exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema', '$SCHEMA')")
     }
@@ -109,13 +111,50 @@ class LibraryIndex(private val db: Sql) {
 
     fun folders(): List<String> = db.query("SELECT path FROM folders ORDER BY path") { it.string(0)!! }
 
-    fun addFolder(path: String, now: Long = System.currentTimeMillis()) =
+    /** Add a folder; brief P9h: a folder added again is no longer left out, nor is anything below it. */
+    fun addFolder(path: String, now: Long = System.currentTimeMillis()) = db.transaction {
         db.exec("INSERT OR IGNORE INTO folders (path, added) VALUES (?, ?)", listOf(path, now))
+        db.exec("DELETE FROM excluded WHERE path = ? OR path LIKE ? ESCAPE '\\'", listOf(path, like(path) + "/%"))
+    }
 
     /** Remove a folder and its photos from the index; the files are not touched. */
     fun removeFolder(path: String) = db.transaction {
         db.exec("DELETE FROM folders WHERE path = ?", listOf(path))
         db.exec("DELETE FROM images WHERE source = 'folder' AND (folder = ? OR folder LIKE ? ESCAPE '\\')", listOf(path, like(path) + "/%"))
+    }
+
+    /** Brief P9h: the folders the scan leaves out (removed from the library while a folder above them stays in it). */
+    fun excluded(): Set<String> = db.query("SELECT path FROM excluded") { it.string(0)!! }.toSet()
+
+    /**
+     * Brief P9h: the folder tree's "remove": [path], every added folder at or below it and their photos leave the index;
+     * the files are not touched. When an added folder above [path] stays, [path] is left out of its scans from now on
+     * (until it is added again).
+     */
+    fun removeTree(path: String) = db.transaction {
+        val under = listOf(path, like(path) + "/%")
+        db.exec("DELETE FROM folders WHERE path = ? OR path LIKE ? ESCAPE '\\'", under)
+        db.exec("DELETE FROM excluded WHERE path = ? OR path LIKE ? ESCAPE '\\'", under)
+        db.exec("DELETE FROM images WHERE source = 'folder' AND (folder = ? OR folder LIKE ? ESCAPE '\\')", under)
+        if (folders().any { path.startsWith("$it/") }) db.exec("INSERT OR IGNORE INTO excluded (path) VALUES (?)", listOf(path))
+    }
+
+    /**
+     * Brief P9h: the folder [old] is now [new] on disk: the added folders, the left-out folders and the photos' rows
+     * follow (ids, import times and everything read from the files stay). [sidecarDir]: where a photo folder's sidecars are.
+     */
+    fun renameFolder(old: String, new: String, sidecarDir: (String) -> String = { it }) = db.transaction {
+        fun moved(p: String) = new + p.removePrefix(old)
+        for (t in listOf("folders", "excluded")) {
+            val paths = db.query("SELECT path FROM $t WHERE path = ? OR path LIKE ? ESCAPE '\\'", listOf(old, like(old) + "/%")) { it.string(0)!! }
+            for (p in paths) db.exec("UPDATE OR REPLACE $t SET path = ? WHERE path = ?", listOf(moved(p), p))
+        }
+        for (r in under(old)) {
+            if (r.source != PhotoSourceKind.Folder) continue
+            val folder = moved(r.folder)
+            db.exec("UPDATE images SET path = ?, folder = ?, xmp_path = ? WHERE id = ?",
+                listOf(moved(r.path), folder, sidecarDir(folder) + "/" + r.xmpPath.substringAfterLast('/'), r.id))
+        }
     }
 
     // ------------------------------------------------------------------ images
