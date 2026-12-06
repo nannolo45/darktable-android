@@ -44,8 +44,12 @@ jobs:
         include:
           - runner: ubuntu-24.04
             arch: x86_64
+            cflags: ""
           - runner: ubuntu-24.04-arm
             arch: aarch64
+            # GCC on aarch64: "does not currently support mixed size types for 'simd' functions" (common/bilateral.c),
+            # fatal under darktable's -Werror; the warning belongs to -Wopenmp-simd. CMake takes CFLAGS at configure.
+            cflags: "-Wno-openmp-simd"
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     permissions:
@@ -54,6 +58,8 @@ jobs:
       DTA_WORK: /home/runner/dta-work
       DTA_AI: "1"
       TAG: ${{ needs.tag.outputs.tag }}
+      CFLAGS: ${{ matrix.cflags }}
+      CXXFLAGS: ${{ matrix.cflags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -129,7 +135,8 @@ jobs:
             /home/runner/dtt /home/runner/c65 C65 > /tmp/ci-out/run_tests.log 2>&1
           rc=$?
           cat /home/runner/c65/summary.txt | tee /tmp/ci-out/C65-summary.txt
-          for c in cr2 raf arw; do cp /home/runner/c65/$c/C65.log /tmp/ci-out/C65-$c.log 2>/dev/null; done
+          for c in cr2 raf arw; do cp /home/runner/c65/$c/C65.log /tmp/ci-out/C65-$c.log 2>/dev/null; echo "== $c"; cat /home/runner/c65/$c/C65.log 2>/dev/null | cut -c1-1500; done
+          tail -n 30 /tmp/ci-out/run_tests.log
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
 
       - name: The tarball in python:3.12-slim (LightPhotoLibrary's base image)

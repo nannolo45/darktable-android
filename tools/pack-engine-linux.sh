@@ -43,7 +43,7 @@ export LD_LIBRARY_PATH="$E/lib:$E/lib/darktable:$E/lib/deps"
 for round in 1 2 3; do
   find "$E/bin" "$E/lib" -type f \( -name '*.so*' -o -perm -u+x \) | while read -r f; do
     file -b "$f" | grep -q ELF || continue
-    ldd "$f" 2>/dev/null | awk '/=> \//{print $3}' | while read -r l; do
+    { ldd "$f" 2>/dev/null || true; } | awk '/=> \//{print $3}' | while read -r l; do
       is_glibc "$l" && continue
       case "$l" in "$E"/*) continue ;; esac
       b=$(basename "$l")
@@ -52,7 +52,7 @@ for round in 1 2 3; do
   done
 done
 missing=$(find "$E/bin" "$E/lib" -type f -name '*.so*' -o -type f -path '*/bin/*' | while read -r f; do
-  file -b "$f" | grep -q ELF || continue; ldd "$f" 2>/dev/null | grep 'not found' | sed "s|^|$(basename "$f"): |"; done | sort -u)
+  file -b "$f" | grep -q ELF || continue; { ldd "$f" 2>/dev/null || true; } | { grep 'not found' || true; } | sed "s|^|$(basename "$f"): |"; done | sort -u)
 [ -z "$missing" ] || { echo "unresolved libraries:"; echo "$missing"; exit 1; }
 strip --strip-unneeded "$E/bin/dtb_worker" "$E/lib/libdtbridge.so" 2>/dev/null || true
 
@@ -72,7 +72,7 @@ chmod +x "$E/bin/dtb-worker"
 DT_VERSION=$("$PREFIX/bin/darktable-cli" --version 2>/dev/null | head -1 | sed 's/^this is //; s/ .*//' || true)
 . "$REPO/tools/darktable-pin.sh"
 ORT_V=$(cat "${DTA_WORK:-$PWD/_dta-work}/onnxruntime-linux-$ARCH/VERSION" 2>/dev/null || echo unknown)
-GLIBC=$(ldd --version | head -1 | awk '{print $NF}')
+GLIBC=$(ldd --version 2>/dev/null | awk "NR==1{print \$NF}") || GLIBC=unknown
 cat > "$E/VERSION.json" <<J
 {"tag": "$TAG", "arch": "$ARCH", "darktable_commit": "$DTA_DARKTABLE_COMMIT", "darktable_version": "$DT_VERSION",
  "bridge_commit": "$(git -C "$REPO" rev-parse HEAD)", "onnxruntime": "$ORT_V", "glibc_min": "$GLIBC",
