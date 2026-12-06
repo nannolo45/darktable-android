@@ -1,0 +1,200 @@
+/home/runner/darktable/src/gui/presets.c:732:49: warning: 'strtok' is deprecated: strtok() is not thread-safe; use strtok_r() instead [-Wdeprecated-declarations]
+  732 |       gtk_entry_set_text(GTK_ENTRY(g->iso_max), strtok(iso_max_fromdb,"."));
+      |                                                 ^
+/home/runner/dta-host/android-ndk-r30/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/string.h:125:20: note: 'strtok' has been explicitly marked deprecated here
+  125 |     __attribute__((__deprecated__("strtok() is not thread-safe; use strtok_r() instead")));
+      |                    ^
+2 warnings generated.
+[356/937] Building C object bin/CMakeFiles/lib_darktable.dir/gui/styles_dialog.c.o
+[357/937] Building C object bin/CMakeFiles/lib_darktable.dir/gui/welcome.c.o
+[358/937] Building C object bin/CMakeFiles/lib_darktable.dir/gui/preferences.c.o
+[359/937] Building C object bin/CMakeFiles/lib_darktable.dir/gui/workspace.c.o
+[360/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_jpeg.c.o
+[361/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_dng.c.o
+[362/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio.c.o
+/home/runner/darktable/src/imageio/imageio.c:1801:3: warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+ 1801 |   DT_OMP_FOR_SIMD(reduction(max : peak) reduction(+ : sum))
+      |   ^
+1 warning generated.
+[363/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_module.c.o
+[364/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_pfm.c.o
+[365/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_png.c.o
+[366/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_pnm.c.o
+[367/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_qoi.c.o
+[368/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_rgbe.c.o
+[369/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_tiff.c.o
+[370/937] Linking C static library bin/external/libwhereami.a
+[371/937] Linking CXX static library bin/external/LibRaw-cmake/libraw.a
+[372/937] Building C object bin/CMakeFiles/lib_darktable.dir/libs/lib.c.o
+[373/937] Building C object bin/external/libxcf/CMakeFiles/xcf.dir/xcf_names.c.o
+[374/937] Building C object bin/external/libxcf/CMakeFiles/xcf.dir/xcf.c.o
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+/home/runner/darktable/src/external/libxcf/xcf.c:49:69: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                     ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+   49 | #define PRINT_ERROR(msg, ...) fprintf(stderr, "[libxcf] " msg "\n", ##__VA_ARGS__)
+      |                                                                   ^
+/home/runner/darktable/src/external/libxcf/xcf.c:49:67: warning: token pasting of ',' and __VA_ARGS__ is a GNU extension [-Wgnu-zero-variadic-macro-arguments]
+129 warnings generated.
+[375/937] Building C object bin/CMakeFiles/lib_darktable.dir/imageio/imageio_libraw.c.o
+[376/937] Linking C static library bin/external/libxcf/libxcf.a
