@@ -280,7 +280,7 @@ data class DeleteResult(val deleted: Int, val left: List<DeleteLeft>, val synced
 
     /** "Deleted 5 photos. 2 were not deleted:" */
     val headline: String get() = if (syncedAgain) AppText.pluralOr(R.plurals.lt_synced_delete_now, left.size, "%d photo synced. Delete it now?", "%d photos synced. Delete them now?")
-        else (if (deleted > 0) AppText.pluralOr(R.plurals.lt_deleted_dot, deleted, "Deleted %d photo. ", "Deleted %d photos. ") else "") +
+        else (if (deleted > 0) AppText.pluralOr(R.plurals.lt_deleted_dot, deleted, "Deleted %d photo.", "Deleted %d photos.") + " " else "") +
             AppText.pluralOr(R.plurals.lt_not_deleted, left.size, "%d was not deleted:", "%d were not deleted:").let { if (deleted > 0) it else it.replaceFirstChar { c -> c.uppercase() } }
 }
 
