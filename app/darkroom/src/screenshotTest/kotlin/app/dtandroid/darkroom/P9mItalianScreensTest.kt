@@ -3,6 +3,7 @@ package app.dtandroid.darkroom
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -18,6 +19,7 @@ import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -71,7 +73,7 @@ class P9mItalianDarkroomTest : ScreenshotBase() {
         val itSchema = SchemaLoader.fromResources()
         val c = show { schema = itSchema; toggleExpanded(InstanceKey("exposure", 0)) }
         settle(c)
-        compose.onNodeWithText("Esposizione").assertExists()
+        assertTrue(compose.onAllNodesWithText("Esposizione").fetchSemanticsNodes().isNotEmpty())
         capture("phone-it-p9m-06-darkroom-exposure")
         compose.assertNoCutOff(File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots"), "darkroom-exposure")
     }

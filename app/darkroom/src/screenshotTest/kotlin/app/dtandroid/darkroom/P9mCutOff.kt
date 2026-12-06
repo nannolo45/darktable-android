@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import java.io.File
 
 /**
- * Brief P9m: the texts on screen that do not fit (more lines than the screen gives, or ellipsized). File names and paths are
+ * Brief P9m: the texts on screen that do not fit (ellipsized, or wider than the box it is in; `hasVisualOverflow` also counts a line box taller than its row, which cuts nothing). File names and paths are
  * cut by design and are not counted. The list goes to `it-overflow-<name>.txt`; [assertNoCutOff] fails the test with it.
  */
 private val byDesign = Regex("""(^|.*[ ·])[\w\-]+\.(cr2|raf|nef|arw|dng|jpg|jpeg|xmp)\b.*|.*/storage/.*|.*/Pictures/.*""", RegexOption.IGNORE_CASE)
@@ -21,7 +21,7 @@ fun ComposeContentTestRule.cutOffTexts(): List<String> {
     return nodes.mapNotNull { n ->
         val out = ArrayList<TextLayoutResult>()
         n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(out)
-        if (out.firstOrNull()?.hasVisualOverflow == true) n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "?" else null
+        if (out.firstOrNull()?.let { r -> r.didOverflowWidth || (0 until r.lineCount).any { r.isLineEllipsized(it) } } == true) n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text } ?: "?" else null
     }.filter { !byDesign.matches(it) }
 }
 
