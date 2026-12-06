@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.darkroom.AppText
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -52,9 +53,9 @@ object AiBench {
 
     fun run(scope: CoroutineScope, ctx: Context) {
         if (state.value.busy) return
-        state.value = Ui(true, "starting…")
+        state.value = Ui(true, AppText.t("starting…"))
         scope.launch {
-            val text = try { benchmark(ctx.applicationContext) } catch (e: Throwable) { "AI benchmark failed: ${e.message ?: e}" }
+            val text = try { benchmark(ctx.applicationContext) } catch (e: Throwable) { AppText.get(R.string.ai_failed, e.message ?: e) }
             state.value = Ui(false, text)
         }
     }
@@ -65,19 +66,19 @@ object AiBench {
         val engine = AppEngine.engine
         val info = Json.parseToJsonElement(engine.aiInfo()).jsonObject
         if (info["built"]?.jsonPrimitive?.boolean != true)
-            return "This build's engine has no AI features (darktable's USE_AI is off in it). An APK built from the engine with AI is needed."
+            return AppText.t("This build's engine has no AI features (darktable's USE_AI is off in it). An APK built from the engine with AI is needed.")
         val installed = info["models"]?.jsonArray.orEmpty().map { it.jsonObject }
             .filter { it["installed"]?.jsonPrimitive?.boolean == true }.map { it["id"]!!.jsonPrimitive.content }.toSet()
         val network = ctx.checkSelfPermission(Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED
         val notes = StringBuilder()
         for (m in MODELS.filter { it.id !in installed }) {
             val file = withContext(Dispatchers.IO) { if (network) download(ctx, m) else fromDownloads(m) }
-            status("installing ${m.id}…")
+            status(AppText.get(R.string.ai_installing, m.id))
             val r = Json.parseToJsonElement(engine.aiModelInstall(file.absolutePath)).jsonObject
             notes.append("installed ${m.id} (${mb(m.bytes)}) in ${r["install_ms"]?.jsonPrimitive?.content} ms\n")
             if (network) file.delete()
         }
-        status("running the benchmark: several minutes, the phone may get warm. The engine does nothing else meanwhile.")
+        status(AppText.t("running the benchmark: several minutes, the phone may get warm. The engine does nothing else meanwhile."))
         val t0 = System.nanoTime()
         val res = Json.parseToJsonElement(engine.aiBenchmark("{\"source\":\"synthetic\",\"providers\":[\"CPU\",\"XNNPACK\",\"NNAPI\"]}")).jsonObject
         val seconds = (System.nanoTime() - t0) / 1e9
@@ -115,7 +116,7 @@ object AiBench {
                         o.write(buf, 0, k)
                         md.update(buf, 0, k)
                         n += k
-                        if (n - last > 4_000_000) { last = n; status("downloading ${m.id}: ${mb(n)} of ${mb(m.bytes)}") }
+                        if (n - last > 4_000_000) { last = n; status(AppText.get(R.string.ai_downloading, m.id, mb(n), mb(m.bytes))) }
                     }
                 }
             }
@@ -131,11 +132,9 @@ object AiBench {
     private fun fromDownloads(m: Model): File {
         val f = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "${m.id}.dtmodel")
         if (!f.canRead()) error(
-            "this build has no network permission. Save the four model files from $RELEASE/ " +
-                "(${MODELS.joinToString { it.id + ".dtmodel" }}) in the phone's Download folder, allow all files access " +
-                "(settings › library), and run the benchmark again. Missing: ${f.name}"
+            "this build has no network permission. Save the four model files from $RELEASE/ (${MODELS.joinToString { it.id + ".dtmodel" }}) in the phone's Download folder, allow all files access (settings › library), and run the benchmark again. Missing: ${f.name}"
         )
-        status("checking ${f.name}…")
+        status(AppText.get(R.string.ai_checking, f.name))
         val md = MessageDigest.getInstance("SHA-256")
         f.inputStream().buffered(1 shl 16).use { s -> val b = ByteArray(1 shl 16); while (true) { val k = s.read(b); if (k < 0) break; md.update(b, 0, k) } }
         check(hex(md.digest()) == m.sha256) { "${f.name} in Download is not the release file (checksum differs)" }
