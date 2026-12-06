@@ -57,6 +57,13 @@ jobs:
           path: /home/runner/dt-linux
           key: dt-linux-ai-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh', 'engine/CMakeLists.txt', 'engine/include/**', 'engine/src/**', 'engine/tests/**') }}
 
+      # brief P10b: ONNX Runtime's Maven files kept between runs (Maven Central answered 429 to every try, run 47684067107)
+      - name: ONNX Runtime downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/dta-work/dl
+          key: onnxruntime-dl-1.24.3
+
       - name: Build darktable with USE_AI, and the bridge, for Linux
         run: |
           set -o pipefail

@@ -93,6 +93,14 @@ jobs:
             || { echo "no sysroot-$ABI.tar.zst in release $DEPS_TAG: run the deps workflow first"; exit 1; }
           zstd -dc "/tmp/sysroot-$ABI.tar.zst" | tar -x -C /opt/dta
 
+      # brief P10b: ONNX Runtime's Maven files kept between runs (Maven Central answers 429 to busy runners)
+      - name: ONNX Runtime downloads
+        if: steps.exists.outputs.skip != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/dta-work/dl
+          key: onnxruntime-dl-1.24.3
+
       - name: Fetch darktable source
         if: steps.exists.outputs.skip != 'true'
         run: |
