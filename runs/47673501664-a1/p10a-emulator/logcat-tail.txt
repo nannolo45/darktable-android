@@ -1,0 +1,120 @@
+12-06 16:51:13.096  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.096   310  7466 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+12-06 16:51:13.096  1039  7460 D TrafficStats: tagSocket(68) with statsTag=0xffffff81, statsUid=-1
+12-06 16:51:13.097  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.098  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.098  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.099  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.099  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.099  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.100  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.100  1039  1039 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-06 16:51:13.100  1039  7459 D NetworkMonitor/100: PROBE_DNS www.google.com 14ms OK 142.251.152.119,142.251.151.119,142.251.153.119,142.251.157.119,142.251.156.119,142.251.155.119,142.251.150.119,142.251.154.119,2001:4860:482b:7700::,2001:4860:482c:7700::,2001:4860:482d:7700::,2001:4860:4826:7700::,2001:4860:4827:7700::,2001:4860:4828:7700::,2001:4860:4829:7700::,2001:4860:482a:7700::
+12-06 16:51:13.101   310  7468 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-06 16:51:13.101   310  7469 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-06 16:51:13.101   310  7469 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78cf540aeed0
+12-06 16:51:13.101   310  7469 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+12-06 16:51:13.101   310  7470 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-06 16:51:13.101   310  7470 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x78cf340a0910
+12-06 16:51:13.101   310  7470 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+12-06 16:51:13.102  1039  7459 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-06 16:51:13.123  1039  7460 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=30ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sun, 06 Dec 2026 16:51:13 GMT], X-Android-Received-Millis=[1796575873123], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1796575873110]}
+12-06 16:51:13.137  1039  7459 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 time=36ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Sun, 06 Dec 2026 16:51:13 GMT], X-Android-Received-Millis=[1796575873137], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1796575873128]}
+12-06 16:51:13.138  1039  7458 D NetworkMonitor/100: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=52ms
+12-06 16:51:13.138   518   793 D ConnectivityService: [100 WIFI] validation passed
+12-06 16:51:14.617  1821  2466 W A       : [Download] response code: 400
+12-06 16:51:16.195   518  2238 D OomAdjuster: Not killing cached processes
+12-06 16:51:17.613  6169  7442 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 321 [CONTEXT service_id=218 ]
+12-06 16:51:17.615  6169  7442 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-06 16:51:17.615  6169  7442 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:154)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-06 16:51:17.615  6169  7442 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-06 16:51:17.618  6169  7442 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 11 uptime_millis: 11 exec_start_elapsed_seconds: 321 [CONTEXT service_id=218 ]
+12-06 16:51:24.835   310  7473 I resolv  : GetAddrInfoHandler::run: {100 786532 100 983140 10120 0}
+12-06 16:51:24.836   310  7474 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-06 16:51:24.837   310  7475 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-06 16:51:24.840   310  7474 I resolv  : res_nsend: used send_dg 269 terrno: 0
+12-06 16:51:24.840   310  7474 I resolv  : doQuery: rcode=0, ancount=8, return value=269
+12-06 16:51:24.842   310  7475 I resolv  : res_nsend: used send_dg 173 terrno: 0
+12-06 16:51:24.842   310  7475 I resolv  : doQuery: rcode=0, ancount=8, return value=173
+12-06 16:51:26.112   518  3197 D OomAdjuster: Not killing cached processes
+12-06 16:51:26.113  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode 1
+12-06 16:51:26.113  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 16:51:26.113  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 16:51:27.160  6351  6795 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-06 16:51:27.536   518   561 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-06 16:51:27.537   518   561 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-06 16:51:27.537   518   561 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-06 16:51:27.538   518   561 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-06 16:51:29.540   518   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-06 16:51:29.540   518   570 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-06 16:51:32.267  1561  1561 I DialerCallerIdFeedbackDeletionWorker: com.android.dialer.calleridfeedback.impl.database.retention.CallerIdFeedbackDeletionWorker.startWork:60 startWork
+12-06 16:51:32.270  1561  1561 I DialerCallerIdFeedbackEnabledFn: com.android.dialer.calleridfeedback.impl.CallerIdFeedbackEnabledFn.isEnabled:41 Caller ID feedback enabled [CONTEXT ratelimit_period="1 MINUTES [skipped: 1]" ]
+12-06 16:51:32.272  1561  1583 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=fa592494-ad78-48bf-aecf-32279f2afdc6, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.calleridfeeback.impl.database.retention.CallerIdFeedbackDeletionWorker } ]
+12-06 16:51:32.284  1561  1590 I DialerCallerIdFeedbackDatabase: com.android.dialer.calleridfeedback.impl.database.CallerIdFeedbackDatabase.deleteAllMatching:409 feedbackCreationTimestamp list empty
+12-06 16:51:32.284  1561  1590 I DialerCallerIdFeedbackDatabase: com.android.dialer.calleridfeedback.impl.database.CallerIdFeedbackDatabase$1.onSuccess:351 Deleted old caller IDs.
+12-06 16:51:32.346  1561  1561 I DialerXatuMetricsWorker: com.android.dialer.xatu.impl.storage.postcall.XatuMetricsWorker.startWork:66 enter
+12-06 16:51:32.356  1561  1583 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=2fc3ccbf-48ac-4dbb-ba0e-04c4a1b1de17, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.xatu.impl.storage.postcall.XatuMetricsWorker } ]
+12-06 16:51:33.779   518   780 D OomAdjuster: Not killing cached processes
+12-06 16:51:33.780  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode 1
+12-06 16:51:33.780  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 16:51:33.780  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 16:51:38.814  1789  3224 V NativeCrypto: SSL shutdown failed: ssl=0x790cd80e8bd8: I/O error during system call, Software caused connection abort
+12-06 16:51:39.441  1832  3307 V NativeCrypto: SSL shutdown failed: ssl=0x790cd80e8a58: I/O error during system call, Software caused connection abort
+12-06 16:51:39.963   518   569 D OomAdjuster: Not killing cached processes
+12-06 16:51:43.511   851   934 D EGL_emulation: app_time_stats: avg=43494.93ms min=43494.93ms max=43494.93ms count=1
+12-06 16:51:48.813   518   780 D OomAdjuster: Not killing cached processes
+12-06 16:51:49.006  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode 1
+12-06 16:51:49.006  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 16:51:49.006  1063  1392 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 16:51:51.483   518   780 D WifiNl80211Manager: Scan result ready event
+12-06 16:51:51.483   518   780 D WifiNative: Scan result ready event
+12-06 16:51:53.079   518   793 D ConnectivityService: releasing NetworkRequest [ REQUEST id=153, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10119 RequestorUid: 10119 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-06 16:51:53.079   518   793 I ConnectivityService: Update capabilities for net 101 : -FOREGROUND
+12-06 16:51:53.082   310   339 I netd    : networkSetPermissionForNetwork(101, 1) <2.76ms>
+12-06 16:52:00.002  1710  1942 I AiAiEcho: Predicting[0]: 
+12-06 16:52:00.002  1710  1942 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 16:52:00.003  1710  1942 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 16:52:00.003  1710  1942 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 16:52:00.016   851   934 D EGL_emulation: app_time_stats: avg=16504.35ms min=16504.35ms max=16504.35ms count=1
+12-06 16:52:03.544   518   518 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10116; state: DISABLED
+12-06 16:52:03.544   518   518 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10116; state: DISABLED
+12-06 16:52:03.545   518   518 D OomAdjuster: Not killing cached processes
+12-06 16:52:03.555   518   780 W JobScheduler: Job didn't exist in JobStore: 3fe8107 #u0a116/-280572046 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 16:52:03.557   518   780 W JobScheduler: Job didn't exist in JobStore: fdc154c #u0a116/-1269679295 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 16:52:03.559   518   780 W JobScheduler: Job didn't exist in JobStore: fefc2b #u0a116/-1073993440 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 16:52:03.561   518   780 W JobScheduler: Job didn't exist in JobStore: d5140d2 #u0a116/-782930206 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 16:52:03.562   518   907 W JobScheduler: Job didn't exist in JobStore: e6f44ce #u0a116/-1909303987 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 16:52:03.562   518   907 W JobScheduler: Job didn't exist in JobStore: e3b1fa6 #u0a116/-648439940 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 16:52:03.563   518   907 W JobScheduler: Job didn't exist in JobStore: e31ed94 #u0a116/-939763582 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 16:52:03.565   518   907 W JobScheduler: Job didn't exist in JobStore: 615c01 #u0a116/-1679289975 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 16:52:04.352  1561  3724 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:04.353  1561  1561 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:106 Retry limit for com.android.voicemail.impl.ActivationTask@a7658f4 reached [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:04.353  1561  1561 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:108 committing deferred status [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:04.354  1561  1561 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:04.354  1561  7487 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-06 16:52:04.354  1561  7487 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-06 16:52:04.358  1561  7488 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-06 16:52:04.359  1561  7488 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-06 16:52:04.362  1561  7488 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-06 16:52:04.367  1561  7488 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-06 16:52:04.368  1561  7488 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@5cbbd7c4
+--------- beginning of kernel
+12-06 16:52:07.218     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-06 16:52:09.355  1561  1561 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.lambda$new$0:152 Stopping service [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:09.355  1561  1561 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.finishJobAsync:461 finishing Job [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:09.356  1561  1561 I DialerTaskSchedulerJobService: com.android.voicemail.impl.scheduling.TaskSchedulerJobService.finishAsync:195 finishing job [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:09.358   518   907 D OomAdjuster: Not killing cached processes
+12-06 16:52:09.359  1561  1561 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$JobFinishedPoller.run:189 JobFinishedPoller.run Job finished [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:09.360  1561  1561 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.terminate:287 terminated [CONTEXT enable_persistent_logger=true ]
+12-06 16:52:13.510   851   934 D EGL_emulation: app_time_stats: avg=13493.80ms min=13493.80ms max=13493.80ms count=1
