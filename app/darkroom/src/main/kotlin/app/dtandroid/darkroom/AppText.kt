@@ -22,6 +22,21 @@ object AppText {
         return if (args.isEmpty()) r.getString(id) else r.getString(id, *args)
     }
 
+    /**
+     * Text for functions that are not composables and have unit tests without Android: the resource when the app (or a
+     * Robolectric screen) has given [use] its resources, else [english] (formatted with [args] as `%1$s`).
+     */
+    fun or(id: Int, english: String, vararg args: Any?): String {
+        if (resources != null) return get(id, *args)
+        return if (args.isEmpty()) english else String.format(english, *args)
+    }
+
+    /** The plural of [id] for [n] ([n] is the first format argument), else English: [one] for 1, [other] for the rest. */
+    fun pluralOr(id: Int, n: Int, one: String, other: String): String {
+        if (resources != null) return plural(id, n)
+        return String.format(if (n == 1) one else other, n)
+    }
+
     /** "1 photo" / "3 photos": the plural of [id] for [n], [n] first among the format arguments. */
     fun plural(id: Int, n: Int, vararg args: Any?): String {
         val r = resources ?: return n.toString()

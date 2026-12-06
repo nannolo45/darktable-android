@@ -36,6 +36,7 @@ object Dt10n {
     /** darktable's translation of [s], or [s]. */
     fun tr(s: String): String = if (table.isEmpty()) s else table[s] ?: s
 
+    @JvmName("trNullable")
     fun tr(s: String?): String? = if (s == null) null else tr(s)
 
     /** The table of [code] as the tool writes it. */
