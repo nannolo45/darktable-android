@@ -229,8 +229,8 @@ class MainActivity : ComponentActivity() {
             HostAction("export JPEG to a file…", kind = HostKind.JPEG_FILE) { exportJpeg.launch(vm.exportName()) },
             HostAction("save XMP…", kind = HostKind.SAVE_XMP) { saveXmp.launch(vm.xmpName()) },
             // brief P10b: neural restore on the open photo (desktop's module is in the darkroom's panel too)
-            HostAction("raw denoise (AI)", shown = { aiOffered(AiJobs.Kind.RAW_DENOISE) }) { neuralCurrent(AiJobs.Kind.RAW_DENOISE) },
-            HostAction("denoise (AI)…", shown = { aiOffered(AiJobs.Kind.DENOISE) }) { neuralCurrent(AiJobs.Kind.DENOISE) },
+            HostAction(getString(R.string.aij_menu_raw), shown = { aiOffered(AiJobs.Kind.RAW_DENOISE) }) { neuralCurrent(AiJobs.Kind.RAW_DENOISE) },
+            HostAction(getString(R.string.aij_menu_denoise), shown = { aiOffered(AiJobs.Kind.DENOISE) }) { neuralCurrent(AiJobs.Kind.DENOISE) },
         )
         if (savedInstanceState == null) handle(intent)
         // brief P8a: the library index; its folders are checked for new photos when the setting is on

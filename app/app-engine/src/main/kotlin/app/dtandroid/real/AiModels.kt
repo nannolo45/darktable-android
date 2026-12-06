@@ -4,6 +4,7 @@ package app.dtandroid.real
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.ui.AiModelLine
 import app.dtandroid.darkroom.ui.AiUi
 import kotlinx.coroutines.Dispatchers
@@ -48,16 +49,15 @@ object AiModels {
     const val RELEASE = "https://github.com/darktable-org/darktable-ai/releases/download/nightly-5.7.0"
 
     val MODELS = listOf(
-        Model("mask-object-sam21-small", "SAM 2.1 small", "object mask", 169_639_526,
+        Model("mask-object-sam21-small", "SAM 2.1 small", "mask", 169_639_526,
             "cc06374f8aa59956e1677b71aa735ffb4d6cc99be744e0833012bdf98dad44ea",
             "Apache-2.0 (training data SA-1B: research licence, see the model card)"),
-        Model("rawdenoise-nind", "RawNIND", "raw denoise", 57_700_134,
+        Model("rawdenoise-nind", "RawNIND", "rawdenoise", 57_700_134,
             "445e009ba9664ff65cf9d57f44a2a93272c6fcf3b876498b50c8bddc432940e8", "GPL-3.0"),
         Model("denoise-nind", "NIND UNet", "denoise", 55_008_210,
             "e5de1f541a3b429599444e4b99b505bd984f44d7cb9ed1e23d1187bd910eb988", "GPL-3.0"),
         Model("upscale-realplksr", "RealPLKSR", "upscale", 54_935_127,
-            "175898960bfe32bb0b6d9f44aee031ef55457d5b28a66f9e33849c25e838e06e", "MIT", offered = false,
-            note = "not offered on phones: about 7 minutes per megapixel on a Snapdragon 865 class phone (P10b), upscale is not built"),
+            "175898960bfe32bb0b6d9f44aee031ef55457d5b28a66f9e33849c25e838e06e", "MIT", offered = false),
     )
 
     private data class State(
@@ -77,11 +77,16 @@ object AiModels {
         AiUi(
             built = s.built, enabled = enabled, mobileData = mobileData, message = s.message,
             models = MODELS.map { m ->
-                AiModelLine(m.id, m.name, m.task, m.bytes, m.licence, installed = m.id in s.installed, offered = m.offered,
+                AiModelLine(m.id, m.name, taskText(m.task), m.bytes, if (m.id.startsWith("mask-")) AppText.get(R.string.aim_licence_sam) else m.licence, installed = m.id in s.installed, offered = m.offered,
                     note = m.note, progress = s.progress[m.id], installing = m.id in s.installing)
             },
         )
     }
+
+    private fun taskText(t: String) = AppText.get(when (t) {
+        "mask" -> R.string.aim_task_mask; "rawdenoise" -> R.string.aim_task_rawdenoise
+        "denoise" -> R.string.aim_task_denoise; else -> R.string.aim_task_upscale
+    })
 
     /** a flow that changes whenever [ui] would */
     val changes: StateFlow<Any> get() = state
@@ -116,10 +121,10 @@ object AiModels {
     /** whether a download may start now: a network, unmetered unless mobile data is allowed */
     private fun networkAllows(ctx: Context, mobileData: Boolean): String? {
         val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return null
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "no network connection"
-        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return "no internet connection"
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return AppText.get(R.string.aim_no_network)
+        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return AppText.get(R.string.aim_no_internet)
         if (!mobileData && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
-            return "not on Wi-Fi: switch on \"download over mobile data\" to download now"
+            return AppText.get(R.string.aim_not_wifi)
         return null
     }
 
@@ -128,7 +133,7 @@ object AiModels {
         if (jobs[id]?.isActive == true) return
         val ctx = AppHost.app
         val prefs = AppHost.settings.values.value
-        networkAllows(ctx, prefs.aiMobileData)?.let { message("${m.name}: $it"); return }
+        networkAllows(ctx, prefs.aiMobileData)?.let { message(AppText.get(R.string.aim_error, m.name, it)); return }
         message(null)
         state.update { it.copy(progress = it.progress + (id to 0f)) }
         jobs[id] = AppEngine.scope.launch {
@@ -139,9 +144,9 @@ object AiModels {
             }
             state.update { it.copy(progress = it.progress - id) }
             r.exceptionOrNull()?.let { e ->
-                if (e is kotlinx.coroutines.CancellationException) message("${m.name}: download cancelled")
-                else message("${m.name}: ${e.message ?: e}")
-            } ?: message("${m.name} installed")
+                if (e is kotlinx.coroutines.CancellationException) message(AppText.get(R.string.aim_cancelled, m.name))
+                else message(AppText.get(R.string.aim_error, m.name, e.message ?: e.toString()))
+            } ?: message(AppText.get(R.string.aim_installed, m.name))
             refresh()
         }
     }
@@ -153,7 +158,7 @@ object AiModels {
         AppEngine.scope.launch {
             if (AppHost.engineReady() == null) return@launch
             val r = runCatching { AppEngine.engine.aiModelDelete(id) }
-            message(r.exceptionOrNull()?.let { "${m.name}: ${it.message}" } ?: "${m.name} deleted")
+            message(r.exceptionOrNull()?.let { AppText.get(R.string.aim_error, m.name, it.message ?: "") } ?: AppText.get(R.string.aim_deleted, m.name))
             refresh()
         }
     }
@@ -203,7 +208,7 @@ object AiModels {
                     }
                 }
             }
-            check(md.digest().joinToString("") { "%02x".format(it) } == m.sha256) { "the download is damaged (checksum differs); try again" }
+            check(md.digest().joinToString("") { "%02x".format(it) } == m.sha256) { AppText.get(R.string.aim_damaged) }
             out.delete()
             check(part.renameTo(out)) { "cannot keep the download" }
             return out

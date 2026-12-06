@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.ui.AiJobLine
 import app.dtandroid.darkroom.ui.NeuralRestoreUi
 import app.dtandroid.library.LibraryImage
@@ -23,7 +24,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -34,7 +34,10 @@ import java.util.concurrent.atomic.AtomicLong
  * LightPhotoLibrary photos and folders the app cannot write; it comes into the library index grouped with its photo.
  */
 object AiJobs {
-    enum class Kind(val task: String, val label: String) { RAW_DENOISE("rawdenoise", "raw denoise"), DENOISE("denoise", "denoise") }
+    enum class Kind(val task: String, private val res: Int) {
+        RAW_DENOISE("rawdenoise", R.string.aij_raw_denoise), DENOISE("denoise", R.string.aij_denoise);
+        val label: String get() = AppText.get(res)
+    }
 
     data class Item(
         val key: Long,
@@ -48,7 +51,7 @@ object AiJobs {
         val out: String? = null,
     ) {
         val active get() = state == "waiting" || state == "running"
-        val title get() = "${kind.label} · ${photo.fileName}"
+        val title get() = AppText.get(R.string.aij_title, kind.label, photo.fileName)
     }
 
     private val keys = AtomicLong(1)
@@ -77,40 +80,40 @@ object AiJobs {
             rawDenoise = rawModel && raws > 0,
             denoise = dnModel,
             rawNote = when {
-                !rawModel -> "raw denoise: download the model \"RawNIND\" in settings › AI"
-                act.isNotEmpty() && raws == 0 -> "raw denoise: only for raw files"
-                act.isNotEmpty() && raws < act.size -> "raw denoise: ${act.size - raws} photo(s) are not raw files and are left out"
+                !rawModel -> AppText.get(R.string.aij_need_raw_model)
+                act.isNotEmpty() && raws == 0 -> AppText.get(R.string.aij_only_raw)
+                act.isNotEmpty() && raws < act.size -> AppText.get(R.string.aij_some_not_raw, act.size - raws)
                 else -> null
             },
-            denoiseNote = if (!dnModel) "denoise: download the model \"NIND UNet\" in settings › AI" else null,
-            denoiseEstimate = if (mp > 0) estimate(mp) else "about 24 s per megapixel (10 min for a 24 MP photo)",
+            denoiseNote = if (!dnModel) AppText.get(R.string.aij_need_dn_model) else null,
+            denoiseEstimate = if (mp > 0) estimate(mp) else null,
         )
     }
 
     fun estimate(mp: Double): String {
         val s = mp * DENOISE_S_PER_MP
-        return if (s < 90) String.format(Locale.ROOT, "about %.0f s for %s", s, if (mp >= 1) String.format(Locale.ROOT, "%.0f MP", mp) else "this")
-        else String.format(Locale.ROOT, "about %.0f min for %.0f MP", s / 60, mp)
+        return if (s < 90) AppText.get(R.string.aij_estimate_s, s.toInt())
+        else AppText.get(R.string.aij_estimate_min, (s / 60).toInt(), mp.toInt())
     }
 
     /** Queue [photos] for [kind]; a message for the screen. */
     fun add(kind: Kind, photos: List<LibraryImage>): String {
-        if (!AppHost.settings.values.value.aiEnabled) return "AI features are switched off (settings › AI)"
+        if (!AppHost.settings.values.value.aiEnabled) return AppText.get(R.string.aij_off)
         val list = if (kind == Kind.RAW_DENOISE) photos.filter { RawFormats.isRaw(it.fileName) } else photos
-        if (list.isEmpty()) return "raw denoise: no raw file among the photos"
+        if (list.isEmpty()) return AppText.get(R.string.aij_no_raw)
         _items.update { old -> old + list.map { Item(keys.getAndIncrement(), kind, it) } }
         AppHost.askNotifications?.invoke()
         AiJobService.start(AppHost.app)
         ensureRunner()
         val mp = list.sumOf { (it.width ?: 0).toLong() * (it.height ?: 0) } / 1e6
-        return "${kind.label}: ${list.size} photo(s) queued" + if (kind == Kind.DENOISE && mp > 0) " · ${estimate(mp)}" else ""
+        return AppText.get(R.string.aij_queued, kind.label, list.size) + if (kind == Kind.DENOISE && mp > 0) " · ${estimate(mp)}" else ""
     }
 
     fun cancel(key: Long) {
         val i = _items.value.firstOrNull { it.key == key } ?: return
         if (i.state == "waiting") set(key) { it.copy(state = "cancelled", step = null) }
         else if (i.state == "running") {
-            set(key) { it.copy(step = "cancelling…") }
+            set(key) { it.copy(step = AppText.get(R.string.aij_cancelling)) }
             i.engineJob?.let { j -> runCatching { AppEngine.engine.aiJobCancel(j) } }
         }
     }
@@ -139,8 +142,8 @@ object AiJobs {
     }
 
     private suspend fun runOne(item: Item) {
-        set(item.key) { it.copy(state = "running", step = "starting", progress = 0f) }
-        if (AppHost.engineReady() == null) { set(item.key) { it.copy(state = "failed", step = "darktable's engine did not start") }; return }
+        set(item.key) { it.copy(state = "running", step = AppText.get(R.string.aij_starting), progress = 0f) }
+        if (AppHost.engineReady() == null) { set(item.key) { it.copy(state = "failed", step = AppText.get(R.string.aij_no_engine)) }; return }
         val e = AppEngine.engine
         val dir = outDir(item.photo).also { it.mkdirs() }
         val args = buildJsonObject {
@@ -152,34 +155,35 @@ object AiJobs {
         val job = try {
             Json.parseToJsonElement(e.aiJobStart(item.kind.task, args.toString())).jsonObject["job"]!!.jsonPrimitive.int
         } catch (ex: Exception) {
-            set(item.key) { it.copy(state = "failed", step = ex.message ?: "not started") }
+            set(item.key) { it.copy(state = "failed", step = ex.message ?: AppText.get(R.string.aij_failed)) }
             return
         }
         set(item.key) { it.copy(engineJob = job) }
         // a cancel asked while the job was being started
-        if (_items.value.firstOrNull { it.key == item.key }?.step == "cancelling…") runCatching { e.aiJobCancel(job) }
+        val cancelling = AppText.get(R.string.aij_cancelling)
+        if (_items.value.firstOrNull { it.key == item.key }?.step == cancelling) runCatching { e.aiJobCancel(job) }
         while (true) {
             val st = withContext(Dispatchers.IO) { runCatching { Json.parseToJsonElement(e.aiJobStatus(job, 1000)).jsonObject }.getOrNull() } ?: break
             val state = st["state"]?.jsonPrimitive?.contentOrNull
             if (state != "queued" && state != "running") break
             val p = st["progress"]?.jsonPrimitive?.doubleOrNull?.toFloat()
             val phase = st["phase"]?.jsonPrimitive?.contentOrNull
-            set(item.key) { it.copy(step = if (it.step == "cancelling…") it.step else phase, progress = p) }
+            set(item.key) { it.copy(step = if (it.step == cancelling) it.step else phase, progress = p) }
         }
         val end: JsonObject = try {
             Json.parseToJsonElement(e.aiJobEnd(job)).jsonObject
         } catch (ex: Exception) {
-            set(item.key) { it.copy(state = "failed", step = ex.message ?: "failed") }
+            set(item.key) { it.copy(state = "failed", step = ex.message ?: AppText.get(R.string.aij_failed)) }
             return
         }
         when (end["state"]?.jsonPrimitive?.contentOrNull) {
             "done" -> {
                 val out = end["out"]?.jsonPrimitive?.contentOrNull
                 if (out != null) AppLibrary.neuralOutput(item.photo, File(out))
-                set(item.key) { it.copy(state = "done", step = "written: ${out?.let { File(it).name }}", progress = 1f, out = out) }
+                set(item.key) { it.copy(state = "done", step = AppText.get(R.string.aij_written, out?.let { File(it).name } ?: ""), progress = 1f, out = out) }
             }
-            "cancelled" -> set(item.key) { it.copy(state = "cancelled", step = "cancelled: nothing written") }
-            else -> set(item.key) { it.copy(state = "failed", step = end["error"]?.jsonPrimitive?.contentOrNull ?: "failed") }
+            "cancelled" -> set(item.key) { it.copy(state = "cancelled", step = AppText.get(R.string.aij_cancelled_nothing)) }
+            else -> set(item.key) { it.copy(state = "failed", step = end["error"]?.jsonPrimitive?.contentOrNull ?: AppText.get(R.string.aij_failed)) }
         }
     }
 }

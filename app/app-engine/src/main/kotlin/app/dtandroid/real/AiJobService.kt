@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
+import app.dtandroid.darkroom.AppText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -65,7 +66,7 @@ class AiJobService : Service() {
         fun channel(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel(CHANNEL) == null)
-                nm.createNotificationChannel(NotificationChannel(CHANNEL, "AI jobs", NotificationManager.IMPORTANCE_LOW))
+                nm.createNotificationChannel(NotificationChannel(CHANNEL, AppText.get(R.string.aij_channel), NotificationManager.IMPORTANCE_LOW))
         }
 
         /** title, text and progress (0..100, null: none) of the notification for [list] */
@@ -73,18 +74,18 @@ class AiJobService : Service() {
             val running = list.firstOrNull { it.state == "running" }
             val waiting = list.count { it.state == "waiting" }
             if (running != null) {
-                val more = if (waiting > 0) " · $waiting waiting" else ""
-                return Triple(running.title, (running.step ?: "running") + more, ((running.progress ?: 0f) * 100).toInt())
+                val more = if (waiting > 0) " · " + AppText.get(R.string.aij_n_waiting, waiting) else ""
+                return Triple(running.title, (running.step ?: "") + more, ((running.progress ?: 0f) * 100).toInt())
             }
-            if (waiting > 0) return Triple("AI jobs", "$waiting waiting", 0)
+            if (waiting > 0) return Triple(AppText.get(R.string.aij_channel), AppText.get(R.string.aij_n_waiting, waiting), 0)
             val done = list.count { it.state == "done" }
             val failed = list.filter { it.state == "failed" }
             val text = buildString {
-                append("$done done")
-                if (failed.isNotEmpty()) append(" · ${failed.size} failed: ${failed.first().step}")
-                list.count { it.state == "cancelled" }.takeIf { it > 0 }?.let { append(" · $it cancelled") }
+                append(AppText.get(R.string.aij_n_done, done))
+                if (failed.isNotEmpty()) append(" · " + AppText.get(R.string.aij_n_failed, failed.size, failed.first().step ?: ""))
+                list.count { it.state == "cancelled" }.takeIf { it > 0 }?.let { append(" · " + AppText.get(R.string.aij_n_cancelled, it)) }
             }
-            return Triple("AI jobs finished", text, null)
+            return Triple(AppText.get(R.string.aij_finished), text, null)
         }
 
         fun build(ctx: Context, list: List<AiJobs.Item>): Notification {
@@ -104,7 +105,7 @@ class AiJobService : Service() {
                 b.setProgress(100, percent ?: 0, percent == null || percent == 0)
                 val cancel = PendingIntent.getService(ctx, 2, Intent(ctx, AiJobService::class.java).setAction(ACTION_CANCEL),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                b.addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, ctx.applicationInfo.icon), "Cancel", cancel).build())
+                b.addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, ctx.applicationInfo.icon), AppText.get(R.string.aij_cancel), cancel).build())
             }
             return b.build()
         }

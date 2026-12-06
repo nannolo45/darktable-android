@@ -10,7 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import app.dtandroid.darkroom.R
 import app.dtandroid.ui.theme.DtTheme
 import java.util.Locale
 
@@ -61,20 +63,19 @@ fun AiSettingsGroup(ui: AiUi, a: AiActions) {
     val c = DtTheme.colors
     val pad = Modifier.padding(horizontal = DtTheme.space.page)
     if (!ui.built) {
-        DtText("this build's engine has no AI features", DtTheme.type.small, c.text, pad.padding(vertical = DtTheme.space.hair))
+        DtText(stringResource(R.string.ai_not_built), DtTheme.type.small, c.text, pad.padding(vertical = DtTheme.space.hair))
         return
     }
     Column(pad) {
-        ToggleControl("enable AI features", ui.enabled, true) { a.onEnabled(!ui.enabled) }
+        ToggleControl(stringResource(R.string.ai_enable), ui.enabled, true) { a.onEnabled(!ui.enabled) }
     }
-    DtNote("darktable's AI features: the object shape in the masks, raw denoise and denoise in neural restore (lighttable, " +
-        "and the darkroom's photo menu). Off: nothing of them is shown and no model is loaded.", pad)
+    DtNote(stringResource(R.string.ai_enable_note), pad)
     if (!ui.enabled) return
     Column(pad) {
-        ToggleControl("download over mobile data", ui.mobileData, true) { a.onMobileData(!ui.mobileData) }
+        ToggleControl(stringResource(R.string.ai_mobile_data), ui.mobileData, true) { a.onMobileData(!ui.mobileData) }
     }
     ui.message?.let { DtText(it, DtTheme.type.small, c.textStrong, pad.padding(vertical = DtTheme.space.hair).semantics { contentDescription = "AI message" }, maxLines = 3) }
-    DtSubHeading("models", pad)
+    DtSubHeading(stringResource(R.string.ai_models), pad)
     for (m in ui.models) Column(
         Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)
             .semantics { contentDescription = "model ${m.id}" },
@@ -83,27 +84,26 @@ fun AiSettingsGroup(ui: AiUi, a: AiActions) {
             Column(Modifier.weight(1f)) {
                 DtText("${m.name} · ${m.task}", DtTheme.type.label, c.textStrong)
                 val state = when {
-                    m.installing -> "installing…"
-                    m.progress != null -> String.format(Locale.ROOT, "downloading %.0f %%", m.progress * 100f)
-                    m.installed -> "installed"
-                    else -> "not installed"
+                    m.installing -> stringResource(R.string.ai_installing)
+                    m.progress != null -> stringResource(R.string.ai_downloading, (m.progress * 100f).toInt())
+                    m.installed -> stringResource(R.string.ai_installed)
+                    else -> stringResource(R.string.ai_not_installed)
                 }
                 DtText("${size(m.bytes)} · $state", DtTheme.type.small, c.text)
-                DtText("licence: ${m.licence}", DtTheme.type.small, c.textMuted, maxLines = 2)
+                DtText(stringResource(R.string.ai_licence, m.licence), DtTheme.type.small, c.textMuted, maxLines = 2)
             }
             when {
                 m.installing -> {}
-                m.progress != null -> DtTextButton("cancel", { a.onCancel(m.id) }, compact = true)
-                m.installed -> DtTextButton("delete", { a.onDelete(m.id) }, compact = true)
-                m.offered -> DtTextButton("download", { a.onDownload(m.id) }, compact = true)
+                m.progress != null -> DtTextButton(stringResource(R.string.ai_cancel), { a.onCancel(m.id) }, compact = true)
+                m.installed -> DtTextButton(stringResource(R.string.ai_delete), { a.onDelete(m.id) }, compact = true)
+                m.offered -> DtTextButton(stringResource(R.string.ai_download), { a.onDownload(m.id) }, compact = true)
             }
         }
         m.progress?.let { ProgressLine(it, Modifier.padding(top = DtTheme.space.hair)) }
-        m.note?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 3) }
+        if (!m.offered) DtText(stringResource(R.string.ai_upscale_note), DtTheme.type.small, c.textMuted, maxLines = 3)
+        else m.note?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 3) }
     }
-    DtNote("Models come from darktable's model releases (github.com/darktable-org/darktable-ai) and are checked " +
-        "against darktable's checksums. Only the download requests leave the phone. They run on the phone's processor; " +
-        "the phone gets warm during long jobs.", pad)
+    DtNote(stringResource(R.string.ai_models_note), pad)
 }
 
 /** Brief P10b: one AI job as the lighttable and the darkroom list it. */
@@ -126,11 +126,16 @@ fun AiJobsPanel(jobs: List<AiJobLine>, onCancel: (Long) -> Unit, onClear: () -> 
     Column(modifier.fillMaxWidth().semantics { contentDescription = "AI jobs" }) {
         for (j in jobs) {
             val active = j.state == "running" || j.state == "waiting"
-            BatchProgress(j.title, if (j.state == "running") j.progress else null, step = j.step ?: j.state,
-                onCancel = if (active) ({ onCancel(j.key) }) else null, cancelLabel = "cancel", showBar = j.state == "running")
+            val state = when (j.state) {
+                "waiting" -> stringResource(R.string.ai_job_waiting); "running" -> stringResource(R.string.ai_job_running)
+                "done" -> stringResource(R.string.ai_job_done); "failed" -> stringResource(R.string.ai_job_failed)
+                else -> stringResource(R.string.ai_job_cancelled)
+            }
+            BatchProgress(j.title, if (j.state == "running") j.progress else null, step = j.step ?: state,
+                onCancel = if (active) ({ onCancel(j.key) }) else null, cancelLabel = stringResource(R.string.ai_cancel), showBar = j.state == "running")
         }
         if (jobs.any { it.state != "running" && it.state != "waiting" })
-            Row(Modifier.padding(horizontal = DtTheme.space.page)) { DtTextButton("clear", onClear, compact = true) }
+            Row(Modifier.padding(horizontal = DtTheme.space.page)) { DtTextButton(stringResource(R.string.ai_jobs_clear), onClear, compact = true) }
     }
 }
 
@@ -156,12 +161,10 @@ fun NeuralRestorePanel(ui: NeuralRestoreUi, count: Int, onRawDenoise: () -> Unit
     val pad = Modifier.padding(horizontal = DtTheme.space.page)
     Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        DtTextButton("raw denoise", onRawDenoise, enabled = ui.rawDenoise && count > 0)
-        DtTextButton("denoise", onDenoise, enabled = ui.denoise && count > 0)
+        DtTextButton(stringResource(R.string.nr_raw_denoise), onRawDenoise, enabled = ui.rawDenoise && count > 0)
+        DtTextButton(stringResource(R.string.nr_denoise), onDenoise, enabled = ui.denoise && count > 0)
     }
     ui.rawNote?.let { DtText(it, DtTheme.type.small, c.textMuted, pad, maxLines = 3) }
     ui.denoiseNote?.let { DtText(it, DtTheme.type.small, c.textMuted, pad, maxLines = 3) }
-    DtNote("raw denoise: a DNG of the denoised sensor data (photo_raw-denoise.dng), edited like the raw. " +
-        "denoise: a TIFF of the edited photo (photo_denoise.tif), slow" + (ui.denoiseEstimate?.let { ": $it" } ?: "") + ". " +
-        "Both run in the background with a notification; the darkroom stays usable. Upscale is not available on phones.", pad)
+    DtNote(stringResource(R.string.nr_note, ui.denoiseEstimate ?: stringResource(R.string.nr_estimate_default)), pad)
 }

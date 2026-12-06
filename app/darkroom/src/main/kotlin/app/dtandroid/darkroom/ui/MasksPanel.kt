@@ -36,7 +36,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import app.dtandroid.darkroom.R
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -311,7 +313,7 @@ private fun DrawnShapes(controller: DarkroomController, ms: MasksState, inst: Mo
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) {
             DtIconImage(shapeIcon("object"), null, if (ro) c.textDisabled else c.textStrong, DtTheme.sizes.icon)
-            DtText(" object (AI)", DtTheme.type.small, if (ro) c.textDisabled else c.text)
+            DtText(" " + stringResource(R.string.obj_add_object), DtTheme.type.small, if (ro) c.textDisabled else c.text)
         }
     }
     Spacer(Modifier.height(sp.s1))
@@ -533,7 +535,7 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
         is MaskSheet.NewMaskShape -> Sheet("new mask: draw a shape or use parametric", close, maxW) {
             for (t in ShapeType.entries) SheetItem(t.key, enabled = true) { controller.launch { masks.newMask(sheet.key, t) } }
             // brief P10b: the object shape (AI)
-            if (masks.objectAvailable()) SheetItem("object (AI)", enabled = true) { controller.launch { masks.newObjectMask(sheet.key) } }
+            if (masks.objectAvailable()) SheetItem(stringResource(R.string.obj_add_object), enabled = true) { controller.launch { masks.newObjectMask(sheet.key) } }
             SheetItem("parametric", enabled = true) { controller.launch { masks.newMask(sheet.key, null) } }
         }
         MaskSheet.Modules -> Sheet("module whose mask to edit", close, maxW) {

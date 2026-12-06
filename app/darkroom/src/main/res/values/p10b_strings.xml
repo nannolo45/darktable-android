@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- brief P10b: settings › AI, neural restore, the AI jobs, the object tool. values/ is English, values-it/ Italian. -->
+<resources>
+    <string name="group_ai">AI</string>
+    <string name="ai_not_built">this build\'s engine has no AI features</string>
+    <string name="ai_enable">enable AI features</string>
+    <string name="ai_enable_note">darktable\'s AI features: the object shape in the masks, raw denoise and denoise in neural restore (lighttable, and the darkroom\'s photo menu). Off: nothing of them is shown and no model is loaded.</string>
+    <string name="ai_mobile_data">download over mobile data</string>
+    <string name="ai_models">models</string>
+    <string name="ai_installing">installing…</string>
+    <string name="ai_downloading">downloading %1$d %%</string>
+    <string name="ai_installed">installed</string>
+    <string name="ai_not_installed">not installed</string>
+    <string name="ai_licence">licence: %1$s</string>
+    <string name="ai_cancel">cancel</string>
+    <string name="ai_delete">delete</string>
+    <string name="ai_download">download</string>
+    <string name="ai_models_note">Models come from darktable\'s model releases (github.com/darktable-org/darktable-ai) and are checked against darktable\'s checksums. Only the download requests leave the phone. They run on the phone\'s processor; the phone gets warm during long jobs.</string>
+    <string name="ai_upscale_note">not offered on phones: about 7 minutes per megapixel on a Snapdragon 865 class phone, upscale is not built</string>
+    <string name="ai_jobs_clear">clear</string>
+    <string name="ai_job_waiting">waiting</string>
+    <string name="ai_job_running">running</string>
+    <string name="ai_job_done">done</string>
+    <string name="ai_job_failed">failed</string>
+    <string name="ai_job_cancelled">cancelled</string>
+    <string name="nr_raw_denoise">raw denoise</string>
+    <string name="nr_denoise">denoise</string>
+    <string name="nr_note">raw denoise: a DNG of the denoised sensor data (photo_raw-denoise.dng), edited like the raw. denoise: a TIFF of the edited photo (photo_denoise.tif), slow: %1$s. Both run in the background with a notification; the darkroom stays usable. Upscale is not available on phones.</string>
+    <string name="nr_estimate_default">about 24 s per megapixel (10 min for a 24 MP photo)</string>
+    <string name="obj_add_object">object (AI)</string>
+    <string name="obj_analysing">object: analysing the photo…</string>
+    <string name="obj_failed">object: %1$s</string>
+    <string name="obj_computing">object: computing the mask…</string>
+    <string name="obj_hint">object: tap the object; a long press removes</string>
+    <string name="obj_counts">object: %1$d added, %2$d removed</string>
+    <string name="obj_coverage">%1$s %% of the photo</string>
+    <string name="obj_taps_remove">taps remove</string>
+    <string name="obj_taps_add">taps add</string>
+    <string name="obj_undo_tap">undo tap</string>
+    <string name="obj_cancel">cancel</string>
+    <string name="obj_done">done</string>
+</resources>

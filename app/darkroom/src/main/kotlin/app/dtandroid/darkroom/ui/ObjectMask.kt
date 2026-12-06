@@ -26,7 +26,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import app.dtandroid.darkroom.R
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import app.dtandroid.darkroom.DarkroomController
@@ -133,24 +135,24 @@ fun BoxScope.ObjectMaskOverlay(tool: ObjectTool?, scale: Float, cx: Float, cy: F
             .semantics { contentDescription = "object tool bar" },
     ) {
         val status = when (tool.phase) {
-            "analysing" -> "object: analysing the photo… " + (tool.step ?: "") +
+            "analysing" -> stringResource(R.string.obj_analysing) +
                 (tool.progress?.takeIf { it > 0f }?.let { String.format(Locale.ROOT, " %.0f %%", it * 100f) } ?: "")
-            "failed" -> "object: " + (tool.error ?: "failed")
-            "computing" -> "object: computing the mask…"
-            else -> if (tool.points.isEmpty()) "object: tap the object; a long press removes"
-            else "object: ${tool.points.count { it.add }} added, ${tool.points.count { !it.add }} removed" +
-                (tool.coverage?.let { String.format(Locale.ROOT, " · %.1f %% of the photo", it * 100) } ?: "")
+            "failed" -> stringResource(R.string.obj_failed, tool.error ?: "")
+            "computing" -> stringResource(R.string.obj_computing)
+            else -> if (tool.points.isEmpty()) stringResource(R.string.obj_hint)
+            else stringResource(R.string.obj_counts, tool.points.count { it.add }, tool.points.count { !it.add }) +
+                (tool.coverage?.let { " · " + stringResource(R.string.obj_coverage, String.format(Locale.ROOT, "%.1f", it * 100)) } ?: "")
         }
         DtText(status, DtTheme.type.small, c.textBright, maxLines = 2)
         if (tool.phase == "analysing") ProgressLine(tool.progress ?: 0f, Modifier.padding(vertical = DtTheme.space.hair))
         tool.error?.takeIf { tool.phase != "failed" }?.let { DtText(it, DtTheme.type.small, c.textStrong, maxLines = 2) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-            DtTextButton(if (tool.removeMode) "taps remove" else "taps add", a.onToggleRemove, compact = true,
+            DtTextButton(stringResource(if (tool.removeMode) R.string.obj_taps_remove else R.string.obj_taps_add), a.onToggleRemove, compact = true,
                 selected = tool.removeMode, enabled = tool.phase == "ready" || tool.phase == "computing")
-            DtTextButton("undo tap", a.onUndoTap, compact = true, enabled = tool.points.isNotEmpty() && tool.phase != "analysing")
+            DtTextButton(stringResource(R.string.obj_undo_tap), a.onUndoTap, compact = true, enabled = tool.points.isNotEmpty() && tool.phase != "analysing")
             Box(Modifier.weight(1f))
-            DtTextButton("cancel", a.onCancel, compact = true)
-            DtTextButton("done", a.onDone, compact = true,
+            DtTextButton(stringResource(R.string.obj_cancel), a.onCancel, compact = true)
+            DtTextButton(stringResource(R.string.obj_done), a.onDone, compact = true,
                 enabled = tool.phase == "ready" && tool.maskFile != null)
         }
     }
