@@ -115,6 +115,7 @@ add_library(dtbridge SHARED
   src/memory.c      # memory held and given back (P4a, 10)
   src/speed.c       # resources, OpenCL opt-in (P4b, 11)
   src/library.c     # image metadata without a session, for the lighttable (P8a)
+  src/p10a_ai.c     # darktable's AI features (USE_AI), feasibility (P10a)
 )
 # P3n: perspective.c compiles darktable's own iop/ashift.c (unmodified) to call
 # its structure, fit and mouse functions; every symbol of it stays inside the
@@ -130,6 +131,17 @@ set_source_files_properties(src/p6i_liquify.c PROPERTIES COMPILE_OPTIONS "-fvisi
 pkg_check_modules(DTB_GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
 # brief P6e: watermark's font list and the Android fontconfig set-up (both darktable dependencies already)
 pkg_check_modules(DTB_FONTS REQUIRED IMPORTED_TARGET fontconfig pangocairo)
+# brief P10a: with darktable built with USE_AI, ONNX Runtime's C API headers (tools/fetch-onnxruntime.sh) for
+# dtb_ai_ort_bench, which runs a model file directly on an execution provider darktable does not offer
+set(DTB_ORT_INCLUDE "" CACHE PATH "ONNX Runtime C API headers (optional, P10a)")
+if(DTB_ORT_INCLUDE)
+  if(NOT EXISTS "${DTB_ORT_INCLUDE}/onnxruntime_c_api.h")
+    message(FATAL_ERROR "DTB_ORT_INCLUDE has no onnxruntime_c_api.h")
+  endif()
+  target_include_directories(dtbridge SYSTEM PRIVATE "${DTB_ORT_INCLUDE}")
+  target_compile_definitions(dtbridge PRIVATE DTB_HAVE_ORT_HEADERS)
+  message(STATUS "ONNX Runtime headers: ${DTB_ORT_INCLUDE}")
+endif()
 target_include_directories(dtbridge PUBLIC include)
 target_include_directories(dtbridge PRIVATE src ${DT_INCS})
 target_include_directories(dtbridge SYSTEM PRIVATE ${DT_SYS_INCS})

@@ -951,6 +951,41 @@ int dtb_retouch_focus(const char *op, int priority, const char *action, char **j
  * caller got). */
 int dtb_ashift(const char *op, int priority, const char *request_json, char **json);
 
+/* ---------------------------------------------------------------------- */
+/* 13 darktable's AI features (brief P10a, feasibility)                    */
+/* Present in every engine; they work only in an engine built with         */
+/* darktable's USE_AI (tools/build-engine-*.sh with DTA_AI=1). Elsewhere    */
+/* dtb_ai_info answers {"built": false} and the others DTB_E_STATE.         */
+/* Models live in DTB_AI_MODELS_DIR (environment, read at dtb_init) or      */
+/* <configdir>/ai-models. Every call runs on the engine thread and blocks   */
+/* it for as long as the model takes. Nothing here changes an edit.         */
+
+/* {"built", "download_built", "enabled", "darktable_version", "ort_library",
+ * "ort_version", "ort_providers", "models_dir", "models": [{"id", "task",
+ * "default", "installed"}]} */
+int dtb_ai_info(char **json);
+/* install a .dtmodel archive (a zip with <id>/config.json and the .onnx
+ * files) with darktable's installer; {"install_ms"} */
+int dtb_ai_model_install(const char *dtmodel_path, char **json);
+/* run one task through darktable's own code: task "mask" (object mask from
+ * one point; args "x", "y" as fractions of the picture), "denoise",
+ * "upscale" (2x), "rawdenoise" (Bayer, a centred "crop" of the sensor,
+ * needs an open image). args: "source" "session" (the open image) or
+ * "synthetic" (a test pattern, "width" x "height"), "size" (long edge of the
+ * session render), "out" (a PGM/PPM file of the result), "input_out".
+ * Result: timings in ms ("load_ms", "encode_ms", "decode_first_ms",
+ * "decode_again_ms", "run_ms", "run_ms_per_input_mpix" or
+ * "run_ms_per_mpix"), sizes, "coverage" or "psnr_vs_input_db", "provider",
+ * "threads", "rss_before_mb", "rss_after_mb", "peak_rss_mb",
+ * "peak_is_since_start". */
+int dtb_ai_run(const char *task, const char *args_json, char **json);
+/* one .onnx file run directly on ONNX Runtime with an execution provider:
+ * args {"model": path, "provider": "CPU" | "XNNPACK" | "NNAPI", "dim":
+ * size for free dimensions (512), "runs" (2), "threads" (0: all cores)};
+ * result {"ok", "error", "inputs", "load_ms", "first_run_ms", "run_ms",
+ * memory as dtb_ai_run}. A provider that fails is DTB_OK with "ok": false. */
+int dtb_ai_ort_bench(const char *args_json, char **json);
+
 #ifdef __cplusplus
 }
 #endif

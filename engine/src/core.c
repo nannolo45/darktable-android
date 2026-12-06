@@ -191,6 +191,20 @@ int dtb_init_ex(const dtb_paths_t *p, int threads, const char *options_json)
   // only dtb_xmp_write() does, after the version guard
   a[argc++] = g_strdup("--conf");
   a[argc++] = g_strdup("write_sidecar_files=never");
+#ifdef HAVE_AI
+  // brief P10a: darktable's AI features on (they are off by default on desktop, a preference), models in the
+  // app's own files (DTB_AI_MODELS_DIR, or <configdir>/ai-models), never a download from the engine: its libcurl
+  // has no TLS on Android (deps/recipes/curl.sh); the app downloads and dtb_ai_model_install installs
+  {
+    const char *md = g_getenv("DTB_AI_MODELS_DIR");
+    gchar *models = (md && md[0]) ? g_strdup(md) : g_build_filename(p->configdir, "ai-models", NULL);
+    a[argc++] = g_strdup("--conf");
+    a[argc++] = g_strdup("plugins/ai/enabled=TRUE");
+    a[argc++] = g_strdup("--conf");
+    a[argc++] = g_strdup_printf("plugins/ai/models_path=%s", models);
+    g_free(models);
+  }
+#endif
   // brief P4b (speed.c): resource level, and --disable-opencl unless OpenCL is allowed
   {
     const int r = dtb__speed_options(options_json, a, &argc, 32);
