@@ -1,0 +1,28 @@
+Fontconfig error: Cannot load default config file: File not found
+
+Fontconfig error: No writable cache directories
+	/opt/dta/sysroot-x86_64/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/dta/sysroot-x86_64/var/cache/fontconfig
+	/.cache/fontconfig
+RESULT info {"built":true,"download_built":true,"enabled":true,"darktable_version":"04477d3-dirty","ort_library":"/data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so","ort_version":"1.24.3","ort_providers":"CPU","models_dir":"/data/local/tmp/p10a/work/ai-models","models":[{"id":"mask-object-sam21-small","task":"mask","default":true,"installed":false},{"id":"mask-object-segnext-b2hq","task":"mask","default":false,"installed":false},{"id":"denoise-nind","task":"denoise","default":true,"installed":false},{"id":"rawdenoise-nind","task":"rawdenoise","default":true,"installed":false},{"id":"upscale-realplksr","task":"upscale","default":true,"installed":false}]}
+RESULT install denoise-nind.dtmodel {"install_ms":926.20000000000005}
+RESULT install mask-object-sam21-small.dtmodel {"install_ms":1778.0}
+RESULT install rawdenoise-nind.dtmodel {"install_ms":569.89999999999998}
+RESULT install upscale-realplksr.dtmodel {"install_ms":528.89999999999998}
+P10A benchmark: mask
+P10A benchmark: denoise
+P10A benchmark: upscale
+P10A benchmark: mask-object-sam21-small/encoder.onnx CPU
+P10A benchmark: mask-object-sam21-small/encoder.onnx XNNPACK
+P10A benchmark: mask-object-sam21-small/encoder.onnx NNAPI
+P10A benchmark: denoise-nind/model.onnx CPU
+P10A benchmark: denoise-nind/model.onnx XNNPACK
+P10A benchmark: denoise-nind/model.onnx NNAPI
+P10A benchmark: rawdenoise-nind/model_bayer.onnx CPU
+P10A benchmark: rawdenoise-nind/model_bayer.onnx XNNPACK
+P10A benchmark: rawdenoise-nind/model_bayer.onnx NNAPI
+P10A benchmark: upscale-realplksr/model_x2.onnx CPU
+P10A benchmark: upscale-realplksr/model_x2.onnx XNNPACK

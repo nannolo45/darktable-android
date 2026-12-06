@@ -1,0 +1,120 @@
+12-06 16:03:57.762     0     0 I init    : Sending signal 9 to service 'boringssl_self_test_apex64' (pid 399) process group...
+12-06 16:03:57.767     0     0 I libprocessgroup: Successfully killed process cgroup uid 0 pid 399 in 0ms
+12-06 16:03:57.771     0     0 I init    : processing action (bootreceiver.enable=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/hw/init.rc:653)
+12-06 16:03:57.485   390   401 D RenderEngine: Background Blurs Enabled
+12-06 16:03:57.492   390   401 I RenderEngine: OpenGL ES informations:
+12-06 16:03:57.492   390   401 I RenderEngine: vendor    : Google (Google Inc.)
+12-06 16:03:57.492   390   401 I RenderEngine: renderer  : Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-06 16:03:57.492   390   401 I RenderEngine: version   : OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+12-06 16:03:57.492   390   401 I RenderEngine: extensions: GL_EXT_debug_marker GL_EXT_robustness GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_alloc
+12-06 16:03:57.492   390   401 I RenderEngine: GL_MAX_TEXTURE_SIZE = 8192
+12-06 16:03:57.492   390   401 I RenderEngine: GL_MAX_VIEWPORT_DIMS = 8192
+12-06 16:03:57.493   147   147 I servicemanager: Could not find android.hardware.graphics.composer3.IComposer/default in the VINTF manifest.
+12-06 16:03:57.494   148   148 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-06 16:03:57.495   335   379 I ComposerResources: failed to get mapper 4.0 service, falling back to mapper 3.0
+12-06 16:03:57.504   335   379 I RanchuHwc: registerCallback hotplug connecting display:0
+12-06 16:03:57.504   390   390 I SurfaceFlinger: Connecting HAL display 0
+12-06 16:03:57.505   390   390 I HWComposer: Switching to generalized multi-display mode
+12-06 16:03:57.813     0     0 I init    : processing action (net.tcp_def_init_rwnd=*) from (/system/etc/init/hw/init.rc:1212)
+12-06 16:03:57.818     0     0 I init    : processing action (sys.init.perf_lsm_hooks=1) from (/system/etc/init/hw/init.rc:1223)
+12-06 16:03:57.525   390   390 W HwcComposer: getPerFrameMetadataKeys failed with 8
+12-06 16:03:57.526   148   148 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.1::ISurfaceFlingerConfigs/default in either framework or device VINTF manifest.
+12-06 16:03:57.527   148   148 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-06 16:03:57.527   390   390 I Gralloc4: mapper 4.x is not supported
+12-06 16:03:57.822     0     0 I init    : processing action (security.perf_harden=1) from (/system/etc/init/hw/init.rc:1237)
+12-06 16:03:57.826     0     0 I init    : processing action (ro.debuggable=1) from (/system/etc/init/hw/init.rc:1272)
+12-06 16:03:57.829     0     0 I init    : processing action (sys.usb.config=adb && sys.usb.configfs=0) from (/system/etc/init/hw/init.usb.rc:40)
+12-06 16:03:57.834     0     0 I init    : Command 'write /sys/class/android_usb/android0/enable 0' action=sys.usb.config=adb && sys.usb.configfs=0 (/system/etc/init/hw/init.usb.rc:41) took 0ms and failed: Unable to write to file '/sys/class/android_usb/android0/enable': open() failed: Permission denied
+12-06 16:03:57.532   148   148 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-06 16:03:57.533   147   147 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-06 16:03:57.533   390   390 W Gralloc4: allocator 4.x is not supported
+12-06 16:03:57.538   390   390 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-06 16:03:57.540   390   408 W EventThread: Ignoring VSYNC request while display is disconnected
+12-06 16:03:57.540   390   408 W EventThread: Ignoring VSYNC request while display is disconnected
+12-06 16:03:57.540   390   409 W EventThread: Ignoring VSYNC request while display is disconnected
+12-06 16:03:57.540   390   409 W EventThread: Ignoring VSYNC request while display is disconnected
+12-06 16:03:57.540   390   390 I SurfaceFlinger: Dispatching display hotplug event displayId=4619827259835644672, connected=1
+12-06 16:03:57.540   390   408 W EventThread: Ignoring VSYNC request while display is disconnected
+12-06 16:03:57.540   390   408 W EventThread: Ignoring VSYNC request while display is disconnected
+12-06 16:03:57.540   335   379 E RanchuHwc: registerCallback unhandled callback: VsyncPeriodTimingChanged
+12-06 16:03:57.540   335   379 E RanchuHwc: registerCallback unhandled callback: SeamlessPossible
+12-06 16:03:57.541   390   412 W SurfaceFlinger: Failed to set thread name on dispatch thread
+12-06 16:03:57.541   390   390 I HidlServiceManagement: Registered android.frameworks.displayservice@1.0::IDisplayService/default
+12-06 16:03:57.541   390   390 D SurfaceFlinger: Setting power mode 2 on display 4619827259835644672
+12-06 16:03:57.541   390   390 I SurfaceFlinger: Active display is 4619827259835644672
+12-06 16:03:57.542   390   390 D SurfaceFlinger: Finished setting power mode 2 on display 4619827259835644672
+12-06 16:03:57.845     0     0 I init    : Command 'write /sys/class/android_usb/android0/idVendor 18d1' action=sys.usb.config=adb && sys.usb.configfs=0 (/system/etc/init/hw/init.usb.rc:42) took 0ms and failed: Unable to write to file '/sys/class/android_usb/android0/idVendor': open() failed: Permission denied
+12-06 16:03:57.856     0     0 I init    : Command 'write /sys/class/android_usb/android0/idProduct 4EE7' action=sys.usb.config=adb && sys.usb.configfs=0 (/system/etc/init/hw/init.usb.rc:43) took 0ms and failed: Unable to write to file '/sys/class/android_usb/android0/idProduct': open() failed: Permission denied
+12-06 16:03:57.867     0     0 I init    : starting service 'bootanim'...
+12-06 16:03:57.871     0     0 I init    : Control message: Processed ctl.start for 'bootanim' from pid: 390 (/system/bin/surfaceflinger)
+12-06 16:03:57.876     0     0 I init    : Command 'write /sys/class/android_usb/android0/functions ${sys.usb.config}' action=sys.usb.config=adb && sys.usb.configfs=0 (/system/etc/init/hw/init.usb.rc:44) took 0ms and failed: Unable to write to file '/sys/class/android_usb/android0/functions': open() failed: Permission denied
+12-06 16:03:57.893     0     0 I init    : Command 'write /sys/class/android_usb/android0/enable 1' action=sys.usb.config=adb && sys.usb.configfs=0 (/system/etc/init/hw/init.usb.rc:45) took 0ms and failed: Unable to write to file '/sys/class/android_usb/android0/enable': open() failed: Permission denied
+12-06 16:03:57.914     0     0 I init    : starting service 'adbd'...
+12-06 16:03:57.917     0     0 I init    : Created socket '/dev/socket/adbd', mode 660, user 1000, group 1000
+12-06 16:03:57.928     0     0 I init    : processing action (vendor.qemu.timezone=*) from (/vendor/etc/init/hw/init.ranchu.rc:131)
+12-06 16:03:57.939     0     0 I init    : processing action (ro.boot.debug.sf.nobootanimation=1) from (/vendor/etc/init/hw/init.ranchu.rc:134)
+12-06 16:03:57.945     0     0 I init    : processing action (ro.boot.qemu.cpuvulkan.version=*) from (/vendor/etc/init/hw/init.ranchu.rc:144)
+12-06 16:03:57.956     0     0 I init    : processing action (vendor.qemu.vport.bluetooth=*) from (/vendor/etc/init/hw/init.ranchu.rc:206)
+12-06 16:03:57.963     0     0 I init    : processing action (init.svc.audioserver=running) from (/system/etc/init/audioserver.rc:38)
+12-06 16:03:57.974     0     0 I init    : service 'vendor.audio-hal' requested start, but it is already running (flags: 4)
+12-06 16:03:57.687   414   414 I BootAnimation: boot animation disabled
+12-06 16:03:57.981     0     0 I init    : Command 'start vendor.audio-hal-4-0-msd' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:40) took 0ms and failed: service vendor.audio-hal-4-0-msd not found
+12-06 16:03:57.995     0     0 I init    : Command 'start audio_proxy_service' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:41) took 0ms and failed: service audio_proxy_service not found
+12-06 16:03:58.008     0     0 I init    : Command 'start vendor.audio-hal-2-0' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:43) took 0ms and failed: service vendor.audio-hal-2-0 not found
+12-06 16:03:58.015     0     0 I init    : Command 'start audio-hal-2-0' action=init.svc.audioserver=running (/system/etc/init/audioserver.rc:44) took 0ms and failed: service audio-hal-2-0 not found
+12-06 16:03:58.023     0     0 I init    : processing action (ro.persistent_properties.ready=true) from (/system/etc/init/bootstat.rc:67)
+12-06 16:03:58.027     0     0 I init    : Service 'bootanim' (pid 414) exited with status 0 oneshot service took 0.157000 seconds in background
+12-06 16:03:57.729   416   416 I adbd    : persist.adb.watchdog set to ''
+12-06 16:03:57.729   416   416 I adbd    : persist.sys.test_harness set to ''
+12-06 16:03:57.729   416   416 I adbd    : adb watchdog timeout set to 600 seconds
+12-06 16:03:57.729   416   416 I adbd    : Setup mdns on port= 5555
+12-06 16:03:57.729   416   416 I adbd    : adbd listening on tcp:5555
+12-06 16:03:57.729   416   416 I adbd    : adbd listening on vsock:5555
+12-06 16:03:57.729   416   416 I adbd    : adbd started
+12-06 16:03:57.730   416   418 I adbd    : Waiting for persist.adb.tls_server.enable=1
+12-06 16:03:58.035     0     0 I init    : Sending signal 9 to service 'bootanim' (pid 414) process group...
+12-06 16:03:58.041     0     0 I libprocessgroup: Successfully killed process cgroup uid 1003 pid 414 in 0ms
+12-06 16:03:58.047     0     0 I init    : starting service 'mdnsd'...
+12-06 16:03:58.053     0     0 I init    : Created socket '/dev/socket/mdnsd', mode 660, user 1020, group 3003
+12-06 16:03:58.059     0     0 I init    : Control message: Processed ctl.start for 'mdnsd' from pid: 416 (/apex/com.android.adbd/bin/adbd --root_seclabel=u:r:su:s0)
+12-06 16:03:58.065     0     0 I init    : processing action (ro.persistent_properties.ready=true) from (/system/etc/init/bootstat.rc:71)
+12-06 16:03:58.073     0     0 I init    : starting service 'exec 18 (/system/bin/bootstat --set_system_boot_reason)'...
+12-06 16:03:58.080     0     0 I init    : processing action (bootreceiver.enable=1 && ro.product.cpu.abilist64=*) from (/system/etc/init/dmesgd.rc:3)
+12-06 16:03:58.088     0     0 I init    : Command 'rm /data/misc/dmesgd/sent_reports.txt' action=bootreceiver.enable=1 && ro.product.cpu.abilist64=* (/system/etc/init/dmesgd.rc:5) took 1ms and failed: unlink() failed: No such file or directory
+12-06 16:03:58.097     0     0 I init    : processing action (drm.service.enabled=true) from (/system/etc/init/drmserver.rc:8)
+12-06 16:03:58.103     0     0 I init    : starting service 'drm'...
+12-06 16:03:57.797   416   428 I adbd    : host-16: write thread spawning
+12-06 16:03:57.798   416   429 I adbd    : host-19: read thread spawning
+12-06 16:03:57.798   416   416 I adbd    : host-19: already offline
+12-06 16:03:57.798   416   416 I adbd    : authentication not required
+12-06 16:03:57.798   416   427 I adbd    : host-16: read thread spawning
+12-06 16:03:57.798   416   430 I adbd    : host-19: write thread spawning
+12-06 16:03:57.800   426   426 I bootstat: Service started: /system/bin/bootstat --set_system_boot_reason 
+12-06 16:03:57.802   426   426 I bootstat: Canonical boot reason: kernel_panic,system_is_deadloomld_on_oomory
+12-06 16:03:57.802   426   426 I bootstat: Canonical boot reason: kernel_panic,system_is_deadloomld_on_oomory
+12-06 16:03:58.109     0     0 I init    : processing action (persist.heapprofd.enable= && traced.lazy.heapprofd=) from (/system/etc/init/heapprofd.rc:49)
+12-06 16:03:57.810   426   426 E bootstat: Failed to read /metadata/bootstat/persist.sys.boot.reason: No such file or directory
+12-06 16:03:57.810   426   426 I bootstat: Value of persist.sys.boot.reason : 
+12-06 16:03:57.810   426   426 I bootstat: Normalized last reboot reason : kernel_panic,system_is_deadloomld_on_oomory
+12-06 16:03:57.814   426   426 E bootstat: Failed to unlink /metadata/bootstat/persist.sys.boot.reason: No such file or directory
+12-06 16:03:58.123     0     0 I init    : Service 'exec 17 (/system/bin/profcollectctl reset)' (pid 396) exited with status 0 oneshot service took 0.424000 seconds in background
+12-06 16:03:58.131     0     0 I init    : Sending signal 9 to service 'exec 17 (/system/bin/profcollectctl reset)' (pid 396) process group...
+12-06 16:03:58.136     0     0 I libprocessgroup: Successfully killed process cgroup uid 0 pid 396 in 0ms
+12-06 16:03:58.140     0     0 I init    : Service 'exec 18 (/system/bin/bootstat --set_system_boot_reason)' (pid 426) exited with status 0 oneshot service took 0.059000 seconds in background
+12-06 16:03:58.147     0     0 I init    : Sending signal 9 to service 'exec 18 (/system/bin/bootstat --set_system_boot_reason)' (pid 426) process group...
+12-06 16:03:58.152     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 426 in 0ms
+12-06 16:03:58.156     0     0 I init    : processing action (ro.debuggable=1) from (/system/etc/init/llkd-debuggable.rc:1)
+12-06 16:03:58.164     0     0 I init    : processing action (ro.debuggable=*) from (/system/etc/init/llkd.rc:2)
+12-06 16:03:58.172     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-06 16:03:58.177     0     0 I init    : processing action (debug.atrace.user_initiated= && persist.traced.enable=1) from (/system/etc/init/perfetto.rc:47)
+12-06 16:03:58.181     0     0 I init    : starting service 'traced_probes'...
+12-06 16:03:58.185     0     0 I init    : processing action (persist.traced.enable=1) from (/system/etc/init/perfetto.rc:50)
+12-06 16:03:58.189     0     0 I init    : starting service 'traced'...
+12-06 16:03:58.191     0     0 I init    : Created socket '/dev/socket/traced_consumer', mode 666, user 0, group 0
+12-06 16:03:58.196     0     0 I init    : Created socket '/dev/socket/traced_producer', mode 666, user 0, group 0
+12-06 16:03:57.889   434   434 I perfetto:           probes.cc:104 Starting /system/bin/traced_probes service
+12-06 16:03:57.891   434   436 I perfetto: _activity_trigger.cc:71 mm_events ftrace instance not found. Triggering of traces on memory pressure will not be available on this device.
+12-06 16:03:57.891   434   434 I perfetto:  probes_producer.cc:346 Disconnected from tracing service
+12-06 16:03:58.202     0     0 I init    : service 'traced_probes' requested start, but it is already running (flags: 132)
+12-06 16:03:58.209     0     0 I init    : processing action (ro.persistent_properties.ready=true) from (/system/etc/init/perfetto.rc:116)
+12-06 16:03:57.913   438   438 W perfetto:          service.cc:237 Started traced, listening on /dev/socket/traced_producer /dev/socket/traced_consumer
