@@ -656,7 +656,7 @@ fun filterWords(f: Filters): String = filterSummary(f) { r ->
     when (r) {
         RatingFilter.AllExceptRejected -> allWord()
         RatingFilter.All -> Dt10n.tr("all + rejected")
-        RatingFilter.RejectedOnly -> Dt10n.tr(stringResource(R.string.lt_info_rejected))
+        RatingFilter.RejectedOnly -> Dt10n.tr("rejected")
         RatingFilter.UnstarredOnly -> Dt10n.tr("not rated")
         is RatingFilter.AtLeast -> "★${r.stars}+"
         is RatingFilter.Range -> r.label
