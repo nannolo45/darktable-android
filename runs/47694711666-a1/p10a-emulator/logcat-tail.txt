@@ -1,0 +1,120 @@
+12-06 20:23:55.788   515  2304 D OomAdjuster: Not killing cached processes
+12-06 20:23:56.837  6448  7982 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-06 20:23:58.268  1786  3054 V NativeCrypto: SSL shutdown failed: ssl=0x70c4a8c969d8: I/O error during system call, Software caused connection abort
+12-06 20:23:58.435  1786  3054 V NativeCrypto: SSL shutdown failed: ssl=0x70c4a8c92b98: I/O error during system call, Software caused connection abort
+12-06 20:23:59.400  1786  3054 V NativeCrypto: SSL shutdown failed: ssl=0x70c4a8c95b98: I/O error during system call, Software caused connection abort
+12-06 20:23:59.785  1856  3239 V NativeCrypto: SSL shutdown failed: ssl=0x70c4a8c93618: I/O error during system call, Software caused connection abort
+12-06 20:24:00.002  1686  2017 I AiAiEcho: Predicting[0]: 
+12-06 20:24:00.002  1686  2017 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 20:24:00.003  1686  2017 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 20:24:00.003  1686  2017 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 20:24:00.018   831   904 D EGL_emulation: app_time_stats: avg=59998.46ms min=59998.46ms max=59998.46ms count=1
+12-06 20:24:00.826   515   771 D ConnectivityService: releasing NetworkRequest [ REQUEST id=154, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10120 RequestorUid: 10120 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-06 20:24:00.826   515   771 I ConnectivityService: Update capabilities for net 100 : -FOREGROUND
+12-06 20:24:00.830   308   356 I netd    : networkSetPermissionForNetwork(100, 1) <3.69ms>
+12-06 20:24:02.635   308  7989 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10119 0}
+12-06 20:24:02.635   308  7990 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-06 20:24:02.635   308  7990 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7f4b760bf290
+12-06 20:24:02.635   308  7990 I resolv  : doQuery: rcode=0, ancount=8, return value=269
+12-06 20:24:02.636   308  7991 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-06 20:24:02.636   308  7991 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7f4b660bf2d0
+12-06 20:24:02.636   308  7991 I resolv  : doQuery: rcode=0, ancount=8, return value=173
+12-06 20:24:03.432   831   904 D EGL_emulation: app_time_stats: avg=3411.15ms min=3411.15ms max=3411.15ms count=1
+12-06 20:24:03.800   515  2304 D OomAdjuster: Not killing cached processes
+12-06 20:24:10.935   515  2304 D WifiNl80211Manager: Scan result ready event
+12-06 20:24:10.935   515  2304 D WifiNative: Scan result ready event
+12-06 20:24:24.663  1535  3649 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:24.664  1535  1535 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:106 Retry limit for com.android.voicemail.impl.ActivationTask@ffeaa2 reached [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:24.664  1535  1535 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:108 committing deferred status [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:24.664  1535  1535 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:24.664  1535  7995 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-06 20:24:24.665  1535  7995 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-06 20:24:24.669  1535  7996 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-06 20:24:24.669  1535  7996 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-06 20:24:24.672  1535  7996 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-06 20:24:24.677  1535  7996 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-06 20:24:24.677  1535  7996 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@5cbbd7c4
+12-06 20:24:26.310     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-06 20:24:29.670  1535  1535 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.lambda$new$0:152 Stopping service [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:29.670  1535  1535 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.finishJobAsync:461 finishing Job [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:29.670  1535  1535 I DialerTaskSchedulerJobService: com.android.voicemail.impl.scheduling.TaskSchedulerJobService.finishAsync:195 finishing job [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:29.672   515  2304 D OomAdjuster: Not killing cached processes
+12-06 20:24:29.673  1535  1535 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$JobFinishedPoller.run:189 JobFinishedPoller.run Job finished [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:29.674  1535  1535 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.terminate:287 terminated [CONTEXT enable_persistent_logger=true ]
+12-06 20:24:33.430   831   904 D EGL_emulation: app_time_stats: avg=29998.05ms min=29998.05ms max=29998.05ms count=1
+12-06 20:24:44.851   515   548 D OomAdjuster: Not killing cached processes
+12-06 20:24:44.854   515   515 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10114; state: DISABLED
+12-06 20:24:44.854   515   515 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10114; state: DISABLED
+12-06 20:24:44.857   515   549 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10138; state: ENABLED
+12-06 20:24:44.861   312   312 D Zygote  : Forked child process 8000
+12-06 20:24:44.862   515   549 I ActivityManager: Start proc 8000:com.google.android.apps.maps:server_recovery_process_scheduled/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.ScheduledRecoverySignalHandlerImpl}
+12-06 20:24:44.868  8000  8000 I ocess_scheduled: Using CollectorTypeCC GC.
+12-06 20:24:44.869  8000  8000 W ocess_scheduled: Unexpected CPU variant for x86: x86_64.
+12-06 20:24:44.869  8000  8000 W ocess_scheduled: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-06 20:24:44.875   515  1008 W JobScheduler: Job didn't exist in JobStore: 40355f4 #u0a114/-1073993440 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 20:24:44.880   515  1008 W JobScheduler: Job didn't exist in JobStore: fad8b88 #u0a114/-280572046 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 20:24:44.885   515  2094 W JobScheduler: Job didn't exist in JobStore: c1d39ad #u0a114/-1269679295 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 20:24:44.887   515  2304 W JobScheduler: Job didn't exist in JobStore: c7e63b7 #u0a114/-648439940 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 20:24:44.887   405   429 I adbd    : jdwp connection from 8000
+12-06 20:24:44.889  6592  8016 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-06 20:24:44.891   515  2304 W JobScheduler: Job didn't exist in JobStore: df9dd60 #u0a114/-939763582 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 20:24:44.897   515  2304 W JobScheduler: Job didn't exist in JobStore: f1c94f8 #u0a114/-1679289975 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 20:24:44.897   515  2304 W JobScheduler: Job didn't exist in JobStore: a774360 #u0a114/-782930206 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 20:24:44.900   515  2304 W JobScheduler: Job didn't exist in JobStore: 1bb951 #u0a114/-1909303987 com.google.android.as.oss/com.google.android.gms.learning.internal.training.InAppJobService
+12-06 20:24:44.904  6592  8016 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-06 20:24:44.909  6592  8016 I GmsDebugLogger: [73] 1801
+12-06 20:24:44.910  6592  8016 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-06 20:24:44.910  6592  8016 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-06 20:24:44.913  6592  8016 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-06 20:24:44.913  6592  8016 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-06 20:24:44.915  6592  7998 W Vision  : Request for optional module download of ocr failed. Request again.
+12-06 20:24:44.916  6592  7998 W Vision  : Would have logged:
+12-06 20:24:44.916  6592  7998 W Vision  : # dsae@37884fe7
+12-06 20:24:44.917  6592  7998 I Vision  : Schedule retrying download ocr at 389622 with backoff 160 seconds
+12-06 20:24:44.930   515  2360 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10138; state: DISABLED
+12-06 20:24:44.930   515  2360 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10138; state: DISABLED
+12-06 20:24:44.954  8000  8000 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10138; state: ENABLED
+12-06 20:24:44.957  8000  8000 D nativeloader: Configuring classloader-namespace for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/product/app/Maps/lib/x86_64:/product/app/Maps/Maps.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.maps
+12-06 20:24:44.959  8000  8000 D nativeloader: Configuring classloader-namespace for other apk /system_ext/framework/androidx.window.extensions.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/product/app/Maps/lib/x86_64:/product/app/Maps/Maps.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.maps
+12-06 20:24:44.959  8000  8000 D nativeloader: Configuring classloader-namespace for other apk /system_ext/framework/androidx.window.sidecar.jar. target_sdk_version=35, uses_libraries=ALL, library_path=/product/app/Maps/lib/x86_64:/product/app/Maps/Maps.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.maps
+12-06 20:24:44.961  8000  8000 D nativeloader: Configuring vendor-classloader-namespace for unbundled product apk /product/app/Maps/Maps.apk. target_sdk_version=35, uses_libraries=, library_path=/product/app/Maps/lib/x86_64:/product/app/Maps/Maps.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.apps.maps:/product/lib64:/system/product/lib64
+12-06 20:24:44.965  8000  8000 V GraphicsEnvironment: ANGLE Developer option for 'com.google.android.apps.maps' set to: 'default'
+12-06 20:24:44.965  8000  8000 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.apps.maps: false
+12-06 20:24:44.965  8000  8000 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-06 20:24:44.966  8000  8000 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-06 20:24:44.966  8000  8000 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-06 20:24:44.976  8000  8000 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10138; state: ENABLED
+12-06 20:24:44.982   515  2360 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10138; state: DISABLED
+12-06 20:24:44.984  8000  8022 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10138; state: ENABLED
+12-06 20:24:44.992  8000  8022 I ocess_scheduled: System.exit called, status: 0
+12-06 20:24:44.992  8000  8022 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-06 20:24:44.997   515  2345 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process_scheduled (pid 8000) has died: cch+5 CEM 
+12-06 20:24:44.999   515   550 I libprocessgroup: Successfully killed process cgroup uid 10138 pid 8000 in 0ms
+12-06 20:24:45.004   312   312 I Zygote  : Process 8000 exited cleanly (0)
+12-06 20:24:50.810   340   340 E android.hardware.power.stats@1.0-service-mock: Failed to getEnergyData
+12-06 20:24:50.895   515   547 D OomAdjuster: Not killing cached processes
+12-06 20:24:59.924   515  2360 D OomAdjuster: Not killing cached processes
+12-06 20:25:00.002  1686  2017 I AiAiEcho: Predicting[0]: 
+12-06 20:25:00.002  1686  2017 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 20:25:00.003  1686  2017 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 20:25:00.003  1686  2017 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 20:25:00.021   831   904 D EGL_emulation: app_time_stats: avg=26590.15ms min=26590.15ms max=26590.15ms count=1
+12-06 20:25:06.161  1037  1359 D BtGatt.ScanManager: regularScanTimeout - client scan time was too long
+12-06 20:25:06.161  1037  1359 W BtGatt.ScanManager: Moving filtered scan client to downgraded scan (scannerId 3)
+12-06 20:25:06.161  1037  1359 D BtGatt.ScanManager: configureRegularScanParams() - queue=3
+12-06 20:25:06.162  1037  1359 I bt_stack: [INFO:le_scanning_manager.cc(154)] Scan in shim layer stopped
+12-06 20:25:06.162  1037  1371 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:190 unregister_client: Client unregistered
+12-06 20:25:06.162  1037  1359 D BtGatt.ScanManager: Start gattClientScanNative with old scanMode 1 new scanMode 0 ( in MS: 1400 / 140, in scan unit: 2240 / 224 ) [ScanClient scanModeApp 1 scanModeUsed 0 [appScanStats com.google.uid.shared:10119]]
+12-06 20:25:06.162  1037  1371 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:194 unregister_client: Cancelled address rotation alarm
+12-06 20:25:06.162  1037  1359 I bt_stack: [INFO:le_scanning_manager.cc(250)] SetScanParameters in shim layer
+12-06 20:25:06.162  1037  1359 I bt_stack: [INFO:le_scanning_manager.cc(154)] Scan in shim layer started
+12-06 20:25:06.162  1037  1371 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_scanning_manager.cc:659 stop_scan: Scanning already stopped, return!
+12-06 20:25:06.163  1037  1371 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:172 register_client: Scheduled address rotation for first client registered
+12-06 20:25:06.163  1037  1371 I bluetooth: packages/modules/Bluetooth/system/gd/hci/le_address_manager.cc:175 register_client: Client registered
+12-06 20:25:06.163  1037  1280 D BtGatt.GattService: onScanParamSetupCompleted : 0
+12-06 20:25:08.100   515  2360 D OomAdjuster: Not killing cached processes
+12-06 20:25:08.102  6592  6592 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.pay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-06 20:25:08.103  6592  6592 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.wallet.service.BIND pkg=com.google.android.gms }
+12-06 20:25:08.171  6448  6448 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.gmscompliance.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService }
+12-06 20:25:08.172  6448  6448 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.clearcut.bootcount.service.START pkg=com.google.android.gms }
+12-06 20:25:26.310     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
