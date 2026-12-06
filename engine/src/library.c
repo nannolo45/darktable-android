@@ -76,6 +76,12 @@ static int _load(const char *raw_path, const char *xmp_path, dt_imgid_t *out)
   return DTB_OK;
 }
 
+/* brief P10b: _load for the AI jobs (p10b_ai.c) */
+int dtb__library_load(const char *raw_path, const char *xmp_path, dt_imgid_t *out)
+{
+  return _load(raw_path, xmp_path, out);
+}
+
 static void _set_rating(const dt_imgid_t imgid, const int rating)
 {
   // as common/ratings.c _ratings_apply_to_image, without the interface's signal and undo

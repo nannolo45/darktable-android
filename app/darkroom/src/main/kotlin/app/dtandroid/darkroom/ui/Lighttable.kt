@@ -125,7 +125,10 @@ enum class LeftModule(val label: String) {
 }
 enum class RightModule(val label: String) {
     SELECTED("selected image[s]"), ACTIONS("actions on selection"), HISTORY("history stack"), STYLES("styles"),
-    METADATA("metadata editor"), TAGGING("tagging"), EXPORT("export"),
+    METADATA("metadata editor"), TAGGING("tagging"),
+    /** brief P10b: desktop's neural restore (libs/neural_restore.c, position 400: after tagging, before export); shown while AI is on */
+    NEURAL("neural restore"),
+    EXPORT("export"),
 }
 
 /**
@@ -136,6 +139,9 @@ enum class RightModule(val label: String) {
  * not synced yet, [lplSynced] those synced (the cell's sync dot).
  */
 data class LighttableUi(
+    /** brief P10b: neural restore (null: AI off or not built: the module is not shown) and the AI jobs */
+    val neural: NeuralRestoreUi? = null,
+    val aiJobs: List<AiJobLine> = emptyList(),
     val rows: List<LibraryImage> = emptyList(),
     val inCollection: Int = 0,
     val collection: Collection = Collection(),
@@ -381,6 +387,11 @@ class LighttableActions(
     val onDetachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
     val onMetadata: (List<LibraryImage>, String, String) -> Unit = { _, _, _ -> },
     val onExport: (List<LibraryImage>) -> Unit = {},
+    /** brief P10b: neural restore's raw denoise and denoise on the acted-on photos; an AI job's cancel; ended jobs cleared */
+    val onRawDenoise: (List<LibraryImage>) -> Unit = {},
+    val onDenoise: (List<LibraryImage>) -> Unit = {},
+    val onAiCancel: (Long) -> Unit = {},
+    val onAiClear: () -> Unit = {},
     /** brief P8e item 3: the darkroom photo was scrolled into view after the return from the darkroom */
     val onRevealed: () -> Unit = {},
     /** brief P8f item 6: "ignore non-raw files" switched */
@@ -1491,6 +1502,8 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
         Line(if (ui.selection.isNotEmpty()) stringResource(R.string.lt_acting_n, act.size) else if (act.isNotEmpty()) stringResource(R.string.lt_acting_one, act[0].fileName) else stringResource(R.string.lt_acting_none),
             Modifier.semantics { contentDescription = "acting on" })
         for (m in RightModule.entries) {
+            // brief P10b: neural restore only while AI is on
+            if (m == RightModule.NEURAL && ui.neural == null) continue
             DrawerModule(Dt10n.tr(m.label), m in ui.rightModules, { a.onRightModule(m) }) {
                 when (m) {
                     RightModule.SELECTED -> {
@@ -1576,7 +1589,11 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             }
                         Buttons { DtTextButton(stringResource(R.string.lt_new_tag_dots), { open(LtSheet.NewTag()) }, compact = true, enabled = act.isNotEmpty()) }
                     }
-                    RightModule.EXPORT -> Buttons { DtTextButton(stringResource(R.string.lt_export_dots), { a.onExport(act) }, compact = true, enabled = act.isNotEmpty()) }
+                    RightModule.NEURAL -> ui.neural?.let { n ->
+                        NeuralRestorePanel(n, act.size, { a.onRawDenoise(act) }, { a.onDenoise(act) })
+                        AiJobsPanel(ui.aiJobs, a.onAiCancel, a.onAiClear)
+                    }
+                                        RightModule.EXPORT -> Buttons { DtTextButton(stringResource(R.string.lt_export_dots), { a.onExport(act) }, compact = true, enabled = act.isNotEmpty()) }
                 }
             }
         }

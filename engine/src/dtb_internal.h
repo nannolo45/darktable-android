@@ -132,6 +132,13 @@ void dtb__tlog(const char *what, double t0);
  * read; *n_problems = -1 if it cannot be parsed. */
 char *dtb__xmp_check(const char *xmp_path, int *n_problems);
 
+/* brief P10b: TRUE on the thread that called dtb_init (core.c) */
+gboolean dtb__on_engine_thread(void);
+/* brief P10b: raw_path's image in the library with xmp_path's edit and metadata (library.c _load) */
+int dtb__library_load(const char *raw_path, const char *xmp_path, dt_imgid_t *out);
+/* brief P10b: stop the AI thread (p10b_ai.c), at dtb_shutdown */
+void dtb__ai_jobs_shutdown(void);
+
 /* session.c */
 dt_iop_module_t *dtb__find(const char *op, int priority);
 /* tear the develop object down and load it again from the library, after

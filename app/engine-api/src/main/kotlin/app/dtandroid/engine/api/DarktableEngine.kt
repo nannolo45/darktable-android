@@ -168,6 +168,24 @@ interface DarktableEngine {
     suspend fun aiModelInstall(path: String): String = throw EngineException(EngineError.STATE, "this engine has no AI features")
     /** Brief P10a: the AI benchmark (dtb_ai_benchmark); minutes on the engine thread; its "text" is for the owner to copy */
     suspend fun aiBenchmark(argsJson: String): String = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10b (dtbridge.h 13.2): desktop's "enable AI features" in the engine */
+    suspend fun aiEnable(on: Boolean): Unit = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10b: delete an installed model */
+    suspend fun aiModelDelete(id: String): Unit = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10b: queue an AI job on the engine's AI thread -> {"job", "ahead", "need_mb"} */
+    suspend fun aiJobStart(task: String, argsJson: String): String = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10b: a job's state, from any thread, waiting up to [waitMs] for a change (blocks the caller, not the engine) */
+    fun aiJobStatus(job: Int, waitMs: Int): String = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10b: cancel a job, from any thread */
+    fun aiJobCancel(job: Int): Unit = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10b: an ended job's finishing steps (import, grouping, sidecar) and result */
+    suspend fun aiJobEnd(job: Int): String = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10b: {"available_mb"}, from any thread */
+    fun aiMemory(): String = "{\"available_mb\":-1}"
+    /** Brief P10b: the last decoded object mask into instance (op, priority)'s mask, one undo step */
+    suspend fun aiObjectCommit(op: String, priority: Int): String = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10b: free the object mask's model */
+    suspend fun aiObjectRelease() {}
 
     suspend fun openclInfo(): OpenClInfo = OpenClInfo.NONE
 

@@ -76,6 +76,8 @@ data class SettingsUi(
     /** brief P10a: the AI benchmark's progress or result (about group); null: not run yet */
     val aiBench: String? = null,
     val aiBenchBusy: Boolean = false,
+    /** brief P10b: settings › AI (null: the group is not shown) */
+    val ai: AiUi? = null,
 )
 
 /** Brief P8a: what the settings page's controls do; the app fills what it offers (an action left null is not shown). */
@@ -111,18 +113,20 @@ class SettingsActions(
     /** brief P10a: settings › about › "run AI benchmark" (null: not offered) and copying its result */
     val onAiBench: (() -> Unit)? = null,
     val onCopyAiBench: () -> Unit = {},
+    /** brief P10b: settings › AI */
+    val ai: AiActions = AiActions(),
 )
 
 /** The groups of the settings page, in order (brief P8a). */
 enum class SettingsGroup(val label: String) {
     INTERFACE("interface"), LIBRARY("library"), LPL("LightPhotoLibrary"), PROCESSING("darkroom & processing"),
-    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), ABOUT("about");
+    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), AI("AI"), ABOUT("about");
 
     /** the group's name in the language in use (the English [label] stays what the tests and descriptions use) */
     fun text(): String = AppText.get(when (this) {
         INTERFACE -> R.string.group_interface; LIBRARY -> R.string.group_library; LPL -> R.string.group_lpl
         PROCESSING -> R.string.group_processing; EXPORT -> R.string.group_export; STYLES -> R.string.group_styles
-        STORAGE -> R.string.group_storage; ADDONS -> R.string.group_addons; ABOUT -> R.string.group_about
+        STORAGE -> R.string.group_storage; ADDONS -> R.string.group_addons; AI -> R.string.group_ai; ABOUT -> R.string.group_about
     })
 }
 
@@ -147,6 +151,8 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                 for (g in SettingsGroup.entries) {
                     // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on
                     if (g == SettingsGroup.LPL && !bridge) continue
+                    // brief P10b: settings › AI where the app offers it
+                    if (g == SettingsGroup.AI && ui.ai == null) continue
                     val isOpen = g.name in open
                     GroupHeader(g.text(), g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
                     if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2)) {
@@ -159,6 +165,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                             SettingsGroup.STYLES -> StylesGroup(actions)
                             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
                             SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge) { open = open + SettingsGroup.LPL.name }
+                            SettingsGroup.AI -> ui.ai?.let { AiSettingsGroup(it, actions.ai) }
                             SettingsGroup.ABOUT -> AboutGroup(ui, actions)
                         }
                     }

@@ -995,6 +995,65 @@ int dtb_ai_ort_bench(const char *args_json, char **json);
 int dtb_ai_benchmark(const char *args_json, char **json);
 
 /* ---------------------------------------------------------------------- */
+/* 13.2 AI in the app (brief P10b): jobs on a thread of their own          */
+/* Every model run goes through one bridge worker, the AI thread, so the   */
+/* engine thread is never blocked by a model. Exceptions to the threading  */
+/* rule: dtb_ai_job_status, dtb_ai_job_cancel, dtb_ai_jobs and             */
+/* dtb_ai_memory may be called from any thread. Interactive jobs           */
+/* (mask_*) run before queued background jobs, never during a running one. */
+/* Locking is described at the top of engine/src/p10b_ai.c.                */
+
+/* desktop's "enable AI features" (plugins/ai/enabled; off by default on
+ * desktop); the jobs refuse with DTB_E_STATE while it is off */
+int dtb_ai_enable(int on);
+/* delete an installed model (darktable's dt_ai_models_delete); DTB_E_STATE
+ * while a job runs or the object mask holds a model */
+int dtb_ai_model_delete(const char *id);
+/* {"available_mb"}: the kernel's MemAvailable; any thread */
+int dtb_ai_memory(char **json);
+/* queue a job -> {"job": id, "ahead": jobs before it, "need_mb"}. Refused
+ * (DTB_E_STATE, a plain message) when free memory is below what the task
+ * needs (the phone's peaks; args "min_free_mb" overrides, for tests).
+ * task "rawdenoise" / "denoise": {"raw": source file, "xmp": its sidecar
+ *   (default raw + ".xmp"), "out_dir" (default the source's folder),
+ *   "out_xmp_dir" (default next to the output), "strength" 0..1 (1),
+ *   "bpp" 8 | 16 | 32 (denoise's TIFF, 16)}: desktop's neural restore:
+ *   <name>_raw-denoise.dng / <name>_denoise.tif (then _1, _2, ...);
+ * task "mask_encode": {"size": long edge of the render (1536)}: the open
+ *   photo rendered and encoded for the object mask (needs a session);
+ * task "mask_decode": {"points": [[x, y, label], ...] fractions of the
+ *   processed picture, label 1 add / 0 remove; "out": a PGM of the mask};
+ * task "mask_release": the object mask's model freed;
+ * task "install": {"path": a .dtmodel file} installed with darktable's
+ *   installer (as dtb_ai_model_install, off the engine thread). */
+int dtb_ai_job_start(const char *task, const char *args_json, char **json);
+/* any thread: {"job", "task", "state": "queued" | "running" | "done" |
+ * "failed" | "cancelled", "phase", "progress" 0..1, "error", "waited_ms",
+ * "running_ms", and when done "out", "sensor", "width", "height",
+ * "coverage", "load_ms", "run_ms", "write_ms"}. wait_ms > 0 waits until the
+ * job ends, changes phase or the time is up. */
+int dtb_ai_job_status(int job, int wait_ms, char **json);
+/* any thread: a queued job is dropped at once, a running one stops at the
+ * model's next tile (raw denoise, denoise) or after the step that runs
+ * (render, encode, decode); nothing is written */
+int dtb_ai_job_cancel(int job);
+/* any thread: every job not ended yet, as dtb_ai_job_status gives them */
+int dtb_ai_jobs(char **json);
+/* engine thread, once the job has ended: for a restore that is done, the
+ * output imported into the library as desktop imports it (rating, labels,
+ * location, metadata, tags of the source; grouped with it), its sidecar
+ * written -> the status JSON with "out_xmp", "source", "grouped"; frees the
+ * job (its id is unknown afterwards) */
+int dtb_ai_job_end(int job, char **json);
+/* [M] engine thread: the last decoded object mask as darktable path forms
+ * (desktop's vectorised object: an outline with its holes a difference
+ * group, several areas a union group) in instance (op, priority)'s mask,
+ * one undo step -> {"id": the object's form, "paths"} */
+int dtb_ai_object_commit(const char *op, int priority, const char *options_json, char **json);
+/* the object mask's model and encoding freed (on the AI thread); also done
+ * by dtb_close */
+int dtb_ai_object_release(void);
+
 /* 14 neural restore of a whole photo, as desktop writes it (brief P10f)   */
 /* desktop's lighttable module "neural restore" (libs/neural_restore.c,    */
 /* batch path) on the open image; AI engines only (else DTB_E_STATE).      */

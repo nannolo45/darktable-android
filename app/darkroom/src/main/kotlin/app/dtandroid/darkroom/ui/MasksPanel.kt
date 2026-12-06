@@ -82,6 +82,8 @@ fun shapeIcon(type: String): DtIcon = when (type) {
     "ellipse" -> DtIcon.MaskEllipse
     "gradient" -> DtIcon.MaskGradient
     "path" -> DtIcon.MaskPath
+    // brief P10b: desktop's object shape (an AI selection); the wand, as desktop's tools that choose for you
+    "object" -> DtIcon.Wand
     else -> DtIcon.Mask
 }
 
@@ -302,6 +304,19 @@ private fun DrawnShapes(controller: DarkroomController, ms: MasksState, inst: Mo
             }
         }
     }
+    // brief P10b: desktop's object shape (AI), while AI is on and its model is installed
+    if (masks.objectAvailable()) {
+        Spacer(Modifier.height(sp.s1))
+        Row(
+            Modifier.fillMaxWidth().height(DtTheme.sizes.shapeButton).background(c.raised)
+                .clickable(enabled = !ro, role = Role.Button) { masks.startObject() }
+                .semantics { contentDescription = "add object" },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+        ) {
+            DtIconImage(shapeIcon("object"), null, if (ro) c.textDisabled else c.textStrong, DtTheme.sizes.icon)
+            DtText(" " + stringResource(R.string.obj_add_object), DtTheme.type.small, if (ro) c.textDisabled else c.text)
+        }
+    }
     Spacer(Modifier.height(sp.s1))
     DtTextButton(AppText.t("use an existing shape…"), { masks.openSheet(MaskSheet.Existing) }, Modifier.fillMaxWidth(), enabled = !ro)
     AddParametric(controller, target, ro)
@@ -520,6 +535,8 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
         }
         is MaskSheet.NewMaskShape -> Sheet(AppText.t("new mask: draw a shape or use parametric"), close, maxW) {
             for (t in ShapeType.entries) SheetItem(t.key, enabled = true) { controller.launch { masks.newMask(sheet.key, t) } }
+            // brief P10b: the object shape (AI)
+            if (masks.objectAvailable()) SheetItem(stringResource(R.string.obj_add_object), enabled = true) { controller.launch { masks.newObjectMask(sheet.key) } }
             SheetItem("parametric", enabled = true) { controller.launch { masks.newMask(sheet.key, null) } }
         }
         MaskSheet.Modules -> Sheet(AppText.t("module whose mask to edit"), close, maxW) {

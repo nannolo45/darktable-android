@@ -2875,6 +2875,9 @@ class DarkroomController(
     /** A change of the edit through [block], as every change: render cancelled, state read again, rendered again. */
     internal suspend fun engineChange(block: suspend (DarktableEngine) -> Unit) = change { block(engine) }
 
+    /** Brief P10b: the engine for the calls that may be made from any thread (AI job status and cancel). */
+    internal val aiEngine: DarktableEngine get() = engine
+
     // ------------------------------------------------------------------ brief P3i: a series exported without the darkroom
 
     /** What [withExportSessions] gives its block: an export of one photo of the series on a session of its own. */

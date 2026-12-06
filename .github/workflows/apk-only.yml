@@ -9,8 +9,8 @@ on:
     branches: [strip-versions-picker]
   workflow_dispatch:
     inputs:
-      ai:
-        description: "Brief P10a: use the engine built with darktable's AI features (engine workflow with ai); release tag ends in -ai"
+      no_ai:
+        description: "Brief P10b: use the engine built without darktable's AI features (engine workflow with no_ai); release tag ends in -noai"
         type: boolean
         default: false
 
@@ -36,10 +36,10 @@ jobs:
 
       - name: Tags
         env:
-          DTA_AI: ${{ inputs.ai && '1' || '0' }}
+          DTA_AI: ${{ inputs.no_ai && '0' || '1' }}
         run: |
           tools/ci/tags.sh | grep ENGINE_TAG >> "$GITHUB_ENV"
-          echo "APP_TAG=dt-android-$(git rev-parse HEAD | cut -c1-12)$([ "$DTA_AI" = 1 ] && echo -ai)" >> "$GITHUB_ENV"
+          echo "APP_TAG=dt-android-$(git rev-parse HEAD | cut -c1-12)$([ "$DTA_AI" = 0 ] && echo -noai)" >> "$GITHUB_ENV"
 
       - name: Fetch the arm64 engine archive
         run: |

@@ -1080,3 +1080,33 @@ Java_app_dtandroid_engine_NativeBridge_aiCall(JNIEnv *env, jclass cls, jint what
   _str_free(&a);
   return _json_status(env, r, s, status);
 }
+
+/* brief P10b: AI jobs (dtbridge.h 13.2): 3 dtb_ai_enable(n1), 4 dtb_ai_model_delete(s1), 5 dtb_ai_job_start(s1, s2),
+ * 6 dtb_ai_job_status(n1, n2 = wait ms), 7 dtb_ai_job_cancel(n1), 8 dtb_ai_job_end(n1), 9 dtb_ai_jobs,
+ * 10 dtb_ai_memory, 11 dtb_ai_object_commit(s1, n1, s2), 12 dtb_ai_object_release. 6, 7, 9 and 10 may be called from
+ * any thread. A call without JSON of its own answers {}. */
+JNIEXPORT jstring JNICALL
+Java_app_dtandroid_engine_NativeBridge_aiJob(JNIEnv *env, jclass cls, jint what, jstring s1, jstring s2, jint n1, jint n2,
+                                            jintArray status)
+{
+  char *s = NULL;
+  jstr_t a = _str(env, s1), b = _str(env, s2);
+  int r;
+  switch(what)
+  {
+    case 3: r = dtb_ai_enable(n1); break;
+    case 4: r = dtb_ai_model_delete(a.s); break;
+    case 5: r = dtb_ai_job_start(a.s, b.s, &s); break;
+    case 6: r = dtb_ai_job_status(n1, n2, &s); break;
+    case 7: r = dtb_ai_job_cancel(n1); break;
+    case 8: r = dtb_ai_job_end(n1, &s); break;
+    case 9: r = dtb_ai_jobs(&s); break;
+    case 10: r = dtb_ai_memory(&s); break;
+    case 11: r = dtb_ai_object_commit(a.s, n1, b.s, &s); break;
+    case 12: r = dtb_ai_object_release(); break;
+    default: r = DTB_E_ARG; break;
+  }
+  _str_free(&a); _str_free(&b);
+  if(r == DTB_OK && !s) s = strdup("{}");
+  return _json_status(env, r, s, status);
+}

@@ -266,6 +266,23 @@ object AppLibrary {
         }
     }
 
+    /**
+     * Brief P10b: a neural restore output (DNG or TIFF) written for [source]: its folder is read again (the output and
+     * the sidecar the engine wrote come into the index; a folder of the app's is read as copied photos) and the output
+     * is grouped with its photo, as desktop's neural restore groups it.
+     */
+    suspend fun neuralOutput(source: LibraryImage, out: File) {
+        val dir = out.parentFile ?: return
+        val kind = if (source.source == PhotoSourceKind.Folder && dir.path == source.folder) PhotoSourceKind.Folder else PhotoSourceKind.Copied
+        scanLock.withLock {
+            withContext(Dispatchers.IO) {
+                runCatching { scanner.scan(dir, kind) }
+                runCatching { index.setGroup(out.path, source.path) }
+            }
+        }
+        publish()
+    }
+
     /** After the darkroom: the photo's folder is read again (its sidecar changed). */
     fun afterEdit(item: SeriesItem) {
         val row = index.get(item.rawPath, item.version) ?: return
