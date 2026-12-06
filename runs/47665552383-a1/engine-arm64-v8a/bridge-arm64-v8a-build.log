@@ -1,0 +1,72 @@
+[1/36] Building C object CMakeFiles/dtbridge.dir/src/guard.c.o
+[2/36] Building C object CMakeFiles/dtbridge.dir/src/session.c.o
+[3/36] Building C object CMakeFiles/dtbridge.dir/src/params.c.o
+[4/36] Building C object CMakeFiles/dtbridge.dir/src/core.c.o
+[5/36] Building C object CMakeFiles/dtbridge.dir/src/instances.c.o
+[6/36] Building C object CMakeFiles/dtbridge.dir/src/actions2.c.o
+[7/36] Building C object CMakeFiles/dtbridge.dir/src/history.c.o
+[8/36] Building C object CMakeFiles/dtbridge.dir/src/actions.c.o
+[9/36] Building C object CMakeFiles/dtbridge.dir/src/output.c.o
+[10/36] Building C object CMakeFiles/dtbridge.dir/src/render.c.o
+[11/36] Building C object CMakeFiles/dtbridge.dir/src/presets.c.o
+[12/36] Building C object CMakeFiles/dtbridge.dir/src/styles.c.o
+[13/36] Building C object CMakeFiles/dtbridge.dir/src/copypaste.c.o
+[14/36] Building C object CMakeFiles/dtbridge.dir/src/times.c.o
+[15/36] Building C object CMakeFiles/dtbridge.dir/src/shared.c.o
+[16/36] Building C object CMakeFiles/dtbridge.dir/src/maskdisplay.c.o
+[17/36] Building C object CMakeFiles/dtbridge.dir/src/pickers.c.o
+[18/36] Building C object CMakeFiles/dtbridge.dir/src/p6a_agx.c.o
+[19/36] Building C object CMakeFiles/dtbridge.dir/src/actions3.c.o
+[20/36] Building C object CMakeFiles/dtbridge.dir/src/p6a_actions.c.o
+[21/36] Building C object CMakeFiles/dtbridge.dir/src/p6e_actions.c.o
+[22/36] Building C object CMakeFiles/dtbridge.dir/src/p6f_actions.c.o
+[23/36] Building C object CMakeFiles/dtbridge.dir/src/p6g_actions.c.o
+/home/runner/work/darktable-android/darktable-android/engine/src/p6g_actions.c:414:21: warning: unused function 'hlcurve' [-Wunused-function]
+  414 | static inline float hlcurve(const float level, const float hlcomp, const float hlrange)
+      |                     ^~~~~~~
+/home/runner/work/darktable-android/darktable-android/engine/src/p6g_actions.c:899:21: warning: unused function 'wrap_hue' [-Wunused-function]
+  899 | static inline float wrap_hue(float h)
+      |                     ^~~~~~~~
+/home/runner/work/darktable-android/darktable-android/engine/src/p6g_actions.c:1300:28: warning: unused function '_cb_one' [-Wunused-function]
+ 1300 | static inline const float *_cb_one(void) { return one; }
+      |                            ^~~~~~~
+3 warnings generated.
+[24/36] Building C object CMakeFiles/dtbridge.dir/src/p9c_actions.c.o
+[25/36] Building C object CMakeFiles/dtbridge.dir/src/coords.c.o
+[26/36] Building C object CMakeFiles/dtbridge.dir/src/p6h_actions.c.o
+In file included from /home/runner/work/darktable-android/darktable-android/engine/src/p6h_actions.c:85:
+In file included from /home/runner/darktable/src/iop/channelmixerrgb.c:55:
+/home/runner/darktable/src/gui/accelerators.h:200:3: warning: redefinition of typedef 'dt_action_def_t' is a C11 feature [-Wtypedef-redefinition]
+  200 | } dt_action_def_t;
+      |   ^
+/home/runner/darktable/src/dtgtk/button.h:26:32: note: previous definition is here
+   26 | typedef struct dt_action_def_t dt_action_def_t;
+      |                                ^
+1 warning generated.
+[27/36] Building C object CMakeFiles/dtbridge.dir/src/p6i_liquify.c.o
+In file included from /home/runner/work/darktable-android/darktable-android/engine/src/p6i_liquify.c:81:
+In file included from /home/runner/darktable/src/iop/liquify.c:31:
+/home/runner/darktable/src/gui/accelerators.h:200:3: warning: redefinition of typedef 'dt_action_def_t' is a C11 feature [-Wtypedef-redefinition]
+  200 | } dt_action_def_t;
+      |   ^
+/home/runner/darktable/src/dtgtk/button.h:26:32: note: previous definition is here
+   26 | typedef struct dt_action_def_t dt_action_def_t;
+      |                                ^
+1 warning generated.
+[28/36] Building C object CMakeFiles/dtbridge.dir/src/blend.c.o
+[29/36] Building C object CMakeFiles/dtbridge.dir/src/masks.c.o
+[30/36] Building C object CMakeFiles/dtbridge.dir/src/retouch.c.o
+[31/36] Building C object CMakeFiles/dtbridge.dir/src/memory.c.o
+[32/36] Building C object CMakeFiles/dtbridge.dir/src/speed.c.o
+[33/36] Building C object CMakeFiles/dtbridge.dir/src/library.c.o
+[34/36] Building C object CMakeFiles/dtbridge.dir/src/p10a_ai.c.o
+[35/36] Building C object CMakeFiles/dtbridge.dir/src/perspective.c.o
+In file included from /home/runner/work/darktable-android/darktable-android/engine/src/perspective.c:74:
+/home/runner/darktable/src/gui/accelerators.h:200:3: warning: redefinition of typedef 'dt_action_def_t' is a C11 feature [-Wtypedef-redefinition]
+  200 | } dt_action_def_t;
+      |   ^
+/home/runner/darktable/src/dtgtk/button.h:26:32: note: previous definition is here
+   26 | typedef struct dt_action_def_t dt_action_def_t;
+      |                                ^
+1 warning generated.
+[36/36] Linking C shared library libdtbridge.so
