@@ -1668,7 +1668,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
                 val any = if (r.kind == CollectionKind.LPL) CollectionRule.LPL_ANY else ""
                 SheetItem(if (r.kind == CollectionKind.LPL) "all servers" else "all", true, selected = r.value.isEmpty() || r.value == CollectionRule.LPL_ANY) { set(any) }
                 when {
-                    r.kind == CollectionKind.FOLDER -> { for (n in ui.folders) FolderRow(n, 0, r.value) { set(it) } }
+                    r.kind == CollectionKind.FOLDER -> { for (n in ui.folders) FolderRow(n, 0, r.value, { open(LtSheet.Folder(it)) }) { set(it) } }
                     r.kind.isDate -> { for (n in dateTree(vals)) DateRow(n, 0, r.value) { set(it) } }
                     // film roll: a flat list of the folders by name
                     r.kind == CollectionKind.FILM_ROLL -> { for ((v, n) in vals.sortedBy { it.first.substringAfterLast('/').lowercase(Locale.ROOT) })
