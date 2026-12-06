@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +39,7 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
     var asking by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(c.bg)) {
         DtTopBar(Modifier.padding(start = DtTheme.space.s3)) {
-            DtTopBarTitle("crash log")
+            DtTopBarTitle(AppText.t("crash log"))
             DtTextButton("copy", onCopy, enabled = entries.isNotEmpty(), compact = true)
             DtTextButton("clear", { asking = true }, enabled = entries.isNotEmpty(), compact = true)
             DtTextButton("back", onBack, compact = true)
@@ -44,7 +47,7 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
         Divider()
         if (asking) {
             Column(Modifier.fillMaxWidth().background(c.header).padding(DtTheme.space.page).semantics { contentDescription = "clear question" }) {
-                DtText("Delete all ${entries.size} entries of the crash log?", DtTheme.type.label, c.textStrong, maxLines = 3)
+                DtText(stringResource(R.string.crash_delete_q, entries.size), DtTheme.type.label, c.textStrong, maxLines = 3)
                 Row(Modifier.padding(top = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                     DtTextButton("delete", { asking = false; onClear() })
                     DtTextButton("keep", { asking = false })
@@ -53,12 +56,11 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
             Divider()
         }
         DtText(
-            "Kept on this phone only; nothing is sent. Crashes of the app, of the engine, \"not responding\" stops, " +
-                "stops by Android for low memory, and engine errors the app showed. \"copy\" puts the text on the clipboard.",
+            stringResource(R.string.crash_note),
             DtTheme.type.small, c.textMuted, Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2), maxLines = 6,
         )
         if (entries.isEmpty()) {
-            DtText("no entries", DtTheme.type.label, c.text,
+            DtText(AppText.t("no entries"), DtTheme.type.label, c.text,
                 Modifier.fillMaxWidth().padding(DtTheme.space.page).semantics { contentDescription = "crash log empty" })
         } else {
             LazyColumn(Modifier.weight(1f).fillMaxWidth().semantics { contentDescription = "crash log entries: ${entries.size}" }) {

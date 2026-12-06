@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -84,24 +85,24 @@ fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
         when (status) {
             is AppEngine.Status.Unpacking -> {
-                Paragraph("preparing darktable's engine (only after installing or updating the app)")
+                Paragraph(AppText.t("preparing darktable's engine (only after installing or updating the app)"))
                 Paragraph(String.format(Locale.ROOT, "unpacking… %d %%", (status.progress * 100).toInt()), muted = true)
                 Box(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)
                     .height(DtTheme.sizes.sliderTrack).background(DtTheme.colors.sliderTrack)) {
                     Box(Modifier.fillMaxWidth(status.progress.coerceIn(0f, 1f)).height(DtTheme.sizes.sliderTrack).background(DtTheme.colors.sliderFill))
                 }
             }
-            AppEngine.Status.Starting -> Paragraph("starting darktable's engine…")
+            AppEngine.Status.Starting -> Paragraph(AppText.t("starting darktable's engine…"))
             is AppEngine.Status.Failed -> {
-                PanelHeading("the engine did not start")
+                PanelHeading(AppText.t("the engine did not start"))
                 Paragraph(status.text)
                 // brief P2g: a failed start does not need the app to be killed
                 Row(Modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
-                    DtTextButton("try again", onRetry)
+                    DtTextButton(AppText.t("try again"), onRetry)
                     // brief P4a: the crash log is reachable without a working engine
-                    DtTextButton("crash log", onCrashLog, Modifier.padding(start = DtTheme.space.s2))
+                    DtTextButton(AppText.t("crash log"), onCrashLog, Modifier.padding(start = DtTheme.space.s2))
                 }
-                Paragraph("if it fails again, please send a screenshot of this page", muted = true)
+                Paragraph(AppText.t("if it fails again, please send a screenshot of this page"), muted = true)
             }
             is AppEngine.Status.Ready -> Paragraph("ready")
         }
@@ -132,7 +133,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     val servers = remember(lplStatus, tick) { Lpl.host.servers() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    fun tryStore(what: () -> Unit) { message = runCatching(what).exceptionOrNull()?.let { "the change could not be saved on this phone" } }
+    fun tryStore(what: () -> Unit) { message = runCatching(what).exceptionOrNull()?.let { AppText.t("the change could not be saved on this phone") } }
     app.dtandroid.darkroom.ui.SettingsScreen(
         app.dtandroid.darkroom.ui.SettingsUi(
             lplIncluded = Lpl.included,
@@ -163,7 +164,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onExport = { change -> tryStore { vm.controller.exports.setDefaults(change) } },
             onImportStyles = onImportStyles,
             onLuts = { vm.show(Screen.LUTS) },
-            onClearCache = { scope.launch { withContext(Dispatchers.IO) { vm.clearCache() }; message = "cache cleared"; tick++ } },
+            onClearCache = { scope.launch { withContext(Dispatchers.IO) { vm.clearCache() }; message = AppText.t("cache cleared"); tick++ } },
             onProblemReport = { scope.launch { onShare(withContext(Dispatchers.IO) { vm.problemReport(appVersion) }) } },
             onCrashLog = { vm.show(Screen.CRASH_LOG) },
             onL1 = { vm.controller.l1.update(it) },

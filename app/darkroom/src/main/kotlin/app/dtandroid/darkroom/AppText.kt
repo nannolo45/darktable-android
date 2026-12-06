@@ -13,7 +13,7 @@ import android.content.res.Resources
 object AppText {
     @Volatile private var resources: Resources? = null
 
-    fun use(r: Resources) { resources = r }
+    fun use(r: Resources) { if (resources !== r) byName.clear(); resources = r }
 
     /** Tests: forget the resources (back to the English fallbacks of [or]). */
     fun clear() { resources = null }
@@ -38,6 +38,23 @@ object AppText {
     fun pluralOr(id: Int, n: Int, one: String, other: String): String {
         if (resources != null) return plural(id, n)
         return String.format(if (n == 1) one else other, n)
+    }
+
+    private val byName = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    /** The resource name of a plain English label: `t_` and the label with every run of other characters as `_` (cut at 60). */
+    fun key(english: String): String = "t_" + english.replace("…", "_dots_").replace(Regex("[^A-Za-z0-9]+"), "_").trim('_').take(60)
+
+    /**
+     * Brief P9m: a fixed English label (an enum's label, a word a pure Kotlin module returns) in the language in use. The
+     * resource is found by [key]; no resources or no such key gives [english] unchanged, so English tests and code that
+     * runs before the app starts see the same text as before.
+     */
+    fun t(english: String): String {
+        val r = resources ?: return english
+        val k = key(english)
+        val id = byName.getOrPut(k) { r.getIdentifier(k, "string", r.getResourcePackageName(R.string.skin_modern)) }
+        return if (id == 0) english else r.getString(id)
     }
 
     /** "1 photo" / "3 photos": the plural of [id] for [n], [n] first among the format arguments. */

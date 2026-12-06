@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -88,16 +91,16 @@ fun LiquifyPanel(ctx: PanelContext) {
         }
     }
     val hint = when (u.tool) {
-        LiquifyTool.POINT -> "add point: press on the photo and drag the strength; pinch a selected node for its size"
-        LiquifyTool.LINE -> "add line: tap a node at a time, then finish"
-        LiquifyTool.CURVE -> "add curve: tap a node at a time, then finish"
-        LiquifyTool.NODE -> "drag a handle; tap a node to select it; long press a node to delete it; two fingers on a selected node: its size"
-        null -> "use a tool to add warps"
+        LiquifyTool.POINT -> AppText.t("add point: press on the photo and drag the strength; pinch a selected node for its size")
+        LiquifyTool.LINE -> AppText.t("add line: tap a node at a time, then finish")
+        LiquifyTool.CURVE -> AppText.t("add curve: tap a node at a time, then finish")
+        LiquifyTool.NODE -> AppText.t("drag a handle; tap a node to select it; long press a node to delete it; two fingers on a selected node: its size")
+        null -> AppText.t("use a tool to add warps")
     }
     DtText(hint, DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 3)
     if (u.tool == LiquifyTool.LINE || u.tool == LiquifyTool.CURVE) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1), verticalAlignment = Alignment.CenterVertically) {
-            DtText("nodes placed: ${u.path.size}", DtTheme.type.label, c.text, Modifier.weight(1f))
+            DtText(stringResource(R.string.lq_nodes_placed, u.path.size), DtTheme.type.label, c.text, Modifier.weight(1f))
             DtTextButton("finish", { scope.launch { lq.finishPath() } }, enabled = !ro && !u.busy && u.path.size >= 2)
             DtTextButton("cancel", { lq.cancelPath() }, enabled = u.path.isNotEmpty())
         }
@@ -115,15 +118,15 @@ private fun SelectedNode(lq: Liquify, u: LiquifyUi, n: LiqNode, ro: Boolean) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val en = !ro && !u.busy
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "selected node" }) {
-        DtText("selected node: ${n.kind}", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s1))
+        DtText(stringResource(R.string.lq_selected, n.kind), DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s1))
         if (n.kind == "move") {
-            DtText("warp type", DtTheme.type.small, c.textMuted)
+            DtText(AppText.t("warp type"), DtTheme.type.small, c.textMuted)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 for ((k, label) in WARP_TYPES) DtTextButton(label, { scope.launch { lq.setWarpType(n.index, k) } }, selected = n.warpType == k, enabled = en, compact = true)
             }
         }
         if (n.kind == "curve") {
-            DtText("node type", DtTheme.type.small, c.textMuted)
+            DtText(AppText.t("node type"), DtTheme.type.small, c.textMuted)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 for ((k, label) in NODE_TYPES) DtTextButton(label, { scope.launch { lq.setNodeType(n.index, k) } }, selected = n.nodeType == k, enabled = en, compact = true)
             }
@@ -131,10 +134,10 @@ private fun SelectedNode(lq: Liquify, u: LiquifyUi, n: LiqNode, ro: Boolean) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1), modifier = Modifier.padding(top = sp.s1)) {
             if (n.prev >= 0) {
                 DtTextButton(if (n.kind == "curve") "make line" else "make curve", { scope.launch { lq.toggleSegment(n.index) } }, enabled = en, compact = true)
-                DtTextButton("add node", { scope.launch { lq.addNodeBefore(n.index) } }, enabled = en && u.count < u.max, compact = true)
+                DtTextButton(AppText.t("add node"), { scope.launch { lq.addNodeBefore(n.index) } }, enabled = en && u.count < u.max, compact = true)
             }
-            DtTextButton("delete node", { scope.launch { lq.delete(n.index, path = false) } }, enabled = en, compact = true)
-            if (n.prev >= 0 || n.next >= 0) DtTextButton("delete path", { scope.launch { lq.delete(n.index, path = true) } }, enabled = en, compact = true)
+            DtTextButton(AppText.t("delete node"), { scope.launch { lq.delete(n.index, path = false) } }, enabled = en, compact = true)
+            if (n.prev >= 0 || n.next >= 0) DtTextButton(AppText.t("delete path"), { scope.launch { lq.delete(n.index, path = true) } }, enabled = en, compact = true)
         }
     }
 }

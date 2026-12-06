@@ -43,11 +43,14 @@ import kotlin.math.sin
 
 const val LIQUIFY_OP = "liquify"
 
-enum class LiquifyTool(val key: String, val label: String) {
+enum class LiquifyTool(val key: String, private val en: String) {
     NODE("node", "edit, add and delete nodes"),
     CURVE("curve", "draw curves"),
     LINE("line", "draw lines"),
-    POINT("point", "draw points"),
+    POINT("point", "draw points");
+
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
 }
 
 typealias LiqP = Pair<Double, Double>

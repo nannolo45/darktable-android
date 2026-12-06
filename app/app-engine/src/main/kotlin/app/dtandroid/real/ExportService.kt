@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.darkroom.AppText
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -69,7 +70,7 @@ class ExportService : Service() {
         fun channel(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel(CHANNEL) == null)
-                nm.createNotificationChannel(NotificationChannel(CHANNEL, "Export", NotificationManager.IMPORTANCE_LOW))
+                nm.createNotificationChannel(NotificationChannel(CHANNEL, AppText.t("Export"), NotificationManager.IMPORTANCE_LOW))
         }
 
         /** The notification of [job] (null = just started): see [ExportJob.notice]. */
@@ -79,7 +80,7 @@ class ExportService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val b = Notification.Builder(ctx, CHANNEL)
                 .setSmallIcon(ctx.applicationInfo.icon)
-                .setContentTitle(n?.title ?: "Exporting")
+                .setContentTitle(n?.title ?: AppText.t("Exporting"))
                 .setContentText(n?.text ?: "")
                 .setContentIntent(open)
                 .setOnlyAlertOnce(true)
@@ -89,7 +90,7 @@ class ExportService : Service() {
                 b.setProgress(100, n?.percent ?: 0, n == null)
                 val cancel = PendingIntent.getService(ctx, 1, Intent(ctx, ExportService::class.java).setAction(ACTION_CANCEL),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                b.addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, ctx.applicationInfo.icon), "Cancel", cancel).build())
+                b.addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, ctx.applicationInfo.icon), AppText.t("Cancel"), cancel).build())
             }
             return b.build()
         }

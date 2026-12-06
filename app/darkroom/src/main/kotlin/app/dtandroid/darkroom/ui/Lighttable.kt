@@ -551,9 +551,9 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, openSh
             if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) })
             // brief P8d item 10: the current view in the accent (the shared tab mark)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                DtTab(Dt10n.tr("lighttable"), active = true, onClick = {}, style = DtTheme.type.title)
+                DtTab(AppText.t("lighttable"), active = true, onClick = {}, style = DtTheme.type.title)
                 DtText("|", DtTheme.type.title, c.textMuted)
-                DtTab(Dt10n.tr("darkroom"), active = false, onClick = a.onDarkroom, enabled = ui.canDarkroom, style = DtTheme.type.title)
+                DtTab(AppText.t("darkroom"), active = false, onClick = a.onDarkroom, enabled = ui.canDarkroom, style = DtTheme.type.title)
             }
             DtIconButton(DtIcon.Settings, "settings", c.text, a.onSettings)
         }
@@ -1540,7 +1540,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             GridButton(stringResource(R.string.lt_selective_copy), act.size == 1) { act.singleOrNull()?.let(a.onSelectiveCopy) },
                             GridButton(Dt10n.tr("paste"), ui.canPaste && act.isNotEmpty()) { a.onPaste(act) },
                             GridButton(stringResource(R.string.lt_selective_paste), ui.canPaste && act.isNotEmpty()) { a.onSelectivePaste(act) },
-                            GridButton(Dt10n.tr("compress history"), act.isNotEmpty()) { a.onCompressHistory(act) },
+                            GridButton(AppText.t("compress history"), act.isNotEmpty()) { a.onCompressHistory(act) },
                             GridButton(stringResource(R.string.lt_discard_dots), act.isNotEmpty()) { open(LtSheet.Discard) },
                         ))
                         Buttons { DtTextButton(stringResource(R.string.lt_mode, ui.pasteMode), a.onPasteMode, compact = true) }

@@ -41,7 +41,7 @@ object L1HistoryFold {
 }
 
 /** An entry of "more" (brief P8b item 2); [tab] is the bar tab that makes it leave "more" when on the bar. */
-enum class L1MoreItem(val label: String, val tab: L1Tab?) {
+enum class L1MoreItem(private val en: String, val tab: L1Tab?) {
     SNAPSHOTS("snapshots", L1Tab.SNAPSHOTS),
     HISTORY("history", L1Tab.HISTORY),
     STYLES("styles", L1Tab.STYLES),
@@ -54,7 +54,10 @@ enum class L1MoreItem(val label: String, val tab: L1Tab?) {
     LAYOUT("module layout", L1Tab.LAYOUT),
     QUICK("quick access", L1Tab.QUICK),
     MODULES("modules", L1Tab.MODULES),
-    SETTINGS("settings", null),
+    SETTINGS("settings", null);
+
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
 }
 
 data class L1MoreSection(val title: String, val items: List<L1MoreItem>)

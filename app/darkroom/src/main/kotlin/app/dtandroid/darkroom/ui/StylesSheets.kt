@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.schema.Dt10n
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +100,7 @@ fun StylesPanel(controller: DarkroomController, s: DarkroomState, files: ImportF
             }
             is Overlay.Presets -> {
                 val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority }
-                PanelTitle("${m?.let { fullName(it) } ?: ""} · presets", onBack = null, onClose = close)
+                PanelTitle(stringResource(R.string.sty_presets_title, m?.let { fullName(it) } ?: ""), onBack = null, onClose = close)
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
                     PresetsList(controller, s, sp, o.key, files)
                 }
@@ -139,7 +142,7 @@ fun BoxScope.StylesOverlays(controller: DarkroomController, s: DarkroomState, ta
             }
             is Overlay.Presets -> {
                 val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority } ?: return
-                Sheet("${fullName(m)} · presets", close, maxW) { PresetsList(controller, s, sp, o.key, files) }
+                Sheet(stringResource(R.string.sty_presets_title2, fullName(m)), close, maxW) { PresetsList(controller, s, sp, o.key, files) }
             }
             else -> Unit
         }
@@ -179,9 +182,9 @@ fun BoxScope.StylesOverlays(controller: DarkroomController, s: DarkroomState, ta
                 controller.launch { stylesPresets.updatePreset(pr.key, p.name) }
             }
         }
-        is SpPage.PresetEdit -> Sheet("edit `${DtNames.display(p.name)}'", back, maxW) {
-            SheetItem("rename…", enabled = true) { controller.stylesPresets.setPage(SpPage.PresetRename(p.name)) }
-            SheetItem("delete this preset", enabled = true) { controller.stylesPresets.setPage(SpPage.PresetDelete(p.name)) }
+        is SpPage.PresetEdit -> Sheet(stringResource(R.string.sty_edit_title, DtNames.display(p.name)), back, maxW) {
+            SheetItem(stringResource(R.string.sty_rename), enabled = true) { controller.stylesPresets.setPage(SpPage.PresetRename(p.name)) }
+            SheetItem(Dt10n.tr("delete this preset"), enabled = true) { controller.stylesPresets.setPage(SpPage.PresetDelete(p.name)) }
         }
         is SpPage.PresetRename -> (o as? Overlay.Presets)?.let { pr ->
             FormSheet("rename `${DtNames.display(p.name)}'", listOf("name" to p.name), "rename", sp.note, back, maxW) { v ->
@@ -210,11 +213,11 @@ fun PresetsList(controller: DarkroomController, s: DarkroomState, sp: StylesPres
     val list = if (sp.presetsFor == key) sp.presets.filter { it.fits != false } else emptyList()
     val byName = list.associateBy { it.name }
     val active = list.firstOrNull { it.active == true }
-    if (s.readOnly) Note("this photo is read-only: presets cannot be applied")
+    if (s.readOnly) Note(stringResource(R.string.sty_read_only_presets))
     for (builtin in listOf(true, false)) {
         val names = list.filter { it.builtin == builtin }.map { it.name }
         if (names.isEmpty()) continue
-        if (!builtin && list.any { it.builtin }) SheetSection("your presets")
+        if (!builtin && list.any { it.builtin }) SheetSection(stringResource(R.string.sty_your_presets))
         for (r in NameTree.rows(names, sp.presetsOpen)) when (r) {
             is TreeRow.Group -> FolderRow(r) { controller.stylesPresets.togglePresetOpen(r.path) }
             is TreeRow.Leaf -> {
@@ -229,15 +232,15 @@ fun PresetsList(controller: DarkroomController, s: DarkroomState, sp: StylesPres
             }
         }
     }
-    if (sp.presetsFor == key && list.isEmpty()) Note("no presets for this module")
+    if (sp.presetsFor == key && list.isEmpty()) Note(stringResource(R.string.sty_no_presets))
     Box(Modifier.fillMaxWidth().height(DtTheme.space.s2))
     if (active != null && !active.builtin) {
-        SheetItem("edit this preset…", enabled = true) { controller.stylesPresets.setPage(SpPage.PresetEdit(active.name)) }
-        SheetItem("delete this preset", enabled = true) { controller.stylesPresets.setPage(SpPage.PresetDelete(active.name)) }
+        SheetItem(stringResource(R.string.sty_edit_this), enabled = true) { controller.stylesPresets.setPage(SpPage.PresetEdit(active.name)) }
+        SheetItem(Dt10n.tr("delete this preset"), enabled = true) { controller.stylesPresets.setPage(SpPage.PresetDelete(active.name)) }
     } else {
-        SheetItem("store new preset…", enabled = true) { controller.stylesPresets.setPage(SpPage.PresetStore) }
+        SheetItem(stringResource(R.string.sty_store_new), enabled = true) { controller.stylesPresets.setPage(SpPage.PresetStore) }
         val last = sp.lastPreset[key]?.let { byName[it] }?.takeIf { !it.builtin }
-        if (last != null) SheetItem("update preset ${DtNames.display(last.name)}", enabled = true) {
+        if (last != null) SheetItem(stringResource(R.string.sty_update_preset, DtNames.display(last.name)), enabled = true) {
             controller.stylesPresets.setPage(SpPage.PresetUpdate(last.name))
         }
     }
@@ -293,12 +296,12 @@ fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPrese
     val styles = sp.styles
     if (search) StylesSearch(controller, sp.search)
     Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        DtTextButton("create style from this edit…", { controller.stylesPresets.setPage(SpPage.StyleCreate) }, Modifier.weight(1f),
+        DtTextButton(stringResource(R.string.sty_create_from_edit), { controller.stylesPresets.setPage(SpPage.StyleCreate) }, Modifier.weight(1f),
             enabled = s.info != null, compact = true)
-        if (files != null) DtTextButton("import…", { files.pickImport() }, compact = true)
+        if (files != null) DtTextButton(stringResource(R.string.sty_import), { files.pickImport() }, compact = true)
     }
     sp.note?.let { Note(it) }
-    if (styles == null) { Note(if (sp.loading) "reading styles…" else "no styles yet"); return }
+    if (styles == null) { Note(if (sp.loading) stringResource(R.string.sty_reading) else stringResource(R.string.sty_no_styles)); return }
     val q = sp.search.trim().lowercase()
     val byName = remember(styles) { styles.associateBy { it.name } }
     val rows = remember(styles, sp.open, q) {
@@ -315,10 +318,10 @@ fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPrese
             items(fav, key = { "f-$it" }) { n -> StyleRow(byName.getValue(n), DtNames.display(n), 0, true, open) { controller.stylesPresets.toggleFavorite(n) } }
         }
         if (q.isEmpty() && recent.isNotEmpty()) {
-            item(key = "h-recent") { SheetSection("recently used") }
+            item(key = "h-recent") { SheetSection(stringResource(R.string.sty_recent)) }
             items(recent, key = { "r-$it" }) { n -> StyleRow(byName.getValue(n), DtNames.display(n), 0, false, open) { controller.stylesPresets.toggleFavorite(n) } }
         }
-        if (q.isEmpty() && (fav.isNotEmpty() || recent.isNotEmpty())) item(key = "h-all") { SheetSection("all styles · ${styles.size}") }
+        if (q.isEmpty() && (fav.isNotEmpty() || recent.isNotEmpty())) item(key = "h-all") { SheetSection(stringResource(R.string.sty_all_styles, styles.size)) }
         items(rows, key = { r -> when (r) { is TreeRow.Group -> "g-${r.path}"; is TreeRow.Leaf -> "l-${r.name}" } }) { r ->
             when (r) {
                 is TreeRow.Group -> FolderRow(r) { controller.stylesPresets.toggleOpen(r.path) }
@@ -327,7 +330,7 @@ fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPrese
                 }
             }
         }
-        if (rows.isEmpty()) item(key = "none") { Note(if (q.isEmpty()) "no styles yet" else "no style matches") }
+        if (rows.isEmpty()) item(key = "none") { Note(if (q.isEmpty()) stringResource(R.string.sty_no_styles) else "no style matches") }
     }
 }
 
@@ -340,7 +343,7 @@ internal fun StylesSearch(controller: DarkroomController, text: String) {
     ) {
         DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
         Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
-            if (text.isEmpty()) DtText("filter style names", DtTheme.type.label, c.textMuted)
+            if (text.isEmpty()) DtText(Dt10n.tr("filter style names"), DtTheme.type.label, c.textMuted)
             BasicTextField(
                 value = text,
                 onValueChange = { controller.stylesPresets.setSearch(it) },
@@ -407,11 +410,11 @@ private fun StyleRow(st: Style, label: String, depth: Int, favorite: Boolean, on
 fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPresetsState, name: String, tablet: Boolean) {
     val c = DtTheme.colors
     val st = sp.styles?.firstOrNull { it.name == name }
-    if (st == null) { Note("this style no longer exists"); return }
+    if (st == null) { Note(stringResource(R.string.sty_no_longer)); return }
     val names = s.modules.associate { it.op to it.name }
     DtText(DtNames.display(st.name), DtTheme.type.label, c.textMuted, Modifier.padding(top = DtTheme.space.s2), maxLines = 3)
     if (st.description.isNotEmpty()) DtText(st.description, DtTheme.type.body, c.text, Modifier.padding(top = DtTheme.space.s2), maxLines = 6)
-    SheetSection("modules · ${st.items.size}")
+    SheetSection(stringResource(R.string.sty_modules_n, st.items.size))
     for (it in st.items.sortedBy { i -> i.num }) {
         val module = controller.schema.modules[it.op]?.name ?: names[it.op] ?: it.op
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically) {
@@ -423,7 +426,7 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
             if (!it.enabled) DtText("off", DtTheme.type.small, c.textMuted)
         }
     }
-    if (st.hasModuleOrder) DtText("includes a module order", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1))
+    if (st.hasModuleOrder) DtText(stringResource(R.string.sty_includes_order), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1))
     SheetSection("mode")
     val mode = sp.prefs.mode
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
@@ -432,11 +435,11 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
                 selected = m == mode)
         }
     }
-    DtText(if (mode == StyleMode.APPEND) "the style's modules are added on top of this edit"
-        else "this edit is replaced by darktable's default edit plus the style", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 2)
+    DtText(if (mode == StyleMode.APPEND) stringResource(R.string.sty_append_note)
+        else stringResource(R.string.sty_replace_note), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 2)
     when {
-        s.readOnly -> Note("this photo is read-only: styles cannot be applied")
-        !st.usable -> Note("this style cannot be applied with this app (see above)")
+        s.readOnly -> Note(stringResource(R.string.sty_read_only_styles))
+        !st.usable -> Note(stringResource(R.string.sty_cannot_apply))
     }
     DtTextButton("apply", {
         controller.launch {
@@ -446,9 +449,9 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
     }, Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), enabled = st.usable && !s.readOnly && s.info != null)
     sp.note?.let { Note(it) }
     val fav = name in sp.prefs.favorites
-    SheetItem(if (fav) "remove from favorites" else "add to favorites", enabled = true) { controller.stylesPresets.toggleFavorite(name) }
+    SheetItem(if (fav) stringResource(R.string.sty_remove_fav) else stringResource(R.string.sty_add_fav), enabled = true) { controller.stylesPresets.toggleFavorite(name) }
     if (!DtNames.shipped(name)) SheetItem("remove", enabled = true) { controller.stylesPresets.setPage(SpPage.StyleDelete(name)) }
-    else Note("shipped with darktable: it cannot be removed (it comes back at the next start)")
+    else Note(stringResource(R.string.sty_shipped))
 }
 
 /** "create style from this edit…": name, description, which history items (desktop's styles dialog). */
@@ -459,13 +462,13 @@ private fun BoxScope.StyleCreateSheet(controller: DarkroomController, s: Darkroo
     val items = s.history.items.take(s.history.end).filter { !it.unknown }
     var chosen by remember { mutableStateOf(items.map { it.num }.toSet()) }
     val names = s.modules.associate { (it.op to it.priority) to it.name }
-    Sheet("create new style", onClose, maxW) {
+    Sheet(Dt10n.tr("create new style"), onClose, maxW) {
         Field(name, "name", { name = it })
         Field(desc, "description", { desc = it })
-        if (items.isEmpty()) Note("can't create style out of unaltered image")
+        if (items.isEmpty()) Note(Dt10n.tr("can't create style out of unaltered image"))
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            DtTextButton("select all", { chosen = items.map { it.num }.toSet() }, Modifier.weight(1f), compact = true)
-            DtTextButton("select none", { chosen = emptySet() }, Modifier.weight(1f), compact = true)
+            DtTextButton(Dt10n.tr("select all"), { chosen = items.map { it.num }.toSet() }, Modifier.weight(1f), compact = true)
+            DtTextButton(Dt10n.tr("select none"), { chosen = emptySet() }, Modifier.weight(1f), compact = true)
         }
         for (it in items.reversed()) {
             val base = names[it.op to it.priority] ?: it.name
@@ -484,12 +487,12 @@ private fun BoxScope.StyleCreateSheet(controller: DarkroomController, s: Darkroo
 private fun BoxScope.ImportAskSheet(controller: DarkroomController, p: SpPage.ImportAsk, maxW: androidx.compose.ui.unit.Dp?) {
     var forAll by remember(p.q) { mutableStateOf(false) }
     val q = p.q
-    val what = if (q.style) "style" else "preset"
-    Sheet("overwrite $what?", { controller.stylesPresets.answer(ImportAnswer.CANCEL, true) }, maxW) {
-        DtText("$what `${DtNames.display(q.name)}' already exists.\ndo you want to overwrite existing $what?", DtTheme.type.body, DtTheme.colors.text,
+    val what = if (q.style) stringResource(R.string.sty_word_style) else stringResource(R.string.sty_word_preset)
+    Sheet(stringResource(R.string.sty_overwrite_q, what), { controller.stylesPresets.answer(ImportAnswer.CANCEL, true) }, maxW) {
+        DtText(stringResource(R.string.sty_exists, what, DtNames.display(q.name), what), DtTheme.type.body, DtTheme.colors.text,
             Modifier.padding(vertical = DtTheme.space.s2), maxLines = 6)
         DtText(q.file, DtTheme.type.small, DtTheme.colors.textMuted)
-        if (q.more > 0) ToggleControl("apply this option to all existing ${what}s (${q.more} more)", forAll, enabled = true) { forAll = !forAll }
+        if (q.more > 0) ToggleControl(stringResource(R.string.sty_apply_all, what, q.more), forAll, enabled = true) { forAll = !forAll }
         SheetItem("overwrite", enabled = true) { controller.stylesPresets.answer(ImportAnswer.OVERWRITE, forAll) }
         SheetItem("skip", enabled = true) { controller.stylesPresets.answer(ImportAnswer.SKIP, forAll) }
         SheetItem("cancel", enabled = true) { controller.stylesPresets.answer(ImportAnswer.CANCEL, true) }

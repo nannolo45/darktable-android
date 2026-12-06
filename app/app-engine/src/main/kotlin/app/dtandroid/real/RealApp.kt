@@ -24,6 +24,7 @@ class RealApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppHost.init(this)
+        app.dtandroid.sidecars.UiWords.translate = { app.dtandroid.darkroom.AppText.t(it) }
         app.dtandroid.darkroom.AppText.use(AppLanguages.wrap(this).resources)
         // brief P9m: darktable's own text in the app's language, before the schema is built
         AppLanguages.useFor(this)

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,30 +70,30 @@ internal fun VersionsChip(controller: DarkroomController, s: DarkroomState) {
 fun BoxScope.VersionsOverlays(controller: DarkroomController, s: DarkroomState, tablet: Boolean) {
     val o = s.overlay
     val maxW = if (tablet) DtTheme.sizes.tabletRightPanel + DtTheme.sizes.tabletLeftPanel else null
-    val name = s.current?.fileName ?: "photo"
+    val name = s.current?.fileName ?: stringResource(R.string.ver_photo)
     when (o) {
         Overlay.Versions -> {
-            Sheet("Versions of $name", { controller.closeVersions() }, maxW) { VersionsSheetContent(controller, s) }
+            Sheet(stringResource(R.string.ver_title, name), { controller.closeVersions() }, maxW) { VersionsSheetContent(controller, s) }
             // "hold to peek": the held version's picture over everything, for as long as the finger is down
             if (s.peek != null || s.peekNote != null) Peek(s)
         }
         is Overlay.VersionName -> {
             val cur = s.versionRows.firstOrNull { it.n == o.n }?.name ?: ""
-            TextEntrySheet("name of version ${o.n}", "empty removes the name", cur, number = false, onClose = { controller.setOverlay(Overlay.Versions) }) { text ->
+            TextEntrySheet(stringResource(R.string.ver_name_title, o.n), stringResource(R.string.ver_name_hint), cur, number = false, onClose = { controller.setOverlay(Overlay.Versions) }) { text ->
                 controller.launch { renameVersion(o.n, text); setOverlay(Overlay.Versions) }
                 null
             }
         }
         is Overlay.VersionDelete -> {
             val row = s.versionRows.firstOrNull { it.n == o.n }
-            Sheet("delete version ${o.n}?", { controller.setOverlay(Overlay.Versions) }, maxW) {
+            Sheet(stringResource(R.string.ver_delete_q, o.n), { controller.setOverlay(Overlay.Versions) }, maxW) {
                 DtText(
-                    if (row != null && row.sync != VersionSync.LOCAL) "Its file is deleted from the phone; LightPhotoLibrary keeps a copy in its backup folder."
-                    else "Its file is deleted from the phone. This cannot be undone.",
+                    if (row != null && row.sync != VersionSync.LOCAL) stringResource(R.string.ver_delete_note_lpl)
+                    else stringResource(R.string.ver_delete_note),
                     DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3,
                 )
                 SheetItem("delete", enabled = true) { controller.launch { deleteVersion(o.n); setOverlay(Overlay.Versions) } }
-                SheetItem("keep it", enabled = true) { controller.setOverlay(Overlay.Versions) }
+                SheetItem(stringResource(R.string.ver_keep), enabled = true) { controller.setOverlay(Overlay.Versions) }
             }
         }
         else -> Unit
@@ -116,17 +118,17 @@ private fun VersionsSheetContent(controller: DarkroomController, s: DarkroomStat
     for (row in s.versionRows) {
         VersionRow(controller, row, menu == row.n) { menu = if (menu == row.n) null else row.n }
         if (menu == row.n) {
-            SheetItem("rename…", enabled = true) { menu = null; controller.setOverlay(Overlay.VersionName(row.n)) }
-            if (canCover) SheetItem("set as cover", enabled = !row.cover) { menu = null; controller.launch { setVersionCover(row.n) } }
-            SheetItem(if (row.n == 0) "delete (not for version 0)" else "delete…", enabled = row.n != 0) { menu = null; controller.setOverlay(Overlay.VersionDelete(row.n)) }
+            SheetItem(stringResource(R.string.ver_rename), enabled = true) { menu = null; controller.setOverlay(Overlay.VersionName(row.n)) }
+            if (canCover) SheetItem(stringResource(R.string.ver_cover), enabled = !row.cover) { menu = null; controller.launch { setVersionCover(row.n) } }
+            SheetItem(if (row.n == 0) stringResource(R.string.ver_delete0) else stringResource(R.string.ver_delete), enabled = row.n != 0) { menu = null; controller.setOverlay(Overlay.VersionDelete(row.n)) }
         }
     }
     Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         val enabled = s.info != null && !s.readOnly
-        IconTextButton(DtIcon.Duplicate, "Duplicate", enabled, Modifier.weight(1f)) { controller.launch { duplicate(virgin = false) } }
-        IconTextButton(DtIcon.DuplicateVirgin, "Virgin duplicate", enabled, Modifier.weight(1f)) { controller.launch { duplicate(virgin = true) } }
+        IconTextButton(DtIcon.Duplicate, stringResource(R.string.ver_duplicate), enabled, Modifier.weight(1f)) { controller.launch { duplicate(virgin = false) } }
+        IconTextButton(DtIcon.DuplicateVirgin, stringResource(R.string.ver_virgin), enabled, Modifier.weight(1f)) { controller.launch { duplicate(virgin = true) } }
     }
-    DtText(s.versionNote ?: "Tap a row to open it. Hold a row to peek.", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
+    DtText(s.versionNote ?: stringResource(R.string.ver_tap_note), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
 }
 
 @Composable
@@ -148,8 +150,8 @@ private fun IconTextButton(icon: DtIcon, label: String, enabled: Boolean, modifi
 private fun VersionRow(controller: DarkroomController, row: VersionUiRow, menuOpen: Boolean, toggleMenu: () -> Unit) {
     val c = DtTheme.colors
     val bmp = remember(row.thumb) { row.thumb?.toImageBitmap() }
-    val title = "v${row.n}" + (if (row.name.isNotEmpty()) " · ${row.name}" else "") + (if (row.cover) " · cover" else "")
-    val line = (if (row.edited) "edited" else "no edits") + " · " + row.sync.word
+    val title = "v${row.n}" + (if (row.name.isNotEmpty()) " · ${row.name}" else "") + (if (row.cover) " · " + stringResource(R.string.ver_cover_word) else "")
+    val line = (if (row.edited) stringResource(R.string.ver_edited) else stringResource(R.string.ver_no_edits)) + " · " + row.sync.word
     Row(
         Modifier.fillMaxWidth().padding(vertical = DtTheme.space.hair)
             .then(if (row.current) Modifier.border(DtTheme.sizes.border, c.textBright, RoundedCornerShape(DtTheme.sizes.radiusControl)) else Modifier)

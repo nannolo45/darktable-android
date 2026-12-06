@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.lpl
 
+import app.dtandroid.sidecars.UiWords
+
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.ConnectException
@@ -65,7 +67,9 @@ class LplException(val failure: LplFailure, message: String, val status: Int = 0
 
 /** Short, plain words for the user (brief P2e). Never a raw exception. */
 object UserText {
-    fun of(e: LplException): String = when (e.failure) {
+    fun of(e: LplException): String = app.dtandroid.sidecars.UiWords.t(english(e))
+
+    private fun english(e: LplException): String = when (e.failure) {
         LplFailure.UNREACHABLE, LplFailure.TIMEOUT -> "LightPhotoLibrary is not reachable right now"
         LplFailure.TLS -> "the secure connection to the server failed (certificate not trusted?)"
         LplFailure.UNAUTHORIZED -> "wrong password for LightPhotoLibrary"
