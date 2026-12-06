@@ -2,6 +2,7 @@
 package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.background
+import app.dtandroid.darkroom.text
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -187,7 +188,7 @@ fun SkinChooser(chosen: app.dtandroid.ui.theme.Skin, onChoose: (app.dtandroid.ui
     // one button per line: three labels side by side did not fit a phone's width (the third was cut off)
     Column(modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         // brief P8d item 10: the chosen skin in the accent, as every other tab-like choice
-        for (s in app.dtandroid.ui.theme.Skin.entries) DtChoice(s.label, if (s == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(s) }, Modifier.fillMaxWidth())
+        for (s in app.dtandroid.ui.theme.Skin.entries) DtChoice(s.text(), if (s == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(s) }, Modifier.fillMaxWidth())
     }
 }
 

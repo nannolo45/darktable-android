@@ -44,6 +44,8 @@ data class AppPrefs(
     val lplProgressInLighttable: Boolean = true,
     /** brief P8i item 2: what a long press on a photo in the lighttable does; default: select (drag to select more) */
     val longPress: LongPressAction = LongPressAction.SELECT,
+    /** brief P9m: the language of the app (and of darktable's own text): the phone's, or one chosen here; default: the phone's */
+    val language: AppLanguage = AppLanguage.SYSTEM,
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -52,6 +54,22 @@ data class AppPrefs(
     companion object {
         const val THUMBNAIL_CACHE_DEFAULT_MB = 512
         val THUMBNAIL_CACHE_CHOICES_MB = listOf(128, 256, 512, 1024, 2048)
+    }
+}
+
+/**
+ * Brief P9m: settings › interface › language. [key] is the stored value (and the setting's name in settings/app.json);
+ * [code] the language tag it stands for (null: the phone's language). The name of a language is written in that
+ * language (never translated), so it can be found whatever the app shows.
+ */
+enum class AppLanguage(val key: String, val code: String?) {
+    SYSTEM("system", null), ENGLISH("en", "en"), ITALIAN("it", "it");
+
+    companion object {
+        fun fromKey(k: String?): AppLanguage = entries.firstOrNull { it.key == k } ?: SYSTEM
+
+        /** The language of darktable's text ([app.dtandroid.schema.Dt10n]) for a language tag of the phone: "it" or English. */
+        fun supported(tag: String?): String = if (tag == "it") "it" else "en"
     }
 }
 
@@ -116,6 +134,7 @@ class AppSettings(private val file: File?) {
             lplBridge = (o["lpl_bridge"] as? JsonPrimitive)?.booleanOrNull,
             lplProgressInLighttable = bool("lpl_progress_in_lighttable", true),
             longPress = LongPressAction.fromKey(str("lighttable_long_press")),
+            language = AppLanguage.fromKey(str("language")),
         )
     }
 
@@ -151,6 +170,7 @@ class AppSettings(private val file: File?) {
                 v.lplBridge?.let { put("lpl_bridge", it) }
                 put("lpl_progress_in_lighttable", v.lplProgressInLighttable)
                 put("lighttable_long_press", v.longPress.key)
+                put("language", v.language.key)
             }.toString())
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
         }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom
 
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.engine.api.EngineError
 import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.ItemProblem
@@ -95,8 +96,20 @@ object DtNames {
     private const val BUILTIN = "_builtin_"
     private const val L10N = "_l10n_"
 
-    fun segments(name: String): List<String> =
-        name.removePrefix(BUILTIN).split('|').map { it.trim().removePrefix(L10N) }
+    /**
+     * The segments of a preset or style name as shown. Brief P9m: darktable translates the names of the presets and styles
+     * it ships (stored with `_builtin_` / `_l10n_`) when it shows them, so does the app ([Dt10n]); a name the user made is
+     * shown as written.
+     */
+    fun segments(name: String): List<String> {
+        val builtin = name.startsWith(BUILTIN)
+        return name.removePrefix(BUILTIN).split('|').map { raw ->
+            val t = raw.trim()
+            val shipped = builtin || t.startsWith(L10N)
+            val seg = t.removePrefix(L10N)
+            if (shipped) Dt10n.tr(seg) else seg
+        }
+    }
 
     /** The whole name, segments joined as desktop's style list joins them. */
     fun display(name: String) = segments(name).joinToString(" | ")
