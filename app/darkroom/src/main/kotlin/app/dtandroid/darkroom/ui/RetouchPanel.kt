@@ -159,7 +159,7 @@ fun RetouchPanel(ctx: PanelContext) {
     Section(AppText.t("shapes"))
     val sel = u.selectedShape
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically) {
-        DtText(stringResource(R.string.ret_shape_selected, it.name, it.type, it.algorithm), DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 2)
+        DtText(sel?.let { stringResource(R.string.ret_shape_selected, it.name, it.type, it.algorithm) } ?: stringResource(R.string.ret_no_shape), DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 2)
         if (sel != null) DtTextButton("remove", { scope.launch { rt.removeSelected() } }, enabled = !ro, compact = true)
     }
     if (st != null) {

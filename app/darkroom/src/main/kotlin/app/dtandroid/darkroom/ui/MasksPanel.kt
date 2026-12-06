@@ -251,7 +251,7 @@ private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, 
             }
         }
     }
-    if (mode == null) Note(stringResource(R.string.msk_not_edited, m.engineMode))
+    if (mode == null) Note(stringResource(R.string.msk_not_edited, m.engineMode ?: ""))
     if (mode != null && mode != MaskMode.OFF) {
         MaskSlider(maskSlider(1, "opacity", 0.0, 100.0, 100.0, 1.0, 0, " %"), m.opacity, !ro, live = false) {
             controller.launch { masks.setOpacity(it) }

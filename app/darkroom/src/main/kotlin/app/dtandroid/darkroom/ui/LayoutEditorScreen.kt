@@ -118,7 +118,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                         for (e in ed.quickEntries(s.layout)) {
                             EntryRow(
                                 "${e.module?.name ?: e.op} · ${e.label}",
-                                if (e.mapped) null else stringResource(R.string.lay_not_available, e.reason),
+                                if (e.mapped) null else stringResource(R.string.lay_not_available, e.reason ?: ""),
                                 if (ro) null else ({ ed.removeWidget(e.id) }), "remove this widget",
                             )
                         }

@@ -251,7 +251,7 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
                 onClose = close,
             ) { text ->
                 val v = ValueFormat.parse(c, text)
-                if (v == null) stringResource(R.string.sh_enter_number, lo, hi) else {
+                if (v == null) AppText.get(R.string.sh_enter_number, lo, hi) else {
                     controller.setOverlay(null)
                     controller.launch { setSlider(o.key, c.binding, v, c.integer, c.id) }
                     null
