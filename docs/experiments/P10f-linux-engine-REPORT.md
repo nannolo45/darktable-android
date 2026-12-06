@@ -1,8 +1,9 @@
 # P10f: a Linux engine for servers (the NAS worker of LightPhotoLibrary)
 
 Brief: LPL `docs/nas-worker-brief.md`, Part A (owner's request of 6 Dec 2026: heavy work from the phone to the NAS).
-Branch `p10f-linux-engine`, from `main` **with `p10a-ai-feasibility` (PR #61, not merged yet) merged into it**: the
-AI code (`engine/src/p10a_ai.c`, bridge section 13, `tools/fetch-onnxruntime.sh`, `DTA_AI=1`) comes from there. My
+Branch `p10f-linux-engine`, from `main`; it first merged `p10a-ai-feasibility` (PR #61) for the AI code
+(`engine/src/p10a_ai.c`, bridge section 13, `tools/fetch-onnxruntime.sh`, `DTA_AI=1`), and `main` after #61 was merged
+(no conflict, the engine tag unchanged). My
 changes are additive: new files, a new bridge section 14, one new case in `fetch-onnxruntime.sh`, one line in
 `build-engine-linux.sh`, two lines in `engine/CMakeLists.txt`, a new block in `run_tests.sh`.
 
@@ -10,7 +11,7 @@ changes are additive: new files, a new bridge section 14, one new case in `fetch
 
 | brief item | state | evidence |
 |---|---|---|
-| A1 workflow: bridge + darktable + ONNX Runtime for Linux amd64 and arm64, relocatable tarball, release `engine-linux-<pin>-<hash>` | **done** | workflow `p10f-linux-engine`, run 47686851411 (both green); release `engine-linux-04477d32-fc2b2cf8a17b` |
+| A1 workflow: bridge + darktable + ONNX Runtime for Linux amd64 and arm64, relocatable tarball, release `engine-linux-<pin>-<hash>` | **done** | workflow `p10f-linux-engine`, runs 47686851411 and 47689312484 (both architectures green); release `engine-linux-04477d32-e55a4114e5c1` (pinned by LPL PR #52; the earlier `...-fc2b2cf8a17b` has "darktable" as its version string) |
 | A2 `dtb_worker`: JSON in/out, render RAW+XMP to JPEG/TIFF at a size and quality, AI raw denoise -> DNG, AI RGB denoise -> TIFF, AI upscale 2x, model install, progress lines, cancel by signal | **done** | test C65 on 3 test raws, both architectures |
 | A2 "same output as the phone's export and as darktable-cli where comparable" | **done** for the export: the worker calls `dtb_export_ex` (the phone's export); full-size PNG identical to darktable-cli of the same build on all 3 raws (max difference 0) | C65 "export vs darktable-cli" |
 | A2 AI files "as desktop's neural restore writes it" | **partly**: the same darktable calls, order and defaults as `libs/neural_restore.c`'s batch path, file names as desktop's default patterns; the DNGs open again in the engine and in darktable-cli. **Not compared with a file made by desktop darktable** (no display on the build machines, as in P10a) | C65 "DNG opens in ..."; `engine/src/p10f_restore.c` |
@@ -101,7 +102,7 @@ Inside `python:3.12-slim` (Debian 13): `info`, a 1920 px export and a raw denois
    call and gets progress and cancel inside the model too.
 3. `dtb_ai_restore` takes an `input_max` option (feed the model a smaller export) only for tests and estimates;
    desktop always runs full size, and so do the LPL jobs.
-4. PR #61 must land first or with this one (this branch contains it).
+4. PR #61 is merged; this branch contains main.
 5. LPL contract: the phone's API for NAS jobs (R22) is proposed in LPL's `docs/nas-worker.md`; PLAN.md 4.3 is not
    edited here.
 
