@@ -1540,7 +1540,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             GridButton(stringResource(R.string.lt_selective_copy), act.size == 1) { act.singleOrNull()?.let(a.onSelectiveCopy) },
                             GridButton(Dt10n.tr("paste"), ui.canPaste && act.isNotEmpty()) { a.onPaste(act) },
                             GridButton(stringResource(R.string.lt_selective_paste), ui.canPaste && act.isNotEmpty()) { a.onSelectivePaste(act) },
-                            GridButton(Dt10n.tr("compress history"), act.isNotEmpty()) { a.onCompressHistory(act) },
+                            GridButton(AppText.t("compress history"), act.isNotEmpty()) { a.onCompressHistory(act) },
                             GridButton(stringResource(R.string.lt_discard_dots), act.isNotEmpty()) { open(LtSheet.Discard) },
                         ))
                         Buttons { DtTextButton(stringResource(R.string.lt_mode, ui.pasteMode), a.onPasteMode, compact = true) }
