@@ -30,11 +30,14 @@ import kotlinx.serialization.json.put
 const val ASHIFT_OP = "ashift"
 
 /** The two fit variants desktop reaches with ctrl and shift (and ctrl+shift on "both"). */
-enum class FitVariant(val key: String, val label: String) {
+enum class FitVariant(val key: String, private val en: String) {
     PLAIN("plain", "rotation and lens shift"),
     ROTATION("rotation", "rotation only"),
     SHIFT("shift", "lens shift only"),
-    NO_SHEAR("no_shear", "without shear"),
+    NO_SHEAR("no_shear", "without shear");
+
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
 }
 
 data class PerspectiveUi(

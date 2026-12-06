@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui.l1
 
+import app.dtandroid.darkroom.AppText
+
 import app.dtandroid.darkroom.BottomView
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
@@ -24,9 +26,12 @@ import app.dtandroid.engine.api.ModuleInstance
  * Brief P8b: what the l1 panel shows. The bar's tabs ([L1Tab]) choose most of them; "more" opens the rest, and its own
  * pages (image information, the bar's settings).
  */
-enum class L1Content(val label: String) {
+enum class L1Content(private val en: String) {
     STYLES("styles"), MODULES("modules"), MASKS("masks"), HISTORY("history"), SNAPSHOTS("snapshots"),
-    COPY_PASTE("copy & paste"), MORE("more"), INFO("image information"), SETTINGS("darkroom bottom bar"),
+    COPY_PASTE("copy & paste"), MORE("more"), INFO("image information"), SETTINGS("darkroom bottom bar");
+
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
 }
 
 /** One entry of the sections row: `quick`, the layout's groups in their order, `active`. */

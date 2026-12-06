@@ -31,12 +31,15 @@ import kotlin.math.sin
  */
 
 /** The mask modes of desktop's blending section, as the masks tab offers them. */
-enum class MaskMode(val label: String, val engineName: String) {
+enum class MaskMode(private val en: String, val engineName: String) {
     OFF("off", "off"),
     UNIFORM("uniform", "uniform"),
     DRAWN("drawn", "drawn"),
     PARAMETRIC("parametric", "parametric"),
     BOTH("drawn & parametric", "drawn_parametric");
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
+
 
     /**
      * P3d 2c: drawn & parametric is available. The pinned engine has no such mode of its own (engine-api.md 6.9): it is

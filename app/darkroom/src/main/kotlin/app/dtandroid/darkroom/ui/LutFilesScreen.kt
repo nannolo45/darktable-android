@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,33 +68,33 @@ fun LutFilesScreen(
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Row(Modifier.fillMaxWidth().background(c.header).padding(horizontal = sp.page), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
-            DtText("LUT files", DtTheme.type.body, c.textStrong, Modifier.weight(1f))
-            if (ui.synced) DtTextButton(if (ui.busy) "syncing…" else "sync now", onSync, enabled = !ui.busy, compact = true)
+            DtText(stringResource(R.string.lut_title), DtTheme.type.body, c.textStrong, Modifier.weight(1f))
+            if (ui.synced) DtTextButton(if (ui.busy) stringResource(R.string.lut_syncing) else stringResource(R.string.lut_sync_now), onSync, enabled = !ui.busy, compact = true)
             DtTextButton("back", onBack, compact = true)
         }
         Divider()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = sp.page, vertical = sp.s2),
             verticalArrangement = Arrangement.spacedBy(sp.s2)) {
             val usable = ui.files.count { it.usable }
-            DtText("${ui.files.size} files, ${mb(ui.totalBytes)}" + (if (usable != ui.files.size) " · $usable usable here" else ""),
+            DtText(stringResource(R.string.lut_count, ui.files.size, mb(ui.totalBytes)) + (if (usable != ui.files.size) " · $usable usable here" else ""),
                 DtTheme.type.body, c.textStrong)
             DtText(
                 if (ui.synced) "Files added here go to LightPhotoLibrary" +
                     (if (ui.autoSync) " with each sync" else " when you tap \"sync now\" (automatic sync is off)") +
                     (if (ui.autoDownload) ", and files from your PCs' darktable LUT folder that this phone lacks come here too."
                     else ". Files from your PCs' darktable LUT folder come here only when you get them.")
-                else "LightPhotoLibrary does not carry LUT files yet (no server, or one without this feature): the files stay on this phone.",
+                else stringResource(R.string.lut_no_lpl),
                 DtTheme.type.label, c.textMuted, maxLines = 4)
             if (ui.synced) {
-                ToggleControl("Download LUT files from LightPhotoLibrary automatically", ui.autoDownload, enabled = true) { onAutoDownload(!ui.autoDownload) }
+                ToggleControl(stringResource(R.string.lut_auto_dl), ui.autoDownload, enabled = true) { onAutoDownload(!ui.autoDownload) }
                 DtText(
-                    if (ui.autoDownload) "On: a sync downloads the files this phone lacks. A file the phone has that changed in LightPhotoLibrary is never replaced without asking."
-                    else "Off: a sync downloads nothing. Take the files you want from the list below, or with \"Get from LightPhotoLibrary\" in the module.",
+                    if (ui.autoDownload) stringResource(R.string.lut_dl_on)
+                    else stringResource(R.string.lut_dl_off),
                     DtTheme.type.label, c.textMuted, maxLines = 4)
             }
-            ui.error?.let { DtText("last sync: $it", DtTheme.type.label, c.textBright, maxLines = 3) }
+            ui.error?.let { DtText(stringResource(R.string.lut_last_sync, it), DtTheme.type.label, c.textBright, maxLines = 3) }
             ui.message?.let { DtText(it, DtTheme.type.label, c.textMuted, maxLines = 3) }
-            DtTextButton("Add from phone…", onAdd, Modifier.fillMaxWidth())
+            DtTextButton(stringResource(R.string.lut_add_phone), onAdd, Modifier.fillMaxWidth())
             for (cf in ui.conflicts) {
                 Divider()
                 DtText(cf.path, DtTheme.type.body, c.textStrong, middle = true)
@@ -106,17 +108,17 @@ fun LutFilesScreen(
             }
             if (ui.missing.isNotEmpty()) {
                 Divider()
-                DtText("in LightPhotoLibrary, not on this phone", DtTheme.type.body, c.textStrong)
+                DtText(stringResource(R.string.lut_in_lpl), DtTheme.type.body, c.textStrong)
                 for ((p, size) in ui.missing) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                         Column(Modifier.weight(1f)) {
                             DtText(p, DtTheme.type.body, c.textStrong, middle = true)
                             DtText(mb(size), DtTheme.type.label, c.textMuted)
                         }
-                        DtTextButton("Get", { onGet(p) }, compact = true, enabled = !ui.busy)
+                        DtTextButton(stringResource(R.string.lut_get), { onGet(p) }, compact = true, enabled = !ui.busy)
                     }
                 }
-                DtTextButton("Get all (${ui.missing.size} files, ${mb(ui.missing.sumOf { it.second })})", onGetAll, Modifier.fillMaxWidth(), enabled = !ui.busy)
+                DtTextButton(stringResource(R.string.lut_get_all, ui.missing.size, mb(ui.missing.sumOf { it.second })), onGetAll, Modifier.fillMaxWidth(), enabled = !ui.busy)
             }
             Divider()
             for (f in ui.files) {
@@ -126,8 +128,8 @@ fun LutFilesScreen(
                         val st = ui.states[f.path]
                         DtText(listOfNotNull(mb(f.size), f.reason, st?.words).joinToString(" · "), DtTheme.type.label, c.textMuted, maxLines = 2)
                     }
-                    if (ui.states[f.path] == LutSyncState.NEWER_IN_LPL) DtTextButton("Update", { onGet(f.path) }, compact = true, enabled = !ui.busy)
-                    DtTextButton("Remove", { ask = f.path }, compact = true)
+                    if (ui.states[f.path] == LutSyncState.NEWER_IN_LPL) DtTextButton(stringResource(R.string.lut_update), { onGet(f.path) }, compact = true, enabled = !ui.busy)
+                    DtTextButton(stringResource(R.string.lut_remove), { ask = f.path }, compact = true)
                 }
             }
             for ((p, st) in ui.states) if (ui.files.none { it.path == p } && ui.missing.none { it.first == p }) {
@@ -140,7 +142,7 @@ fun LutFilesScreen(
         ask?.let { p ->
             Divider()
             Column(Modifier.fillMaxWidth().background(c.panel).padding(sp.page), verticalArrangement = Arrangement.spacedBy(sp.s2)) {
-                DtText("Remove $p from this phone? LightPhotoLibrary and your other devices keep it; edits that use it show it as missing here.",
+                DtText(stringResource(R.string.lut_remove_q, p),
                     DtTheme.type.label, c.textStrong, maxLines = 4)
                 Row(horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                     DtTextButton("remove", { ask = null; onRemove(p) }, compact = true)

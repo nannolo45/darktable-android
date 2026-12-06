@@ -25,7 +25,11 @@ import kotlin.math.roundToInt
  * does not stop when the darkroom is left.
  */
 
-enum class ExportScope(val label: String) { PHOTO("this image"), SERIES("whole series") }
+enum class ExportScope(private val en: String) { PHOTO("this image"), SERIES("whole series");
+
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
+}
 
 /** Where the files go. LightPhotoLibrary (brief P3i): the photo's own server, request R18; offered only when [ExportDelivery.lplOffer] says so. */
 enum class ExportTarget(val label: String, val note: String, val done: String, val delivering: String) {
@@ -36,8 +40,11 @@ enum class ExportTarget(val label: String, val note: String, val done: String, v
 }
 
 /** darktable's "set size: in pixels" with a few choices; 0 = no limit, darktable's default (manual: max size). */
-enum class ExportSize(val label: String, val longEdge: Int) {
-    ORIGINAL("original size", 0), E2048("long edge 2048 px", 2048), E3840("long edge 3840 px", 3840),
+enum class ExportSize(private val en: String, val longEdge: Int) {
+    ORIGINAL("original size", 0), E2048("long edge 2048 px", 2048), E3840("long edge 3840 px", 3840);
+
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
 }
 
 /**

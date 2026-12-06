@@ -23,12 +23,15 @@ import java.io.File
  */
 
 /** The divider's stops, from the photo filling the screen to the panel filling it (brief P8b item 1). */
-enum class L1Stop(val key: String, val label: String) {
+enum class L1Stop(val key: String, private val en: String) {
     FULL_PHOTO("full_photo", "full photo"),
     PHOTO("photo", "photo"),
     SPLIT("split", "split"),
     TOOLS("tools", "tools"),
     FULL_TOOLS("full_tools", "full tools");
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
+
 
     companion object {
         fun fromKey(k: String?): L1Stop? = entries.firstOrNull { it.key == k }
@@ -36,7 +39,7 @@ enum class L1Stop(val key: String, val label: String) {
 }
 
 /** A tab of the bottom bar, or an item that is in "more" while it is not on the bar (brief P8b item 2). */
-enum class L1Tab(val key: String, val label: String) {
+enum class L1Tab(val key: String, private val en: String) {
     STYLES("styles", "styles"),
     MODULES("modules", "modules"),
     MASKS("masks", "masks"),
@@ -48,6 +51,9 @@ enum class L1Tab(val key: String, val label: String) {
     VERSIONS("versions", "versions"),
     LAYOUT("layout", "module layout"),
     MORE("more", "more");
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
+
 
     companion object {
         fun fromKey(k: String?): L1Tab? = entries.firstOrNull { it.key == k }
@@ -69,8 +75,11 @@ enum class L1Tab(val key: String, val label: String) {
 enum class L1Page { HISTORY, SNAPSHOTS, COPY_PASTE, MORE, INFO, SETTINGS }
 
 /** Labels under the bar's icons. */
-enum class L1Labels(val key: String, val label: String) {
+enum class L1Labels(val key: String, private val en: String) {
     ALWAYS("always", "always"), SELECTED("selected", "selected tab only"), NEVER("never", "never");
+    /** Brief P9m: the label in the language in use (the constructor holds the English). */
+    val label: String get() = AppText.t(en)
+
 
     companion object {
         fun fromKey(k: String?): L1Labels = entries.firstOrNull { it.key == k } ?: ALWAYS
