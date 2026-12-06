@@ -1,0 +1,15 @@
+RESULT engine 04477d3-dirty
+RESULT p10b_memory_refusal not enough free memory: 14977 MB free, about 100000000 MB needed. Close other apps or the photo in the darkroom, then try again.
+RESULT p10b_memory {"available_mb":14977}
+RESULT p10b_start_rawdenoise {"job":1,"ahead":0,"need_mb":644}
+RESULT p10b_start_ms 0.4
+RESULT p10b_renders_during_job 400 max_ms 157
+RESULT p10b_progress_rose 0 last 0.000
+RESULT p10b_rawdenoise {"job":1,"task":"rawdenoise","state":"done","phase":"writing the DNG","progress":1.0,"cancel_asked":false,"running_ms":6698.4000000000005,"waited_ms":0.10000000000000001,"out":"/home/runner/c62/cr2/p10b-jobs/mire1_raw-denoise.dng","sensor":"bayer","width":3944,"height":2622,"load_ms":161.80000000000001,"run_ms":6249.3000000000002,"write_ms":287.30000000000001,"out_xmp":"/home/runner/c62/cr2/p10b-jobs/mire1_raw-denoise.dng.xmp","source":"/home/runner/dtt/images/mire1.cr2","grouped":true}
+RESULT p10b_dng_render 512x340 mean 138.7
+RESULT p10b_start_rawdenoise {"job":4,"ahead":0,"need_mb":644}
+RESULT p10b_start_rawdenoise {"job":5,"ahead":1,"need_mb":644}
+RESULT p10b_cancel progress_at_cancel 1.000 stopped_after_ms 249
+FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p10b.c:260: the job was not cancelled mid-run (progress 1.000) [no AI job 1]
+FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p10b.c:269: a cancelled job left a DNG [no AI job 1]
+RESULT exit 1
