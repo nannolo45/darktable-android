@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,44 +57,40 @@ fun ProcessingSettings(
 ) {
     var confirmForce by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-            Heading("use the GPU (OpenCL)")
+            Heading(stringResource(R.string.proc_gpu))
             Row(Modifier.padding(horizontal = DtTheme.space.page).semantics { contentDescription = "gpu ${if (ui.gpu) "on" else "off"}" },
                 horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-                DtTextButton("off", { onGpu(false) }, selected = !ui.gpu, enabled = !ui.busy)
-                DtTextButton("on", { onGpu(true) }, selected = ui.gpu, enabled = !ui.busy)
+                DtTextButton(stringResource(R.string.proc_off), { onGpu(false) }, selected = !ui.gpu, enabled = !ui.busy)
+                DtTextButton(stringResource(R.string.proc_on), { onGpu(true) }, selected = ui.gpu, enabled = !ui.busy)
             }
-            Note("Off by default. Switching it on starts darktable's OpenCL and compares one test render on the GPU with " +
-                "the CPU's; the GPU stays on only if the two pictures agree and the GPU is not slower (you can still force a slower one on). If the GPU fails during an edit, that render " +
-                "is done on the CPU and the crash log says so.")
+            Note(stringResource(R.string.proc_gpu_note))
             ui.gpuBusy?.let { Line("$it…", Modifier.semantics { contentDescription = "gpu busy" }) }
             ui.gpuNote?.let { Line(it, Modifier.semantics { contentDescription = "gpu note" }) }
             // brief P4e: a GPU slower than the CPU stays off unless the user confirms twice
             if (ui.gpuSlower != null && !ui.gpu) {
                 if (!confirmForce) Row(Modifier.padding(horizontal = DtTheme.space.page)) {
-                    DtTextButton("use the GPU anyway", { confirmForce = true }, enabled = !ui.busy)
+                    DtTextButton(stringResource(R.string.proc_gpu_anyway), { confirmForce = true }, enabled = !ui.busy)
                 } else {
-                    Line("The GPU was slower than the processor in the test, so editing will likely be slower with it. Use it anyway?",
+                    Line(stringResource(R.string.proc_gpu_slow),
                         Modifier.semantics { contentDescription = "gpu force confirm" })
                     Row(Modifier.padding(horizontal = DtTheme.space.page), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-                        DtTextButton("yes, use the GPU", { confirmForce = false; onGpuForce() }, enabled = !ui.busy)
-                        DtTextButton("cancel", { confirmForce = false }, enabled = !ui.busy)
+                        DtTextButton(stringResource(R.string.proc_gpu_yes), { confirmForce = false; onGpuForce() }, enabled = !ui.busy)
+                        DtTextButton(stringResource(R.string.proc_cancel), { confirmForce = false }, enabled = !ui.busy)
                     }
                 }
             }
             Row(Modifier.padding(horizontal = DtTheme.space.page)) {
-                DtTextButton("copy GPU details", onCopyGpu, enabled = ui.gpuDetails != null && !ui.busy)
+                DtTextButton(stringResource(R.string.proc_copy_gpu), onCopyGpu, enabled = ui.gpuDetails != null && !ui.busy)
             }
 
-            Heading("processing memory")
+            Heading(stringResource(R.string.proc_memory))
             Row(Modifier.padding(horizontal = DtTheme.space.page), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                 for (ch in listOf(ProcessingResources.Choice.LESS, ProcessingResources.Choice.NORMAL, ProcessingResources.Choice.MORE))
-                    DtTextButton(ch.label, { onMemory(ch) }, selected = ch == ui.memory, enabled = !ui.busy)
+                    DtTextButton(stringResource(when (ch) { ProcessingResources.Choice.LESS -> R.string.proc_less; ProcessingResources.Choice.MORE -> R.string.proc_more; ProcessingResources.Choice.NORMAL -> R.string.proc_normal }), { onMemory(ch) }, selected = ch == ui.memory, enabled = !ui.busy)
             }
-            Note("How much memory darktable plans with and how many decoded photos it keeps. \"more\" makes going back " +
-                "and forth in a series and big exports faster but Android may stop the app sooner when other apps need " +
-                "memory; \"less\" the other way round. Applies at the next start of the app.")
-            ui.memoryNow?.let { Line("now: $it") }
-            if (ui.memoryPending) Line("the new setting applies at the next start", Modifier.semantics { contentDescription = "memory pending" })
+            Note(stringResource(R.string.proc_memory_note))
+            ui.memoryNow?.let { Line(stringResource(R.string.proc_now, it)) }
+            if (ui.memoryPending) Line(stringResource(R.string.proc_pending), Modifier.semantics { contentDescription = "memory pending" })
 
     }
 }
