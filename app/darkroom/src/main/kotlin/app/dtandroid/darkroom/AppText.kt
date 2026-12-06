@@ -15,6 +15,9 @@ object AppText {
 
     fun use(r: Resources) { resources = r }
 
+    /** Tests: forget the resources (back to the English fallbacks of [or]). */
+    fun clear() { resources = null }
+
     val ready: Boolean get() = resources != null
 
     fun get(id: Int, vararg args: Any?): String {

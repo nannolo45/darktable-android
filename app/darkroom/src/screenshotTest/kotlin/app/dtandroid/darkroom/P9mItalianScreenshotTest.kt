@@ -49,7 +49,7 @@ class P9mItalianScreenshotTest {
     private val outDir = File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots").apply { mkdirs() }
 
     // the schema in Italian is built here and nowhere else: the other tests' schema stays English
-    @After fun english() = Dt10n.use("en")
+    @After fun english() { Dt10n.use("en"); app.dtandroid.darkroom.AppText.clear() }
 
     /** The texts on screen that do not fit (hasVisualOverflow), by name of the screen; written for the reviewer. */
     private fun overflow(name: String): List<String> {
