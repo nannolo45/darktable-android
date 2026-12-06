@@ -504,6 +504,9 @@ typedef struct _denoise_fmt_t
 static int _dn_bpp(dt_imageio_module_data_t *data) { return 32; }
 static int _dn_levels(dt_imageio_module_data_t *data) { return IMAGEIO_RGB | IMAGEIO_FLOAT; }
 static const char *_dn_mime(dt_imageio_module_data_t *data) { return "image/tiff"; }
+/* dt_imageio_export_with_flags calls flags() after writing (imageio/imageio.c); desktop's neural restore format has
+ * none, which is a NULL call there: no temporary file to announce (the bridge renames its own) */
+static int _dn_flags(dt_imageio_module_data_t *data) { return FORMAT_FLAGS_NO_TMPFILE; }
 
 typedef struct _rows4_t
 {
@@ -625,6 +628,7 @@ static int _run_denoise(_job_t *j)
   fmt.levels = _dn_levels;
   fmt.bpp = _dn_bpp;
   fmt.write_image = _dn_write;
+  fmt.flags = _dn_flags;
   _denoise_fmt_t params = { { 0 }, j, 0 };
   // as desktop (libs/neural_restore.c _process_job_run): full size, high quality, linear Rec.2020
   const int err = dt_imageio_export_with_flags(j->imgid, part, &fmt, (dt_imageio_module_data_t *)&params,
