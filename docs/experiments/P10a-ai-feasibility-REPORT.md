@@ -180,6 +180,29 @@ phone's NPU/GPU, which is why the benchmark tries all three on the phone (in chi
   stay desktop-compatible); neural restore is a lighttable / export action that writes a new file (DNG or TIFF) next to
   the photo and imports it, as on desktop.
 
+### 4b. Phone numbers (added by brief P10b)
+
+The owner ran the benchmark on 6 Dec 2026 on the owner's phone (Snapdragon 865 class, 8 cores, 11.2 GB as reported,
+Android 13; APK `dt-android-822fb6df9fd9-ai`). Labelled **phone**:
+
+| | phone |
+|---|---|
+| models installed (darktable's installer) | sam21-small 897 ms, denoise-nind 279 ms, rawdenoise-nind 301 ms, upscale 293 ms |
+| object mask 1536 x 1024: load / encode / decode first / again | 545 / 4833 / 122 / 256 ms; peak 910 MB |
+| RGB denoise 1224 x 816 | 23.8 s = 23.8 s per input MP; peak 1769 MB |
+| 2x upscale 612 x 408 -> 1224 x 816 | 103.3 s = 414 s per input MP; peak 1998 MB |
+| ONNX Runtime alone, CPU: SAM encoder 1024², first / next | 3778 / 3599 ms (2028 MB) |
+| ONNX Runtime alone, CPU: denoise 768² | 5095 / 5069 ms (1509 MB) |
+| ONNX Runtime alone, CPU: raw Bayer 4 x 512² | 888 / 886 ms (453 MB) |
+| ONNX Runtime alone, CPU: upscale 512² | 51.8 s (1786 MB) |
+| XNNPACK | slower than CPU on every model (SAM encoder 10.8 s) |
+| NNAPI | fails on every model (the child process ends with status 1) |
+| whole benchmark | 298 s |
+
+Verdicts from these (brief P10b): object mask **go** (encode about 4.8 s); raw denoise **go** (about 0.9 s per sensor MP:
+a 24 MP raw about 25 s); RGB denoise **go only as background work** (about 24 s per MP: a 24 MP photo about 10 min);
+upscale **no-go**. CPU provider only.
+
 ## Go / no-go (provisional: x86_64 numbers; phone numbers pending)
 
 | feature | verdict | why |

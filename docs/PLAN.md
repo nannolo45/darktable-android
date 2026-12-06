@@ -337,8 +337,9 @@ but other users can just find their own darktable-only Android version." This re
 - **Two builds** of `app/app-engine` (Gradle product flavors, dimension `build`), the same application id `app.dtandroid`
   and the same signing key, so either installs over the other with the photos, edits and settings kept:
   - `plain` ("darktable", release file `darktable-arm64-v8a.apk`): no `:lpl`, no `:lpl-ui`, no LightPhotoLibrary screen,
-    link, sync job, sync service or network permission. Settings › add-ons says "LightPhotoLibrary: not included in this
-    build".
+    link, sync job or sync service. Settings › add-ons says "LightPhotoLibrary: not included in this
+    build". (P9b also left out the network permission; brief P10b, owner's decision 6 Dec 2026: both builds may use the
+    network, only to download darktable's AI models when the user asks in settings › AI; nothing else is sent.)
   - `lpl` ("darktable + LightPhotoLibrary", release file `dt-android-arm64-v8a.apk`, the owner's app): the bridge runs in
     the app's process and is switched on and off in Settings › add-ons (P8h: on for installs that had a server, off on a
     fresh install). Only this build declares the `lpldt://edit` link (4.2), INTERNET, the sync job and service.
