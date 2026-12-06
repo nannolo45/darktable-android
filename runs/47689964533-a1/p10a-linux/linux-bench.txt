@@ -1,0 +1,20 @@
+darktable AI benchmark (dt-android, brief P10a)
+engine: darktable 04477d3-dirty, ONNX Runtime 1.24.3
+cpu: x86_64, 4 cores; memory 15.6 GB
+mask (synthetic): 1536x1024, load 461 ms, encode 2105 ms, decode 78 ms, decode again 66 ms, peak 1043 MB, provider auto
+denoise (synthetic): 1224x816 -> 1224x816, load 203 ms, run 8661 ms, = 8671 ms per input MP, peak 1920 MB, provider auto
+upscale (synthetic): 612x408 -> 1224x816, load 136 ms, run 48268 ms, = 193305 ms per input MP, peak 1799 MB, provider auto
+ONNX Runtime alone, one model input (load / first run / next run, peak):
+  mask-object-sam21-small/encoder.onnx CPU: image[1x3x1024x1024], load 407 ms, first 2145 ms, next 2044 ms, peak 1160 MB
+  mask-object-sam21-small/encoder.onnx XNNPACK: does not work: XNNPACK execution provider is not supported in this build. 
+  mask-object-sam21-small/encoder.onnx NNAPI: does not work: this ONNX Runtime has no NNAPI provider
+  denoise-nind/model.onnx CPU: input[1x3x768x768], load 229 ms, first 2301 ms, next 2153 ms, peak 1841 MB
+  denoise-nind/model.onnx XNNPACK: does not work: XNNPACK execution provider is not supported in this build. 
+  denoise-nind/model.onnx NNAPI: does not work: this ONNX Runtime has no NNAPI provider
+  rawdenoise-nind/model_bayer.onnx CPU: input[1x4x512x512], load 121 ms, first 730 ms, next 742 ms, peak 499 MB
+  rawdenoise-nind/model_bayer.onnx XNNPACK: does not work: XNNPACK execution provider is not supported in this build. 
+  rawdenoise-nind/model_bayer.onnx NNAPI: does not work: this ONNX Runtime has no NNAPI provider
+  upscale-realplksr/model_x2.onnx CPU: input[1x3x512x512], load 154 ms, first 24094 ms, next 24300 ms, peak 1730 MB
+  upscale-realplksr/model_x2.onnx XNNPACK: skipped (it ran a 6 GB emulator out of memory)
+  upscale-realplksr/model_x2.onnx NNAPI: does not work: this ONNX Runtime has no NNAPI provider
+
