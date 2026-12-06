@@ -47,6 +47,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     val cp by vm.controller.copyPaste.state.collectAsState()
     val sp by vm.controller.stylesPresets.state.collectAsState()
     val batch by vm.controller.lighttableBatch.job.collectAsState()
+    // brief P9l: the import parameters' job (initial rating, metadata) on the photos that just came in
+    val importing by vm.controller.importJob.job.collectAsState()
     LaunchedEffect(Unit) { runCatching { vm.controller.stylesPresets.loadStyles() } }
     // a paste job (plain or selective) that ended: the changed sidecars are read again (unchanged files are skipped)
     val pasting = cp.job?.running == true
@@ -152,8 +154,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         values = values, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
         lplWaiting = lplWaiting, lplSynced = if (!bridge) emptySet() else all.filter { it.source is PhotoSourceKind.Lpl && it.key !in lplWaiting }.map { it.key }.toSet(),
         message = (listOfNotNull(lib.note) + copied.messages).joinToString(" · ").ifEmpty { null },
-        busy = batch?.label ?: cp.job?.label ?: copied.busy ?: message ?: if (lib.scanning) "scanning…" else null,
-        stoppable = batch?.running == true || cp.job?.running == true,
+        busy = batch?.label ?: importing?.takeIf { it.running }?.label ?: cp.job?.label ?: copied.busy ?: message ?: if (lib.scanning) "scanning…" else null,
+        stoppable = batch?.running == true || cp.job?.running == true || importing?.running == true,
         styles = sp.styles.orEmpty().map { it.name }, styleMode = sp.prefs.mode.json,
         attachedTags = tags, tagSuggestions = recentTags, metadata = metadata,
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
@@ -161,7 +163,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         darkroomKey = vm.darkroomKey(), revealDarkroom = reveal,
         multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw, lplIncluded = Lpl.included,
         rawOnlyFolders = lib.rawOnlyFolders, scanning = lib.scanning,
-        includeSubfolders = prefs.includeSubfolders, flatFolders = lib.flatFolders,
+        includeSubfolders = prefs.includeSubfolders, flatFolders = lib.flatFolders, importParams = prefs.import,
         lplStrip = if (bridge) LplArrivals.strip(prefs.lplProgressInLighttable, lpl) else null,
         arrivedBanner = if (bridge) LplArrivals.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
         arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) lpl.arriving else emptyList(),
@@ -205,6 +207,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onRescanFolder = { path -> AppLibrary.rescanFolder(path, app.dtandroid.darkroom.ui.isPhoneFolder(path)) },
         onFolderRawOnly = { path, on -> AppLibrary.setRawOnly(path, on) },
         onIncludeSubfolders = { v -> runCatching { AppHost.settings.update { it.copy(includeSubfolders = v) } } },
+        onImportParams = { p -> runCatching { AppHost.settings.update { it.copy(import = p) } } },
         onFolderSubfolders = { path, on -> AppLibrary.setSubfolders(path, on) },
         onUpdateFolderPath = onUpdateFolderPath,
         // brief P9h: the folder tree's long press. A phone folder leaves the library (files untouched); a LightPhotoLibrary
@@ -269,7 +272,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onStyleMode = { vm.controller.stylesPresets.setMode(if (sp.prefs.mode == app.dtandroid.engine.api.StyleMode.APPEND) app.dtandroid.engine.api.StyleMode.OVERWRITE else app.dtandroid.engine.api.StyleMode.APPEND) },
         onCreateStyle = { r, name -> run("create style") { AppLibrary.createStyle(r, name) } },
         onImportStyles = onImportStyles,
-        onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop() },
+        onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop(); vm.controller.importJob.stop() },
     ), gridState = grid, banner = sharedBanner) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(r.key, r.xmpMtime) {

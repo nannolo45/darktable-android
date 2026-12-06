@@ -2958,6 +2958,9 @@ class DarkroomController(
     /** brief P8a-2: the lighttable's style and history jobs on photos that are not open */
     val lighttableBatch: LighttableBatch by lazy { LighttableBatch(this) }
 
+    /** brief P9l: the import module's parameters written to new photos (rating, metadata), as background work */
+    val importJob: ImportJob by lazy { ImportJob(this) }
+
     /** The export screen's settings and the export under way (Exports.kt). */
     val exports: Exports by lazy { Exports(this) }
 
