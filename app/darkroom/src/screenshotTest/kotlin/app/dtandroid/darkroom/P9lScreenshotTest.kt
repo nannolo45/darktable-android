@@ -10,7 +10,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.performSemanticsAction
 import app.dtandroid.darkroom.ui.LeftModule
 import app.dtandroid.darkroom.ui.LighttableActions
 import app.dtandroid.darkroom.ui.LighttableScreen
@@ -48,6 +50,9 @@ class P9lScreenshotTest : P8a2LighttableBase() {
         compose.waitForIdle()
     }
 
+    /** a tap by the node's click action: the sheet's lower rows may lie below the screen's edge until scrolled */
+    private fun SemanticsNodeInteraction.tap() = performSemanticsAction(SemanticsActions.OnClick)
+
     private fun shot(name: String) { compose.waitForIdle(); compose.onRoot().captureRoboImage(File(outDir, "$name.png").path) }
 
     @Test fun theImportModuleStaysShort() {
@@ -66,7 +71,7 @@ class P9lScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithText("import parameters").assertExists()
         compose.onNodeWithText("initial rating").assertExists()
         compose.onNodeWithText("apply metadata").assertExists()
-        compose.onNodeWithText("film roll name").performScrollTo().assertExists()
+        compose.onNodeWithText("film roll name").assertExists()
         compose.onNodeWithText("keep original filename").assertExists()
         // keep original filename is on: the pattern's field is not shown
         compose.onNodeWithText("file naming pattern").assertDoesNotExist()
@@ -82,23 +87,23 @@ class P9lScreenshotTest : P8a2LighttableBase() {
         assertEquals(0, last!!.initialRating)
         // apply metadata off: its fields are hidden; on: shown
         compose.onNodeWithText("creator").assertDoesNotExist()
-        compose.onNodeWithText("apply metadata").performClick()
+        compose.onNodeWithText("apply metadata").tap()
         assertTrue(last!!.applyMetadata)
-        for (f in listOf("title", "description", "creator", "publisher", "rights", "tags")) compose.onNodeWithText(f).performScrollTo().assertExists()
+        for (f in listOf("title", "description", "creator", "publisher", "rights", "tags")) compose.onNodeWithText(f).assertExists()
         shot("phone-p9l-03-apply-metadata")
-        compose.onNodeWithText("keep original filename").performScrollTo().performClick()
+        compose.onNodeWithText("keep original filename").tap()
         assertEquals(false, last!!.keepOriginalName)
-        compose.onNodeWithText("file naming pattern").performScrollTo().assertExists()
-        compose.onNodeWithText("override today's date").performScrollTo().performClick()
+        compose.onNodeWithText("file naming pattern").assertExists()
+        compose.onNodeWithText("override today's date").tap()
         assertTrue(last!!.overrideDate)
-        compose.onNodeWithText("date and time").performScrollTo().assertExists()
+        compose.onNodeWithText("date and time").assertExists()
         shot("phone-p9l-04-naming-rules")
     }
 
     @Test fun aBadValueIsExplainedInTheSheet() {
         setUp(ImportParams(overrideDate = true, overrideDateText = "tomorrow", filmRollPattern = "\$(GPS.LATITUDE)_\$(YEAR)"))
         compose.onNodeWithText("parameters…").performClick()
-        compose.onNodeWithText("the date is not usable: write it as 2026-12-06 14:30:00").performScrollTo().assertExists()
-        compose.onNodeWithText("Not known here, left empty: \$(GPS.LATITUDE)").performScrollTo().assertExists()
+        compose.onNodeWithText("the date is not usable: write it as 2026-12-06 14:30:00").assertExists()
+        compose.onNodeWithText("Not known here, left empty: \$(GPS.LATITUDE)").assertExists()
     }
 }

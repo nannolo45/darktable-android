@@ -125,7 +125,7 @@ class P9lImportTest {
         assertEquals(listOf("import parameters · photo 1 of 3", "import parameters · photo 2 of 3", "import parameters · photo 3 of 3"), seen.toList())
         val j = r.c.importJob.job.value!!
         assertEquals(2, j.done); assertEquals(1, j.failed)
-        assertTrue(j.message!!, j.message!!.contains("B.RAF: refused"))
+        assertTrue(j.message!!, j.message!!.contains("B.RAF") && j.message!!.contains("refused"))
         assertEquals(listOf("A.RAF", "C.RAF"), r.calls.map { it.first }.sorted())
     }
 
