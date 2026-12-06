@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.AppText
 import android.app.Application
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -134,7 +136,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // brief P9l: copy & import's naming rules: a film roll folder, the file's name by the pattern
                 val prefs = AppHost.settings.values.value.import
                 val unknown = (ImportNaming.unknownIn(prefs.filmRollPattern) + if (prefs.keepOriginalName) emptySet() else ImportNaming.unknownIn(prefs.filePattern))
-                if (unknown.isNotEmpty()) namingNote = "not known here, left empty: ${unknown.joinToString(", ") { "\$($it)" }}"
+                if (unknown.isNotEmpty()) namingNote = AppText.get(R.string.vm_not_known, unknown.joinToString(", ") { "\$($it)" })
                 work.import(incoming, WorkFolder.Naming(prefs, java.time.LocalDateTime.now()) { f -> AndroidExif.read(f) })
             }
             val skippedLine = if (skipped > 0) listOf("${Words.count(skipped, "non-raw file")} skipped (ignore non-raw files is on)") else emptyList()
@@ -267,17 +269,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun exportTo(target: Uri) {
         val name = exportName()
         AppEngine.scope.launch {
-            controller.showMessage("exporting $name…")
+            controller.showMessage(AppText.get(R.string.vm_exporting, name))
             val tmp = File(scratch, name)
             try {
                 scratch.mkdirs()
                 controller.export(tmp.path, ExportOptions(quality = 95, profile = ExportProfile.IMAGE))
                 copyOut(tmp, target)
-                controller.showMessage("exported $name")
+                controller.showMessage(AppText.get(R.string.vm_exported, name))
             } catch (e: EngineException) {
-                controller.showMessage("export failed: ${e.message}")
+                controller.showMessage(AppText.get(R.string.vm_export_failed, e.message))
             } catch (e: Exception) {
-                controller.showMessage("export failed: the file could not be written ($e)")
+                controller.showMessage(AppText.get(R.string.vm_export_failed_write, e))
             } finally {
                 tmp.delete()
             }
@@ -294,15 +296,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         AppEngine.scope.launch {
             val out = File(File(ctx.cacheDir, "shared").apply { mkdirs() }, name)
             try {
-                controller.showMessage("preparing $name to share…")
+                controller.showMessage(AppText.get(R.string.vm_preparing, name))
                 controller.export(out.path, ExportOptions(quality = 95, profile = ExportProfile.IMAGE))
                 val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.exports", out)
                 controller.showMessage("")
                 withContext(Dispatchers.Main) { onReady(uri) }
             } catch (e: EngineException) {
-                controller.showMessage("not shared: ${e.message}")
+                controller.showMessage(AppText.get(R.string.vm_not_shared, e.message))
             } catch (e: Exception) {
-                controller.showMessage("not shared: the file could not be written ($e)")
+                controller.showMessage(AppText.get(R.string.vm_not_shared_write, e))
             }
         }
     }
@@ -320,14 +322,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 tmp.delete()
                 controller.writeXmp(tmp.path)
                 copyOut(tmp, target)
-                controller.showMessage("saved $name")
+                controller.showMessage(AppText.get(R.string.vm_saved, name))
             } catch (e: EngineException) {
                 controller.showMessage(
-                    if (e.error == EngineError.READ_ONLY) "this photo is read-only: its XMP is never rewritten here"
-                    else "XMP not saved: ${e.message}"
+                    if (e.error == EngineError.READ_ONLY) AppText.t("this photo is read-only: its XMP is never rewritten here")
+                    else AppText.get(R.string.vm_xmp_not_saved, e.message)
                 )
             } catch (e: Exception) {
-                controller.showMessage("XMP not saved: the file could not be written ($e)")
+                controller.showMessage(AppText.get(R.string.vm_xmp_not_saved_write, e))
             } finally {
                 tmp.delete()
             }

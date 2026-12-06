@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.darkroom.AppText
 import android.app.Application
 import android.content.ContentValues
 import android.content.Intent
@@ -78,7 +79,7 @@ class AppExportDelivery(private val app: Application) : ExportDelivery {
         val send = if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
         else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
         send.setType(mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        app.startActivity(Intent.createChooser(send, "share the export").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        app.startActivity(Intent.createChooser(send, AppText.t("share the export")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     companion object {

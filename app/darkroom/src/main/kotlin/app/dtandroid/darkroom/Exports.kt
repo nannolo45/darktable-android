@@ -135,16 +135,16 @@ data class ExportJob(
 
     /** BatchProgress's label: "photo 3 of 12" for a series, the file name for one photo; the end state after */
     val label: String get() = when (phase) {
-        ExportPhase.RUNNING -> if (series) "photo $number of $total" else "exporting $fileName"
-        ExportPhase.DONE -> if (failed == 0) doneText else "$finished of $total exported · $failed failed"
+        ExportPhase.RUNNING -> if (series) AppText.or(R.string.exj_photo_n, "photo %1\$s of %2\$s", number, total) else AppText.or(R.string.exj_exporting_file, "exporting %1\$s", fileName)
+        ExportPhase.DONE -> if (failed == 0) doneText else AppText.or(R.string.exj_n_of_total_failed, "%1\$s of %2\$s exported · %3\$s failed", finished, total, failed)
         ExportPhase.CANCELLED -> "cancelled · " + if (series) "$finished of $total exported" else "nothing written"
-        ExportPhase.FAILED -> "export failed"
+        ExportPhase.FAILED -> AppText.or(R.string.exj_export_failed, "export failed")
     }
 
     /** the end line of a good job; for LightPhotoLibrary it says when photos wait for the server */
     val doneText: String get() = when {
-        target == ExportTarget.LPL && queued > 0 && queued >= finished -> "waiting for LightPhotoLibrary · sent with the next sync"
-        target == ExportTarget.LPL && queued > 0 -> "${finished - queued} sent to LightPhotoLibrary · $queued waiting for the next sync"
+        target == ExportTarget.LPL && queued > 0 && queued >= finished -> AppText.or(R.string.exj_waiting_lpl, "waiting for LightPhotoLibrary · sent with the next sync")
+        target == ExportTarget.LPL && queued > 0 -> AppText.or(R.string.exj_sent_waiting, "%1\$s sent to LightPhotoLibrary · %2\$s waiting for the next sync", finished - queued, queued)
         else -> target.done
     }
 
@@ -152,7 +152,7 @@ data class ExportJob(
 
     /** the line under the main bar: one photo: its step and percent; a series: photos finished and the overall percent */
     val stepLine: String get() = when (phase) {
-        ExportPhase.RUNNING -> if (series) "$finished finished · $percent %" else "$step · $percent %"
+        ExportPhase.RUNNING -> if (series) AppText.or(R.string.exj_finished_pct, "%1\$s finished · %2\$s %%", finished, percent) else "$step · $percent %"
         else -> message ?: ""
     }
 
@@ -162,7 +162,7 @@ data class ExportJob(
     /** brief P3i: the Android notification of the job (the foreground service shows it): title, text and the bar */
     val notice: ExportNotice get() = when (phase) {
         ExportPhase.RUNNING -> ExportNotice(
-            title = if (series) "Exporting photo $number of $total" else "Exporting $fileName",
+            title = if (series) AppText.or(R.string.exj_title_series, "Exporting photo %1\$s of %2\$s", number, total) else AppText.or(R.string.exj_title_file, "Exporting %1\$s", fileName),
             text = if (series) "$fileName · $step" else "$step · $percent %",
             percent = percent, ongoing = true)
         else -> ExportNotice(title = label, text = message ?: "", percent = 100, ongoing = false)
@@ -170,16 +170,16 @@ data class ExportJob(
 
     /** the darkroom's top-bar indicator */
     val short: String get() = when (phase) {
-        ExportPhase.RUNNING -> if (series) "export $number/$total · $percent %" else "export $percent %"
-        ExportPhase.DONE -> if (failed == 0) "exported" else "export: $failed failed"
-        ExportPhase.CANCELLED -> "export cancelled"
-        ExportPhase.FAILED -> "export failed"
+        ExportPhase.RUNNING -> if (series) AppText.or(R.string.exj_chip_series, "export %1\$s/%2\$s · %3\$s %%", number, total, percent) else AppText.or(R.string.exj_chip_pct, "export %1\$s %%", percent)
+        ExportPhase.DONE -> if (failed == 0) "exported" else AppText.or(R.string.exj_chip_failed, "export: %1\$s failed", failed)
+        ExportPhase.CANCELLED -> AppText.or(R.string.exj_chip_cancelled, "export cancelled")
+        ExportPhase.FAILED -> AppText.or(R.string.exj_export_failed, "export failed")
     }
 
     /** the phone's top bar, where the photo's name needs the room: the numbers only */
     val compact: String get() = when (phase) {
         ExportPhase.RUNNING -> if (series) "$number/$total · $percent %" else "$percent %"
-        ExportPhase.DONE -> if (failed == 0) "exported" else "$failed failed"
+        ExportPhase.DONE -> if (failed == 0) "exported" else AppText.or(R.string.exj_short_failed, "%1\$s failed", failed)
         ExportPhase.CANCELLED -> "cancelled"
         ExportPhase.FAILED -> "failed"
     }
@@ -193,7 +193,7 @@ data class ExportJob(
         /** The engine's step in plain words (engine-api.md section 7). */
         fun words(p: ExportProgress): String = when (p.step) {
             ExportStep.PREPARING -> STEP_PREPARING
-            ExportStep.PROCESSING -> if (p.modules > 0) "processing · module ${p.module} of ${p.modules}" else "processing"
+            ExportStep.PROCESSING -> if (p.modules > 0) AppText.or(R.string.exj_processing_mod, "processing · module %1\$s of %2\$s", p.module, p.modules) else "processing"
             ExportStep.WRITING, ExportStep.DONE -> STEP_WRITING
         }
     }
