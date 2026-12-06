@@ -103,6 +103,10 @@ jobs:
           done
           [ "$ok" = 1 ] || { tail -20 /tmp/ci-out/fetch.log; exit 1; }
 
+      # brief P10b: darktable's crash handler writes a backtrace with gdb (run_tests.sh puts it into the test's log)
+      - name: gdb for backtraces
+        run: sudo apt-get install -y -qq --no-install-recommends gdb > /dev/null || echo "gdb not installed"
+
       - name: Test C62 (bridge)
         id: c62
         run: |

@@ -28,15 +28,23 @@
  *   broadcast on every state change (status waits on it).
  * - The AI thread takes g_lock only to pick a job and to publish state; it
  *   never holds it while a model runs.
- * - A running job owns a darktable control job (dt_job_t, never queued in
- *   darktable: run with DT_JOB_QUEUE_SYNCHRONOUS on the AI thread), because
- *   darktable's restore code reads cancellation and reports progress through
- *   one (dt_control_job_get_state / dt_control_job_set_progress). The job's
- *   pointer to it is set and cleared under g_lock inside the job's execute
- *   function, so dtb_ai_job_cancel (g_lock, then darktable's own job mutex)
- *   only ever touches a dt_job_t that is running. Nothing takes g_lock while
- *   holding a darktable mutex, so the order g_lock -> darktable is the only
- *   one.
+ * - A job owns a darktable control job (dt_job_t), because darktable's
+ *   restore code reads cancellation and reports progress through one
+ *   (dt_control_job_get_state / dt_control_job_set_progress). darktable's job
+ *   system does not run without its GUI (control/control.c dt_control_init
+ *   returns before dt_control_jobs_init), and dt_control_job_create refuses
+ *   to make a job then; the bridge makes it on the engine thread at
+ *   dtb_ai_job_start, marking the control system running for that one call
+ *   and setting it back (no other thread of the bridge's darktable adds jobs:
+ *   there are no job threads). It is never queued in darktable: the AI thread
+ *   runs it with DT_JOB_QUEUE_SYNCHRONOUS (state RUNNING while it executes,
+ *   then disposed by darktable). The job's pointer to it is set and cleared
+ *   under g_lock inside its execute function, so dtb_ai_job_cancel (g_lock,
+ *   then darktable's own job mutex) only ever touches a dt_job_t that runs.
+ *   Nothing takes g_lock while holding a darktable mutex, so the order
+ *   g_lock -> darktable is the only one.
+ * - The AI thread has a 64 MB stack, as the app's engine thread (darktable's
+ *   pipes run there too).
  * - What the AI thread may touch of darktable: ONNX Runtime through
  *   darktable's AI code, the mipmap and image caches (read), the
  *   configuration (read), files, and pipes of its own (desktop runs the same
@@ -76,7 +84,9 @@
 #include "common/ras2vect.h"
 #include "common/tags.h"
 #include "control/conf.h"
+#include "control/control.h"
 #include "control/jobs.h"
+#include <pthread.h>
 #include "develop/masks.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_dng.h"
@@ -164,6 +174,7 @@ typedef struct _job_t
   _state_t state;
   gboolean cancel;      // asked; the running code also reads it (g_atomic)
   dt_job_t *dj;         // darktable's control job while the task runs, else NULL
+  dt_job_t *dj_made;    // the control job made at start, until the AI thread runs (or a cancel frees) it
   double progress;      // 0..1, the last known
   char phase[64];
   char *error;          // g_malloc, on ST_FAILED
@@ -194,7 +205,8 @@ static GCond g_cond;
 static GHashTable *g_jobs = NULL;          // id -> _job_t *
 static GQueue g_q_inter = G_QUEUE_INIT;    // interactive jobs, before
 static GQueue g_q_bg = G_QUEUE_INIT;       // background jobs
-static GThread *g_thread = NULL;
+static pthread_t g_thread;
+static gboolean g_thread_up = FALSE;
 static gboolean g_quit = FALSE;
 static int g_next_id = 1;
 static _job_t *g_running = NULL;
@@ -218,6 +230,7 @@ static struct
 static void _job_free(_job_t *j)
 {
   if(!j) return;
+  if(j->dj_made) dt_control_job_dispose(j->dj_made);
   g_free(j->error);
   g_free(j->src);
   g_free(j->out_dir);
@@ -1048,7 +1061,7 @@ static int32_t _execute(dt_job_t *dj)
   return r;
 }
 
-static gpointer _worker(gpointer data)
+static void *_worker(void *data)
 {
   (void)data;
   for(;;)
@@ -1074,12 +1087,13 @@ static gpointer _worker(gpointer data)
     }
     else
     {
-      // darktable's control job for cancellation and progress; never queued in darktable
-      dt_job_t *dj = dt_control_job_create(_execute, "dtbridge AI %s", _task_names[j->task]);
+      // darktable's control job for cancellation and progress (made at start); never queued in darktable
+      g_mutex_lock(&g_lock);
+      dt_job_t *dj = j->dj_made;
+      j->dj_made = NULL;
+      g_mutex_unlock(&g_lock);
       if(dj)
       {
-        dt_control_job_set_params(dj, j, NULL);
-        dt_control_job_add_progress(dj, _task_names[j->task], FALSE);
         dt_control_add_job(DT_JOB_QUEUE_SYNCHRONOUS, dj);  // runs _execute here, then disposes dj
         r = DTB_OK;
         g_mutex_lock(&g_lock);
@@ -1106,17 +1120,39 @@ static gpointer _worker(gpointer data)
   return NULL;
 }
 
-static void _ensure_worker(void)
+static int _ensure_worker(void)
 {
-  if(g_thread) return;
+  if(g_thread_up) return DTB_OK;
   if(!g_jobs) g_jobs = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, (GDestroyNotify)_job_free);
   g_quit = FALSE;
-  g_thread = g_thread_new("dtb-ai", _worker, NULL);
+  pthread_attr_t attr;
+  pthread_attr_init(&attr);
+  pthread_attr_setstacksize(&attr, (size_t)64 << 20);
+  const int e = pthread_create(&g_thread, &attr, _worker, NULL);
+  pthread_attr_destroy(&attr);
+  if(e) return dtb__err(DTB_E_ENGINE, "the AI thread could not be started (%d)", e);
+  g_thread_up = TRUE;
+  return DTB_OK;
+}
+
+/* darktable's control job for j (engine thread): see the locking notes at the top */
+static dt_job_t *_make_control_job(_job_t *j)
+{
+  dt_control_t *ctl = darktable.control;
+  if(!ctl) return NULL;
+  const int was = dt_atomic_get_int(&ctl->running);
+  if(was != DT_CONTROL_STATE_RUNNING) dt_atomic_set_int(&ctl->running, DT_CONTROL_STATE_RUNNING);
+  dt_job_t *dj = dt_control_job_create(_execute, "dtbridge AI %s", _task_names[j->task]);
+  if(was != DT_CONTROL_STATE_RUNNING) dt_atomic_set_int(&ctl->running, was);
+  if(!dj) return NULL;
+  dt_control_job_set_params(dj, j, NULL);
+  dt_control_job_add_progress(dj, _task_names[j->task], FALSE);
+  return dj;
 }
 
 void dtb__ai_jobs_shutdown(void)
 {
-  if(!g_thread) return;
+  if(!g_thread_up) return;
   g_mutex_lock(&g_lock);
   g_quit = TRUE;
   if(g_running)
@@ -1126,8 +1162,8 @@ void dtb__ai_jobs_shutdown(void)
   }
   g_cond_broadcast(&g_cond);
   g_mutex_unlock(&g_lock);
-  g_thread_join(g_thread);
-  g_thread = NULL;
+  pthread_join(g_thread, NULL);
+  g_thread_up = FALSE;
   _obj_release();
   g_mutex_lock(&g_lock);
   g_queue_clear(&g_q_inter);
@@ -1305,7 +1341,9 @@ int dtb_ai_job_start(const char *task, const char *args_json, char **json)
   if(root) json_node_unref(root);
   if(r) { _job_free(j); return r; }
 
-  _ensure_worker();
+  r = _ensure_worker();
+  if(r) { _job_free(j); return r; }
+  j->dj_made = _make_control_job(j);
   g_mutex_lock(&g_lock);
   j->id = g_next_id++;
   j->state = ST_QUEUED;
@@ -1728,7 +1766,7 @@ int dtb_ai_object_commit(const char *op, int priority, const char *options_json,
 
 int dtb_ai_object_release(void)
 {
-  if(!g_thread) return DTB_OK;
+  if(!g_thread_up) return DTB_OK;
   // on the AI thread, after whatever runs there (it owns the model)
   _job_t *j = g_new0(_job_t, 1);
   j->task = T_MASK_RELEASE;
