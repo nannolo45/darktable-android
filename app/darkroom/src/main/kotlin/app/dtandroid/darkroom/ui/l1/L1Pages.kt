@@ -100,7 +100,7 @@ internal fun L1HistoryTab(controller: DarkroomController, s: DarkroomState, modi
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             if (byModule) FoldedRows(controller, s) else StepRows(controller, s)
             Box(Modifier.fillMaxWidth().padding(DtTheme.space.page)) {
-                DtTextButton(Dt10n.tr("compress history stack"), { controller.launch { historyCompress() } }, Modifier.fillMaxWidth(), enabled = !s.readOnly)
+                DtTextButton(AppText.t("compress history stack"), { controller.launch { historyCompress() } }, Modifier.fillMaxWidth(), enabled = !s.readOnly)
             }
         }
     }

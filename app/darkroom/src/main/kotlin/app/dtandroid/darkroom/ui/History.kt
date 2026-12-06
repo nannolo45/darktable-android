@@ -73,7 +73,7 @@ fun HistoryActions(controller: DarkroomController, s: DarkroomState, withUndo: B
             DtIconButton(DtIcon.Undo, "undo", c.textStrong, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } })
             DtIconButton(DtIcon.Redo, "redo", c.textStrong, enabled = s.undo.canRedo, onClick = { controller.launch { redo() } })
         }
-        DtTextButton(Dt10n.tr("compress history stack"), { controller.launch { historyCompress() } }, Modifier.weight(1f), enabled = !s.readOnly)
+        DtTextButton(AppText.t("compress history stack"), { controller.launch { historyCompress() } }, Modifier.weight(1f), enabled = !s.readOnly)
     }
 }
 

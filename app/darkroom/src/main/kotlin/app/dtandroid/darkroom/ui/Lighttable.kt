@@ -551,9 +551,9 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, openSh
             if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) })
             // brief P8d item 10: the current view in the accent (the shared tab mark)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                DtTab(Dt10n.tr("lighttable"), active = true, onClick = {}, style = DtTheme.type.title)
+                DtTab(AppText.t("lighttable"), active = true, onClick = {}, style = DtTheme.type.title)
                 DtText("|", DtTheme.type.title, c.textMuted)
-                DtTab(Dt10n.tr("darkroom"), active = false, onClick = a.onDarkroom, enabled = ui.canDarkroom, style = DtTheme.type.title)
+                DtTab(AppText.t("darkroom"), active = false, onClick = a.onDarkroom, enabled = ui.canDarkroom, style = DtTheme.type.title)
             }
             DtIconButton(DtIcon.Settings, "settings", c.text, a.onSettings)
         }
