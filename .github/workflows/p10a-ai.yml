@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Brief P10a: darktable's AI features (USE_AI) through the bridge.
+# linux: the Linux x86_64 build with DTA_AI=1, test C62 and dtb_ai_bench on the test raw.
+# emulator: the x86_64 engine built with ai (engine workflow, input ai) in the emulator, the same dtb_ai_bench,
+# its outputs compared with Linux's (tools/p10a-compare.py). Logs go to the ci-logs branch.
+name: p10a-ai
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: p10a-ai-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      engine_tag: ${{ steps.t.outputs.ENGINE_TAG }}
+      dt_commit: ${{ steps.t.outputs.DT_COMMIT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: t
+        env:
+          DTA_AI: "1"
+        run: set -o pipefail; tools/ci/tags.sh | tee -a "$GITHUB_OUTPUT"
+
+  linux:
+    needs: tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    permissions:
+      contents: write   # ci-logs branch
+    env:
+      DTA_WORK: /home/runner/dta-work
+      DTA_AI: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore Linux build
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/dt-linux
+          key: dt-linux-ai-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh', 'engine/CMakeLists.txt', 'engine/include/**', 'engine/src/**', 'engine/tests/**') }}
+
+      - name: Build darktable with USE_AI, and the bridge, for Linux
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/ci-out
+          echo "cache hit: ${{ steps.cache.outputs.cache-hit }}" | tee /tmp/ci-out/build.log
+          ok=0
+          for i in 1 2 3; do
+            if timeout 900 tools/build-engine-linux.sh --deps-only >> /tmp/ci-out/build.log 2>&1; then ok=1; break; fi
+            echo "package install attempt $i failed" | tee -a /tmp/ci-out/build.log; sleep 30
+          done
+          [ "$ok" = 1 ] || { tail -n 40 /tmp/ci-out/build.log; exit 1; }
+          if [ "${{ steps.cache.outputs.cache-hit }}" != true ]; then
+            tools/fetch-darktable.sh /home/runner/darktable
+            NO_APT=1 tools/build-engine-linux.sh /home/runner/darktable /home/runner/dt-linux 2>&1 | tail -n 60 | tee -a /tmp/ci-out/build.log
+          fi
+          /home/runner/dt-linux/bin/darktable-cli --version | head -1 | tee -a /tmp/ci-out/build.log
+          ls -l /home/runner/dt-linux/lib/darktable/libonnxruntime.so /home/runner/dt-linux/bridge-build/dtb_ai_bench | tee -a /tmp/ci-out/build.log
+
+      - name: Save Linux build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/dt-linux
+          key: dt-linux-ai-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh', 'engine/CMakeLists.txt', 'engine/include/**', 'engine/src/**', 'engine/tests/**') }}
+
+      - name: Models and the test images
+        run: |
+          set -o pipefail
+          tools/p10a-fetch-models.sh /home/runner/models | tee /tmp/ci-out/models.txt
+          ok=0
+          for i in 1 2 3; do
+            # the three cases of engine/tests/run_tests.sh (C62 runs on the first only)
+            if tools/engine-test/fetch-paths.sh /home/runner/dtt images/mire1.cr2 0001-exposure/exposure.xmp images/xtransIV.raf \
+                 0146-lens-metadata-xtransIV-modversion-7/lens-metadata-xtransIV-modversion-7.xmp images/hlrecovery.arw \
+                 0179-spektrafilm/spektrafilm.xmp > /tmp/ci-out/fetch.log 2>&1; then ok=1; break; fi
+            rm -rf /home/runner/dtt; sleep 10
+          done
+          [ "$ok" = 1 ] || { tail -20 /tmp/ci-out/fetch.log; exit 1; }
+
+      - name: Test C62 (bridge)
+        id: c62
+        run: |
+          set +e
+          DTB_TEST_AI_MODELS=/home/runner/models engine/tests/run_tests.sh /home/runner/dt-linux/bridge-build /home/runner/dt-linux \
+            /home/runner/dtt /home/runner/c62 C62 > /tmp/ci-out/run_tests.log 2>&1
+          rc=$?
+          cat /home/runner/c62/summary.txt | tee /tmp/ci-out/C62-summary.txt
+          cp /home/runner/c62/cr2/C62.log /tmp/ci-out/ 2>/dev/null
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+
+      - name: dtb_ai_bench on the test raw (reference for the emulator)
+        id: bench
+        run: |
+          set +e
+          start=$(date +%s)
+          /home/runner/dt-linux/bridge-build/dtb_ai_bench /home/runner/dt-linux /home/runner/bench-work /home/runner/models /home/runner/linux-out \
+            /home/runner/dtt/images/mire1.cr2 /home/runner/dtt/0001-exposure/exposure.xmp > /tmp/ci-out/linux-bench.log 2>&1
+          rc=$?
+          echo "seconds $(( $(date +%s) - start )), cores $(nproc)" | tee -a /tmp/ci-out/linux-bench.log
+          grep '^BENCHMARK-JSON' /tmp/ci-out/linux-bench.log | cut -d' ' -f2- | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["text"])' | tee /tmp/ci-out/linux-bench.txt
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: p10a-linux
+          path: |
+            /home/runner/linux-out
+            /home/runner/dtt/images/mire1.cr2
+            /home/runner/dtt/0001-exposure/exposure.xmp
+          retention-days: 7
+
+      - name: Push logs to ci-logs branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: tools/ci/push-ci-logs.sh /tmp/ci-out p10a-linux "${{ job.status }}-c62_${{ steps.c62.outputs.rc }}-bench_${{ steps.bench.outputs.rc }}"
+
+      - name: Fail if C62 or the bench failed
+        if: steps.c62.outputs.rc != '0' || steps.bench.outputs.rc != '0'
+        run: exit 1
+
+  emulator:
+    needs: [tag, linux]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write   # ci-logs branch
+    env:
+      ENGINE_TAG: ${{ needs.tag.outputs.engine_tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Engine (x86_64, with AI), models
+        run: |
+          mkdir -p /tmp/ci-out
+          gh release download -R "$GITHUB_REPOSITORY" "$ENGINE_TAG" --pattern "engine-x86_64*" --dir /home/runner \
+            || { echo "no engine-x86_64.tar.gz in $ENGINE_TAG: run the engine workflow with ai first" | tee /tmp/ci-out/error.txt; exit 1; }
+          cp /home/runner/engine-x86_64-report.txt /tmp/ci-out/ 2>/dev/null || true
+          tools/p10a-fetch-models.sh /home/runner/models
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: p10a-linux
+          path: /home/runner/linux
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: dtb_ai_bench in the emulator (API 33, x86_64)
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          cores: 4
+          ram-size: 6144M
+          disk-size: 8G
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash tools/engine-test/p10a-emulator-run.sh /home/runner/engine-x86_64.tar.gz /home/runner/models $(find /home/runner/linux -name mire1.cr2) $(find /home/runner/linux -name exposure.xmp) /home/runner/emu || true
+
+      - name: Compare with Linux
+        id: compare
+        run: |
+          set +e
+          python3 -m pip install -q numpy
+          cp /home/runner/emu/device.txt /home/runner/emu/bench.log /home/runner/emu/files.txt /tmp/ci-out/ 2>/dev/null
+          tail -n 120 /home/runner/emu/logcat-tail.txt > /tmp/ci-out/logcat-tail.txt 2>/dev/null
+          grep '^BENCHMARK-JSON' /home/runner/emu/bench.log | cut -d' ' -f2- | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["text"])' > /tmp/ci-out/emulator-bench.txt
+          L=$(find /home/runner/linux -type d -name linux-out | head -1)
+          python3 -I tools/p10a-compare.py "$L" /home/runner/emu/out --label-a linux --label-b emulator > /tmp/ci-out/compare.md
+          rc=$?
+          {
+            echo "# p10a-ai emulator run ${GITHUB_RUN_ID}, engine $ENGINE_TAG"
+            echo; echo '## device (emulator: x86_64, not a phone)'; echo '```'; cat /tmp/ci-out/device.txt; echo '```'
+            echo; echo '## emulator benchmark'; echo '```'; cat /tmp/ci-out/emulator-bench.txt; echo '```'
+            echo; echo '## outputs, Linux vs emulator'; cat /tmp/ci-out/compare.md
+            echo; echo '## failures'; echo '```'; grep -E '^(FAIL|RESULT exit)' /tmp/ci-out/bench.log; echo '```'
+          } > /tmp/ci-out/REPORT.md
+          cat /tmp/ci-out/REPORT.md
+          grep -q '^RESULT exit 0' /home/runner/emu/bench.log || rc=1
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+
+      - name: Push logs to ci-logs branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: tools/ci/push-ci-logs.sh /tmp/ci-out p10a-emulator "${{ job.status }}-compare${{ steps.compare.outputs.rc }}"
+
+      - name: Fail if the bench failed or outputs are missing
+        if: steps.compare.outputs.rc != '0'
+        run: exit 1

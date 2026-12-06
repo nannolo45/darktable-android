@@ -985,6 +985,12 @@ int dtb_ai_run(const char *task, const char *args_json, char **json);
  * result {"ok", "error", "inputs", "load_ms", "first_run_ms", "run_ms",
  * memory as dtb_ai_run}. A provider that fails is DTB_OK with "ok": false. */
 int dtb_ai_ort_bench(const char *args_json, char **json);
+/* the benchmark of the app's settings > about: dtb_ai_run for "mask",
+ * "denoise", "upscale" (and "rawdenoise" with a session), then every model
+ * file on ONNX Runtime per provider. args {"source": "synthetic" | "session",
+ * "providers": ["CPU", "XNNPACK", "NNAPI"], "out_dir"}; result {"info",
+ * "results": [...], "text": a plain-text summary to copy}. Takes minutes. */
+int dtb_ai_benchmark(const char *args_json, char **json);
 
 #ifdef __cplusplus
 }

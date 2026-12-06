@@ -6,7 +6,7 @@
 |---|---|---|
 | 1. upstream read, plan, unknowns | done | this file, "Plan" |
 | 2. Linux x86_64 build with `USE_AI=ON`, inference through new bridge calls, test C62 | done locally (x86_64, 2 cores); CI not yet | `P10a-results/linux-x86_64-2cores-C62.log` |
-| 3. Android arm64-v8a / x86_64 engine with ONNX Runtime | not yet | |
+| 3. Android arm64-v8a / x86_64 engine with ONNX Runtime | scripts and workflows written (engine workflow input `ai`, workflow `p10a-ai`); CI not yet run | |
 | 4. benchmark action in the app | not yet | |
 | 5. numbers from a phone, go / no-go | not yet | |
 

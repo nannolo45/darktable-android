@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <math.h>
+#include <sys/utsname.h>
 #include <glib/gstdio.h>
 
 #ifdef HAVE_AI
@@ -46,7 +47,7 @@
 
 /* ---- memory: resident set now and its peak since the last reset -------- */
 
-static long _status_kb(const char *key)
+G_GNUC_UNUSED static long _status_kb(const char *key)
 {
   gchar *text = NULL;
   if(!g_file_get_contents("/proc/self/status", &text, NULL, NULL)) return -1;
@@ -58,7 +59,7 @@ static long _status_kb(const char *key)
 }
 
 /* the kernel resets VmHWM to the current RSS on "5" (Linux 4.0+); FALSE if refused */
-static gboolean _peak_reset(void)
+G_GNUC_UNUSED static gboolean _peak_reset(void)
 {
   FILE *f = g_fopen("/proc/self/clear_refs", "w");
   if(!f) return FALSE;
@@ -66,7 +67,7 @@ static gboolean _peak_reset(void)
   return (fclose(f) == 0) && ok;
 }
 
-static void _mem_members(JsonBuilder *b, const long rss0_kb, const gboolean reset_ok)
+G_GNUC_UNUSED static void _mem_members(JsonBuilder *b, const long rss0_kb, const gboolean reset_ok)
 {
   json_builder_set_member_name(b, "rss_before_mb");
   json_builder_add_double_value(b, rss0_kb / 1024.0);
@@ -76,6 +77,11 @@ static void _mem_members(JsonBuilder *b, const long rss0_kb, const gboolean rese
   json_builder_add_double_value(b, _status_kb("VmHWM") / 1024.0);
   json_builder_set_member_name(b, "peak_is_since_start");  // TRUE: the peak could not be reset, it is the process's
   json_builder_add_boolean_value(b, !reset_ok);
+}
+
+static const char *_str_arg(JsonObject *o, const char *name, const char *def)
+{
+  return (o && json_object_has_member(o, name)) ? json_object_get_string_member(o, name) : def;
 }
 
 #ifndef HAVE_AI
@@ -251,10 +257,6 @@ static gboolean _write_ppm(const char *path, const uint8_t *rgb, const int w, co
   return (fclose(f) == 0) && ok;
 }
 
-static const char *_str_arg(JsonObject *o, const char *name, const char *def)
-{
-  return (o && json_object_has_member(o, name)) ? json_object_get_string_member(o, name) : def;
-}
 
 static double _num_arg(JsonObject *o, const char *name, const double def)
 {
@@ -830,3 +832,153 @@ done:;
 #endif /* DTB_HAVE_ORT_HEADERS */
 
 #endif /* HAVE_AI */
+
+/* ---- the benchmark: every task and every provider, one report ---------- */
+
+static void _line_num(GString *t, JsonObject *o, const char *k, const char *label, const char *unit)
+{
+  if(o && json_object_has_member(o, k))
+    g_string_append_printf(t, " %s %.0f%s,", label, json_object_get_double_member(o, k), unit);
+}
+
+int dtb_ai_benchmark(const char *args_json, char **json)
+{
+  if(json) *json = NULL;
+  NEED_INIT();
+  if(!json) return dtb__err(DTB_E_ARG, "json is NULL");
+  char *info = NULL;
+  int r = dtb_ai_info(&info);
+  if(r != DTB_OK) return r;
+  JsonNode *in = dtb__json_parse(info);
+  JsonObject *io = in ? json_node_get_object(in) : NULL;
+  if(!io || !json_object_get_boolean_member(io, "built"))
+  {
+    if(in) json_node_unref(in);
+    g_free(info);
+    return dtb__err(DTB_E_STATE, "this engine was built without darktable's AI features (USE_AI)");
+  }
+  JsonNode *an = (args_json && args_json[0]) ? dtb__json_parse(args_json) : NULL;
+  JsonObject *ao = an && JSON_NODE_HOLDS_OBJECT(an) ? json_node_get_object(an) : NULL;
+  const char *source = _str_arg(ao, "source", "synthetic");
+  const char *out_dir = _str_arg(ao, "out_dir", NULL);
+  JsonArray *provs = ao && json_object_has_member(ao, "providers") ? json_object_get_array_member(ao, "providers") : NULL;
+  const char *models_dir = json_object_get_string_member(io, "models_dir");
+
+  GString *t = g_string_new(NULL);
+  JsonBuilder *b = json_builder_new();
+  json_builder_begin_object(b);
+  json_builder_set_member_name(b, "info");
+  json_builder_add_value(b, json_node_copy(in));
+  g_string_append_printf(t, "darktable AI benchmark (dt-android, brief P10a)\nengine: darktable %s, ONNX Runtime %s\n",
+                         json_object_get_string_member(io, "darktable_version"),
+                         json_object_get_null_member(io, "ort_version") ? "not found" : json_object_get_string_member(io, "ort_version"));
+  {
+    struct utsname u;
+    gchar *meminfo = NULL;
+    long total = -1;
+    if(g_file_get_contents("/proc/meminfo", &meminfo, NULL, NULL)) sscanf(meminfo, "MemTotal: %ld", &total);
+    g_free(meminfo);
+    g_string_append_printf(t, "cpu: %s, %ld cores; memory %.1f GB\n", uname(&u) == 0 ? u.machine : "?",
+                           sysconf(_SC_NPROCESSORS_ONLN), total / 1048576.0);
+  }
+  json_builder_set_member_name(b, "results");
+  json_builder_begin_array(b);
+
+  // 1. darktable's own code, as the features would call it
+  static const char *const tasks[] = { "mask", "denoise", "upscale", "rawdenoise" };
+  for(int k = 0; k < 4; k++)
+  {
+    if(k == 3 && g_strcmp0(source, "session")) continue;  // raw denoise needs a raw: the model alone below
+    gchar *outp = out_dir ? g_strdup_printf("%s/bench_%s_%s.%s", out_dir, tasks[k], source, k == 0 ? "pgm" : k == 3 ? "pgm" : "ppm") : NULL;
+    gchar *args = k == 3 ? g_strdup_printf("{\"crop\":1024%s%s%s}", outp ? ",\"out\":\"" : "", outp ? outp : "", outp ? "\"" : "")
+                         : g_strdup_printf("{\"source\":\"%s\"%s%s%s}", source, outp ? ",\"out\":\"" : "", outp ? outp : "", outp ? "\"" : "");
+    char *res = NULL;
+    const int rr = dtb_ai_run(tasks[k], args, &res);
+    g_string_append_printf(t, "%s (%s): ", tasks[k], k == 3 ? "1024 px sensor crop" : source);
+    if(rr == DTB_OK)
+    {
+      JsonNode *rn = dtb__json_parse(res);
+      JsonObject *ro = json_node_get_object(rn);
+      json_builder_add_value(b, json_node_copy(rn));
+      if(k == 0)
+        g_string_append_printf(t, "%dx%d,", (int)json_object_get_int_member(ro, "width"), (int)json_object_get_int_member(ro, "height"));
+      else if(k < 3)
+        g_string_append_printf(t, "%dx%d -> %dx%d,", (int)json_object_get_int_member(ro, "in_width"), (int)json_object_get_int_member(ro, "in_height"),
+                               (int)json_object_get_int_member(ro, "out_width"), (int)json_object_get_int_member(ro, "out_height"));
+      _line_num(t, ro, "load_ms", "load", " ms");
+      _line_num(t, ro, "encode_ms", "encode", " ms");
+      _line_num(t, ro, "decode_first_ms", "decode", " ms");
+      _line_num(t, ro, "decode_again_ms", "decode again", " ms");
+      _line_num(t, ro, "run_ms", "run", " ms");
+      _line_num(t, ro, "run_ms_per_input_mpix", "=", " ms per input MP");
+      _line_num(t, ro, "run_ms_per_mpix", "=", " ms per MP");
+      _line_num(t, ro, "peak_rss_mb", "peak", " MB");
+      g_string_append_printf(t, " provider %s\n", json_object_get_string_member(ro, "provider"));
+      json_node_unref(rn);
+    }
+    else
+    {
+      g_string_append_printf(t, "FAILED: %s\n", dtb_last_error());
+      json_builder_begin_object(b);
+      json_builder_set_member_name(b, "task");
+      json_builder_add_string_value(b, tasks[k]);
+      json_builder_set_member_name(b, "error");
+      json_builder_add_string_value(b, dtb_last_error());
+      json_builder_end_object(b);
+    }
+    g_free(res);
+    g_free(args);
+    g_free(outp);
+  }
+
+  // 2. each model file straight on ONNX Runtime, per execution provider
+  static const char *const files[] = { "mask-object-sam21-small/encoder.onnx", "denoise-nind/model.onnx",
+                                       "rawdenoise-nind/model_bayer.onnx", "upscale-realplksr/model_x2.onnx" };
+  static const char *const def_provs[] = { "CPU", "XNNPACK", "NNAPI" };
+  const int np = provs ? (int)json_array_get_length(provs) : 3;
+  g_string_append(t, "ONNX Runtime alone, one model input (load / first run / next run, peak):\n");
+  for(int f = 0; f < 4; f++)
+    for(int p = 0; p < np; p++)
+    {
+      const char *prov = provs ? json_array_get_string_element(provs, p) : def_provs[p];
+      gchar *path = g_build_filename(models_dir ? models_dir : ".", files[f], NULL);
+      gchar *args = g_strdup_printf("{\"model\":\"%s\",\"provider\":\"%s\",\"dim\":512,\"runs\":2}", path, prov);
+      char *res = NULL;
+      const int rr = dtb_ai_ort_bench(args, &res);
+      g_string_append_printf(t, "  %s %s: ", files[f], prov);
+      if(rr == DTB_OK)
+      {
+        JsonNode *rn = dtb__json_parse(res);
+        JsonObject *ro = json_node_get_object(rn);
+        json_builder_add_value(b, json_node_copy(rn));
+        if(json_object_get_boolean_member(ro, "ok"))
+        {
+          g_string_append_printf(t, "%s,", json_object_get_string_member(ro, "inputs"));
+          _line_num(t, ro, "load_ms", "load", " ms");
+          _line_num(t, ro, "first_run_ms", "first", " ms");
+          _line_num(t, ro, "run_ms", "next", " ms");
+          _line_num(t, ro, "peak_rss_mb", "peak", " MB");
+          g_string_truncate(t, t->len - 1);
+          g_string_append_c(t, '\n');
+        }
+        else
+          g_string_append_printf(t, "does not work: %s\n", json_object_get_string_member(ro, "error"));
+        json_node_unref(rn);
+      }
+      else
+        g_string_append_printf(t, "FAILED: %s\n", dtb_last_error());
+      g_free(res);
+      g_free(args);
+      g_free(path);
+    }
+  json_builder_end_array(b);
+  json_builder_set_member_name(b, "text");
+  json_builder_add_string_value(b, t->str);
+  json_builder_end_object(b);
+  *json = dtb__json_finish(b);
+  g_string_free(t, TRUE);
+  if(an) json_node_unref(an);
+  json_node_unref(in);
+  g_free(info);
+  return DTB_OK;
+}
