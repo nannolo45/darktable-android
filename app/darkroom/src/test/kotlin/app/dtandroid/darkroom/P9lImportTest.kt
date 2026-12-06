@@ -222,7 +222,7 @@ class P9lImportTest {
         assertTrue(File(w.dir, "20190704_x/B.RAF").isFile)
     }
 
-    @Test fun `a name that is taken: the same photo is kept with its edit, another one gets a new name`() {
+    @Test fun `a name that is taken, the same photo is kept with its edit, another one gets a new name`() {
         val w = WorkFolder(File(tmp.root, "work"))
         val n = WorkFolder.Naming(ImportParams(jobName = "j"), noon)
         w.import(listOf(incoming("A.RAF", "raw a"), incoming("A.RAF.xmp", "edit 1")), n)
