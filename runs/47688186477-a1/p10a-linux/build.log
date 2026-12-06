@@ -1,0 +1,96 @@
+cache hit: 
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ /etc/needrestart/restart.d/systemd-manager
+ systemctl restart packagekit.service php8.3-fpm.service polkit.service rsyslog.service systemd-journald.service systemd-networkd.service systemd-resolved.service systemd-udevd.service udisks2.service
+
+Service restarts being deferred:
+ systemctl restart ModemManager.service
+ systemctl restart getty@tty1.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1068]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart getty@tty1.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1068]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[33/70] Building C object CMakeFiles/dtbridge.dir/src/library.c.o
+[34/70] Building C object CMakeFiles/dtb_ai_bench.dir/tests/dtb_ai_bench.c.o
+[35/70] Building C object CMakeFiles/dtbridge.dir/src/p10b_ai.c.o
+FAILED: [code=1] CMakeFiles/dtbridge.dir/src/p10b_ai.c.o 
+/usr/bin/cc -DDTB_HAVE_ORT_HEADERS -DDT_HAVE_SIGNAL_TRACE -DGDK_DISABLE_DEPRECATED -DGDK_VERSION_MIN_REQUIRED=GDK_VERSION_3_24 -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_MIN_REQUIRED -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_56 -DGTK_DISABLE_DEPRECATED -DGTK_DISABLE_SINGLE_INCLUDES -DHAVE_AI -DHAVE_AI_DOWNLOAD -DHAVE_BUILTIN_CPU_SUPPORTS -DHAVE_CONFIG_H -DHAVE_ISO_CODES -DHAVE_LIBRAW=1 -DHAVE_OPENCL -DLIBRAW_NODLL -DNDEBUG -D_DARKTABLE_RELEASE -D_XOPEN_SOURCE=700 -Ddtbridge_EXPORTS -I/home/runner/work/darktable-android/darktable-android/engine/include -I/home/runner/work/darktable-android/darktable-android/engine/src -I/home/runner/dta-work/engine-build-linux-ai/bin -I/home/runner/darktable/src -I/home/runner/darktable/data/kernels -I/home/runner/darktable/src/external/whereami/src -I/home/runner/darktable/src/ai -I/home/runner/darktable/src/ai/.. -I/home/runner/darktable/src/external/LibRaw -isystem /home/runner/dta-work/onnxruntime-linux-x86_64/include -isystem /home/runner/darktable/src/external -isystem /home/runner/darktable/src/external/OpenCL -isystem /usr/include/glib-2.0 -isystem /usr/lib/x86_64-linux-gnu/glib-2.0/include -isystem /usr/include/gtk-3.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/harfbuzz -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/fribidi -isystem /usr/include/cairo -isystem /usr/include/pixman-1 -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/webp -isystem /usr/include/gio-unix-2.0 -isystem /usr/include/atk-1.0 -isystem /usr/include/at-spi2-atk/2.0 -isystem /usr/include/at-spi-2.0 -isystem /usr/include/dbus-1.0 -isystem /usr/lib/x86_64-linux-gnu/dbus-1.0/include -isystem /usr/include/libxml2 -isystem /usr/include/lensfun -isystem /usr/include/librsvg-2.0 -isystem /usr/include/json-glib-1.0 -O3 -DNDEBUG -fPIC -fopenmp -ffast-math -fno-finite-math-only -std=c99 -Wall -Wno-unknown-pragmas -pthread -fopenmp -MD -MT CMakeFiles/dtbridge.dir/src/p10b_ai.c.o -MF CMakeFiles/dtbridge.dir/src/p10b_ai.c.o.d -o CMakeFiles/dtbridge.dir/src/p10b_ai.c.o -c /home/runner/work/darktable-android/darktable-android/engine/src/p10b_ai.c
+/home/runner/work/darktable-android/darktable-android/engine/src/p10b_ai.c: In function ‘_ensure_worker’:
+/home/runner/work/darktable-android/darktable-android/engine/src/p10b_ai.c:1131:17: error: attempt to use poisoned "pthread_create"
+ 1131 |   const int e = pthread_create(&g_thread, &attr, _worker, NULL);
+      |                 ^
+[36/70] Building C object CMakeFiles/dtbridge.dir/src/p10a_ai.c.o
+[37/70] Building C object CMakeFiles/dtbridge.dir/src/perspective.c.o
+[38/70] Building C object tests/CMakeFiles/dtb_test.dir/dtb_test.c.o
+In file included from /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test.c:3336:
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c: In function ‘p3n_recover’:
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c:138:69: warning: passing argument 1 of ‘json_node_get_node_type’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  138 |           what, r, v, h, p3n_num(st, "shear"), rot, sv, sh, h0, h1, JSON_NODE_HOLDS_NULL(msg) ? "" : ", message: ",
+      |                                                                     ^~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/json-glib-1.0/json-glib/json-glib.h:29,
+                 from /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test.c:81:
+/usr/include/json-glib-1.0/json-glib/json-types.h:207:64: note: expected ‘JsonNode *’ but argument is of type ‘const JsonNode *’
+  207 | JsonNodeType          json_node_get_node_type   (JsonNode     *node);
+      |                                                  ~~~~~~~~~~~~~~^~~~
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c:139:11: warning: passing argument 1 of ‘json_node_get_node_type’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  139 |           JSON_NODE_HOLDS_NULL(msg) ? "" : json_object_get_string_member(p3n_o(st), "message"));
+      |           ^~~~~~~~~~~~~~~~~~~~
+/usr/include/json-glib-1.0/json-glib/json-types.h:207:64: note: expected ‘JsonNode *’ but argument is of type ‘const JsonNode *’
+  207 | JsonNodeType          json_node_get_node_type   (JsonNode     *node);
+      |                                                  ~~~~~~~~~~~~~~^~~~
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c: In function ‘cmd_perspective’:
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c:369:53: warning: passing argument 1 of ‘json_node_get_node_type’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  369 |   fprintf(stdout, "RESULT fit without lines: %s\n", JSON_NODE_HOLDS_NULL(msg) ? "(no message)" : json_node_get_string(msg));
+      |                                                     ^~~~~~~~~~~~~~~~~~~~
+/usr/include/json-glib-1.0/json-glib/json-types.h:207:64: note: expected ‘JsonNode *’ but argument is of type ‘const JsonNode *’
+  207 | JsonNodeType          json_node_get_node_type   (JsonNode     *node);
+      |                                                  ~~~~~~~~~~~~~~^~~~
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c:369:119: warning: passing argument 1 of ‘json_node_get_string’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  369 |   fprintf(stdout, "RESULT fit without lines: %s\n", JSON_NODE_HOLDS_NULL(msg) ? "(no message)" : json_node_get_string(msg));
+      |                                                                                                                       ^~~
+/usr/include/json-glib-1.0/json-glib/json-types.h:248:64: note: expected ‘JsonNode *’ but argument is of type ‘const JsonNode *’
+  248 | const gchar *         json_node_get_string      (JsonNode     *node);
+      |                                                  ~~~~~~~~~~~~~~^~~~
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c:370:3: warning: passing argument 1 of ‘json_node_get_node_type’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  370 |   CHECK(!JSON_NODE_HOLDS_NULL(msg) && p3n_num(st, "rotation") == 0.0, "no lines: desktop's message, no change");
+      |   ^~~~~
+/usr/include/json-glib-1.0/json-glib/json-types.h:207:64: note: expected ‘JsonNode *’ but argument is of type ‘const JsonNode *’
+  207 | JsonNodeType          json_node_get_node_type   (JsonNode     *node);
+      |                                                  ~~~~~~~~~~~~~~^~~~
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c:388:11: warning: passing argument 1 of ‘json_node_get_node_type’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  388 |           JSON_NODE_HOLDS_NULL(msg) ? "" : " (message)");
+      |           ^~~~~~~~~~~~~~~~~~~~
+/usr/include/json-glib-1.0/json-glib/json-types.h:207:64: note: expected ‘JsonNode *’ but argument is of type ‘const JsonNode *’
+  207 | JsonNodeType          json_node_get_node_type   (JsonNode     *node);
+      |                                                  ~~~~~~~~~~~~~~^~~~
+/home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3n.c:389:3: warning: passing argument 1 of ‘json_node_get_node_type’ discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  389 |   CHECK(JSON_NODE_HOLDS_NULL(msg), "the fit on the lines found succeeds");
+      |   ^~~~~
+/usr/include/json-glib-1.0/json-glib/json-types.h:207:64: note: expected ‘JsonNode *’ but argument is of type ‘const JsonNode *’
+  207 | JsonNodeType          json_node_get_node_type   (JsonNode     *node);
+      |                                                  ~~~~~~~~~~~~~~^~~~
+ninja: build stopped: subcommand failed.
