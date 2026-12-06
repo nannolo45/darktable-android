@@ -23,7 +23,7 @@
  *                                    exposure's mask (path forms, one undo
  *                                    step), XMP written and read again with
  *                                    the forms; release.
- *   p10bdenoise <raw> <xmp> <outdir> C65: RGB denoise: a TIFF of the
+ *   p10bdenoise <raw> <xmp> <outdir> C66: RGB denoise: a TIFF of the
  *                                    export's size, imported and grouped;
  *                                    cancel mid-run writes nothing.
  */

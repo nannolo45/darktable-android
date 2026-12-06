@@ -10,7 +10,7 @@ this branch contains P10a's commits.
 | 1. AI engine and models in the default build; settings › AI; AI work on a thread of its own; cancel; memory | **done** (not tried on a phone) | C63; engine/apk-only runs; screenshots 01, 02 |
 | 2. Raw denoise (P10d) | **done** (Bayer tested; X-Trans/linear path built, not tested) | C63 (whole raw, DNG imported, grouped, opens and renders) |
 | 3. Object mask (P10c) | **done** (not tried on a phone) | C64; screenshots 05, 06 |
-| 4. RGB denoise (P10e) | **done** (not tried on a phone) | C65 |
+| 4. RGB denoise (P10e) | **done** (not tried on a phone) | C66 |
 | 5. Upscale not built, said in settings › AI | **done** | screenshot 02 |
 | Phone numbers recorded (P10a report and here) | **done** | P10a report section 4b |
 | Short tests on the head commit: engine, p2a-app, apk-only, p10a-ai | see Results | runs below |
@@ -119,10 +119,10 @@ not run this build yet.
 ## How to reproduce
 
 ```
-# Linux: darktable with AI, the bridge, C62-C65 (models from darktable-ai's release)
+# Linux: darktable with AI, the bridge, C62-C64, C66 (models from darktable-ai's release)
 DTA_WORK=$PWD/_work NO_APT=1 tools/build-engine-linux.sh <darktable src> <prefix>
 tools/p10a-fetch-models.sh <models>
-DTB_TEST_AI_MODELS=<models> engine/tests/run_tests.sh <prefix>/bridge-build <prefix> <darktable-tests> <out> C62 C63 C64 C65
+DTB_TEST_AI_MODELS=<models> engine/tests/run_tests.sh <prefix>/bridge-build <prefix> <darktable-tests> <out> C62 C63 C64 C66
 # CI: workflow p10a-ai (push to this branch), engine, apk-only, p2a-app (dispatch with --ref p10b-ai-interface)
 ```
 

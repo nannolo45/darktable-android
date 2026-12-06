@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -166,8 +169,8 @@ fun MasksTab(controller: DarkroomController, s: DarkroomState, ms: MasksState, m
             DtText(fullName(inst), DtTheme.type.body, c.textStrong, Modifier.padding(vertical = sp.s1))
             val m = ms.module
             when {
-                m == null -> Note("reading the mask…")
-                !m.supported -> Note("${fullName(inst)} has no blending")
+                m == null -> Note(AppText.t("reading the mask…"))
+                !m.supported -> Note(stringResource(R.string.msk_no_blending, fullName(inst)))
                 else -> ModuleMaskSection(controller, s, ms, inst, ro)
             }
         }
@@ -191,10 +194,10 @@ private fun MasksList(controller: DarkroomController, s: DarkroomState, ms: Mask
     val c = DtTheme.colors
     val sp = DtTheme.space
     val masks = controller.masks
-    DtTextButton("+ new mask", { masks.openSheet(MaskSheet.NewMaskModule) }, Modifier.fillMaxWidth().padding(vertical = sp.s1)
+    DtTextButton(AppText.t("+ new mask"), { masks.openSheet(MaskSheet.NewMaskModule) }, Modifier.fillMaxWidth().padding(vertical = sp.s1)
         .semantics { contentDescription = "new mask" }, enabled = !ro)
     val listed = s.modules.filter { it.supportsBlending && listedMask(s.maskModes[it.key]) }
-    if (listed.isEmpty()) { Note("no masks in this edit yet"); return }
+    if (listed.isEmpty()) { Note(AppText.t("no masks in this edit yet")); return }
     var open by remember { mutableStateOf(emptySet<InstanceKey>()) }
     for (m in listed) {
         val shapes = ms.forms.filter { !it.isGroup && m.key in it.users }
@@ -209,7 +212,7 @@ private fun MasksList(controller: DarkroomController, s: DarkroomState, ms: Mask
                 { open = if (unfolded) open - m.key else open + m.key }, if (unfolded) Modifier else Modifier.rotate(-90f), enabled = shapes.isNotEmpty())
             Column(Modifier.weight(1f)) {
                 DtText(fullName(m), DtTheme.type.label, c.textStrong)
-                DtText((MaskMode.of(s.maskModes[m.key] ?: "")?.label ?: "") + " · ${shapes.size} ${if (shapes.size == 1) "shape" else "shapes"}",
+                DtText((MaskMode.of(s.maskModes[m.key] ?: "")?.label ?: "") + " · " + AppText.pluralOr(R.plurals.msk_n_shapes, shapes.size, "%d shape", "%d shapes"),
                     DtTheme.type.small, c.textMuted)
             }
             DtIconButton(DtIcon.Eye, "display mask of ${fullName(m)}", if (shown) c.accent else c.textMuted, {
@@ -252,23 +255,23 @@ private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, 
             }
         }
     }
-    if (mode == null) Note("this mask (${m.engineMode}) is not edited here yet")
+    if (mode == null) Note(stringResource(R.string.msk_not_edited, m.engineMode ?: ""))
     if (mode != null && mode != MaskMode.OFF) {
         MaskSlider(maskSlider(1, "opacity", 0.0, 100.0, 100.0, 1.0, 0, " %"), m.opacity, !ro, live = false) {
             controller.launch { masks.setOpacity(it) }
         }
-        ListControl("blend mode", Masks.blendLabel(m.blendMode), enabled = !ro) { masks.openSheet(MaskSheet.BlendModes) }
+        ListControl(AppText.t("blend mode"), Masks.blendLabel(m.blendMode), enabled = !ro) { masks.openSheet(MaskSheet.BlendModes) }
     }
     if (mode == MaskMode.DRAWN || mode == MaskMode.BOTH) {
         DrawnShapes(controller, ms, inst, m, ro)
-        ToggleControl("show mask", s.showMask == m.key, enabled = true) { masks.toggleShowMask() }
-        ToggleControl("invert mask", m.invert, enabled = !ro) { controller.launch { masks.setInvert(!m.invert) } }
+        ToggleControl(AppText.t("show mask"), s.showMask == m.key, enabled = true) { masks.toggleShowMask() }
+        ToggleControl(AppText.t("invert mask"), m.invert, enabled = !ro) { controller.launch { masks.setInvert(!m.invert) } }
     }
     // brief P3d stage 2b: the parametric mode and the refinement
     if (mode == MaskMode.PARAMETRIC || mode == MaskMode.DRAWN || mode == MaskMode.BOTH) ParametricSection(controller, s, ro)
     if (mode == MaskMode.PARAMETRIC) {
-        ToggleControl("show mask", s.showMask == m.key, enabled = true) { masks.toggleShowMask() }
-        ToggleControl("invert mask", m.invert, enabled = !ro) { controller.launch { masks.setInvert(!m.invert) } }
+        ToggleControl(AppText.t("show mask"), s.showMask == m.key, enabled = true) { masks.toggleShowMask() }
+        ToggleControl(AppText.t("invert mask"), m.invert, enabled = !ro) { controller.launch { masks.setInvert(!m.invert) } }
     }
     if (mode != null && mode != MaskMode.OFF && mode != MaskMode.UNIFORM) RefinementSection(controller, s, ro)
 }
@@ -281,14 +284,14 @@ private fun DrawnShapes(controller: DarkroomController, ms: MasksState, inst: Mo
     val sp = DtTheme.space
     val masks = controller.masks
     val n = m.members.size
-    DtText(if (n == 0) "no shapes in this module's mask yet" else "group \"${fullName(inst)}\" · $n ${if (n == 1) "member" else "members"}",
+    DtText(if (n == 0) AppText.t("no shapes in this module's mask yet") else AppText.get(R.string.msk_group_title, fullName(inst)) + " · " + AppText.pluralOr(R.plurals.msk_n_members, n, "%d member", "%d members"),
         DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1))
     // P3d 2c: the group a new shape goes into (tap a group row in the tree to choose it)
     val target = Masks.target(ms)
     val targetName = target?.takeIf { it != m.rootId }?.let { g -> ms.forms.firstOrNull { it.id == g }?.let { Masks.shapeLabel(it) } } ?: fullName(inst)
     DtText("new shapes go into: $targetName", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = sp.s1).semantics { contentDescription = "new shapes go into: $targetName" }, maxLines = 2)
     if (target != null && target != m.rootId) {
-        DtTextButton("use the module's group", { masks.useModuleGroup() }, Modifier.fillMaxWidth(), enabled = !ro, compact = true)
+        DtTextButton(AppText.t("use the module's group"), { masks.useModuleGroup() }, Modifier.fillMaxWidth(), enabled = !ro, compact = true)
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         for (t in ShapeType.entries) {
@@ -317,7 +320,7 @@ private fun DrawnShapes(controller: DarkroomController, ms: MasksState, inst: Mo
         }
     }
     Spacer(Modifier.height(sp.s1))
-    DtTextButton("use an existing shape…", { masks.openSheet(MaskSheet.Existing) }, Modifier.fillMaxWidth(), enabled = !ro)
+    DtTextButton(AppText.t("use an existing shape…"), { masks.openSheet(MaskSheet.Existing) }, Modifier.fillMaxWidth(), enabled = !ro)
     AddParametric(controller, target, ro)
     // P3d 2a: the mask as a tree (MaskTree.kt) replaces stage 1's single "combine shapes" row and flat member rows
     MaskTree(controller, ms, m, ro)
@@ -330,10 +333,10 @@ private fun AddParametric(controller: DarkroomController, target: Int?, ro: Bool
     val pm = controller.parametric
     val p by pm.state.collectAsState()
     var open by remember { mutableStateOf(false) }
-    DtTextButton("add parametric…", { open = !open }, Modifier.fillMaxWidth(), selected = open, enabled = !ro)
+    DtTextButton(AppText.t("add parametric…"), { open = !open }, Modifier.fillMaxWidth(), selected = open, enabled = !ro)
     if (open) {
         val specs = ParamChannels.of(p.space)
-        if (specs.isEmpty()) DtText("parametric masks are not offered in this colour space", DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = sp.s2), maxLines = 3)
+        if (specs.isEmpty()) DtText(AppText.t("parametric masks are not offered in this colour space"), DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = sp.s2), maxLines = 3)
         for (rowSpecs in specs.chunked(4)) {
             Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 for (spec in rowSpecs) {
@@ -395,13 +398,13 @@ private fun Manager(controller: DarkroomController, s: DarkroomState, ms: MasksS
     val c = DtTheme.colors
     val sp = DtTheme.space
     val masks = controller.masks
-    SheetSection("shapes and groups of this photo")
+    SheetSection(AppText.t("shapes and groups of this photo"))
     val groups = ms.forms.filter { it.isGroup }
     val inGroup = groups.flatMap { g -> g.members.map { it.id } }.toSet()
-    if (groups.isEmpty() && ms.forms.isEmpty()) Note("empty until shapes are drawn")
+    if (groups.isEmpty() && ms.forms.isEmpty()) Note(AppText.t("empty until shapes are drawn"))
     for (g in groups) {
         val owner = moduleOf(s, g.rootOf)
-        val title = owner?.let { "group \"${fullName(it)}\"" } ?: "group \"${Masks.shapeLabel(g)}\""
+        val title = AppText.get(R.string.msk_group_title, owner?.let { fullName(it) } ?: Masks.shapeLabel(g))
         val open = g.id !in ms.folded
         Row(
             Modifier.fillMaxWidth().height(DtTheme.sizes.touch).clickable(role = Role.Button) { masks.toggleFold(g.id) }
@@ -409,17 +412,17 @@ private fun Manager(controller: DarkroomController, s: DarkroomState, ms: MasksS
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DtText(title, DtTheme.type.label, c.textStrong, Modifier.weight(1f))
-            DtText("${g.members.size} ${if (g.members.size == 1) "shape" else "shapes"}", DtTheme.type.small, c.textMuted)
+            DtText(AppText.pluralOr(R.plurals.msk_n_shapes, g.members.size, "%d shape", "%d shapes"), DtTheme.type.small, c.textMuted)
             DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.padding(start = sp.s1))
         }
         if (open) {
-            if (g.members.isEmpty()) Note("no shapes")
+            if (g.members.isEmpty()) Note(AppText.t("no shapes"))
             for (mem in g.members) ms.forms.firstOrNull { it.id == mem.id }?.let { f -> ManagerRow(controller, ms, f, g.rootOf, mem.inverse) }
         }
     }
-    SheetSection("shapes not in a group")
+    SheetSection(AppText.t("shapes not in a group"))
     val loose = ms.forms.filter { !it.isGroup && it.id !in inGroup }
-    if (loose.isEmpty()) Note(if (ms.forms.isEmpty()) "no shapes yet" else "every shape is in a group")
+    if (loose.isEmpty()) Note(if (ms.forms.isEmpty()) AppText.t("no shapes yet") else AppText.t("every shape is in a group"))
     for (f in loose) ManagerRow(controller, ms, f, null, false)
 }
 
@@ -439,7 +442,7 @@ private fun ManagerRow(controller: DarkroomController, ms: MasksState, f: MaskSh
         DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon, Modifier.padding(end = sp.s2))
         Column(Modifier.weight(1f)) {
             DtText(name, DtTheme.type.label, c.textStrong)
-            if (f.users.size > 1) DtText("used by ${f.users.size} modules", DtTheme.type.small, c.textMuted)
+            if (f.users.size > 1) DtText(stringResource(R.string.msk_used_by, f.users.size), DtTheme.type.small, c.textMuted)
         }
         if (inverse) DtIconImage(DtIcon.Invert, null, c.textMuted, DtTheme.sizes.icon)
         DtIconButton(DtIcon.More, "more, $name", c.text, onClick = { masks.openSheet(MaskSheet.More(f.id, from)) })
@@ -449,19 +452,19 @@ private fun ManagerRow(controller: DarkroomController, ms: MasksState, f: MaskSh
 // ----------------------------------------------------------------------- drawing mode
 
 private val HINTS = mapOf(
-    ShapeType.BRUSH to "drag on the photo to paint the mask",
-    ShapeType.CIRCLE to "tap the photo to place the circle, drag to move it",
-    ShapeType.ELLIPSE to "tap the photo to place the ellipse, drag to move it",
-    ShapeType.GRADIENT to "tap the photo to place the line, drag to move it; the tinted side is below",
-    ShapeType.PATH to "tap the photo to add a point",
+    ShapeType.BRUSH to AppText.t("drag on the photo to paint the mask"),
+    ShapeType.CIRCLE to AppText.t("tap the photo to place the circle, drag to move it"),
+    ShapeType.ELLIPSE to AppText.t("tap the photo to place the ellipse, drag to move it"),
+    ShapeType.GRADIENT to AppText.t("tap the photo to place the line, drag to move it; the tinted side is below"),
+    ShapeType.PATH to AppText.t("tap the photo to add a point"),
 )
 
 private val EDIT_HINTS = mapOf(
-    ShapeType.BRUSH to "drag on the photo to move the brush strokes",
-    ShapeType.CIRCLE to "drag on the photo to move the circle",
-    ShapeType.ELLIPSE to "drag on the photo to move the ellipse",
-    ShapeType.GRADIENT to "drag on the photo to move the line",
-    ShapeType.PATH to "drag a point of the path to move it",
+    ShapeType.BRUSH to AppText.t("drag on the photo to move the brush strokes"),
+    ShapeType.CIRCLE to AppText.t("drag on the photo to move the circle"),
+    ShapeType.ELLIPSE to AppText.t("drag on the photo to move the ellipse"),
+    ShapeType.GRADIENT to AppText.t("drag on the photo to move the line"),
+    ShapeType.PATH to AppText.t("drag a point of the path to move it"),
 )
 
 /** The tool panel that replaces the bottom panel while a shape is drawn. */
@@ -474,7 +477,7 @@ fun DrawPanel(controller: DarkroomController, s: DarkroomState, d: DrawTool, mod
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             DtText("${moduleOf(s, d.key)?.let { fullName(it) } ?: d.key.op} · ${if (d.editing != null) "edit " else ""}${d.type.key}", DtTheme.type.body, c.textStrong)
             DtText(if (d.editing != null) EDIT_HINTS[d.type] ?: "" else HINTS[d.type] ?: "", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.hair), maxLines = 2)
-            if (d.editing != null && d.usedBy > 1) DtText("used by ${d.usedBy} modules", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = sp.hair))
+            if (d.editing != null && d.usedBy > 1) DtText(stringResource(R.string.msk_used_by_d, d.usedBy), DtTheme.type.small, c.textStrong, Modifier.padding(bottom = sp.hair))
             val size = maskSlider(11, "size", 0.005, 0.5, 0.05, 100.0, 1, " %")
             val feather = maskSlider(12, "feather", 0.0, 0.5, 0.05, 100.0, 1, " %")
             val hardness = maskSlider(13, "hardness", 0.0, 1.0, 0.66, 100.0, 0, " %")
@@ -493,18 +496,18 @@ fun DrawPanel(controller: DarkroomController, s: DarkroomState, d: DrawTool, mod
             Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
                 when (d.type) {
                     ShapeType.BRUSH -> {
-                        if (d.editing == null) DtTextButton("undo stroke", { masks.undoStroke() }, Modifier.weight(1f), enabled = d.strokes.isNotEmpty(), compact = true)
-                        DtTextButton("show mask", { masks.toggleDrawShow() }, Modifier.weight(1f)
+                        if (d.editing == null) DtTextButton(AppText.t("undo stroke"), { masks.undoStroke() }, Modifier.weight(1f), enabled = d.strokes.isNotEmpty(), compact = true)
+                        DtTextButton(AppText.t("show mask"), { masks.toggleDrawShow() }, Modifier.weight(1f)
                             .semantics { stateDescription = if (d.showMask) "on" else "off" }, selected = d.showMask, compact = true)
                     }
                     ShapeType.PATH -> if (d.editing == null) {
-                        DtTextButton("remove last point", { masks.removeLastPoint() }, Modifier.weight(1f), enabled = d.points.isNotEmpty(), compact = true)
-                        DtTextButton("close path", { masks.closePath() }, Modifier.weight(1f), enabled = d.points.size >= 3 && !d.closed, compact = true)
+                        DtTextButton(AppText.t("remove last point"), { masks.removeLastPoint() }, Modifier.weight(1f), enabled = d.points.isNotEmpty(), compact = true)
+                        DtTextButton(AppText.t("close path"), { masks.closePath() }, Modifier.weight(1f), enabled = d.points.size >= 3 && !d.closed, compact = true)
                     } else Unit
                     else -> Unit
                 }
             }
-            DtText("two fingers move and zoom the photo", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.hair))
+            DtText(AppText.t("two fingers move and zoom the photo"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.hair))
         }
         Row(Modifier.fillMaxWidth().padding(top = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtTextButton("cancel", { masks.cancelDraw() }, Modifier.weight(1f))
@@ -525,20 +528,20 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
     fun form(id: Int) = ms.forms.firstOrNull { it.id == id }
     when (sheet) {
         // brief P8d item 7: "+ new mask": the module (the focused one first), then the shape or parametric
-        MaskSheet.NewMaskModule -> Sheet("new mask on…", close, maxW) {
+        MaskSheet.NewMaskModule -> Sheet(AppText.t("new mask on…"), close, maxW) {
             val all = masks.blendingModules()
             val first = all.sortedBy { if (it.key == s.expanded) 0 else 1 }
             for (m in first) SheetItem(fullName(m) + if (m.key == s.expanded) " · focused" else "", enabled = true, selected = m.key == s.expanded) {
                 masks.openSheet(MaskSheet.NewMaskShape(m.key))
             }
         }
-        is MaskSheet.NewMaskShape -> Sheet("new mask: draw a shape or use parametric", close, maxW) {
+        is MaskSheet.NewMaskShape -> Sheet(AppText.t("new mask: draw a shape or use parametric"), close, maxW) {
             for (t in ShapeType.entries) SheetItem(t.key, enabled = true) { controller.launch { masks.newMask(sheet.key, t) } }
             // brief P10b: the object shape (AI)
             if (masks.objectAvailable()) SheetItem(stringResource(R.string.obj_add_object), enabled = true) { controller.launch { masks.newObjectMask(sheet.key) } }
             SheetItem("parametric", enabled = true) { controller.launch { masks.newMask(sheet.key, null) } }
         }
-        MaskSheet.Modules -> Sheet("module whose mask to edit", close, maxW) {
+        MaskSheet.Modules -> Sheet(AppText.t("module whose mask to edit"), close, maxW) {
             for (m in masks.blendingModules()) {
                 val marked = Masks.indicated(s.maskModes[m.key])
                 SheetItem(fullName(m) + if (marked) " · mask" else "", enabled = true, selected = m.key == ms.key) {
@@ -548,7 +551,7 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
         }
         MaskSheet.BlendModes -> {
             val m = ms.module ?: return
-            Sheet("blend mode", close, maxW) {
+            Sheet(AppText.t("blend mode"), close, maxW) {
                 for (b in masks.blendModes(m.colorspace)) SheetItem(Masks.blendLabel(b), !ro, selected = b == m.blendMode) {
                     controller.launch { masks.setBlendMode(b) }
                 }
@@ -556,16 +559,16 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
         }
         MaskSheet.Combine -> {
             val m = ms.module ?: return
-            Sheet("combine shapes", close, maxW) {
+            Sheet(AppText.t("combine shapes"), close, maxW) {
                 for ((label, op) in Masks.COMBINE) SheetItem(label, !ro, selected = op == m.operator) { controller.launch { masks.setCombine(label) } }
             }
         }
         MaskSheet.Existing -> {
             val m = ms.module ?: return
             val members = m.members.map { it.id }.toSet()
-            Sheet("use an existing shape", close, maxW) {
+            Sheet(AppText.t("use an existing shape"), close, maxW) {
                 val usable = Masks.existingOffers(ms.forms, m)
-                if (usable.isEmpty()) SheetSection("no shapes in this photo yet")
+                if (usable.isEmpty()) SheetSection(AppText.t("no shapes in this photo yet"))
                 for (f in usable) {
                     val inIt = f.id in members
                     SheetItem(Masks.shapeLabel(f) + if (inIt) " · in this module" else "", enabled = !ro && !inIt, selected = inIt) {
@@ -577,31 +580,31 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
         is MaskSheet.More -> {
             val f = form(sheet.id) ?: return
             Sheet(Masks.shapeLabel(f), close, maxW) {
-                SheetSection(if (f.users.isEmpty()) "used by no module" else "used by ${f.users.size} ${if (f.users.size == 1) "module" else "modules"}")
-                if (masks.editable(f)) SheetItem("edit", !ro) { controller.launch { masks.startEdit(f.id) } }
+                SheetSection(if (f.users.isEmpty()) AppText.t("used by no module") else AppText.pluralOr(R.plurals.msk_used_by, f.users.size, "used by %d module", "used by %d modules"))
+                if (masks.editable(f)) SheetItem(AppText.t("edit"), !ro) { controller.launch { masks.startEdit(f.id) } }
                 SheetItem("rename", !ro) { masks.openSheet(MaskSheet.Rename(f.id)) }
-                SheetItem("use in another module…", !ro) { masks.openSheet(MaskSheet.UseIn(f.id)) }
+                SheetItem(AppText.t("use in another module…"), !ro) { masks.openSheet(MaskSheet.UseIn(f.id)) }
                 if (!f.isGroup) SheetItem("duplicate", !ro) { controller.launch { masks.duplicate(f.id, sheet.from) } }
                 // P3d 2a: tree rows know their group: wrap, group together, remove from any group
                 val g = sheet.group
                 if (g != null) {
-                    SheetItem("wrap in group", !ro) { controller.launch { masks.wrapInGroup(g, f.id) } }
-                    SheetItem("group together…", !ro && (form(g)?.members?.size ?: 0) > 1) { masks.openSheet(MaskSheet.Together(g, f.id)) }
+                    SheetItem(AppText.t("wrap in group"), !ro) { controller.launch { masks.wrapInGroup(g, f.id) } }
+                    SheetItem(AppText.t("group together…"), !ro && (form(g)?.members?.size ?: 0) > 1) { masks.openSheet(MaskSheet.Together(g, f.id)) }
                 }
-                if (sheet.from != null) SheetItem("remove from this group", !ro) { controller.launch { masks.detach(f.id, sheet.from) } }
-                else if (g != null) SheetItem("remove from this group", !ro) { controller.launch { masks.removeFrom(g, f.id) } }
-                SheetItem("delete shape", !ro && f.rootOf == null) { masks.openSheet(MaskSheet.Delete(f.id)) }
+                if (sheet.from != null) SheetItem(AppText.t("remove from this group"), !ro) { controller.launch { masks.detach(f.id, sheet.from) } }
+                else if (g != null) SheetItem(AppText.t("remove from this group"), !ro) { controller.launch { masks.removeFrom(g, f.id) } }
+                SheetItem(AppText.t("delete shape"), !ro && f.rootOf == null) { masks.openSheet(MaskSheet.Delete(f.id)) }
             }
         }
         is MaskSheet.Rename -> {
             val f = form(sheet.id) ?: return
-            TextEntrySheet("rename ${Masks.shapeLabel(f)}", "name of this shape", f.name, number = false, onClose = close) { text ->
-                if (text.isBlank()) "a shape needs a name" else { controller.launch { masks.rename(f.id, text) }; null }
+            TextEntrySheet(stringResource(R.string.msk_rename, Masks.shapeLabel(f)), AppText.t("name of this shape"), f.name, number = false, onClose = close) { text ->
+                if (text.isBlank()) AppText.t("a shape needs a name") else { controller.launch { masks.rename(f.id, text) }; null }
             }
         }
         is MaskSheet.UseIn -> {
             val f = form(sheet.id) ?: return
-            Sheet("use ${Masks.shapeLabel(f)} in", close, maxW) {
+            Sheet(stringResource(R.string.msk_use_in, Masks.shapeLabel(f)), close, maxW) {
                 for (m in masks.blendingModules()) {
                     val inIt = m.key in f.users
                     SheetItem(fullName(m) + if (inIt) " · uses it" else "", enabled = !ro && !inIt, selected = inIt) {
@@ -613,7 +616,7 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
         is MaskSheet.Operator, is MaskSheet.Together -> MaskTreeSheets(controller, ms, sheet, maxW, ro)
         is MaskSheet.Delete -> {
             val f = form(sheet.id) ?: return
-            Sheet("delete \"${Masks.shapeLabel(f)}\" everywhere?", close, maxW) {
+            Sheet(stringResource(R.string.msk_delete_everywhere, Masks.shapeLabel(f)), close, maxW) {
                 SheetItem("delete", !ro) { controller.launch { masks.delete(f.id) } }
                 SheetItem("cancel", true, onClick = close)
             }

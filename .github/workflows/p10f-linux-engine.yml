@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Brief P10f: darktable's engine with AI for Linux servers (amd64 and arm64), packed as a relocatable tarball
+# (tools/pack-engine-linux.sh) with the worker program dtb_worker, tested (C65 with models) on the runner and inside
+# a python:3.12-slim container (the base of LightPhotoLibrary's image), and published as the release
+# engine-linux-<darktable 8>-<hash> (tools/ci/linux-engine-tag.sh). Logs: the run's artifacts.
+name: p10f-linux-engine
+
+on:
+  push:
+    branches: [p10f-linux-engine]
+    paths: ["engine/**", "tools/build-engine-linux.sh", "tools/fetch-onnxruntime.sh", "tools/pack-engine-linux.sh",
+            "tools/ci/linux-engine-tag.sh", "tools/p10a-fetch-models.sh", ".github/workflows/p10f-linux-engine.yml"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the tarballs as release files (when the tests pass)"
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: p10f-linux-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.t.outputs.LINUX_ENGINE_TAG }}
+      dt_commit: ${{ steps.t.outputs.DT_COMMIT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: t
+        run: set -o pipefail; tools/ci/linux-engine-tag.sh | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    needs: tag
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+            cc: gcc
+            cxx: g++
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            # GCC on aarch64 stops at common/bilateral.c: "GCC does not currently support mixed size types for 'simd'
+            # functions", a warning without an option (-Wno-openmp-simd does not silence it) that darktable's -Werror
+            # makes fatal (run 47683803247). Clang (with LLVM's OpenMP) builds darktable on aarch64.
+            cc: clang
+            cxx: clang++
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    permissions:
+      contents: write   # the release files
+    env:
+      DTA_WORK: /home/runner/dta-work
+      DTA_AI: "1"
+      TAG: ${{ needs.tag.outputs.tag }}
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore Linux build
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /home/runner/darktable
+            /home/runner/dt-linux
+            /home/runner/dta-work/engine-build-linux-ai
+            /home/runner/dta-work/onnxruntime-linux-${{ matrix.arch }}
+          key: p10f-dt-linux-${{ matrix.arch }}-${{ matrix.cc }}-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh') }}
+
+      - name: Build darktable with USE_AI, the bridge and dtb_worker
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/ci-out
+          echo "cache hit: ${{ steps.cache.outputs.cache-hit }}, $(nproc) cores, $(uname -m)" | tee /tmp/ci-out/build.log
+          ok=0
+          for i in 1 2 3; do
+            if timeout 900 tools/build-engine-linux.sh --deps-only >> /tmp/ci-out/build.log 2>&1; then ok=1; break; fi
+            echo "package install attempt $i failed" | tee -a /tmp/ci-out/build.log; sleep 30
+          done
+          [ "$ok" = 1 ] || { tail -n 40 /tmp/ci-out/build.log; exit 1; }
+          sudo apt-get install -y -qq --no-install-recommends file >/dev/null
+          [ "$CC" = clang ] && sudo apt-get install -y -qq --no-install-recommends clang libomp-dev >/dev/null
+          # darktable's tree and build come from the cache when the pin and the scripts are unchanged: then only the
+          # bridge and dtb_worker are compiled again
+          [ "${{ steps.cache.outputs.cache-hit }}" = true ] || tools/fetch-darktable.sh /home/runner/darktable
+          start=$(date +%s)
+          rm -rf /home/runner/dt-linux/bridge-build/CMakeCache.txt
+          NO_APT=1 tools/build-engine-linux.sh /home/runner/darktable /home/runner/dt-linux 2>&1 | tail -n 80 | tee -a /tmp/ci-out/build.log
+          echo "build seconds $(( $(date +%s) - start ))" | tee -a /tmp/ci-out/build.log
+          ls -l /home/runner/dt-linux/lib/darktable/libonnxruntime.so /home/runner/dt-linux/bridge-build/dtb_worker | tee -a /tmp/ci-out/build.log
+
+      - name: Save Linux build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /home/runner/darktable
+            /home/runner/dt-linux
+            /home/runner/dta-work/engine-build-linux-ai
+            /home/runner/dta-work/onnxruntime-linux-${{ matrix.arch }}
+          key: p10f-dt-linux-${{ matrix.arch }}-${{ matrix.cc }}-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh') }}
+
+      - name: Pack the tarball
+        run: |
+          set -o pipefail
+          tools/pack-engine-linux.sh /home/runner/dt-linux /home/runner/pack "$TAG" 2>&1 | tee /tmp/ci-out/pack.log
+          cp /home/runner/pack/engine-linux-${{ matrix.arch }}-report.txt /tmp/ci-out/
+
+      - name: Models and test images
+        run: |
+          set -o pipefail
+          tools/p10a-fetch-models.sh /home/runner/models-all | tee /tmp/ci-out/models.txt
+          mkdir -p /home/runner/models
+          for m in denoise-nind rawdenoise-nind upscale-realplksr; do ln -sf /home/runner/models-all/$m.dtmodel /home/runner/models/; done
+          ok=0
+          for i in 1 2 3; do
+            if tools/engine-test/fetch-paths.sh /home/runner/dtt images/mire1.cr2 0001-exposure/exposure.xmp images/xtransIV.raf \
+                 0146-lens-metadata-xtransIV-modversion-7/lens-metadata-xtransIV-modversion-7.xmp images/hlrecovery.arw \
+                 0179-spektrafilm/spektrafilm.xmp > /tmp/ci-out/fetch.log 2>&1; then ok=1; break; fi
+            rm -rf /home/runner/dtt; sleep 10
+          done
+          [ "$ok" = 1 ] || { tail -20 /tmp/ci-out/fetch.log; exit 1; }
+
+      - name: Test C65 (dtb_worker, with models)
+        id: c65
+        run: |
+          set +e
+          DTB_TEST_AI_MODELS=/home/runner/models engine/tests/run_tests.sh /home/runner/dt-linux/bridge-build /home/runner/dt-linux \
+            /home/runner/dtt /home/runner/c65 C65 > /tmp/ci-out/run_tests.log 2>&1
+          rc=$?
+          cat /home/runner/c65/summary.txt | tee /tmp/ci-out/C65-summary.txt
+          for c in cr2 raf arw; do cp /home/runner/c65/$c/C65.log /tmp/ci-out/C65-$c.log 2>/dev/null; echo "== $c"; cat /home/runner/c65/$c/C65.log 2>/dev/null | cut -c1-1500; done
+          tail -n 30 /tmp/ci-out/run_tests.log
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+
+      - name: The tarball in python:3.12-slim (LightPhotoLibrary's base image)
+        id: docker
+        run: |
+          set +e
+          mkdir -p /home/runner/slim && cp /home/runner/dtt/images/mire1.cr2 /home/runner/dtt/0001-exposure/exposure.xmp /home/runner/slim/
+          cat > /home/runner/slim/run.sh <<'SH'
+          set -e
+          mkdir -p /opt && tar -C /opt -xzf /pack/engine-linux-$(uname -m).tar.gz
+          E=/opt/engine-linux-$(uname -m)
+          cat /etc/os-release | head -2; ldd --version | head -1
+          echo '{"task":"info"}' | $E/bin/dtb-worker --work /tmp/w | head -c 600; echo
+          echo '{"task":"export","options":{"format":"jpeg","quality":90,"max_width":1920,"max_height":1920},"items":[{"id":1,"raw":"/t/mire1.cr2","xmp":"/t/exposure.xmp","out":"/t/out.jpg"}]}' \
+            | $E/bin/dtb-worker --work /tmp/w
+          ls -l /t/out.jpg
+          echo "{\"task\":\"install\",\"files\":[\"/m/rawdenoise-nind.dtmodel\"]}" | $E/bin/dtb-worker --work /tmp/w --models /tmp/models | tail -2 | cut -c1-300
+          echo '{"task":"rawdenoise","items":[{"id":2,"raw":"/t/mire1.cr2","xmp":"/t/exposure.xmp","out_dir":"/t"}]}' \
+            | $E/bin/dtb-worker --work /tmp/w --models /tmp/models | grep -v '"progress"'
+          ls -l /t/mire1_raw-denoise.dng
+          SH
+          docker run --rm -v /home/runner/pack:/pack:ro -v /home/runner/slim:/t -v /home/runner/models-all:/m:ro \
+            python:3.12-slim sh /t/run.sh > /tmp/ci-out/slim.log 2>&1
+          rc=$?
+          tail -n 30 /tmp/ci-out/slim.log
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p10f-${{ matrix.arch }}-logs
+          path: /tmp/ci-out
+          retention-days: 30
+
+      - name: Verdict
+        run: |
+          echo "C65 rc ${{ steps.c65.outputs.rc }}, python:3.12-slim rc ${{ steps.docker.outputs.rc }}"
+          [ "${{ steps.c65.outputs.rc }}" = 0 ] && [ "${{ steps.docker.outputs.rc }}" = 0 ]
+
+      - name: Publish release files
+        if: github.event_name == 'push' || inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /home/runner/pack
+          gh release view -R "$GITHUB_REPOSITORY" "$TAG" >/dev/null 2>&1 || \
+            gh release create -R "$GITHUB_REPOSITORY" "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
+              --notes "darktable engine for Linux servers (amd64, arm64) with darktable's AI (ONNX Runtime), the bridge and dtb_worker, built from commit $GITHUB_SHA. Relocatable: unpack anywhere, run bin/dtb-worker. Needs glibc 2.39 or newer. Brief P10f. Not an official darktable release." || true
+          gh release upload -R "$GITHUB_REPOSITORY" "$TAG" engine-linux-${{ matrix.arch }}.tar.gz \
+            engine-linux-${{ matrix.arch }}.tar.gz.sha256 engine-linux-${{ matrix.arch }}-report.txt --clobber

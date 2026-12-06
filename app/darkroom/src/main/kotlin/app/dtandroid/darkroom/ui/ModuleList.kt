@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,8 +65,8 @@ fun GroupTabs(controller: DarkroomController, s: DarkroomState) {
         DtTabRow(tabs, s.group, { controller.selectGroup(it) }, DtTheme.sizes.groupTabs, Modifier.weight(1f)) { tab, sel ->
             val col = if (sel && s.search.isEmpty() && s.forceShow == null) DtTheme.colors.textBright else DtTheme.colors.textDim
             when (tab) {
-                GroupTab.Active -> TabFace(DtIcon.Power, "active", "active modules", col)
-                GroupTab.Quick -> TabFace(DtIcon.QuickAccess, "quick", "quick access panel", col)
+                GroupTab.Active -> TabFace(DtIcon.Power, AppText.t("active"), "active modules", col)
+                GroupTab.Quick -> TabFace(DtIcon.QuickAccess, AppText.t("quick"), "quick access panel", col)
                 is GroupTab.Group -> s.layout.groups.getOrNull(tab.index)?.let { g ->
                     TabFace(groupIcon(g.icon), Dt10n.tr(g.name), "group ${g.name}", col)
                 }
@@ -101,7 +102,7 @@ internal fun SearchLine(controller: DarkroomController, s: DarkroomState) {
     ) {
         DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
         Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
-            if (s.search.isEmpty()) DtText("search modules by name or tag", DtTheme.type.label, c.textMuted)
+            if (s.search.isEmpty()) DtText(AppText.t("search modules by name or tag"), DtTheme.type.label, c.textMuted)
             BasicTextField(
                 value = s.search,
                 onValueChange = { controller.setSearch(it) },

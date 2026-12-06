@@ -361,12 +361,11 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
     Note(stringResource(R.string.settings_problem_note))
     // brief P10a: darktable's AI features, a measurement only (no interface for them yet)
     a.onAiBench?.let { run ->
-        SubHeading("AI benchmark (experimental)")
-        Note("Measures darktable's AI features on this phone: object mask, denoise, upscale, raw denoise. The first run gets " +
-            "darktable's four default models (about 340 MB) into the app's storage. It takes several minutes and the phone may get warm.")
+        SubHeading(AppText.t("AI benchmark (experimental)"))
+        Note(AppText.t("Measures darktable's AI features on this phone: object mask, denoise, upscale, raw denoise. The first run gets darktable's four default models (about 340 MB) into the app's storage. It takes several minutes and the phone may get warm."))
         Buttons {
-            DtTextButton("run AI benchmark", run, enabled = !ui.aiBenchBusy)
-            DtTextButton("copy result", a.onCopyAiBench, enabled = ui.aiBench != null && !ui.aiBenchBusy)
+            DtTextButton(AppText.t("run AI benchmark"), run, enabled = !ui.aiBenchBusy)
+            DtTextButton(AppText.t("copy result"), a.onCopyAiBench, enabled = ui.aiBench != null && !ui.aiBenchBusy)
         }
         ui.aiBench?.let {
             DtText(it, DtTheme.type.small, DtTheme.colors.text,

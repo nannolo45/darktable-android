@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui.l1
 
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -46,7 +47,7 @@ private class FileRow(val icon: DtIcon, val label: String, val value: String?, v
 
 /** Brief P8b section 5: the export screen's settings in a few words ("JPEG · 2048", "PNG · original"). */
 internal fun exportSummary(e: ExportSettings): String =
-    e.format.json.uppercase() + " · " + if (e.size.longEdge > 0) "${e.size.longEdge}" else "original"
+    e.format.json.uppercase() + " · " + if (e.size.longEdge > 0) "${e.size.longEdge}" else AppText.t("original")
 
 /**
  * Brief P8b section 5, mockup "B · split by meaning": in l1 the top bar's ⋮ is the **file** menu (what is done with
@@ -65,20 +66,20 @@ internal fun BoxScope.L1FileMenu(controller: DarkroomController, s: DarkroomStat
     val photo = s.info != null
     val sections = listOf(
         "LightPhotoLibrary" to listOfNotNull(
-            hostRow(HostKind.SYNC, DtIcon.Sync, "sync now"),
-            hostRow(HostKind.OPEN_IN_LPL, DtIcon.PhotoLibrary, "open in LightPhotoLibrary"),
+            hostRow(HostKind.SYNC, DtIcon.Sync, AppText.t("sync now")),
+            hostRow(HostKind.OPEN_IN_LPL, DtIcon.PhotoLibrary, AppText.t("open in LightPhotoLibrary")),
         ),
-        "share & save" to listOfNotNull(
-            FileRow(DtIcon.Export, "export…", exportSummary(export), photo) { controller.exports.open() },
-            hostRow(HostKind.SHARE, DtIcon.Share, "share…"),
-            hostRow(HostKind.JPEG_FILE, DtIcon.SaveFile, "JPEG to a file…"),
-            hostRow(HostKind.SAVE_XMP, DtIcon.Sidecar, "save XMP…"),
+        AppText.t("share & save") to listOfNotNull(
+            FileRow(DtIcon.Export, AppText.t("export…"), exportSummary(export), photo) { controller.exports.open() },
+            hostRow(HostKind.SHARE, DtIcon.Share, AppText.t("share…")),
+            hostRow(HostKind.JPEG_FILE, DtIcon.SaveFile, AppText.t("JPEG to a file…")),
+            hostRow(HostKind.SAVE_XMP, DtIcon.Sidecar, AppText.t("save XMP…")),
         ) + actions.filter { it.kind == HostKind.OTHER && it.shown() }.map { a -> FileRow(DtIcon.More, a.label, a.value(), a.enabled) { onClose(); a.run() } },
-        "this file" to listOf(
+        AppText.t("this file") to listOf(
             FileRow(DtIcon.Versions, "versions", s.versionRows.size.takeIf { it > 0 }?.toString(), photo && s.versionsAvailable) {
                 controller.launch { openVersions() }
             },
-            FileRow(DtIcon.Info, "image information", null, true) {
+            FileRow(DtIcon.Info, AppText.t("image information"), null, true) {
                 onClose()
                 L1Model.openPage(controller, controller.state.value, controller.l1, L1Page.INFO)
             },

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
@@ -33,12 +35,12 @@ fun ColumnScope.CopyPasteItems(controller: DarkroomController, s: DarkroomState,
     val writable = s.info != null && s.readOnlyReason == null
     val has = cp.clipboard != null
     val p = controller.copyPaste
-    SheetItem("copy history", enabled = writable) { onDone(); controller.launch { p.copy() } }
-    SheetItem("selective copy…", enabled = writable) { onDone(); controller.launch { p.openCopySheet() } }
-    SheetItem("paste history", enabled = writable && has) { onDone(); controller.launch { p.paste() } }
-    SheetItem("selective paste…", enabled = writable && has) { onDone(); controller.launch { p.openPasteSheet() } }
-    SheetItem("paste onto photos…", enabled = has && s.series.items.size > 1 && cp.job?.running != true) { onDone(); p.choosePhotos() }
-    SheetItem("paste mode · ${cp.mode.json}", enabled = true) {
+    SheetItem(stringResource(R.string.cp_copy_history), enabled = writable) { onDone(); controller.launch { p.copy() } }
+    SheetItem(stringResource(R.string.cp_sel_copy_dots), enabled = writable) { onDone(); controller.launch { p.openCopySheet() } }
+    SheetItem(stringResource(R.string.cp_paste_history), enabled = writable && has) { onDone(); controller.launch { p.paste() } }
+    SheetItem(stringResource(R.string.cp_sel_paste_dots), enabled = writable && has) { onDone(); controller.launch { p.openPasteSheet() } }
+    SheetItem(stringResource(R.string.cp_paste_onto_dots), enabled = has && s.series.items.size > 1 && cp.job?.running != true) { onDone(); p.choosePhotos() }
+    SheetItem(stringResource(R.string.cp_paste_mode, cp.mode.json), enabled = true) {
         p.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND)
     }
 }
@@ -74,20 +76,20 @@ fun BoxScope.CopyPasteOverlaysFor(controller: DarkroomController) {
 @Composable
 private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: androidx.compose.ui.unit.Dp?) {
     val c = DtTheme.colors
-    Sheet(if (sheet.paste) "selective paste" else "selective copy", { p.closeSheet() }, maxW) {
+    Sheet(if (sheet.paste) stringResource(R.string.cp_sel_paste) else stringResource(R.string.cp_sel_copy), { p.closeSheet() }, maxW) {
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            DtTextButton("select all", { p.selectAll(true) })
-            DtTextButton("select none", { p.selectAll(false) })
+            DtTextButton(stringResource(R.string.cp_select_all), { p.selectAll(true) })
+            DtTextButton(stringResource(R.string.cp_select_none), { p.selectAll(false) })
         }
         for (l in sheet.lines) {
-            val extras = listOfNotNull("off".takeIf { !l.item.enabled }, "mask".takeIf { l.item.mask }, "unsafe to copy".takeIf { !l.item.safe })
+            val extras = listOfNotNull(stringResource(R.string.cp_off).takeIf { !l.item.enabled }, stringResource(R.string.cp_mask).takeIf { l.item.mask }, stringResource(R.string.cp_unsafe).takeIf { !l.item.safe })
             val label = l.item.name + if (extras.isEmpty()) "" else " · " + extras.joinToString(" · ")
             ToggleControl(label, l.checked, enabled = true) { p.toggle(l.item.num) }
             // desktop's "reset" column: paste the module with its default parameters
             if (l.checked) ToggleControl("    reset its parameters", l.reset, enabled = true) { p.toggleReset(l.item.num) }
         }
-        if (!sheet.paste) ToggleControl("module order (${sheet.moduleOrder})", sheet.copyModuleOrder, enabled = true) { p.toggleModuleOrder() }
-        if (sheet.lines.isEmpty()) DtText("this photo's history is empty", DtTheme.type.label, c.textMuted)
+        if (!sheet.paste) ToggleControl(stringResource(R.string.cp_module_order, sheet.moduleOrder), sheet.copyModuleOrder, enabled = true) { p.toggleModuleOrder() }
+        if (sheet.lines.isEmpty()) DtText(stringResource(R.string.cp_empty), DtTheme.type.label, c.textMuted)
         val any = sheet.lines.any { it.checked }
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton("cancel", { p.closeSheet() })
@@ -104,15 +106,15 @@ private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: andro
 @Composable
 private fun BoxScope.ChoosePhotos(p: CopyPaste, s: DarkroomState, chosen: Set<Int>, maxW: androidx.compose.ui.unit.Dp?) {
     val cp by p.state.collectAsState()
-    Sheet("paste onto photos", { p.closeChoice() }, maxW) {
-        DtText("mode: ${cp.mode.json}", DtTheme.type.label, DtTheme.colors.textMuted)
+    Sheet(stringResource(R.string.cp_paste_onto), { p.closeChoice() }, maxW) {
+        DtText(stringResource(R.string.cp_mode, cp.mode.json), DtTheme.type.label, DtTheme.colors.textMuted)
         for ((i, item) in s.series.items.withIndex()) {
             val open = i == s.index && s.info != null
-            ToggleControl(if (open) "${item.fileName} · open: use \"paste history\"" else item.fileName, i in chosen, enabled = !open) { p.togglePhoto(i) }
+            ToggleControl(if (open) stringResource(R.string.cp_open_use, item.fileName) else item.fileName, i in chosen, enabled = !open) { p.togglePhoto(i) }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton("cancel", { p.closeChoice() })
-            DtTextButton("paste onto ${chosen.size}", { p.pasteOntoChosen() }, enabled = chosen.isNotEmpty())
+            DtTextButton(stringResource(R.string.cp_paste_onto_n, chosen.size), { p.pasteOntoChosen() }, enabled = chosen.isNotEmpty())
         }
     }
 }

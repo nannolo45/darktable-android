@@ -32,7 +32,8 @@ AI=(-DUSE_AI=OFF)
 BRIDGE_AI=()
 if [ "${DTA_AI:-1}" = 1 ]; then
   BUILD="$BUILD-ai"
-  eval "$("$(dirname "$0")/fetch-onnxruntime.sh" linux-x86_64 "${DTA_WORK:-$PWD/_dta-work}/onnxruntime-linux-x86_64" | grep '^ORT_')"
+  ORT_PLATFORM=linux-$(uname -m)   # brief P10f: x86_64 or aarch64 (the server engine for arm64)
+  eval "$("$(dirname "$0")/fetch-onnxruntime.sh" "$ORT_PLATFORM" "${DTA_WORK:-$PWD/_dta-work}/onnxruntime-$ORT_PLATFORM" | grep '^ORT_')"
   AI=(-DUSE_AI=ON -DUSE_AI_DOWNLOAD=ON -DONNXRUNTIME_OFFLINE=ON
       -D_ORT_HEADER="$ORT_INCLUDE" -D_ORT_LIBRARY="$ORT_LIBRARY")
   BRIDGE_AI=(-DDTB_ORT_INCLUDE="$ORT_INCLUDE")

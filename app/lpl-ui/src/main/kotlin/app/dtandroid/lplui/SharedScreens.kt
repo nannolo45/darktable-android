@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.lplui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -85,19 +87,19 @@ object SharedUi {
     fun banner(v: SharedView): String? {
         // brief P6j: while an update runs or waits, the banner says how far it is
         v.progress?.let { p ->
-            return if (p.waiting) "Styles, presets and layouts: waiting for LightPhotoLibrary · ${p.done} of ${p.total} done"
-            else "Updating styles, presets and layouts · ${minOf(p.done + 1, p.total)} of ${p.total}"
+            return if (p.waiting) AppText.or(R.string.shr_waiting, "Styles, presets and layouts: waiting for LightPhotoLibrary · %1\$s of %2\$s done", p.done, p.total)
+            else AppText.or(R.string.shr_updating, "Updating styles, presets and layouts · %1\$s of %2\$s", minOf(p.done + 1, p.total), p.total)
         }
         val n = v.waiting.size
-        if (n == 0) return v.lastUpdate?.let { "Styles, presets and layouts updated: $it" }
-        val from = v.devices.let { d -> if (d.size <= 2) d.joinToString(" and ") else "${d[0]}, ${d[1]} and ${d.size - 2} more" }
-        return "$n ${if (n == 1) "update" else "updates"} to styles, presets and layouts from $from"
+        if (n == 0) return v.lastUpdate?.let { AppText.or(R.string.shr_updated, "Styles, presets and layouts updated: %1\$s", it) }
+        val from = v.devices.let { d -> if (d.size <= 2) d.joinToString(" " + AppText.t("and") + " ") else AppText.or(R.string.shr_from_two, "%1\$s, %2\$s and %3\$s more", d[0], d[1], d.size - 2) }
+        return AppText.pluralOr(R.plurals.shr_updates_from, n, "%d update to styles, presets and layouts from", "%d updates to styles, presets and layouts from") + " " + from
     }
 
     fun group(k: SharedKind) = when (k) {
-        SharedKind.STYLE -> "Styles"
-        SharedKind.PRESET -> "Presets"
-        SharedKind.LAYOUT -> "Module layouts"
+        SharedKind.STYLE -> AppText.t("Styles")
+        SharedKind.PRESET -> AppText.t("Presets")
+        SharedKind.LAYOUT -> AppText.t("Module layouts")
     }
 
     /** "26 Nov" (the compact line of the review sheet) */
@@ -152,22 +154,22 @@ object SharedUi {
     /** A line's detail ("new · Desktop · 26 Nov") and, for conflicts and deletions, the words that open their dialog. */
     fun detail(r: SharedRow, review: Review): Pair<String, String?> {
         val m = r.meta
-        val device = m.deviceName.ifEmpty { "another device" }
+        val device = m.deviceName.ifEmpty { AppText.t("another device") }
         val day = day(m.changedAt)
         return when (r.change) {
-            SharedRow.Change.NEW -> "new · $device · $day" to null
-            SharedRow.Change.CHANGED -> "changed · $device · $day" to null
-            SharedRow.Change.CONFLICT -> "changed on $device · $day" + (conflictChoice(review.conflicts[m.id])?.let { " · $it" } ?: "") to "changed here too ›"
-            SharedRow.Change.DELETED -> "deleted on $device · $day" +
-                (review.deletions[m.id]?.let { if (it) " · delete here too" else " · keep on this phone" } ?: "") to "Decide ›"
-            SharedRow.Change.UNUSABLE -> "needs a newer darktable" to null
+            SharedRow.Change.NEW -> AppText.or(R.string.shr_new, "new · %1\$s · %2\$s", device, day) to null
+            SharedRow.Change.CHANGED -> AppText.or(R.string.shr_changed, "changed · %1\$s · %2\$s", device, day) to null
+            SharedRow.Change.CONFLICT -> AppText.or(R.string.shr_conflict, "changed on %1\$s · %2\$s", device, day) + (conflictChoice(review.conflicts[m.id])?.let { " · $it" } ?: "") to AppText.t("changed here too ›")
+            SharedRow.Change.DELETED -> AppText.or(R.string.shr_deleted, "deleted on %1\$s · %2\$s", device, day) +
+                (review.deletions[m.id]?.let { if (it) " · " + AppText.t("delete here too") else " · " + AppText.t("keep on this phone") } ?: "") to AppText.t("Decide ›")
+            SharedRow.Change.UNUSABLE -> AppText.t("needs a newer darktable") to null
         }
     }
 
     fun conflictChoice(c: String?) = when (c) {
-        "mine" -> "keep this phone's"
-        "theirs" -> "take the other"
-        "both" -> "keep both"
+        "mine" -> AppText.t("keep this phone's")
+        "theirs" -> AppText.t("take the other")
+        "both" -> AppText.t("keep both")
         else -> null
     }
 }
@@ -187,7 +189,7 @@ fun SharedBanner(text: String, onReview: (() -> Unit)?, progress: SharedProgress
     ) {
         Box(Modifier.size(DtTheme.sizes.versionDot).clip(CircleShape).background(if (onReview != null) c.syncWaiting else c.syncDone))
         DtText(text, DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 3)
-        onReview?.let { DtTextButton("Review", it) }
+        onReview?.let { DtTextButton(AppText.t("Review"), it) }
         onDismiss?.let { DtTextButton("OK", it) }
     }
     progress?.let { ProgressLine(it.fraction, Modifier.semantics { contentDescription = "shared update progress ${it.done} of ${it.total}" }) }
@@ -299,7 +301,7 @@ private fun GroupHeading(label: String, rows: List<SharedRow>, review: SharedUi.
             DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.rotate(if (open) NO_TURN else QUARTER_TURN))
             DtText(label, DtTheme.type.body, c.textStrong, Modifier.padding(start = DtTheme.space.xs))
             DtText("${rows.size}", DtTheme.type.small, c.textMuted, Modifier.padding(start = DtTheme.space.s).weight(1f))
-            if (need > 0) DtText("$need need a choice", DtTheme.type.small, c.text, Modifier.padding(start = DtTheme.space.s))
+            if (need > 0) DtText(stringResource(R.string.shr_need_choice, need), DtTheme.type.small, c.text, Modifier.padding(start = DtTheme.space.s))
         }
     }
 }
@@ -323,20 +325,20 @@ fun BoxScope.SharedReviewSheet(
     val groups = SharedUi.groups(review.rows)
     var open by remember { mutableStateOf(if (review.rows.size > SharedUi.COLLAPSE_ABOVE) emptySet() else groups.map { it.first }.toSet()) }
     val p = review.progress
-    Sheet("Updates from LightPhotoLibrary", onLater, DtTheme.sizes.formMaxWidth, scroll = false, footer = {
+    Sheet(AppText.t("Updates from LightPhotoLibrary"), onLater, DtTheme.sizes.formMaxWidth, scroll = false, footer = {
         review.error?.let { DtText(it, DtTheme.type.label, DtTheme.colors.text, Modifier.padding(top = DtTheme.space.s), maxLines = 4) }
         if (p != null) {
             // brief P6j: "Updating 37 of 216", the item under way; it goes on when the sheet is hidden or the app leaves the screen
             BatchProgress(p.words, p.fraction, Modifier.padding(top = DtTheme.space.s), step = p.current)
-            DtText(if (p.waiting) "It goes on by itself when LightPhotoLibrary answers." else "It goes on if you hide this or leave the app.",
+            DtText(if (p.waiting) AppText.t("It goes on by itself when LightPhotoLibrary answers.") else AppText.t("It goes on if you hide this or leave the app."),
                 DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.xs), maxLines = 2)
-        } else DtText("Nothing changes on this phone before Update.", DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.m), maxLines = 2)
+        } else DtText(AppText.t("Nothing changes on this phone before Update."), DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.m), maxLines = 2)
         Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.m), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s, Alignment.End)) {
-            if (review.busy) DtTextButton("Hide", onLater) else DtTextButton("Later", onLater)
-            DtTextButton(if (review.busy) "Updating…" else "Update ${review.count}", onUpdate, enabled = !review.busy && review.count > 0)
+            if (review.busy) DtTextButton(AppText.t("Hide"), onLater) else DtTextButton(AppText.t("Later"), onLater)
+            DtTextButton(if (review.busy) AppText.t("Updating…") else stringResource(R.string.shr_update_n, review.count), onUpdate, enabled = !review.busy && review.count > 0)
         }
     }) {
-        if (review.rows.isEmpty()) DtText("Nothing waits.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.m))
+        if (review.rows.isEmpty()) DtText(AppText.t("Nothing waits."), DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.m))
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = DtTheme.sizes.sheetMaxHeight)) {
             for ((label, rows) in groups) {
                 val isOpen = label in open
@@ -371,10 +373,10 @@ fun BoxScope.SharedConflictDialog(
     onClose: () -> Unit,
 ) {
     val m = row.meta
-    val device = m.deviceName.ifEmpty { "the other device" }
+    val device = m.deviceName.ifEmpty { AppText.t("the other device") }
     val phoneDeleted = row.conflict?.deleted == true
     Sheet(m.key.name, onClose, DtTheme.sizes.formMaxWidth) {
-        DtText("Changed on two devices since the last update.", DtTheme.type.label, DtTheme.colors.text, maxLines = 2)
+        DtText(AppText.t("Changed on two devices since the last update."), DtTheme.type.label, DtTheme.colors.text, maxLines = 2)
         SheetSection(phoneName)
         DtText((if (phoneDeleted) "deleted" else "changed") + " · " + SharedUi.time(row.conflict?.changedAt ?: 0.0), DtTheme.type.label, DtTheme.colors.text)
         SheetSection(device)
@@ -393,7 +395,7 @@ fun BoxScope.SharedConflictDialog(
             horizontalArrangement = Arrangement.spacedBy(DtTheme.space.l),
         ) {
             CheckBox(sameForOthers)
-            DtText("Same choice for the other conflicts in this update ($others)", DtTheme.type.label, DtTheme.colors.text, Modifier.weight(1f), maxLines = 2)
+            DtText(stringResource(R.string.shr_same_choice, others), DtTheme.type.label, DtTheme.colors.text, Modifier.weight(1f), maxLines = 2)
         }
     }
 }
@@ -403,11 +405,11 @@ fun BoxScope.SharedConflictDialog(
 fun BoxScope.SharedDeletionDialog(row: SharedRow, onDelete: () -> Unit, onKeep: () -> Unit, onLater: () -> Unit) {
     val m = row.meta
     Sheet(m.key.name, onLater, DtTheme.sizes.formMaxWidth) {
-        DtText("Deleted on ${m.deviceName.ifEmpty { "another device" }} · ${SharedUi.time(m.changedAt)}", DtTheme.type.label, DtTheme.colors.text, maxLines = 2)
-        SheetItem("Delete here too", true, onClick = onDelete)
-        SheetItem("Keep on this phone", true, onClick = onKeep)
-        SheetItem("Decide later", true, onClick = onLater)
-        DtText("A kept item stays on this phone only; it is not offered again. If you change it later, it comes back on the other devices.",
+        DtText(AppText.or(R.string.shr_deleted_on, "Deleted on %1\$s · %2\$s", m.deviceName.ifEmpty { AppText.t("another device") }, SharedUi.time(m.changedAt)), DtTheme.type.label, DtTheme.colors.text, maxLines = 2)
+        SheetItem(AppText.t("Delete here too"), true, onClick = onDelete)
+        SheetItem(AppText.t("Keep on this phone"), true, onClick = onKeep)
+        SheetItem(AppText.t("Decide later"), true, onClick = onLater)
+        DtText(AppText.t("A kept item stays on this phone only; it is not offered again. If you change it later, it comes back on the other devices."),
             DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.s), maxLines = 4)
     }
 }
@@ -426,31 +428,30 @@ fun SharedSettingsSection(
 ) {
     val c = DtTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.panel, vertical = DtTheme.space.xs)) {
-        PanelHeading("styles, presets and module layouts")
-        ToggleControl("Share through LightPhotoLibrary", values.on, enabled = true) { onChange(values.copy(on = !values.on)) }
-        ToggleControl("Styles", values.styles, enabled = values.on) { onChange(values.copy(styles = !values.styles)) }
-        ToggleControl("Your presets", values.presets, enabled = values.on) { onChange(values.copy(presets = !values.presets)) }
-        ToggleControl("Module layouts", values.layouts, enabled = values.on) { onChange(values.copy(layouts = !values.layouts)) }
-        SheetSection("Same item changed on two devices")
-        SheetItem("Ask me (default)", values.on, selected = values.policy == SharedPolicy.ASK) { onChange(values.copy(policy = SharedPolicy.ASK)) }
-        SheetItem("Newest wins", values.on, selected = values.policy == SharedPolicy.NEWEST) { onChange(values.copy(policy = SharedPolicy.NEWEST)) }
-        SheetSection("Now")
+        PanelHeading(AppText.t("styles, presets and module layouts"))
+        ToggleControl(AppText.t("Share through LightPhotoLibrary"), values.on, enabled = true) { onChange(values.copy(on = !values.on)) }
+        ToggleControl(AppText.t("Styles"), values.styles, enabled = values.on) { onChange(values.copy(styles = !values.styles)) }
+        ToggleControl(AppText.t("Your presets"), values.presets, enabled = values.on) { onChange(values.copy(presets = !values.presets)) }
+        ToggleControl(AppText.t("Module layouts"), values.layouts, enabled = values.on) { onChange(values.copy(layouts = !values.layouts)) }
+        SheetSection(AppText.t("Same item changed on two devices"))
+        SheetItem(AppText.t("Ask me (default)"), values.on, selected = values.policy == SharedPolicy.ASK) { onChange(values.copy(policy = SharedPolicy.ASK)) }
+        SheetItem(AppText.t("Newest wins"), values.on, selected = values.policy == SharedPolicy.NEWEST) { onChange(values.copy(policy = SharedPolicy.NEWEST)) }
+        SheetSection(AppText.t("Now"))
         val now = when {
-            !values.on -> "Sharing is off: nothing is sent or offered. Import by hand still works."
-            serverKnowsSharing == false -> "This LightPhotoLibrary does not share styles, presets and layouts yet."
-            view == null || view.checkedAt <= 0 -> "Not checked yet."
-            else -> "${view.waiting.size} waiting · checked ${SharedUi.time(view.checkedAt)}"
+            !values.on -> AppText.t("Sharing is off: nothing is sent or offered. Import by hand still works.")
+            serverKnowsSharing == false -> AppText.t("This LightPhotoLibrary does not share styles, presets and layouts yet.")
+            view == null || view.checkedAt <= 0 -> AppText.t("Not checked yet.")
+            else -> AppText.or(R.string.shr_waiting_checked, "%1\$s waiting · checked %2\$s", view.waiting.size, SharedUi.time(view.checkedAt))
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s)) {
             DtText(now, DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 3)
-            if (values.on && view != null && view.rows.isNotEmpty()) DtTextButton("Review", onReview)
+            if (values.on && view != null && view.rows.isNotEmpty()) DtTextButton(AppText.t("Review"), onReview)
         }
         view?.error?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 3) }
-        SheetSection("Sent from this phone")
+        SheetSection(AppText.t("Sent from this phone"))
         val sent = view?.sent.orEmpty()
-        if (sent.isEmpty()) DtText("Nothing yet.", DtTheme.type.small, c.textMuted)
+        if (sent.isEmpty()) DtText(AppText.t("Nothing yet."), DtTheme.type.small, c.textMuted)
         for (s in sent.take(8)) DtText("${s.name} · ${SharedUi.group(s.kind).lowercase()} · ${s.what} · ${SharedUi.time(s.at)}", DtTheme.type.small, c.textMuted)
-        DtText("Styles (.dtstyle) and presets (.dtpreset) can still be imported by hand in the darkroom's styles and presets menus; " +
-            "module layouts in the layout editor.", DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s), maxLines = 4)
+        DtText(AppText.t("Styles (.dtstyle) and presets (.dtpreset) can still be imported by hand in the darkroom's styles and presets menus; module layouts in the layout editor."), DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s), maxLines = 4)
     }
 }

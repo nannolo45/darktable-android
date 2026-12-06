@@ -401,9 +401,19 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     DTB_AI_MODELS_DIR="$D/ai-models" \
       drv C64 p10bobject "P10b object mask: encode, tap, removing tap, commit as paths into exposure's mask (one undo step), XMP round trip"
   fi
-  if [ -n "$ONLY" ] && want C65 && [ "$C" = cr2 ]; then
+  if [ -n "$ONLY" ] && want C66 && [ "$C" = cr2 ]; then
     DTB_AI_MODELS_DIR="$D/ai-models" \
-      drv C65 p10bdenoise "P10b RGB denoise: TIFF of the export, imported and grouped; cancel mid-run writes nothing"
+      drv C66 p10bdenoise "P10b RGB denoise: TIFF of the export, imported and grouped; cancel mid-run writes nothing"
+  fi
+  # brief P10f: dtb_worker, the engine as a server's worker (export vs darktable-cli, progress, names, stop;
+  # with DTB_TEST_AI_MODELS also raw denoise -> DNG, denoise, upscale); runs only when C65 is named
+  if [ -n "$ONLY" ] && want C65; then
+    if DTB_CLI="$CLI" python3 -I "$HERE/worker_test.py" "$BRIDGE_BUILD/dtb_worker" "$DT_PREFIX" "$D/worker" "$RAW" "$XMP" \
+         "$D/cli.png" "$CLASS" ${DTB_TEST_AI_MODELS:-} > "$D/C65.log" 2>&1; then
+      pass C65 "$C" "dtb_worker: $(grep -c '^PASS' "$D/C65.log") checks passed; $(grep '^NUMBERS' "$D/C65.log" | cut -c1-400)"
+    else
+      fail C65 "$C" "dtb_worker: $(grep '^FAIL' "$D/C65.log" | tr '\n' ';' | cut -c1-600) (see $D/C65.log)"
+    fi
   fi
   if want C13; then
     drv C13 defedit "the default edit equals the bridge's reopened XMP of it"

@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.darkroom.ProvideAppText
+import app.dtandroid.schema.Dt10n
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,6 +63,7 @@ private class ExportList(val title: String, val entries: List<String>, val chose
 
 @Composable
 fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tablet: Boolean) {
+    ProvideAppText()
     val ex = controller.exports
     val set by ex.settings.collectAsState()
     val job by ex.job.collectAsState()
@@ -82,26 +88,26 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
             DtTopBar {
                 DtIconButton(DtIcon.Back, "Back", c.text, close, iconSize = DtTheme.sizes.iconLarge)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
-                    DtText("export", DtTheme.type.title, c.textStrong)
+                    DtText(Dt10n.tr("export"), DtTheme.type.title, c.textStrong)
                     DtText(listOf(s.current?.fileName ?: "", seriesLine(s)).filter { it.isNotEmpty() }.joinToString(" · "),
                         DtTheme.type.small, c.textMuted, middle = true)
                 }
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                PanelHeading("storage options")
+                PanelHeading(Dt10n.tr("storage options"))
                 Column(Modifier.padding(horizontal = DtTheme.space.page)) {
                     // brief P3i: LightPhotoLibrary is on offer only for a photo of a server that receives exports; else greyed, with the reason
                     val delivery = ex.delivery
                     val offerTick by (delivery?.lplOfferChanges ?: emptyFlow()).collectAsState(0)
-                    val offer = if (offerTick >= 0) delivery?.lplOffer(s.current) ?: LplOffer.Unavailable("this build cannot send to LightPhotoLibrary") else LplOffer.Available
+                    val offer = if (offerTick >= 0) delivery?.lplOffer(s.current) ?: LplOffer.Unavailable(AppText.get(R.string.exp_no_lpl)) else LplOffer.Available
                     // brief P9a: without the LightPhotoLibrary bridge the destination is not listed; a remembered choice of it falls back
                     val hidden = offer is LplOffer.Hidden
                     val targets = ExportTarget.entries.filter { !hidden || it != ExportTarget.LPL }
                     LaunchedEffect(hidden, set.target) { if (hidden && set.target == ExportTarget.LPL) ex.set { it.copy(target = ExportTarget.entries.first { t -> t != ExportTarget.LPL }) } }
                     val lplReason = (offer as? LplOffer.Unavailable)?.reason
                     val off = targets.indices.filter { targets[it] == ExportTarget.LPL && lplReason != null }.toSet()
-                    ListControl("target storage", set.target.label, !running) {
-                        list = ExportList("target storage", targets.map { it.label }, targets.indexOf(set.target), off) { i -> ex.set { it.copy(target = targets[i]) } }
+                    ListControl(Dt10n.tr("target storage"), set.target.label, !running) {
+                        list = ExportList(Dt10n.tr("target storage"), targets.map { it.label }, targets.indexOf(set.target), off) { i -> ex.set { it.copy(target = targets[i]) } }
                     }
                     val scopes = ExportScope.entries
                     val scopeLabel = { sc: ExportScope -> if (sc == ExportScope.SERIES) "${sc.label} ($seriesSize)" else sc.label }
@@ -109,29 +115,29 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                         list = ExportList("images", scopes.map(scopeLabel), scopes.indexOf(set.scope)) { i -> ex.set { it.copy(scope = scopes[i]) } }
                     }
                     if (set.scope == ExportScope.SERIES && seriesSize > 1 && s.info != null)
-                        ControlNote("The open photo is saved and reopened; its undo steps are cleared.")
+                        ControlNote(stringResource(R.string.exp_reopen_note))
                     ControlNote(set.target.note)
-                    if (lplReason != null) ControlNote("LightPhotoLibrary is not on offer: $lplReason")
+                    if (lplReason != null) ControlNote(stringResource(R.string.exp_lpl_not_offered, lplReason))
                 }
-                PanelHeading("format options")
+                PanelHeading(Dt10n.tr("format options"))
                 Column(Modifier.padding(horizontal = DtTheme.space.page)) {
                     val formats = ExportFormat.entries
-                    ListControl("file format", ExportSettings.formatLabel(set.format), !running) {
-                        list = ExportList("file format", formats.map { ExportSettings.formatLabel(it) }, formats.indexOf(set.format)) { i -> ex.set { it.withFormat(formats[i]) } }
+                    ListControl(Dt10n.tr("file format"), ExportSettings.formatLabel(set.format), !running) {
+                        list = ExportList(Dt10n.tr("file format"), formats.map { ExportSettings.formatLabel(it) }, formats.indexOf(set.format)) { i -> ex.set { it.withFormat(formats[i]) } }
                     }
                     val depths = ExportSettings.bitDepths(set.format)
-                    if (depths.size > 1) ListControl("bit depth", "${set.bitDepth} bit", !running) {
-                        list = ExportList("bit depth", depths.map { "$it bit" }, depths.indexOf(set.bitDepth)) { i -> ex.set { it.copy(bitDepth = depths[i]) } }
+                    if (depths.size > 1) ListControl(Dt10n.tr("bit depth"), "${set.bitDepth} bit", !running) {
+                        list = ExportList(Dt10n.tr("bit depth"), depths.map { "$it bit" }, depths.indexOf(set.bitDepth)) { i -> ex.set { it.copy(bitDepth = depths[i]) } }
                     }
                     if (set.lossy) QualitySlider(set.quality, !running) { q -> ex.set { it.withQuality(q) } }
                 }
-                PanelHeading("global options")
+                PanelHeading(Dt10n.tr("global options"))
                 Column(Modifier.padding(horizontal = DtTheme.space.page)) {
                     val sizes = ExportSize.entries
-                    ListControl("set size", set.size.label, !running) {
-                        list = ExportList("set size", sizes.map { it.label }, sizes.indexOf(set.size)) { i -> ex.set { it.copy(size = sizes[i]) } }
+                    ListControl(Dt10n.tr("set size"), set.size.label, !running) {
+                        list = ExportList(Dt10n.tr("set size"), sizes.map { it.label }, sizes.indexOf(set.size)) { i -> ex.set { it.copy(size = sizes[i]) } }
                     }
-                    ToggleControl("high quality resampling", set.highQuality, !running) { ex.set { it.copy(highQuality = !it.highQuality) } }
+                    ToggleControl(Dt10n.tr("high quality resampling"), set.highQuality, !running) { ex.set { it.copy(highQuality = !it.highQuality) } }
                     val profiles = listOf(ExportProfile.IMAGE, ExportProfile.SRGB, ExportProfile.ADOBERGB, ExportProfile.DISPLAYP3)
                     ListControl("profile", ExportSettings.profileLabel(set.profile), !running) {
                         list = ExportList("profile", profiles.map { ExportSettings.profileLabel(it) }, profiles.indexOf(set.profile)) { i -> ex.set { it.copy(profile = profiles[i]) } }
@@ -142,10 +148,10 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
             val count = if (set.scope == ExportScope.SERIES && seriesSize > 1) seriesSize else 1
             val ended = job?.let { !it.running } == true
             val label = when {
-                running -> "exporting…"
-                ended -> "export again"
-                count > 1 -> "export $count images"
-                else -> "export"
+                running -> stringResource(R.string.exp_running)
+                ended -> stringResource(R.string.exp_again)
+                count > 1 -> stringResource(R.string.exp_n_images, count)
+                else -> Dt10n.tr("export")
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
                 val blocked = set.target == ExportTarget.LPL && ex.delivery?.lplOffer(s.current) is LplOffer.Unavailable

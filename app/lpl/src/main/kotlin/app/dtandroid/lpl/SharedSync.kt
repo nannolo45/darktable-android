@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.lpl
 
+import app.dtandroid.sidecars.UiWords
+
 import app.dtandroid.sidecars.atomicWrite
 import app.dtandroid.sidecars.readWhole
 import kotlinx.coroutines.Dispatchers
@@ -151,7 +153,7 @@ data class SharedView(
 ) {
     val waiting: List<SharedRow> get() = rows.filter { it.waits }
     /** the devices the waiting changes come from, in the order first seen */
-    val devices: List<String> get() = waiting.map { it.meta.deviceName.ifEmpty { "another device" } }.distinct()
+    val devices: List<String> get() = waiting.map { it.meta.deviceName.ifEmpty { UiWords.t("another device") } }.distinct()
 }
 
 /**
@@ -162,7 +164,7 @@ data class SharedProgress(val done: Int, val total: Int, val current: String? = 
     val fraction: Float get() = if (total <= 0) 0f else (done.toFloat() / total).coerceIn(0f, 1f)
 
     /** "Updating 37 of 216", or "Waiting for LightPhotoLibrary · 36 of 216 done" */
-    val words: String get() = if (waiting) "Waiting for LightPhotoLibrary · $done of $total done" else "Updating ${minOf(done + 1, total)} of $total"
+    val words: String get() = if (waiting) UiWords.tf("Waiting for LightPhotoLibrary · %d of %d done", done, total) else UiWords.tf("Updating %d of %d", minOf(done + 1, total), total)
 }
 
 /** The user's answers in the review sheet: items to take in, deletions (true = delete here too, false = keep), conflicts (`mine`, `theirs`, `both`). */
@@ -715,7 +717,7 @@ class SharedSync(
         }
     }
 
-    private fun errorText(e: Exception) = (e as? LplException)?.userText ?: "styles, presets or layouts could not be read or written here: ${e.message}"
+    private fun errorText(e: Exception) = (e as? LplException)?.userText ?: UiWords.tf("styles, presets or layouts could not be read or written here: %s", e.message)
 
     /** Forget the "after an update" line. */
     fun dismissSummary(o: ServerOrigin) {

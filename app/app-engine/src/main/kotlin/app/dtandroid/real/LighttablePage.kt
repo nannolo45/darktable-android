@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.AppText
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -99,8 +101,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         app.dtandroid.darkroom.ui.LplLine(
             l.text,
             when (l.action) {
-                LplLineAction.ENTER_PASSWORD -> app.dtandroid.darkroom.HostAction("enter password", enabled = l.actionEnabled) { vm.lpl.showServerForm() }
-                LplLineAction.SYNC_NOW -> app.dtandroid.darkroom.HostAction("sync now", enabled = l.actionEnabled) { Lpl.host.syncAll() }
+                LplLineAction.ENTER_PASSWORD -> app.dtandroid.darkroom.HostAction(AppText.t("enter password"), enabled = l.actionEnabled) { vm.lpl.showServerForm() }
+                LplLineAction.SYNC_NOW -> app.dtandroid.darkroom.HostAction(AppText.t("sync now"), enabled = l.actionEnabled) { Lpl.host.syncAll() }
             },
             l.state,
         ).copy(incoming = lpl.incoming, outgoing = lpl.outgoing, notSynced = lpl.notSynced)
@@ -127,7 +129,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     fun delete(list: List<LibraryImage>, anyway: Boolean) {
         deleteLeft = null
         scope.launch {
-            message = "delete…"
+            message = AppText.t("delete…")
             val r = AppLibrary.delete(list, evenUnsynced = anyway)
             vm.forgetLibraryPhotos(r.deleted)
             message = null
@@ -158,7 +160,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         values = values, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
         lplWaiting = lplWaiting, lplSynced = if (!bridge) emptySet() else all.filter { it.source is PhotoSourceKind.Lpl && it.key !in lplWaiting }.map { it.key }.toSet(),
         message = (listOfNotNull(lib.note) + copied.messages).joinToString(" · ").ifEmpty { null },
-        busy = batch?.label ?: importing?.takeIf { it.running }?.label ?: cp.job?.label ?: copied.busy ?: message ?: if (lib.scanning) "scanning…" else null,
+        busy = batch?.label ?: importing?.takeIf { it.running }?.label ?: cp.job?.label ?: copied.busy ?: message ?: if (lib.scanning) AppText.t("scanning…") else null,
         stoppable = batch?.running == true || cp.job?.running == true || importing?.running == true,
         styles = sp.styles.orEmpty().map { it.name }, styleMode = sp.prefs.mode.json,
         attachedTags = tags, tagSuggestions = recentTags, metadata = metadata,
@@ -253,7 +255,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
             Lpl.host.syncNow(u.map { AppLibrary.item(it) })
             deleteLeft = null
             syncThenDelete = u
-            snack = "syncing ${app.dtandroid.darkroom.ui.photos(u.size)} · you'll be asked to delete when done"
+            snack = AppText.get(R.string.lp_syncing_snack, app.dtandroid.darkroom.ui.photos(u.size))
         },
         onDeleteResultDismiss = { deleteLeft = null; syncThenDelete = emptyList() },
         onDeleteAgain = { deleteLeft?.left?.map { it.photo }?.let { delete(it, anyway = false) } },

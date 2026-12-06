@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.darkroom.AppText
+import app.dtandroid.schema.Dt10n
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +40,7 @@ fun HistoryRows(controller: DarkroomController, s: DarkroomState) {
     for (n in items.size downTo 0) {
         val item = items.getOrNull(n - 1)
         val sel = n == s.history.end
-        val name = if (item == null) "original" else {
+        val name = if (item == null) Dt10n.tr("original") else {
             val base = names[item.op to item.priority] ?: item.name
             if (item.instanceName.isEmpty()) base else "$base ${item.instanceName}"
         }
@@ -70,7 +74,7 @@ fun HistoryActions(controller: DarkroomController, s: DarkroomState, withUndo: B
             DtIconButton(DtIcon.Undo, "undo", c.textStrong, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } })
             DtIconButton(DtIcon.Redo, "redo", c.textStrong, enabled = s.undo.canRedo, onClick = { controller.launch { redo() } })
         }
-        DtTextButton("compress history stack", { controller.launch { historyCompress() } }, Modifier.weight(1f), enabled = !s.readOnly)
+        DtTextButton(AppText.t("compress history stack"), { controller.launch { historyCompress() } }, Modifier.weight(1f), enabled = !s.readOnly)
     }
 }
 
@@ -90,9 +94,9 @@ fun SnapshotsSection(controller: DarkroomController, s: DarkroomState) {
                 .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2),
             verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair),
         ) {
-            DtTextButton("take snapshot", { controller.launch { takeSnapshot() } }, Modifier.fillMaxWidth(),
+            DtTextButton(Dt10n.tr("take snapshot"), { controller.launch { takeSnapshot() } }, Modifier.fillMaxWidth(),
                 enabled = s.info != null && !snaps.full)
-            if (snaps.list.isEmpty()) DtText("No snapshots yet.", DtTheme.type.body, c.textMuted, Modifier.padding(vertical = DtTheme.space.s2))
+            if (snaps.list.isEmpty()) DtText(stringResource(R.string.hist_no_snaps), DtTheme.type.body, c.textMuted, Modifier.padding(vertical = DtTheme.space.s2))
             for (sn in snaps.list) {
                 val sel = sn.id == snaps.selected
                 Row(
@@ -117,8 +121,8 @@ fun SnapshotsSection(controller: DarkroomController, s: DarkroomState) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
                 ) {
-                    DtTextButton(if (snaps.split.vertical) "divider: vertical" else "divider: horizontal", { controller.rotateSplit() }, Modifier.weight(1f))
-                    DtTextButton("switch sides", { controller.switchSplitSides() }, Modifier.weight(1f))
+                    DtTextButton(if (snaps.split.vertical) stringResource(R.string.hist_divider_v) else stringResource(R.string.hist_divider_h), { controller.rotateSplit() }, Modifier.weight(1f))
+                    DtTextButton(stringResource(R.string.hist_switch_sides), { controller.switchSplitSides() }, Modifier.weight(1f))
                 }
             }
         }

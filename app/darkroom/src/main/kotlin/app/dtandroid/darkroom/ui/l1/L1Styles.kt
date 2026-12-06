@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui.l1
 
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -98,7 +99,7 @@ private fun StylesGrid(controller: DarkroomController, s: DarkroomState, files: 
                 .semantics { contentDescription = "styles grid" },
             verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
         ) {
-            if (styles == null) DtText(if (sp.loading) "reading styles…" else "no styles yet", DtTheme.type.label, DtTheme.colors.textMuted)
+            if (styles == null) DtText(if (sp.loading) AppText.t("reading styles…") else AppText.t("no styles yet"), DtTheme.type.label, DtTheme.colors.textMuted)
             for (row in entries.chunked(cols)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
                 for (e in row) when (e) {
                     is L1StyleEntry.Folder -> FolderTile(e, Modifier.weight(1f)) { controller.l1.setStylesFolder(e.path) }
@@ -107,10 +108,10 @@ private fun StylesGrid(controller: DarkroomController, s: DarkroomState, files: 
                 }
                 repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
-            if (styles != null && entries.isEmpty()) DtText("no style matches", DtTheme.type.label, DtTheme.colors.textMuted)
+            if (styles != null && entries.isEmpty()) DtText(AppText.t("no style matches"), DtTheme.type.label, DtTheme.colors.textMuted)
             Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-                DtTextButton("create style…", { controller.stylesPresets.setPage(SpPage.StyleCreate) }, Modifier.weight(1f), enabled = s.info != null, compact = true)
-                if (files != null) DtTextButton("import…", { files.pickImport() }, compact = true)
+                DtTextButton(AppText.t("create style…"), { controller.stylesPresets.setPage(SpPage.StyleCreate) }, Modifier.weight(1f), enabled = s.info != null, compact = true)
+                if (files != null) DtTextButton(AppText.t("import…"), { files.pickImport() }, compact = true)
             }
         }
     }

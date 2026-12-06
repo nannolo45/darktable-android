@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -66,9 +69,9 @@ fun PerspectivePanel(ctx: PanelContext) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         StructureButton("rectangle", DtIcon.PerspectiveRectangle, st?.rectangleOn == true, !ro && st != null, Modifier.weight(1f),
             onTap = { menu = null; scope.launch { perspective.structure("rectangle") } }, onLong = null)
-        StructureButton("find lines", DtIcon.PerspectiveFindLines, st?.linesFoundOn == true, !ro && st != null, Modifier.weight(1f),
+        StructureButton(AppText.t("find lines"), DtIcon.PerspectiveFindLines, st?.linesFoundOn == true, !ro && st != null, Modifier.weight(1f),
             onTap = { menu = null; scope.launch { perspective.structure("lines_found") } }, onLong = { menu = if (menu == "find") null else "find" })
-        StructureButton("draw lines", DtIcon.PerspectiveDrawLines, st?.drawnOn == true, !ro && st != null, Modifier.weight(1f),
+        StructureButton(AppText.t("draw lines"), DtIcon.PerspectiveDrawLines, st?.drawnOn == true, !ro && st != null, Modifier.weight(1f),
             onTap = { menu = null; scope.launch { perspective.structure("drawn") } }, onLong = null)
     }
     if (menu == "find") Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
@@ -94,19 +97,19 @@ fun PerspectivePanel(ctx: PanelContext) {
     }
     if (st != null && st.method != "none") {
         val hint = when (st.method) {
-            "rectangle" -> "drag the four corners onto something that is a rectangle in reality, then tap a fit button"
-            "drawn" -> "drag along an edge to draw a line; drag an end to move it; long-press a line to delete it"
-            else -> "tap a line to use it, long-press to leave it out; ${st.vertical} vertical and ${st.horizontal} horizontal lines used"
+            "rectangle" -> AppText.t("drag the four corners onto something that is a rectangle in reality, then tap a fit button")
+            "drawn" -> AppText.t("drag along an edge to draw a line; drag an end to move it; long-press a line to delete it")
+            else -> stringResource(R.string.psp_tap_line, st.vertical, st.horizontal)
         }
         DtText(hint, DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1).semantics { contentDescription = "structure: $hint" }, maxLines = 3)
         if (st.method == "lines_found" || st.method == "drawn")
-            ToggleControl("select by area (drag a box; long-press first to leave lines out)", u.areaMode, !ro) { ps.toggleAreaMode() }
+            ToggleControl(AppText.t("select by area (drag a box; long-press first to leave lines out)"), u.areaMode, !ro) { ps.toggleAreaMode() }
     }
-    ToggleControl("show guides", u.showGuides, true) { ps.toggleGuides() }
+    ToggleControl(AppText.t("show guides"), u.showGuides, true) { ps.toggleGuides() }
     (u.note ?: st?.message)?.let {
         DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.s1).semantics { contentDescription = "perspective note: $it" }, maxLines = 3)
     }
-    DtText("set by fit, or by hand", DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s2, bottom = sp.hair))
+    DtText(AppText.t("set by fit, or by hand"), DtTheme.type.label, c.textStrong, Modifier.padding(top = sp.s2, bottom = sp.hair))
 }
 
 @Composable

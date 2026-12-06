@@ -58,7 +58,7 @@
  *   stylecancel                 C60: P8b, a style tried on in a cancelled history group leaves no trace
  *   p9cgraphs                   C61: P9c, see dtb_test_p9c.c
  *   p10aai                      C62: P10a, see dtb_test_p10a.c
- *   p10bjobs p10bobject p10bdenoise  C63 C64 C65: P10b, see dtb_test_p10b.c
+ *   p10bjobs p10bobject p10bdenoise  C63 C64 C66: P10b, see dtb_test_p10b.c
  *   memory                         C34: P4a, see dtb_test_p4a.c
  *   exportprog                     C27: P3g export progress and cancel, see dtb_test_p3g.c
  *   snaphist                       C28: P3h render of another history position, see dtb_test_p3h.c

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.schema.Dt10n
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +80,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
         Column(Modifier.fillMaxSize()) {
             DtTopBar {
                 DtIconButton(DtIcon.Back, "close manage module layouts", c.text, { controller.launch { closeLayoutEditor() } }, iconSize = DtTheme.sizes.iconLarge)
-                DtTopBarTitle("manage module layouts")
+                DtTopBarTitle(Dt10n.tr("manage module layouts"))
             }
             Divider()
             Column(
@@ -95,34 +98,34 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                         DtTextButton("new", { ed.ask(Dialog.LayoutName(NameAction.NEW, ed.defaultName(NameAction.NEW))) }, Modifier.weight(1f))
                     }
                     if (files != null) Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
-                        DtTextButton("import…", { files.pickImport() }, Modifier.weight(1f))
-                        DtTextButton("export…", { scope.launch { val (n, b) = ed.export(); files.export(n, b) } }, Modifier.weight(1f), enabled = !ro)
+                        DtTextButton(stringResource(R.string.lay_import), { files.pickImport() }, Modifier.weight(1f))
+                        DtTextButton(stringResource(R.string.lay_export), { scope.launch { val (n, b) = ed.export(); files.export(n, b) } }, Modifier.weight(1f), enabled = !ro)
                     }
-                    if (ro) Note("this is a built-in read-only preset. duplicate it if you want to make changes")
+                    if (ro) Note(stringResource(R.string.lay_builtin_note))
                     s.message?.let { Note(it) }
 
                     // ---- options
-                    ToggleControl("show search line", s.layout.showSearch, !ro) { ed.setShowSearch(!s.layout.showSearch) }
-                    ToggleControl("show quick access panel", s.layout.quickAccessShown, !ro) { ed.setQuickAccessShown(!s.layout.quickAccessShown) }
-                    ToggleControl("show all history modules in active group", s.layout.fullActive, !ro) { ed.setFullActive(!s.layout.fullActive) }
+                    ToggleControl(Dt10n.tr("show search line"), s.layout.showSearch, !ro) { ed.setShowSearch(!s.layout.showSearch) }
+                    ToggleControl(Dt10n.tr("show quick access panel"), s.layout.quickAccessShown, !ro) { ed.setQuickAccessShown(!s.layout.quickAccessShown) }
+                    ToggleControl(stringResource(R.string.lay_show_all_hist), s.layout.fullActive, !ro) { ed.setFullActive(!s.layout.fullActive) }
                     ListControl("workflow", s.workflow, enabled = true) { ed.ask(Dialog.Workflow) }
-                    Note("darktable's preference \"auto-apply pixel workflow defaults\" (processing): it chooses the variants of the built-in layouts.")
+                    Note(stringResource(R.string.lay_workflow_note))
 
                     // ---- quick access
                     if (s.layout.quickAccessShown || s.layout.quickAccess.isNotEmpty()) {
-                        HeadingWithButton("quick access", if (ro) null else ("add widget to the quick access panel" to { ed.ask(Dialog.AddWidget) }))
-                        if (!s.layout.quickAccessShown) Note("the quick access panel is not shown in this layout; its widgets are kept")
+                        HeadingWithButton(Dt10n.tr("quick access"), if (ro) null else (stringResource(R.string.lay_add_widget) to { ed.ask(Dialog.AddWidget) }))
+                        if (!s.layout.quickAccessShown) Note(stringResource(R.string.lay_qa_hidden))
                         for (e in ed.quickEntries(s.layout)) {
                             EntryRow(
                                 "${e.module?.name ?: e.op} · ${e.label}",
-                                if (e.mapped) null else "not available in the app: ${e.reason}",
+                                if (e.mapped) null else stringResource(R.string.lay_not_available, e.reason ?: ""),
                                 if (ro) null else ({ ed.removeWidget(e.id) }), "remove this widget",
                             )
                         }
                     }
 
                     // ---- groups
-                    HeadingWithButton("module groups", if (ro) null else ("add group" to { ed.addGroup() }))
+                    HeadingWithButton(Dt10n.tr("module groups"), if (ro) null else (stringResource(R.string.lay_add_group) to { ed.addGroup() }))
                     s.layout.groups.forEachIndexed { i, g ->
                         Column(Modifier.fillMaxWidth().padding(top = sp.s2).background(c.panel)) {
                             Row(Modifier.fillMaxWidth().background(c.header), verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +135,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                                         .clickable(enabled = !ro, role = Role.Button) { ed.ask(Dialog.GroupName(i)) }
                                         .semantics { contentDescription = "group name ${g.name}" },
                                     contentAlignment = Alignment.CenterStart,
-                                ) { DtText(g.name.ifEmpty { "(no name)" }, DtTheme.type.body, c.textStrong) }
+                                ) { DtText(g.name.ifEmpty { stringResource(R.string.lay_no_name) }, DtTheme.type.body, c.textStrong) }
                                 if (!ro) {
                                     DtIconButton(DtIcon.MoveUp, "move group up", c.text, { ed.moveGroup(i, up = true) }, enabled = i > 0)
                                     DtIconButton(DtIcon.MoveDown, "move group down", c.text, { ed.moveGroup(i, up = false) }, enabled = i < s.layout.groups.lastIndex)
@@ -141,7 +144,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                             }
                             Column(Modifier.fillMaxWidth().padding(horizontal = sp.s2)) {
                                 for ((op, name) in ed.groupModules(i)) {
-                                    EntryRow(name ?: op, if (name == null) "not a module of this darktable version; kept" else null,
+                                    EntryRow(name ?: op, if (name == null) stringResource(R.string.lay_not_module) else null,
                                         if (ro) null else ({ ed.removeModule(i, op) }), "remove this module")
                                 }
                                 if (!ro) Box(
@@ -150,7 +153,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         DtIconImage(DtIcon.Add, null, c.text, DtTheme.sizes.icon)
-                                        DtText("add module to the group", DtTheme.type.label, c.text, Modifier.padding(start = sp.s2))
+                                        DtText(Dt10n.tr("add module to the group"), DtTheme.type.label, c.text, Modifier.padding(start = sp.s2))
                                     }
                                 }
                             }
@@ -209,18 +212,18 @@ private fun BoxScope.EditorDialogs(controller: DarkroomController, ed: LayoutEdi
         Dialog.ChooseLayout -> Sheet("preset", close, maxW) {
             for (l in s.layouts) SheetItem(l.name, enabled = true, selected = l.name == s.name) { controller.launch { ed.select(l.name) } }
         }
-        Dialog.Workflow -> Sheet("auto-apply pixel workflow defaults", close, maxW) {
+        Dialog.Workflow -> Sheet(stringResource(R.string.lay_workflow_title), close, maxW) {
             for (w in ed.workflows) SheetItem(w, enabled = true, selected = w == s.workflow) { controller.launch { ed.setWorkflow(w); ed.ask(null) } }
         }
-        Dialog.ConfirmDelete -> Sheet("delete preset?", close, maxW) {
-            DtText("do you really want to delete the preset `${s.name}'?", DtTheme.type.body, DtTheme.colors.text,
+        Dialog.ConfirmDelete -> Sheet(stringResource(R.string.lay_delete_q), close, maxW) {
+            DtText(stringResource(R.string.lay_delete_really, s.name), DtTheme.type.body, DtTheme.colors.text,
                 Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
             SheetItem("delete", enabled = true) { controller.launch { ed.delete() } }
             SheetItem("cancel", enabled = true, onClick = close)
         }
         is Dialog.LayoutName -> TextEntrySheet(
-            when (d.action) { NameAction.NEW -> "new layout"; NameAction.DUPLICATE -> "duplicate layout"; NameAction.RENAME -> "rename layout" },
-            "new preset name", d.initial, number = false, onClose = close,
+            when (d.action) { NameAction.NEW -> stringResource(R.string.lay_new); NameAction.DUPLICATE -> stringResource(R.string.lay_duplicate); NameAction.RENAME -> stringResource(R.string.lay_rename) },
+            stringResource(R.string.lay_new_name), d.initial, number = false, onClose = close,
         ) { text ->
             val problem = ed.nameProblem(text)
             if (problem != null) problem else {
@@ -228,10 +231,10 @@ private fun BoxScope.EditorDialogs(controller: DarkroomController, ed: LayoutEdi
                 null
             }
         }
-        is Dialog.GroupName -> TextEntrySheet("group name", "group name", s.layout.groups.getOrNull(d.index)?.name ?: "", number = false, onClose = close) { text ->
+        is Dialog.GroupName -> TextEntrySheet(Dt10n.tr("group name"), Dt10n.tr("group name"), s.layout.groups.getOrNull(d.index)?.name ?: "", number = false, onClose = close) { text ->
             ed.renameGroup(d.index, text) ?: run { ed.ask(null); null }
         }
-        is Dialog.GroupIcon -> Sheet("group icon", close, maxW) {
+        is Dialog.GroupIcon -> Sheet(Dt10n.tr("group icon"), close, maxW) {
             for (icon in GroupIcons.all) {
                 val sel = s.layout.groups.getOrNull(d.index)?.icon == icon
                 Row(
@@ -239,14 +242,14 @@ private fun BoxScope.EditorDialogs(controller: DarkroomController, ed: LayoutEdi
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     DtIconImage(groupIcon(icon), null, if (sel) DtTheme.colors.textBright else DtTheme.colors.text, DtTheme.sizes.iconLarge)
-                    DtText("$icon icon", DtTheme.type.body, if (sel) DtTheme.colors.textBright else DtTheme.colors.textStrong, Modifier.padding(start = DtTheme.space.s3))
+                    DtText(stringResource(R.string.lay_icon_n, icon), DtTheme.type.body, if (sel) DtTheme.colors.textBright else DtTheme.colors.textStrong, Modifier.padding(start = DtTheme.space.s3))
                 }
             }
         }
         is Dialog.AddModule -> {
             val all = ed.moduleCandidates(d.index)
             PickerSheet(
-                "add module to ${s.layout.groups.getOrNull(d.index)?.name ?: "group"}", close,
+                stringResource(R.string.lay_add_module_to, s.layout.groups.getOrNull(d.index)?.name ?: "group"), close,
                 recommended = all.filter { it.recommended }.map { PickerItem(it.op, it.name, false) },
                 all = all.map { PickerItem(it.op, it.name, false) },
             ) { ed.addModule(d.index, it); ed.ask(null) }
@@ -255,7 +258,7 @@ private fun BoxScope.EditorDialogs(controller: DarkroomController, ed: LayoutEdi
             val present = s.layout.quickAccess.toSet()
             val all = ed.widgetCandidates()
             PickerSheet(
-                "quick access widgets", close,
+                stringResource(R.string.lay_qa_widgets), close,
                 recommended = all.filter { it.recommended }.map { PickerItem(it.id, it.label, it.id in present) },
                 all = all.map { PickerItem(it.id, it.label, it.id in present) },
             ) { id -> if (id in present) ed.removeWidget(id) else ed.addWidget(id) }
@@ -294,10 +297,10 @@ private fun BoxScope.PickerSheet(title: String, onClose: () -> Unit, recommended
             if (rec.isNotEmpty()) {
                 item { Heading("recommended") }
                 items(rec, key = { "r/" + it.id }) { SheetItem(it.label, enabled = true, selected = it.selected) { onPick(it.id) } }
-                item { Heading("all available modules") }
+                item { Heading(stringResource(R.string.lay_all_modules)) }
             }
             items(rest, key = { "a/" + it.id }) { SheetItem(it.label, enabled = true, selected = it.selected) { onPick(it.id) } }
-            if (rest.isEmpty()) item { Note("nothing matches \"$query\"") }
+            if (rest.isEmpty()) item { Note(stringResource(R.string.lay_nothing, query)) }
         }
     }
 }

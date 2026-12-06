@@ -63,6 +63,7 @@ fun DarkroomScreen(
     /** brief P3b: import of .dtstyle and .dtpreset files; null where there is no file picker (tests) */
     importFiles: ImportFiles? = null,
 ) {
+    app.dtandroid.darkroom.ProvideAppText()
     val s by controller.state.collectAsState()
     val live by controller.liveValues.collectAsState()
     // brief P3b: the styles are read in the background once, so the list opens without a wait

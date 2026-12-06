@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -60,7 +61,7 @@ class MainActivity : ComponentActivity() {
     private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri == null) return@registerForActivityResult
         val path = treePath(uri)
-        if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote("this folder cannot be read in place: pick a folder of the phone's storage or a memory card"); return@registerForActivityResult }
+        if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote(AppText.t("this folder cannot be read in place: pick a folder of the phone's storage or a memory card")); return@registerForActivityResult }
         AppLibrary.addFolder(path)
     }
 
@@ -74,7 +75,7 @@ class MainActivity : ComponentActivity() {
 
     /** Brief P8a: Android's page for "all files access" (the app is not on Google Play, PLAN.md 1). */
     fun askAllFilesAccess() {
-        if (android.os.Build.VERSION.SDK_INT < 30) { vm.libraryNote("Android 10 has no \"all files access\": photos are copied into the app"); return }
+        if (android.os.Build.VERSION.SDK_INT < 30) { vm.libraryNote(AppText.t("Android 10 has no \"all files access\": photos are copied into the app")); return }
         val i = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
         try { startActivity(i) } catch (e: ActivityNotFoundException) { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
     }
@@ -86,7 +87,7 @@ class MainActivity : ComponentActivity() {
         updatingPath = null
         if (uri == null) return@registerForActivityResult
         val path = treePath(uri)
-        if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote("this folder cannot be read in place: pick a folder of the phone's storage or a memory card"); return@registerForActivityResult }
+        if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote(AppText.t("this folder cannot be read in place: pick a folder of the phone's storage or a memory card")); return@registerForActivityResult }
         AppLibrary.updatePath(old, path)
     }
 
@@ -119,7 +120,7 @@ class MainActivity : ComponentActivity() {
         AppEngine.scope.launch {
             val files = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> readPicked(uri, app.dtandroid.sidecars.LutPaths.MAX_BYTES.toInt()) } }
             vm.controller.lut3d.import(files, sub)
-            if (files.size < uris.size) vm.controller.lut3d.note("${uris.size - files.size} file(s) could not be read or are larger than 64 MB")
+            if (files.size < uris.size) vm.controller.lut3d.note(AppText.get(R.string.act_lut_unreadable, uris.size - files.size))
         }
     }
 
@@ -143,7 +144,7 @@ class MainActivity : ComponentActivity() {
         pendingLayout = null
         if (uri == null) return@registerForActivityResult
         val ok = runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes) } }.isSuccess
-        vm.controller.layoutEditor.message(if (ok) "exported ${displayName(uri)}" else "the file could not be written")
+        vm.controller.layoutEditor.message(if (ok) AppText.get(R.string.act_exported, displayName(uri)) else AppText.t("the file could not be written"))
     }
 
     private val layoutFiles = object : LayoutFiles {
@@ -222,12 +223,12 @@ class MainActivity : ComponentActivity() {
         })
         val actions = listOf(
             // brief P8b section 5: kinds, values and visibility for the l1 file menu (other skins list them as before)
-            HostAction("sync now", kind = HostKind.SYNC, value = { vm.currentSyncText() }, shown = { currentIsLpl() }) { syncCurrent() },
-            HostAction("open in LightPhotoLibrary", kind = HostKind.OPEN_IN_LPL, shown = { currentIsLpl() }) { openCurrentInLpl() },
-            HostAction("share…", kind = HostKind.SHARE) { sharePhoto() },
+            HostAction(AppText.t("sync now"), kind = HostKind.SYNC, value = { vm.currentSyncText() }, shown = { currentIsLpl() }) { syncCurrent() },
+            HostAction(AppText.t("open in LightPhotoLibrary"), kind = HostKind.OPEN_IN_LPL, shown = { currentIsLpl() }) { openCurrentInLpl() },
+            HostAction(AppText.t("share…"), kind = HostKind.SHARE) { sharePhoto() },
             // brief P3g: "export…" (the export screen) is the darkroom's own menu entry; the JPEG to a chosen file stays
-            HostAction("export JPEG to a file…", kind = HostKind.JPEG_FILE) { exportJpeg.launch(vm.exportName()) },
-            HostAction("save XMP…", kind = HostKind.SAVE_XMP) { saveXmp.launch(vm.xmpName()) },
+            HostAction(AppText.t("export JPEG to a file…"), kind = HostKind.JPEG_FILE) { exportJpeg.launch(vm.exportName()) },
+            HostAction(AppText.t("save XMP…"), kind = HostKind.SAVE_XMP) { saveXmp.launch(vm.xmpName()) },
             // brief P10b: neural restore on the open photo (desktop's module is in the darkroom's panel too)
             HostAction(getString(R.string.aij_menu_raw), shown = { aiOffered(AiJobs.Kind.RAW_DENOISE) }) { neuralCurrent(AiJobs.Kind.RAW_DENOISE) },
             HostAction(getString(R.string.aij_menu_denoise), shown = { aiOffered(AiJobs.Kind.DENOISE) }) { neuralCurrent(AiJobs.Kind.DENOISE) },
@@ -311,7 +312,7 @@ class MainActivity : ComponentActivity() {
     private fun share(text: String) {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
             .putExtra(Intent.EXTRA_SUBJECT, "dt-android problem report")
-        startActivity(Intent.createChooser(i, "share the problem report"))
+        startActivity(Intent.createChooser(i, AppText.t("share the problem report")))
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -384,9 +385,9 @@ class MainActivity : ComponentActivity() {
 
     private fun syncCurrent() {
         val item = vm.controller.state.value.current
-        if (item == null || !Lpl.host.isLpl(item)) { vm.controller.showMessage("this photo is not from LightPhotoLibrary"); return }
+        if (item == null || !Lpl.host.isLpl(item)) { vm.controller.showMessage(AppText.t("this photo is not from LightPhotoLibrary")); return }
         AppEngine.scope.launch {
-            vm.controller.showMessage("syncing…")
+            vm.controller.showMessage(AppText.t("syncing…"))
             vm.controller.showMessage(Lpl.host.syncOne(item))
         }
     }
@@ -396,13 +397,13 @@ class MainActivity : ComponentActivity() {
         vm.shareJpeg { uri ->
             val i = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            startActivity(Intent.createChooser(i, "share the photo"))
+            startActivity(Intent.createChooser(i, AppText.t("share the photo")))
         }
     }
 
     private fun openCurrentInLpl() {
         val address = vm.controller.state.value.current?.let { Lpl.host.webAddress(it) }
-        if (address == null) { vm.controller.showMessage("this photo is not from LightPhotoLibrary"); return }
+        if (address == null) { vm.controller.showMessage(AppText.t("this photo is not from LightPhotoLibrary")); return }
         openInLpl(address)
     }
 
@@ -417,7 +418,7 @@ class MainActivity : ComponentActivity() {
             if (shell.resolveActivity(packageManager) != null) { startActivity(shell); return }
             startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch (e: ActivityNotFoundException) {
-            vm.controller.showMessage("no app on this phone can open ${address.substringBefore("/?")}")
+            vm.controller.showMessage(AppText.get(R.string.act_no_app, address.substringBefore("/?")))
         }
     }
 
