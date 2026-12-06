@@ -150,7 +150,9 @@ target_compile_options(dtbridge PRIVATE ${DT_OPTS} -Wall -Wno-unknown-pragmas)
 target_link_libraries(dtbridge PRIVATE ${DARKTABLE_LIB} PkgConfig::DTB_DEPS PkgConfig::DTB_GTK PkgConfig::DTB_FONTS OpenMP::OpenMP_C m)
 set_target_properties(dtbridge PROPERTIES BUILD_RPATH "${DARKTABLE_LIBDIR}")
 
-# brief P10a: dtb_ai_bench, darktable's AI features from a shell (Linux test build and the Android emulator)
+# the test driver dtb_test (S3 tests); runs on Linux only
+option(DTB_BUILD_TESTS "build the bridge test driver" ON)
+# (after DTB_BUILD_TESTS: its value decides) brief P10a: dtb_ai_bench, darktable's AI features from a shell (Linux test build and the Android emulator)
 option(DTB_BUILD_AI_BENCH "build dtb_ai_bench" OFF)
 if(DTB_BUILD_AI_BENCH OR DTB_BUILD_TESTS)
   add_executable(dtb_ai_bench tests/dtb_ai_bench.c)
@@ -158,8 +160,6 @@ if(DTB_BUILD_AI_BENCH OR DTB_BUILD_TESTS)
   set_target_properties(dtb_ai_bench PROPERTIES BUILD_RPATH "$<TARGET_FILE_DIR:dtbridge>;${DARKTABLE_LIBDIR}")
 endif()
 
-# the test driver dtb_test (S3 tests); runs on Linux only
-option(DTB_BUILD_TESTS "build the bridge test driver" ON)
 if(DTB_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
