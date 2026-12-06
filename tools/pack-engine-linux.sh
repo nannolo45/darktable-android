@@ -69,7 +69,7 @@ exec "$HERE/bin/dtb_worker" --root "$HERE" "$@"
 SH
 chmod +x "$E/bin/dtb-worker"
 
-DT_VERSION=$("$PREFIX/bin/darktable-cli" --version 2>/dev/null | head -1 | sed 's/^this is //; s/ .*//' || true)
+DT_VERSION=$("$PREFIX/bin/darktable-cli" --version 2>/dev/null | awk 'NR==1{print $3}') || DT_VERSION=unknown
 . "$REPO/tools/darktable-pin.sh"
 ORT_V=$(cat "${DTA_WORK:-$PWD/_dta-work}/onnxruntime-linux-$ARCH/VERSION" 2>/dev/null || echo unknown)
 GLIBC=$(ldd --version 2>/dev/null | awk "NR==1{print \$NF}") || GLIBC=unknown
