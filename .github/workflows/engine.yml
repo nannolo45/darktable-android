@@ -12,9 +12,16 @@ on:
         description: "Rebuild even if the release file exists"
         type: boolean
         default: false
+      ai:
+        description: "Brief P10a: build darktable's AI features (USE_AI, ONNX Runtime); release tag ends in -ai"
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       force:
+        type: boolean
+        default: false
+      ai:
         type: boolean
         default: false
     outputs:
@@ -33,6 +40,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: t
+        env:
+          DTA_AI: ${{ inputs.ai && '1' || '0' }}
         run: set -o pipefail; tools/ci/tags.sh | tee -a "$GITHUB_OUTPUT"
 
   android:
@@ -53,6 +62,7 @@ jobs:
       DEPS_TAG: ${{ needs.tag.outputs.deps_tag }}
       ENGINE_TAG: ${{ needs.tag.outputs.engine_tag }}
       ABI: ${{ matrix.abi }}
+      DTA_AI: ${{ inputs.ai && '1' || '0' }}
       DTA_WORK: /home/runner/dta-work
       GH_TOKEN: ${{ github.token }}
     steps:

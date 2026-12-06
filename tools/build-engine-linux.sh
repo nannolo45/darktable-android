@@ -26,10 +26,21 @@ fi
 DT_SRC="$(cd "${1:?usage: build-engine-linux.sh <darktable src> <prefix>}" && pwd)"
 PREFIX="${2:?}"
 BUILD="${DTA_WORK:-$PWD/_dta-work}/engine-build-linux"
+# brief P10a: DTA_AI=1 builds darktable's AI subsystem (USE_AI) against the
+# official prebuilt ONNX Runtime (tools/fetch-onnxruntime.sh). Off by default.
+AI=(-DUSE_AI=OFF)
+BRIDGE_AI=()
+if [ "${DTA_AI:-0}" = 1 ]; then
+  BUILD="$BUILD-ai"
+  eval "$("$(dirname "$0")/fetch-onnxruntime.sh" linux-x86_64 "${DTA_WORK:-$PWD/_dta-work}/onnxruntime-linux-x86_64" | grep '^ORT_')"
+  AI=(-DUSE_AI=ON -DUSE_AI_DOWNLOAD=ON -DONNXRUNTIME_OFFLINE=ON
+      -D_ORT_HEADER="$ORT_INCLUDE" -D_ORT_LIBRARY="$ORT_LIBRARY")
+  BRIDGE_AI=(-DDTB_ORT_INCLUDE="$ORT_INCLUDE")
+fi
 OPTS=(
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PREFIX"
   -DBINARY_PACKAGE_BUILD=ON -DUSE_OPENMP=ON -DUSE_OPENCL=ON
-  -DUSE_LUA=OFF -DUSE_AI=OFF -DUSE_GMIC=OFF -DUSE_CAMERA_SUPPORT=OFF -DUSE_MAP=OFF
+  -DUSE_LUA=OFF "${AI[@]}" -DUSE_GMIC=OFF -DUSE_CAMERA_SUPPORT=OFF -DUSE_MAP=OFF
   -DBUILD_PRINT=OFF -DUSE_COLORD=OFF -DUSE_LIBSECRET=OFF -DUSE_KWALLET=OFF
   -DUSE_PORTMIDI=OFF -DUSE_SDL2=OFF -DUSE_WAYLAND=OFF -DUSE_UNITY=OFF
   -DUSE_GRAPHICSMAGICK=OFF -DUSE_IMAGEMAGICK=OFF -DUSE_OPENJPEG=OFF -DUSE_JXL=OFF
@@ -45,6 +56,6 @@ cmake --install "$BUILD" > /dev/null
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cmake -S "$REPO/engine" -B "$PREFIX/bridge-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DDT_SOURCE_DIR="$DT_SRC" -DDT_BUILD_DIR="$BUILD" -DDT_INSTALL_PREFIX="$PREFIX"
+  -DDT_SOURCE_DIR="$DT_SRC" -DDT_BUILD_DIR="$BUILD" -DDT_INSTALL_PREFIX="$PREFIX" "${BRIDGE_AI[@]}"
 cmake --build "$PREFIX/bridge-build" -j "$(nproc)"
 ls -l "$PREFIX/bridge-build/libdtbridge.so" "$PREFIX/bridge-build/tests/dtb_test"

@@ -73,6 +73,9 @@ data class SettingsUi(
     val message: String? = null,
     /** brief P8b: the modern darkroom's bottom bar (interface group, shown with that skin); null: not offered */
     val l1: app.dtandroid.darkroom.L1Prefs? = null,
+    /** brief P10a: the AI benchmark's progress or result (about group); null: not run yet */
+    val aiBench: String? = null,
+    val aiBenchBusy: Boolean = false,
 )
 
 /** Brief P8a: what the settings page's controls do; the app fills what it offers (an action left null is not shown). */
@@ -105,6 +108,9 @@ class SettingsActions(
     val onLplBridge: (Boolean) -> Unit = {},
     /** brief P9m: settings › interface › language chosen (the app stores it, tells Android and starts the screen again) */
     val onLanguage: (AppLanguage) -> Unit = {},
+    /** brief P10a: settings › about › "run AI benchmark" (null: not offered) and copying its result */
+    val onAiBench: (() -> Unit)? = null,
+    val onCopyAiBench: () -> Unit = {},
 )
 
 /** The groups of the settings page, in order (brief P8a). */
@@ -346,6 +352,20 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
         DtTextButton(stringResource(R.string.settings_crash_log), a.onCrashLog)
     }
     Note(stringResource(R.string.settings_problem_note))
+    // brief P10a: darktable's AI features, a measurement only (no interface for them yet)
+    a.onAiBench?.let { run ->
+        SubHeading("AI benchmark (experimental)")
+        Note("Measures darktable's AI features on this phone: object mask, denoise, upscale, raw denoise. The first run gets " +
+            "darktable's four default models (about 340 MB) into the app's storage. It takes several minutes and the phone may get warm.")
+        Buttons {
+            DtTextButton("run AI benchmark", run, enabled = !ui.aiBenchBusy)
+            DtTextButton("copy result", a.onCopyAiBench, enabled = ui.aiBench != null && !ui.aiBenchBusy)
+        }
+        ui.aiBench?.let {
+            DtText(it, DtTheme.type.small, DtTheme.colors.text,
+                Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair), maxLines = 200)
+        }
+    }
 }
 
 @Composable
