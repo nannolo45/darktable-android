@@ -217,8 +217,13 @@ if models:
     numbers["stop_seconds"] = stop_s
     end = json.loads(lines[-1]) if lines else {}
     parts = [f for f in os.listdir(work) if ".dtb-part-" in f]
-    report(t_sig is not None and rc == 3 and end.get("state") == "cancelled" and not os.path.exists(o) and not parts,
-           "stop", f"exit {rc}, end {end}, stopped {stop_s} s after the signal, partial files {parts}")
+    canc = [json.loads(x) for x in lines if '"cancelled"' in x and '"stop_seconds"' in x]
+    numbers["stop_engine_seconds"] = canc[0]["stop_seconds"] if canc else None
+    # the engine itself gave up the photo (darktable checks between tiles), not the worker's 20 s watchdog
+    report(t_sig is not None and rc == 3 and end.get("state") == "cancelled" and not end.get("forced") and canc
+           and not os.path.exists(o) and not parts,
+           "stop", f"exit {rc}, end {end}, engine stopped {numbers['stop_engine_seconds']} s and the process "
+           f"{stop_s} s after the signal, partial files {parts}")
 
 print("NUMBERS", json.dumps(numbers), flush=True)
 sys.exit(1 if failed else 0)

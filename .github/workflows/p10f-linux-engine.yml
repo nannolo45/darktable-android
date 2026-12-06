@@ -44,12 +44,15 @@ jobs:
         include:
           - runner: ubuntu-24.04
             arch: x86_64
-            cflags: ""
+            cc: gcc
+            cxx: g++
           - runner: ubuntu-24.04-arm
             arch: aarch64
-            # GCC on aarch64: "does not currently support mixed size types for 'simd' functions" (common/bilateral.c),
-            # fatal under darktable's -Werror; the warning belongs to -Wopenmp-simd. CMake takes CFLAGS at configure.
-            cflags: "-Wno-openmp-simd"
+            # GCC on aarch64 stops at common/bilateral.c: "GCC does not currently support mixed size types for 'simd'
+            # functions", a warning without an option (-Wno-openmp-simd does not silence it) that darktable's -Werror
+            # makes fatal (run 47683803247). Clang (with LLVM's OpenMP) builds darktable on aarch64.
+            cc: clang
+            cxx: clang++
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     permissions:
@@ -58,8 +61,8 @@ jobs:
       DTA_WORK: /home/runner/dta-work
       DTA_AI: "1"
       TAG: ${{ needs.tag.outputs.tag }}
-      CFLAGS: ${{ matrix.cflags }}
-      CXXFLAGS: ${{ matrix.cflags }}
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -72,7 +75,7 @@ jobs:
             /home/runner/dt-linux
             /home/runner/dta-work/engine-build-linux-ai
             /home/runner/dta-work/onnxruntime-linux-${{ matrix.arch }}
-          key: p10f-dt-linux-${{ matrix.arch }}-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh') }}
+          key: p10f-dt-linux-${{ matrix.arch }}-${{ matrix.cc }}-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh') }}
 
       - name: Build darktable with USE_AI, the bridge and dtb_worker
         run: |
@@ -86,6 +89,7 @@ jobs:
           done
           [ "$ok" = 1 ] || { tail -n 40 /tmp/ci-out/build.log; exit 1; }
           sudo apt-get install -y -qq --no-install-recommends file >/dev/null
+          [ "$CC" = clang ] && sudo apt-get install -y -qq --no-install-recommends clang libomp-dev >/dev/null
           # darktable's tree and build come from the cache when the pin and the scripts are unchanged: then only the
           # bridge and dtb_worker are compiled again
           [ "${{ steps.cache.outputs.cache-hit }}" = true ] || tools/fetch-darktable.sh /home/runner/darktable
@@ -104,7 +108,7 @@ jobs:
             /home/runner/dt-linux
             /home/runner/dta-work/engine-build-linux-ai
             /home/runner/dta-work/onnxruntime-linux-${{ matrix.arch }}
-          key: p10f-dt-linux-${{ matrix.arch }}-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh') }}
+          key: p10f-dt-linux-${{ matrix.arch }}-${{ matrix.cc }}-${{ needs.tag.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh') }}
 
       - name: Pack the tarball
         run: |

@@ -101,7 +101,7 @@ typedef struct _rs_t
   char *error;           // why it failed (g_malloc)
   const char *sensor;    // rawdenoise: "bayer", "x-trans", "linear"
   int in_w, in_h, out_w, out_h;
-  double t_load, t_run, t_write;
+  double t_load, t_run, t_write;  // ms (dtb__t)
   // progress
   dtb_ai_progress_f cb;
   void *user;
@@ -822,13 +822,13 @@ int dtb_ai_restore(const char *task, const char *out_path, const char *options_j
     json_builder_set_member_name(b, "height");
     json_builder_add_int_value(b, r.out_h);
     json_builder_set_member_name(b, "load_ms");
-    json_builder_add_int_value(b, (gint64)(r.t_load * 1000.0));
+    json_builder_add_int_value(b, (gint64)r.t_load);
     json_builder_set_member_name(b, "run_ms");
-    json_builder_add_int_value(b, (gint64)(r.t_run * 1000.0));
+    json_builder_add_int_value(b, (gint64)r.t_run);
     json_builder_set_member_name(b, "write_ms");
-    json_builder_add_int_value(b, (gint64)(r.t_write * 1000.0));
+    json_builder_add_int_value(b, (gint64)r.t_write);
     json_builder_set_member_name(b, "total_ms");
-    json_builder_add_int_value(b, (gint64)(t_all * 1000.0));
+    json_builder_add_int_value(b, (gint64)t_all);
     json_builder_set_member_name(b, "input_mpix");
     json_builder_add_double_value(b, (double)r.in_w * r.in_h / 1e6);
     json_builder_end_object(b);

@@ -30,7 +30,7 @@
  *   rawdenoise, denoise, upscale   dtb_ai_restore's options ("strength",
  *               "scale", "bit_depth", "compression", "profile",
  *               "preserve_wide_gamut", "input_max")
- *   bench       "denoise_size" (512), "upscale_size" (128), "raw_crop"
+ *   bench       "denoise_size" (1536), "upscale_size" (512), "raw_crop"
  *               (1024); with an item, raw denoise and an export of it too
  *
  * Names with "out_dir", as desktop's defaults
@@ -70,7 +70,9 @@
 #include <unistd.h>
 
 static GMutex g_out_lock;
+static FILE *g_out = NULL;  // the events; darktable's own prints (dt_print writes to stdout) go to stderr
 static gint g_cancel = 0;
+static gint64 g_cancel_at = 0;  // monotonic us of the signal
 static gchar *volatile g_partial = NULL;  // the temporary file of the item running, for the watchdog
 static GMutex g_partial_lock;
 
@@ -81,9 +83,10 @@ static void emit(JsonBuilder *b)
   json_generator_set_root(g, n);
   gchar *s = json_generator_to_data(g, NULL);
   g_mutex_lock(&g_out_lock);
-  fputs(s, stdout);
-  fputc('\n', stdout);
-  fflush(stdout);
+  FILE *o = g_out ? g_out : stdout;
+  fputs(s, o);
+  fputc('\n', o);
+  fflush(o);
   g_mutex_unlock(&g_out_lock);
   g_free(s);
   json_node_unref(n);
@@ -129,6 +132,7 @@ static gpointer _signal_thread(gpointer data)
   while(sigwait(set, &sig) == 0)
   {
     if(g_atomic_int_get(&g_cancel)) continue;
+    g_cancel_at = g_get_monotonic_time();
     g_atomic_int_set(&g_cancel, 1);
     dtb_export_cancel();
     dtb_ai_restore_cancel();
@@ -295,6 +299,12 @@ int main(int argc, char **argv)
       fprintf(stderr, "unknown argument %s\n", argv[i]);
       return 2;
     }
+  }
+  // standard output carries the events only: a copy of it for them, and darktable's own prints to stderr
+  {
+    fflush(stdout);
+    const int fd = dup(1);
+    if(fd >= 0 && dup2(2, 1) >= 0) g_out = fdopen(fd, "w");
   }
   if(!root || !work)
   {
@@ -465,10 +475,12 @@ int main(int argc, char **argv)
   }
   else if(!strcmp(task, "bench"))
   {
+    // sizes of whole tiles (denoise 768 px, upscale 512 px with overlap): a smaller picture costs a whole tile and
+    // inflates the time per megapixel (C65: a 256 px upscale took as long as a 512 px one)
     const int dsize = opts && json_object_has_member(opts, "denoise_size")
-                          ? (int)json_object_get_int_member(opts, "denoise_size") : 512;
+                          ? (int)json_object_get_int_member(opts, "denoise_size") : 1536;
     const int usize = opts && json_object_has_member(opts, "upscale_size")
-                          ? (int)json_object_get_int_member(opts, "upscale_size") : 128;
+                          ? (int)json_object_get_int_member(opts, "upscale_size") : 512;
     const int crop = opts && json_object_has_member(opts, "raw_crop")
                          ? (int)json_object_get_int_member(opts, "raw_crop") : 1024;
     JsonBuilder *b = ev("bench");
@@ -583,6 +595,12 @@ int main(int argc, char **argv)
       }
       if(r == DTB_E_CANCELLED || (r != DTB_OK && cancelled()))
       {
+        JsonBuilder *c = ev("cancelled");
+        add_id(c, i, id);
+        json_builder_set_member_name(c, "stop_seconds");  // from the signal to the engine giving the item up
+        json_builder_add_double_value(c, (g_get_monotonic_time() - g_cancel_at) / 1e6);
+        json_builder_end_object(c);
+        emit(c);
         dtb_free(res);
         g_free(target);
         break;
@@ -629,6 +647,14 @@ int main(int argc, char **argv)
   json_builder_set_member_name(b, "peak_rss_mb");
   json_builder_add_int_value(b, _peak_rss_mb());
   json_builder_end_object(b);
+  if(was_cancelled)
+  {
+    // nothing to keep (the library is in memory, the partial file is gone): leave at once, the engine's shutdown
+    // after a stop is not worth waiting for
+    emit(b);
+    fflush(NULL);
+    _exit(3);
+  }
   // shut the engine down before the last line: a cancel signal after it changes nothing
   dtb_shutdown();
   emit(b);
