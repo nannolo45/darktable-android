@@ -70,6 +70,8 @@ data class SettingsUi(
     /** brief P10a: the AI benchmark's progress or result (about group); null: not run yet */
     val aiBench: String? = null,
     val aiBenchBusy: Boolean = false,
+    /** brief P10b: settings › AI (null: the group is not shown) */
+    val ai: AiUi? = null,
 )
 
 /** Brief P8a: what the settings page's controls do; the app fills what it offers (an action left null is not shown). */
@@ -103,12 +105,14 @@ class SettingsActions(
     /** brief P10a: settings › about › "run AI benchmark" (null: not offered) and copying its result */
     val onAiBench: (() -> Unit)? = null,
     val onCopyAiBench: () -> Unit = {},
+    /** brief P10b: settings › AI */
+    val ai: AiActions = AiActions(),
 )
 
 /** The groups of the settings page, in order (brief P8a). */
 enum class SettingsGroup(val label: String) {
     INTERFACE("interface"), LIBRARY("library"), LPL("LightPhotoLibrary"), PROCESSING("darkroom & processing"),
-    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), ABOUT("about"),
+    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), AI("AI"), ABOUT("about"),
 }
 
 private class SettingsList(val title: String, val entries: List<String>, val chosen: Int, val choose: (Int) -> Unit)
@@ -131,6 +135,8 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                 for (g in SettingsGroup.entries) {
                     // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on
                     if (g == SettingsGroup.LPL && !bridge) continue
+                    // brief P10b: settings › AI where the app offers it
+                    if (g == SettingsGroup.AI && ui.ai == null) continue
                     val isOpen = g.name in open
                     GroupHeader(g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
                     if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2)) {
@@ -143,6 +149,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                             SettingsGroup.STYLES -> StylesGroup(actions)
                             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
                             SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge) { open = open + SettingsGroup.LPL.name }
+                            SettingsGroup.AI -> ui.ai?.let { AiSettingsGroup(it, actions.ai) }
                             SettingsGroup.ABOUT -> AboutGroup(ui, actions)
                         }
                     }
@@ -326,7 +333,8 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
         DtTextButton("problem report", a.onProblemReport)
         DtTextButton("crash log", a.onCrashLog)
     }
-    Note("\"problem report\" shares the last crash and the app's log through Android's share sheet, nothing else. Nothing is sent by itself.")
+    Note("\"problem report\" shares the last crash and the app's log through Android's share sheet, nothing else. Nothing is sent by itself; " +
+        "the only network use of the app without the LightPhotoLibrary add-on is downloading darktable's AI models when you ask (settings › AI).")
     // brief P10a: darktable's AI features, a measurement only (no interface for them yet)
     a.onAiBench?.let { run ->
         SubHeading("AI benchmark (experimental)")

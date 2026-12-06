@@ -9,8 +9,8 @@ through `Lpl.host` (LplHost) and the few hooks each build defines (`LplVm`, the 
 out and `src/plain` leaves empty. Comments and strings are not looked at. Also:
   - app-engine/build.gradle.kts names :lpl and :lpl-ui only in `lpl...Implementation` lines (the plain build compiles
     without them; CI builds it);
-  - the main manifest asks for no network permission and declares no LightPhotoLibrary link, job or service (they are in
-    src/lpl/AndroidManifest.xml);
+  - the main manifest declares no LightPhotoLibrary link, job or service (they are in src/lpl/AndroidManifest.xml); since
+    brief P10b it may ask for the network (darktable's AI model downloads, settings › AI, the owner's decision);
   - :darkroom and :library do not depend on :lpl.
 
 Prints every violation with file and line; exits 1 when there is one. `--self-test` runs it on fixtures.
@@ -21,7 +21,9 @@ import sys
 
 FORBIDDEN = re.compile(r"app\.dtandroid\.lpl(ui)?\.|\bLplLocal\b|\bLplBridge\b|\bAppHost\.(agent|servers|work|lplPhotoOf|syncLater)\b")
 LPL_PROJECT = re.compile(r'project\(":lpl(-ui)?"\)')
-MANIFEST_FORBIDDEN = re.compile(r"android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)|\blpldt\b|\.SyncJob\b|\.SyncService\b|lplshell")
+# brief P10b: INTERNET and ACCESS_NETWORK_STATE are allowed in the main manifest (AI model downloads); the boot permission
+# and LightPhotoLibrary's own entries stay in the lpl build
+MANIFEST_FORBIDDEN = re.compile(r"android\.permission\.RECEIVE_BOOT_COMPLETED|\blpldt\b|\.SyncJob\b|\.SyncService\b|lplshell")
 def strip_comments(lines):
     """The code of each line, comments blanked (line comments, block comments, KDoc)."""
     out, block = [], False
@@ -135,8 +137,8 @@ def self_test():
     g_bad = 'dependencies {\n    implementation(project(":lpl"))\n    androidTestImplementation(testFixtures(project(":lpl")))\n}\n'
     assert check_gradle("ok", g_ok) == [], check_gradle("ok", g_ok)
     assert len(check_gradle("bad", g_bad)) == 2
-    m_ok = '<manifest>\n<!-- no INTERNET here -->\n<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n</manifest>\n'
-    m_bad = '<manifest>\n<uses-permission android:name="android.permission.INTERNET" />\n<data android:scheme="lpldt" />\n</manifest>\n'
+    m_ok = '<manifest>\n<!-- no lpldt here -->\n<uses-permission android:name="android.permission.INTERNET" />\n</manifest>\n'
+    m_bad = '<manifest>\n<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n<data android:scheme="lpldt" />\n</manifest>\n'
     assert check_manifest("ok", strip_xml_comments(m_ok)) == []
     assert len(check_manifest("bad", strip_xml_comments(m_bad))) == 2
     print("check-lpl-boundary self-test passed")

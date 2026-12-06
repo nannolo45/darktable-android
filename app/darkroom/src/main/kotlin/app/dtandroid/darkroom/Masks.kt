@@ -207,6 +207,30 @@ data class MaskTreeRow(val group: Int, val member: MaskMemberState, val form: Ma
 /** A shape's outline on the photo, in fractions of the picture shown. */
 data class ShapeOutline(val points: List<Pair<Double, Double>>, val closed: Boolean)
 
+/** Brief P10b: a tap of the object tool: where (fractions of the picture shown) and whether it adds or removes. */
+data class ObjectPoint(val x: Double, val y: Double, val add: Boolean)
+
+/**
+ * Brief P10b: desktop's object shape (develop/masks/object.c, manual "drawn masks › object"): the photo is analysed once
+ * when the tool opens ([phase] "analysing", [progress]), then each tap adds (or, long press or [removeMode], removes) a
+ * point and the mask is computed again ("computing"); [maskFile] is an 8-bit picture of it (255 inside), changed under
+ * [maskVersion]. "done" turns it into darktable's own path shapes in the module's mask.
+ */
+data class ObjectTool(
+    val key: InstanceKey,
+    /** "analysing", "ready", "computing", "failed" */
+    val phase: String = "analysing",
+    val progress: Float? = null,
+    val step: String? = null,
+    val points: List<ObjectPoint> = emptyList(),
+    val removeMode: Boolean = false,
+    val maskFile: String? = null,
+    val maskVersion: Int = 0,
+    val coverage: Double? = null,
+    val error: String? = null,
+    val encodeJob: Int? = null,
+)
+
 data class MasksState(
     /** the instance whose mask the tab edits */
     val key: InstanceKey? = null,
@@ -222,6 +246,8 @@ data class MasksState(
     /** P3d 2c: the group of the tree that new shapes go into (null = the module's own group) */
     val group: Int? = null,
     val draw: DrawTool? = null,
+    /** brief P10b: the object tool while it is open */
+    val obj: ObjectTool? = null,
     val sheet: MaskSheet? = null,
     /** a sentence for the user about the last action that could not be done */
     val note: String? = null,
@@ -234,7 +260,139 @@ class Masks internal constructor(private val c: DarkroomController) {
     private val readOnly get() = c.state.value.readOnly
 
     /** Another photo: nothing chosen, drawn or open. */
-    fun reset() { _state.value = MasksState(); c.parametric.reset() }
+    fun reset() {
+        if (_state.value.obj != null) cancelObject()
+        _state.value = MasksState(); c.parametric.reset()
+    }
+
+    // ------------------------------------------------------------------ brief P10b: the object tool
+
+    /** Set by the app: whether darktable's object shape can be offered (AI on, its model installed). */
+    @Volatile var objectAvailable: () -> Boolean = { false }
+
+    private val objectFile get() = java.io.File(System.getProperty("java.io.tmpdir") ?: ".", "dt-object-mask.pgm")
+    private var objectSeq = 0
+
+    private inline fun updateObj(f: (ObjectTool) -> ObjectTool) = _state.update { s -> s.obj?.let { s.copy(obj = f(it)) } ?: s }
+
+    /** run [task] on the engine's AI thread and wait for its end, reporting progress to [onStatus]; the end's JSON */
+    private suspend fun aiJob(task: String, args: String, onStart: (Int) -> Unit = {}, onStatus: (JsonObject) -> Unit = {}): JsonObject {
+        val e = c.aiEngine
+        val start = c.engineRead { it.aiJobStart(task, args) }
+        val job = (kotlinx.serialization.json.Json.parseToJsonElement(start) as JsonObject)["job"]!!.let { (it as JsonPrimitive).intOrNull!! }
+        onStart(job)
+        while (true) {
+            val st = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { e.aiJobStatus(job, 300) }
+            val o = kotlinx.serialization.json.Json.parseToJsonElement(st) as JsonObject
+            val state = (o["state"] as? JsonPrimitive)?.content
+            if (state != "queued" && state != "running") break
+            onStatus(o)
+        }
+        return kotlinx.serialization.json.Json.parseToJsonElement(c.engineRead { it.aiJobEnd(job) }) as JsonObject
+    }
+
+    /** Open the object tool on the module the tab edits: the photo is analysed (about 5 s on the owner's phone). */
+    fun startObject() {
+        val m = current() ?: return
+        if (readOnly || !objectAvailable()) return
+        c.disarmPicker()
+        c.state.value.cropTool?.let { c.state.value.expanded?.let { k -> c.toggleExpanded(k) } }
+        c.setShowMask(null)
+        val seq = ++objectSeq
+        _state.update { it.copy(obj = ObjectTool(m.key, step = "waiting"), draw = null, sheet = null, note = null, selected = null, outline = null) }
+        c.launch {
+            try {
+                val end = aiJob("mask_encode", "{}", onStart = { j -> updateObj { it.copy(encodeJob = j) } }) { o ->
+                    val p = (o["progress"] as? JsonPrimitive)?.doubleOrNull?.toFloat()
+                    updateObj { it.copy(progress = p, step = (o["phase"] as? JsonPrimitive)?.content) }
+                }
+                if (seq != objectSeq) return@launch
+                val ok = (end["state"] as? JsonPrimitive)?.content == "done"
+                updateObj {
+                    if (ok) it.copy(phase = "ready", progress = null, step = null, encodeJob = null)
+                    else it.copy(phase = "failed", error = (end["error"] as? JsonPrimitive)?.content ?: "the photo could not be analysed", encodeJob = null)
+                }
+            } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) {
+                if (seq == objectSeq) updateObj { it.copy(phase = "failed", error = noteOf(x)) }
+            }
+        }
+    }
+
+    /** The object tool's "add / remove" switch (a long press removes either way). */
+    fun toggleObjectRemove() = updateObj { it.copy(removeMode = !it.removeMode) }
+
+    /** A tap on the photo at ([x], [y]), fractions of the picture shown; [long] a long press (removes). */
+    fun objectTap(x: Double, y: Double, long: Boolean) {
+        val o = _state.value.obj ?: return
+        if (o.phase != "ready" && o.phase != "computing") return
+        val add = !(long || o.removeMode)
+        if (o.points.isEmpty() && !add) return
+        val points = o.points + ObjectPoint(x.coerceIn(0.0, 1.0), y.coerceIn(0.0, 1.0), add)
+        objectDecode(points)
+    }
+
+    /** Take back the last tap. */
+    fun objectUndoTap() {
+        val o = _state.value.obj ?: return
+        if (o.points.isEmpty()) return
+        val points = o.points.dropLast(1)
+        if (points.isEmpty()) updateObj { it.copy(points = emptyList(), maskFile = null, coverage = null, maskVersion = it.maskVersion + 1) }
+        else objectDecode(points)
+    }
+
+    private fun objectDecode(points: List<ObjectPoint>) {
+        val seq = ++objectSeq
+        updateObj { it.copy(points = points, phase = "computing") }
+        val out = objectFile.path
+        val args = buildJsonObject {
+            put("points", JsonArray(points.map { p -> JsonArray(listOf(JsonPrimitive(p.x), JsonPrimitive(p.y), JsonPrimitive(if (p.add) 1 else 0))) }))
+            put("out", out)
+        }.toString()
+        c.launch {
+            try {
+                val end = aiJob("mask_decode", args)
+                if (seq != objectSeq) return@launch
+                val ok = (end["state"] as? JsonPrimitive)?.content == "done"
+                updateObj {
+                    if (ok) it.copy(phase = "ready", maskFile = out, maskVersion = it.maskVersion + 1, coverage = (end["coverage"] as? JsonPrimitive)?.doubleOrNull, error = null)
+                    else it.copy(phase = "ready", error = (end["error"] as? JsonPrimitive)?.content ?: "the mask could not be computed")
+                }
+            } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) {
+                if (seq == objectSeq) updateObj { it.copy(phase = "ready", error = noteOf(x)) }
+            }
+        }
+    }
+
+    /** "done": the object into the module's mask as darktable's path shapes, one history item and undo step. */
+    suspend fun finishObject() {
+        val o = _state.value.obj ?: return
+        if (o.phase != "ready" || o.maskFile == null || readOnly) return
+        var id: Int? = null
+        try {
+            c.engineChange { e ->
+                val r = kotlinx.serialization.json.Json.parseToJsonElement(e.aiObjectCommit(o.key.op, o.key.priority)) as JsonObject
+                id = (r["id"] as? JsonPrimitive)?.intOrNull
+                e.historySeal()
+            }
+        } catch (x: EngineException) {
+            updateObj { it.copy(error = x.detail) }
+            return
+        }
+        objectSeq++
+        _state.update { it.copy(obj = null, key = o.key) }
+        c.launch { runCatching { c.engineRead { it.aiObjectRelease() } } }
+        c.setView(BottomView.MASKS)
+        id?.let { selectShape(it) }
+    }
+
+    /** Close the object tool without a shape; the model is let go. */
+    fun cancelObject() {
+        val o = _state.value.obj ?: return
+        objectSeq++
+        _state.update { it.copy(obj = null) }
+        o.encodeJob?.let { j -> runCatching { c.aiEngine.aiJobCancel(j) } }
+        c.launch { runCatching { c.engineRead { it.aiObjectRelease() } } }
+    }
 
     // ------------------------------------------------------------------ reading
 
@@ -261,6 +419,14 @@ class Masks internal constructor(private val c: DarkroomController) {
         if (shape == null) { setMode(MaskMode.PARAMETRIC); return }
         if (m.mode == MaskMode.OFF || m.mode == MaskMode.UNIFORM) setMode(MaskMode.DRAWN)
         startDraw(shape)
+    }
+
+    /** Brief P10b: "+ new mask" with the object shape on [key] (drawn mode, as a shape button). */
+    suspend fun newObjectMask(key: InstanceKey) {
+        select(key)
+        val m = current() ?: return
+        if (m.mode == MaskMode.OFF || m.mode == MaskMode.UNIFORM) setMode(MaskMode.DRAWN)
+        startObject()
     }
 
     /** Read the module's blending and the photo's shapes again. */

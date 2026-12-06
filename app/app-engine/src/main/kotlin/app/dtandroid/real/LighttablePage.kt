@@ -47,9 +47,13 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     val cp by vm.controller.copyPaste.state.collectAsState()
     val sp by vm.controller.stylesPresets.state.collectAsState()
     val batch by vm.controller.lighttableBatch.job.collectAsState()
+    // brief P10b: neural restore and the AI jobs
+    val aiItems by AiJobs.items.collectAsState()
+    val aiModels by AiModels.changes.collectAsState()
     // brief P9l: the import parameters' job (initial rating, metadata) on the photos that just came in
     val importing by vm.controller.importJob.job.collectAsState()
     LaunchedEffect(Unit) { runCatching { vm.controller.stylesPresets.loadStyles() } }
+    LaunchedEffect(Unit) { AiModels.refresh() } // brief P10b: which models are installed
     // a paste job (plain or selective) that ended: the changed sidecars are read again (unchanged files are skipped)
     val pasting = cp.job?.running == true
     LaunchedEffect(pasting) { if (!pasting) AppLibrary.rescan() }
@@ -168,6 +172,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         arrivedBanner = if (bridge) LplArrivals.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
         arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) lpl.arriving else emptyList(),
         deleteResult = deleteLeft, snackbar = snack, longPress = prefs.longPress,
+        neural = remember(act, prefs.aiEnabled, aiModels) { AiJobs.neuralUi(act) },
+        aiJobs = remember(aiItems) { AiJobs.lines() },
     )
     // brief P8f item 4: the selection and multi-select; the hint (shown the first time multi-select is on) counts as seen
     // once the mode ends
@@ -260,6 +266,11 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
             host.update { it.copy(leftOpen = true, rightOpen = false, leftModules = it.leftModules + app.dtandroid.darkroom.ui.LeftModule.LPL) }
         },
         onDuplicate = { list -> run("duplicate") { AppLibrary.duplicate(list) } },
+        // brief P10b: neural restore
+        onRawDenoise = { list -> message = AiJobs.add(AiJobs.Kind.RAW_DENOISE, list) },
+        onDenoise = { list -> message = AiJobs.add(AiJobs.Kind.DENOISE, list) },
+        onAiCancel = { AiJobs.cancel(it) },
+        onAiClear = { AiJobs.clear() },
         onCopyHistory = { r -> run("copy") { AppLibrary.copyHistory(r) } },
         onPaste = { list -> vm.controller.copyPaste.pasteOnto(list.map { AppLibrary.item(it) }); AppLibrary.afterPaste(list) },
         onPasteMode = { vm.controller.copyPaste.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND) },

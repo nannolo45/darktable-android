@@ -206,6 +206,9 @@ class MainActivity : ComponentActivity() {
             // brief P3g: "export…" (the export screen) is the darkroom's own menu entry; the JPEG to a chosen file stays
             HostAction("export JPEG to a file…", kind = HostKind.JPEG_FILE) { exportJpeg.launch(vm.exportName()) },
             HostAction("save XMP…", kind = HostKind.SAVE_XMP) { saveXmp.launch(vm.xmpName()) },
+            // brief P10b: neural restore on the open photo (desktop's module is in the darkroom's panel too)
+            HostAction("raw denoise (AI)", shown = { aiOffered(AiJobs.Kind.RAW_DENOISE) }) { neuralCurrent(AiJobs.Kind.RAW_DENOISE) },
+            HostAction("denoise (AI)…", shown = { aiOffered(AiJobs.Kind.DENOISE) }) { neuralCurrent(AiJobs.Kind.DENOISE) },
         )
         if (savedInstanceState == null) handle(intent)
         // brief P8a: the library index; its folders are checked for new photos when the setting is on
@@ -333,6 +336,27 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Brief P8h item 6, P9a: the darkroom's LightPhotoLibrary entries show only for its photos, with the bridge on. */
+    /** brief P10b: the open photo as the library has it (a photo opened from the picker: a row made for it) */
+    private fun currentPhoto(): app.dtandroid.library.LibraryImage? {
+        val item = vm.controller.state.value.current ?: return null
+        AppLibrary.index.get(item.rawPath, item.version)?.let { return it }
+        val f = java.io.File(item.rawPath)
+        return app.dtandroid.library.LibraryImage(path = f.path, version = item.version, xmpPath = item.xmpPath,
+            folder = f.parent ?: "", fileName = f.name, format = f.extension.lowercase(), size = f.length(), fileMtime = f.lastModified(),
+            source = app.dtandroid.library.PhotoSourceKind.Copied)
+    }
+
+    private fun aiOffered(kind: AiJobs.Kind): Boolean {
+        val p = currentPhoto() ?: return false
+        val ui = AiJobs.neuralUi(listOf(p)) ?: return false
+        return if (kind == AiJobs.Kind.RAW_DENOISE) ui.rawDenoise else ui.denoise
+    }
+
+    private fun neuralCurrent(kind: AiJobs.Kind) {
+        val p = currentPhoto() ?: return
+        vm.controller.showMessage(AiJobs.add(kind, listOf(p)))
+    }
+
     private fun currentIsLpl(): Boolean =
         Lpl.host.enabled.value && vm.controller.state.value.current?.let { Lpl.host.isLpl(it) } == true
 

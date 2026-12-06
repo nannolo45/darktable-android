@@ -876,6 +876,8 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
             SplitLabel("snapshot · ${splitSnap.name}", Modifier.align(snapAt))
             SplitLabel("current", Modifier.align(liveAt))
         }
+        // brief P10b: the object tool (an AI selection) over the photo; its taps, its mask and its bar
+        ObjectMaskOverlay(ms.obj?.takeIf { !s.before && tool == null }, fit * zoom, cx, cy, iw, ih, remember(controller) { ObjectToolActions.of(controller) })
     }
 }
 

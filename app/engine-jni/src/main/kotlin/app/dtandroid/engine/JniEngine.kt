@@ -210,6 +210,27 @@ class JniEngine private constructor() : DarktableEngine {
 
     override suspend fun aiBenchmark(argsJson: String): String = onEngine { ai(2, argsJson) }
 
+    // brief P10b: AI jobs (dtbridge.h 13.2). Start, end, enable, delete and commit run on the engine thread; status,
+    // cancel, the job list and memory are called here directly (the bridge allows them from any thread), so a
+    // waiting status never holds the engine queue.
+    private fun aiJob(what: Int, s1: String? = null, s2: String? = null, n1: Int = 0, n2: Int = 0): String {
+        requireInit()
+        val st = IntArray(1)
+        val text = NativeBridge.aiJob(what, s1, s2, n1, n2, st)
+        check(st[0])
+        return text ?: throw EngineException(EngineError.ENGINE, "no JSON from the engine")
+    }
+
+    override suspend fun aiEnable(on: Boolean) { onEngine { aiJob(3, n1 = if (on) 1 else 0) } }
+    override suspend fun aiModelDelete(id: String) { onEngine { aiJob(4, s1 = id) } }
+    override suspend fun aiJobStart(task: String, argsJson: String): String = onEngine { aiJob(5, task, argsJson) }
+    override fun aiJobStatus(job: Int, waitMs: Int): String = aiJob(6, n1 = job, n2 = waitMs)
+    override fun aiJobCancel(job: Int) { aiJob(7, n1 = job) }
+    override suspend fun aiJobEnd(job: Int): String = onEngine { aiJob(8, n1 = job) }
+    override fun aiMemory(): String = aiJob(10)
+    override suspend fun aiObjectCommit(op: String, priority: Int): String = onEngine { aiJob(11, op, null, priority) }
+    override suspend fun aiObjectRelease() { onEngine { aiJob(12) } }
+
     // brief P4b (engine-api.md 11)
     override suspend fun init(paths: EnginePaths, threads: Int, options: EngineStartOptions) = onEngine {
         if (initialised) throw EngineException(EngineError.STATE, "engine already initialised")

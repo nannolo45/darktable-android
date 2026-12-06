@@ -44,6 +44,10 @@ data class AppPrefs(
     val lplProgressInLighttable: Boolean = true,
     /** brief P8i item 2: what a long press on a photo in the lighttable does; default: select (drag to select more) */
     val longPress: LongPressAction = LongPressAction.SELECT,
+    /** brief P10b: settings › AI › "enable AI features" (desktop's plugins/ai/enabled); off by default, as on desktop */
+    val aiEnabled: Boolean = false,
+    /** brief P10b: model downloads also over mobile data; off: Wi-Fi (or another unmetered network) only */
+    val aiMobileData: Boolean = false,
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -116,6 +120,8 @@ class AppSettings(private val file: File?) {
             lplBridge = (o["lpl_bridge"] as? JsonPrimitive)?.booleanOrNull,
             lplProgressInLighttable = bool("lpl_progress_in_lighttable", true),
             longPress = LongPressAction.fromKey(str("lighttable_long_press")),
+            aiEnabled = bool("ai_enabled", false),
+            aiMobileData = bool("ai_mobile_data", false),
         )
     }
 
@@ -151,6 +157,8 @@ class AppSettings(private val file: File?) {
                 v.lplBridge?.let { put("lpl_bridge", it) }
                 put("lpl_progress_in_lighttable", v.lplProgressInLighttable)
                 put("lighttable_long_press", v.longPress.key)
+                put("ai_enabled", v.aiEnabled)
+                put("ai_mobile_data", v.aiMobileData)
             }.toString())
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
         }

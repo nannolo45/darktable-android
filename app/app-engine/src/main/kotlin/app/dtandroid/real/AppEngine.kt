@@ -146,6 +146,9 @@ object AppEngine {
                         Processing.startOptions(app))
                 // brief P6b: darktable's LUT folder (the same folder as LplLocal.agent.luts: lpl/luts beside the work folder)
                 runCatching { engine.lutFolderSet(java.io.File(app.filesDir, "lpl/luts").also { it.mkdirs() }.path) }
+                // brief P10b: desktop's "enable AI features" follows settings › AI (the engine starts with it on)
+                runCatching { engine.aiEnable(AppHost.settings.values.value.aiEnabled) }
+                AiModels.refresh()
                 val initMs = (System.nanoTime() - t0) / 1_000_000
                 val cores = runCatching { FastCores.detect() }.getOrElse { FastCores(emptyList(), emptyMap(), emptyList()) }
                 // brief P2g: never an error from here; the result says what happened

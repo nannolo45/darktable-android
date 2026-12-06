@@ -27,7 +27,8 @@ class P8gTabBarTest {
         assertEquals(listOf("import", "LightPhotoLibrary", "collections", "collection filters", "recently used collections", "image information"),
             LeftModule.entries.map { it.label })
         // brief P8h item 1: LightPhotoLibrary is in the left panel only
+        // brief P10b: neural restore between tagging and export, as desktop's panel (shown only while AI is on)
         assertEquals(listOf("selected image[s]", "actions on selection", "history stack", "styles", "metadata editor", "tagging",
-            "export"), RightModule.entries.map { it.label })
+            "neural restore", "export"), RightModule.entries.map { it.label })
     }
 }

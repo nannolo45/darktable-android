@@ -107,6 +107,8 @@ class LibraryIndex(private val db: Sql) {
         db.exec("CREATE TABLE IF NOT EXISTS raw_only (path TEXT PRIMARY KEY)")
         // brief P9k: folders read without the folders below them (desktop's "recursive directory" off)
         db.exec("CREATE TABLE IF NOT EXISTS flat (path TEXT PRIMARY KEY)")
+        // brief P10b: a photo grouped with another (desktop's grouping: a neural restore output with its source)
+        db.exec("CREATE TABLE IF NOT EXISTS image_groups (path TEXT PRIMARY KEY, group_of TEXT NOT NULL)")
         db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
         db.exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema', '$SCHEMA')")
     }
@@ -217,6 +219,15 @@ class LibraryIndex(private val db: Sql) {
     fun deletePhoto(path: String) = db.exec("DELETE FROM images WHERE path = ?", listOf(path))
 
     fun <T> transaction(block: () -> T): T = db.transaction(block)
+
+    /** Brief P10b: [path] is grouped with the photo [groupOf] (its group's photo, as desktop's group id). */
+    fun setGroup(path: String, groupOf: String) = db.exec("INSERT OR REPLACE INTO image_groups (path, group_of) VALUES (?, ?)", listOf(path, groupOf))
+
+    /** Brief P10b: the photo [path] is grouped with, null when it is in no group. */
+    fun groupOf(path: String): String? = db.query("SELECT group_of FROM image_groups WHERE path = ?", listOf(path)) { it.string(0) }.firstOrNull()
+
+    /** Brief P10b: the photos grouped with [path]. */
+    fun groupMembers(path: String): List<String> = db.query("SELECT path FROM image_groups WHERE group_of = ? ORDER BY path", listOf(path)) { it.string(0)!! }
 
     private fun image(r: SqlRow) = LibraryImage(
         id = r.long(0)!!, path = r.string(1)!!, version = r.long(2)!!.toInt(), xmpPath = r.string(3)!!, folder = r.string(4)!!,

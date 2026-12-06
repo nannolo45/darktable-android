@@ -123,6 +123,8 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     // brief P9a: the LightPhotoLibrary group from the bridge's host
     val autoSync by Lpl.host.autoSync.collectAsState()
     val aiBench by AiBench.ui.collectAsState() // brief P10a
+    val aiModels by AiModels.changes.collectAsState() // brief P10b
+    LaunchedEffect(Unit) { AiModels.refresh() }
     val lplStatus by Lpl.host.status.collectAsState()
     var message by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableStateOf(0) }
@@ -141,6 +143,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             message = message ?: library.note.takeIf { library.scanning.not() },
             l1 = l1,
             aiBench = aiBench.text, aiBenchBusy = aiBench.busy,
+            ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) },
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
             onBack = { vm.openGrid() },
@@ -170,6 +173,14 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             // brief P10a: the AI benchmark runs on the engine's own scope, so it outlives this page
             onAiBench = { AiBench.run(AppEngine.scope, AppHost.app) },
             onCopyAiBench = { aiBench.text?.let(onCopy) },
+            // brief P10b: settings › AI
+            ai = app.dtandroid.darkroom.ui.AiActions(
+                onEnabled = { on -> tryStore { AiModels.setEnabled(on) } },
+                onMobileData = { on -> tryStore { AppHost.settings.update { it.copy(aiMobileData = on) } } },
+                onDownload = { AiModels.download(it) },
+                onCancel = { AiModels.cancel(it) },
+                onDelete = { AiModels.delete(it) },
+            ),
         ),
         initiallyOpen = if (vm.settingsLpl) setOf(app.dtandroid.darkroom.ui.SettingsGroup.LPL) else setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE),
     )
