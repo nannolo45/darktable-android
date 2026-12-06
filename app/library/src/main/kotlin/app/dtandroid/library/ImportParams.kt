@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.library
 
+import app.dtandroid.sidecars.UiWords
+
 /**
  * Brief P9l: the import module's "parameters" (desktop keeps them in the import dialog's "parameters" and "naming rules"
  * parts; the keys are darktable's: `ui_last/import_initial_rating`, `ui_last/import_apply_metadata` with its fields and
@@ -36,9 +38,9 @@ data class ImportParams(
 
     /** why a value cannot be used (null = all usable); shown in the parameters sheet */
     fun problem(): String? = when {
-        initialRating !in 0..5 -> "the initial rating is 0 to 5 stars"
-        applyMetadata && tagList().any { it == "darktable" || it.startsWith("darktable|") } -> "tags starting with \"darktable|\" are darktable's own"
-        overrideDate && ImportNaming.parseDate(overrideDateText) == null -> "the date is not usable: write it as 2026-12-06 14:30:00"
+        initialRating !in 0..5 -> UiWords.t("the initial rating is 0 to 5 stars")
+        applyMetadata && tagList().any { it == "darktable" || it.startsWith("darktable|") } -> UiWords.t("tags starting with \"darktable|\" are darktable's own")
+        overrideDate && ImportNaming.parseDate(overrideDateText) == null -> UiWords.t("the date is not usable: write it as 2026-12-06 14:30:00")
         else -> null
     }
 
