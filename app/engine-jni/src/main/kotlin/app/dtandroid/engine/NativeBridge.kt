@@ -107,6 +107,8 @@ object NativeBridge {
     /** brief P4b: dtb_opencl_set; the opencl_info afterwards */
     @JvmStatic external fun openclSet(enabled: Boolean, status: IntArray): String?
     @JvmStatic external fun jsonGet(what: Int, status: IntArray): String?
+    /** brief P10a: darktable's AI features; [what] 0 dtb_ai_info, 1 dtb_ai_model_install([arg] = path), 2 dtb_ai_benchmark([arg] = JSON) */
+    @JvmStatic external fun aiCall(what: Int, arg: String?, status: IntArray): String?
     /** brief P4a: dtb_memory_trim; the memory_info afterwards */
     @JvmStatic external fun memoryTrim(level: Int, status: IntArray): String?
     /** modules() with times[0] = bridge call, times[1] = copy into a Java string, in ns */

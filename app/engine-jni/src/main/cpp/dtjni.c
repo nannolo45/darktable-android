@@ -1061,3 +1061,22 @@ Java_app_dtandroid_engine_NativeBridge_p3d(JNIEnv *env, jclass cls, jint what, j
   if(r == DTB_OK && !s) s = strdup("{}");
   return _json_status(env, r, s, status);
 }
+
+/* brief P10a: darktable's AI features: 0 dtb_ai_info, 1 dtb_ai_model_install(arg = .dtmodel path),
+ * 2 dtb_ai_benchmark(arg = JSON arguments) */
+JNIEXPORT jstring JNICALL
+Java_app_dtandroid_engine_NativeBridge_aiCall(JNIEnv *env, jclass cls, jint what, jstring arg, jintArray status)
+{
+  char *s = NULL;
+  jstr_t a = _str(env, arg);
+  int r;
+  switch(what)
+  {
+    case 0: r = dtb_ai_info(&s); break;
+    case 1: r = dtb_ai_model_install(a.s, &s); break;
+    case 2: r = dtb_ai_benchmark(a.s, &s); break;
+    default: r = DTB_E_ARG; break;
+  }
+  _str_free(&a);
+  return _json_status(env, r, s, status);
+}
