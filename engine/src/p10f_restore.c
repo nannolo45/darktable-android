@@ -29,6 +29,13 @@
  * a worker), with a progress object: darktable's restore code reports tiles
  * done and checks for a cancel between tiles through that job. A ticker
  * thread reads the job's progress and calls the caller's callback.
+ * Without the desktop interface darktable's control system is never started
+ * (control/control.c dt_control_init returns early: running stays DISABLED,
+ * the progress mutex is not initialised), and dt_control_job_create refuses
+ * to make a job then. The bridge initialises that mutex once and marks the
+ * control system running only around dt_control_job_create; the synchronous
+ * queue runs the job whatever that state is (control/jobs.c
+ * dt_control_add_job), and no job is ever queued for worker threads.
  */
 #include "dtb_internal.h"
 
@@ -47,7 +54,9 @@
 #include "common/exif.h"
 #include "common/image_cache.h"
 #include "common/mipmap_cache.h"
+#include "common/atomic.h"
 #include "control/conf.h"
+#include "control/control.h"
 #include "control/jobs.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_dng.h"
@@ -417,6 +426,7 @@ typedef struct _tw_t
 static int _tiff_rows(const float *scanline, const int out_w, const int y, void *user)
 {
   _tw_t *t = user;
+  if(_cancelled()) return 1;
   const float *src = scanline;
   if(t->xform)
   {
@@ -435,6 +445,7 @@ typedef struct _bw_t
 static int _buf_rows(const float *scanline, const int out_w, const int y, void *user)
 {
   _bw_t *b = user;
+  if(_cancelled()) return 1;
   float *dst = b->out + (size_t)y * b->out_w * 4;
   for(int x = 0; x < out_w; x++)
   {
@@ -642,6 +653,27 @@ static int32_t _job_run(dt_job_t *job)
   return 0;
 }
 
+/* a darktable job without darktable's control threads (see the top of this file) */
+static dt_job_t *_make_job(void)
+{
+  dt_control_t *ctl = darktable.control;
+  if(!ctl) return NULL;
+  const gboolean running = dt_control_running();
+  if(!running)
+  {
+    static gboolean mutex_ready = FALSE;
+    if(!mutex_ready)
+    {
+      dt_pthread_mutex_init(&ctl->progress_system.mutex);
+      mutex_ready = TRUE;
+    }
+    dt_atomic_set_int(&ctl->running, DT_CONTROL_STATE_RUNNING);
+  }
+  dt_job_t *job = dt_control_job_create(_job_run, "%s", "dtb neural restore");
+  if(!running) dt_atomic_set_int(&ctl->running, DT_CONTROL_STATE_DISABLED);
+  return job;
+}
+
 static int _opt_num(JsonObject *o, const char *k, double *v, const double lo, const double hi)
 {
   if(!o || !json_object_has_member(o, k)) return DTB_OK;
@@ -762,7 +794,7 @@ int dtb_ai_restore(const char *task, const char *out_path, const char *options_j
   GThread *ticker = progress ? g_thread_new("dtb-ai-progress", _ticker, &stop) : NULL;
 
   const double t0 = dtb__t();
-  dt_job_t *job = dt_control_job_create(_job_run, "dtb neural restore");
+  dt_job_t *job = _make_job();
   if(job)
   {
     dt_control_job_set_params(job, &r, NULL);
