@@ -163,8 +163,13 @@ object AppLibrary {
         }
     }
 
-    fun addFolder(path: String) {
-        AppEngine.scope.launch(Dispatchers.IO) { index.addFolder(path); rescan() }
+    /** Brief P9j: with "ignore non-raw files" on in import, the folder added keeps it as its own setting (raw_only). */
+    fun addFolder(path: String, rawOnly: Boolean = AppHost.settings.values.value.ignoreNonRaw) {
+        AppEngine.scope.launch(Dispatchers.IO) {
+            index.addFolder(path)
+            if (rawOnly) index.setRawOnly(path, true)
+            rescan()
+        }
     }
 
     fun removeFolder(path: String) {

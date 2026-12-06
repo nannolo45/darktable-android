@@ -120,10 +120,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val cr = getApplication<Application>().contentResolver
         viewModelScope.launch {
             _library.update { it.copy(busy = "copying ${Words.count(uris.size, "file")}…", messages = emptyList()) }
-            val skipped = 0
+            var skipped = 0
             val r = withContext(Dispatchers.IO) {
-                val incoming = uris.map { u -> WorkFolder.Incoming(displayName(u)) { cr.openInputStream(u) ?: throw java.io.IOException("cannot read $u") } }
-                // brief P9i: "ignore non-raw files" is a folder's setting now; files picked one by one are all taken
+                var incoming = uris.map { u -> WorkFolder.Incoming(displayName(u)) { cr.openInputStream(u) ?: throw java.io.IOException("cannot read $u") } }
+                // brief P9j: import's "ignore non-raw files" leaves out non-raw photos and their sidecars
+                if (AppHost.settings.values.value.ignoreNonRaw) {
+                    val keep = incoming.filter { f -> app.dtandroid.library.RawFormats.isRaw(f.name.removeSuffix(".xmp").removeSuffix(".XMP")) }
+                    skipped = incoming.count { !it.name.lowercase().endsWith(".xmp") } - keep.count { !it.name.lowercase().endsWith(".xmp") }
+                    incoming = keep
+                }
                 work.import(incoming)
             }
             val skippedLine = if (skipped > 0) listOf("${Words.count(skipped, "non-raw file")} skipped (ignore non-raw files is on)") else emptyList()
