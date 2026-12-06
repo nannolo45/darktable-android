@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Environment
+import app.dtandroid.darkroom.ImportApply
 import app.dtandroid.darkroom.SeriesItem
 import app.dtandroid.darkroom.versionFolderOf
 import app.dtandroid.sidecars.VersionFiles
@@ -52,7 +53,48 @@ object AppLibrary {
 
     val scanner: LibraryScanner by lazy { LibraryScanner(index, AndroidExif, sidecarFolder = ::sidecarFolder,
         // brief P9i: "ignore non-raw files" is a folder's now (the index's raw_only folders); the old setting is not read any more
-        nasFolderOf = { Lpl.host.nasFolderOf(it) }) }
+        nasFolderOf = { Lpl.host.nasFolderOf(it) },
+        // brief P9l: import's "initial rating", and "apply metadata" for photos that come in without a sidecar
+        initialRating = { AppHost.settings.values.value.import.initialRating },
+        onNewWithoutSidecar = { applyToNew(it) }) }
+
+    /**
+     * Brief P9l: the photos that came into the library in a scan and have no sidecar get the import module's parameters
+     * (initial rating where darktable's engine would hold another, "apply metadata") written through the bridge, as a
+     * background job (progress and stop in the lighttable's line). Photos already in the library, and photos with a
+     * sidecar, are never in [rows]. A photo the job does not reach (stopped, the engine did not start, a failure) gets the
+     * rating darktable holds for it, so the index and the sidecar the engine writes later agree.
+     */
+    fun applyToNew(rows: List<LibraryImage>) {
+        val p = AppHost.settings.values.value.import
+        val todo = ImportApply.pending(p, rows)
+        if (todo.isEmpty()) return
+        val byKey = todo.associateBy { "${it.path}#${it.version}" }
+        AppEngine.scope.launch {
+            val ready = AppHost.engineReady() != null
+            if (!ready) { settle(todo, emptySet()); return@launch }
+            val items = todo.map { item(it) }
+            AppHost.controller.importJob.submit(items, { i -> byKey["${i.rawPath}#${i.version}"]?.let { ImportApply.values(p, it.rating) } }) { written, _ ->
+                val keys = written.map { "${it.rawPath}#${it.version}" }.toSet()
+                AppEngine.scope.launch { settle(todo, keys) }
+            }
+        }
+    }
+
+    /** brief P9l: [todo] was to be written; [written] (keys) were. The sidecars are read, the others take the engine's rating. */
+    private suspend fun settle(todo: List<LibraryImage>, written: Set<String>) {
+        withContext(Dispatchers.IO) {
+            scanLock.withLock {
+                for (r in ImportApply.unwritten(todo, written)) {
+                    val now = index.get(r.path, r.version) ?: continue
+                    if (now.xmpMtime == 0L) index.put(now.copy(rating = ImportApply.ENGINE_DEFAULT_RATING))
+                }
+                for (f in todo.filter { "${it.path}#${it.version}" in written }.map { File(it.folder) to it.source }.distinct())
+                    runCatching { scanner.scan(f.first, f.second) }
+            }
+        }
+        publish()
+    }
 
     /** Whether the app may read and write files in place: Android's "all files access" (Android 11 and later). */
     fun allFilesAccess(): Boolean = Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()

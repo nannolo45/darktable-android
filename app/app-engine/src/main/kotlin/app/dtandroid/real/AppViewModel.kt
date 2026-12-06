@@ -11,6 +11,7 @@ import app.dtandroid.darkroom.Series
 import app.dtandroid.darkroom.SeriesItem
 import app.dtandroid.darkroom.Words
 import app.dtandroid.darkroom.work.WorkFolder
+import app.dtandroid.library.ImportNaming
 import app.dtandroid.engine.api.EngineError
 import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.ExportOptions
@@ -121,6 +122,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _library.update { it.copy(busy = "copying ${Words.count(uris.size, "file")}…", messages = emptyList()) }
             var skipped = 0
+            var namingNote: String? = null
             val r = withContext(Dispatchers.IO) {
                 var incoming = uris.map { u -> WorkFolder.Incoming(displayName(u)) { cr.openInputStream(u) ?: throw java.io.IOException("cannot read $u") } }
                 // brief P9j: import's "ignore non-raw files" leaves out non-raw photos and their sidecars
@@ -129,11 +131,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     skipped = incoming.count { !it.name.lowercase().endsWith(".xmp") } - keep.count { !it.name.lowercase().endsWith(".xmp") }
                     incoming = keep
                 }
-                work.import(incoming)
+                // brief P9l: copy & import's naming rules: a film roll folder, the file's name by the pattern
+                val prefs = AppHost.settings.values.value.import
+                val unknown = (ImportNaming.unknownIn(prefs.filmRollPattern) + if (prefs.keepOriginalName) emptySet() else ImportNaming.unknownIn(prefs.filePattern))
+                if (unknown.isNotEmpty()) namingNote = "not known here, left empty: ${unknown.joinToString(", ") { "\$($it)" }}"
+                work.import(incoming, WorkFolder.Naming(prefs, java.time.LocalDateTime.now()) { f -> AndroidExif.read(f) })
             }
             val skippedLine = if (skipped > 0) listOf("${Words.count(skipped, "non-raw file")} skipped (ignore non-raw files is on)") else emptyList()
-            _library.update { it.copy(busy = null, messages = r.messages + skippedLine + "${Words.count(r.imported.size, "photo").replaceFirstChar { it.uppercase() }} copied from this pick") }
+            _library.update { it.copy(busy = null, messages = r.messages + skippedLine + listOfNotNull(namingNote) + "${Words.count(r.imported.size, "photo").replaceFirstChar { it.uppercase() }} copied from this pick") }
             refreshLibrary()
+            // brief P9l: the copies are in film roll folders: the library reads them now (new photos get the import parameters)
+            AppLibrary.rescan(ownOnly = true)
         }
     }
 

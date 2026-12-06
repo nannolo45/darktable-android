@@ -33,6 +33,8 @@ data class AppPrefs(
     val ignoreNonRaw: Boolean = false,
     /** brief P9k: import: a folder added is read with the folders below it (desktop's "recursive directory"); default on */
     val includeSubfolders: Boolean = true,
+    /** brief P9l: import's parameters: initial rating, apply metadata, copy & import naming (desktop's import dialog) */
+    val import: app.dtandroid.library.ImportParams = app.dtandroid.library.ImportParams(),
     /**
      * brief P8h item 6: the LightPhotoLibrary bridge add-on is on; null = never chosen (an install from before P8h: on when a
      * server is set up, see [lplBridgeOn]); a fresh install is off
@@ -88,7 +90,22 @@ class AppSettings(private val file: File?) {
         fun str(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
         fun bool(k: String, d: Boolean) = (o[k] as? JsonPrimitive)?.booleanOrNull ?: d
         val mb = (o["thumbnail_cache_mb"] as? JsonPrimitive)?.intOrNull?.takeIf { it in AppPrefs.THUMBNAIL_CACHE_CHOICES_MB }
+        fun int(k: String, d: Int) = (o[k] as? JsonPrimitive)?.intOrNull ?: d
+        val d = app.dtandroid.library.ImportParams()
+        val imp = app.dtandroid.library.ImportParams(
+            initialRating = int("import_initial_rating", d.initialRating).coerceIn(0, 5),
+            applyMetadata = bool("import_apply_metadata", d.applyMetadata),
+            title = str("import_title") ?: d.title, description = str("import_description") ?: d.description,
+            creator = str("import_creator") ?: d.creator, publisher = str("import_publisher") ?: d.publisher,
+            rights = str("import_rights") ?: d.rights, tags = str("import_tags") ?: d.tags,
+            jobName = str("import_job_name") ?: d.jobName,
+            overrideDate = bool("import_override_date", d.overrideDate), overrideDateText = str("import_override_date_text") ?: d.overrideDateText,
+            filmRollPattern = str("import_film_roll_pattern") ?: d.filmRollPattern,
+            keepOriginalName = bool("import_keep_original_name", d.keepOriginalName),
+            filePattern = str("import_file_pattern") ?: d.filePattern,
+        )
         return AppPrefs(
+            import = imp,
             skin = Skin.fromKey(str("interface")),
             theme = app.dtandroid.ui.theme.ThemeMode.fromKey(str("theme")),
             writeXmpNextToPhoto = bool("write_xmp_next_to_photo", true),
@@ -117,6 +134,20 @@ class AppSettings(private val file: File?) {
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)
                 put("ignore_non_raw", v.ignoreNonRaw)
                 put("include_subfolders", v.includeSubfolders)
+                put("import_initial_rating", v.import.initialRating)
+                put("import_apply_metadata", v.import.applyMetadata)
+                put("import_title", v.import.title)
+                put("import_description", v.import.description)
+                put("import_creator", v.import.creator)
+                put("import_publisher", v.import.publisher)
+                put("import_rights", v.import.rights)
+                put("import_tags", v.import.tags)
+                put("import_job_name", v.import.jobName)
+                put("import_override_date", v.import.overrideDate)
+                put("import_override_date_text", v.import.overrideDateText)
+                put("import_film_roll_pattern", v.import.filmRollPattern)
+                put("import_keep_original_name", v.import.keepOriginalName)
+                put("import_file_pattern", v.import.filePattern)
                 v.lplBridge?.let { put("lpl_bridge", it) }
                 put("lpl_progress_in_lighttable", v.lplProgressInLighttable)
                 put("lighttable_long_press", v.longPress.key)
