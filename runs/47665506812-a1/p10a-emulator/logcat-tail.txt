@@ -1,0 +1,120 @@
+12-06 15:31:37.548  1522  7314 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.549  1522  1522 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.552  1522  1522 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.552  1522  1522 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-06 15:31:37.554  1522  1522 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.554  1522  1522 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.554  1522  1522 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.554  1522  1522 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #2 for com.android.voicemail.impl.ActivationTask@3547e64 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.556  1747  7467 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-06 15:31:37.556  1522  1522 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@3547e64 added [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.556  1522  1522 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4999 [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.556  1522  1522 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4999 millis [CONTEXT enable_persistent_logger=true ]
+12-06 15:31:37.561  1747  7467 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-06 15:31:37.562  1747  2271 I A       : Batch succeeded; batchId=2 taskId=-1000009
+12-06 15:31:37.568   512  2302 W JobScheduler: Job didn't exist in JobStore: 3384955 #u0a119/-1000009 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-06 15:31:37.579  1747  7509 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/20023/ed62ea940f5a5958c55577276e8511a01a19ea87
+12-06 15:31:37.579  1747  7509 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/20023/ed62ea940f5a5958c55577276e8511a01a19ea87)
+12-06 15:31:37.580  1747  2387 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/20023/9ddd15509ef1423e75c283efb4659f475c74ee60
+12-06 15:31:37.580  1747  2387 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/20023/9ddd15509ef1423e75c283efb4659f475c74ee60)
+12-06 15:31:37.600  1747  7509 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796570981543
+12-06 15:31:37.602  1747  7467 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/630b1cf5f9c1bc65b8c0c67f6d73ed20fa9c5a2c
+12-06 15:31:37.602  1747  7467 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/630b1cf5f9c1bc65b8c0c67f6d73ed20fa9c5a2c)
+12-06 15:31:37.611  1747  2387 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796570981544
+12-06 15:31:37.612  1747  7509 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/093578cccafa7554c592b1756ecd6d0176942a9f
+12-06 15:31:37.612  1747  7509 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/093578cccafa7554c592b1756ecd6d0176942a9f)
+12-06 15:31:37.620  1747  7467 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796570981542
+12-06 15:31:37.646  1747  7509 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796570981545
+12-06 15:31:37.890  1747  2387 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/7c880c786013ae8631e40f5d800ff15a868d2929
+12-06 15:31:37.890  1747  2387 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/7c880c786013ae8631e40f5d800ff15a868d2929)
+12-06 15:31:37.952  1747  2387 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796570981546
+12-06 15:31:37.984  1747  2273 I A       : NGA Sync: MDD Task: MDD.CELLULAR.CHARGING.PERIODIC.TASK done.
+12-06 15:31:37.984  1747  2273 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-06 15:31:37.984  1747  2258 I A       : Refresh account policy.
+12-06 15:31:38.457  1747  7467 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/265b5ad4cc2df325212297efbc5c8dd52681b24a
+12-06 15:31:38.458  1747  7467 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/265b5ad4cc2df325212297efbc5c8dd52681b24a)
+12-06 15:31:38.497  1747  7467 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796570981547
+12-06 15:31:38.578  1747  7509 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/262d6f61914ff6e28557d9adfcb3632975ddf9d2
+12-06 15:31:38.579  1747  7509 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/262d6f61914ff6e28557d9adfcb3632975ddf9d2)
+12-06 15:31:38.627  1747  7509 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1796570981548
+12-06 15:31:38.896   309   357 I netd    : tetherGetStats() -> {[]} <1.38ms>
+12-06 15:31:38.909   309   357 I netd    : bandwidthSetGlobalAlert(2097152) <0.13ms>
+12-06 15:31:38.913   309   309 I netd    : bandwidthRemoveInterfaceQuota(eth0) <3.48ms>
+12-06 15:31:38.914   309  7809 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.75ms>
+12-06 15:31:39.393  1747  2271 I A       : NGA Sync: MDD Task: MDD.WIFI.CHARGING.PERIODIC.TASK done.
+12-06 15:31:39.393  1747  2271 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-06 15:31:39.394  1747  2261 I A       : Refresh account policy.
+12-06 15:31:40.094   309  7809 I netd    : tetherGetStats() -> {[]} <0.41ms>
+12-06 15:31:40.096   309  7809 I netd    : bandwidthSetGlobalAlert(2097152) <0.08ms>
+12-06 15:31:41.530  3608  3608 I Manager : DeviceManager::DeviceManager
+12-06 15:31:41.531  3608  3608 W ServerFlag: Failed to parse result of GetServerConfigurableFlag, errno=34
+12-06 15:31:41.531  3608  3608 I Manager : findAvailableDevices
+12-06 15:31:41.536  3608  3608 I Manager : Found interface nnapi-sample_all (version = JUST_AN_EXAMPLE)
+12-06 15:31:41.536  3608  3608 I Manager : Found interface nnapi-sample_float_fast (version = JUST_AN_EXAMPLE)
+12-06 15:31:41.536  3608  3608 I Manager : Found interface nnapi-sample_float_slow (version = JUST_AN_EXAMPLE)
+12-06 15:31:41.536  3608  3608 I Manager : Found interface nnapi-sample_minimal (version = JUST_AN_EXAMPLE)
+12-06 15:31:41.536  3608  3608 I Manager : Found interface nnapi-sample_quant (version = JUST_AN_EXAMPLE)
+12-06 15:31:41.691  3608  3608 I TypeManager: Failed to read /vendor/etc/nnapi_extensions_app_allowlist ; No app allowlisted for vendor extensions use.
+12-06 15:31:41.722  3608  3608 I ExecutionPlan: ExecutionPlan::CompoundBody::finish: compilation finished successfully
+--------- beginning of crash
+12-06 15:31:41.723  3608  3608 F libc    : Fatal signal 8 (SIGFPE), code 0 (SI_USER) in tid 3608 (dtb_ai_bench), pid 3608 (dtb_ai_bench)
+12-06 15:31:41.810  7816  7816 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-06 15:31:41.811   212   212 I tombstoned: received crash request for pid 3608
+12-06 15:31:41.812  7816  7816 I crash_dump64: performing dump of process 3608 (target tid = 3608)
+--------- beginning of kernel
+12-06 15:31:42.186     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7816 n tail=0 logMask=8 pid=3608 start=0ns deadline=0ns
+12-06 15:31:42.191     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7816 n tail=0 logMask=1 pid=3608 start=0ns deadline=0ns
+12-06 15:31:41.976  7816  7816 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-06 15:31:41.976  7816  7816 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64x:13/TE1A.240213.009/12342917:userdebug/dev-keys'
+12-06 15:31:41.976  7816  7816 F DEBUG   : Revision: '0'
+12-06 15:31:41.976  7816  7816 F DEBUG   : ABI: 'x86_64'
+12-06 15:31:41.976  7816  7816 F DEBUG   : Timestamp: 2026-12-06 15:31:41.817430154+0000
+12-06 15:31:41.976  7816  7816 F DEBUG   : Process uptime: 137s
+12-06 15:31:41.976  7816  7816 F DEBUG   : Cmdline: /data/local/tmp/p10a/engine-x86_64/bin/dtb_ai_bench /data/local/tmp/p10a/engine-x86_64 /data/local/tmp/p10a/work /data/local/tmp/p10a/models /data/local/tmp/p10a/out /data/local/tmp/p10a/img/mire1.cr2 /data/local/tmp/p10a/img/exposure.xmp
+12-06 15:31:41.976  7816  7816 F DEBUG   : pid: 3608, tid: 3608, name: dtb_ai_bench  >>> /data/local/tmp/p10a/engine-x86_64/bin/dtb_ai_bench <<<
+12-06 15:31:41.976  7816  7816 F DEBUG   : uid: 2000
+12-06 15:31:41.976  7816  7816 F DEBUG   : signal 8 (SIGFPE), code 0 (SI_USER), fault addr --------
+12-06 15:31:41.976  7816  7816 F DEBUG   :     rax 0000000000000003  rbx 00007ffd81fc6140  rcx 000000000000000a  rdx 0000000000000000
+12-06 15:31:41.976  7816  7816 F DEBUG   :     r8  0000000000000033  r9  74612f302e736b63  r10 464ab4a8e04595cd  r11 00007f16d77a0f58
+12-06 15:31:41.976  7816  7816 F DEBUG   :     r12 00007ffd81fc62e0  r13 00007ffd81fc69a0  r14 0000000000000000  r15 00007ffd81fc7b90
+12-06 15:31:41.976  7816  7816 F DEBUG   :     rdi 0000000000000000  rsi 0000004000000400
+12-06 15:31:41.976  7816  7816 F DEBUG   :     rbp 00007ffd81fc62b0  rsp 00007ffd81fc6060  rip 00007f141b6f506a
+12-06 15:31:41.976  7816  7816 F DEBUG   : backtrace:
+12-06 15:31:41.976  7816  7816 F DEBUG   :   NOTE: Function names and BuildId information is missing for some frames due
+12-06 15:31:41.976  7816  7816 F DEBUG   :   NOTE: to unreadable libraries. For unwinds of apps, only shared libraries
+12-06 15:31:41.976  7816  7816 F DEBUG   :   NOTE: found under the lib/ directory are readable.
+12-06 15:31:41.976  7816  7816 F DEBUG   :   NOTE: On this device, run setenforce 0 to make the libraries readable.
+12-06 15:31:41.976  7816  7816 F DEBUG   :   NOTE: Unreadable libraries:
+12-06 15:31:41.976  7816  7816 F DEBUG   :   NOTE:   /data/local/tmp/p10a/engine-x86_64/bin/dtb_ai_bench
+12-06 15:31:41.976  7816  7816 F DEBUG   :   NOTE:   /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :   NOTE:   /data/local/tmp/p10a/engine-x86_64/lib/libdtbridge.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #00 pc 0000000000af206a  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #01 pc 0000000000b26fb7  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #02 pc 0000000000b0449c  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #03 pc 0000000000ae66b8  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #04 pc 0000000000acb98c  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #05 pc 0000000001627b25  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #06 pc 0000000001621800  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #07 pc 00000000009ede09  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #08 pc 00000000009f3986  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #09 pc 0000000000aaf405  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #10 pc 00000000009a9cdb  /data/local/tmp/p10a/engine-x86_64/lib/darktable/libonnxruntime.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #11 pc 00000000000c58be  /data/local/tmp/p10a/engine-x86_64/lib/libdtbridge.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #12 pc 00000000000c6ced  /data/local/tmp/p10a/engine-x86_64/lib/libdtbridge.so
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #13 pc 000000000000113b  /data/local/tmp/p10a/engine-x86_64/bin/dtb_ai_bench
+12-06 15:31:41.976  7816  7816 F DEBUG   :       #14 pc 0000000000050cc9  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+89) (BuildId: f090904cc3ac285a6f190f8003c3eb0e)
+12-06 15:31:41.982   512   948 W NativeCrashListener: Couldn't find ProcessRecord for pid 3608
+12-06 15:31:41.982   212   212 E tombstoned: Tombstone written to: tombstone_00
+12-06 15:31:41.984   512   599 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-06 15:31:42.213     0     0 I init    : Untracked pid 7816 exited with status 0
+12-06 15:31:42.215     0     0 I init    : Untracked pid 7816 did not have an associated service entry and will not be reaped
+12-06 15:31:41.991   512   599 I BootReceiver: Copying /data/tombstones/tombstone_00 to DropBox (SYSTEM_TOMBSTONE)
+12-06 15:31:41.991   512   599 I DropBoxManagerService: add tag=SYSTEM_TOMBSTONE isTagEnabled=true flags=0x6
+12-06 15:31:41.994   512   543 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-06 15:31:41.994   512   543 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-06 15:31:41.996   512   599 E NativeTombstoneManager: Tombstone's UID (2000) not an app, ignoring
+12-06 15:31:41.997   512   599 I DropBoxManagerService: add tag=SYSTEM_TOMBSTONE_PROTO isTagEnabled=true flags=0x4
+12-06 15:31:42.003   512   543 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-06 15:31:42.003   512   543 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-06 15:31:42.344     0     0 I init    : Untracked pid 7818 exited with status 0
+12-06 15:31:42.345     0     0 I init    : Untracked pid 7818 did not have an associated service entry and will not be reaped
