@@ -45,9 +45,23 @@ class LibraryScanner(
      * P9e: null never replaces a folder the row already has (the answer may come before the records are there).
      */
     private val nasFolderOf: (File) -> String? = { null },
+    /**
+     * brief P9l: the "initial rating" of the import module (desktop's `ui_last/import_initial_rating`), asked once per scan:
+     * a photo that comes into the library now and has no sidecar gets it. Photos already in the index keep theirs, and
+     * LightPhotoLibrary's photos keep the rating LightPhotoLibrary holds.
+     */
+    private val initialRating: () -> Int = { DEFAULT_RATING_WITHOUT_XMP },
+    /**
+     * brief P9l: called after a scan with the photos that came into the library in it and have no sidecar (version 0 of
+     * the user's folders and the copies): the import module's "apply metadata" and the rating are written to them
+     */
+    private val onNewWithoutSidecar: (List<LibraryImage>) -> Unit = {},
 ) {
-    data class Result(val files: Int, val added: Int, val updated: Int, val removed: Int, val unchanged: Int, val ms: Long) {
-        operator fun plus(o: Result) = Result(files + o.files, added + o.added, updated + o.updated, removed + o.removed, unchanged + o.unchanged, ms + o.ms)
+    data class Result(val files: Int, val added: Int, val updated: Int, val removed: Int, val unchanged: Int, val ms: Long,
+                      /** brief P9l: the photos added without a sidecar (see the scanner's onNewWithoutSidecar) */
+                      val newWithoutSidecar: List<LibraryImage> = emptyList()) {
+        operator fun plus(o: Result) = Result(files + o.files, added + o.added, updated + o.updated, removed + o.removed, unchanged + o.unchanged, ms + o.ms,
+            newWithoutSidecar + o.newWithoutSidecar)
         companion object { val NONE = Result(0, 0, 0, 0, 0, 0) }
     }
 
@@ -65,6 +79,8 @@ class LibraryScanner(
         val seen = HashSet<Pair<String, Int>>()
         var files = 0; var added = 0; var updated = 0; var unchanged = 0
         val ignoreNonRaw = rawOnly()
+        val initial = initialRating().coerceIn(0, 5)
+        val fresh = ArrayList<LibraryImage>()
         // brief P9h: folders removed from the library below an added folder (their rows went when they were removed)
         val excluded = index.excluded()
         // brief P9i: "ignore non-raw files" of a folder (and those below it): its non-raw files are not in the library,
@@ -110,16 +126,20 @@ class LibraryScanner(
                             else -> runCatching { exif.read(file) }.getOrNull().also { exifData = it; exifRead = true }
                         }
                         val x = if (xmpMtime != 0L) XmpReader.read(xmp) else null
-                        index.put(LibraryImage(
+                        // brief P9l: a new photo without a sidecar gets the initial rating; one already in the index keeps its own
+                        val rating = x?.rating ?: old?.rating ?: if (source is PhotoSourceKind.Lpl) DEFAULT_RATING_WITHOUT_XMP else initial
+                        val row = LibraryImage(
                             path = file.path, version = n, xmpPath = xmp.path, folder = dir.path, fileName = name,
                             format = name.substringAfterLast('.', "").lowercase(Locale.ROOT), size = size, fileMtime = mtime, xmpMtime = xmpMtime,
                             dateTaken = e?.dateTaken ?: x?.dateTaken, camera = e?.camera, lens = e?.lens, focalLength = e?.focalLength,
                             aperture = e?.aperture, exposureTime = e?.exposureTime, iso = e?.iso, width = e?.width, height = e?.height,
-                            rating = x?.rating ?: DEFAULT_RATING_WITHOUT_XMP, colorLabels = x?.colorLabels ?: 0, tags = x?.tags.orEmpty(),
+                            rating = rating, colorLabels = x?.colorLabels ?: 0, tags = x?.tags.orEmpty(),
                             title = x?.title, description = x?.description, edited = x?.edited == true, source = source,
                             added = old?.added ?: now(), exifRead = e != null || old?.exifRead == true, nasFolder = nasFolder ?: old?.nasFolder,
-                        ))
+                        )
+                        index.put(row)
                         if (old == null) added++ else updated++
+                        if (old == null && n == 0 && xmpMtime == 0L && source !is PhotoSourceKind.Lpl) fresh += row
                     }
                 }
             }
@@ -127,7 +147,9 @@ class LibraryScanner(
             for (k in known.keys) if (k !in seen) { index.delete(k.first, k.second); gone++ }
             gone
         }
-        return Result(files, added, updated, removed, unchanged, (System.nanoTime() - t0) / 1_000_000)
+        val r = Result(files, added, updated, removed, unchanged, (System.nanoTime() - t0) / 1_000_000, fresh)
+        if (fresh.isNotEmpty()) runCatching { onNewWithoutSidecar(fresh) }
+        return r
     }
 
     private fun folders(root: File, excluded: Set<String>, flat: Set<String>): Sequence<File> =

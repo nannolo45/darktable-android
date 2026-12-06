@@ -17,16 +17,16 @@ Read: `src/libs/import.c`, `src/libs/collect.c`, `data/darktableconfig.xml.in` a
 | recursive directory | **built here**: "include subfolders" in import (default on, as the app did until now) and per folder in its sheet |
 | select only new images / select all, none, new / mark already imported | no file list: a folder is added whole and read again on rescan; a photo already in the library is never added twice. Not built |
 | keep this window open | does not apply |
-| initial rating | fixed at 1 star (desktop's default). Not built |
-| apply metadata (title, description, creator, publisher, rights, presets), tags | not built |
+| initial rating | **P9l**: import › parameters… › initial rating (0 to 5, default 1) |
+| apply metadata (title, description, creator, publisher, rights, presets), tags | **P9l**: import › parameters… (no presets: the engine has none to offer) |
 | import tags from XMP | always on (the sidecar is read) |
 | places (home, pictures, mounted, custom), thumbnails, sort by name/modified | Android's folder picker |
 
 ## "copy & import…"
 | desktop | app |
 |---|---|
-| import job, override today's date, base film roll directory, film roll name, file naming pattern | not built: copies go into the app's own folder under their original name |
-| keep original filename | always |
+| import job, override today's date, base film roll directory, film roll name, file naming pattern | **P9l**: import › parameters… › naming rules; the base directory is the app's copy folder |
+| keep original filename | **P9l**: a switch, on by default here |
 | copy & import from camera, tethered shoot, mount camera | not built (gphoto2 is not in the port) |
 
 ## Built

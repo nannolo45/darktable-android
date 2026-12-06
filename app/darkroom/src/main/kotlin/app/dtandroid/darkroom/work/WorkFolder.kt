@@ -3,7 +3,13 @@ package app.dtandroid.darkroom.work
 
 import app.dtandroid.darkroom.Series
 import app.dtandroid.darkroom.SeriesItem
+import app.dtandroid.library.ExifData
+import app.dtandroid.library.ImportNaming
+import app.dtandroid.library.ImportParams
 import java.io.File
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.io.InputStream
 import java.security.MessageDigest
 
@@ -19,6 +25,8 @@ import java.security.MessageDigest
  * - An `.xmp` picked together with photos belongs to the photo it names (`IMG_1.RAF.xmp`, or
  *   `IMG_1.xmp` as other programs write it). If the photo already has a sidecar with other content,
  *   that sidecar is kept as `<sidecar>.bak` before the picked one replaces it.
+ * - Brief P9l: with [Naming] (copy & import's naming rules) a copy goes into a film roll folder of this folder, named by the
+ *   film roll pattern, and under its own name or the file naming pattern's; the rules about names that are taken stay.
  * - Copies are written to a temporary file and renamed, so an interrupted copy leaves nothing behind.
  *   The copy of a photo is made read-only: nothing in the app writes to a RAW.
  */
@@ -29,6 +37,12 @@ class WorkFolder(val dir: File) {
 
     data class Result(val imported: List<SeriesItem>, val messages: List<String>)
 
+    /**
+     * Brief P9l: copy & import's naming rules: [params] (job name, override date, film roll pattern, keep original
+     * filename, file naming pattern), [today] (now), and how to read a copy's EXIF ([exifOf]; null = none).
+     */
+    class Naming(val params: ImportParams, val today: LocalDateTime = LocalDateTime.now(), val exifOf: (File) -> ExifData? = { null })
+
     private fun isSidecar(name: String) = name.endsWith(".xmp", ignoreCase = true)
     private fun isInternal(name: String) = name.startsWith(".") || name.endsWith(".tmp") || name.endsWith(".bak")
 
@@ -38,39 +52,57 @@ class WorkFolder(val dir: File) {
             .sortedBy { it.name.lowercase() }
             .map { item(it.name) }
 
-    fun item(name: String) = SeriesItem(name, File(dir, name).path, File(dir, "$name.xmp").path)
+    /** [name] is a file of the folder, or `film roll/file` (brief P9l) */
+    fun item(name: String) = SeriesItem(name.substringAfterLast('/'), File(dir, name).path, File(dir, "$name.xmp").path)
 
     fun series(name: String = "working folder") = Series(name, items())
 
     /** Copy [files] into the folder; see the class rules. */
-    fun import(files: List<Incoming>): Result {
+    fun import(files: List<Incoming>, naming: Naming? = null): Result {
         dir.mkdirs()
         val messages = ArrayList<String>()
         val imported = ArrayList<SeriesItem>()
-        // original name -> name in the folder
+        // original name -> name in the folder (with its film roll, brief P9l)
         val placed = LinkedHashMap<String, String>()
-        for (f in files.filter { !isSidecar(it.name) }) {
+        // desktop: the photos in the order of their names; the sequence number counts them from 1
+        var sequence = 0
+        for (f in if (naming == null) files.filter { !isSidecar(it.name) } else files.filter { !isSidecar(it.name) }.sortedBy { it.name.lowercase() }) {
             val name = safeName(f.name)
             if (name == null) { messages += "skipped \"${f.name}\": not a usable file name"; continue }
             try {
                 val (tmp, hash) = copyToTemp(f)
-                var target = File(dir, name)
+                val params = naming?.params
+                // the film roll's folder (brief P9l), relative to this folder; "" without naming rules
+                val ctx: ImportNaming.Context? = if (naming == null) null else {
+                    sequence++
+                    val e = naming.exifOf(tmp)
+                    val photoTime = ImportNaming.parsePhotoTime(e?.dateTaken)
+                        ?: LocalDateTime.ofInstant(Instant.ofEpochMilli(tmp.lastModified()), ZoneId.systemDefault())
+                    ImportNaming.Context(ImportNaming.today(naming.params, naming.today), photoTime, naming.params.jobName.ifBlank { ImportParams.DEFAULT_JOB },
+                        sequence, name, 0, e)
+                }
+                val rel = if (ctx == null || params == null) "" else ImportNaming.rollFolder(params.filmRollPattern, ctx) + "/"
+                val folder = if (rel.isEmpty()) dir else File(dir, rel).also { it.mkdirs() }
+                fun nameFor(conflict: Int, plain: String): String = if (ctx == null || params == null) plain else ImportNaming.fileName(params, ctx, conflict)
+                var conflict = 0
+                var target = File(folder, nameFor(0, name))
                 var n = 2
                 var same = false
                 while (target.exists()) {
                     if (target.length() == tmp.length() && sha256(target) == hash) { same = true; break }
-                    target = File(dir, numbered(name, n++))
+                    target = File(folder, if (ctx != null) nameFor(++conflict, name) else numbered(name, n++))
                 }
                 if (same) {
                     tmp.delete()
-                    messages += "${target.name} is already in the working folder; its edit is kept"
+                    messages += "${target.name} is already in ${if (rel.isEmpty()) "the working folder" else rel.trimEnd('/')}; its edit is kept"
                 } else {
                     if (!tmp.renameTo(target)) { tmp.delete(); throw java.io.IOException("cannot move the copy to ${target.name}") }
                     target.setWritable(false, false)
-                    if (target.name != name) messages += "${f.name}: another file of that name is already here, copied as ${target.name}"
+                    if (naming == null && target.name != name) messages += "${f.name}: another file of that name is already here, copied as ${target.name}"
+                    else if (naming != null && target.name != name) messages += "${f.name}: copied as ${target.name} in ${rel.trimEnd('/')}"
                 }
-                placed[name] = target.name
-                imported += item(target.name)
+                placed[name] = rel + target.name
+                imported += item(rel + target.name)
             } catch (e: Exception) {
                 messages += "could not copy ${f.name}: ${e.message}"
             }

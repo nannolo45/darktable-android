@@ -185,6 +185,8 @@ data class LighttableUi(
     /** brief P9k: import's "include subfolders" (desktop's "recursive directory") and the phone folders read without theirs */
     val includeSubfolders: Boolean = true,
     val flatFolders: Set<String> = emptySet(),
+    /** brief P9l: import's parameters (initial rating, apply metadata, copy & import naming); the "parameters…" sheet */
+    val importParams: app.dtandroid.library.ImportParams = app.dtandroid.library.ImportParams(),
     /** brief P9i: a scan is running (the folder sheet's "rescan" says so, then shows [message]) */
     val scanning: Boolean = false,
     /** brief P8h item 2: the thin progress strip under the header while LightPhotoLibrary transfers run; null: none */
@@ -338,6 +340,8 @@ class LighttableActions(
     val onFolderRawOnly: (String, Boolean) -> Unit = { _, _ -> },
     /** brief P9k: import's "include subfolders"; the same for the phone folder [path] from its sheet */
     val onIncludeSubfolders: (Boolean) -> Unit = {},
+    /** brief P9l: the import parameters changed (stored at once; they apply to photos that come in from then on) */
+    val onImportParams: (app.dtandroid.library.ImportParams) -> Unit = {},
     val onFolderSubfolders: (String, Boolean) -> Unit = { _, _ -> },
     /** brief P9k: desktop's "update path to files…": the files of the phone folder [path] were moved; pick where they are now */
     val onUpdateFolderPath: (String) -> Unit = {},
@@ -423,6 +427,8 @@ private sealed interface LtSheet {
     data class Folder(val path: String) : LtSheet
     data class FolderRemove(val path: String) : LtSheet
     data class FolderRename(val path: String) : LtSheet
+    /** brief P9l: import's "parameters…" */
+    data object ImportParameters : LtSheet
 }
 
 /** brief P9h: a folder of the tree by its path */
@@ -1278,6 +1284,8 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                             ToggleControl("ignore non-raw files", ui.ignoreNonRaw, true) { a.onIgnoreNonRaw(!ui.ignoreNonRaw) }
                             ToggleControl("include subfolders", ui.includeSubfolders, true) { a.onIncludeSubfolders(!ui.includeSubfolders) }
                         }
+                        // brief P9l: desktop's "parameters" and "naming rules" parts of the import dialog, in a sheet
+                        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) { SheetItem("parameters…", true) { open(LtSheet.ImportParameters) } }
                         DtNote("add: reads the files in place · copy: into the app's folder · long press a folder in collections to rescan it or change its setting",
                             Modifier.padding(horizontal = DtTheme.space.page))
                     }
@@ -1787,6 +1795,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
                 SheetItem("cancel", true) { close() }
             }
         }
+        LtSheet.ImportParameters -> ImportParametersSheet(ui.importParams, a.onImportParams, close, maxW)
         is LtSheet.FolderRename -> findFolder(ui.folders, s.path)?.let { n ->
             TextEntrySheet("rename ${n.name}", "folder name", n.name, number = false, onClose = close) { t ->
                 val name = t.trim()
