@@ -39,7 +39,10 @@ void dt_import_default_styles(const char *folder);
 dtb_session_t dtb_S;
 gboolean dtb_inited = FALSE;
 
-static char g_err[2048];
+/* brief P10b: one message per thread (the AI thread has its own) */
+static __thread char g_err[2048];
+/* brief P10b: the engine thread (the one that called dtb_init) */
+static GThread *g_engine_thread = NULL;
 static gchar *g_argv_store[48];
 static int g_init_threads = 0;      // darktable.num_openmp_threads after dt_init
 static cpu_set_t g_init_cpus;       // the engine thread's CPUs at dtb_init
@@ -56,6 +59,11 @@ int dtb__err(int code, const char *fmt, ...)
 }
 
 const char *dtb_last_error(void) { return g_err; }
+
+gboolean dtb__on_engine_thread(void)
+{
+  return g_engine_thread == NULL || g_thread_self() == g_engine_thread;
+}
 void dtb_free(void *p) { g_free(p); }
 
 char *dtb__json_finish(JsonBuilder *b)
@@ -158,6 +166,7 @@ int dtb_init(const dtb_paths_t *p, int threads)
 int dtb_init_ex(const dtb_paths_t *p, int threads, const char *options_json)
 {
   if(dtb_inited) return dtb__err(DTB_E_STATE, "already initialised");
+  g_engine_thread = g_thread_self();
   if(!p || !p->datadir || !p->moduledir || !p->configdir || !p->cachedir || !p->library)
     return dtb__err(DTB_E_ARG, "configdir, cachedir, datadir, moduledir and library are required");
   if(threads < 0) return dtb__err(DTB_E_ARG, "threads must be >= 0");
@@ -289,6 +298,7 @@ void dtb_shutdown(void)
 {
   if(!dtb_inited) return;
   if(dtb_S.open) dtb_close();
+  dtb__ai_jobs_shutdown();  // brief P10b: the AI thread stops before darktable does
   dtb__clipboard_drop();
   dt_cleanup();
   dtb_inited = FALSE;

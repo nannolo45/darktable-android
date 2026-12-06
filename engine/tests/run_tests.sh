@@ -392,6 +392,19 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     DTB_AI_MODELS_DIR="$D/ai-models" \
       drv C62 p10aai "P10a AI: models installed; object mask (synthetic disc IoU, test raw), RGB denoise, 2x upscale, raw denoise crop; ONNX Runtime per provider"
   fi
+  # brief P10b: the AI thread, raw denoise, object mask, RGB denoise (AI engines; only when named, with models)
+  if [ -n "$ONLY" ] && want C63 && [ "$C" = cr2 ]; then
+    DTB_AI_MODELS_DIR="$D/ai-models" \
+      drv C63 p10bjobs "P10b AI thread: off and low-memory refusals; raw denoise of the whole raw while the engine thread renders; DNG imported, grouped, sidecar; RAW unchanged; DNG renders; cancel queued and mid-run"
+  fi
+  if [ -n "$ONLY" ] && want C64 && [ "$C" = cr2 ]; then
+    DTB_AI_MODELS_DIR="$D/ai-models" \
+      drv C64 p10bobject "P10b object mask: encode, tap, removing tap, commit as paths into exposure's mask (one undo step), XMP round trip"
+  fi
+  if [ -n "$ONLY" ] && want C65 && [ "$C" = cr2 ]; then
+    DTB_AI_MODELS_DIR="$D/ai-models" \
+      drv C65 p10bdenoise "P10b RGB denoise: TIFF of the export, imported and grouped; cancel mid-run writes nothing"
+  fi
   if want C13; then
     drv C13 defedit "the default edit equals the bridge's reopened XMP of it"
     if [ -f "$D/fresh.xmp" ]; then

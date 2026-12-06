@@ -116,6 +116,7 @@ add_library(dtbridge SHARED
   src/speed.c       # resources, OpenCL opt-in (P4b, 11)
   src/library.c     # image metadata without a session, for the lighttable (P8a)
   src/p10a_ai.c     # darktable's AI features (USE_AI), feasibility (P10a)
+  src/p10b_ai.c     # AI jobs on a thread of their own, raw denoise, denoise, object mask (P10b)
 )
 # P3n: perspective.c compiles darktable's own iop/ashift.c (unmodified) to call
 # its structure, fit and mouse functions; every symbol of it stays inside the

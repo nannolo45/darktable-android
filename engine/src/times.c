@@ -52,6 +52,13 @@ static void _timed_plain(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_i
 {
   _plain_f f = g_orig ? g_hash_table_lookup(g_orig, self->so) : NULL;
   if(!f) return;
+  // brief P10b: a pipe of another thread (the AI thread's renders, darktable's own job threads) runs as darktable
+  // runs it: the hooks below and the timing table belong to the engine thread's renders
+  if(!dtb__on_engine_thread())
+  {
+    f(self, piece, i, o, roi_in, roi_out);
+    return;
+  }
   // P3g: export progress (which module of how many) and cancel between modules (output.c)
   dtb__export_hook(self, piece);
   const double w0 = dtb__t(), c0 = _cpu_ms();

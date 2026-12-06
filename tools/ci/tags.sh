@@ -26,8 +26,9 @@ E=$( {
   done
 } | sha256sum | cut -c1-12)
 echo "DEPS_TAG=deps-${D:0:12}"
-# brief P10a: an engine built with darktable's AI (DTA_AI=1) is another release file set
-AI_SUFFIX=""; [ "${DTA_AI:-0}" = 1 ] && AI_SUFFIX="-ai"
+# brief P10a: an engine built with darktable's AI (DTA_AI=1) is another release file set; brief P10b: AI is the
+# default, an engine without it (DTA_AI=0) is the one with a suffix
+AI_SUFFIX=""; [ "${DTA_AI:-1}" = 0 ] && AI_SUFFIX="-noai"
 echo "ENGINE_TAG=engine-${DT:0:8}-$E$AI_SUFFIX"
 echo "APP_TAG=g0-app-$(git -C "$REPO" rev-parse HEAD | cut -c1-12)"
 echo "DT_COMMIT=$DT"

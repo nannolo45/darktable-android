@@ -27,10 +27,10 @@ DT_SRC="$(cd "${1:?usage: build-engine-linux.sh <darktable src> <prefix>}" && pw
 PREFIX="${2:?}"
 BUILD="${DTA_WORK:-$PWD/_dta-work}/engine-build-linux"
 # brief P10a: DTA_AI=1 builds darktable's AI subsystem (USE_AI) against the
-# official prebuilt ONNX Runtime (tools/fetch-onnxruntime.sh). Off by default.
+# official prebuilt ONNX Runtime (tools/fetch-onnxruntime.sh). On by default since brief P10b (DTA_AI=0: without).
 AI=(-DUSE_AI=OFF)
 BRIDGE_AI=()
-if [ "${DTA_AI:-0}" = 1 ]; then
+if [ "${DTA_AI:-1}" = 1 ]; then
   BUILD="$BUILD-ai"
   eval "$("$(dirname "$0")/fetch-onnxruntime.sh" linux-x86_64 "${DTA_WORK:-$PWD/_dta-work}/onnxruntime-linux-x86_64" | grep '^ORT_')"
   AI=(-DUSE_AI=ON -DUSE_AI_DOWNLOAD=ON -DONNXRUNTIME_OFFLINE=ON

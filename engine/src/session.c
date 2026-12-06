@@ -347,6 +347,8 @@ int dtb_open(const char *raw_path, const char *xmp_path)
 int dtb_close(void)
 {
   NEED_SESSION();
+  // brief P10b: an object mask's model and encoding belong to the open photo
+  dtb_ai_object_release();
   dtb__ashift_drop();
   dtb__focus_drop();
   dtb__pipes_free();

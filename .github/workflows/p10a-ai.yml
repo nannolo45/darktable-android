@@ -8,7 +8,7 @@ name: p10a-ai
 
 on:
   push:
-    branches: [p10a-ai-feasibility]
+    branches: [p10a-ai-feasibility, p10b-ai-interface]
     paths: ["engine/**", "tools/build-engine-*.sh", "tools/fetch-onnxruntime.sh", "tools/p10a-*", "tools/engine-test/p10a-*", ".github/workflows/p10a-ai.yml"]
   workflow_dispatch:
 
@@ -37,8 +37,6 @@ jobs:
     permissions:
       contents: write
     uses: ./.github/workflows/engine.yml
-    with:
-      ai: true
 
   linux:
     needs: tag
@@ -103,10 +101,10 @@ jobs:
         run: |
           set +e
           DTB_TEST_AI_MODELS=/home/runner/models engine/tests/run_tests.sh /home/runner/dt-linux/bridge-build /home/runner/dt-linux \
-            /home/runner/dtt /home/runner/c62 C62 > /tmp/ci-out/run_tests.log 2>&1
+            /home/runner/dtt /home/runner/c62 "C62 C63 C64 C65" > /tmp/ci-out/run_tests.log 2>&1
           rc=$?
           cat /home/runner/c62/summary.txt | tee /tmp/ci-out/C62-summary.txt
-          cp /home/runner/c62/cr2/C62.log /tmp/ci-out/ 2>/dev/null
+          cp /home/runner/c62/cr2/C6[2-5].log /tmp/ci-out/ 2>/dev/null
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
 
       - name: dtb_ai_bench on the test raw (reference for the emulator)
