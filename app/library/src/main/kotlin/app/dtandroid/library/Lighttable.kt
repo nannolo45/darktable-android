@@ -469,16 +469,27 @@ class RecentCollections(val max: Int = 10) {
 }
 
 /** The folder tree of darktable's folder collection: every folder with photos and those above it, with counts below. */
-data class FolderNode(val path: String, val name: String, val count: Int, val children: List<FolderNode>)
+data class FolderNode(val path: String, val name: String, val count: Int, val children: List<FolderNode>,
+                      /** brief P9i: the photos of the folder and below by file format ("dng" to 12), for the folder's sheet */
+                      val formats: Map<String, Int> = emptyMap()) {
+    /** "12 dng · 35 jpg": raw formats first, then by name */
+    val formatLine: String get() = formats.entries.sortedWith(compareBy({ !RawFormats.isRaw("x." + it.key) }, { it.key })).joinToString(" · ") { "${it.value} ${it.key}" }
+}
 
 fun folderTree(rows: List<LibraryImage>, roots: List<String>): List<FolderNode> {
     val counts = HashMap<String, Int>()
-    for (r in rows) if (r.version == 0) counts[r.rollFolder] = (counts[r.rollFolder] ?: 0) + 1
+    val formats = HashMap<String, HashMap<String, Int>>()
+    for (r in rows) if (r.version == 0) {
+        counts[r.rollFolder] = (counts[r.rollFolder] ?: 0) + 1
+        formats.getOrPut(r.rollFolder) { HashMap() }.merge(r.format, 1, Int::plus)
+    }
     fun node(path: String): FolderNode {
         val prefix = "$path/"
         val direct = counts.keys.filter { it.startsWith(prefix) }.map { prefix + it.removePrefix(prefix).substringBefore('/') }.distinct().sorted()
         val kids = direct.map { node(it) }
-        return FolderNode(path, path.substringAfterLast('/'), (counts[path] ?: 0) + kids.sumOf { it.count }, kids)
+        val f = HashMap<String, Int>(formats[path].orEmpty())
+        for (k in kids) for ((ext, n) in k.formats) f.merge(ext, n, Int::plus)
+        return FolderNode(path, path.substringAfterLast('/'), (counts[path] ?: 0) + kids.sumOf { it.count }, kids, f)
     }
     return roots.sorted().map { node(it) }
 }

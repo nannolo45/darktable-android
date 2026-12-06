@@ -172,8 +172,10 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
             rightModules = setOf(RightModule.SELECTED, RightModule.ACTIONS)), LighttableActions(onIgnoreNonRaw = { ignore = it }))
         compose.onNodeWithContentDescription("module actions on selection content").assertExists()
         snap("phone-p8f-05-left-drawer-off-${widthDp}dp", base.copy(leftOpen = true), LighttableActions(onIgnoreNonRaw = { ignore = it }))
-        compose.onNodeWithText("ignore non-raw files").performClick()
-        assertEquals(true, ignore)
+        // brief P9i: "ignore non-raw files" and "rescan" moved to the folder's long-press sheet
+        compose.onNodeWithText("ignore non-raw files").assertDoesNotExist()
+        compose.onNodeWithText("rescan folders").assertDoesNotExist()
+        assertEquals(null, ignore)
     }
 
     @Test fun longPressSheet() {

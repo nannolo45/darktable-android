@@ -150,6 +150,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         listView = st.listView, lpl = lplLine, selectHint = !st.hintSeen,
         darkroomKey = vm.darkroomKey(), revealDarkroom = reveal,
         multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw, lplIncluded = Lpl.included,
+        rawOnlyFolders = lib.rawOnlyFolders, scanning = lib.scanning,
         lplStrip = if (bridge) LplArrivals.strip(prefs.lplProgressInLighttable, lpl) else null,
         arrivedBanner = if (bridge) LplArrivals.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
         arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) lpl.arriving else emptyList(),
@@ -190,6 +191,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onRecent = { r -> host.restoreRecent(r) },
         onAddFolder = onAddFolder,
         onRescan = { AppLibrary.rescan() },
+        onRescanFolder = { path -> AppLibrary.rescanFolder(path, app.dtandroid.darkroom.ui.isPhoneFolder(path)) },
+        onFolderRawOnly = { path, on -> AppLibrary.setRawOnly(path, on) },
         // brief P9h: the folder tree's long press. A phone folder leaves the library (files untouched); a LightPhotoLibrary
         // folder's photos are removed from this phone through the lighttable's delete (unsynced edits are kept and listed).
         onRemoveFolder = { path ->

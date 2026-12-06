@@ -51,7 +51,8 @@ object AppLibrary {
     init { LplSendInfo.of = { Lpl.host.sendNoteOf(it) } }
 
     val scanner: LibraryScanner by lazy { LibraryScanner(index, AndroidExif, sidecarFolder = ::sidecarFolder,
-        rawOnly = { AppHost.settings.values.value.ignoreNonRaw }, nasFolderOf = { Lpl.host.nasFolderOf(it) }) }
+        // brief P9i: "ignore non-raw files" is a folder's now (the index's raw_only folders); the old setting is not read any more
+        nasFolderOf = { Lpl.host.nasFolderOf(it) }) }
 
     /** Whether the app may read and write files in place: Android's "all files access" (Android 11 and later). */
     fun allFilesAccess(): Boolean = Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()
@@ -60,6 +61,8 @@ object AppLibrary {
         val images: List<LibraryImage> = emptyList(),
         val folders: List<Pair<String, Int>> = emptyList(),
         val scanning: Boolean = false,
+        /** brief P9i: the phone folders set to "ignore non-raw files" */
+        val rawOnlyFolders: Set<String> = emptySet(),
         val note: String? = null,
     )
 
@@ -71,7 +74,8 @@ object AppLibrary {
     private suspend fun publish(note: String? = _state.value.note) = withContext(Dispatchers.IO) {
         val all = index.all()
         val folders = index.folders().map { f -> f to all.count { it.source == PhotoSourceKind.Folder && it.version == 0 && (it.folder == f || it.folder.startsWith("$f/")) } }
-        _state.update { it.copy(images = all, folders = folders, note = note) }
+        val rawOnly = index.rawOnlyFolders()
+        _state.update { it.copy(images = all, folders = folders, note = note, rawOnlyFolders = rawOnly) }
     }
 
     /** A line for the grid and the settings (a folder that cannot be read, Android without all files access). */
@@ -123,6 +127,40 @@ object AppLibrary {
     private fun watchLplFolders() {
         if (!watching.compareAndSet(false, true)) return
         AppEngine.scope.launch { Lpl.host.foldersChanged.debounce(400).collect { rescan(ownOnly = true) } }
+    }
+
+    /**
+     * Brief P9i: the folder sheet's "rescan": the phone folder [path] alone (with all files access); for a
+     * LightPhotoLibrary folder the app's own folders. The line says what the folder holds by format and what changed.
+     */
+    fun rescanFolder(path: String, phone: Boolean) {
+        if (!phone) { rescan(ownOnly = true); return }
+        AppEngine.scope.launch {
+            if (!allFilesAccess()) { note("not read: the app needs \"all files access\" to read a folder"); return@launch }
+            scanLock.withLock {
+                _state.update { it.copy(scanning = true) }
+                val note = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val dir = File(path)
+                        if (!dir.isDirectory || dir.listFiles() == null) return@runCatching "${dir.name}: Android does not let the app read this folder"
+                        val r = scanner.scan(dir, PhotoSourceKind.Folder)
+                        val formats = index.under(path).filter { it.source == PhotoSourceKind.Folder && it.version == 0 }.groupingBy { it.format }.eachCount()
+                            .entries.sortedBy { it.key }.joinToString(", ") { "${it.value} ${it.key}" }
+                        "${dir.name}: ${r.files} photos${if (formats.isEmpty()) "" else " ($formats)"} · ${r.added} new, ${r.updated} changed, ${r.removed} gone"
+                    }.getOrElse { "the scan stopped: ${it.message}" }
+                }
+                _state.update { it.copy(scanning = false) }
+                publish(note)
+            }
+        }
+    }
+
+    /** Brief P9i: "ignore non-raw files" of the phone folder [path] (and below): set, then the folder is read again. */
+    fun setRawOnly(path: String, on: Boolean) {
+        AppEngine.scope.launch {
+            withContext(Dispatchers.IO) { index.setRawOnly(path, on) }
+            rescanFolder(path, phone = true)
+        }
     }
 
     fun addFolder(path: String) {

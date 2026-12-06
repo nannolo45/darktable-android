@@ -180,6 +180,10 @@ data class LighttableUi(
     val multiSelect: Boolean = false,
     /** brief P8f item 6: "ignore non-raw files" for add folder, rescan and open photos */
     val ignoreNonRaw: Boolean = false,
+    /** brief P9i: the phone folders set to "ignore non-raw files" (it holds below them too); the folder sheet's switch */
+    val rawOnlyFolders: Set<String> = emptySet(),
+    /** brief P9i: a scan is running (the folder sheet's "rescan" says so, then shows [message]) */
+    val scanning: Boolean = false,
     /** brief P8h item 2: the thin progress strip under the header while LightPhotoLibrary transfers run; null: none */
     val lplStrip: LplStrip? = null,
     /** brief P8h item 3: "N photos arrived from LightPhotoLibrary · they aren't in the current collection"; null: none */
@@ -325,6 +329,10 @@ class LighttableActions(
     val onRescan: () -> Unit = {},
     /** brief P9h: the folder tree's long press: remove the folder [path] of the tree (a phone folder leaves the library, its files stay; a LightPhotoLibrary folder's photos leave this phone) */
     val onRemoveFolder: (String) -> Unit = {},
+    /** brief P9i: the folder sheet's "rescan": read the folder [path] again (new, changed and removed files) */
+    val onRescanFolder: (String) -> Unit = {},
+    /** brief P9i: the folder sheet's "ignore non-raw files" for the phone folder [path] and those below it */
+    val onFolderRawOnly: (String, Boolean) -> Unit = { _, _ -> },
     /** brief P9h: rename the phone folder [path] on disk to the name given */
     val onRenameFolder: (String, String) -> Unit = { _, _ -> },
     val onCopyIn: () -> Unit = {},
@@ -1237,15 +1245,6 @@ private fun DrawerModule(label: String, open: Boolean, onToggle: () -> Unit, onR
     }
 }
 
-/** Brief P8f item 6: "ignore non-raw files", the same setting wherever photos come in. */
-@Composable
-private fun IgnoreNonRaw(ui: LighttableUi, a: LighttableActions) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
-        ToggleControl("ignore non-raw files", ui.ignoreNonRaw, true) { a.onIgnoreNonRaw(!ui.ignoreNonRaw) }
-    }
-    if (ui.ignoreNonRaw) Note("JPEG, PNG, TIFF, HEIF and other non-raw files are skipped; those already in the library stay")
-}
-
 /** Brief P8g item 2: the left panel in desktop's order; every part is a module. */
 @Composable
 private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit) {
@@ -1265,9 +1264,9 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                             DtTextButton("add to library…", a.onAddFolder, Modifier.weight(1f), compact = true)
                             DtTextButton("copy & import…", a.onCopyIn, Modifier.weight(1f), compact = true)
                         }
-                        DtNote("add: reads the files in place · copy: into the app's folder", Modifier.padding(horizontal = DtTheme.space.page))
-                        IgnoreNonRaw(ui, a)
-                        Buttons { DtTextButton("rescan folders", a.onRescan, compact = true) }
+                        // brief P9i: "rescan" and "ignore non-raw files" are the folder's (long press on it in collections)
+                        DtNote("add: reads the files in place · copy: into the app's folder · long press a folder in collections to rescan it or ignore its non-raw files",
+                            Modifier.padding(horizontal = DtTheme.space.page))
                     }
                     LeftModule.LPL -> ui.lpl?.let { l -> LplModule(l, ui, a) }
                     LeftModule.COLLECTIONS -> CollectionsModule(ui, a, open)
@@ -1740,7 +1739,21 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
         }
         is LtSheet.Folder -> findFolder(ui.folders, s.path)?.let { n ->
             val phone = isPhoneFolder(n.path)
+            // brief P9i: the scan's line is shown here once "rescan" or the switch was used (the drawer hides the grid's)
+            var scanned by remember(n.path) { mutableStateOf(false) }
+            val inherited = ui.rawOnlyFolders.firstOrNull { n.path.startsWith("$it/") }
+            val rawOnly = inherited != null || n.path in ui.rawOnlyFolders
             Sheet("${n.name} · ${photos(n.count)}", close, maxW) {
+                if (n.formats.isNotEmpty()) Note(n.formatLine)
+                if (scanned) Note(if (ui.scanning) "reading the folder…" else ui.message ?: "read again")
+                SheetItem("rescan", true) { scanned = true; a.onRescanFolder(n.path) }
+                if (phone) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
+                        ToggleControl("ignore non-raw files", rawOnly, inherited == null) { scanned = true; a.onFolderRawOnly(n.path, !rawOnly) }
+                    }
+                    if (inherited != null) Note("Set on the folder ${inherited.substringAfterLast('/')} above.")
+                    else if (rawOnly) Note("JPEG, PNG, TIFF, HEIF and other non-raw files of this folder are not in the library; the files stay on the phone.")
+                }
                 if (!phone) Note("A LightPhotoLibrary folder: rename it in LightPhotoLibrary; the new name arrives here with the next sync.")
                 SheetItem("rename…", phone) { open(LtSheet.FolderRename(n.path)) }
                 SheetItem(if (phone) "remove from the library…" else "remove from this phone…", true, destructive = true) { open(LtSheet.FolderRemove(n.path)) }
