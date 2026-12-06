@@ -215,6 +215,52 @@ object AppLibrary {
         return setMetadata(img, kotlinx.serialization.json.buildJsonObject { put("rating", kotlinx.serialization.json.JsonPrimitive(r)) })
     }
 
+    /** Brief P9h: the folder tree's "remove" of a phone folder: out of the library (and of its scans); the files stay. */
+    fun removeTree(path: String) {
+        AppEngine.scope.launch(Dispatchers.IO) {
+            scanLock.withLock { index.removeTree(path) }
+            publish("removed ${path.substringAfterLast('/')} from the library (the files are untouched)")
+        }
+    }
+
+    /**
+     * Brief P9h: the folder tree's "rename" of a phone folder: the folder is renamed on disk (needs "all files access"),
+     * sidecars kept in the app's folder follow, and the index rows keep their ids and import times. A photo of the folder
+     * open in the darkroom is closed first (its edit saved). Returns the new path, or null with a line in [state].
+     */
+    suspend fun renameFolder(path: String, name: String): String? {
+        val old = File(path)
+        val new = File(old.parentFile ?: return null, name)
+        LibraryScanner.folderNameProblem(name)?.let { note("not renamed: $it"); return null }
+        if (!allFilesAccess()) { note("not renamed: the app needs \"all files access\" to rename a folder"); return null }
+        val open = AppHost.controller.openRawPath()
+        if (open != null && open.startsWith("$path/")) runCatching { AppHost.controller.closePhoto() }
+        val problem = withContext(Dispatchers.IO) {
+            scanLock.withLock {
+                when {
+                    !old.isDirectory -> "the folder is not there any more"
+                    // a name that differs only in case is the same folder on the phone's storage: let Android decide
+                    new.exists() && !new.path.equals(old.path, ignoreCase = true) -> "\"$name\" is already there"
+                    else -> {
+                        val nextTo = AppHost.settings.values.value.writeXmpNextToPhoto
+                        // the app's sidecar folders are named after the photo folder's path: found before the rename
+                        val own = if (nextTo) emptyList() else old.walkTopDown().filter { it.isDirectory }
+                            .map { sidecarFolder(it) to it.path }.filter { it.first.isDirectory }.toList()
+                        if (!old.renameTo(new)) "Android did not rename the folder" else {
+                            for ((dir, was) in own) runCatching { dir.renameTo(sidecarFolder(File(new.path + was.removePrefix(old.path)))) }
+                            index.renameFolder(old.path, new.path) { sidecarFolder(File(it)).path }
+                            null
+                        }
+                    }
+                }
+            }
+        }
+        if (problem != null) { publish("not renamed: $problem"); return null }
+        publish("renamed ${old.name} to $name")
+        rescan()
+        return new.path
+    }
+
     // ------------------------------------------------------------------ brief P8a-2: the lighttable's actions
 
     /** Run [f] on every photo in turn; the first problem, or "done" with the count. */

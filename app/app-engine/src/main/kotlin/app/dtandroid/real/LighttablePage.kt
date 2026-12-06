@@ -22,7 +22,9 @@ import app.dtandroid.darkroom.ui.LighttableScreen
 import app.dtandroid.darkroom.ui.LighttableUi
 import app.dtandroid.darkroom.ui.key
 import app.dtandroid.engine.api.PasteMode
+import app.dtandroid.library.Collection
 import app.dtandroid.library.CollectionKind
+import app.dtandroid.library.CollectionRule
 import app.dtandroid.library.LibraryImage
 import app.dtandroid.library.PhotoSourceKind
 import app.dtandroid.library.folderTree
@@ -188,6 +190,25 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onRecent = { r -> host.restoreRecent(r) },
         onAddFolder = onAddFolder,
         onRescan = { AppLibrary.rescan() },
+        // brief P9h: the folder tree's long press. A phone folder leaves the library (files untouched); a LightPhotoLibrary
+        // folder's photos are removed from this phone through the lighttable's delete (unsynced edits are kept and listed).
+        onRemoveFolder = { path ->
+            if (app.dtandroid.darkroom.ui.isPhoneFolder(path)) AppLibrary.removeTree(path)
+            else all.filter { it.nasFolder != null && (it.nasFolder == path || it.nasFolder!!.startsWith("$path/")) }.takeIf { it.isNotEmpty() }?.let { delete(it, anyway = false) }
+            if (app.dtandroid.darkroom.ui.isPhoneFolder(path) && st.collection.rules.any { it.kind == CollectionKind.FOLDER && (it.value == path || it.value.startsWith("$path/")) })
+                host.setCollection(Collection())
+        },
+        onRenameFolder = { path, name ->
+            scope.launch {
+                val new = AppLibrary.renameFolder(path, name) ?: return@launch
+                // the collection follows the folder
+                fun moved(r: CollectionRule) = if ((r.kind == CollectionKind.FOLDER || r.kind == CollectionKind.FILM_ROLL) && (r.value == path || r.value.startsWith("$path/")))
+                    r.copy(value = new + r.value.removePrefix(path)) else r
+                val c = AppHost.lighttable.state.value.collection
+                val m = c.copy(rule = moved(c.rule), narrow = c.narrow.map { moved(it) })
+                if (m != c) host.setCollection(m)
+            }
+        },
         onCopyIn = onCopyIn,
         onRate = { list, n -> run("rating") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("rating", JsonPrimitive(n))) } } },
         onLabel = { list, n ->

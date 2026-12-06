@@ -323,6 +323,10 @@ class LighttableActions(
     val onRecent: (RecentCollection) -> Unit = {},
     val onAddFolder: () -> Unit = {},
     val onRescan: () -> Unit = {},
+    /** brief P9h: the folder tree's long press: remove the folder [path] of the tree (a phone folder leaves the library, its files stay; a LightPhotoLibrary folder's photos leave this phone) */
+    val onRemoveFolder: (String) -> Unit = {},
+    /** brief P9h: rename the phone folder [path] on disk to the name given */
+    val onRenameFolder: (String, String) -> Unit = { _, _ -> },
     val onCopyIn: () -> Unit = {},
     /** brief P8d item 3: grid (false) or list (true) */
     val onListView: (Boolean) -> Unit = {},
@@ -399,7 +403,20 @@ private sealed interface LtSheet {
     data object NewStyle : LtSheet
     data object Discard : LtSheet
     data class Field(val name: String) : LtSheet
+    /** brief P9h: the long-press sheet of a folder of the collections tree, its "remove?" question and its new name */
+    data class Folder(val path: String) : LtSheet
+    data class FolderRemove(val path: String) : LtSheet
+    data class FolderRename(val path: String) : LtSheet
 }
+
+/** brief P9h: a folder of the tree by its path */
+private fun findFolder(nodes: List<FolderNode>, path: String): FolderNode? {
+    for (n in nodes) { if (n.path == path) return n; findFolder(n.children, path)?.let { return it } }
+    return null
+}
+
+/** brief P9h: a phone folder's path is absolute; a LightPhotoLibrary folder's is its path on the NAS */
+internal fun isPhoneFolder(path: String) = path.startsWith("/")
 
 /**
  * Brief P8a-2: the lighttable in darktable's own layout (direction B): the header (`[left panel] · lighttable | darkroom ·
@@ -1351,7 +1368,7 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
     }
     if (col.rule.kind == CollectionKind.FOLDER) {
         if (ui.folders.isEmpty()) Line("no folders: add one in import")
-        for (n in ui.folders) FolderRow(n, 0, col.rule.value) { p -> a.onCollection(col.copy(rule = col.rule.copy(value = p))) }
+        for (n in ui.folders) FolderRow(n, 0, col.rule.value, { open(LtSheet.Folder(it)) }) { p -> a.onCollection(col.copy(rule = col.rule.copy(value = p))) }
     }
 }
 
@@ -1371,11 +1388,13 @@ private fun ruleValueLabel(r: CollectionRule) = when {
 }
 
 @Composable
-private fun FolderRow(n: FolderNode, depth: Int, chosen: String, onChoose: (String) -> Unit) {
+private fun FolderRow(n: FolderNode, depth: Int, chosen: String, onMenu: (String) -> Unit, onChoose: (String) -> Unit) {
     var expanded by remember(n.path) { mutableStateOf(depth == 0 || chosen.startsWith(n.path + "/")) }
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().background(if (n.path == chosen) c.selected else c.panel).clickable(role = Role.Button) { onChoose(n.path) }
+        // brief P9h: a long press opens the folder's sheet (rename, remove)
+        Modifier.fillMaxWidth().background(if (n.path == chosen) c.selected else c.panel)
+            .combinedClickable(role = Role.Button, onLongClickLabel = "folder actions", onLongClick = { onMenu(n.path) }) { onChoose(n.path) }
             .padding(start = DtTheme.space.page + DtTheme.space.s3 * depth, end = DtTheme.space.page)
             .semantics { contentDescription = "folder ${n.name} ${n.count}" },
         verticalAlignment = Alignment.CenterVertically,
@@ -1386,7 +1405,7 @@ private fun FolderRow(n: FolderNode, depth: Int, chosen: String, onChoose: (Stri
         DtText(n.name, DtTheme.type.label, c.text, Modifier.weight(1f), middle = true)
         DtText("${n.count}", DtTheme.type.small, c.textMuted)
     }
-    if (expanded) for (k in n.children) FolderRow(k, depth + 1, chosen, onChoose)
+    if (expanded) for (k in n.children) FolderRow(k, depth + 1, chosen, onMenu, onChoose)
 }
 
 @Composable
@@ -1717,6 +1736,34 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
                 name.isEmpty() -> "type a name"
                 name.startsWith("darktable|") || name == "darktable" -> "darktable's own tags cannot be attached"
                 else -> { a.onAttachTag(targets, name); close(); null }
+            }
+        }
+        is LtSheet.Folder -> findFolder(ui.folders, s.path)?.let { n ->
+            val phone = isPhoneFolder(n.path)
+            Sheet("${n.name} · ${photos(n.count)}", close, maxW) {
+                if (!phone) Note("A LightPhotoLibrary folder: rename it in LightPhotoLibrary; the new name arrives here with the next sync.")
+                SheetItem("rename…", phone) { open(LtSheet.FolderRename(n.path)) }
+                SheetItem(if (phone) "remove from the library…" else "remove from this phone…", true, destructive = true) { open(LtSheet.FolderRemove(n.path)) }
+            }
+        }
+        is LtSheet.FolderRemove -> findFolder(ui.folders, s.path)?.let { n ->
+            val phone = isPhoneFolder(n.path)
+            Sheet(if (phone) "remove ${n.name} from the library?" else "remove ${n.name} from this phone?", close, maxW) {
+                Note(if (phone) "The folder and its ${photos(n.count)} leave the library. The files stay on the phone, with their edits; add the folder again to bring it back."
+                    else "Its ${photos(n.count)} are removed from this phone only; they stay in LightPhotoLibrary. Photos with edits not synced yet are kept and listed.")
+                SheetItem("remove", true, destructive = true) { a.onRemoveFolder(n.path); close() }
+                SheetItem("cancel", true) { close() }
+            }
+        }
+        is LtSheet.FolderRename -> findFolder(ui.folders, s.path)?.let { n ->
+            TextEntrySheet("rename ${n.name}", "folder name", n.name, number = false, onClose = close) { t ->
+                val name = t.trim()
+                val problem = app.dtandroid.library.LibraryScanner.folderNameProblem(name)
+                when {
+                    problem != null -> problem
+                    name == n.name -> { close(); null }
+                    else -> { a.onRenameFolder(n.path, name); close(); null }
+                }
             }
         }
         is LtSheet.Field -> TextEntrySheet(s.name, if (ui.metadata.containsKey(s.name) && ui.metadata[s.name] == null) "<leave unchanged>" else s.name,
