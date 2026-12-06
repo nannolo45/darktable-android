@@ -10,12 +10,13 @@ this branch contains P10a's commits.
 | 1. AI engine and models in the default build; settings › AI; AI work on a thread of its own; cancel; memory | **done** (not tried on a phone) | C63; engine/apk-only runs; screenshots 01, 02 |
 | 2. Raw denoise (P10d) | **done** (Bayer tested; X-Trans/linear path built, not tested) | C63 (whole raw, DNG imported, grouped, opens and renders) |
 | 3. Object mask (P10c) | **done** (not tried on a phone) | C64; screenshots 05, 06 |
-| 4. RGB denoise (P10e) | **in progress**: C65 crashed in darktable's export (fixed, re-running) | C65 |
+| 4. RGB denoise (P10e) | **done** (not tried on a phone) | C65 |
 | 5. Upscale not built, said in settings › AI | **done** | screenshot 02 |
 | Phone numbers recorded (P10a report and here) | **done** | P10a report section 4b |
 | Short tests on the head commit: engine, p2a-app, apk-only, p10a-ai | see Results | runs below |
 
-**Not tested on a phone.** Everything below ran on CI machines (Linux x86_64 and Robolectric); the owner's phone has
+Interface text is in string resources with Italian (`p10b_strings.xml` in `app/darkroom` and `app/app-engine`, as
+P9m). **Not tested on a phone.** Everything below ran on CI machines (Linux x86_64 and Robolectric); the owner's phone has
 not run this build yet.
 
 ## What was built
@@ -127,15 +128,25 @@ DTB_TEST_AI_MODELS=<models> engine/tests/run_tests.sh <prefix>/bridge-build <pre
 
 ## Results
 
-Linux CI runner, x86_64, 4 vCPU (not phone numbers); p10a-ai run 47689964533 (commit ed8faee),
-logs in `docs/experiments/P10b-results/ci-47689964533-linux-*`:
+Linux CI runner, x86_64, 4 vCPU (not phone numbers); p10a-ai run 47694711666, all four PASS; logs in
+`docs/experiments/P10b-results/ci-47694711666-linux-*` (and the earlier run 47689964533):
 
 | test | result |
 |---|---|
 | C62 (P10a, unchanged) | PASS |
-| C63 the AI thread | **PASS**: AI off refused; memory refusal message; job start 0.6 ms on the engine thread; raw denoise of the whole test raw (3944 x 2622 Bayer) in 7.7 s on the AI thread (load 0.19 s, model 7.3 s, DNG 0.28 s) while the engine thread rendered 400 previews (slowest 239 ms); progress rose; DNG imported, grouped, sidecar written, RAW unchanged, the DNG opens and renders (mean 138.7); queued job cancelled at once; running job cancelled at 6.7 % progress, stopped 411 ms later, nothing written |
-| C64 object mask | **PASS**: encode 3.2 s (model load 0.47 s, encoder 2.05 s, render included); one tap decoded in 2.1 s (with desktop's refinement passes), PGM written; commit: 1 path form + the module's group, one undo step removes it, the XMP read again has the path |
-| C65 RGB denoise | **FAIL** at ed8faee: segmentation fault in `dt_imageio_export_with_flags` calling the format's `flags()` (NULL); fixed in the next commit, run pending |
+| C63 the AI thread | **PASS**: AI off refused; memory refusal in plain words; job start under 1 ms on the engine thread; raw denoise of the whole test raw (3944 x 2622 Bayer) in 7.7-10.9 s on the AI thread while the engine thread rendered 400 previews (slowest 239-434 ms); progress rises; DNG imported, grouped, sidecar written; RAW unchanged; the DNG opens and renders; a queued job cancelled at once; a running job cancelled at 6.7 % stopped 411-594 ms later with nothing written |
+| C64 object mask | **PASS**: encode 3.2-4.0 s (model load 0.5 s, encoder 2.1-2.6 s, render included); one tap 2.1-2.7 s (desktop's refinement passes); commit gives path forms in exposure's mask, one undo step removes them, the XMP read again has them |
+| C65 RGB denoise | **PASS**: 3908 x 2602 TIFF in 117.6 s (model 115.6 s = 11.4 s per MP on this runner; phone: about 24 s per MP), imported, grouped, opens with the source's EXIF; cancel at 2.9 % leaves no file |
+
+Earlier failures, fixed: darktable's job system is off without a GUI (no progress or cancel until the control job was
+made as described under Locking); `pthread_create` is poisoned by darktable's headers; denoise's format had no
+`flags()` (a NULL call in darktable's export); a shared CI cache key and Maven's 429s.
+
+App: p2a-app (rule check, string check, unit and screenshot tests) green except the known "Publish the APK and the
+screenshots as release files" step (GitHub rate limit); apk-only green. Screenshots (Robolectric, not a phone) in
+`docs/experiments/P10b-results/`: settings › AI (01, 02), neural restore with the AI jobs (04), the object tool (05,
+analysing: 06). The job notification itself is an Android system notification: not in a screenshot (Robolectric
+cannot draw it); its text and bar are built by `AiJobService.notice`.
 
 Phone: nothing yet (see "What the owner should try").
 
@@ -151,6 +162,11 @@ Phone: nothing yet (see "What the owner should try").
   `_compute_bbox`, `_mask_iou`) and the vectoriser's registration are static; the bridge carries copies (GPL, the same
   code) in `p10b_ai.c`.
 - `src/imageio/format/tiff.c` `set_params` drives its GUI widgets: the bridge sets the TIFF parameters directly.
+- `src/imageio/imageio.c` `dt_imageio_export_with_flags` calls `format->flags()` after writing, and desktop's own
+  neural restore format (`src/libs/neural_restore.c` `_process_job_run`) sets none: on desktop that looks like a NULL
+  call too (worth an upstream look); the bridge's format answers `FORMAT_FLAGS_NO_TMPFILE`.
+- `src/common/poison.h` poisons `pthread_create`; darktable's `dt_pthread_create` has a fixed stack size, so the AI
+  thread is started from `engine/src/p10b_thread.c`, which includes no darktable header.
 
 ## Open questions for the reviewer
 
