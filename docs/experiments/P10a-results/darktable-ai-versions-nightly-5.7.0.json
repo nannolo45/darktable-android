@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "models": {
+    "denoise-nafnet": {
+      "version": "1.0",
+      "name": "denoise nafnet small",
+      "description": "NAFNet denoiser trained on SIDD dataset",
+      "task": "denoise",
+      "license": "MIT",
+      "sha256": "sha256:a21b7ae98a71d0faa7b033414f242fe4fcff1c831ddc2bc7d5624ba10ebc17a6",
+      "size": 108413592
+    },
+    "denoise-nind": {
+      "version": "1.0",
+      "name": "denoise nind",
+      "description": "UNet denoiser trained on NIND dataset",
+      "task": "denoise",
+      "license": "GPL-3.0",
+      "sha256": "sha256:e5de1f541a3b429599444e4b99b505bd984f44d7cb9ed1e23d1187bd910eb988",
+      "size": 55008210
+    },
+    "mask-object-sam21-base-plus": {
+      "version": "1.0",
+      "name": "mask sam2.1 hiera base plus",
+      "description": "Segment Anything 2.1 (Hiera Base Plus) for interactive masking",
+      "task": "mask",
+      "license": "Apache-2.0",
+      "sha256": "sha256:e0f6d00f8e868a7782a7d6454b13449ad777bb81551a62d21a3a8fed424cd7d3",
+      "size": 308511140
+    },
+    "mask-object-sam21-small": {
+      "version": "1.0",
+      "name": "mask sam2.1 hiera small",
+      "description": "Segment Anything 2.1 (Hiera Small) for interactive masking",
+      "task": "mask",
+      "license": "Apache-2.0",
+      "sha256": "sha256:cc06374f8aa59956e1677b71aa735ffb4d6cc99be744e0833012bdf98dad44ea",
+      "size": 169639526
+    },
+    "mask-object-sam21-tiny": {
+      "version": "1.0",
+      "name": "mask sam2.1 hiera tiny",
+      "description": "Segment Anything 2.1 (Hiera Tiny) for interactive masking",
+      "task": "mask",
+      "license": "Apache-2.0",
+      "sha256": "sha256:e40f82db61bdbdbf37e8b043cd90c520a79a7792bcc40f0921ae575b7a154bfe",
+      "size": 143293697
+    },
+    "mask-object-segnext-b2hq": {
+      "version": "1.0",
+      "name": "mask segnext vitb-sax2 hq",
+      "description": "SegNext ViT-B SAx2 HQ fine-tuned for interactive masking",
+      "task": "mask",
+      "license": "MIT",
+      "sha256": "sha256:2c2031eb37833747de3915d8b542b91feaaa804d819ba6d812c9d7f8c46d58df",
+      "size": 422711159
+    },
+    "rawdenoise-nind": {
+      "version": "1.0",
+      "name": "raw denoise nind",
+      "description": "UtNet2 raw denoiser trained on RawNIND (Bayer + linear Rec.2020 variants)",
+      "task": "rawdenoise",
+      "license": "GPL-3.0",
+      "sha256": "sha256:445e009ba9664ff65cf9d57f44a2a93272c6fcf3b876498b50c8bddc432940e8",
+      "size": 57700134
+    },
+    "rawdenoise-okeinla": {
+      "version": "1.0",
+      "name": "raw denoise okeinla",
+      "description": "Bayer RAW denoising and demosaicing with NAFNet",
+      "task": "rawdenoise",
+      "license": "GPL-3.0-only",
+      "sha256": "sha256:a2d2714daf51941764c4d7197f1ee30ed3ebd1f5cd16929f98863e191217def5",
+      "size": 108762386
+    },
+    "upscale-bsrgan": {
+      "version": "1.0",
+      "name": "upscale bsrgan",
+      "description": "BSRGAN 2x and 4x blind super-resolution",
+      "task": "upscale",
+      "license": "Apache-2.0",
+      "sha256": "sha256:6534f10a242867f67d6d7425eef29ab93326d938fe7eec9224c3ff0cf27be542",
+      "size": 124072128
+    },
+    "upscale-realplksr": {
+      "version": "1.0",
+      "name": "upscale realplksr",
+      "description": "RealPLKSR 2x and 4x super-resolution, robust to typical photo artefacts (noise, blur, compression)",
+      "task": "upscale",
+      "license": "MIT",
+      "sha256": "sha256:175898960bfe32bb0b6d9f44aee031ef55457d5b28a66f9e33849c25e838e06e",
+      "size": 54935127
+    }
+  }
+}

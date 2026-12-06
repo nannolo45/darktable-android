@@ -159,6 +159,16 @@ interface DarktableEngine {
     suspend fun resourcesInfo(): EngineResources = EngineResources.NONE
 
     /** Brief P4b (`dtb_opencl_info`): OpenCL's state and how the renders ran. */
+    /**
+     * Brief P10a: darktable's AI features (dtbridge.h section 13), JSON as the bridge gives it. An engine built
+     * without them (and the fake engine) answers {"built":false} here and fails the other two with STATE.
+     */
+    suspend fun aiInfo(): String = "{\"built\":false}"
+    /** Brief P10a: install a downloaded .dtmodel archive with darktable's installer */
+    suspend fun aiModelInstall(path: String): String = throw EngineException(EngineError.STATE, "this engine has no AI features")
+    /** Brief P10a: the AI benchmark (dtb_ai_benchmark); minutes on the engine thread; its "text" is for the owner to copy */
+    suspend fun aiBenchmark(argsJson: String): String = throw EngineException(EngineError.STATE, "this engine has no AI features")
+
     suspend fun openclInfo(): OpenClInfo = OpenClInfo.NONE
 
     /**

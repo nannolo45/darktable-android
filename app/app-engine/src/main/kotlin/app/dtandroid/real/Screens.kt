@@ -123,6 +123,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     val export by vm.controller.exports.defaults.collectAsState()
     // brief P9a: the LightPhotoLibrary group from the bridge's host
     val autoSync by Lpl.host.autoSync.collectAsState()
+    val aiBench by AiBench.ui.collectAsState() // brief P10a
     val lplStatus by Lpl.host.status.collectAsState()
     var message by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableStateOf(0) }
@@ -141,6 +142,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             appVersion = appVersion, engineVersion = "${ready.info.darktableVersion} (package ${AppEngine.engineId})",
             message = message ?: library.note.takeIf { library.scanning.not() },
             l1 = l1,
+            aiBench = aiBench.text, aiBenchBusy = aiBench.busy,
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
             onBack = { vm.openGrid() },
@@ -169,6 +171,9 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onLplBridge = { on -> tryStore { Lpl.host.setOn(on) } },
             // brief P9m: the language of the app and of darktable's own text
             onLanguage = { l -> (context as? MainActivity)?.chooseLanguage(l) },
+            // brief P10a: the AI benchmark runs on the engine's own scope, so it outlives this page
+            onAiBench = { AiBench.run(AppEngine.scope, AppHost.app) },
+            onCopyAiBench = { aiBench.text?.let(onCopy) },
         ),
         initiallyOpen = if (vm.settingsLpl) setOf(app.dtandroid.darkroom.ui.SettingsGroup.LPL) else setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE),
     )

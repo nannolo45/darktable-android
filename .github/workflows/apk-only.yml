@@ -8,6 +8,11 @@ on:
   push:
     branches: [strip-versions-picker]
   workflow_dispatch:
+    inputs:
+      ai:
+        description: "Brief P10a: use the engine built with darktable's AI features (engine workflow with ai); release tag ends in -ai"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -30,9 +35,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Tags
+        env:
+          DTA_AI: ${{ inputs.ai && '1' || '0' }}
         run: |
           tools/ci/tags.sh | grep ENGINE_TAG >> "$GITHUB_ENV"
-          echo "APP_TAG=dt-android-$(git rev-parse HEAD | cut -c1-12)" >> "$GITHUB_ENV"
+          echo "APP_TAG=dt-android-$(git rev-parse HEAD | cut -c1-12)$([ "$DTA_AI" = 1 ] && echo -ai)" >> "$GITHUB_ENV"
 
       - name: Fetch the arm64 engine archive
         run: |
@@ -86,6 +93,9 @@ jobs:
           # brief P9b: the lpl build keeps the old file name; the plain build is darktable-arm64-v8a.apk
           cp app-engine/build/outputs/apk/arm64Lpl/debug/app-engine-arm64-lpl-debug.apk /home/runner/apk/dt-android-arm64-v8a.apk
           cp app-engine/build/outputs/apk/arm64Plain/debug/app-engine-arm64-plain-debug.apk /home/runner/apk/darktable-arm64-v8a.apk
+          # brief P10a: APK sizes (with and without the AI engine), and the engine's ONNX Runtime inside
+          ls -l /home/runner/apk/*.apk
+          unzip -l /home/runner/apk/darktable-arm64-v8a.apk | grep -i -E "onnx|engine" | head -5 || true
 
       - name: Publish the phone APK as a release file
         run: |
