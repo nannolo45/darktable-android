@@ -930,6 +930,7 @@ int dtb_ai_benchmark(const char *args_json, char **json)
   const char *source = _str_arg(ao, "source", "synthetic");
   const char *out_dir = _str_arg(ao, "out_dir", NULL);
   JsonArray *provs = ao && json_object_has_member(ao, "providers") ? json_object_get_array_member(ao, "providers") : NULL;
+  JsonArray *skips = ao && json_object_has_member(ao, "skip") ? json_object_get_array_member(ao, "skip") : NULL;
   const char *models_dir = json_object_get_string_member(io, "models_dir");
 
   GString *t = g_string_new(NULL);
@@ -966,6 +967,7 @@ int dtb_ai_benchmark(const char *args_json, char **json)
     g_string_append_printf(t, "%s (%s): ", tasks[k], k == 3 ? "1024 px sensor crop" : source);
     if(rr == DTB_OK)
     {
+      fprintf(stderr, "P10A result %s\n", res);  // as it comes: a later step can take the process down
       JsonNode *rn = dtb__json_parse(res);
       JsonObject *ro = json_node_get_object(rn);
       json_builder_add_value(b, json_node_copy(rn));
@@ -1010,6 +1012,23 @@ int dtb_ai_benchmark(const char *args_json, char **json)
     for(int p = 0; p < np; p++)
     {
       const char *prov = provs ? json_array_get_string_element(provs, p) : def_provs[p];
+      // skipped pairs ("file:provider"); by default upscale on XNNPACK, which ran the 6 GB x86_64 emulator out of
+      // memory until the kernel panicked (p10a-ai run 47668611791): a phone would kill the app instead
+      gboolean skip = FALSE;
+      gchar *pair = g_strdup_printf("%s:%s", files[f], prov);
+      if(skips)
+      {
+        for(guint i = 0; i < json_array_get_length(skips); i++)
+          skip |= !g_strcmp0(json_array_get_string_element(skips, i), pair);
+      }
+      else
+        skip = !g_strcmp0(pair, "upscale-realplksr/model_x2.onnx:XNNPACK");
+      g_free(pair);
+      if(skip)
+      {
+        g_string_append_printf(t, "  %s %s: skipped (it ran a 6 GB emulator out of memory)\n", files[f], prov);
+        continue;
+      }
       gchar *path = g_build_filename(models_dir ? models_dir : ".", files[f], NULL);
       gchar *args = g_strdup_printf("{\"model\":\"%s\",\"provider\":\"%s\",\"dim\":512,\"runs\":2}", path, prov);
       char *res = NULL;
@@ -1018,6 +1037,7 @@ int dtb_ai_benchmark(const char *args_json, char **json)
       g_string_append_printf(t, "  %s %s: ", files[f], prov);
       if(rr == DTB_OK)
       {
+        fprintf(stderr, "P10A result %s\n", res);
         JsonNode *rn = dtb__json_parse(res);
         JsonObject *ro = json_node_get_object(rn);
         json_builder_add_value(b, json_node_copy(rn));
