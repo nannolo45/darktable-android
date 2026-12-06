@@ -416,7 +416,7 @@ private fun findFolder(nodes: List<FolderNode>, path: String): FolderNode? {
 }
 
 /** brief P9h: a phone folder's path is absolute; a LightPhotoLibrary folder's is its path on the NAS */
-internal fun isPhoneFolder(path: String) = path.startsWith("/")
+fun isPhoneFolder(path: String) = path.startsWith("/")
 
 /**
  * Brief P8a-2: the lighttable in darktable's own layout (direction B): the header (`[left panel] · lighttable | darkroom ·
