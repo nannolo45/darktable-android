@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.schema.Dt10n
 import androidx.compose.ui.res.stringResource
 import app.dtandroid.darkroom.R
