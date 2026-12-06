@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.dtandroid.darkroom.P2fDarkroomTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T13:01:00.631Z" hostname="runnervmdxvd2" time="10.755">
+  <properties/>
+  <testcase name="modulesAreReadOnceAfterADragAndNeverDuringIt" classname="app.dtandroid.darkroom.P2fDarkroomTest" time="0.594"/>
+  <testcase name="spektrafilmIsFoundAndSitsWhereDesktopPutsIt" classname="app.dtandroid.darkroom.P2fDarkroomTest" time="0.012"/>
+  <testcase name="cropAspectIsChosenAndSurvivesTheXmp" classname="app.dtandroid.darkroom.P2fDarkroomTest" time="0.31"/>
+  <testcase name="aPhotoOpensWithItsLastPictureNotBlack" classname="app.dtandroid.darkroom.P2fDarkroomTest" time="1.215"/>
+  <testcase name="interactiveWorkCancelsBackgroundWorkWhichRunsAgainLater" classname="app.dtandroid.darkroom.P2fDarkroomTest" time="7.607"/>
+  <testcase name="backgroundWorkWaitsWhileDragging" classname="app.dtandroid.darkroom.P2fDarkroomTest" time="1.017"/>
+  <system-out><![CDATA[+0 ms	bg started
++100 ms	darkroom: open SAMPLE_0002.RAF asked
++385 ms	background: test background render put back for interactive work
++389 ms	darkroom: engine open start
++390 ms	darkroom: engine open end
++391 ms	darkroom: preview render start (900 px)
++1431 ms	darkroom: preview rendered 900x600 in 1039 ms
++1431 ms	darkroom: preview shown
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
