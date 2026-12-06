@@ -67,6 +67,9 @@ class LibraryScanner(
         val ignoreNonRaw = rawOnly()
         // brief P9h: folders removed from the library below an added folder (their rows went when they were removed)
         val excluded = index.excluded()
+        // brief P9i: "ignore non-raw files" of a folder (and those below it): its non-raw files are not in the library,
+        // also those that were (their rows go, the files and their sidecars stay)
+        val rawOnlyFolders = if (source == PhotoSourceKind.Folder) index.rawOnlyFolders() else emptySet()
         val removed = index.transaction {
             for (dir in folders(root, excluded)) {
                 val entries = dir.listFiles() ?: continue
@@ -81,8 +84,10 @@ class LibraryScanner(
                 if (sdir != dir) for (f in sdir.listFiles().orEmpty()) if (f.isFile && f.name.endsWith(".xmp")) xmps[f.name] = f
                 val versions = versionsOf(images.keys, xmps.keys)
                 val nasFolder = if (source is PhotoSourceKind.Lpl) nasFolderOf(dir) else null
+                val dirRawOnly = rawOnlyFolders.any { dir.path == it || dir.path.startsWith("$it/") }
                 for ((name, file) in images) {
                     if (ignoreNonRaw && !RawFormats.isRaw(name) && (file.path to 0) !in known) continue
+                    if (dirRawOnly && !RawFormats.isRaw(name)) continue
                     files++
                     val size = file.length()
                     val mtime = file.lastModified()

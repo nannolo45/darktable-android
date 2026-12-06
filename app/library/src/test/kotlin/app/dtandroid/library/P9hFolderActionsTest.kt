@@ -134,4 +134,59 @@ class P9hFolderActionsTest {
         assertEquals(listOf("IMG_1.dng", "IMG_2.DNG", "IMG_3.jpg"), names())
         assertTrue(RawFormats.isRaw("IMG_2.DNG"))
     }
+
+    // ---- brief P9i
+
+    @Test fun `ignore non-raw files of a folder takes its non-raw photos out and holds below it`() {
+        val root = File(tmp.root, "Documents")
+        val cam = File(root, "Cam")
+        photo(cam, "S_1.dng"); File(cam, "S_1.dng.xmp.xml").writeText("<x/>"); photo(cam, "S_1_look.jpg"); photo(File(cam, "sub"), "S_2.jpg")
+        photo(root, "other.jpg")
+        index.addFolder(root.path); scanner.scanAll()
+        assertEquals("a sidecar named .xmp.xml is not a photo and hides nothing", listOf("S_1.dng", "S_1_look.jpg", "S_2.jpg", "other.jpg"), names())
+
+        index.setRawOnly(cam.path, true)
+        val r = scanner.scan(cam, PhotoSourceKind.Folder)
+        assertEquals(2, r.removed)
+        assertEquals(listOf("S_1.dng", "other.jpg"), names())
+        assertTrue("the files stay", File(cam, "S_1_look.jpg").isFile)
+        scanner.scanAll()
+        assertEquals(listOf("S_1.dng", "other.jpg"), names())
+
+        index.setRawOnly(cam.path, false); scanner.scanAll()
+        assertEquals(listOf("S_1.dng", "S_1_look.jpg", "S_2.jpg", "other.jpg"), names())
+    }
+
+    @Test fun `scanning one folder below an added folder leaves the others alone`() {
+        val root = File(tmp.root, "Documents")
+        val a = File(root, "A"); val b = File(root, "B")
+        photo(a, "1.dng"); photo(b, "2.dng")
+        index.addFolder(root.path); scanner.scanAll()
+        photo(a, "3.dng"); File(b, "2.dng").delete()
+        val r = scanner.scan(a, PhotoSourceKind.Folder)
+        assertEquals(1 to 0, r.added to r.removed)
+        assertEquals(listOf("1.dng", "2.dng", "3.dng"), names())
+    }
+
+    @Test fun `the folder tree counts the formats of a folder and below`() {
+        val root = File(tmp.root, "Documents")
+        photo(root, "a.dng"); photo(root, "b.jpg"); photo(File(root, "sub"), "c.jpg"); photo(File(root, "sub"), "d.RAF")
+        index.addFolder(root.path); scanner.scanAll()
+        val n = folderTree(index.all(), listOf(root.path)).single()
+        assertEquals(mapOf("dng" to 1, "jpg" to 2, "raf" to 1), n.formats)
+        assertEquals("1 dng · 1 raf · 2 jpg", n.formatLine)
+        assertEquals(mapOf("jpg" to 1, "raf" to 1), n.children.single().formats)
+    }
+
+    @Test fun `removing or renaming a folder carries its ignore non-raw setting`() {
+        val root = File(tmp.root, "Documents")
+        val cam = File(root, "Cam")
+        photo(cam, "S_1.dng")
+        index.addFolder(root.path); index.setRawOnly(cam.path, true)
+        val new = File(root, "Camera")
+        assertTrue(cam.renameTo(new)); index.renameFolder(cam.path, new.path)
+        assertEquals(setOf(new.path), index.rawOnlyFolders())
+        index.removeTree(new.path)
+        assertEquals(emptySet<String>(), index.rawOnlyFolders())
+    }
 }
