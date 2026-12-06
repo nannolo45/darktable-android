@@ -121,7 +121,7 @@ jobs:
           python3 -I tools/schema-unbound-controls.py "scene-referred (sigmoid)" "modules: all" \
             --check docs/experiments/P2j-results/unbound-controls-modules-all.txt
 
-      - name: Italian text (brief P9m): darktable's table is upstream's po/it.po, every string has its translation
+      - name: "Italian text (brief P9m) - darktable's table is upstream's po/it.po, every string has its translation"
         timeout-minutes: 10
         run: |
           set -o pipefail
