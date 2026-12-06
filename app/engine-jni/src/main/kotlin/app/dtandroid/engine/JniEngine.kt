@@ -195,6 +195,21 @@ class JniEngine private constructor() : DarktableEngine {
         initialised = true
     }
 
+    // brief P10a: darktable's AI features (dtbridge.h section 13); the JSON as the bridge gives it
+    private fun ai(what: Int, arg: String?): String {
+        requireInit()
+        val st = IntArray(1)
+        val text = NativeBridge.aiCall(what, arg, st)
+        check(st[0])
+        return text ?: throw EngineException(EngineError.ENGINE, "no JSON from the engine")
+    }
+
+    override suspend fun aiInfo(): String = onEngine { ai(0, null) }
+
+    override suspend fun aiModelInstall(path: String): String = onEngine { ai(1, path) }
+
+    override suspend fun aiBenchmark(argsJson: String): String = onEngine { ai(2, argsJson) }
+
     // brief P4b (engine-api.md 11)
     override suspend fun init(paths: EnginePaths, threads: Int, options: EngineStartOptions) = onEngine {
         if (initialised) throw EngineException(EngineError.STATE, "engine already initialised")

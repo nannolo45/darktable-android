@@ -19,13 +19,15 @@ D=$(git -C "$REPO" rev-parse HEAD:deps)
 E=$( {
   echo "$D $DT"
   for p in engine/CMakeLists.txt engine/include engine/src \
-           tools/build-engine-android.sh tools/engine-load-order.sh \
+           tools/build-engine-android.sh tools/engine-load-order.sh tools/fetch-onnxruntime.sh \
            tools/fetch-darktable.sh tools/darktable-pin.sh tools/android-compat \
            patches tools/apply-patches.sh; do
     echo "$p $(git -C "$REPO" rev-parse "HEAD:$p")"
   done
 } | sha256sum | cut -c1-12)
 echo "DEPS_TAG=deps-${D:0:12}"
-echo "ENGINE_TAG=engine-${DT:0:8}-$E"
+# brief P10a: an engine built with darktable's AI (DTA_AI=1) is another release file set
+AI_SUFFIX=""; [ "${DTA_AI:-0}" = 1 ] && AI_SUFFIX="-ai"
+echo "ENGINE_TAG=engine-${DT:0:8}-$E$AI_SUFFIX"
 echo "APP_TAG=g0-app-$(git -C "$REPO" rev-parse HEAD | cut -c1-12)"
 echo "DT_COMMIT=$DT"

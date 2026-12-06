@@ -386,6 +386,12 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
   if want C61; then
     drv C61 p9cgraphs "P9c graph actions: tone equalizer mask histogram (256 bins, counts = pixels, deciles), auto exposure / contrast (off: switched on only; on: one item each, read back), saturation curve and colour zones histograms; nothing written by a histogram"
   fi
+  # brief P10a: darktable's AI features in an engine built with USE_AI (DTA_AI=1); runs only when C62 is named,
+  # with DTB_TEST_AI_MODELS naming a folder of .dtmodel files (the test raw only: one image is enough)
+  if [ -n "$ONLY" ] && want C62 && [ "$C" = cr2 ]; then
+    DTB_AI_MODELS_DIR="$D/ai-models" \
+      drv C62 p10aai "P10a AI: models installed; object mask (synthetic disc IoU, test raw), RGB denoise, 2x upscale, raw denoise crop; ONNX Runtime per provider"
+  fi
   if want C13; then
     drv C13 defedit "the default edit equals the bridge's reopened XMP of it"
     if [ -f "$D/fresh.xmp" ]; then

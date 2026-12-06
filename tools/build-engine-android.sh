@@ -37,6 +37,18 @@ COMPAT="$HERE/android-compat/dt_android_compat.h"
 # gui/presets.c; keep that one a warning instead of patching the source.
 WARN="-Wno-error=deprecated-declarations"
 
+# brief P10a: DTA_AI=1 builds darktable's AI subsystem (USE_AI) against the official prebuilt ONNX Runtime for
+# Android (tools/fetch-onnxruntime.sh); darktable installs libonnxruntime.so into lib/darktable, where its loader
+# opens it on first use (src/ai/backend_onnx.c, ORT_LAZY_LOAD). The bridge gets the C API headers for
+# dtb_ai_ort_bench, and dtb_ai_bench is shipped in bin/. Off by default.
+AI=(-DUSE_AI=OFF)
+BRIDGE_AI=()
+if [ "${DTA_AI:-0}" = 1 ]; then
+  eval "$("$HERE/fetch-onnxruntime.sh" "android-$ABI" "$DTA_WORK/onnxruntime-$ABI" | grep '^ORT_')"
+  AI=(-DUSE_AI=ON -DUSE_AI_DOWNLOAD=ON -DONNXRUNTIME_OFFLINE=ON -D_ORT_HEADER="$ORT_INCLUDE" -D_ORT_LIBRARY="$ORT_LIBRARY")
+  BRIDGE_AI=(-DDTB_ORT_INCLUDE="$ORT_INCLUDE" -DDTB_BUILD_AI_BENCH=ON)
+fi
+
 mapfile -t CM < <(dta_cmake_args)
 OPTS=(
   -DCMAKE_INSTALL_PREFIX=$ENGINE_PREFIX
@@ -47,7 +59,7 @@ OPTS=(
   -DUSE_OPENCL=ON                    # brief P4b: built in, opt-in at run time (the bridge starts
                                      # darktable with --disable-opencl unless the app allows it);
                                      # the vendor library is opened at run time, nothing is linked
-  -DUSE_LUA=OFF -DUSE_AI=OFF -DUSE_GMIC=OFF -DUSE_CAMERA_SUPPORT=OFF -DUSE_MAP=OFF
+  -DUSE_LUA=OFF "${AI[@]}" -DUSE_GMIC=OFF -DUSE_CAMERA_SUPPORT=OFF -DUSE_MAP=OFF
   -DBUILD_PRINT=OFF -DUSE_COLORD=OFF -DUSE_LIBSECRET=OFF -DUSE_KWALLET=OFF
   -DUSE_PORTMIDI=OFF -DUSE_SDL2=OFF -DUSE_WAYLAND=OFF -DUSE_UNITY=OFF
   -DUSE_GRAPHICSMAGICK=OFF -DUSE_IMAGEMAGICK=OFF -DUSE_OPENJPEG=OFF -DUSE_JXL=OFF
@@ -79,7 +91,7 @@ BRIDGE_BUILD="$DTA_WORK/bridge-build-$ABI"
 rm -rf "$BRIDGE_BUILD"
 cmake -S "$REPO/engine" -B "$BRIDGE_BUILD" -G Ninja "${CM[@]}" \
   -DDT_SOURCE_DIR="$DT_SRC" -DDT_BUILD_DIR="$BUILD" -DDT_INSTALL_PREFIX="$STAGE$ENGINE_PREFIX" \
-  -DDTB_BUILD_TESTS=OFF 2>&1 | tee "$OUT/bridge-$ABI-cmake.log"
+  -DDTB_BUILD_TESTS=OFF "${BRIDGE_AI[@]}" 2>&1 | tee "$OUT/bridge-$ABI-cmake.log"
 cmake --build "$BRIDGE_BUILD" -j "$DTA_JOBS" 2>&1 | tee "$OUT/bridge-$ABI-build.log"
 [ -f "$BRIDGE_BUILD/libdtbridge.so" ] || dta_die "bridge build failed (see bridge-$ABI-build.log)"
 t3=$(date +%s)
@@ -89,6 +101,7 @@ E="$DTA_WORK/engine-$ABI"
 rm -rf "$E"; mkdir -p "$E/bin" "$E/lib" "$E/share"
 cp -a "$STAGE$ENGINE_PREFIX/bin/darktable-cli" "$E/bin/"
 cp "$BRIDGE_BUILD/libdtbridge.so" "$E/lib/"
+[ "${DTA_AI:-0}" = 1 ] && cp "$BRIDGE_BUILD/dtb_ai_bench" "$E/bin/"   # brief P10a
 cp -a "$STAGE$ENGINE_PREFIX/lib/darktable" "$E/lib/"
 cp -a "$STAGE$ENGINE_PREFIX/share/darktable" "$E/share/"
 # brief P4b: the OpenCL kernels (share/darktable/kernels) stay: darktable builds them on the device
@@ -163,6 +176,8 @@ R="$OUT/engine-$ABI-report.txt"
   printf 'share_fonts\t%s\n' "$(du -sb "$E/share/fonts" 2>/dev/null | cut -f1)"
   echo
   printf 'libdtbridge\t%s\n' "$(stat -c %s "$E/lib/libdtbridge.so")"
+  printf 'onnxruntime\t%s\n' "$(stat -c %s "$E/lib/darktable/libonnxruntime.so" 2>/dev/null || echo none)"   # brief P10a
+  echo "ai: DTA_AI=${DTA_AI:-0}; $(grep -m1 'AI features' "$OUT/engine-$ABI-cmake.log" || echo 'no AI line in the cmake log')"
   printf 'load_order_entries\t%s\n' "$(wc -l < "$E/lib/load-order.txt")"
   echo
   echo "== bridge: darktable compile definitions it was built with"
