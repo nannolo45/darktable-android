@@ -38,6 +38,7 @@ import app.dtandroid.darkroom.SeriesItem
 import app.dtandroid.engine.api.PasteMode
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -130,11 +131,12 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     LaunchedEffect(tick) { storage = withContext(Dispatchers.IO) { vm.cacheBytes() to vm.copiedBytes() } }
     val servers = remember(lplStatus, tick) { Lpl.host.servers() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     fun tryStore(what: () -> Unit) { message = runCatching(what).exceptionOrNull()?.let { "the change could not be saved on this phone" } }
     app.dtandroid.darkroom.ui.SettingsScreen(
         app.dtandroid.darkroom.ui.SettingsUi(
             lplIncluded = Lpl.included,
-            prefs = prefs, processing = processing, export = export, servers = servers, autoSync = autoSync,
+            prefs = prefs.copy(language = AppLanguages.chosen(context)), processing = processing, export = export, servers = servers, autoSync = autoSync,
             folders = library.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n) }, allFilesAccess = allFiles,
             cacheBytes = storage?.first, copiedBytes = storage?.second,
             appVersion = appVersion, engineVersion = "${ready.info.darktableVersion} (package ${AppEngine.engineId})",
@@ -167,6 +169,8 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onL1 = { vm.controller.l1.update(it) },
             // brief P8h item 6: the LightPhotoLibrary bridge add-on
             onLplBridge = { on -> tryStore { Lpl.host.setOn(on) } },
+            // brief P9m: the language of the app and of darktable's own text
+            onLanguage = { l -> (context as? MainActivity)?.chooseLanguage(l) },
             // brief P10a: the AI benchmark runs on the engine's own scope, so it outlives this page
             onAiBench = { AiBench.run(AppEngine.scope, AppHost.app) },
             onCopyAiBench = { aiBench.text?.let(onCopy) },

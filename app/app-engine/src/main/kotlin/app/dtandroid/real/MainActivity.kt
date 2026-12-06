@@ -14,6 +14,8 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import kotlinx.coroutines.launch
+import app.dtandroid.darkroom.AppLanguage
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.HostAction
 import app.dtandroid.darkroom.HostKind
 import app.dtandroid.darkroom.ui.DarkroomScreen
@@ -187,9 +189,29 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** brief P9m: Android 10 to 12: the language chosen in the settings (13 and later: Android's per-app language) */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(AppLanguages.wrap(newBase))
+    }
+
+    /** Brief P9m: settings › interface › language: stored, told to Android, and the screen starts again in it. */
+    fun chooseLanguage(language: AppLanguage) {
+        runCatching { AppHost.settings.update { it.copy(language = language) } }
+        AppLanguages.apply(this, language)
+        // 10 to 12: the new context is made when the activity starts again; 13 and later: Android starts it again itself
+        // (applicationLocales); recreate() covers the versions where the language did not change the configuration
+        if (android.os.Build.VERSION.SDK_INT < 33) {
+            AppLanguages.useFor(this)
+            recreate()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // brief P9m: the text built outside the screens, and darktable's own text, in the language of this window
+        AppText.use(resources)
+        AppLanguages.useFor(this)
         AppEngine.start(this)
         // brief P3i: AppHost asks, from its own watch of the export job, when the first export starts
         AppHost.askNotifications = { runOnUiThread { askNotificationsOnce() } }
