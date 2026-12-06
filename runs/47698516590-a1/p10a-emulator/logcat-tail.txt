@@ -1,0 +1,120 @@
+12-06 20:54:57.749   342   371 E android.hardware.neuralnetworks@1.3-service-sample-limited: adapter::PreparedModel::executeSynchronously_1_3 failed with GENERAL_FAILURE: packages/modules/NeuralNetworks/driver/sample/CanonicalPreparedModel.cpp:176: 
+12-06 20:54:57.749  7505  7820 E Manager : IPreparedModel::execute(...) error: hardware/interfaces/neuralnetworks/1.3/utils/src/Callbacks.cpp:93: execution failed with GENERAL_FAILURE
+12-06 20:54:57.750  7505  7820 E Operations: Conv size is too large, not enough memory
+12-06 20:54:57.750  7505  7820 E Operations: NN_RET_CHECK failed (packages/modules/NeuralNetworks/common/cpu_operations/Conv2D.cpp:344): convNhwc(input.getNhwcBuffer(), input.getNhwcShape(), filterData, filterShape, biasData, biasShape, padding_left, padding_right, padding_top, padding_bottom, stride_width, stride_height, dilation_width_factor, dilation_height_factor, activation, output.getNhwcBuffer(), output.getNhwcShape()) 
+12-06 20:54:57.750  7505  7820 E CpuExecutor: CONV_2D failed.
+12-06 20:54:59.638  7505  7820 E Operations: Conv size is too large, not enough memory
+12-06 20:54:59.638  7505  7820 E Operations: NN_RET_CHECK failed (packages/modules/NeuralNetworks/common/cpu_operations/Conv2D.cpp:344): convNhwc(input.getNhwcBuffer(), input.getNhwcShape(), filterData, filterShape, biasData, biasShape, padding_left, padding_right, padding_top, padding_bottom, stride_width, stride_height, dilation_width_factor, dilation_height_factor, activation, output.getNhwcBuffer(), output.getNhwcShape()) 
+12-06 20:54:59.638  7505  7820 E CpuExecutor: CONV_2D failed.
+12-06 20:55:00.002  1684  2045 I AiAiEcho: Predicting[0]: 
+12-06 20:55:00.003  1684  2045 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 20:55:00.003  1684  2045 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 20:55:00.003  1684  2045 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 20:55:00.015   822   896 D EGL_emulation: app_time_stats: avg=8956.18ms min=8956.18ms max=8956.18ms count=1
+12-06 20:55:09.889  1540  3805 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.889  1540  1540 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.890   515   545 D OomAdjuster: Not killing cached processes
+12-06 20:55:09.890  1540  1540 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.891  1540  1540 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-06 20:55:09.891  1540  1540 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.891  1540  1540 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.891  1540  1540 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.892  1540  1540 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #3 for com.android.voicemail.impl.ActivationTask@c3d2a82 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.893  1540  1540 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@c3d2a82 added [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.893  1540  1540 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4998 [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.893  1540  1540 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4998 millis [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:09.906  1030  1353 D BtGatt.ScanManager: uid 10119 isForeground true scanMode 1
+12-06 20:55:09.906  1030  1353 D BtGatt.ScanManager: uid 10119 isForeground true scanMode -1
+12-06 20:55:09.906  1030  1353 D BtGatt.ScanManager: uid 10119 isForeground true scanMode -1
+12-06 20:55:10.046  6044  6871 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-06 20:55:12.983  2389  3348 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-06 20:55:13.251  6249  7828 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-06 20:55:13.259  6249  7828 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-06 20:55:13.262  6249  7828 I GmsDebugLogger: [73] 1801
+12-06 20:55:13.272  6249  7828 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-06 20:55:13.273  6249  7828 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-06 20:55:13.277  6249  7828 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-06 20:55:13.278  6249  7828 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-06 20:55:13.279  6249  7826 W Vision  : Request for optional module download of ocr failed. Request again.
+12-06 20:55:13.279  6249  7826 W Vision  : Would have logged:
+12-06 20:55:13.279  6249  7826 W Vision  : # dsae@37884fe7
+12-06 20:55:13.279  6249  7826 I Vision  : Schedule retrying download ocr at 230191 with backoff 80 seconds
+12-06 20:55:14.896  1540  3805 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@c3d2a82 [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:14.897  1540  1540 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-06 20:55:14.899  1540  3805 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:14.902  1540  3805 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-06 20:55:14.902  1540  3805 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-06 20:55:14.902  1540  3805 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-06 20:55:14.904  1540  7832 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-06 20:55:14.904  1540  7832 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-06 20:55:14.909  1540  7832 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-06 20:55:14.909  1540  7832 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-06 20:55:14.909  1540  3805 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:14.909  1540  3805 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:14.910  1540  3805 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:14.910  1540  3805 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-06 20:55:14.910  1540  3805 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-06 20:55:14.914  1540  7832 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-06 20:55:14.914  1540  7832 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-06 20:55:14.915  1540  3805 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:14.916  1065  1970 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-06 20:55:14.916  1065  1970 D SmsNumberUtils: destAddr is not formatted.
+12-06 20:55:14.916  1065  1970 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-06 20:55:14.918   515  2372 D OomAdjuster: Not killing cached processes
+12-06 20:55:14.918  1540  3805 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-06 20:55:14.927  1540  1540 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-06 20:55:20.290   515  2372 D OomAdjuster: Not killing cached processes
+12-06 20:55:21.058   822   896 D EGL_emulation: app_time_stats: avg=21042.62ms min=21042.62ms max=21042.62ms count=1
+12-06 20:55:25.145  1030  1353 D BtGatt.ScanManager: uid 10119 isForeground true scanMode 1
+12-06 20:55:25.145  1030  1353 D BtGatt.ScanManager: uid 10119 isForeground true scanMode -1
+12-06 20:55:25.145  1030  1353 D BtGatt.ScanManager: uid 10119 isForeground true scanMode -1
+12-06 20:55:28.295   515  2372 D OomAdjuster: Not killing cached processes
+12-06 20:55:30.120  6062  6270 I NearbyDiscovery: FastPair: isDestroyable: Scanner is alive. [CONTEXT service_id=265 ]
+12-06 20:55:30.121  6062  6270 I NearbyDiscovery: DiscoveryService: Skip stopSelf(), fast pair controller is not destroyable. [CONTEXT service_id=265 ]
+12-06 20:55:32.940     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-06 20:55:33.842   515  2372 D ConnectivityService: requestNetwork for uid/pid:10111/1540 activeRequest: null callbackRequest: 146 [NetworkRequest [ REQUEST id=147, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10111 RequestorUid: 10111 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-06 20:55:33.843   515   764 D ConnectivityService: NetReassign [147 : null → 101] [c 0] [a 0] [i 1]
+12-06 20:55:33.843   515   757 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=147, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10111 RequestorUid: 10111 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-06 20:55:33.843   515   757 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=147, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10111 RequestorUid: 10111 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-06 20:55:33.843   515   757 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=147, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10111 RequestorUid: 10111 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-06 20:55:33.843   515   757 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=147, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10111 RequestorUid: 10111 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-06 20:55:33.847  1540  1540 I DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-06 20:55:33.847  1540  1572 I DialerCountryCodeProvider: com.android.dialer.businessvoice.verifiedcall.impl.i18n.CountryCodeProvider.getSimCountryCodeInternal:85 returning Redacted-2-chars
+12-06 20:55:33.847  1540  1571 I DialerCachedVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.CachedVerifiedNumberProvider.refreshConstellationInfo:190 Retrieving constellation info and refreshing the cache.
+12-06 20:55:33.849   515  1682 D OomAdjuster: Not killing cached processes
+12-06 20:55:33.855  6249  6249 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-06 20:55:33.855  6249  6249 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-06 20:55:33.856  6249  6249 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-06 20:55:33.856  6249  7281 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
+12-06 20:55:33.856  6249  7281 E constellation: acwp: Stored private key deleted
+12-06 20:55:33.856  6249  7281 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-06 20:55:33.856  6249  7281 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-06 20:55:33.856  6249  7281 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-06 20:55:33.856  6249  7281 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-06 20:55:33.856  6249  7281 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-06 20:55:33.856  6249  7281 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-06 20:55:33.856  6249  7281 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-06 20:55:33.856  6249  7281 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-06 20:55:33.856  6249  7281 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-06 20:55:33.856  6249  7281 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-06 20:55:33.856  6249  7281 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-06 20:55:33.856  6249  7281 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-06 20:55:33.856  6249  7281 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: nkq: 5004: 
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: 	at nov.au(PG:1)
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: 	at nnf.g(PG:2)
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: 	at npo.a(Unknown Source:2)
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: 	at npy.dm(PG:9)
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: 	at ncz.onTransact(PG:4)
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1285)
+12-06 20:55:33.857  1540  1572 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransact(Binder.java:1244)
+12-06 20:55:33.861  1540  1571 W DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-06 20:55:33.862  1540  1565 I WM-WorkerWrapper: Worker result RETRY for Work [ id=f2c087c8-10c5-41e9-bbf9-f8462ee91259, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker } ]
+12-06 20:55:48.894   515   892 D OomAdjuster: Not killing cached processes
+12-06 20:55:49.383   343   343 E android.hardware.power.stats@1.0-service-mock: Failed to getEnergyData
+12-06 20:56:00.003  1684  2045 I AiAiEcho: Predicting[0]: 
+12-06 20:56:00.004  1684  2045 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-06 20:56:00.004  1684  2045 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 20:56:00.005  1684  2045 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 20:56:00.016   822   896 D EGL_emulation: app_time_stats: avg=38958.13ms min=38958.13ms max=38958.13ms count=1
