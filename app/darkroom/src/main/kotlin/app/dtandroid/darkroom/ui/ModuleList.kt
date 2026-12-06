@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.GroupTab
@@ -66,7 +67,7 @@ fun GroupTabs(controller: DarkroomController, s: DarkroomState) {
                 GroupTab.Active -> TabFace(DtIcon.Power, "active", "active modules", col)
                 GroupTab.Quick -> TabFace(DtIcon.QuickAccess, "quick", "quick access panel", col)
                 is GroupTab.Group -> s.layout.groups.getOrNull(tab.index)?.let { g ->
-                    TabFace(groupIcon(g.icon), g.name, "group ${g.name}", col)
+                    TabFace(groupIcon(g.icon), Dt10n.tr(g.name), "group ${g.name}", col)
                 }
                 GroupTab.AllModules -> Unit
             }
@@ -215,7 +216,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
                 .semantics { contentDescription = full; stateDescription = if (open) "expanded" else "collapsed" },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DtText(m.name, DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim, Modifier.weight(1f, fill = false))
+            DtText(Dt10n.tr(m.name), DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim, Modifier.weight(1f, fill = false))
             if (m.instanceName.isNotEmpty()) {
                 DtText(m.instanceName, DtTheme.type.moduleName, c.textDim, Modifier.padding(start = DtTheme.space.s2))
             }
@@ -239,7 +240,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
 private const val CHEVRON_OPEN = 180f
 private const val CHEVRON_CLOSED = -90f
 
-fun fullName(m: ModuleInstance) = if (m.instanceName.isEmpty()) m.name else "${m.name} ${m.instanceName}"
+fun fullName(m: ModuleInstance) = if (m.instanceName.isEmpty()) Dt10n.tr(m.name) else "${Dt10n.tr(m.name)} ${m.instanceName}"
 
 /** What the instances menu offers for a module (ui-spec.md 2), shared by the sheet and the inline menu. */
 data class MenuItem(val label: String, val enabled: Boolean, val run: () -> Unit)

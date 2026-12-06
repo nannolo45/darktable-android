@@ -11,7 +11,7 @@ name: p2a-app
 on:
   push:
     branches: [main, p2a-app-foundation, p2d-module-layouts, p2e-lpl-client, p2e-state-fix, pui3a-l1-layout, t1-stability, p3k-background-sync, p3l-shared-styles-presets, p4e-adreno-kernels]
-    paths: ["app/**", "docs/design/R11-excluded-names.json", "schema/**", "tools/app/**", "tools/layouts/**", "tools/schema-module-names.py", "tools/schema-unbound-controls.py", "tools/colorharmonizer-hue-tables.py", "tools/p2j-reference-vectors.py", "tools/p3a-crop-reference.py", "docs/experiments/P2j-results/**", ".github/workflows/p2a-app.yml"]
+    paths: ["app/**", "docs/design/R11-excluded-names.json", "schema/**", "tools/app/**", "tools/layouts/**", "tools/l10n/**", "tools/schema-module-names.py", "tools/schema-unbound-controls.py", "tools/colorharmonizer-hue-tables.py", "tools/p2j-reference-vectors.py", "tools/p3a-crop-reference.py", "docs/experiments/P2j-results/**", ".github/workflows/p2a-app.yml"]
   workflow_dispatch:
 
 # nothing by default; the job asks for what it needs
@@ -120,6 +120,19 @@ jobs:
         run: |
           python3 -I tools/schema-unbound-controls.py "scene-referred (sigmoid)" "modules: all" \
             --check docs/experiments/P2j-results/unbound-controls-modules-all.txt
+
+      - name: Italian text (brief P9m): darktable's table is upstream's po/it.po, every string has its translation
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          PIN=$(git ls-tree HEAD upstream/darktable | awk '{print $3}')
+          mkdir -p /tmp/p9m-po
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 120 \
+            -o /tmp/p9m-po/it.po "https://raw.githubusercontent.com/darktable-org/darktable/$PIN/po/it.po" \
+            || { echo "could not download po/it.po at $PIN"; exit 1; }
+          python3 -I tools/l10n/po-to-table.py --check /tmp/p9m-po/it.po schema/l10n/it.tsv
+          python3 -I tools/l10n/check-strings.py --self-test
+          python3 -I tools/l10n/check-strings.py
 
       - name: Rule check (literal colours, sizes, icon drawings in screen code)
         id: rules

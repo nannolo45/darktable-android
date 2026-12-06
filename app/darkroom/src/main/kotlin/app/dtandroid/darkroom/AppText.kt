@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.darkroom
+
+import android.content.res.Resources
+
+/**
+ * Brief P9m: the app's own text for code that is not a composable (messages the app builds, notes, job lines).
+ * Composables use `stringResource` / `pluralStringResource`, which follow the activity's language by themselves; this
+ * object holds the [Resources] of the language in use, set by the activity at start ([use]) and again when the
+ * language changes. One way for all non-composable code in every module that has Android resources; modules without
+ * them (pure Kotlin) hand their text to the app as words that the app turns into text.
+ */
+object AppText {
+    @Volatile private var resources: Resources? = null
+
+    fun use(r: Resources) { resources = r }
+
+    val ready: Boolean get() = resources != null
+
+    fun get(id: Int, vararg args: Any?): String {
+        val r = resources ?: return "?"
+        return if (args.isEmpty()) r.getString(id) else r.getString(id, *args)
+    }
+
+    /** "1 photo" / "3 photos": the plural of [id] for [n], [n] first among the format arguments. */
+    fun plural(id: Int, n: Int, vararg args: Any?): String {
+        val r = resources ?: return n.toString()
+        return r.getQuantityString(id, n, n, *args)
+    }
+}
+
+/**
+ * Brief P9m: hands the language of the composition to [AppText] (screens call it once at their top, so the text that
+ * click handlers build is in the language the screen is shown in; the activity does the same at start).
+ */
+@androidx.compose.runtime.Composable
+fun ProvideAppText() {
+    val r = androidx.compose.ui.platform.LocalContext.current.resources
+    AppText.use(r) // an assignment of the same object: harmless to repeat, and in place before the text below is built
+}

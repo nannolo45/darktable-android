@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,9 +28,13 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import app.dtandroid.darkroom.AppLanguage
 import app.dtandroid.darkroom.AppPrefs
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.ExportSettings
 import app.dtandroid.darkroom.ExportSize
+import app.dtandroid.darkroom.ProvideAppText
+import app.dtandroid.darkroom.text
 import app.dtandroid.darkroom.ExportTarget
 import app.dtandroid.darkroom.speed.ProcessingResources
 import app.dtandroid.engine.api.ExportFormat
@@ -97,18 +103,28 @@ class SettingsActions(
     val onL1: ((app.dtandroid.darkroom.L1Prefs) -> app.dtandroid.darkroom.L1Prefs) -> Unit = {},
     /** brief P8h item 6: settings › add-ons › "LightPhotoLibrary bridge" switched */
     val onLplBridge: (Boolean) -> Unit = {},
+    /** brief P9m: settings › interface › language chosen (the app stores it, tells Android and starts the screen again) */
+    val onLanguage: (AppLanguage) -> Unit = {},
 )
 
 /** The groups of the settings page, in order (brief P8a). */
 enum class SettingsGroup(val label: String) {
     INTERFACE("interface"), LIBRARY("library"), LPL("LightPhotoLibrary"), PROCESSING("darkroom & processing"),
-    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), ABOUT("about"),
+    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), ABOUT("about");
+
+    /** the group's name in the language in use (the English [label] stays what the tests and descriptions use) */
+    fun text(): String = AppText.get(when (this) {
+        INTERFACE -> R.string.group_interface; LIBRARY -> R.string.group_library; LPL -> R.string.group_lpl
+        PROCESSING -> R.string.group_processing; EXPORT -> R.string.group_export; STYLES -> R.string.group_styles
+        STORAGE -> R.string.group_storage; ADDONS -> R.string.group_addons; ABOUT -> R.string.group_about
+    })
 }
 
 private class SettingsList(val title: String, val entries: List<String>, val chosen: Int, val choose: (Int) -> Unit)
 
 @Composable
 fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier = Modifier, initiallyOpen: Set<SettingsGroup> = setOf(SettingsGroup.INTERFACE)) {
+    ProvideAppText()
     val c = DtTheme.colors
     var open by rememberSaveable { mutableStateOf(initiallyOpen.map { it.name }.toSet()) }
     var list by remember { mutableStateOf<SettingsList?>(null) }
@@ -116,7 +132,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
         Column(Modifier.fillMaxSize()) {
             DtTopBar {
                 DtIconButton(DtIcon.Back, "Back", c.text, actions.onBack, iconSize = DtTheme.sizes.iconLarge)
-                DtTopBarTitle("settings")
+                DtTopBarTitle(stringResource(R.string.settings_title))
             }
             Divider()
             ui.message?.let { Line(it, Modifier.semantics { contentDescription = "settings message" }) }
@@ -126,7 +142,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                     // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on
                     if (g == SettingsGroup.LPL && !bridge) continue
                     val isOpen = g.name in open
-                    GroupHeader(g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
+                    GroupHeader(g.text(), g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
                     if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2)) {
                         when (g) {
                             SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions) { list = it }
@@ -153,69 +169,72 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
 
 /** brief P8d item 10: the shared section header (accent while open) */
 @Composable
-private fun GroupHeader(label: String, open: Boolean, onToggle: () -> Unit) =
-    DtSectionHeader(label, open, "group $label ${if (open) "open" else "closed"}", onToggle)
+private fun GroupHeader(text: String, label: String, open: Boolean, onToggle: () -> Unit) =
+    DtSectionHeader(text, open, "group $label ${if (open) "open" else "closed"}", onToggle)
 
 @Composable
 private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
-    SubHeading("look")
+    SubHeading(stringResource(R.string.settings_look))
     SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } })
-    Note("darktable: the look and darkroom of the desktop application. " +
-        "modern: softer corners, an accent colour and a phone darkroom: tabs at the bottom, modules in groups.")
+    Note(stringResource(R.string.settings_look_note))
     // brief P8d item 8: light or dark, for either look
-    SubHeading("theme")
+    SubHeading(stringResource(R.string.settings_theme))
     ThemeChooser(ui.prefs.theme) { m -> a.onPrefs { it.copy(theme = m) } }
+    // brief P9m: the language of the app and of darktable's own text
+    SubHeading(stringResource(R.string.settings_language))
+    LanguageChooser(ui.prefs.language, a.onLanguage)
+    Note(stringResource(R.string.settings_language_note))
     // brief P8b: the modern darkroom's bottom bar
     if (ui.prefs.skin == app.dtandroid.ui.theme.Skin.MODERN && ui.l1 != null) {
-        SubHeading("darkroom bottom bar")
+        SubHeading(stringResource(R.string.settings_bottom_bar))
         app.dtandroid.darkroom.ui.l1.L1BarSettings(ui.l1, a.onL1)
     }
-    SubHeading("module layout")
-    Buttons { DtTextButton("manage module layouts…", a.onLayouts) }
-    Note("Groups, the modules in each and the quick access panel's controls, as darktable's \"manage module layouts\". " +
-        "The quick access panel is part of each layout.")
-    SubHeading("lighttable start view")
-    Line("last collection")
+    SubHeading(stringResource(R.string.settings_module_layout))
+    Buttons { DtTextButton(stringResource(R.string.settings_manage_layouts), a.onLayouts) }
+    Note(stringResource(R.string.settings_layouts_note))
+    SubHeading(stringResource(R.string.settings_start_view))
+    Line(stringResource(R.string.settings_last_collection))
     // brief P8i item 2: what a long press on a photo does in the lighttable
-    SubHeading("lighttable")
+    SubHeading(stringResource(R.string.settings_lighttable))
     Column(Modifier.padding(horizontal = DtTheme.space.page)) {
         val lp = app.dtandroid.darkroom.LongPressAction.entries
-        ListControl("long press on a photo", ui.prefs.longPress.label, true) {
-            choose(SettingsList("long press on a photo", lp.map { it.label }, lp.indexOf(ui.prefs.longPress)) { i -> a.onPrefs { it.copy(longPress = lp[i]) } })
+        val lpTitle = stringResource(R.string.settings_long_press)
+        val lpTexts = lp.map { it.text() }
+        ListControl(lpTitle, ui.prefs.longPress.text(), true) {
+            choose(SettingsList(lpTitle, lpTexts, lp.indexOf(ui.prefs.longPress)) { i -> a.onPrefs { it.copy(longPress = lp[i]) } })
         }
     }
-    Note("select: the photo is selected; keep the finger down and drag over other photos to select them too. " +
-        "The quick sheet (rating, labels, tags) is then in the ⋮ of the \"n selected\" header.")
+    Note(stringResource(R.string.settings_long_press_note))
 }
 
 @Composable
 private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
     val p = ui.prefs
     if (ui.allFilesAccess != null) {
-        SubHeading("folders")
-        if (ui.folders.isEmpty()) Line("no folders yet")
+        SubHeading(stringResource(R.string.settings_folders))
+        if (ui.folders.isEmpty()) Line(stringResource(R.string.settings_no_folders))
         for (f in ui.folders) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
             DtText("${f.path} · ${f.photos}", DtTheme.type.small, DtTheme.colors.text, Modifier.weight(1f), middle = true)
-            a.onRemoveFolder?.let { r -> DtTextButton("remove", { r(f.path) }, compact = true) }
+            a.onRemoveFolder?.let { r -> DtTextButton(stringResource(R.string.settings_remove), { r(f.path) }, compact = true) }
         }
         Buttons {
-            a.onAddFolder?.let { DtTextButton("add folder…", it) }
-            a.onRescan?.let { DtTextButton("rescan", it, enabled = ui.folders.isNotEmpty()) }
+            a.onAddFolder?.let { DtTextButton(stringResource(R.string.settings_add_folder), it) }
+            a.onRescan?.let { DtTextButton(stringResource(R.string.settings_rescan), it, enabled = ui.folders.isNotEmpty()) }
         }
-        if (ui.allFilesAccess) Note("Folders are read where they are: the original files stay in place and the edit is written next to each photo.")
+        if (ui.allFilesAccess) Note(stringResource(R.string.settings_folders_in_place))
         else {
-            Note("Without \"all files access\" the app cannot read folders in place: photos you open are copied into the app's own folder " +
-                "(copy mode), and their edits stay there.")
-            a.onAllFilesAccess?.let { Buttons { DtTextButton("allow all files access…", it) } }
+            Note(stringResource(R.string.settings_no_all_files))
+            a.onAllFilesAccess?.let { Buttons { DtTextButton(stringResource(R.string.settings_allow_all_files), it) } }
         }
     }
-    a.onFirstRun?.let { Buttons { DtTextButton("show the first run again", it) } }
+    a.onFirstRun?.let { Buttons { DtTextButton(stringResource(R.string.settings_first_run), it) } }
     Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-        ToggleControl("write .xmp next to the photo", p.writeXmpNextToPhoto, true) { a.onPrefs { it.copy(writeXmpNextToPhoto = !it.writeXmpNextToPhoto) } }
-        ToggleControl("check folders for new photos when the app opens", p.checkFoldersOnOpen, true) { a.onPrefs { it.copy(checkFoldersOnOpen = !it.checkFoldersOnOpen) } }
+        ToggleControl(stringResource(R.string.settings_write_xmp), p.writeXmpNextToPhoto, true) { a.onPrefs { it.copy(writeXmpNextToPhoto = !it.writeXmpNextToPhoto) } }
+        ToggleControl(stringResource(R.string.settings_check_folders), p.checkFoldersOnOpen, true) { a.onPrefs { it.copy(checkFoldersOnOpen = !it.checkFoldersOnOpen) } }
         val choices = AppPrefs.THUMBNAIL_CACHE_CHOICES_MB
-        ListControl("thumbnails cache", mb(p.thumbnailCacheMb), true) {
-            choose(SettingsList("thumbnails cache", choices.map { mb(it) }, choices.indexOf(p.thumbnailCacheMb)) { i -> a.onPrefs { it.copy(thumbnailCacheMb = choices[i]) } })
+        val cacheTitle = stringResource(R.string.settings_thumb_cache)
+        ListControl(cacheTitle, mb(p.thumbnailCacheMb), true) {
+            choose(SettingsList(cacheTitle, choices.map { mb(it) }, choices.indexOf(p.thumbnailCacheMb)) { i -> a.onPrefs { it.copy(thumbnailCacheMb = choices[i]) } })
         }
     }
 }
@@ -224,8 +243,8 @@ private fun mb(v: Int) = if (v >= 1024) "${v / 1024} GB" else "$v MB"
 
 @Composable
 private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
-    SubHeading("servers")
-    if (ui.servers.isEmpty()) Line("no server added")
+    SubHeading(stringResource(R.string.settings_servers))
+    if (ui.servers.isEmpty()) Line(stringResource(R.string.settings_no_server))
     for (s in ui.servers) Column(
         Modifier.fillMaxWidth().clickable(role = Role.Button) { a.onServer(s.key) }
             .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
@@ -233,15 +252,15 @@ private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
         DtText(s.title, DtTheme.type.label, DtTheme.colors.text, middle = true)
         DtText(s.line, DtTheme.type.small, DtTheme.colors.textMuted, maxLines = 2)
     }
-    Buttons { DtTextButton("add server…", a.onAddServer) }
+    Buttons { DtTextButton(stringResource(R.string.settings_add_server), a.onAddServer) }
     Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-        ToggleControl("sync automatically", ui.autoSync, true) { a.onAutoSync(!ui.autoSync) }
+        ToggleControl(stringResource(R.string.settings_sync_auto), ui.autoSync, true) { a.onAutoSync(!ui.autoSync) }
         // brief P8h item 2: the activity strip under the lighttable's header
-        ToggleControl("show LightPhotoLibrary progress in the lighttable", ui.prefs.lplProgressInLighttable, true) {
+        ToggleControl(stringResource(R.string.settings_lpl_progress), ui.prefs.lplProgressInLighttable, true) {
             a.onPrefs { it.copy(lplProgressInLighttable = !it.lplProgressInLighttable) }
         }
     }
-    Note("Styles, presets, module layouts and LUT files shared through LightPhotoLibrary are switched on and off in each server's page.")
+    Note(stringResource(R.string.settings_lpl_shared_note))
 }
 
 /**
@@ -251,39 +270,46 @@ private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
 @Composable
 private fun AddonsGroup(ui: SettingsUi, a: SettingsActions, bridge: Boolean, openBridgeSettings: () -> Unit) {
     // brief P9b: the build without the add-on says so in one line
-    if (!ui.lplIncluded) { Line("LightPhotoLibrary: not included in this build"); return }
+    if (!ui.lplIncluded) { Line(stringResource(R.string.settings_lpl_not_included)); return }
     Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-        ToggleControl("LightPhotoLibrary bridge", bridge, true) { a.onLplBridge(!bridge) }
+        ToggleControl(stringResource(R.string.settings_lpl_bridge), bridge, true) { a.onLplBridge(!bridge) }
     }
-    Note("Edits photos kept in LightPhotoLibrary on your own server: photos come to the phone, edits go back. " +
-        "Off: the app never contacts LightPhotoLibrary and nothing runs in the background for it; photos already on the phone stay.")
-    if (bridge) Buttons { DtTextButton("bridge settings…", openBridgeSettings) }
+    Note(stringResource(R.string.settings_lpl_bridge_note))
+    if (bridge) Buttons { DtTextButton(stringResource(R.string.settings_bridge_settings), openBridgeSettings) }
 }
 
 @Composable
 private fun ExportGroup(set: ExportSettings, a: SettingsActions, choose: (SettingsList) -> Unit) {
-    Note("What the export screen starts with.")
+    Note(stringResource(R.string.settings_export_note))
     Column(Modifier.padding(horizontal = DtTheme.space.page)) {
         val targets = listOf(ExportTarget.DEVICE, ExportTarget.SHARE)
-        ListControl("target storage", set.target.label, true) {
-            choose(SettingsList("target storage", targets.map { it.label }, targets.indexOf(set.target)) { i -> a.onExport { it.copy(target = targets[i]) } })
+        val targetTitle = stringResource(R.string.settings_target_storage)
+        val targetTexts = targets.map { it.text() }
+        ListControl(targetTitle, set.target.text(), true) {
+            choose(SettingsList(targetTitle, targetTexts, targets.indexOf(set.target)) { i -> a.onExport { it.copy(target = targets[i]) } })
         }
         val formats = ExportFormat.entries
-        ListControl("file format", ExportSettings.formatLabel(set.format), true) {
-            choose(SettingsList("file format", formats.map { ExportSettings.formatLabel(it) }, formats.indexOf(set.format)) { i -> a.onExport { it.withFormat(formats[i]) } })
+        val formatTitle = stringResource(R.string.settings_file_format)
+        ListControl(formatTitle, ExportSettings.formatLabel(set.format), true) {
+            choose(SettingsList(formatTitle, formats.map { ExportSettings.formatLabel(it) }, formats.indexOf(set.format)) { i -> a.onExport { it.withFormat(formats[i]) } })
         }
         val depths = ExportSettings.bitDepths(set.format)
-        if (depths.size > 1) ListControl("bit depth", "${set.bitDepth} bit", true) {
-            choose(SettingsList("bit depth", depths.map { "$it bit" }, depths.indexOf(set.bitDepth)) { i -> a.onExport { it.copy(bitDepth = depths[i]) } })
+        val depthTitle = stringResource(R.string.settings_bit_depth)
+        if (depths.size > 1) ListControl(depthTitle, "${set.bitDepth} bit", true) {
+            choose(SettingsList(depthTitle, depths.map { "$it bit" }, depths.indexOf(set.bitDepth)) { i -> a.onExport { it.copy(bitDepth = depths[i]) } })
         }
         if (set.lossy) QualitySlider(set.quality, true) { q -> a.onExport { it.withQuality(q) } }
         val sizes = ExportSize.entries
-        ListControl("set size", set.size.label, true) {
-            choose(SettingsList("set size", sizes.map { it.label }, sizes.indexOf(set.size)) { i -> a.onExport { it.copy(size = sizes[i]) } })
+        val sizeTitle = stringResource(R.string.settings_set_size)
+        val sizeTexts = sizes.map { it.text() }
+        ListControl(sizeTitle, set.size.text(), true) {
+            choose(SettingsList(sizeTitle, sizeTexts, sizes.indexOf(set.size)) { i -> a.onExport { it.copy(size = sizes[i]) } })
         }
         val profiles = listOf(ExportProfile.IMAGE, ExportProfile.SRGB, ExportProfile.ADOBERGB, ExportProfile.DISPLAYP3)
-        ListControl("profile", ExportSettings.profileLabel(set.profile), true) {
-            choose(SettingsList("profile", profiles.map { ExportSettings.profileLabel(it) }, profiles.indexOf(set.profile)) { i -> a.onExport { it.copy(profile = profiles[i]) } })
+        val profileTitle = stringResource(R.string.settings_profile)
+        val profileTexts = profiles.map { profileText(it) }
+        ListControl(profileTitle, profileText(set.profile), true) {
+            choose(SettingsList(profileTitle, profileTexts, profiles.indexOf(set.profile)) { i -> a.onExport { it.copy(profile = profiles[i]) } })
         }
     }
 }
@@ -291,18 +317,18 @@ private fun ExportGroup(set: ExportSettings, a: SettingsActions, choose: (Settin
 @Composable
 private fun StylesGroup(a: SettingsActions) {
     Buttons {
-        DtTextButton("import styles and presets…", a.onImportStyles)
-        DtTextButton("LUT files…", a.onLuts)
+        DtTextButton(stringResource(R.string.settings_import_styles), a.onImportStyles)
+        DtTextButton(stringResource(R.string.settings_lut_files), a.onLuts)
     }
-    Note(".dtstyle and .dtpreset files, one or many at once, as darktable's import. LUT files are lut 3D's folder.")
+    Note(stringResource(R.string.settings_styles_note))
 }
 
 @Composable
 private fun StorageGroup(ui: SettingsUi, a: SettingsActions) {
-    Line("cache: " + (ui.cacheBytes?.let { bytes(it) } ?: "counting…"))
-    Buttons { DtTextButton("clear", a.onClearCache, enabled = (ui.cacheBytes ?: 0L) > 0L) }
-    Note("Thumbnails and temporary files; they are made again when needed. Edits and photos are not touched.")
-    Line("copied photos: " + (ui.copiedBytes?.let { bytes(it) } ?: "counting…"))
+    Line(stringResource(R.string.settings_cache_line) + " " + (ui.cacheBytes?.let { bytes(it) } ?: stringResource(R.string.settings_counting)))
+    Buttons { DtTextButton(stringResource(R.string.settings_clear), a.onClearCache, enabled = (ui.cacheBytes ?: 0L) > 0L) }
+    Note(stringResource(R.string.settings_cache_note))
+    Line(stringResource(R.string.settings_copied_photos) + " " + (ui.copiedBytes?.let { bytes(it) } ?: stringResource(R.string.settings_counting)))
 }
 
 private fun bytes(b: Long) = when {
@@ -313,14 +339,13 @@ private fun bytes(b: Long) = when {
 @Composable
 private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
     Line("dt-android ${ui.appVersion}")
-    Line("darktable engine ${ui.engineVersion}")
-    Note("An unofficial Android port of darktable, not a darktable release. Licence GPL-3.0-or-later, like darktable; " +
-        "the engine's libraries keep their own licences (LGPL, MIT, BSD and others), listed in the source repository.")
+    Line(stringResource(R.string.about_engine, ui.engineVersion))
+    Note(stringResource(R.string.settings_about_note))
     Buttons {
-        DtTextButton("problem report", a.onProblemReport)
-        DtTextButton("crash log", a.onCrashLog)
+        DtTextButton(stringResource(R.string.settings_problem_report), a.onProblemReport)
+        DtTextButton(stringResource(R.string.settings_crash_log), a.onCrashLog)
     }
-    Note("\"problem report\" shares the last crash and the app's log through Android's share sheet, nothing else. Nothing is sent by itself.")
+    Note(stringResource(R.string.settings_problem_note))
 }
 
 @Composable
@@ -344,7 +369,22 @@ private fun Line(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandroid.ui.theme.ThemeMode) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        for (m in app.dtandroid.ui.theme.ThemeMode.entries) DtChoice(m.label, if (m == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(m) },
+        for (m in app.dtandroid.ui.theme.ThemeMode.entries) DtChoice(m.text(), if (m == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(m) },
             Modifier.weight(1f), description = "theme ${m.label}")
+    }
+}
+
+/** the export profile's words (brief P9m; darktable's own "image settings" is translated, the colour spaces are names) */
+private fun profileText(p: ExportProfile): String = when (p) {
+    ExportProfile.IMAGE -> AppText.get(R.string.profile_image)
+    else -> ExportSettings.profileLabel(p)
+}
+
+/** Brief P9m: the phone's language, English or Italiano, the chosen one in the accent (as the theme's choice). */
+@Composable
+fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        for (l in AppLanguage.entries) DtChoice(l.text(), if (l == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(l) },
+            Modifier.weight(1f), description = "language ${l.key}")
     }
 }

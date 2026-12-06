@@ -24,6 +24,8 @@ class RealApp : Application() {
     override fun onCreate() {
         super.onCreate()
         AppHost.init(this)
+        // brief P9m: darktable's own text in the app's language, before the schema is built
+        AppLanguages.useFor(this)
         // brief P4a: uncaught exceptions are written to the crash log before the process dies; how the last runs
         // ended (native crashes, ANRs, low-memory kills) is read from Android and added, off the main thread
         AppHost.crashLog.install()

@@ -27,7 +27,8 @@ object SchemaLoader {
         fun read(name: String): String? = loader.getResourceAsStream("dtandroid/schema/$name")?.use { it.readBytes().decodeToString() }
         val schema = read("ui-schema.json") ?: throw SchemaException("ui-schema.json is not packed into the app")
         val index = read("overrides/index.txt").orEmpty().lines().map { it.trim() }.filter { it.endsWith(".json") }
-        return load(schema, index.associateWith { read("overrides/$it") ?: throw SchemaException("override $it missing") })
+        // brief P9m: darktable's own translation, after the overrides (they find controls by their English labels)
+        return load(schema, index.associateWith { read("overrides/$it") ?: throw SchemaException("override $it missing") }).localized()
     }
 
     /** Raw ui-schema.json text from the packed resources (the fake engine reads it too). */

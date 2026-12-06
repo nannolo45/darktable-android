@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.GroupTab
@@ -150,7 +151,7 @@ private fun sectionIcon(sec: L1Section): DtIcon = when (sec.tab) {
  * A tile's or rail row's name: the module's, with the instance's name when it is the user's (an instance named after
  * an auto-applied built-in preset, "_builtin_…", shows the module's name only).
  */
-private fun tileName(m: ModuleInstance): String = if (m.instanceName.isEmpty() || m.instanceName.startsWith("_builtin_")) m.name else fullName(m)
+private fun tileName(m: ModuleInstance): String = if (m.instanceName.isEmpty() || m.instanceName.startsWith("_builtin_")) Dt10n.tr(m.name) else fullName(m)
 
 private fun instances(s: DarkroomState, m: ModuleInstance): Int = s.modules.count { it.op == m.op && !it.hidden }
 
