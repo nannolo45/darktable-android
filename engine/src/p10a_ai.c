@@ -28,6 +28,7 @@
 #include <unistd.h>
 #include <math.h>
 #include <sys/utsname.h>
+#include <sys/wait.h>
 #include <glib/gstdio.h>
 
 #ifdef HAVE_AI
@@ -653,11 +654,8 @@ static void _fill(void *buf, const size_t n, const ONNXTensorElementDataType t)
   }
 }
 
-int dtb_ai_ort_bench(const char *args_json, char **json)
+static int _ort_bench_here(const char *args_json, char **json)
 {
-  if(json) *json = NULL;
-  NEED_INIT();
-  if(!args_json || !json) return dtb__err(DTB_E_ARG, "args_json and json are required");
   JsonNode *root = dtb__json_parse(args_json);
   if(!root) return DTB_E_ARG;
   if(!JSON_NODE_HOLDS_OBJECT(root)) { json_node_unref(root); return dtb__err(DTB_E_ARG, "args must be an object"); }
@@ -829,6 +827,76 @@ done:;
   g_free(err);
   return r;
 }
+
+/* A provider can bring the process down: XNNPACK on the x86_64 emulator
+ * raised SIGFPE inside ONNX Runtime (p10a-ai run 47665506812). Each model and
+ * provider therefore runs in a child process (fork), which sends its JSON back
+ * through a pipe; a child that dies or runs too long is a result ("ok":
+ * false), not a crash of the app. Only this thread exists in the child, which
+ * calls nothing but ONNX Runtime, json-glib and _exit. DTB_AI_NO_FORK=1 runs
+ * in the calling process instead. */
+int dtb_ai_ort_bench(const char *args_json, char **json)
+{
+  if(json) *json = NULL;
+  NEED_INIT();
+  if(!args_json || !json) return dtb__err(DTB_E_ARG, "args_json and json are required");
+  if(g_getenv("DTB_AI_NO_FORK")) return _ort_bench_here(args_json, json);
+  int fd[2];
+  if(pipe(fd) != 0) return dtb__err(DTB_E_ENGINE, "pipe failed");
+  fflush(NULL);
+  const pid_t pid = fork();
+  if(pid < 0) { close(fd[0]); close(fd[1]); return dtb__err(DTB_E_ENGINE, "fork failed"); }
+  if(pid == 0)
+  {
+    close(fd[0]);
+    char *out = NULL;
+    const int r = _ort_bench_here(args_json, &out);
+    const char *text = (r == DTB_OK && out) ? out : "";
+    size_t n = strlen(text), off = 0;
+    while(off < n)
+    {
+      const ssize_t k = write(fd[1], text + off, n - off);
+      if(k <= 0) break;
+      off += (size_t)k;
+    }
+    close(fd[1]);
+    _exit(r == DTB_OK ? 0 : 3);
+  }
+  close(fd[1]);
+  GString *buf = g_string_new(NULL);
+  char chunk[4096];
+  ssize_t k;
+  while((k = read(fd[0], chunk, sizeof(chunk))) > 0) g_string_append_len(buf, chunk, k);
+  close(fd[0]);
+  int status = 0;
+  waitpid(pid, &status, 0);
+  if(WIFEXITED(status) && WEXITSTATUS(status) == 0 && buf->len)
+  {
+    *json = g_string_free(buf, FALSE);
+    return DTB_OK;
+  }
+  g_string_free(buf, TRUE);
+  // the child died: say how, in the result's own shape
+  JsonNode *root = dtb__json_parse(args_json);
+  JsonObject *o = root && JSON_NODE_HOLDS_OBJECT(root) ? json_node_get_object(root) : NULL;
+  JsonBuilder *b = json_builder_new();
+  json_builder_begin_object(b);
+  json_builder_set_member_name(b, "model");
+  json_builder_add_string_value(b, _str_arg(o, "model", ""));
+  json_builder_set_member_name(b, "provider");
+  json_builder_add_string_value(b, _str_arg(o, "provider", "CPU"));
+  json_builder_set_member_name(b, "ok");
+  json_builder_add_boolean_value(b, FALSE);
+  json_builder_set_member_name(b, "error");
+  gchar *e = WIFSIGNALED(status) ? g_strdup_printf("the process running it died with signal %d (%s)", WTERMSIG(status), g_strsignal(WTERMSIG(status)))
+                                 : g_strdup_printf("the process running it ended with status %d", WEXITSTATUS(status));
+  json_builder_add_string_value(b, e);
+  g_free(e);
+  json_builder_end_object(b);
+  *json = dtb__json_finish(b);
+  if(root) json_node_unref(root);
+  return DTB_OK;
+}
 #endif /* DTB_HAVE_ORT_HEADERS */
 
 #endif /* HAVE_AI */
@@ -893,6 +961,7 @@ int dtb_ai_benchmark(const char *args_json, char **json)
     gchar *args = k == 3 ? g_strdup_printf("{\"crop\":1024%s%s%s}", outp ? ",\"out\":\"" : "", outp ? outp : "", outp ? "\"" : "")
                          : g_strdup_printf("{\"source\":\"%s\"%s%s%s}", source, outp ? ",\"out\":\"" : "", outp ? outp : "", outp ? "\"" : "");
     char *res = NULL;
+    fprintf(stderr, "P10A benchmark: %s\n", tasks[k]);
     const int rr = dtb_ai_run(tasks[k], args, &res);
     g_string_append_printf(t, "%s (%s): ", tasks[k], k == 3 ? "1024 px sensor crop" : source);
     if(rr == DTB_OK)
@@ -944,6 +1013,7 @@ int dtb_ai_benchmark(const char *args_json, char **json)
       gchar *path = g_build_filename(models_dir ? models_dir : ".", files[f], NULL);
       gchar *args = g_strdup_printf("{\"model\":\"%s\",\"provider\":\"%s\",\"dim\":512,\"runs\":2}", path, prov);
       char *res = NULL;
+      fprintf(stderr, "P10A benchmark: %s %s\n", files[f], prov);
       const int rr = dtb_ai_ort_bench(args, &res);
       g_string_append_printf(t, "  %s %s: ", files[f], prov);
       if(rr == DTB_OK)
