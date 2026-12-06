@@ -19,7 +19,7 @@
 #   tools/fetch-onnxruntime.sh <platform> <dest>
 #   prints: ORT_INCLUDE=<dir> and ORT_LIBRARY=<file>
 set -euo pipefail
-PLATFORM="${1:?usage: fetch-onnxruntime.sh <android-arm64-v8a|android-x86_64|linux-x86_64> <dest>}"
+PLATFORM="${1:?usage: fetch-onnxruntime.sh <android-arm64-v8a|android-x86_64|linux-x86_64|linux-aarch64> <dest>}"
 DEST="${2:?}"
 V=1.24.3     # darktable's FindONNXRuntime.cmake defaults to 1.24.4, which has no Android package
 # Maven Central answers 429 to busy CI runners at times (p10a-ai run 47671482047): two hosts of it, long pauses
@@ -54,9 +54,11 @@ unzip -q -j -o "$AAR" 'headers/*' -d "$DEST/include"
 case "$PLATFORM" in
   android-arm64-v8a|android-x86_64)
     unzip -q -j -o "$AAR" "jni/${PLATFORM#android-}/libonnxruntime.so" -d "$DEST/lib" ;;
-  linux-x86_64)
+  linux-x86_64|linux-aarch64)
+    # brief P10f: the same Java package carries linux-aarch64 too (the server engine for arm64 NAS models)
     JAR=$(get "$M/onnxruntime/$V/onnxruntime-$V.jar" "onnxruntime-$V.jar" "$JAR_SHA")
-    unzip -q -j -o "$JAR" 'ai/onnxruntime/native/linux-x64/libonnxruntime.so' -d "$DEST/lib" ;;
+    J=linux-x64; [ "$PLATFORM" = linux-aarch64 ] && J=linux-aarch64
+    unzip -q -j -o "$JAR" "ai/onnxruntime/native/$J/libonnxruntime.so" -d "$DEST/lib" ;;
   *) echo "unknown platform $PLATFORM" >&2; exit 1 ;;
 esac
 echo "$V" > "$DEST/VERSION"

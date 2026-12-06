@@ -73,6 +73,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(DTB_DEPS REQUIRED IMPORTED_TARGET glib-2.0 gobject-2.0 json-glib-1.0 libxml-2.0
                   lcms2 lensfun sqlite3)
 find_package(OpenMP REQUIRED COMPONENTS C)
+find_package(Threads REQUIRED)
 
 # NO_CMAKE_FIND_ROOT_PATH: a cross toolchain (Android NDK) would otherwise
 # re-root this absolute path under its sysroot
@@ -116,6 +117,7 @@ add_library(dtbridge SHARED
   src/speed.c       # resources, OpenCL opt-in (P4b, 11)
   src/library.c     # image metadata without a session, for the lighttable (P8a)
   src/p10a_ai.c     # darktable's AI features (USE_AI), feasibility (P10a)
+  src/p10f_restore.c # neural restore of a whole photo, as desktop writes it (P10f)
 )
 # P3n: perspective.c compiles darktable's own iop/ashift.c (unmodified) to call
 # its structure, fit and mouse functions; every symbol of it stays inside the
@@ -142,6 +144,12 @@ if(DTB_ORT_INCLUDE)
   target_compile_definitions(dtbridge PRIVATE DTB_HAVE_ORT_HEADERS)
   message(STATUS "ONNX Runtime headers: ${DTB_ORT_INCLUDE}")
 endif()
+# brief P10f: denoise and upscale write TIFF with libtiff, as desktop's neural restore (a darktable dependency)
+pkg_check_modules(DTB_TIFF QUIET IMPORTED_TARGET libtiff-4)
+if(DTB_TIFF_FOUND)
+  target_link_libraries(dtbridge PRIVATE PkgConfig::DTB_TIFF)
+  target_compile_definitions(dtbridge PRIVATE DTB_HAVE_TIFF)
+endif()
 target_include_directories(dtbridge PUBLIC include)
 target_include_directories(dtbridge PRIVATE src ${DT_INCS})
 target_include_directories(dtbridge SYSTEM PRIVATE ${DT_SYS_INCS})
@@ -158,6 +166,14 @@ if(DTB_BUILD_AI_BENCH OR DTB_BUILD_TESTS)
   add_executable(dtb_ai_bench tests/dtb_ai_bench.c)
   target_link_libraries(dtb_ai_bench PRIVATE dtbridge PkgConfig::DTB_DEPS)
   set_target_properties(dtb_ai_bench PROPERTIES BUILD_RPATH "$<TARGET_FILE_DIR:dtbridge>;${DARKTABLE_LIBDIR}")
+endif()
+
+# brief P10f: dtb_worker, the engine as a command-line worker for a server (LightPhotoLibrary's NAS)
+option(DTB_BUILD_WORKER "build dtb_worker" OFF)
+if(DTB_BUILD_WORKER OR DTB_BUILD_TESTS)
+  add_executable(dtb_worker tests/dtb_worker.c)
+  target_link_libraries(dtb_worker PRIVATE dtbridge PkgConfig::DTB_DEPS Threads::Threads)
+  set_target_properties(dtb_worker PROPERTIES BUILD_RPATH "$<TARGET_FILE_DIR:dtbridge>;${DARKTABLE_LIBDIR}")
 endif()
 
 if(DTB_BUILD_TESTS)

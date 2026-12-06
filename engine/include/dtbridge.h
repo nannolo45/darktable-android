@@ -994,6 +994,43 @@ int dtb_ai_ort_bench(const char *args_json, char **json);
  * "results": [...], "text": a plain-text summary to copy}. Takes minutes. */
 int dtb_ai_benchmark(const char *args_json, char **json);
 
+/* ---------------------------------------------------------------------- */
+/* 14 neural restore of a whole photo, as desktop writes it (brief P10f)   */
+/* desktop's lighttable module "neural restore" (libs/neural_restore.c,    */
+/* batch path) on the open image; AI engines only (else DTB_E_STATE).      */
+
+/* progress: phase "load" (the model), "render" (denoise / upscale: the    */
+/* export pipe), "model" (fraction 0..1 = tiles done), "write". Called on  */
+/* the engine thread and on a ticker thread of the bridge; it must return  */
+/* quickly and may call no bridge function but dtb_ai_restore_cancel().    */
+typedef void (*dtb_ai_progress_f)(const char *phase, double fraction, void *user);
+/* task "rawdenoise": the sensor data through the raw denoise model of its
+ * sensor class (Bayer, X-Trans, linear) -> a DNG (CFA or LinearRaw) with the
+ * source's Exif, its embedded JPEG as preview and darktable's "already
+ * denoised" mark. task "denoise" / "upscale": the edit exported in linear
+ * Rec.2020 (full size) through the model -> a TIFF with the output profile
+ * embedded. out_path is written under a temporary name in its folder
+ * (".<name>.dtb-part-<pid>.<ext>") and renamed on success only.
+ * options_json (NULL = desktop's defaults):
+ * { "strength": 0..100 (denoise: detail recovery below 100; rawdenoise:
+ *     blend with the source; default 100),
+ *   "scale": 2 | 4 (upscale, default 2),
+ *   "bit_depth": 8 | 16 (default) | 32, "compression": "none" | "deflate" |
+ *     "deflate_predictor" (default), "profile": "image" (default: the
+ *     working profile) | "srgb" | "adobergb" | "displayp3" | "linear_rec2020",
+ *   "preserve_wide_gamut": true (default),
+ *   "input_max": long edge of the export fed to the model, 0 = full size
+ *     (default, as desktop; other values are for tests and estimates) }
+ * Result {"task", "out", "format": "dng" | "tiff", "sensor", "input_width",
+ * "input_height", "width", "height", "load_ms", "run_ms", "write_ms",
+ * "total_ms", "input_mpix"}. DTB_E_NOT_FOUND: the model is not installed;
+ * DTB_E_CANCELLED after dtb_ai_restore_cancel(). */
+int dtb_ai_restore(const char *task, const char *out_path, const char *options_json,
+                   dtb_ai_progress_f progress, void *user, char **json);
+/* Ask the restore running now to stop: darktable checks between tiles (a
+ * tile takes seconds); nothing is written. Safe from any thread. */
+void dtb_ai_restore_cancel(void);
+
 #ifdef __cplusplus
 }
 #endif
