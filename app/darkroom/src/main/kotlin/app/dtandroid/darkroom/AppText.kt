@@ -43,7 +43,7 @@ object AppText {
     private val byName = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     /** The resource name of a plain English label: `t_` and the label with every run of other characters as `_` (cut at 60). */
-    fun key(english: String): String = "t_" + english.replace(Regex("[^A-Za-z0-9]+"), "_").trim('_').take(60)
+    fun key(english: String): String = "t_" + english.replace("…", "_dots_").replace(Regex("[^A-Za-z0-9]+"), "_").trim('_').take(60)
 
     /**
      * Brief P9m: a fixed English label (an enum's label, a word a pure Kotlin module returns) in the language in use. The

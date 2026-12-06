@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -78,12 +81,12 @@ private val flatSlider = maskSlider(SL_FLAT, "flatness", 0.1, 1.0, 0.6, 100.0, 0
 private val rotSlider = maskSlider(SL_ROT, "rotation", -180.0, 180.0, 0.0, 1.0, 0, "°")
 // brief P6h: retouch.c's bar: 0 .. RETOUCH_MAX_SCALES scales, merge from 0 (off) .. the scales
 private val scalesSlider = maskSlider(SL_SCALES, "scales", 0.0, app.dtandroid.darkroom.WaveletBar.MAX_SCALES.toDouble(), 0.0, 1.0, 0, "")
-private val mergeSlider = maskSlider(SL_MERGE, "merge from", 0.0, app.dtandroid.darkroom.WaveletBar.MAX_SCALES.toDouble(), 0.0, 1.0, 0, "")
+private val mergeSlider = maskSlider(SL_MERGE, AppText.t("merge from"), 0.0, app.dtandroid.darkroom.WaveletBar.MAX_SCALES.toDouble(), 0.0, 1.0, 0, "")
 private val hardSlider = maskSlider(SL_HARD, "hardness", 0.0, 1.0, 0.66, 100.0, 0, "%")
 // retouch.c: blur radius 0.1 .. 200 px (default 10), brightness -1 .. 1 shown as % with 4 digits, mask opacity 0 .. 1 as %
-private val blurSlider = maskSlider(SL_BLUR, "blur radius", 0.1, 200.0, 10.0, 1.0, 1, " px")
+private val blurSlider = maskSlider(SL_BLUR, AppText.t("blur radius"), 0.1, 200.0, 10.0, 1.0, 1, " px")
 private val brightSlider = maskSlider(SL_BRIGHT, "brightness", -1.0, 1.0, 0.0, 100.0, 2, "%")
-private val opacitySlider = maskSlider(SL_OPACITY, "mask opacity", 0.0, 1.0, 1.0, 100.0, 1, "%")
+private val opacitySlider = maskSlider(SL_OPACITY, AppText.t("mask opacity"), 0.0, 1.0, 1.0, 100.0, 1, "%")
 private val redSlider = maskSlider(SL_R, "red", 0.0, 1.0, 0.0, 100.0, 1, "%")
 private val greenSlider = maskSlider(SL_G, "green", 0.0, 1.0, 0.0, 100.0, 1, "%")
 private val blueSlider = maskSlider(SL_B, "blue", 0.0, 1.0, 0.0, 100.0, 1, "%")
@@ -100,7 +103,7 @@ fun RetouchPanel(ctx: PanelContext) {
     val st = u.st
     val scope = ctx.controller
 
-    Section("retouch tools")
+    Section(AppText.t("retouch tools"))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         DtText("shapes: ${st?.count ?: 0}", DtTheme.type.label, c.text, Modifier.weight(1f).semantics { contentDescription = "shapes: ${st?.count ?: 0}" })
     }
@@ -121,7 +124,7 @@ fun RetouchPanel(ctx: PanelContext) {
             }
         }
     }
-    ToggleControl("show and edit shapes", u.showShapes, true) { rt.toggleShowShapes() }
+    ToggleControl(AppText.t("show and edit shapes"), u.showShapes, true) { rt.toggleShowShapes() }
     DtText("algorithms", DtTheme.type.label, c.text, Modifier.padding(top = sp.s1))
     Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         // desktop's order (packed from the end): heal, clone, fill, blur
@@ -131,10 +134,10 @@ fun RetouchPanel(ctx: PanelContext) {
                 onLong = { scope.launch { rt.applyAlgorithmToSelected(a) } })
         }
     }
-    if (u.selected != null) DtText("long-press an algorithm to change the selected shape's (clone and heal, blur and fill)",
+    if (u.selected != null) DtText(AppText.t("long-press an algorithm to change the selected shape's (clone and heal, blur and fill)"),
         DtTheme.type.small, c.textMuted, Modifier.padding(bottom = sp.hair), maxLines = 2)
-    ToggleControl("display masks", u.displayMasks, true) { rt.toggleDisplayMasks() }
-    ToggleControl("temporarily switch off shapes", u.suppress, true) { rt.toggleSuppress() }
+    ToggleControl(AppText.t("display masks"), u.displayMasks, true) { rt.toggleDisplayMasks() }
+    ToggleControl(AppText.t("temporarily switch off shapes"), u.suppress, true) { rt.toggleSuppress() }
 
     // the tool that is on: how to use it, and the new shape's size
     u.tool?.let { t -> ToolSection(rt, u, t, ro) }
@@ -144,19 +147,19 @@ fun RetouchPanel(ctx: PanelContext) {
     // "display wavelet scale" and "preview single scale" need its interface data in process() (g->display_wavelet_scale
     // on the full pipe with the module focused): not available here (report P6h)
     if (st != null) {
-        Section("wavelet decompose")
+        Section(AppText.t("wavelet decompose"))
         val bar = app.dtandroid.darkroom.WaveletBar(st.numScales, st.currScale, st.mergeFromScale)
         WaveletBarRow(bar, !ro) { i -> scope.launch { rt.setScales(curr = i) } }
-        DtText("scales: ${bar.num} · current: ${scaleName(bar, bar.curr)} · merge from: ${if (bar.merge > 0) bar.merge else "off"}",
+        DtText(stringResource(R.string.ret_scales_line, bar.num, scaleName(bar, bar.curr), if (bar.merge > 0) bar.merge else "off"),
             DtTheme.type.small, c.textMuted, maxLines = 2)
         MaskSlider(scalesSlider, bar.num.toDouble(), !ro, live = false) { v -> scope.launch { rt.setScales(num = Math.round(v).toInt()) } }
         MaskSlider(mergeSlider, bar.merge.toDouble(), !ro && bar.num > 0, live = false) { v -> scope.launch { rt.setScales(merge = Math.round(v).toInt()) } }
     }
 
-    Section("shapes")
+    Section(AppText.t("shapes"))
     val sel = u.selectedShape
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically) {
-        DtText("shape selected: ${sel?.let { "${it.name} (${it.type}, ${it.algorithm})" } ?: "none"}", DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 2)
+        DtText(stringResource(R.string.ret_shape_selected, it.name, it.type, it.algorithm), DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 2)
         if (sel != null) DtTextButton("remove", { scope.launch { rt.removeSelected() } }, enabled = !ro, compact = true)
     }
     if (st != null) {
@@ -193,14 +196,14 @@ fun RetouchPanel(ctx: PanelContext) {
             }
         }
     } else if (st != null && st.count > 0 && u.tool == null) {
-        DtText("tap a shape on the photo to select it; drag its target or source to move it", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 2)
+        DtText(AppText.t("tap a shape on the photo to select it; drag its target or source to move it"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 2)
     }
     u.note?.let { DtText(it, DtTheme.type.small, c.textStrong, Modifier.padding(vertical = sp.s1).semantics { contentDescription = "retouch note: $it" }, maxLines = 3) }
 }
 
 private fun scaleName(b: app.dtandroid.darkroom.WaveletBar, i: Int): String = when {
     i == 0 -> "image"
-    i == b.num + 1 -> "residual"
+    i == b.num + 1 -> AppText.t("residual")
     else -> "$i"
 }
 
@@ -242,9 +245,9 @@ private fun ToolSection(rt: Retouch, u: RetouchUi, t: RetouchTool, ro: Boolean) 
     val c = DtTheme.colors
     val sp = DtTheme.space
     val hint = when (t) {
-        RetouchTool.CIRCLE, RetouchTool.ELLIPSE -> "tap the spot to fix: the source goes up and to the right; or press the spot and drag to the source"
-        RetouchTool.PATH -> "tap the path's points; tap the first point or done to close it"
-        RetouchTool.BRUSH -> "paint the spot with one finger"
+        RetouchTool.CIRCLE, RetouchTool.ELLIPSE -> AppText.t("tap the spot to fix: the source goes up and to the right; or press the spot and drag to the source")
+        RetouchTool.PATH -> AppText.t("tap the path's points; tap the first point or done to close it")
+        RetouchTool.BRUSH -> AppText.t("paint the spot with one finger")
     }
     DtText(hint + if (u.continuous) " · several shapes: tap the button again to stop" else "", DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 3)
     when (t) {
@@ -310,7 +313,7 @@ private fun FillColor(rt: Retouch, rgb: List<Double>, picking: Boolean, ro: Bool
     var open by remember { mutableStateOf(false) }
     val scope = rt
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically) {
-        DtText("fill color", DtTheme.type.label, c.text, Modifier.weight(1f))
+        DtText(AppText.t("fill color"), DtTheme.type.label, c.text, Modifier.weight(1f))
         Box(
             Modifier.size(DtTheme.sizes.fillSwatch).background(DataDraw.rgb(rgb[0], rgb[1], rgb[2])).border(DtTheme.sizes.border, c.border)
                 .pointerInput(ro) { if (!ro) detectTapGestures(onTap = { open = !open }) }

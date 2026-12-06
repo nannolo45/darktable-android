@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
+import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -137,7 +140,7 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
     when (o) {
         is Overlay.Instances -> if (!tablet) {
             val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority } ?: return
-            Sheet("${fullName(m)} · instances", close, maxW) {
+            Sheet(stringResource(R.string.sh_instances, fullName(m)), close, maxW) {
                 for (it in instanceMenu(controller, s, m)) SheetItem(it.label, it.enabled, onClick = it.run)
             }
         }
@@ -242,44 +245,44 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             val hi = ValueFormat.numberText(c, maxOf(c.hardMin, c.hardMax))
             TextEntrySheet(
                 title = "${c.label ?: ""}${c.format}",
-                hint = "from $lo to $hi${c.format}",
+                hint = stringResource(R.string.sh_hint_range, lo, hi, c.format),
                 initial = ValueFormat.numberText(c, cur),
                 number = true,
                 onClose = close,
             ) { text ->
                 val v = ValueFormat.parse(c, text)
-                if (v == null) "enter a number from $lo to $hi" else {
+                if (v == null) stringResource(R.string.sh_enter_number, lo, hi) else {
                     controller.setOverlay(null)
                     controller.launch { setSlider(o.key, c.binding, v, c.integer, c.id) }
                     null
                 }
             }
         }
-        Overlay.Layouts -> Sheet("module layouts", close, maxW) {
+        Overlay.Layouts -> Sheet(AppText.t("module layouts"), close, maxW) {
             // desktop's presets menu next to the module groups: built-in layouts first, then the user's
             for (l in s.layoutList) {
                 SheetItem(l.name, enabled = true, selected = l.name == s.layoutName) { controller.launch { chooseLayout(l.name) } }
             }
-            SheetItem("manage module layouts…", enabled = true) { controller.launch { openLayoutEditor() } }
+            SheetItem(AppText.t("manage module layouts…"), enabled = true) { controller.launch { openLayoutEditor() } }
         }
         // brief P8b section 5: the l1 phone layout's ⋮ is the file menu, dropping from the top bar
         Overlay.HostMenu -> if (!tablet && DtTheme.l1.layout) L1FileMenuOverlay(controller, s, actions)
         else Sheet(s.current?.fileName ?: "photo", close, maxW) {
             // brief P3b: the styles, as desktop's quick styles button in the darkroom
-            SheetItem("styles…", enabled = s.info != null) { controller.setOverlay(Overlay.Styles) }
+            SheetItem(AppText.t("styles…"), enabled = s.info != null) { controller.setOverlay(Overlay.Styles) }
             // brief P3g: the export screen (darktable's export module, with progress)
-            SheetItem("export…", enabled = s.info != null) { controller.setOverlay(Overlay.Export) }
+            SheetItem(AppText.t("export…"), enabled = s.info != null) { controller.setOverlay(Overlay.Export) }
             // brief P3j: copy and paste of the history (l1 has them in its `more` tool)
             if (tablet || !DtTheme.l1.layout) CopyPasteItems(controller, s) { controller.setOverlay(null) }
             // brief P3f: the l1 skin has no versions chip: its "more" opens the same sheet as "duplicate"
             if (!tablet && DtTheme.l1.layout && s.versionsAvailable) {
-                SheetItem("duplicate…", enabled = s.info != null) { controller.launch { openVersions() } }
+                SheetItem(AppText.t("duplicate…"), enabled = s.info != null) { controller.launch { openVersions() } }
             }
             for (a in actions) SheetItem(a.label, a.enabled) { controller.setOverlay(null); a.run() }
         }
         is Overlay.Rename -> {
             val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority } ?: return
-            TextEntrySheet("rename ${fullName(m)}", "instance name", m.instanceName, number = false, onClose = close) { text ->
+            TextEntrySheet(stringResource(R.string.sh_rename, fullName(m)), AppText.t("instance name"), m.instanceName, number = false, onClose = close) { text ->
                 controller.launch { instanceRename(o.key, text.trim()) }
                 null
             }

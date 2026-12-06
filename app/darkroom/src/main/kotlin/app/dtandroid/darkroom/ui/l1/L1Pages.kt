@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui.l1
 
+import app.dtandroid.schema.Dt10n
+import app.dtandroid.darkroom.AppText
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -87,7 +91,7 @@ internal fun L1HistoryTab(controller: DarkroomController, s: DarkroomState, modi
             horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
         ) {
             DtTextButton("steps", { byModule = false }, selected = !byModule, compact = true)
-            DtTextButton("by module", { byModule = true }, selected = byModule, compact = true)
+            DtTextButton(AppText.t("by module"), { byModule = true }, selected = byModule, compact = true)
             Spacer(Modifier.weight(1f))
             val c = DtTheme.colors
             DtIconButton(DtIcon.Undo, "undo", c.textStrong, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } })
@@ -96,7 +100,7 @@ internal fun L1HistoryTab(controller: DarkroomController, s: DarkroomState, modi
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             if (byModule) FoldedRows(controller, s) else StepRows(controller, s)
             Box(Modifier.fillMaxWidth().padding(DtTheme.space.page)) {
-                DtTextButton("compress history stack", { controller.launch { historyCompress() } }, Modifier.fillMaxWidth(), enabled = !s.readOnly)
+                DtTextButton(Dt10n.tr("compress history stack"), { controller.launch { historyCompress() } }, Modifier.fillMaxWidth(), enabled = !s.readOnly)
             }
         }
     }
@@ -120,7 +124,7 @@ private fun SnapshotsRow(controller: DarkroomController, s: DarkroomState) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
     ) {
-        DtTextButton("take snapshot", { controller.launch { takeSnapshot() } }, enabled = s.info != null && !snaps.full, compact = true)
+        DtTextButton(Dt10n.tr("take snapshot"), { controller.launch { takeSnapshot() } }, enabled = s.info != null && !snaps.full, compact = true)
         // the newest snapshots that fit; the snapshots page (bar or "more") lists them all
         for (sn in snaps.list.takeLast(DtTheme.l1.snapshotChips)) {
             val sel = sn.id == snaps.selected
@@ -357,7 +361,7 @@ fun L1BarSettings(prefs: L1Prefs, onChange: ((L1Prefs) -> L1Prefs) -> Unit) {
                 TabCell(t, t == first, show, true, Modifier.weight(1f).fillMaxHeight()) {}
             }
         }
-        DtText("tabs on the bar (up to ${L1Tab.MAX_SLOTS}, \"more\" always last)", DtTheme.type.label, c.textMuted)
+        DtText(stringResource(R.string.l1_tabs_on_bar, L1Tab.MAX_SLOTS), DtTheme.type.label, c.textMuted)
         val tabs = prefs.bar.filter { it != L1Tab.MORE }
         for ((i, t) in tabs.withIndex()) BarRow(t) {
             DtIconButton(DtIcon.MoveUp, "move ${t.label} up", c.text, { onChange { it.copy(bar = L1BarEdit.move(it.bar, t, -1)) } }, enabled = i > 0)
@@ -366,25 +370,25 @@ fun L1BarSettings(prefs: L1Prefs, onChange: ((L1Prefs) -> L1Prefs) -> Unit) {
         }
         BarRow(L1Tab.MORE) {}
         val addable = L1BarEdit.addable(prefs.bar)
-        if (addable.isEmpty()) DtText("The bar is full: remove a tab to add another.", DtTheme.type.small, c.textMuted, maxLines = 2)
+        if (addable.isEmpty()) DtText(AppText.t("The bar is full: remove a tab to add another."), DtTheme.type.small, c.textMuted, maxLines = 2)
         else {
-            DtText("add to the bar", DtTheme.type.label, c.textMuted)
+            DtText(AppText.t("add to the bar"), DtTheme.type.label, c.textMuted)
             for (t in addable) BarRow(t) {
                 DtIconButton(DtIcon.Add, "add ${t.label} to the bar", c.text, { onChange { it.copy(bar = L1BarEdit.add(it.bar, t)) } })
             }
         }
-        DtText("labels under icons", DtTheme.type.label, c.textMuted)
+        DtText(AppText.t("labels under icons"), DtTheme.type.label, c.textMuted)
         Choices(L1Labels.entries.map { it.label to (prefs.labels == it) }) { i -> onChange { it.copy(labels = L1Labels.entries[i]) } }
-        DtText("panel height", DtTheme.type.label, c.textMuted)
-        Choices(listOf("same for every tab" to !prefs.stopPerTab, "remembered per tab" to prefs.stopPerTab)) { i -> onChange { it.copy(stopPerTab = i == 1) } }
-        DtText("\"more\" as", DtTheme.type.label, c.textMuted)
-        Choices(listOf("icon grid" to !prefs.moreAsList, "list" to prefs.moreAsList)) { i -> onChange { it.copy(moreAsList = i == 1) } }
+        DtText(AppText.t("panel height"), DtTheme.type.label, c.textMuted)
+        Choices(listOf(AppText.t("same for every tab") to !prefs.stopPerTab, AppText.t("remembered per tab") to prefs.stopPerTab)) { i -> onChange { it.copy(stopPerTab = i == 1) } }
+        DtText(stringResource(R.string.l1_more_as), DtTheme.type.label, c.textMuted)
+        Choices(listOf(AppText.t("icon grid") to !prefs.moreAsList, AppText.t("list") to prefs.moreAsList)) { i -> onChange { it.copy(moreAsList = i == 1) } }
         // brief P8d item 9: the darkroom's layout switches live here, not in its panels
-        DtText("modules as", DtTheme.type.label, c.textMuted)
+        DtText(AppText.t("modules as"), DtTheme.type.label, c.textMuted)
         Choices(app.dtandroid.darkroom.L1ModulesView.entries.map { it.key to (it == prefs.modulesView) }) { i ->
             onChange { it.copy(modulesView = app.dtandroid.darkroom.L1ModulesView.entries[i]) }
         }
-        DtText("styles as", DtTheme.type.label, c.textMuted)
+        DtText(AppText.t("styles as"), DtTheme.type.label, c.textMuted)
         Choices(app.dtandroid.darkroom.L1StylesView.entries.map { it.key to (it == prefs.stylesView) }) { i ->
             onChange { it.copy(stylesView = app.dtandroid.darkroom.L1StylesView.entries[i]) }
         }
