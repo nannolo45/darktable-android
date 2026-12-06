@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Brief P10a: darktable's AI features (USE_AI) through the bridge.
+# engine: the engine workflow with ai (both ABIs; skipped when the -ai release files exist).
 # linux: the Linux x86_64 build with DTA_AI=1, test C62 and dtb_ai_bench on the test raw.
 # emulator: the x86_64 engine built with ai (engine workflow, input ai) in the emulator, the same dtb_ai_bench,
 # its outputs compared with Linux's (tools/p10a-compare.py). Logs go to the ci-logs branch.
 name: p10a-ai
 
 on:
+  push:
+    branches: [p10a-ai-feasibility]
+    paths: ["engine/**", "tools/build-engine-*.sh", "tools/fetch-onnxruntime.sh", "tools/p10a-*", "tools/engine-test/p10a-*", ".github/workflows/p10a-ai.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -28,6 +32,13 @@ jobs:
         env:
           DTA_AI: "1"
         run: set -o pipefail; tools/ci/tags.sh | tee -a "$GITHUB_OUTPUT"
+
+  engine:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/engine.yml
+    with:
+      ai: true
 
   linux:
     needs: tag
@@ -131,7 +142,7 @@ jobs:
         run: exit 1
 
   emulator:
-    needs: [tag, linux]
+    needs: [tag, engine, linux]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
