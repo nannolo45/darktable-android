@@ -1264,8 +1264,12 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                             DtTextButton("add to library…", a.onAddFolder, Modifier.weight(1f), compact = true)
                             DtTextButton("copy & import…", a.onCopyIn, Modifier.weight(1f), compact = true)
                         }
-                        // brief P9i: "rescan" and "ignore non-raw files" are the folder's (long press on it in collections)
-                        DtNote("add: reads the files in place · copy: into the app's folder · long press a folder in collections to rescan it or ignore its non-raw files",
+                        // brief P9j: "ignore non-raw files" for what comes in next (a folder added keeps it as its own setting,
+                        // changed later from the folder's long press in collections; a copy & import skips non-raw files)
+                        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
+                            ToggleControl("ignore non-raw files", ui.ignoreNonRaw, true) { a.onIgnoreNonRaw(!ui.ignoreNonRaw) }
+                        }
+                        DtNote("add: reads the files in place · copy: into the app's folder · long press a folder in collections to rescan it or change its setting",
                             Modifier.padding(horizontal = DtTheme.space.page))
                     }
                     LeftModule.LPL -> ui.lpl?.let { l -> LplModule(l, ui, a) }
