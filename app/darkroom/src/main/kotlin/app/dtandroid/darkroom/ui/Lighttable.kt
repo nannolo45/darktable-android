@@ -182,6 +182,9 @@ data class LighttableUi(
     val ignoreNonRaw: Boolean = false,
     /** brief P9i: the phone folders set to "ignore non-raw files" (it holds below them too); the folder sheet's switch */
     val rawOnlyFolders: Set<String> = emptySet(),
+    /** brief P9k: import's "include subfolders" (desktop's "recursive directory") and the phone folders read without theirs */
+    val includeSubfolders: Boolean = true,
+    val flatFolders: Set<String> = emptySet(),
     /** brief P9i: a scan is running (the folder sheet's "rescan" says so, then shows [message]) */
     val scanning: Boolean = false,
     /** brief P8h item 2: the thin progress strip under the header while LightPhotoLibrary transfers run; null: none */
@@ -333,6 +336,11 @@ class LighttableActions(
     val onRescanFolder: (String) -> Unit = {},
     /** brief P9i: the folder sheet's "ignore non-raw files" for the phone folder [path] and those below it */
     val onFolderRawOnly: (String, Boolean) -> Unit = { _, _ -> },
+    /** brief P9k: import's "include subfolders"; the same for the phone folder [path] from its sheet */
+    val onIncludeSubfolders: (Boolean) -> Unit = {},
+    val onFolderSubfolders: (String, Boolean) -> Unit = { _, _ -> },
+    /** brief P9k: desktop's "update path to files…": the files of the phone folder [path] were moved; pick where they are now */
+    val onUpdateFolderPath: (String) -> Unit = {},
     /** brief P9h: rename the phone folder [path] on disk to the name given */
     val onRenameFolder: (String, String) -> Unit = { _, _ -> },
     val onCopyIn: () -> Unit = {},
@@ -1268,6 +1276,7 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                         // changed later from the folder's long press in collections; a copy & import skips non-raw files)
                         Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
                             ToggleControl("ignore non-raw files", ui.ignoreNonRaw, true) { a.onIgnoreNonRaw(!ui.ignoreNonRaw) }
+                            ToggleControl("include subfolders", ui.includeSubfolders, true) { a.onIncludeSubfolders(!ui.includeSubfolders) }
                         }
                         DtNote("add: reads the files in place · copy: into the app's folder · long press a folder in collections to rescan it or change its setting",
                             Modifier.padding(horizontal = DtTheme.space.page))
@@ -1757,9 +1766,15 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
                     }
                     if (inherited != null) Note("Set on the folder ${inherited.substringAfterLast('/')} above.")
                     else if (rawOnly) Note("JPEG, PNG, TIFF, HEIF and other non-raw files of this folder are not in the library; the files stay on the phone.")
+                    val flat = n.path in ui.flatFolders
+                    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
+                        ToggleControl("include subfolders", !flat, true) { scanned = true; a.onFolderSubfolders(n.path, flat) }
+                    }
                 }
                 if (!phone) Note("A LightPhotoLibrary folder: rename it in LightPhotoLibrary; the new name arrives here with the next sync.")
                 SheetItem("rename…", phone) { open(LtSheet.FolderRename(n.path)) }
+                // brief P9k: desktop's "update path to files…" (the files were moved or renamed outside the app)
+                if (phone) SheetItem("update path to files…", true) { a.onUpdateFolderPath(n.path); close() }
                 SheetItem(if (phone) "remove from the library…" else "remove from this phone…", true, destructive = true) { open(LtSheet.FolderRemove(n.path)) }
             }
         }

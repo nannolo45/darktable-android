@@ -189,4 +189,42 @@ class P9hFolderActionsTest {
         index.removeTree(new.path)
         assertEquals(emptySet<String>(), index.rawOnlyFolders())
     }
+
+    // ---- brief P9k
+
+    @Test fun `a folder without subfolders is read alone and gets them back when asked`() {
+        val root = File(tmp.root, "Documents")
+        photo(root, "a.dng"); photo(File(root, "sub"), "b.dng"); photo(File(root, "sub/deep"), "c.dng")
+        index.addFolder(root.path); index.setFlat(root.path, true); scanner.scanAll()
+        assertEquals(listOf("a.dng"), names())
+        index.setFlat(root.path, false); scanner.scanAll()
+        assertEquals(listOf("a.dng", "b.dng", "c.dng"), names())
+        index.setFlat(root.path, true)
+        val r = scanner.scan(root, PhotoSourceKind.Folder)
+        assertEquals("the subfolders' photos leave the library", 2, r.removed)
+        assertEquals(listOf("a.dng"), names())
+        // a folder below it that was added itself is still read
+        index.addFolder(File(root, "sub/deep").path); scanner.scanAll()
+        assertEquals(listOf("a.dng", "c.dng"), names())
+    }
+
+    @Test fun `update path to files keeps the rows when the files were moved outside the app`() {
+        val root = File(tmp.root, "Documents")
+        val old = File(root, "Trip")
+        photo(old, "a.dng"); File(old, "a.dng.xmp").writeText("<x/>"); photo(File(old, "day2"), "b.dng")
+        index.addFolder(old.path); index.setRawOnly(old.path, true); scanner.scanAll()
+        val before = index.get(File(old, "a.dng").path, 0)!!
+        // moved with a file manager; the scan has not run since
+        val new = File(tmp.root, "Pictures/2026-12-06_Trip")
+        new.parentFile.mkdirs()
+        assertTrue(old.renameTo(new))
+        index.renameFolder(old.path, new.path)
+        val r = scanner.scanAll()
+        assertEquals("nothing added, nothing gone", 0 to 0, r.added to r.removed)
+        assertEquals(before.id, index.get(File(new, "a.dng").path, 0)!!.id)
+        assertEquals(before.added, index.get(File(new, "a.dng").path, 0)!!.added)
+        assertEquals(listOf(new.path), index.folders())
+        assertEquals(setOf(new.path), index.rawOnlyFolders())
+        assertEquals(File(new, "day2").path, index.get(File(new, "day2/b.dng").path, 0)!!.folder)
+    }
 }

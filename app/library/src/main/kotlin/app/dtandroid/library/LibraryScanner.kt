@@ -71,7 +71,9 @@ class LibraryScanner(
         // also those that were (their rows go, the files and their sidecars stay)
         val rawOnlyFolders = if (source == PhotoSourceKind.Folder) index.rawOnlyFolders() else emptySet()
         val removed = index.transaction {
-            for (dir in folders(root, excluded)) {
+            // brief P9k: a folder set to "without subfolders" (desktop's "recursive directory" off): nothing below it is read
+            val flat = if (source == PhotoSourceKind.Folder) index.flatFolders() else emptySet()
+            for (dir in folders(root, excluded, flat)) {
                 val entries = dir.listFiles() ?: continue
                 val images = HashMap<String, File>()
                 val xmps = HashMap<String, File>()
@@ -128,8 +130,9 @@ class LibraryScanner(
         return Result(files, added, updated, removed, unchanged, (System.nanoTime() - t0) / 1_000_000)
     }
 
-    private fun folders(root: File, excluded: Set<String>): Sequence<File> =
-        root.walkTopDown().onEnter { it == root || (!it.name.startsWith(".") && it.path !in excluded) }.filter { it.isDirectory }
+    private fun folders(root: File, excluded: Set<String>, flat: Set<String>): Sequence<File> =
+        root.walkTopDown().onEnter { it == root || (!it.name.startsWith(".") && it.path !in excluded && flat.none { f -> it.path.startsWith("$f/") }) }
+            .filter { it.isDirectory }
 
     companion object {
         /**
