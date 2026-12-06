@@ -39,7 +39,7 @@ import kotlinx.serialization.json.buildJsonObject
  * the engine (dtb_metadata_set); history copy and paste reuse the darkroom's [app.dtandroid.darkroom.CopyPaste].
  */
 @Composable
-fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit, onImportStyles: () -> Unit = {},
+fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit, onUpdateFolderPath: (String) -> Unit = {}, onImportStyles: () -> Unit = {},
                    onOpenInLpl: (String) -> Unit = {}) {
     val lib by AppLibrary.state.collectAsState()
     val host = AppHost.lighttable
@@ -51,6 +51,16 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     // a paste job (plain or selective) that ended: the changed sidecars are read again (unchanged files are skipped)
     val pasting = cp.job?.running == true
     LaunchedEffect(pasting) { if (!pasting) AppLibrary.rescan() }
+    // brief P9h/P9k: the collection follows a folder that was renamed or whose path was updated
+    fun followFolder(old: String, new: String) {
+        fun moved(r: CollectionRule) = if ((r.kind == CollectionKind.FOLDER || r.kind == CollectionKind.FILM_ROLL) && (r.value == old || r.value.startsWith("$old/")))
+            r.copy(value = new + r.value.removePrefix(old)) else r
+        val c = AppHost.lighttable.state.value.collection
+        val m = c.copy(rule = moved(c.rule), narrow = c.narrow.map { moved(it) })
+        if (m != c) AppHost.lighttable.setCollection(m)
+    }
+    val movedFolder = lib.moved
+    LaunchedEffect(movedFolder) { movedFolder?.let { followFolder(it.first, it.second) } }
     val scope = rememberCoroutineScope()
     val all = lib.images
     val inCollection = remember(all, st.collection) { all.count { st.collection.matches(it) } }
@@ -151,6 +161,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         darkroomKey = vm.darkroomKey(), revealDarkroom = reveal,
         multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw, lplIncluded = Lpl.included,
         rawOnlyFolders = lib.rawOnlyFolders, scanning = lib.scanning,
+        includeSubfolders = prefs.includeSubfolders, flatFolders = lib.flatFolders,
         lplStrip = if (bridge) LplArrivals.strip(prefs.lplProgressInLighttable, lpl) else null,
         arrivedBanner = if (bridge) LplArrivals.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
         arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) lpl.arriving else emptyList(),
@@ -193,6 +204,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onRescan = { AppLibrary.rescan() },
         onRescanFolder = { path -> AppLibrary.rescanFolder(path, app.dtandroid.darkroom.ui.isPhoneFolder(path)) },
         onFolderRawOnly = { path, on -> AppLibrary.setRawOnly(path, on) },
+        onIncludeSubfolders = { v -> runCatching { AppHost.settings.update { it.copy(includeSubfolders = v) } } },
+        onFolderSubfolders = { path, on -> AppLibrary.setSubfolders(path, on) },
+        onUpdateFolderPath = onUpdateFolderPath,
         // brief P9h: the folder tree's long press. A phone folder leaves the library (files untouched); a LightPhotoLibrary
         // folder's photos are removed from this phone through the lighttable's delete (unsynced edits are kept and listed).
         onRemoveFolder = { path ->
@@ -204,12 +218,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onRenameFolder = { path, name ->
             scope.launch {
                 val new = AppLibrary.renameFolder(path, name) ?: return@launch
-                // the collection follows the folder
-                fun moved(r: CollectionRule) = if ((r.kind == CollectionKind.FOLDER || r.kind == CollectionKind.FILM_ROLL) && (r.value == path || r.value.startsWith("$path/")))
-                    r.copy(value = new + r.value.removePrefix(path)) else r
-                val c = AppHost.lighttable.state.value.collection
-                val m = c.copy(rule = moved(c.rule), narrow = c.narrow.map { moved(it) })
-                if (m != c) host.setCollection(m)
+                followFolder(path, new)
             }
         },
         onCopyIn = onCopyIn,

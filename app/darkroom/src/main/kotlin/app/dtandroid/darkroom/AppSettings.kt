@@ -31,6 +31,8 @@ data class AppPrefs(
     val thumbnailCacheMb: Int = THUMBNAIL_CACHE_DEFAULT_MB,
     /** brief P8f item 6: library: add folder, rescan and open photos skip non-raw files (photos already in stay); default off */
     val ignoreNonRaw: Boolean = false,
+    /** brief P9k: import: a folder added is read with the folders below it (desktop's "recursive directory"); default on */
+    val includeSubfolders: Boolean = true,
     /**
      * brief P8h item 6: the LightPhotoLibrary bridge add-on is on; null = never chosen (an install from before P8h: on when a
      * server is set up, see [lplBridgeOn]); a fresh install is off
@@ -93,6 +95,7 @@ class AppSettings(private val file: File?) {
             checkFoldersOnOpen = bool("check_folders_on_open", true),
             thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
             ignoreNonRaw = bool("ignore_non_raw", false),
+            includeSubfolders = bool("include_subfolders", true),
             lplBridge = (o["lpl_bridge"] as? JsonPrimitive)?.booleanOrNull,
             lplProgressInLighttable = bool("lpl_progress_in_lighttable", true),
             longPress = LongPressAction.fromKey(str("lighttable_long_press")),
@@ -113,6 +116,7 @@ class AppSettings(private val file: File?) {
                 put("check_folders_on_open", v.checkFoldersOnOpen)
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)
                 put("ignore_non_raw", v.ignoreNonRaw)
+                put("include_subfolders", v.includeSubfolders)
                 v.lplBridge?.let { put("lpl_bridge", it) }
                 put("lpl_progress_in_lighttable", v.lplProgressInLighttable)
                 put("lighttable_long_press", v.longPress.key)

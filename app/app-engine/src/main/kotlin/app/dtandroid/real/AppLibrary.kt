@@ -63,6 +63,10 @@ object AppLibrary {
         val scanning: Boolean = false,
         /** brief P9i: the phone folders set to "ignore non-raw files" */
         val rawOnlyFolders: Set<String> = emptySet(),
+        /** brief P9k: the phone folders read without the folders below them */
+        val flatFolders: Set<String> = emptySet(),
+        /** brief P9k: the last folder whose path changed (old to new): the lighttable's collection follows it */
+        val moved: Pair<String, String>? = null,
         val note: String? = null,
     )
 
@@ -75,7 +79,8 @@ object AppLibrary {
         val all = index.all()
         val folders = index.folders().map { f -> f to all.count { it.source == PhotoSourceKind.Folder && it.version == 0 && (it.folder == f || it.folder.startsWith("$f/")) } }
         val rawOnly = index.rawOnlyFolders()
-        _state.update { it.copy(images = all, folders = folders, note = note, rawOnlyFolders = rawOnly) }
+        val flat = index.flatFolders()
+        _state.update { it.copy(images = all, folders = folders, note = note, rawOnlyFolders = rawOnly, flatFolders = flat) }
     }
 
     /** A line for the grid and the settings (a folder that cannot be read, Android without all files access). */
@@ -164,10 +169,13 @@ object AppLibrary {
     }
 
     /** Brief P9j: with "ignore non-raw files" on in import, the folder added keeps it as its own setting (raw_only). */
-    fun addFolder(path: String, rawOnly: Boolean = AppHost.settings.values.value.ignoreNonRaw) {
+    fun addFolder(path: String, rawOnly: Boolean = AppHost.settings.values.value.ignoreNonRaw,
+                  subfolders: Boolean = AppHost.settings.values.value.includeSubfolders) {
         AppEngine.scope.launch(Dispatchers.IO) {
             index.addFolder(path)
             if (rawOnly) index.setRawOnly(path, true)
+            // brief P9k: "include subfolders" off in import: the folder is read without the folders below it
+            if (!subfolders) index.setFlat(path, true)
             rescan()
         }
     }
@@ -263,6 +271,50 @@ object AppLibrary {
         AppEngine.scope.launch(Dispatchers.IO) {
             scanLock.withLock { index.removeTree(path) }
             publish("removed ${path.substringAfterLast('/')} from the library (the files are untouched)")
+        }
+    }
+
+    /** Brief P9k: "include subfolders" of the phone folder [path]: set, then the folder is read again. */
+    fun setSubfolders(path: String, on: Boolean) {
+        AppEngine.scope.launch {
+            withContext(Dispatchers.IO) { index.setFlat(path, !on) }
+            rescanFolder(path, phone = true)
+        }
+    }
+
+    /**
+     * Brief P9k: desktop's "update path to files…": the files of the library folder [old] are now in [new] (moved or
+     * renamed outside the app). Nothing is moved on disk: the index rows, the folder's settings and sidecars kept in the
+     * app's folder follow; then [new] is read (photos that are not there leave the library, new ones come in).
+     */
+    fun updatePath(old: String, new: String) {
+        AppEngine.scope.launch {
+            val dir = File(new)
+            val problem = when {
+                new == old -> "that is the folder's current place"
+                new.startsWith("$old/") || old.startsWith("$new/") -> "pick the folder the files were moved to, not one inside or above the old one"
+                !allFilesAccess() -> "the app needs \"all files access\""
+                !dir.isDirectory -> "the folder cannot be read"
+                else -> null
+            }
+            if (problem != null) { note("path not updated: $problem"); return@launch }
+            val open = AppHost.controller.openRawPath()
+            if (open != null && open.startsWith("$old/")) runCatching { AppHost.controller.closePhoto() }
+            withContext(Dispatchers.IO) {
+                scanLock.withLock {
+                    if (!AppHost.settings.values.value.writeXmpNextToPhoto) {
+                        for (d in dir.walkTopDown().filter { it.isDirectory }) {
+                            val was = sidecarFolder(File(old + d.path.removePrefix(new)))
+                            if (was.isDirectory) runCatching { was.renameTo(sidecarFolder(d)) }
+                        }
+                    }
+                    index.renameFolder(old, new) { sidecarFolder(File(it)).path }
+                    // a folder that was not itself added (a subfolder of one) and now lies outside every added folder is added
+                    if (index.folders().none { new == it || new.startsWith("$it/") }) index.addFolder(new)
+                }
+            }
+            _state.update { it.copy(moved = old to new) }
+            rescanFolder(new, phone = true)
         }
     }
 

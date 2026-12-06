@@ -77,6 +77,23 @@ class MainActivity : ComponentActivity() {
         try { startActivity(i) } catch (e: ActivityNotFoundException) { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
     }
 
+    /** Brief P9k: desktop's "update path to files…": the folder picker, for the library folder in [updatingPath]. */
+    private var updatingPath: String? = null
+    private val pickNewPath = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val old = updatingPath ?: return@registerForActivityResult
+        updatingPath = null
+        if (uri == null) return@registerForActivityResult
+        val path = treePath(uri)
+        if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote("this folder cannot be read in place: pick a folder of the phone's storage or a memory card"); return@registerForActivityResult }
+        AppLibrary.updatePath(old, path)
+    }
+
+    fun updateFolderPath(old: String) {
+        if (!AppLibrary.allFilesAccess()) { askAllFilesAccess(); return }
+        updatingPath = old
+        pickNewPath.launch(null)
+    }
+
     fun addFolder() {
         if (!AppLibrary.allFilesAccess()) { askAllFilesAccess(); return }
         pickFolder.launch(null)
@@ -212,7 +229,7 @@ class MainActivity : ComponentActivity() {
                     screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { if (ready == null) vm.show(Screen.GRID) else vm.show(Screen.SETTINGS) })
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
                     // brief P8a-2: the lighttable (direction B)
-                    screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) },
+                    screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) }, onUpdateFolderPath = { updateFolderPath(it) },
                         onImportStyles = { importStyles.launch(arrayOf("*/*")) }, onOpenInLpl = { address -> openInLpl(address) })
                     screen == Screen.FIRST_RUN -> FirstRunPage(vm, onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.SERVER -> ServerScreen(vm)

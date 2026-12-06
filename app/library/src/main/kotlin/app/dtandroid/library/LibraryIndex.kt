@@ -105,6 +105,8 @@ class LibraryIndex(private val db: Sql) {
         db.exec("CREATE TABLE IF NOT EXISTS excluded (path TEXT PRIMARY KEY)")
         // brief P9i: folders whose non-raw files are not in the library ("ignore non-raw files", per folder; holds below too)
         db.exec("CREATE TABLE IF NOT EXISTS raw_only (path TEXT PRIMARY KEY)")
+        // brief P9k: folders read without the folders below them (desktop's "recursive directory" off)
+        db.exec("CREATE TABLE IF NOT EXISTS flat (path TEXT PRIMARY KEY)")
         db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
         db.exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema', '$SCHEMA')")
     }
@@ -128,6 +130,13 @@ class LibraryIndex(private val db: Sql) {
     /** Brief P9i: the folders set to "ignore non-raw files" (it holds for the folders below them too). */
     fun rawOnlyFolders(): Set<String> = db.query("SELECT path FROM raw_only") { it.string(0)!! }.toSet()
 
+    /** Brief P9k: the folders read without the folders below them. */
+    fun flatFolders(): Set<String> = db.query("SELECT path FROM flat") { it.string(0)!! }.toSet()
+
+    fun setFlat(path: String, on: Boolean) {
+        if (on) db.exec("INSERT OR IGNORE INTO flat (path) VALUES (?)", listOf(path)) else db.exec("DELETE FROM flat WHERE path = ?", listOf(path))
+    }
+
     fun setRawOnly(path: String, on: Boolean) {
         if (on) db.exec("INSERT OR IGNORE INTO raw_only (path) VALUES (?)", listOf(path)) else db.exec("DELETE FROM raw_only WHERE path = ?", listOf(path))
     }
@@ -145,6 +154,7 @@ class LibraryIndex(private val db: Sql) {
         db.exec("DELETE FROM folders WHERE path = ? OR path LIKE ? ESCAPE '\\'", under)
         db.exec("DELETE FROM excluded WHERE path = ? OR path LIKE ? ESCAPE '\\'", under)
         db.exec("DELETE FROM raw_only WHERE path = ? OR path LIKE ? ESCAPE '\\'", under)
+        db.exec("DELETE FROM flat WHERE path = ? OR path LIKE ? ESCAPE '\\'", under)
         db.exec("DELETE FROM images WHERE source = 'folder' AND (folder = ? OR folder LIKE ? ESCAPE '\\')", under)
         if (folders().any { path.startsWith("$it/") }) db.exec("INSERT OR IGNORE INTO excluded (path) VALUES (?)", listOf(path))
     }
@@ -155,7 +165,7 @@ class LibraryIndex(private val db: Sql) {
      */
     fun renameFolder(old: String, new: String, sidecarDir: (String) -> String = { it }) = db.transaction {
         fun moved(p: String) = new + p.removePrefix(old)
-        for (t in listOf("folders", "excluded", "raw_only")) {
+        for (t in listOf("folders", "excluded", "raw_only", "flat")) {
             val paths = db.query("SELECT path FROM $t WHERE path = ? OR path LIKE ? ESCAPE '\\'", listOf(old, like(old) + "/%")) { it.string(0)!! }
             for (p in paths) db.exec("UPDATE OR REPLACE $t SET path = ? WHERE path = ?", listOf(moved(p), p))
         }
