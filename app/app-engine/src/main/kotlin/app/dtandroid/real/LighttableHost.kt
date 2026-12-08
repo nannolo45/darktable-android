@@ -49,8 +49,9 @@ class LighttableState(
     val selection: Set<String> = emptySet(),
     val leftOpen: Boolean = false,
     val rightOpen: Boolean = false,
-    val leftModules: Set<LeftModule> = app.dtandroid.darkroom.ui.LighttableUi.DEFAULT_LEFT,
-    val rightModules: Set<RightModule> = app.dtandroid.darkroom.ui.LighttableUi.DEFAULT_RIGHT,
+    // P10i (owner): every module starts folded, so the panels need little scrolling
+    val leftModules: Set<LeftModule> = emptySet(),
+    val rightModules: Set<RightModule> = emptySet(),
     val recent: List<RecentCollection> = emptyList(),
     /** the key of the photo of the last tap (image information, "act on") */
     val tapped: String? = null,
@@ -104,8 +105,9 @@ class LighttableHost(private val file: File?) {
             put("columns", s.columns)
             put("list_view", s.listView)
             put("hint_seen", s.hintSeen)
-            put("left_modules", JsonArray(s.leftModules.map { JsonPrimitive(it.name) }))
-            put("right_modules", JsonArray(s.rightModules.map { JsonPrimitive(it.name) }))
+            // P10i: new keys, so the modules opened before (open by default then) start folded once
+            put("left_modules_v2", JsonArray(s.leftModules.map { JsonPrimitive(it.name) }))
+            put("right_modules_v2", JsonArray(s.rightModules.map { JsonPrimitive(it.name) }))
             put("recent", JsonArray(s.recent.map { r -> buildJsonObject { put("collection", collectionJson(r.collection)); put("sort", sortJson(r.sort)) } }))
             put("scroll", buildJsonObject { for ((k, v) in s.scroll) put(k, JsonArray(listOf(JsonPrimitive(v.first), JsonPrimitive(v.second)))) })
         }
@@ -129,10 +131,10 @@ class LighttableHost(private val file: File?) {
                 columns = (o["columns"]?.jsonPrimitive?.intOrNull ?: 4).coerceIn(1, 8),
                 listView = o["list_view"]?.jsonPrimitive?.booleanOrNull ?: false,
                 hintSeen = o["hint_seen"]?.jsonPrimitive?.booleanOrNull ?: false,
-                leftModules = o["left_modules"]?.jsonArray?.mapNotNull { e -> LeftModule.entries.firstOrNull { it.name == e.jsonPrimitive.contentOrNull } }?.toSet()
-                    ?: app.dtandroid.darkroom.ui.LighttableUi.DEFAULT_LEFT,
-                rightModules = o["right_modules"]?.jsonArray?.mapNotNull { e -> RightModule.entries.firstOrNull { it.name == e.jsonPrimitive.contentOrNull } }?.toSet()
-                    ?: app.dtandroid.darkroom.ui.LighttableUi.DEFAULT_RIGHT,
+                leftModules = o["left_modules_v2"]?.jsonArray?.mapNotNull { e -> LeftModule.entries.firstOrNull { it.name == e.jsonPrimitive.contentOrNull } }?.toSet()
+                    ?: emptySet(),
+                rightModules = o["right_modules_v2"]?.jsonArray?.mapNotNull { e -> RightModule.entries.firstOrNull { it.name == e.jsonPrimitive.contentOrNull } }?.toSet()
+                    ?: emptySet(),
                 recent = o["recent"]?.jsonArray?.mapNotNull { e ->
                     val ro = e.jsonObject
                     val c = ro["collection"]?.let { parseCollection(it) } ?: return@mapNotNull null

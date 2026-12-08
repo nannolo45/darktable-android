@@ -9,6 +9,7 @@ import app.dtandroid.darkroom.ProvideAppText
 import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.LazyListState
@@ -1498,41 +1499,87 @@ private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, w
  */
 @Composable
 private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null,
-                         onPresets: (() -> Unit)? = null, chip: String? = null) {
+                         onPresets: (() -> Unit)? = null, chip: String? = null, onHelp: (() -> Unit)? = null, helpOn: Boolean = false) {
     val c = DtTheme.colors
+    // P10i (owner: "no visual distinction"): the header is a band of its own colour (`color.moduleHeader`), open or folded;
+    // an open module has the accent bar at the left edge; the name stays the strongest text of the panel
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.moduleHeader).background(c.header).activeTab(open, vertical = true)
+        Modifier.fillMaxWidth().height(DtTheme.sizes.moduleHeader).background(c.moduleHeader).activeTab(open, vertical = true)
             .clickable(role = Role.Button, onClick = onToggle)
             .semantics { contentDescription = "module $label ${if (open) "open" else "closed"}" }
-            .padding(start = DtTheme.space.page, end = DtTheme.space.s2),
+            .padding(start = DtTheme.space.page, end = DtTheme.space.s1),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-            DtText(label, DtTheme.type.moduleName, activeTabText(open, c.textStrong), Modifier.weight(1f, fill = false))
+            DtText(label, DtTheme.type.moduleName, c.textStrong, Modifier.weight(1f, fill = false), maxLines = 1)
             chip?.let {
-                DtText(it, DtTheme.type.small, c.textMuted, Modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusMark)).background(c.raised)
+                DtText(it, DtTheme.type.small, c.textMuted, Modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusMark)).border(DtTheme.sizes.border, c.border, RoundedCornerShape(DtTheme.sizes.radiusMark))
                     .padding(horizontal = DtTheme.space.s1).semantics { contentDescription = "$it module" })
             }
         }
         onReset?.let { DtIconButton(DtIcon.Reset, "reset $label", c.textMuted, it) }
         onPresets?.let { DtIconButton(DtIcon.More, "presets $label", c.textMuted, it) }
-        DtIconImage(DtIcon.ChevronDown, null, if (open) c.accentTab else c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
+        onHelp?.let { DtIconButton(DtIcon.Info, "help $label", if (helpOn) c.textStrong else c.textMuted, it) }
+        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
     }
-    Divider()
 }
 
 /**
  * Brief P8f item 3 / P8g item 1: a drawer module as on desktop: the header band ([ModuleHeader]); open, the content
- * indented under the band (`space.moduleIndent`), then a gap and a divider, so the next module's band has a divider above.
+ * indented under the band (`space.moduleIndent`). P10i: every module is one block: its body on `color.panel`, then a gap
+ * (`size.moduleSpacing`, `color.moduleGap`) before the next band. [help]: the module's explanation, shown only when the
+ * header's ⓘ is on (no paragraphs in the panel otherwise).
  */
 @Composable
 private fun DrawerModule(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null, chip: String? = null,
-                         content: @Composable ColumnScope.() -> Unit) {
-    ModuleHeader(label, open, onToggle, onReset, chip = chip)
-    if (open) {
-        Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.moduleIndent, top = DtTheme.space.s1, bottom = DtTheme.space.moduleGap)
-            .semantics { contentDescription = "module $label content" }) { content() }
-        Divider()
+                         help: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    val c = DtTheme.colors
+    var helpOn by rememberSaveable(label) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().background(c.panel)) {
+        ModuleHeader(label, open, onToggle, onReset, chip = chip,
+            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn)
+        if (open) Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.moduleIndent, top = DtTheme.space.s1, bottom = DtTheme.space.s2)
+            .semantics { contentDescription = "module $label content" }) {
+            if (helpOn && help != null) PanelHelp(help)
+            content()
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(DtTheme.sizes.moduleSpacing).background(c.moduleGap))
+}
+
+/** P10i: a module's explanation (its header's ⓘ): small text on the gap colour, a bar at the left, at the module's inset. */
+@Composable
+private fun PanelHelp(text: String) {
+    val c = DtTheme.colors
+    DtText(text, DtTheme.type.small, c.text, Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)
+        .background(c.moduleGap).activeTab(true, vertical = true).padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1)
+        .semantics { contentDescription = "help" }, maxLines = 10)
+}
+
+/** P10i: a setting row of a panel module: the name left, the value right with ▾ (opens a list or sheet). */
+@Composable
+private fun PanelChoice(label: String, value: String, enabled: Boolean = true, description: String? = null, onClick: () -> Unit) {
+    val c = DtTheme.colors
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.panelRow).clickable(enabled = enabled, role = Role.DropdownList, onClick = onClick)
+        .then(if (description != null) Modifier.semantics(mergeDescendants = true) { contentDescription = description } else Modifier),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        DtText(label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, Modifier.weight(1f), maxLines = 1)
+        DtText(value, DtTheme.type.label, if (enabled) c.textStrong else c.textDisabled, Modifier.weight(1f, fill = false), middle = true)
+        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
+    }
+}
+
+/** P10i: an on/off row of a panel module: the name left, darktable's check box right; the row's height as [PanelChoice]. */
+@Composable
+private fun PanelToggle(label: String, on: Boolean, onToggle: () -> Unit) {
+    val c = DtTheme.colors
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.panelRow).clickable(role = Role.Checkbox, onClick = onToggle)
+        .semantics { stateDescription = if (on) "on" else "off" }, verticalAlignment = Alignment.CenterVertically) {
+        DtText(label, DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 1)
+        Box(Modifier.size(DtTheme.sizes.checkbox).border(DtTheme.sizes.border, c.textMuted).background(if (on) c.header else c.sliderTrack),
+            contentAlignment = Alignment.Center) {
+            if (on) DtIconImage(DtIcon.Check, null, c.textStrong, DtTheme.sizes.checkbox)
+        }
     }
 }
 
@@ -1557,7 +1604,13 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
                 LeftModule.FILTERS -> ({ a.onFilters(Filters()) })
                 else -> null
             }
-            DrawerModule(Dt10n.tr(m.label), m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) stringResource(R.string.lt_addon_chip) else null) {
+            // P10i: the explanations behind the header's ⓘ
+            val help = when (m) {
+                LeftModule.IMPORT -> stringResource(R.string.p10h_import_note)
+                LeftModule.COLLECTIONS -> stringResource(R.string.p10h_folder_hint)
+                else -> null
+            }
+            DrawerModule(Dt10n.tr(m.label), m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) stringResource(R.string.lt_addon_chip) else null, help = help) {
                 when (m) {
                     LeftModule.IMPORT -> {
                         Buttons(fill = true) {
@@ -1567,13 +1620,13 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
                         // brief P9j: "ignore non-raw files" for what comes in next (a folder added keeps it as its own setting,
                         // changed later from the folder's long press in collections; a copy & import skips non-raw files)
                         // P10h: one column of rows at the same inset and height, as desktop's module rows
+                        PanelSection(stringResource(R.string.p10i_options))
                         Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
-                            ToggleControl(stringResource(R.string.lt_ignore_non_raw), ui.ignoreNonRaw, true) { a.onIgnoreNonRaw(!ui.ignoreNonRaw) }
-                            ToggleControl(stringResource(R.string.lt_include_subfolders), ui.includeSubfolders, true) { a.onIncludeSubfolders(!ui.includeSubfolders) }
+                            PanelToggle(stringResource(R.string.lt_ignore_non_raw), ui.ignoreNonRaw) { a.onIgnoreNonRaw(!ui.ignoreNonRaw) }
+                            PanelToggle(stringResource(R.string.lt_include_subfolders), ui.includeSubfolders) { a.onIncludeSubfolders(!ui.includeSubfolders) }
                             // brief P9l: desktop's "parameters" and "naming rules" parts of the import dialog, in a sheet
                             PanelLink(stringResource(R.string.lt_parameters_dots)) { open(LtSheet.ImportParameters) }
                         }
-                        PanelNote(stringResource(R.string.p10h_import_note))
                     }
                     LeftModule.LPL -> ui.lpl?.let { l -> LplModule(l, ui, a) }
                     LeftModule.COLLECTIONS -> CollectionsModule(ui, a, open)
@@ -1664,7 +1717,7 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
     val rules = col.rules
     for ((i, r) in rules.withIndex()) {
         // P10h: one row per rule as desktop's collections module: [and/or/except] the property ▾, its value ▾, ✕
-        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).padding(start = DtTheme.space.page, end = DtTheme.space.s1),
+        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.panelRow).padding(start = DtTheme.space.page, end = DtTheme.space.s1),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             if (i > 0) DtPill(Dt10n.tr(r.mode.word), r.mode != RuleMode.AND, { open(LtSheet.RuleCombine(i)) }, description = "rule ${i + 1} mode ${r.mode.label}")
             Row(Modifier.weight(0.45f).fillMaxHeight().clickable(role = Role.DropdownList) { open(LtSheet.RuleKind(i)) }
@@ -1686,10 +1739,9 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
         PanelLink(stringResource(R.string.lt_add_rule), chevron = false) { open(LtSheet.RuleKind(rules.size)) }
     }
     if (col.rule.kind == CollectionKind.FOLDER) {
-        Divider(Modifier.padding(horizontal = DtTheme.space.page))
+        PanelSection(stringResource(R.string.p10i_folders))
         if (ui.folders.isEmpty()) Line(stringResource(R.string.lt_no_folders))
         for (n in ui.folders) FolderRow(n, 0, col.rule.value, { open(LtSheet.Folder(it)) }) { p -> a.onCollection(col.copy(rule = col.rule.copy(value = p))) }
-        if (ui.folders.isNotEmpty()) PanelNote(stringResource(R.string.p10h_folder_hint))
     }
 }
 
@@ -1779,12 +1831,15 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
     fun select(s: LtSelection) = a.onSelect(s.keys, s.multi)
     fun selectKeys(k: Set<String>) = select(LtSelection(k, multi = k.size > 1))
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Line(if (ui.selection.isNotEmpty()) stringResource(R.string.lt_acting_n, act.size) else if (act.isNotEmpty()) stringResource(R.string.lt_acting_one, act[0].fileName) else stringResource(R.string.lt_acting_none),
-            Modifier.semantics { contentDescription = "acting on" })
+        // P10i: what the panel acts on, a caption over the modules
+        DtText(if (ui.selection.isNotEmpty()) stringResource(R.string.lt_acting_n, act.size) else if (act.isNotEmpty()) stringResource(R.string.lt_acting_one, act[0].fileName) else stringResource(R.string.lt_acting_none),
+            DtTheme.type.small, c.textMuted, Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)
+                .semantics { contentDescription = "acting on" }, maxLines = 1, middle = false)
         for (m in RightModule.entries) {
             // brief P10b: neural restore only while AI is on
             if (m == RightModule.NEURAL && ui.neural == null) continue
-            DrawerModule(Dt10n.tr(m.label), m in ui.rightModules, { a.onRightModule(m) }) {
+            DrawerModule(Dt10n.tr(m.label), m in ui.rightModules, { a.onRightModule(m) },
+                help = if (m == RightModule.ACTIONS) stringResource(R.string.lt_actions_note) else null) {
                 when (m) {
                     RightModule.SELECTED -> {
                         val all = ui.rows.map { it.key }
@@ -1810,7 +1865,6 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                                 GridButton(stringResource(R.string.lt_delete_dots), act.isNotEmpty(), destructive = true) { confirmDelete(act) },
                                 GridButton(Dt10n.tr("duplicate"), act.isNotEmpty()) { a.onDuplicate(act) },
                             ))
-                            Note(stringResource(R.string.lt_actions_note))
                         } else {
                             // brief P8d item 4: the acted-on photos' current values in the accent (mixed: outline), spread over the row
                             Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
@@ -1836,14 +1890,20 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             GridButton(AppText.t("compress history"), act.isNotEmpty()) { a.onCompressHistory(act) },
                             GridButton(stringResource(R.string.lt_discard_dots), act.isNotEmpty()) { open(LtSheet.Discard) },
                         ))
-                        Buttons { DtTextButton(stringResource(R.string.lt_mode, ui.pasteMode), a.onPasteMode, compact = true) }
+                        // P10i: the paste mode is a setting: a row, not a button among the actions
+                        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
+                            PanelChoice(stringResource(R.string.p10i_paste_mode), Dt10n.tr(ui.pasteMode), description = "paste mode", onClick = a.onPasteMode)
+                        }
                     }
                     RightModule.STYLES -> {
-                        Buttons {
-                            DtTextButton(stringResource(R.string.lt_mode_style, ui.styleMode), a.onStyleMode, compact = true)
-                            DtTextButton(stringResource(R.string.lt_create_dots), { open(LtSheet.NewStyle) }, compact = true, enabled = act.size == 1)
-                            DtTextButton(stringResource(R.string.lt_import_dots), a.onImportStyles, compact = true)
+                        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
+                            PanelChoice(stringResource(R.string.p10i_style_mode), Dt10n.tr(ui.styleMode), description = "style mode", onClick = a.onStyleMode)
                         }
+                        ButtonGrid(2, listOf(
+                            GridButton(stringResource(R.string.lt_create_dots), act.size == 1) { open(LtSheet.NewStyle) },
+                            GridButton(stringResource(R.string.lt_import_dots)) { a.onImportStyles() },
+                        ))
+                        PanelSection(stringResource(R.string.p10i_styles))
                         if (ui.styles.isEmpty()) Line(stringResource(R.string.lt_no_styles))
                         StyleTree(ui.styles, act.isNotEmpty()) { a.onApplyStyle(act, it) }
                     }
@@ -1852,7 +1912,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                         for (k in LighttableUi.METADATA_FIELDS) {
                             val v = ui.metadata[k]
                             val shown = if (ui.metadata.containsKey(k) && v == null) "<leave unchanged>" else v.orEmpty()
-                            ListControl(k, shown, act.isNotEmpty()) { open(LtSheet.Field(k)) }
+                            PanelChoice(Dt10n.tr(k), shown, act.isNotEmpty()) { open(LtSheet.Field(k)) }
                         }
                     }
                     RightModule.TAGGING -> {
@@ -1861,7 +1921,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             DtText(t + if (n < act.size) " ($n)" else "", DtTheme.type.label, c.text, Modifier.weight(1f), middle = true)
                             DtTextButton(Dt10n.tr("detach"), { a.onDetachTag(act, t) }, compact = true)
                         }
-                        if (ui.tagSuggestions.isNotEmpty()) Line(stringResource(R.string.lt_recent_tags), muted = true)
+                        if (ui.tagSuggestions.isNotEmpty()) PanelSection(stringResource(R.string.lt_recent_tags))
                         for (t in ui.tagSuggestions.filter { s -> ui.attachedTags.none { it.first == s } }.take(MAX_SUGGESTIONS))
                             Row(Modifier.fillMaxWidth().clickable(enabled = act.isNotEmpty(), role = Role.Button) { a.onAttachTag(act, t) }
                                 .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)) {
@@ -1873,7 +1933,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                         NeuralRestorePanel(n, act.size, { a.onRawDenoise(act) }, { a.onDenoise(act) })
                         AiJobsPanel(ui.aiJobs, a.onAiCancel, a.onAiClear)
                     }
-                                        RightModule.EXPORT -> Buttons { DtTextButton(stringResource(R.string.lt_export_dots), { a.onExport(act) }, compact = true, enabled = act.isNotEmpty()) }
+                    RightModule.EXPORT -> ButtonGrid(2, listOf(GridButton(stringResource(R.string.lt_export_dots), act.isNotEmpty()) { a.onExport(act) }))
                 }
             }
         }
@@ -2343,7 +2403,7 @@ private fun Line(text: String, modifier: Modifier = Modifier, muted: Boolean = f
 @Composable
 private fun PanelLink(label: String, chevron: Boolean = true, onClick: () -> Unit) {
     val c = DtTheme.colors
-    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).clickable(role = Role.Button, onClick = onClick),
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.panelRow).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically) {
         DtText(label, DtTheme.type.label, if (chevron) c.text else c.textStrong, Modifier.weight(1f))
         if (chevron) DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.rotate(-90f))
