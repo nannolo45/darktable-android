@@ -83,6 +83,8 @@ fun DtSettingRow(
     enabled: Boolean = true,
     description: String? = null,
     trailing: (@Composable () -> Unit)? = null,
+    /** brief P11d: [value] at the right of [label], on the same line (short lists such as gestures → actions) */
+    inline: Boolean = false,
 ) {
     val c = DtTheme.colors
     val strong = if (enabled) c.textStrong else c.textDisabled
@@ -96,7 +98,11 @@ fun DtSettingRow(
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
     ) {
         icon?.let { DtIconImage(it, null, if (enabled) c.accent else c.textDisabled, DtTheme.sizes.iconLarge) }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+        if (inline && value != null) {
+            DtText(label, DtTheme.type.label, strong, Modifier.weight(1f), maxLines = 3)
+            DtText(value, DtTheme.type.label.copy(textAlign = androidx.compose.ui.text.style.TextAlign.End),
+                if (enabled) c.accent else c.textDisabled, Modifier.weight(1f), maxLines = 3)
+        } else Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
             DtText(label, DtTheme.type.label, strong, maxLines = 3)
             value?.let { DtText(it, DtTheme.type.small, if (enabled) c.accent else c.textDisabled, maxLines = 3) }
             sub?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 4) }
