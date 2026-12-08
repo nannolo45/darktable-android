@@ -187,7 +187,8 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
                 onDelete = { AiModels.delete(it) },
             ),
         ),
-        initiallyOpen = if (vm.settingsLpl) setOf(app.dtandroid.darkroom.ui.SettingsGroup.LPL) else setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE),
+        // brief P11b: the home page of categories (or the page "settings…" asked for); the app keeps which page shows
+        nav = vm.settingsNav,
     )
 }
 

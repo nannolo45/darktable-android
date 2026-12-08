@@ -191,7 +191,8 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         val tok = mutableStateOf(DtTokens.load())
         val prefs = mutableStateOf(app.dtandroid.darkroom.AppPrefs())
         var theme: ThemeMode? = null
-        compose.setContent { DtTheme(tok.value) { SettingsScreen(SettingsUi(prefs = prefs.value), SettingsActions(onPrefs = { f -> theme = f(prefs.value).theme })) } }
+        compose.setContent { DtTheme(tok.value) { SettingsScreen(SettingsUi(prefs = prefs.value), SettingsActions(onPrefs = { f -> theme = f(prefs.value).theme }),
+            initiallyOpen = setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE)) } }
         for (skin in Skin.entries) for (light in listOf(false, true)) {
             tok.value = DtTokens.load(skin, light)
             prefs.value = app.dtandroid.darkroom.AppPrefs(skin = skin, theme = if (light) ThemeMode.LIGHT else ThemeMode.DARK)

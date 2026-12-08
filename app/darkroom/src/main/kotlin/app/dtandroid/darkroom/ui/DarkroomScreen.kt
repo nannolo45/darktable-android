@@ -139,8 +139,8 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
 @Composable
 private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack: () -> Unit, onDone: () -> Unit, menu: Boolean) {
     val c = DtTheme.colors
-    // brief P8k: the shared top bar
-    DtTopBar {
+    // brief P8k: the shared top bar; brief P11b: a swipe across it does what settings › gestures says ("top bar")
+    DtTopBar(Modifier.darkroomTopSwipe(controller)) {
         DtIconButton(DtIcon.Back, "Back", c.text, onBack, iconSize = DtTheme.sizes.iconLarge)
         Row(
             Modifier.weight(1f).height(DtTheme.sizes.touch)
@@ -354,5 +354,15 @@ internal fun ImageInformation(s: DarkroomState) {
             DtText(v, DtTheme.type.label, c.text, Modifier.weight(1f))
         }
         Spacer(Modifier.height(DtTheme.space.s2))
+    }
+}
+
+/** Brief P11b: a swipe left or right across the darkroom's top bar: the gesture set for it in settings › gestures. */
+@Composable
+internal fun Modifier.darkroomTopSwipe(controller: DarkroomController): Modifier = swipeAcross { d ->
+    when (d) {
+        app.dtandroid.darkroom.SwipeDir.LEFT -> controller.navGesture(app.dtandroid.darkroom.NavGesture.TOP_LEFT)
+        app.dtandroid.darkroom.SwipeDir.RIGHT -> controller.navGesture(app.dtandroid.darkroom.NavGesture.TOP_RIGHT)
+        else -> false
     }
 }

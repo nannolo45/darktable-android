@@ -171,7 +171,9 @@ class P8iScreenshotTest : P8a2LighttableBase() {
     @Test fun longPressSetting() {
         var p = AppPrefs()
         val s = mutableStateOf(SettingsUi(prefs = p))
-        compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(s.value, SettingsActions(onPrefs = { f -> p = f(p); s.value = s.value.copy(prefs = p) })) } }
+        compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(s.value, SettingsActions(onPrefs = { f -> p = f(p); s.value = s.value.copy(prefs = p) }),
+            // brief P11b: the long press moved to settings › gestures & touch
+            initiallyOpen = setOf(app.dtandroid.darkroom.ui.SettingsGroup.GESTURES)) } }
         compose.waitForIdle()
         compose.onNodeWithText("long press on a photo", substring = true).performScrollTo()
         compose.onNodeWithText("select (drag to select more)", substring = true).assertExists()

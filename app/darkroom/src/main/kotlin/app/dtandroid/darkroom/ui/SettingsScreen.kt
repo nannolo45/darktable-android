@@ -132,42 +132,88 @@ enum class SettingsGroup(val label: String) {
 
 private class SettingsList(val title: String, val entries: List<String>, val chosen: Int, val choose: (Int) -> Unit)
 
+/**
+ * Brief P11b: the settings' home page lists these few categories (icon, name, what is in it); each opens a short page
+ * with its [groups], instead of one long page of every group.
+ */
+enum class SettingsCategory(val key: String, val icon: DtIcon, val groups: List<SettingsGroup>) {
+    LOOK("look", DtIcon.Layout, listOf(SettingsGroup.INTERFACE)),
+    TOUCH("touch", DtIcon.PanelLeft, listOf(SettingsGroup.GESTURES)),
+    LIBRARY("library", DtIcon.PhotoLibrary, listOf(SettingsGroup.LIBRARY)),
+    EDITING("editing", DtIcon.Modules, listOf(SettingsGroup.PROCESSING, SettingsGroup.STYLES)),
+    EXPORT("export", DtIcon.Export, listOf(SettingsGroup.EXPORT)),
+    CONNECT("connect", DtIcon.Sync, listOf(SettingsGroup.ADDONS, SettingsGroup.LPL)),
+    AI("ai", DtIcon.Wand, listOf(SettingsGroup.AI)),
+    ABOUT("about", DtIcon.Info, listOf(SettingsGroup.STORAGE, SettingsGroup.ABOUT));
+
+    fun text(): String = AppText.get(when (this) {
+        LOOK -> R.string.cat_look; TOUCH -> R.string.cat_touch; LIBRARY -> R.string.cat_library; EDITING -> R.string.cat_editing
+        EXPORT -> R.string.cat_export; CONNECT -> R.string.cat_connect; AI -> R.string.cat_ai; ABOUT -> R.string.cat_about
+    })
+
+    fun summary(): String = AppText.get(when (this) {
+        LOOK -> R.string.cat_look_sum; TOUCH -> R.string.cat_touch_sum; LIBRARY -> R.string.cat_library_sum; EDITING -> R.string.cat_editing_sum
+        EXPORT -> R.string.cat_export_sum; CONNECT -> R.string.cat_connect_sum; AI -> R.string.cat_ai_sum; ABOUT -> R.string.cat_about_sum
+    })
+}
+
+/**
+ * Brief P11b: which settings page shows: [page] null is the home page. The app keeps one, so that its system back goes
+ * from a page to the home page first ([back]) and "settings…" of the LightPhotoLibrary module opens on its page.
+ */
+class SettingsNav(initial: SettingsCategory? = null) {
+    var page by mutableStateOf(initial)
+
+    /** back from a page to the home page; false on the home page (settings close) */
+    fun back(): Boolean { if (page == null) return false; page = null; return true }
+}
+
+/**
+ * The settings. Brief P11b: a home page of categories ([SettingsCategory]), each opening its own page ([nav]). With
+ * [initiallyOpen] given, one page of every group instead, those open (the screenshot tests' view of P8a to P11a).
+ */
 @Composable
-fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier = Modifier, initiallyOpen: Set<SettingsGroup> = setOf(SettingsGroup.INTERFACE)) {
+fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier = Modifier, initiallyOpen: Set<SettingsGroup>? = null,
+                   nav: SettingsNav = remember { SettingsNav() }) {
     ProvideAppText()
     val c = DtTheme.colors
-    var open by rememberSaveable { mutableStateOf(initiallyOpen.map { it.name }.toSet()) }
     var list by remember { mutableStateOf<SettingsList?>(null) }
+    val bridge = ui.lplIncluded && ui.prefs.lplBridgeOn(ui.servers.isNotEmpty())
+    // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on; brief P10b: AI where offered
+    fun shown(g: SettingsGroup) = !(g == SettingsGroup.LPL && !bridge) && !(g == SettingsGroup.AI && ui.ai == null)
+    val page = if (initiallyOpen == null) nav.page?.takeIf { p -> p.groups.any { shown(it) } } else null
     Box(modifier.fillMaxSize().background(c.bg)) {
         Column(Modifier.fillMaxSize()) {
             DtTopBar {
-                DtIconButton(DtIcon.Back, "Back", c.text, actions.onBack, iconSize = DtTheme.sizes.iconLarge)
-                DtTopBarTitle(stringResource(R.string.settings_title))
+                DtIconButton(DtIcon.Back, "Back", c.text, { if (page != null) nav.page = null else actions.onBack() }, iconSize = DtTheme.sizes.iconLarge)
+                DtTopBarTitle(page?.text() ?: stringResource(R.string.settings_title), if (page != null) stringResource(R.string.settings_title) else null)
             }
             Divider()
             ui.message?.let { Line(it, Modifier.semantics { contentDescription = "settings message" }) }
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)) {
-                val bridge = ui.lplIncluded && ui.prefs.lplBridgeOn(ui.servers.isNotEmpty())
-                for (g in SettingsGroup.entries) {
-                    // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on
-                    if (g == SettingsGroup.LPL && !bridge) continue
-                    // brief P10b: settings › AI where the app offers it
-                    if (g == SettingsGroup.AI && ui.ai == null) continue
-                    val isOpen = g.name in open
-                    GroupHeader(g.text(), g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
-                    if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2)) {
-                        when (g) {
-                            SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions) { list = it }
-                            SettingsGroup.GESTURES -> GesturesGroup(ui, actions) { list = it }
-                            SettingsGroup.LIBRARY -> LibraryGroup(ui, actions) { list = it }
-                            SettingsGroup.LPL -> LplGroup(ui, actions)
-                            SettingsGroup.PROCESSING -> ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
-                            SettingsGroup.EXPORT -> ExportGroup(ui.export, actions) { list = it }
-                            SettingsGroup.STYLES -> StylesGroup(actions)
-                            SettingsGroup.STORAGE -> StorageGroup(ui, actions)
-                            SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge) { open = open + SettingsGroup.LPL.name }
-                            SettingsGroup.AI -> ui.ai?.let { AiSettingsGroup(it, actions.ai) }
-                            SettingsGroup.ABOUT -> AboutGroup(ui, actions)
+                when {
+                    initiallyOpen != null -> {
+                        var open by rememberSaveable { mutableStateOf(initiallyOpen.map { it.name }.toSet()) }
+                        for (g in SettingsGroup.entries) {
+                            if (!shown(g)) continue
+                            val isOpen = g.name in open
+                            GroupHeader(g.text(), g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
+                            if (isOpen) GroupBody(g, ui, actions, bridge, { list = it }) { nav.page = SettingsCategory.CONNECT; open = open + SettingsGroup.LPL.name }
+                        }
+                    }
+                    page == null -> {
+                        for (cat in SettingsCategory.entries) {
+                            if (cat.groups.none { shown(it) }) continue
+                            CategoryRow(cat) { nav.page = cat }
+                        }
+                        Note(stringResource(R.string.settings_home_note))
+                    }
+                    else -> {
+                        val groups = page.groups.filter { shown(it) }
+                        for (g in groups) {
+                            // one group: the page's title says it; more: each under its own band
+                            if (groups.size > 1) { DtSubHeading(g.text(), Modifier.padding(horizontal = DtTheme.space.page).semantics { contentDescription = "group ${g.label}" }); Divider() }
+                            GroupBody(g, ui, actions, bridge, { list = it }) { nav.page = SettingsCategory.CONNECT }
                         }
                     }
                 }
@@ -179,6 +225,47 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
             }
         }
     }
+}
+
+/** One group's settings. [openLpl]: add-ons' "bridge settings…" (LightPhotoLibrary's settings). */
+@Composable
+private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions, bridge: Boolean, choose: (SettingsList) -> Unit, openLpl: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2)) {
+        when (g) {
+            SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions, choose)
+            SettingsGroup.GESTURES -> GesturesGroup(ui, actions, choose)
+            SettingsGroup.LIBRARY -> LibraryGroup(ui, actions, choose)
+            SettingsGroup.LPL -> LplGroup(ui, actions)
+            SettingsGroup.PROCESSING -> ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
+            SettingsGroup.EXPORT -> ExportGroup(ui.export, actions, choose)
+            SettingsGroup.STYLES -> StylesGroup(actions)
+            SettingsGroup.STORAGE -> StorageGroup(ui, actions)
+            SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge, openLpl)
+            SettingsGroup.AI -> ui.ai?.let { AiSettingsGroup(it, actions.ai) }
+            SettingsGroup.ABOUT -> AboutGroup(ui, actions)
+        }
+    }
+}
+
+/** Brief P11b: a category of the home page: its icon (accent), name, a muted line of what is in it, and a chevron. */
+@Composable
+private fun CategoryRow(cat: SettingsCategory, onOpen: () -> Unit) {
+    val c = DtTheme.colors
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)
+            .semantics { contentDescription = "settings ${cat.key}" }
+            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
+    ) {
+        DtIconImage(cat.icon, null, c.accent, DtTheme.sizes.iconLarge)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+            DtText(cat.text(), DtTheme.type.label, c.textStrong, maxLines = 2)
+            DtText(cat.summary(), DtTheme.type.small, c.textMuted, maxLines = 2)
+        }
+        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.rotate(-90f))
+    }
+    Divider()
 }
 
 /** brief P8d item 10: the shared section header (accent while open) */
@@ -208,17 +295,6 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     Note(stringResource(R.string.settings_layouts_note))
     SubHeading(stringResource(R.string.settings_start_view))
     Line(stringResource(R.string.settings_last_collection))
-    // brief P8i item 2: what a long press on a photo does in the lighttable
-    SubHeading(stringResource(R.string.settings_lighttable))
-    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-        val lp = app.dtandroid.darkroom.LongPressAction.entries
-        val lpTitle = stringResource(R.string.settings_long_press)
-        val lpTexts = lp.map { it.text() }
-        ListControl(lpTitle, ui.prefs.longPress.text(), true) {
-            choose(SettingsList(lpTitle, lpTexts, lp.indexOf(ui.prefs.longPress)) { i -> a.onPrefs { it.copy(longPress = lp[i]) } })
-        }
-    }
-    Note(stringResource(R.string.settings_long_press_note))
 }
 
 /**
@@ -230,6 +306,18 @@ private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsL
     val g = ui.prefs.gestures
     for (view in app.dtandroid.darkroom.NavView.entries) {
         SubHeading(view.text())
+        // brief P11b: the lighttable's long press moved here from interface (brief P8i item 2)
+        if (view == app.dtandroid.darkroom.NavView.LIGHTTABLE) {
+            Column(Modifier.padding(horizontal = DtTheme.space.page)) {
+                val lp = app.dtandroid.darkroom.LongPressAction.entries
+                val lpTitle = stringResource(R.string.settings_long_press)
+                val lpTexts = lp.map { it.text() }
+                ListControl(lpTitle, ui.prefs.longPress.text(), true) {
+                    choose(SettingsList(lpTitle, lpTexts, lp.indexOf(ui.prefs.longPress)) { i -> a.onPrefs { it.copy(longPress = lp[i]) } })
+                }
+            }
+            Note(stringResource(R.string.settings_long_press_note))
+        }
         Column(Modifier.padding(horizontal = DtTheme.space.page)) {
             val actions = app.dtandroid.darkroom.NavAction.of(view)
             for (gesture in app.dtandroid.darkroom.NavGesture.of(view)) {
@@ -243,10 +331,20 @@ private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsL
             }
         }
     }
+    // brief P11b: which swipe closes a panel a swipe opened
+    SubHeading(stringResource(R.string.gestures_close))
+    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
+        val modes = app.dtandroid.darkroom.PanelClose.entries
+        val title = stringResource(R.string.gestures_close)
+        ListControl(title, g.close.text(), true) {
+            choose(SettingsList(title, modes.map { it.text() }, modes.indexOf(g.close)) { i -> a.onPrefs { it.copy(gestures = it.gestures.copy(close = modes[i])) } })
+        }
+    }
+    Note(stringResource(R.string.gestures_close_note))
     Note(stringResource(R.string.gestures_note))
     Buttons {
         DtTextButton(stringResource(R.string.gestures_reset), { a.onPrefs { it.copy(gestures = app.dtandroid.darkroom.Gestures()) } },
-            enabled = g.chosen.isNotEmpty())
+            enabled = g != app.dtandroid.darkroom.Gestures())
     }
 }
 

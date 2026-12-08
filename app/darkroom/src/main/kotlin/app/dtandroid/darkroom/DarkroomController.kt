@@ -2838,6 +2838,8 @@ class DarkroomController(
     /** Do what [g] is set to; false when it did nothing (no next photo, no such action here). */
     fun navGesture(g: NavGesture): Boolean {
         val s = _state.value
+        // brief P11b: with the filmstrip shown, the swipe set to close it (the other way, or the same again) does that
+        if (s.filmstrip && gestures.closes(NavView.DARKROOM, NavAction.FILMSTRIP, g.dir)) { toggleFilmstrip(); return true }
         when (val a = gestures.action(NavView.DARKROOM, g)) {
             NavAction.NEXT_PHOTO, NavAction.PREVIOUS_PHOTO -> {
                 val i = s.index + if (a == NavAction.NEXT_PHOTO) 1 else -1

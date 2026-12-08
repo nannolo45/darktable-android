@@ -32,6 +32,7 @@ import androidx.compose.foundation.gestures.calculateZoom
 import app.dtandroid.darkroom.NavAction
 import app.dtandroid.darkroom.NavGesture
 import app.dtandroid.darkroom.NavView
+import app.dtandroid.darkroom.SwipeDir
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -535,11 +536,14 @@ fun LighttableScreen(
                 Box(Modifier.weight(1f)) { Line(b, Modifier.semantics { contentDescription = "lighttable busy" }) }
                 if (ui.stoppable) DtTextButton(stringResource(R.string.lt_stop), a.onStop, compact = true)
             } }
-            BottomBar(ui, a, { filterInDrawer = false; perRow = false; sheet = it }, perRow, { perRow = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
+            // brief P11b: a swipe across the bottom bar does what settings › gestures says ("bottom bar")
+            Box(Modifier.fillMaxWidth().swipeAcross { d -> barGesture(false, d)?.let { ltGesture(ui, a, it, wide) } ?: false }) {
+                BottomBar(ui, a, { filterInDrawer = false; perRow = false; sheet = it }, perRow, { perRow = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
+            }
         }
         if (!wide) {
-            if (ui.leftOpen) Drawer(left = true, onClose = { a.onLeft(false) }) { LeftPanel(ui, a, fromPanel) }
-            if (ui.rightOpen) Drawer(left = false, onClose = { a.onRight(false) }) {
+            if (ui.leftOpen) Drawer(left = true, onClose = { a.onLeft(false) }, closes = { d -> ui.gestures.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, d) }) { LeftPanel(ui, a, fromPanel) }
+            if (ui.rightOpen) Drawer(left = false, onClose = { a.onRight(false) }, closes = { d -> ui.gestures.closes(NavView.LIGHTTABLE, NavAction.RIGHT_PANEL, d) }) {
                 RightPanel(ui, a, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
             }
         }
@@ -560,7 +564,10 @@ private const val SNACKBAR_MS = 4000L
 @Composable
 private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, openSheet: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
     val c = DtTheme.colors
-    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.lighttableHeader).padding(horizontal = DtTheme.space.s1),
+    // brief P11b: a swipe across the header does what settings › gestures says ("top bar")
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.lighttableHeader)
+        .swipeAcross { d -> barGesture(true, d)?.let { ltGesture(ui, a, it, wide) } ?: false }
+        .padding(horizontal = DtTheme.space.s1),
         verticalAlignment = Alignment.CenterVertically) {
         // P9g (owner, as LightPhotoLibrary): every selection command is in the bottom bar (ActionBar: ✕, the count and the
         // actions); the header stays as it is while photos are selected
@@ -1198,16 +1205,47 @@ fun stars(rating: Int): String = if (rating < 0) "✕" else "★".repeat(rating.
 
 // ------------------------------------------------------------------ drawers
 
+/**
+ * A drawer over the screen; a tap on the dimmed rest closes it. Brief P11b: so does a swipe on it (one or two fingers,
+ * any of the four directions) for which [closes] says yes (settings › gestures: the opposite swipe, the same one, or either).
+ */
 @Composable
-private fun BoxScope.Drawer(left: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+private fun BoxScope.Drawer(left: Boolean, onClose: () -> Unit, closes: (SwipeDir) -> Boolean = { false }, content: @Composable () -> Unit) {
     val c = DtTheme.colors
-    Box(Modifier.matchParentSize().background(c.scrim)
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)
-        .semantics { contentDescription = "close panel" })
-    // brief P8d item 4: on a phone a drawer takes most of the width (`ratio.drawerShare`)
-    Column(Modifier.align(if (left) Alignment.CenterStart else Alignment.CenterEnd).fillMaxWidth(DtTheme.sizes.drawerShare).fillMaxHeight()
-        .background(c.panel).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
-        .semantics { contentDescription = if (left) "left panel" else "right panel" }) { content() }
+    Box(Modifier.matchParentSize().swipeAcross(vertical = true, anyFingers = true) { d -> if (closes(d)) { onClose(); true } else false }) {
+        Box(Modifier.matchParentSize().background(c.scrim)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)
+            .semantics { contentDescription = "close panel" })
+        // brief P8d item 4: on a phone a drawer takes most of the width (`ratio.drawerShare`)
+        Column(Modifier.align(if (left) Alignment.CenterStart else Alignment.CenterEnd).fillMaxWidth(DtTheme.sizes.drawerShare).fillMaxHeight()
+            .background(c.panel).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+            .semantics { contentDescription = if (left) "left panel" else "right panel" }) { content() }
+    }
+}
+
+/**
+ * Brief P11a/P11b: do what gesture [g] is set to in the lighttable; false when it did nothing. [wide]: the panels are
+ * pinned beside the grid (no drawer opens).
+ */
+private fun ltGesture(u: LighttableUi, a: LighttableActions, g: NavGesture, wide: Boolean): Boolean {
+    when (u.gestures.action(NavView.LIGHTTABLE, g)) {
+        NavAction.LEFT_PANEL -> if (wide || u.leftOpen) return false else a.onLeft(true)
+        NavAction.RIGHT_PANEL -> if (wide || u.rightOpen) return false else a.onRight(true)
+        NavAction.SWITCH_VIEW -> if (u.canDarkroom) a.onDarkroom() else return false
+        NavAction.SETTINGS -> a.onSettings()
+        NavAction.SELECT_ALL -> u.sel.selectAll(u.rows.map { it.key }).let { a.onSelect(it.keys, it.multi) }
+        NavAction.SELECT_NONE -> a.onSelect(emptySet(), false)
+        NavAction.GRID_LIST -> a.onListView(!u.listView)
+        else -> return false
+    }
+    return true
+}
+
+/** Brief P11b: a swipe across the top or the bottom bar: the gesture of that bar and direction. */
+private fun barGesture(top: Boolean, dir: SwipeDir): NavGesture? = when (dir) {
+    SwipeDir.LEFT -> if (top) NavGesture.TOP_LEFT else NavGesture.BOTTOM_LEFT
+    SwipeDir.RIGHT -> if (top) NavGesture.TOP_RIGHT else NavGesture.BOTTOM_RIGHT
+    else -> null
 }
 
 /**
@@ -1227,21 +1265,7 @@ private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, e
     val a by rememberUpdatedState(actions)
     val now by rememberUpdatedState(ui)
     val haptic = LocalHapticFeedback.current
-    fun fire(g: NavGesture) {
-        val u = now
-        when (u.gestures.action(NavView.LIGHTTABLE, g)) {
-            NavAction.NONE -> return
-            NavAction.LEFT_PANEL -> a.onLeft(true)
-            NavAction.RIGHT_PANEL -> a.onRight(true)
-            NavAction.SWITCH_VIEW -> if (u.canDarkroom) a.onDarkroom() else return
-            NavAction.SETTINGS -> a.onSettings()
-            NavAction.SELECT_ALL -> u.sel.selectAll(u.rows.map { it.key }).let { a.onSelect(it.keys, it.multi) }
-            NavAction.SELECT_NONE -> a.onSelect(emptySet(), false)
-            NavAction.GRID_LIST -> a.onListView(!u.listView)
-            else -> return
-        }
-        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-    }
+    fun fire(g: NavGesture) { if (ltGesture(now, a, g, wide = !edges)) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
     return pointerInput(edges) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)

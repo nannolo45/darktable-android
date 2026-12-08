@@ -46,6 +46,7 @@ import app.dtandroid.darkroom.ui.Notices
 import app.dtandroid.darkroom.ui.PhotoView
 import app.dtandroid.darkroom.ui.SliderDragWatch
 import app.dtandroid.darkroom.ui.dragFade
+import app.dtandroid.darkroom.ui.darkroomTopSwipe
 import app.dtandroid.ui.theme.DtTheme
 
 /**
@@ -209,7 +210,7 @@ private fun L1PhotoArea(controller: DarkroomController, s: DarkroomState, chrome
                         modifier: Modifier) {
     Box(modifier) {
         PhotoView(controller, s, DtTheme.space.none, twoFingerUndo = true, Modifier.fillMaxSize(), surround = DtTheme.colors.photoBackground)
-        L1TopBar(controller, s, fade, onBack, export, Modifier.align(Alignment.TopCenter))
+        L1TopBar(controller, s, fade, onBack, export, Modifier.align(Alignment.TopCenter).darkroomTopSwipe(controller))
         chrome.pill?.let { L1Pill(it, Modifier.align(Alignment.TopCenter)) }
     }
 }

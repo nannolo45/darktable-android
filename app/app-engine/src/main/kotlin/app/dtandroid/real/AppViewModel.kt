@@ -368,11 +368,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         settingsLpl = lpl
         // brief P11a: a gesture can open settings from the darkroom; back returns there, the photo still open
         settingsFromDarkroom = _screen.value == Screen.DARKROOM
+        // brief P11b: the home page, or LightPhotoLibrary's page for the module's "settings…"
+        settingsNav.page = if (lpl) app.dtandroid.darkroom.ui.SettingsCategory.CONNECT else null
         Processing.show()
         _screen.value = Screen.SETTINGS
     }
 
     private var settingsFromDarkroom = false
+
+    /** brief P11b: which settings page shows (system back goes from a page to the home page first) */
+    val settingsNav = app.dtandroid.darkroom.ui.SettingsNav()
 
     /** Back from settings: to the darkroom when they were opened from it (and its photo is still open), else the lighttable. */
     fun closeSettings() {
