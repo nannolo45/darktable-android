@@ -37,7 +37,7 @@ abstract class ConvertIcons : DefaultTask() {
             val text = svg.readText()
             for ((suffix, factor) in weights) {
                 val weighted = if (factor == 1.0) text else Regex("stroke-width=\"([0-9.]+)\"").replace(text) { m ->
-                    "stroke-width=\"" + "%.2f".format(java.util.Locale.ROOT, m.groupValues[1].toDouble() * factor) + "\""
+                    "stroke-width=\"" + (Math.round(m.groupValues[1].toDouble() * factor * 100) / 100.0).toString() + "\""
                 }
                 val tmp = temporaryDir.resolve(svg.name).apply { writeText(weighted) }
                 val out = ByteArrayOutputStream()
