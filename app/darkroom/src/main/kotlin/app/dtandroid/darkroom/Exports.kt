@@ -543,10 +543,10 @@ class Exports internal constructor(private val c: DarkroomController) {
 }
 
 /** A delivery into a plain folder, whatever the target: the stand-in app and tests. */
-class FolderExportDelivery(override val scratch: File, private val folder: File) : ExportDelivery {
+class FolderExportDelivery(override val scratch: File, private val dir: File) : ExportDelivery {
     val finishedWith = java.util.concurrent.CopyOnWriteArrayList<Pair<ExportTarget, List<String>>>()
     override suspend fun deliver(file: File, name: String, mime: String, target: ExportTarget, item: SeriesItem, progress: (Float) -> Unit): Delivered {
-        val out = File(folder, name)
+        val out = File(dir, name)
         out.parentFile?.mkdirs()
         file.copyTo(out, overwrite = true)
         return Delivered(out.path)
