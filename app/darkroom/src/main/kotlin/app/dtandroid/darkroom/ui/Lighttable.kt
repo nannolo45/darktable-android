@@ -222,6 +222,8 @@ data class LighttableUi(
     val gestures: app.dtandroid.darkroom.Gestures = app.dtandroid.darkroom.Gestures(),
     /** brief P9b: false in the build without the LightPhotoLibrary add-on: its collection property is not offered */
     val lplIncluded: Boolean = true,
+    /** P10h: the jobs running in the background (export, history jobs, import, scans, AI, LightPhotoLibrary transfers) */
+    val jobs: List<BgJob> = emptyList(),
 ) {
     /** brief P8f item 4: the selection and its mode */
     val sel: LtSelection get() = LtSelection(selection, multiSelect)
@@ -509,7 +511,12 @@ fun LighttableScreen(
             Header(ui, a, wide, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
             Divider()
             banner?.invoke()
-            ui.lplStrip?.let { ActivityStrip(it, a) }
+            // P10h: every background job in one strip (LightPhotoLibrary's transfers too); LightPhotoLibrary's own strip
+            // while nothing else runs
+            val others = ui.jobs.filter { !it.lpl }
+            if (others.isNotEmpty()) JobsStrip(others + listOfNotNull(ui.lplStrip?.let { BgJob(it.line, fraction = it.fraction, lpl = true) }),
+                onClick = if (wide) null else ({ a.onLeft(true) }))
+            else ui.lplStrip?.let { ActivityStrip(it, a) }
             ui.arrivedBanner?.let { ArrivedBanner(it, a) }
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
@@ -942,6 +949,9 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
  * gesture's coroutine ([DragRun]): when the handler is restarted in the middle of the gesture (Compose restarts a
  * pointer handler on a density or view-configuration change, and a restarted handler only sees moves, never the down),
  * the same finger carries on the drag instead of being ignored until it is lifted.
+ *
+ * P10h (owner): once multi-select is on, a swipe that starts on a photo and goes sideways selects at once, without a new
+ * long press, as gallery apps do in their selection mode; an up or down swipe still scrolls.
  */
 @Composable
 private fun Modifier.dragSelect(ui: LighttableUi, a: LighttableActions, keyAt: (Offset) -> String?, scrollBy: suspend (Float) -> Unit): Modifier {
@@ -963,29 +973,39 @@ private fun Modifier.dragSelect(ui: LighttableUi, a: LighttableActions, keyAt: (
                 if (resumed != null) run = resumed
                 else {
                     held.run = null
-                    if (now.longPress != app.dtandroid.darkroom.LongPressAction.SELECT) return@awaitEachGesture
+                    // P10h: already in multi-select, a sideways swipe starting on a photo selects at once (no long press)
+                    val swipeOk = now.sel.multiActive
+                    if (now.longPress != app.dtandroid.darkroom.LongPressAction.SELECT && !swipeOk) return@awaitEachGesture
                     val down = first.changes.firstOrNull { it.changedToDownIgnoreConsumed() } ?: return@awaitEachGesture
                     if (first.changes.count { it.pressed } > 1) return@awaitEachGesture
                     val slop = viewConfiguration.touchSlop
+                    var swipeAt: Offset? = null
                     // the long press: the one finger stays down and still for the long-press time
                     val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                         while (true) {
                             val ev = awaitPointerEvent(PointerEventPass.Initial)
                             val ch = ev.changes.firstOrNull { it.id == down.id }
-                            if (ch == null || !ch.pressed || ch.isConsumed || ev.changes.count { it.pressed } > 1 ||
-                                (ch.position - down.position).getDistance() > slop) break
+                            if (ch == null || !ch.pressed || ch.isConsumed || ev.changes.count { it.pressed } > 1) break
+                            val d = ch.position - down.position
+                            if (d.getDistance() > slop) {
+                                if (swipeOk && LtDrag.isSideways(d.x, d.y)) { swipeAt = ch.position; ch.consume() }
+                                break
+                            }
                         }
                         true
                     }
-                    if (ended != null) return@awaitEachGesture
+                    val swipe = swipeAt
+                    if (ended != null && swipe == null) return@awaitEachGesture
+                    if (swipe == null && now.longPress != app.dtandroid.darkroom.LongPressAction.SELECT) return@awaitEachGesture
                     val u = now
                     val start = hit(down.position)?.takeIf { k -> u.rows.any { it.key == k } } ?: return@awaitEachGesture
                     val drag = u.sel.dragStart(u.rows.map { it.key }, start)
-                    run = DragRun(down.id, drag, start, down.position)
+                    run = DragRun(down.id, drag, start, swipe ?: down.position)
                     held.run = run
                     u.rows.firstOrNull { it.key == start }?.let { act.onTap(it) }
                     drag.at(start).let { act.onSelect(it.keys, it.multi) }
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    if (swipe == null) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    else hit(swipe)?.takeIf { it != start && it in drag.order }?.let { k -> run.last = k; drag.at(k).let { act.onSelect(it.keys, it.multi) } }
                 }
                 fun over(p: Offset) {
                     val k = hit(p) ?: return
@@ -1364,6 +1384,15 @@ private fun DrawerModule(label: String, open: Boolean, onToggle: () -> Unit, onR
 /** Brief P8g item 2: the left panel in desktop's order; every part is a module. */
 @Composable
 private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit) {
+    // P10h: darktable's background jobs, pinned at the bottom of the left panel (LightPhotoLibrary's are in its module)
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) { LeftModules(ui, a, open) }
+        BackgroundJobsList(ui.jobs.filter { !it.lpl })
+    }
+}
+
+@Composable
+private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit) {
     val c = DtTheme.colors
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         for (m in LeftModule.entries) {
@@ -1382,14 +1411,14 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                         }
                         // brief P9j: "ignore non-raw files" for what comes in next (a folder added keeps it as its own setting,
                         // changed later from the folder's long press in collections; a copy & import skips non-raw files)
+                        // P10h: one column of rows at the same inset and height, as desktop's module rows
                         Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
                             ToggleControl(stringResource(R.string.lt_ignore_non_raw), ui.ignoreNonRaw, true) { a.onIgnoreNonRaw(!ui.ignoreNonRaw) }
                             ToggleControl(stringResource(R.string.lt_include_subfolders), ui.includeSubfolders, true) { a.onIncludeSubfolders(!ui.includeSubfolders) }
+                            // brief P9l: desktop's "parameters" and "naming rules" parts of the import dialog, in a sheet
+                            PanelLink(stringResource(R.string.lt_parameters_dots)) { open(LtSheet.ImportParameters) }
                         }
-                        // brief P9l: desktop's "parameters" and "naming rules" parts of the import dialog, in a sheet
-                        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) { SheetItem(stringResource(R.string.lt_parameters_dots), true) { open(LtSheet.ImportParameters) } }
-                        DtNote(stringResource(R.string.lt_import_note),
-                            Modifier.padding(horizontal = DtTheme.space.page))
+                        PanelNote(stringResource(R.string.p10h_import_note))
                     }
                     LeftModule.LPL -> ui.lpl?.let { l -> LplModule(l, ui, a) }
                     LeftModule.COLLECTIONS -> CollectionsModule(ui, a, open)
@@ -1417,14 +1446,20 @@ private fun LeftPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
 private fun LplModule(l: LplLine, ui: LighttableUi, a: LighttableActions) {
     val c = DtTheme.colors
     val pad = Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair)
-    Row(pad, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        val dot = when (l.state) { LplState.OK -> c.syncDone; LplState.WAITING -> c.syncWaiting; LplState.PROBLEM -> c.labelRed }
-        Box(Modifier.size(DtTheme.sizes.versionDot).clip(CircleShape).background(dot)
-            .semantics { contentDescription = "LightPhotoLibrary state ${l.state.name.lowercase(Locale.ROOT)}" })
-        DtText(l.text, DtTheme.type.label, c.text, Modifier.weight(1f).semantics { contentDescription = "LightPhotoLibrary status" }, maxLines = 3)
+    // P10h: the status as a headline (the connection) with the dot, then its other parts one per line, muted
+    val (head, rest) = lplStatusParts(l.text)
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)
+        .semantics(mergeDescendants = true) { contentDescription = "LightPhotoLibrary status" }) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            val dot = when (l.state) { LplState.OK -> c.syncDone; LplState.WAITING -> c.syncWaiting; LplState.PROBLEM -> c.labelRed }
+            Box(Modifier.size(DtTheme.sizes.versionDot).clip(CircleShape).background(dot)
+                .semantics { contentDescription = "LightPhotoLibrary state ${l.state.name.lowercase(Locale.ROOT)}" })
+            DtText(head, DtTheme.type.label, c.textStrong, Modifier.weight(1f), maxLines = 2)
+        }
+        for (p in rest) DtText(p, DtTheme.type.small, c.textMuted, Modifier.padding(start = DtTheme.sizes.versionDot + DtTheme.space.s2), maxLines = 2)
     }
     l.incoming?.let { i ->
-        Line(stringResource(R.string.lt_incoming), muted = true)
+        PanelSection(stringResource(R.string.lt_incoming))
         Column(pad.semantics { contentDescription = "LightPhotoLibrary incoming" }) {
             DtText(i.stoppedLine ?: i.headline, DtTheme.type.label, c.textStrong)
             if (i.running) ThinBar(i.fraction, Modifier.padding(vertical = DtTheme.space.hair))
@@ -1438,8 +1473,9 @@ private fun LplModule(l: LplLine, ui: LighttableUi, a: LighttableActions) {
             else DtTextButton(stringResource(R.string.lt_dismiss), a.onLplDismiss, compact = true)
         }
     }
-    if (l.outgoing.isNotEmpty() || l.notSynced > 0) {
-        Line(stringResource(R.string.lt_outgoing), muted = true)
+    // P10h: "n edits not synced yet" only next to edits being sent (the status line says it otherwise)
+    if (l.outgoing.isNotEmpty()) {
+        PanelSection(stringResource(R.string.lt_outgoing))
         for (o in l.outgoing) Column(pad.semantics { contentDescription = "LightPhotoLibrary sending ${o.name}" }) {
             DtText("${o.name} · ${o.step}", DtTheme.type.label, c.text, middle = true)
             ThinBar(o.fraction, Modifier.padding(vertical = DtTheme.space.hair))
@@ -1454,7 +1490,7 @@ private fun LplModule(l: LplLine, ui: LighttableUi, a: LighttableActions) {
     // what the right panel's section did, for LightPhotoLibrary photos among the selection
     val lplSel = ui.rows.filter { it.key in ui.selection && (it.key in ui.lplWaiting || it.key in ui.lplSynced) }
     if (lplSel.isNotEmpty()) {
-        Line(stringResource(R.string.lt_lpl_selected, lplSel.size), muted = true)
+        PanelSection(stringResource(R.string.lt_lpl_selected, lplSel.size))
         Buttons {
             DtTextButton(stringResource(R.string.lt_sync_selected), { a.onSyncPhotos(lplSel) }, compact = true, enabled = lplSel.any { it.key in ui.lplWaiting })
             DtTextButton(stringResource(R.string.lt_open_in_lpl), { a.onOpenInLpl(lplSel[0]) }, compact = true, enabled = lplSel.size == 1)
@@ -1472,25 +1508,33 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
     val col = ui.collection
     val rules = col.rules
     for ((i, r) in rules.withIndex()) {
-        Row(Modifier.fillMaxWidth().padding(start = DtTheme.space.page, end = DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+        // P10h: one row per rule as desktop's collections module: [and/or/except] the property ▾, its value ▾, ✕
+        Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).padding(start = DtTheme.space.page, end = DtTheme.space.s1),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             if (i > 0) DtPill(Dt10n.tr(r.mode.word), r.mode != RuleMode.AND, { open(LtSheet.RuleCombine(i)) }, description = "rule ${i + 1} mode ${r.mode.label}")
-            Box(Modifier.weight(1f)) {
-                DtText(Dt10n.tr(r.kind.label), DtTheme.type.label, c.textStrong, Modifier.fillMaxWidth().clickable(role = Role.DropdownList) { open(LtSheet.RuleKind(i)) }
-                    .padding(vertical = DtTheme.space.s2).semantics { contentDescription = "rule ${i + 1} property ${r.kind.label}" })
+            Row(Modifier.weight(0.45f).fillMaxHeight().clickable(role = Role.DropdownList) { open(LtSheet.RuleKind(i)) }
+                .semantics(mergeDescendants = true) { contentDescription = "rule ${i + 1} property ${r.kind.label}" },
+                verticalAlignment = Alignment.CenterVertically) {
+                DtText(Dt10n.tr(r.kind.label), DtTheme.type.label, c.textStrong, Modifier.weight(1f, fill = false), maxLines = 1)
+                DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
+            }
+            Row(Modifier.weight(0.55f).fillMaxHeight().clickable(role = Role.DropdownList) { open(LtSheet.RuleValue(i)) }
+                .semantics(mergeDescendants = true) { contentDescription = "rule ${i + 1} value ${ruleValueLabel(r)}" },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
+                DtText(ruleValueLabel(r), DtTheme.type.label, c.text, Modifier.weight(1f, fill = false), middle = true)
+                DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
             }
             if (rules.size > 1) DtIconButton(DtIcon.Close, "remove rule ${i + 1}", c.textMuted, { a.onCollection(removeRule(col, i)) })
         }
-        Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-            ListControl(Dt10n.tr("value"), ruleValueLabel(r), true) { open(LtSheet.RuleValue(i)) }
-        }
     }
-    if (col.narrow.size < Collection.MAX_NARROW) Buttons {
-        DtTextButton(stringResource(R.string.lt_add_rule), { open(LtSheet.RuleKind(rules.size)) }, compact = true)
+    if (col.narrow.size < Collection.MAX_NARROW) Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
+        PanelLink(stringResource(R.string.lt_add_rule), chevron = false) { open(LtSheet.RuleKind(rules.size)) }
     }
     if (col.rule.kind == CollectionKind.FOLDER) {
+        Divider(Modifier.padding(horizontal = DtTheme.space.page))
         if (ui.folders.isEmpty()) Line(stringResource(R.string.lt_no_folders))
         for (n in ui.folders) FolderRow(n, 0, col.rule.value, { open(LtSheet.Folder(it)) }) { p -> a.onCollection(col.copy(rule = col.rule.copy(value = p))) }
+        if (ui.folders.isNotEmpty()) PanelNote(stringResource(R.string.p10h_folder_hint))
     }
 }
 
@@ -1517,13 +1561,14 @@ private fun FolderRow(n: FolderNode, depth: Int, chosen: String, onMenu: (String
         // brief P9h: a long press opens the folder's sheet (rename, remove)
         Modifier.fillMaxWidth().background(if (n.path == chosen) c.selected else c.panel)
             .combinedClickable(role = Role.Button, onLongClickLabel = "folder actions", onLongClick = { onMenu(n.path) }) { onChoose(n.path) }
-            .padding(start = DtTheme.space.page + DtTheme.space.s3 * depth, end = DtTheme.space.page)
+            // P10h: the chevron's drawing (not its touch box) on the module's inset, as the rows above
+            .padding(start = DtTheme.space.page - (DtTheme.sizes.button - DtTheme.sizes.icon) / 2 + DtTheme.space.s3 * depth, end = DtTheme.space.page)
             .semantics { contentDescription = "folder ${n.name} ${n.count}" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (n.children.isNotEmpty()) DtIconButton(DtIcon.ChevronDown, if (expanded) "collapse ${n.name}" else "expand ${n.name}", c.textMuted,
             { expanded = !expanded }, Modifier.rotate(if (expanded) 0f else -90f))
-        else Box(Modifier.size(DtTheme.sizes.touch))
+        else Box(Modifier.size(DtTheme.sizes.button))
         DtText(n.name, DtTheme.type.label, c.text, Modifier.weight(1f), middle = true)
         DtText("${n.count}", DtTheme.type.small, c.textMuted)
     }
@@ -2134,6 +2179,45 @@ private fun Note(text: String) = DtNote(text, Modifier.padding(horizontal = DtTh
 private fun Line(text: String, modifier: Modifier = Modifier, muted: Boolean = false) {
     DtText(text, DtTheme.type.label, if (muted) DtTheme.colors.textMuted else DtTheme.colors.text,
         modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair), maxLines = 3)
+}
+
+/**
+ * P10h: a row of a panel module that opens something (a sheet, a menu): the label as the module's other rows (toggles,
+ * lists), a chevron at the right; the same height and inset, so the module reads as one column.
+ */
+@Composable
+private fun PanelLink(label: String, chevron: Boolean = true, onClick: () -> Unit) {
+    val c = DtTheme.colors
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).clickable(role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically) {
+        DtText(label, DtTheme.type.label, if (chevron) c.text else c.textStrong, Modifier.weight(1f))
+        if (chevron) DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.rotate(-90f))
+    }
+}
+
+/** P10h: a short help line of a panel module: small and muted, at the module's inset. */
+@Composable
+private fun PanelNote(text: String) =
+    DtText(text, DtTheme.type.small, DtTheme.colors.textMuted,
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), maxLines = 4)
+
+/** P10h: a section label inside a panel module (desktop's section labels): small muted text over a hairline. */
+@Composable
+private fun PanelSection(text: String) {
+    Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.page, end = DtTheme.space.page, top = DtTheme.space.s3)) {
+        DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(bottom = DtTheme.space.hair), maxLines = 1)
+        Divider()
+    }
+}
+
+/**
+ * P10h: LightPhotoLibrary's status line as a headline and the rest: the connection ("connected", the 2nd part of "this
+ * phone is "Phone" · connected · ...") leads, the other parts follow one per line; a line of one part is all headline.
+ */
+internal fun lplStatusParts(text: String): Pair<String, List<String>> {
+    val parts = text.split(" · ").map { it.trim() }.filter { it.isNotEmpty() }
+    if (parts.size < 2) return text to emptyList()
+    return parts[1] to (listOf(parts[0]) + parts.drop(2))
 }
 
 val LABEL_NAMES = listOf("red", "yellow", "green", "blue", "purple")

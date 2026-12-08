@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.ExportJob
+import app.dtandroid.darkroom.ExportNames
 import app.dtandroid.darkroom.ExportScope
 import app.dtandroid.darkroom.ExportSettings
 import app.dtandroid.darkroom.ExportSize
@@ -68,6 +69,7 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
     val set by ex.settings.collectAsState()
     val job by ex.job.collectAsState()
     var list by remember { mutableStateOf<ExportList?>(null) }
+    var naming by remember { mutableStateOf(false) }
     val c = DtTheme.colors
     val running = job?.running == true
     val seriesSize = s.series.items.size
@@ -114,9 +116,22 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                     ListControl("images", scopeLabel(set.scope), !running && seriesSize > 1) {
                         list = ExportList("images", scopes.map(scopeLabel), scopes.indexOf(set.scope)) { i -> ex.set { it.copy(scope = scopes[i]) } }
                     }
+                    // P10h: "this device": the folder (Android's folder picker, or Pictures/darktable) and desktop's file name pattern
+                    if (set.target == ExportTarget.DEVICE) {
+                        val defaultFolder = stringResource(R.string.p10h_default_folder)
+                        val where = set.folder?.let { ExportNames.folderLabel(it) } ?: defaultFolder
+                        ListControl(stringResource(R.string.p10h_folder), where, !running) {
+                            val choose = AppText.or(R.string.p10h_choose_folder, "choose a folder…")
+                            list = ExportList(AppText.or(R.string.p10h_folder, "folder"), listOf(choose, defaultFolder),
+                                if (set.folder == null) 1 else -1, if (ex.pickFolder == null) setOf(0) else emptySet()) { i ->
+                                if (i == 0) ex.pickFolder?.invoke() else ex.setFolder(null)
+                            }
+                        }
+                        ListControl(stringResource(R.string.p10h_file_name), set.namePattern, !running) { naming = true }
+                        ControlNote(stringResource(R.string.p10h_saved_in, where))
+                    } else ControlNote(set.target.note)
                     if (set.scope == ExportScope.SERIES && seriesSize > 1 && s.info != null)
                         ControlNote(stringResource(R.string.exp_reopen_note))
-                    ControlNote(set.target.note)
                     if (lplReason != null) ControlNote(stringResource(R.string.exp_lpl_not_offered, lplReason))
                 }
                 PanelHeading(Dt10n.tr("format options"))
@@ -159,6 +174,7 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
             }
         }
     }
+    if (naming) NameSheet(set.namePattern, s.current, maxW, { p -> ex.setNamePattern(p) }) { naming = false }
     list?.let { l ->
         Sheet(l.title, { list = null }, maxW) {
             for ((i, e) in l.entries.withIndex()) SheetItem(e, enabled = i !in l.disabled, selected = i == l.chosen) { l.choose(i); list = null }
@@ -211,5 +227,42 @@ fun ExportIndicator(controller: DarkroomController, s: DarkroomState, compact: B
                 Box(Modifier.fillMaxWidth(j.overall).height(DtTheme.sizes.progressLine).background(c.accent))
             }
         }
+    }
+}
+
+/**
+ * P10h: desktop's file name pattern (storage "file on disk"): the pattern, the variables to add with a tap, and what the
+ * open photo's file would be called. Each change is kept ([onSet]).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun BoxScope.NameSheet(pattern: String, current: app.dtandroid.darkroom.SeriesItem?, maxW: androidx.compose.ui.unit.Dp?,
+                               onSet: (String) -> Unit, onClose: () -> Unit) {
+    val c = DtTheme.colors
+    var text by remember { mutableStateOf(pattern) }
+    val set = { v: String -> text = v; onSet(v) }
+    Sheet(stringResource(R.string.p10h_file_name), onClose, maxW) {
+        Box(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3)
+            .semantics { contentDescription = "file name pattern" }, contentAlignment = Alignment.CenterStart) {
+            androidx.compose.foundation.text.BasicTextField(
+                value = text, onValueChange = set, singleLine = true,
+                textStyle = DtTheme.type.body.copy(color = c.textBright),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.textBright),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        current?.let { DtText(stringResource(R.string.p10h_name_example, ExportNames.name(text, it, 1, "jpg")), DtTheme.type.small, c.textMuted,
+            Modifier.padding(vertical = DtTheme.space.s1).semantics { contentDescription = "file name example" }, maxLines = 2) }
+        DtText(stringResource(R.string.p10h_variables), DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s1))
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1),
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+            for (v in ExportNames.VARIABLES) DtTextButton("\$($v)", { set(text + "\$($v)") }, compact = true)
+            DtTextButton("/", { set("$text/") }, compact = true)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            DtTextButton(stringResource(R.string.p10h_reset_name), { set(ExportNames.DEFAULT_PATTERN) }, Modifier.weight(1f), compact = true)
+            DtTextButton(stringResource(R.string.p10h_done), onClose, Modifier.weight(1f), compact = true, selected = true)
+        }
+        DtText(stringResource(R.string.p10h_name_note), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 4)
     }
 }
