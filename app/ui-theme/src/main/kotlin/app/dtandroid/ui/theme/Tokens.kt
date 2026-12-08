@@ -131,6 +131,8 @@ class DtSizes(t: TokenSource) {
     val drawerWidth = t.dp("size.drawerWidth")
     val edgeSwipeInset = t.dp("size.edgeSwipeInset")
     val edgeSwipeWidth = t.dp("size.edgeSwipeWidth")
+    /** brief P11a: how far a navigation swipe (two fingers anywhere, one finger across the darkroom's photo) must go */
+    val gestureSwipe = t.dp("size.gestureSwipe")
     val lighttableHeader = t.dp("size.lighttableHeader")
     val wideLayout = t.dp("size.wideLayout")
     val moduleHeader = t.dp("size.moduleHeader")

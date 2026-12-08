@@ -364,7 +364,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------ brief P8a: settings
 
     /** Settings (one page, brief P8a); processing's state is read fresh when it opens. */
-    fun openSettings(lpl: Boolean = false) { settingsLpl = lpl; Processing.show(); _screen.value = Screen.SETTINGS }
+    fun openSettings(lpl: Boolean = false) {
+        settingsLpl = lpl
+        // brief P11a: a gesture can open settings from the darkroom; back returns there, the photo still open
+        settingsFromDarkroom = _screen.value == Screen.DARKROOM
+        Processing.show()
+        _screen.value = Screen.SETTINGS
+    }
+
+    private var settingsFromDarkroom = false
+
+    /** Back from settings: to the darkroom when they were opened from it (and its photo is still open), else the lighttable. */
+    fun closeSettings() {
+        val toDarkroom = settingsFromDarkroom && controller.state.value.info != null
+        settingsFromDarkroom = false
+        if (toDarkroom) _screen.value = Screen.DARKROOM else openGrid()
+    }
 
     /** brief P8g item 2: settings were opened from the LightPhotoLibrary module: its section opens first */
     var settingsLpl = false

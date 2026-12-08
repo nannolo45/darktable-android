@@ -41,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import app.dtandroid.darkroom.NavGesture
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -107,6 +109,8 @@ private const val MAX_ZOOM_OVER_100 = 4f
 private const val SPLIT_HANDLE_HORIZONTAL_DEGREES = 90f
 private const val TWO_FINGER_TAP_MS = 300L
 private const val TAP_ZOOM_TOLERANCE = 0.05f
+/** brief P11a: two fingers whose distance changed by more than this (as a ratio) made a pinch, not a swipe */
+private const val TWO_SWIPE_ZOOM_TOLERANCE = 0.15f
 
 /**
  * The photo on the mid-grey surround: pinch to zoom, drag to pan, double tap
@@ -218,6 +222,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     val eqStyle = DtTheme.type.small.copy(color = c.pickerFrame)
     val pickerLook = PickerLook(c.pickerFrame, c.pickerShadow, DtTheme.sizes.pickerLine, DtTheme.sizes.pickerHandle, DtTheme.sizes.pickerPoint)
     val touch = DtTheme.sizes.touch
+    // brief P11a: navigation swipes on the photo
+    val swipeMin = DtTheme.sizes.gestureSwipe
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val cropLook = CropLook(
         c.cropDim, c.cropFrame, c.cropGrid, c.cropHandle, c.cropHandleFill, DtTheme.sizes.cropFrameLine, DtTheme.sizes.cropGridLine,
         DtTheme.sizes.cropHandle, DtTheme.sizes.cropHandleLine, DtTheme.sizes.cropSideHandleLength, DtTheme.sizes.cropSideHandleWidth,
@@ -289,6 +296,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         var maxPointers = 1
                         var moved = 0f
                         var zoomed = 1f
+                        // brief P11a: where the fingers' middle went in all, and whether the photo was zoomed in at the start
+                        var travelled = Offset.Zero
+                        val zoomAtStart = zoom
                         var upTime = down.uptimeMillis
                         // brief P3a: the photo's point under a finger, as fractions of the picture shown
                         fun picturePoint(p: Offset): Pair<Float, Float> =
@@ -692,6 +702,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                             val z = ev.calculateZoom()
                             val pan = ev.calculatePan()
                             moved += pan.getDistance()
+                            travelled += pan
                             zoomed *= z
                             if (maxPointers >= 2 || zoom > 1.001f) {
                                 if (z != 1f) zoom = (zoom * z).coerceIn(1f, zoom100 * MAX_ZOOM_OVER_100)
@@ -747,8 +758,26 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                             return@awaitEachGesture
                         }
                         val dt = upTime - down.uptimeMillis
+                        // brief P11a: the two-finger tap does what settings › gestures says (undo by default, as before)
                         if (twoFingerUndo && currentDraw == null && maxPointers == 2 && moved < slop && abs(zoomed - 1f) < TAP_ZOOM_TOLERANCE && dt < TWO_FINGER_TAP_MS) {
-                            controller.launch { undo() }
+                            if (controller.navGesture(NavGesture.TWO_TAP)) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            return@awaitEachGesture
+                        }
+                        // brief P11a: swipes on the photo while it fits the view and no tool takes the finger: one finger
+                        // across, or two fingers that kept their distance (a pinch is not a swipe); phone layouts only
+                        val plain = currentTool == null && currentDraw == null && currentPicker == null && currentEq == null && !currentGrad &&
+                            !currentRetouch && !currentPersp && !currentChecker && !currentLiq
+                        if (twoFingerUndo && plain && zoomAtStart <= 1.001f) {
+                            val min = swipeMin.toPx()
+                            val g = when (maxPointers) {
+                                1 -> NavGesture.oneFingerSwipe(travelled.x, travelled.y, min)
+                                2 -> if (abs(zoomed - 1f) < TWO_SWIPE_ZOOM_TOLERANCE) NavGesture.twoFingerSwipe(travelled.x, travelled.y, min) else null
+                                else -> null
+                            }
+                            if (g != null && controller.navGesture(g)) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                zoom = 1f; cx = 0.5f; cy = 0.5f
+                            }
                         }
                     }
                 },

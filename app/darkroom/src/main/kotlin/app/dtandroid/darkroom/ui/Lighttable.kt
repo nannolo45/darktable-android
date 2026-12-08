@@ -27,7 +27,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
+import app.dtandroid.darkroom.NavAction
+import app.dtandroid.darkroom.NavGesture
+import app.dtandroid.darkroom.NavView
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -213,6 +217,8 @@ data class LighttableUi(
     val snackbar: String? = null,
     /** brief P8i item 2: what a long press on a photo does (settings › interface › lighttable) */
     val longPress: app.dtandroid.darkroom.LongPressAction = app.dtandroid.darkroom.LongPressAction.SELECT,
+    /** brief P11a: what the navigation gestures do (settings › gestures) */
+    val gestures: app.dtandroid.darkroom.Gestures = app.dtandroid.darkroom.Gestures(),
     /** brief P9b: false in the build without the LightPhotoLibrary add-on: its collection property is not offered */
     val lplIncluded: Boolean = true,
 ) {
@@ -512,7 +518,7 @@ fun LighttableScreen(
                 // the edge swipes, which ignore what it consumed
                 Box(Modifier.weight(1f).fillMaxHeight().dragSelect(ui, a, { p -> photoAt(p, ui.listView, gridState, listState) }) {
                     if (ui.listView) listState.scrollBy(it) else gridState.scrollBy(it)
-                }.then(if (!wide) Modifier.edgeSwipes(a) else Modifier)) {
+                }.navGestures(ui, a, edges = !wide)) {
                     val quick: (LibraryImage) -> Unit = { sheet = LtSheet.Quick(it.key) }
                     if (ui.listView) PhotoRows(ui, a, listState, thumbnail, quick) else Grid(ui, a, gridState, thumbnail, quick)
                     if (perRow && !ui.listView) PerRowPopup(ui, a) { perRow = false }
@@ -1207,31 +1213,81 @@ private fun BoxScope.Drawer(left: Boolean, onClose: () -> Unit, content: @Compos
 /**
  * Edge swipes open the drawers. Android's back gesture owns the screen's edges, so a swipe counts only when it starts
  * [DtTheme.sizes.edgeSwipeInset] in from the edge, on a strip [DtTheme.sizes.edgeSwipeWidth] wide (brief P8a-2, gestures).
+ * Brief P11a: what an edge swipe does is set in settings › gestures ([LighttableUi.gestures]), and two fingers add four
+ * swipes (left, right, up, down: at least [DtTheme.sizes.gestureSwipe], with the fingers' distance kept, so a pinch is
+ * not one) and a tap. [edges]: whether the edge swipes are watched (a phone; the wide layout pins the panels).
  * The events are only watched (never consumed), so a tap there still reaches the photo under it.
  */
 @Composable
-private fun Modifier.edgeSwipes(actions: LighttableActions): Modifier {
+private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, edges: Boolean): Modifier {
     val inset = DtTheme.sizes.edgeSwipeInset
     val strip = DtTheme.sizes.edgeSwipeWidth
+    val swipe = DtTheme.sizes.gestureSwipe
     // brief P8j item 1: keyed on nothing (the actions are new at each recomposition and restarted it each time)
     val a by rememberUpdatedState(actions)
-    return pointerInput(Unit) {
+    val now by rememberUpdatedState(ui)
+    val haptic = LocalHapticFeedback.current
+    fun fire(g: NavGesture) {
+        val u = now
+        when (u.gestures.action(NavView.LIGHTTABLE, g)) {
+            NavAction.NONE -> return
+            NavAction.LEFT_PANEL -> a.onLeft(true)
+            NavAction.RIGHT_PANEL -> a.onRight(true)
+            NavAction.SWITCH_VIEW -> if (u.canDarkroom) a.onDarkroom() else return
+            NavAction.SETTINGS -> a.onSettings()
+            NavAction.SELECT_ALL -> u.sel.selectAll(u.rows.map { it.key }).let { a.onSelect(it.keys, it.multi) }
+            NavAction.SELECT_NONE -> a.onSelect(emptySet(), false)
+            NavAction.GRID_LIST -> a.onListView(!u.listView)
+            else -> return
+        }
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    }
+    return pointerInput(edges) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val g = now.gestures
             val i = inset.toPx(); val w = strip.toPx(); val x = down.position.x
-            val left = x >= i && x <= i + w
-            val right = x <= size.width - i && x >= size.width - i - w
-            if (!left && !right) return@awaitEachGesture
+            val left = edges && g.on(NavView.LIGHTTABLE, NavGesture.EDGE_LEFT) && x >= i && x <= i + w
+            val right = edges && g.on(NavView.LIGHTTABLE, NavGesture.EDGE_RIGHT) && x <= size.width - i && x >= size.width - i - w
+            var edgeDone = !left && !right
             var dx = 0f
+            // brief P11a: two fingers: how far their middle moved, how much their distance changed, how long they were down
+            var most = 1
+            var twoFrom = -1L
+            var twoTo = 0L
+            var pan = Offset.Zero
+            var travel = 0f
+            var zoom = 1f
             while (true) {
                 val ev = awaitPointerEvent(PointerEventPass.Initial)
-                val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                // brief P8j item 1: a drag to select (it consumes) never opens a drawer
-                if (!ch.pressed || ch.isConsumed) break
-                dx += ch.positionChange().x
-                if (left && dx > SWIPE_OPEN_PX) { a.onLeft(true); break }
-                if (right && dx < -SWIPE_OPEN_PX) { a.onRight(true); break }
+                val pressed = ev.changes.count { it.pressed }
+                if (pressed == 0) break
+                most = maxOf(most, pressed)
+                if (!edgeDone) {
+                    val ch = ev.changes.firstOrNull { it.id == down.id }
+                    // brief P8j item 1: a drag to select (it consumes) never opens a drawer; nor does a second finger
+                    if (ch == null || !ch.pressed || ch.isConsumed || pressed > 1) edgeDone = true
+                    else {
+                        dx += ch.positionChange().x
+                        if (left && dx > SWIPE_OPEN_PX) { fire(NavGesture.EDGE_LEFT); edgeDone = true }
+                        if (right && dx < -SWIPE_OPEN_PX) { fire(NavGesture.EDGE_RIGHT); edgeDone = true }
+                    }
+                }
+                if (pressed == 2) {
+                    val t = ev.changes.maxOf { it.uptimeMillis }
+                    if (twoFrom < 0) twoFrom = t
+                    twoTo = t
+                    val p = ev.calculatePan()
+                    pan += p
+                    travel += p.getDistance()
+                    zoom *= ev.calculateZoom()
+                }
             }
+            if (most != 2 || twoFrom < 0) return@awaitEachGesture
+            if (kotlin.math.abs(zoom - 1f) > TWO_SWIPE_ZOOM_TOLERANCE) return@awaitEachGesture
+            val swipeG = NavGesture.twoFingerSwipe(pan.x, pan.y, swipe.toPx())
+            if (swipeG != null) fire(swipeG)
+            else if (travel < viewConfiguration.touchSlop && twoTo - twoFrom < TWO_TAP_MS) fire(NavGesture.TWO_TAP)
         }
     }
 }
@@ -2060,4 +2116,10 @@ val LABEL_NAMES = listOf("red", "yellow", "green", "blue", "purple")
 
 private const val PINCH_STEP = 1.35f
 private const val SWIPE_OPEN_PX = 48f
+
+/** brief P11a: two fingers whose distance changed by more than this (as a ratio) made a pinch, not a swipe */
+private const val TWO_SWIPE_ZOOM_TOLERANCE = 0.15f
+
+/** brief P11a: a two-finger tap: both fingers down for less than this */
+private const val TWO_TAP_MS = 300L
 private const val MAX_SUGGESTIONS = 8

@@ -2823,6 +2823,35 @@ class DarkroomController(
         if (v == BottomView.MASKS && was != v) launch { masks.reload() }
     }
     fun toggleFilmstrip() = _state.update { it.copy(filmstrip = !it.filmstrip) }
+
+    // ------------------------------------------------------------------ brief P11a: navigation gestures on the photo
+
+    /** What the navigation gestures do on the photo (the app keeps it in step with settings › gestures). */
+    @Volatile var gestures: Gestures = Gestures()
+
+    /** The gesture actions the app does (back to the lighttable, settings); null: none offered (tests, the preview app). */
+    @Volatile var onNavAction: ((NavAction) -> Unit)? = null
+
+    /** Whether [g] does anything here now (the photo only watches for gestures that do). */
+    fun navGestureOn(g: NavGesture): Boolean = gestures.on(NavView.DARKROOM, g)
+
+    /** Do what [g] is set to; false when it did nothing (no next photo, no such action here). */
+    fun navGesture(g: NavGesture): Boolean {
+        val s = _state.value
+        when (val a = gestures.action(NavView.DARKROOM, g)) {
+            NavAction.NEXT_PHOTO, NavAction.PREVIOUS_PHOTO -> {
+                val i = s.index + if (a == NavAction.NEXT_PHOTO) 1 else -1
+                if (i !in s.series.items.indices) return false
+                launch { openPhoto(i) }
+            }
+            NavAction.UNDO -> launch { undo() }
+            NavAction.REDO -> launch { redo() }
+            NavAction.FILMSTRIP -> toggleFilmstrip()
+            NavAction.SWITCH_VIEW, NavAction.SETTINGS -> (onNavAction ?: return false).invoke(a)
+            else -> return false
+        }
+        return true
+    }
     fun setOverlay(o: Overlay?) {
         val was = _state.value.overlay
         if (o == null && (was == Overlay.Versions || was is Overlay.VersionName || was is Overlay.VersionDelete)) { closeVersions(); return }
