@@ -60,7 +60,9 @@ class TokensTest {
             "textBright on selected" to (c.textBright to c.selected), "textBright on header" to (c.textBright to c.header),
             "textMuted on bg" to (c.textMuted to c.bg), "textMuted on panel" to (c.textMuted to c.panel),
             "textDim on header" to (c.textDim to c.header), "textDim on bg" to (c.textDim to c.bg),
-            "textStrong on banner" to (c.textStrong to c.banner), "text on filmstrip? no: only thumbnails" to (c.textBright to c.bg),
+            "textStrong on banner" to (c.textStrong to c.banner),
+            // P10i: the panel modules' header band
+            "textStrong on moduleHeader" to (c.textStrong to c.moduleHeader), "textMuted on moduleHeader" to (c.textMuted to c.moduleHeader), "text on filmstrip? no: only thumbnails" to (c.textBright to c.bg),
         )
         val bad = pairs.filter { contrast(it.second.first, it.second.second) < 4.5 }
             .map { "${it.first}: %.2f".format(contrast(it.second.first, it.second.second)) }

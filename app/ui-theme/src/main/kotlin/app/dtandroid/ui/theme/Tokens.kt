@@ -96,6 +96,9 @@ class DtColors(t: TokenSource) {
     val syncWaiting = t.color("color.syncWaiting")
     /** brief P8i item 4: destructive actions (delete): the text and icon of the button, and the confirm item */
     val destructive = t.color("color.destructive")
+    /** P10i: a lighttable panel module's header band, and the gap between two modules (each module reads as one block) */
+    val moduleHeader = t.color("color.moduleHeader")
+    val moduleGap = t.color("color.moduleGap")
     /** brief P8a-2, lighttable: darktable's colour labels (0 red .. 4 purple), the stars, the scrim under a cell's overlay, an empty cell */
     val labelRed = t.color("color.labelRed")
     val labelYellow = t.color("color.labelYellow")
@@ -145,6 +148,10 @@ class DtSizes(t: TokenSource) {
     /** brief P8k: one height per kind: every button (text, icon, choice, pill, tab), chips, list rows, top bars */
     val button = t.dp("size.button")
     val buttonCompact = t.dp("size.buttonCompact")
+    /** P10i: a lighttable panel's setting row, the gap between two modules, a panel button's corners */
+    val panelRow = t.dp("size.panelRow")
+    val moduleSpacing = t.dp("size.moduleSpacing")
+    val radiusPanelButton = t.dp("radius.panelButton")
     val row = t.dp("size.row")
     val topBar = t.dp("size.topBar")
     val border = t.dp("size.border")
