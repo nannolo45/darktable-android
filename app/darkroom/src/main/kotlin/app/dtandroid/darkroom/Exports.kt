@@ -61,6 +61,10 @@ data class ExportSettings(
     val size: ExportSize = ExportSize.ORIGINAL,
     val highQuality: Boolean = false,
     val profile: ExportProfile = ExportProfile.IMAGE,
+    /** P10h: "this device"'s folder, an Android folder (tree) address the user picked; null: Pictures/darktable */
+    val folder: String? = null,
+    /** P10h: desktop's file name pattern with its variables ([ExportNames]); a "/" makes subfolders */
+    val namePattern: String = ExportNames.DEFAULT_PATTERN,
 ) {
     val lossy: Boolean get() = format == ExportFormat.JPEG || format == ExportFormat.WEBP
     val extension: String get() = when (format) {
@@ -123,6 +127,8 @@ data class ExportJob(
     val message: String? = null,
     /** brief P3i: photos handed to the LightPhotoLibrary queue instead of sent (the server could not be reached) */
     val queued: Int = 0,
+    /** P10h: "this device"'s picked folder as shown ("DCIM/Exports"); null: Pictures/darktable */
+    val where: String? = null,
 ) {
     /** the whole job's share done */
     val overall: Float get() {
@@ -145,6 +151,7 @@ data class ExportJob(
     val doneText: String get() = when {
         target == ExportTarget.LPL && queued > 0 && queued >= finished -> AppText.or(R.string.exj_waiting_lpl, "waiting for LightPhotoLibrary · sent with the next sync")
         target == ExportTarget.LPL && queued > 0 -> AppText.or(R.string.exj_sent_waiting, "%1\$s sent to LightPhotoLibrary · %2\$s waiting for the next sync", finished - queued, queued)
+        target == ExportTarget.DEVICE && where != null -> AppText.or(R.string.p10h_exported_to, "exported to %1\$s", where)
         else -> target.done
     }
 
@@ -226,6 +233,11 @@ interface ExportDelivery {
 
     /** brief P3i: a new number whenever the answer of [lplOffer] may have changed (a heartbeat answered) */
     val lplOfferChanges: kotlinx.coroutines.flow.Flow<Int> get() = kotlinx.coroutines.flow.emptyFlow()
+
+    /** P10h: "this device"'s folder for the job about to run (an Android folder address; null: the default folder) */
+    var folder: String?
+        get() = null
+        set(@Suppress("UNUSED_PARAMETER") v) {}
 }
 
 class Exports internal constructor(private val c: DarkroomController) {
@@ -264,7 +276,7 @@ class Exports internal constructor(private val c: DarkroomController) {
         defaultsFile?.let { ExportDefaults.store(it, d) }
         _defaults.value = d
         _settings.update { it.copy(target = d.target, format = d.format, quality = d.quality, bitDepth = d.bitDepth, size = d.size,
-            highQuality = d.highQuality, profile = d.profile) }
+            highQuality = d.highQuality, profile = d.profile, folder = d.folder, namePattern = d.namePattern) }
     }
 
     /** The export screen. */
@@ -299,10 +311,33 @@ class Exports internal constructor(private val c: DarkroomController) {
         }
         val indices = if (s.scope == ExportScope.SERIES && series.items.size > 1) series.items.indices.toList() else listOf(home)
         cancelled = false
-        _job.value = ExportJob(ExportPhase.RUNNING, s.target, indices.size, fileName = series.items.getOrNull(indices[0])?.fileName ?: "")
+        d.folder = s.folder
+        _job.value = ExportJob(ExportPhase.RUNNING, s.target, indices.size, fileName = series.items.getOrNull(indices[0])?.fileName ?: "",
+            where = s.folder?.let { ExportNames.folderLabel(it) })
         if (indices.size > 1) c.launch { runSeries(s, d, indices.map { series.items[it] }) }
         else c.launch { runJob(s, d) }
         return true
+    }
+
+    /** P10h: the file's name for [item] (the [sequence]th of the job) as delivered to [ExportSettings.target] */
+    private fun deliveredName(s: ExportSettings, item: SeriesItem, sequence: Int): String {
+        val n = ExportNames.name(s.namePattern, item, sequence, s.extension)
+        return if (s.target == ExportTarget.DEVICE) n else n.substringAfterLast('/')
+    }
+
+    /** P10h: the folder picker of "this device" (the app sets it: Android's folder picker); null: not offered */
+    @Volatile var pickFolder: (() -> Unit)? = null
+
+    /** P10h: "this device"'s folder (null: Pictures/darktable) and the file name pattern; kept with the defaults */
+    fun setFolder(uri: String?) { _settings.update { it.copy(folder = uri) }; keep { it.copy(folder = uri) } }
+    fun setNamePattern(p: String) {
+        val v = p.trim().ifEmpty { ExportNames.DEFAULT_PATTERN }
+        _settings.update { it.copy(namePattern = v) }; keep { it.copy(namePattern = v) }
+    }
+    private fun keep(change: (ExportSettings) -> ExportSettings) {
+        val d = change(_defaults.value)
+        _defaults.value = d
+        defaultsFile?.let { f -> runCatching { ExportDefaults.store(f, d) } }
     }
 
     /** Stop the export: the engine stops between modules and writes nothing; a series stops there too. */
@@ -335,8 +370,9 @@ class Exports internal constructor(private val c: DarkroomController) {
         engineExport: suspend (String, app.dtandroid.engine.api.ExportOptions, (ExportProgress) -> Unit) -> Unit,
     ): Boolean {
         val share = engineShare(s.target)
-        val name = item.fileName.substringBeforeLast('.') + "." + s.extension
-        val tmp = File(d.scratch, name)
+        // P10h: the name from the pattern (it may hold subfolders: only "this device" keeps them)
+        val name = deliveredName(s, item, 1)
+        val tmp = File(d.scratch, name.substringAfterLast('/'))
         var stop = false
         try {
             d.scratch.mkdirs()
@@ -418,8 +454,8 @@ class Exports internal constructor(private val c: DarkroomController) {
                         if (item == null) continue
                         if (cancelled) break
                         _job.update { it?.copy(number = k + 1, fileName = item.fileName, step = ExportJob.STEP_PREPARING, photoFraction = 0.0) }
-                        val name = item.fileName.substringBeforeLast('.') + "." + s.extension
-                        val tmp = File(File(d.scratch, "s$k"), name)
+                        val name = deliveredName(s, item, k + 1)
+                        val tmp = File(File(d.scratch, "s$k"), name.substringAfterLast('/'))
                         var stop = false
                         try {
                             tmp.parentFile?.mkdirs()
@@ -510,8 +546,8 @@ class Exports internal constructor(private val c: DarkroomController) {
 class FolderExportDelivery(override val scratch: File, private val folder: File) : ExportDelivery {
     val finishedWith = java.util.concurrent.CopyOnWriteArrayList<Pair<ExportTarget, List<String>>>()
     override suspend fun deliver(file: File, name: String, mime: String, target: ExportTarget, item: SeriesItem, progress: (Float) -> Unit): Delivered {
-        folder.mkdirs()
         val out = File(folder, name)
+        out.parentFile?.mkdirs()
         file.copyTo(out, overwrite = true)
         return Delivered(out.path)
     }
@@ -535,6 +571,9 @@ object ExportDefaults {
         // LightPhotoLibrary depends on the photo: never a default
         ExportTarget.entries.firstOrNull { it.name == str("target") && it != ExportTarget.LPL }?.let { s = s.copy(target = it) }
         (o["high_quality"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toBooleanStrictOrNull()?.let { s = s.copy(highQuality = it) }
+        // P10h: the folder and the file name pattern
+        str("folder")?.takeIf { it.isNotEmpty() }?.let { s = s.copy(folder = it) }
+        str("name_pattern")?.takeIf { it.isNotBlank() }?.let { s = s.copy(namePattern = it) }
         return s
     }
 
@@ -548,9 +587,67 @@ object ExportDefaults {
             put("profile", kotlinx.serialization.json.JsonPrimitive(s.profile.name))
             put("target", kotlinx.serialization.json.JsonPrimitive(if (s.target == ExportTarget.LPL) ExportTarget.DEVICE.name else s.target.name))
             put("high_quality", kotlinx.serialization.json.JsonPrimitive(s.highQuality))
+            s.folder?.let { put("folder", kotlinx.serialization.json.JsonPrimitive(it)) }
+            put("name_pattern", kotlinx.serialization.json.JsonPrimitive(s.namePattern))
         }.toString()
         val tmp = java.io.File(f.path + ".tmp")
         tmp.writeText(text)
         if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
+    }
+}
+
+/**
+ * P10h: desktop's export file name (manual: "variables"; storage "file on disk": a pattern of text and variables, "/" makes
+ * folders). The phone knows: $(FILE_NAME) (the photo's name without extension), $(FILE_EXTENSION) (the photo's own
+ * extension), $(FILE_FOLDER) (the name of the photo's folder), $(VERSION) (0 for the photo's own edit), $(SEQUENCE) (the
+ * photo's number in the job, 4 digits), $(YEAR), $(MONTH), $(DAY), $(HOUR), $(MINUTE), $(SECOND) (the time of the export).
+ * An unknown variable becomes nothing, as desktop. Characters a file name cannot hold become "_"; the export's extension is
+ * added.
+ */
+object ExportNames {
+    const val DEFAULT_PATTERN = "\$(FILE_NAME)"
+    val VARIABLES = listOf("FILE_NAME", "FILE_FOLDER", "SEQUENCE", "VERSION", "YEAR", "MONTH", "DAY", "FILE_EXTENSION", "HOUR", "MINUTE", "SECOND")
+    private val VAR = Regex("""\$\(([A-Z_.]+)\)""")
+    private val BAD = Regex("""[\\:*?"<>|\u0000-\u001f]""")
+
+    /**
+     * The picked folder as people know it: Android's address `content://…/tree/primary%3ADCIM%2FExports` is "DCIM/Exports"
+     * (the phone's storage); on a memory card the card's id leads ("1A2B-3C4D/Photos").
+     */
+    fun folderLabel(uri: String): String {
+        val id = java.net.URLDecoder.decode(uri.substringAfter("/tree/").substringBefore("/document/"), "UTF-8")
+        val vol = id.substringBefore(':', "")
+        val path = id.substringAfter(':')
+        return when {
+            vol == "primary" -> path.ifEmpty { AppText.or(R.string.p10h_phone_storage, "phone storage") }
+            vol.isNotEmpty() -> if (path.isEmpty()) vol else "$vol/$path"
+            else -> id
+        }
+    }
+
+    fun name(pattern: String, item: SeriesItem, sequence: Int, extension: String,
+             now: java.time.LocalDateTime = java.time.LocalDateTime.now()): String {
+        val base = item.fileName.substringBeforeLast('.')
+        val raw = VAR.replace(pattern.ifBlank { DEFAULT_PATTERN }) { m ->
+            when (m.groupValues[1]) {
+                "FILE_NAME" -> base
+                "FILE_EXTENSION" -> item.fileName.substringAfterLast('.', "")
+                "FILE_FOLDER" -> item.rawPath.substringBeforeLast('/', "").substringAfterLast('/')
+                "VERSION" -> item.version.toString()
+                "SEQUENCE" -> "%04d".format(java.util.Locale.ROOT, sequence)
+                "YEAR" -> "%04d".format(java.util.Locale.ROOT, now.year)
+                "MONTH" -> "%02d".format(java.util.Locale.ROOT, now.monthValue)
+                "DAY" -> "%02d".format(java.util.Locale.ROOT, now.dayOfMonth)
+                "HOUR" -> "%02d".format(java.util.Locale.ROOT, now.hour)
+                "MINUTE" -> "%02d".format(java.util.Locale.ROOT, now.minute)
+                "SECOND" -> "%02d".format(java.util.Locale.ROOT, now.second)
+                else -> ""
+            }
+        }
+        // each folder part cleaned; no empty, "." or ".." parts (nothing can leave the chosen folder)
+        val parts = raw.split('/').map { BAD.replace(it, "_").trim() }.filter { it.isNotEmpty() && it != "." && it != ".." }
+        // a pattern that ends in a folder ("out/") or is empty: the photo's own name is the file
+        val all = if (parts.isEmpty() || raw.trimEnd().endsWith('/')) parts + base else parts
+        return (all.dropLast(1) + "${all.last()}.$extension").joinToString("/")
     }
 }

@@ -52,8 +52,18 @@ class P10hScreenshotTest : P8a2LighttableBase() {
         BgJob("scanning folders…"),
     )
 
+    private var shown by mutableStateOf(base)
+    private var skin by mutableStateOf(Skin.DARKTABLE)
+    private var actions by mutableStateOf(LighttableActions())
+    private var started = false
+
+    /** one composition per test (a second setContent is refused): later calls change what it shows */
     private fun show(name: String, ui: app.dtandroid.darkroom.ui.LighttableUi, a: LighttableActions = LighttableActions(), skin: Skin = Skin.DARKTABLE) {
-        compose.setContent { DtTheme(DtTokens.load(skin)) { LighttableScreen(ui, a) { _, m -> Box(m.background(DtTheme.colors.sliderTrack)) } } }
+        shown = ui; this.skin = skin; actions = a
+        if (!started) {
+            started = true
+            compose.setContent { DtTheme(DtTokens.load(this.skin)) { LighttableScreen(shown, actions) { _, m -> Box(m.background(DtTheme.colors.sliderTrack)) } } }
+        }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)
     }

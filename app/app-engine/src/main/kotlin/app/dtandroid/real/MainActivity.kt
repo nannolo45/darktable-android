@@ -69,6 +69,18 @@ class MainActivity : ComponentActivity() {
         AppLibrary.addFolder(path)
     }
 
+    /**
+     * P10h: the export's folder ("this device"): Android's folder picker; the app keeps its permission to write there, and the
+     * export settings keep the folder's address.
+     */
+    private val pickExportFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val kept = runCatching {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }.isSuccess
+        if (kept) vm.controller.exports.setFolder(uri.toString())
+    }
+
     private fun treePath(uri: Uri): String? = runCatching {
         val id = android.provider.DocumentsContract.getTreeDocumentId(uri)
         val volume = id.substringBefore(':')
@@ -267,6 +279,11 @@ class MainActivity : ComponentActivity() {
                 val ready = status as? AppEngine.Status.Ready
                 // P10h: what runs in the background, on every screen; the lighttable shows it under its own header
                 val jobs = if (ready != null) rememberBackgroundJobs(vm) else emptyList()
+                // P10h: the export screen's "choose a folder…" opens Android's folder picker of this activity
+                androidx.compose.runtime.DisposableEffect(ready != null) {
+                    if (ready != null) vm.controller.exports.pickFolder = { pickExportFolder.launch(null) }
+                    onDispose { if (ready != null) vm.controller.exports.pickFolder = null }
+                }
                 val jobsLine = ready != null && screen != Screen.GRID && screen != Screen.CRASH_LOG && jobs.isNotEmpty()
                 androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
                 if (jobsLine) app.dtandroid.darkroom.ui.JobsStrip(jobs,
