@@ -521,8 +521,8 @@ class TokenSource private constructor(private val values: Map<String, JsonPrimit
             return TokenSource(base + over.filterKeys { it in base }, unknown)
         }
 
-        /** names that hold a word, not a colour */
-        private fun isChoice(name: String) = name.startsWith("shape.")
+        /** names that hold a word, not a colour (brief P12a: the typefaces, `font.*`, too) */
+        private fun isChoice(name: String) = name.startsWith("shape.") || name.startsWith("font.")
 
         private fun tokens(json: String): Map<String, JsonPrimitive> {
             val o = try {
