@@ -9,11 +9,20 @@ def load(*names):
     for n in names:
         t.update(json.loads((D / n).read_text()))
     return t
-SETS = {  # as DtTokens.load(skin, light) layers them (Tokens.kt)
+SETS = {  # as DtTokens.load(skin, variant) layers them (Tokens.kt)
     "darktable dark": ["tokens.json"],
     "darktable light": ["tokens.json", "light-tokens.json"],
     "modern dark": ["tokens.json", "modern-tokens.json", "l1-tokens.json"],
     "modern light": ["tokens.json", "modern-tokens.json", "l1-tokens.json", "modern-light-tokens.json"],
+    # brief P12a: mid grey of the older skins, and the Sumi and Soft skins in their three variants
+    "darktable mid": ["tokens.json", "mid-tokens.json"],
+    "modern mid": ["tokens.json", "modern-tokens.json", "l1-tokens.json", "modern-mid-tokens.json"],
+    "sumi dark": ["tokens.json", "sumi-tokens.json"],
+    "sumi mid": ["tokens.json", "sumi-tokens.json", "sumi-mid-tokens.json"],
+    "sumi light": ["tokens.json", "sumi-tokens.json", "sumi-light-tokens.json"],
+    "soft dark": ["tokens.json", "modern-tokens.json", "l1-tokens.json", "soft-tokens.json"],
+    "soft mid": ["tokens.json", "modern-tokens.json", "l1-tokens.json", "soft-tokens.json", "soft-mid-tokens.json"],
+    "soft light": ["tokens.json", "modern-tokens.json", "l1-tokens.json", "soft-tokens.json", "soft-light-tokens.json"],
 }
 TEXT = ["text", "textStrong", "textBright", "textMuted", "textDim", "accent", "accentTab", "destructive"]
 SURF = ["bg", "panel", "header", "raised"]

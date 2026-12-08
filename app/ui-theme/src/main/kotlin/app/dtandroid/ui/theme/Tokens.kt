@@ -290,10 +290,18 @@ class DtShapes(t: TokenSource) {
     val sliderThumbRound = t.choice("shape.sliderThumb", SLIDER_THUMBS) == "round"
     /** `tabular`: values with tabular figures */
     val tabularValues = t.choice("shape.valueFigures", VALUE_FIGURES) == "tabular"
+    /** brief P12a: the stroke weight of the icons: `regular`, `thin` or `bold` (ui-icons draws each icon in all three) */
+    val iconWeight: String = t.choice("shape.iconWeight", ICON_WEIGHTS)
+    /** brief P12a: the typeface of body text and labels, and of titles and module names: `system` or a packed font */
+    val fontBody: String = t.choice("font.body", FONTS)
+    val fontDisplay: String = t.choice("font.display", FONTS)
 
     companion object {
         val SLIDER_THUMBS = setOf("marker", "round")
         val VALUE_FIGURES = setOf("proportional", "tabular")
+        val ICON_WEIGHTS = setOf("regular", "thin", "bold")
+        /** brief P12a: the typefaces packed into ui-theme (res/font, SIL Open Font License, see fonts/README.md) */
+        val FONTS = setOf("system", "shipporiMincho", "zenKakuGothic", "plusJakarta")
     }
 }
 
@@ -404,10 +412,14 @@ class DtTokens(source: TokenSource) {
             load(skin, false, overrideJson, loader)
 
         /** Brief P8d item 8: a skin in dark or [light] mode (the light file of the skin goes on top, before an override). */
-        fun load(skin: Skin, light: Boolean, overrideJson: String? = null, loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens {
+        fun load(skin: Skin, light: Boolean, overrideJson: String? = null, loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens =
+            load(skin, if (light) Variant.LIGHT else Variant.DARK, overrideJson, loader)
+
+        /** Brief P12a: a skin in one of its variants (the variant's file of the skin goes on top, before an override). */
+        fun load(skin: Skin, variant: Variant, overrideJson: String? = null, loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens {
             val base = loader.getResourceAsStream("dtandroid/theme/tokens.json")?.use { it.readBytes().decodeToString() }
                 ?: throw TokenException("tokens.json is not packed into the app")
-            val layers = (skin.files + if (light) listOf(skin.lightFile) else emptyList()).map { f ->
+            val layers = (skin.files + listOfNotNull(skin.variantFile(variant))).map { f ->
                 loader.getResourceAsStream("dtandroid/theme/$f")?.use { it.readBytes().decodeToString() }
                     ?: throw TokenException("$f is not packed into the app")
             } + listOfNotNull(overrideJson)
@@ -417,26 +429,45 @@ class DtTokens(source: TokenSource) {
 }
 
 /**
- * The interface skins (brief PUI2a; brief P8d item 8: two of them). [key] is the stored value of the app setting
- * `interface`, [files] the token files loaded on top of tokens.json, in order, [lightFile] the light mode's colours on top
- * of those, and [label] the name the settings screen shows. "modern" is the phone darkroom (brief PUI3a's l1 layout on
- * the modern colours); the first modern skin (panels layout, M1 colours) is gone, and its stored value opens this one.
+ * The interface skins (brief PUI2a; brief P8d item 8: two of them; brief P12a: four). [key] is the stored value of the
+ * app setting `interface`, [files] the token files loaded on top of tokens.json, in order (they are the dark variant),
+ * [lightFile] and [midFile] the light and mid-grey variants' colours on top of those, and [label] the name the settings
+ * screen shows. "modern" is the phone darkroom (brief PUI3a's l1 layout on the modern colours); the first modern skin
+ * (panels layout, M1 colours) is gone, and its stored value opens this one. Brief P12a, from round 2 of the theme
+ * mockups: "sumi" (ink on washi, thin icons, Shippori Mincho and Zen Kaku Gothic New, darktable's panels layout) and
+ * "soft" (tonal peach, large radii, bold icons, Plus Jakarta Sans, the modern phone darkroom).
  */
-enum class Skin(val key: String, val files: List<String>, val lightFile: String, val label: String) {
-    DARKTABLE("darktable", emptyList(), "light-tokens.json", "darktable"),
-    MODERN("modern", listOf("modern-tokens.json", "l1-tokens.json"), "modern-light-tokens.json", "modern");
+enum class Skin(val key: String, val files: List<String>, val lightFile: String, val midFile: String, val label: String) {
+    DARKTABLE("darktable", emptyList(), "light-tokens.json", "mid-tokens.json", "darktable"),
+    MODERN("modern", listOf("modern-tokens.json", "l1-tokens.json"), "modern-light-tokens.json", "modern-mid-tokens.json", "modern"),
+    SUMI("sumi", listOf("sumi-tokens.json"), "sumi-light-tokens.json", "sumi-mid-tokens.json", "sumi"),
+    SOFT("soft", listOf("modern-tokens.json", "l1-tokens.json", "soft-tokens.json"), "soft-light-tokens.json", "soft-mid-tokens.json", "soft");
+
+    /** brief P12a: the file of a variant on top of [files] (none: the dark variant is [files] themselves) */
+    fun variantFile(v: Variant): String? = when (v) { Variant.DARK -> null; Variant.MID -> midFile; Variant.LIGHT -> lightFile }
 
     companion object {
-        /** stored values: "darktable", "modern"; brief P8d: "l1" (the phone darkroom's first name) is modern too */
-        fun fromKey(k: String?): Skin = when (k) { "modern", "l1" -> MODERN; else -> DARKTABLE }
+        /** stored values: the keys; brief P8d: "l1" (the phone darkroom's first name) is modern too */
+        fun fromKey(k: String?): Skin = when (k) { "modern", "l1" -> MODERN; "sumi" -> SUMI; "soft" -> SOFT; else -> DARKTABLE }
     }
 }
 
-/** Brief P8d item 8: the app setting `theme`: dark (the default), light, or as the system is set. */
-enum class ThemeMode(val key: String, val label: String) {
-    DARK("dark", "dark"), LIGHT("light", "light"), SYSTEM("system", "follow system");
+/** Brief P12a: the three variants every skin has: dark, mid grey (the interface around the photo in middle grey), light. */
+enum class Variant { DARK, MID, LIGHT }
 
-    fun light(systemDark: Boolean): Boolean = this == LIGHT || (this == SYSTEM && !systemDark)
+/**
+ * Brief P8d item 8: the app setting `theme`: dark (the default), light, or as the system is set; brief P12a: mid grey.
+ * Follow system picks dark or light (Android has no mid-grey mode).
+ */
+enum class ThemeMode(val key: String, val label: String) {
+    DARK("dark", "dark"), MID("mid", "mid grey"), LIGHT("light", "light"), SYSTEM("system", "follow system");
+
+    fun variant(systemDark: Boolean): Variant = when (this) {
+        DARK -> Variant.DARK; MID -> Variant.MID; LIGHT -> Variant.LIGHT
+        SYSTEM -> if (systemDark) Variant.DARK else Variant.LIGHT
+    }
+
+    fun light(systemDark: Boolean): Boolean = variant(systemDark) == Variant.LIGHT
 
     companion object {
         fun fromKey(k: String?): ThemeMode = entries.firstOrNull { it.key == k } ?: DARK

@@ -6,15 +6,31 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.PlatformTextStyle
 
-/** Text styles built from the tokens (system font, Roboto on Android). */
+/**
+ * Brief P12a: the typefaces a skin can name (tokens `font.body`, `font.display`): `system` (Roboto on Android) or one
+ * packed in res/font (Latin subsets of OFL fonts, see fonts/README.md).
+ */
+fun dtFontFamily(key: String): FontFamily = when (key) {
+    "shipporiMincho" -> FontFamily(Font(R.font.shippori_mincho_400, FontWeight.Normal), Font(R.font.shippori_mincho_500, FontWeight.Medium))
+    "zenKakuGothic" -> FontFamily(Font(R.font.zen_kaku_gothic_new_400, FontWeight.Normal), Font(R.font.zen_kaku_gothic_new_500, FontWeight.Medium))
+    "plusJakarta" -> FontFamily(Font(R.font.plus_jakarta_sans_400, FontWeight.Normal), Font(R.font.plus_jakarta_sans_600, FontWeight.SemiBold),
+        Font(R.font.plus_jakarta_sans_800, FontWeight.ExtraBold))
+    else -> FontFamily.Default
+}
+
+/** Text styles built from the tokens (brief P12a: in the skin's typefaces; system font, Roboto on Android, by default). */
 class DtTextStyles(t: DtTokens) {
-    private fun base(size: androidx.compose.ui.unit.TextUnit) = TextStyle(
-        fontFamily = FontFamily.Default,
+    private val bodyFamily = dtFontFamily(t.shapes.fontBody)
+    private val displayFamily = dtFontFamily(t.shapes.fontDisplay)
+
+    private fun base(size: androidx.compose.ui.unit.TextUnit, family: FontFamily = bodyFamily) = TextStyle(
+        fontFamily = family,
         fontSize = size,
         platformStyle = PlatformTextStyle(includeFontPadding = false),
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
@@ -30,13 +46,13 @@ class DtTextStyles(t: DtTokens) {
     /** brief P8k: an alias of [small] (the scale has no smaller size) */
     val tiny = base(t.text.tiny)
     /** top bars (screen titles, the photo's name) and sheet titles: `type.title`, medium weight */
-    val title = base(t.text.title).copy(fontWeight = FontWeight.Medium)
+    val title = base(t.text.title, displayFamily).copy(fontWeight = FontWeight.Medium)
     /** brief P8k: a subheading inside a sheet, a panel or a settings group: label size, medium weight */
     val subheading = label.copy(fontWeight = FontWeight.Medium)
     /** history step numbers */
     val number = label.copy(fontFamily = FontFamily.Monospace)
     /** module names in the module headers (brief PUI2a: its own size token) */
-    val moduleName = base(t.text.moduleName)
+    val moduleName = base(t.text.moduleName, displayFamily)
     /** slider values: tabular figures when the skin asks for them (brief PUI2a) */
     val value = if (t.shapes.tabularValues) label.copy(fontFeatureSettings = "tnum") else label
 }
@@ -49,6 +65,8 @@ private val LocalDtTextStyles = staticCompositionLocalOf<DtTextStyles> { error("
 fun DtTheme(tokens: DtTokens, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalDtTokens provides tokens,
+        // brief P12a: the skin's icon weight for every DtIconImage inside
+        app.dtandroid.ui.icons.LocalDtIconWeight provides app.dtandroid.ui.icons.IconWeight.fromKey(tokens.shapes.iconWeight),
         LocalDtTextStyles provides DtTextStyles(tokens),
         content = content,
     )
