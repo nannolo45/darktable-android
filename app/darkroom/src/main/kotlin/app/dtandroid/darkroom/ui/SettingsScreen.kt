@@ -119,12 +119,12 @@ class SettingsActions(
 
 /** The groups of the settings page, in order (brief P8a). */
 enum class SettingsGroup(val label: String) {
-    INTERFACE("interface"), LIBRARY("library"), LPL("LightPhotoLibrary"), PROCESSING("darkroom & processing"),
+    INTERFACE("interface"), GESTURES("gestures"), LIBRARY("library"), LPL("LightPhotoLibrary"), PROCESSING("darkroom & processing"),
     EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), AI("AI"), ABOUT("about");
 
     /** the group's name in the language in use (the English [label] stays what the tests and descriptions use) */
     fun text(): String = AppText.get(when (this) {
-        INTERFACE -> R.string.group_interface; LIBRARY -> R.string.group_library; LPL -> R.string.group_lpl
+        INTERFACE -> R.string.group_interface; GESTURES -> R.string.group_gestures; LIBRARY -> R.string.group_library; LPL -> R.string.group_lpl
         PROCESSING -> R.string.group_processing; EXPORT -> R.string.group_export; STYLES -> R.string.group_styles
         STORAGE -> R.string.group_storage; ADDONS -> R.string.group_addons; AI -> R.string.group_ai; ABOUT -> R.string.group_about
     })
@@ -158,6 +158,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                     if (isOpen) Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2)) {
                         when (g) {
                             SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions) { list = it }
+                            SettingsGroup.GESTURES -> GesturesGroup(ui, actions) { list = it }
                             SettingsGroup.LIBRARY -> LibraryGroup(ui, actions) { list = it }
                             SettingsGroup.LPL -> LplGroup(ui, actions)
                             SettingsGroup.PROCESSING -> ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
@@ -218,6 +219,35 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
         }
     }
     Note(stringResource(R.string.settings_long_press_note))
+}
+
+/**
+ * Brief P11a: settings › gestures: per view, each gesture with what it does; a tap opens the list of that view's actions
+ * ("nothing" first). Only changed gestures are stored ([app.dtandroid.darkroom.Gestures]).
+ */
+@Composable
+private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
+    val g = ui.prefs.gestures
+    for (view in app.dtandroid.darkroom.NavView.entries) {
+        SubHeading(view.text())
+        Column(Modifier.padding(horizontal = DtTheme.space.page)) {
+            val actions = app.dtandroid.darkroom.NavAction.of(view)
+            for (gesture in app.dtandroid.darkroom.NavGesture.of(view)) {
+                val now = g.action(view, gesture)
+                val title = gesture.text()
+                ListControl(title, now.text(view), true) {
+                    choose(SettingsList("${view.text()} · $title", actions.map { it.text(view) }, actions.indexOf(now)) { i ->
+                        a.onPrefs { it.copy(gestures = it.gestures.set(view, gesture, actions[i])) }
+                    })
+                }
+            }
+        }
+    }
+    Note(stringResource(R.string.gestures_note))
+    Buttons {
+        DtTextButton(stringResource(R.string.gestures_reset), { a.onPrefs { it.copy(gestures = app.dtandroid.darkroom.Gestures()) } },
+            enabled = g.chosen.isNotEmpty())
+    }
 }
 
 @Composable

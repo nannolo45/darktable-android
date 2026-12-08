@@ -149,7 +149,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) },
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
-            onBack = { vm.openGrid() },
+            onBack = { vm.closeSettings() },
             onPrefs = { change -> tryStore { AppHost.settings.update(change) } },
             onLayouts = { vm.openLayouts() },
             onAddFolder = onAddFolder,

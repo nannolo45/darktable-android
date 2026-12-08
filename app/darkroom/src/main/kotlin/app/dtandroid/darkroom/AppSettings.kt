@@ -50,6 +50,8 @@ data class AppPrefs(
     val aiMobileData: Boolean = false,
     /** brief P9m: the language of the app (and of darktable's own text): the phone's, or one chosen here; default: the phone's */
     val language: AppLanguage = AppLanguage.SYSTEM,
+    /** brief P11a: settings › gestures: what each navigation gesture does in the lighttable and the darkroom */
+    val gestures: Gestures = Gestures(),
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -141,6 +143,9 @@ class AppSettings(private val file: File?) {
             aiEnabled = bool("ai_enabled", false),
             aiMobileData = bool("ai_mobile_data", false),
             language = AppLanguage.fromKey(str("language")),
+            gestures = (o["gestures"] as? JsonObject)?.let { g ->
+                Gestures.fromStored(g.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { k to it } }.toMap())
+            } ?: Gestures(),
         )
     }
 
@@ -179,6 +184,7 @@ class AppSettings(private val file: File?) {
                 put("ai_enabled", v.aiEnabled)
                 put("ai_mobile_data", v.aiMobileData)
                 put("language", v.language.key)
+                put("gestures", buildJsonObject { for ((k, a) in v.gestures.stored()) put(k, a) })
             }.toString())
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }
         }

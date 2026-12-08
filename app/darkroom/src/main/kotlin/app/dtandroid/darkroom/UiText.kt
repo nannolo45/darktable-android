@@ -29,3 +29,27 @@ fun ExportTarget.text(): String = AppText.get(when (this) { ExportTarget.DEVICE 
 fun ExportTarget.noteText(): String = AppText.get(when (this) { ExportTarget.DEVICE -> R.string.target_device_note; ExportTarget.SHARE -> R.string.target_share_note; ExportTarget.LPL -> R.string.target_lpl_note })
 
 fun ExportSize.text(): String = AppText.get(when (this) { ExportSize.ORIGINAL -> R.string.size_original; ExportSize.E2048 -> R.string.size_2048; ExportSize.E3840 -> R.string.size_3840 })
+
+/** brief P11a: settings › gestures */
+fun NavView.text(): String = AppText.get(when (this) { NavView.LIGHTTABLE -> R.string.gesture_view_lighttable; NavView.DARKROOM -> R.string.gesture_view_darkroom })
+
+fun NavGesture.text(): String = AppText.get(when (this) {
+    NavGesture.EDGE_LEFT -> R.string.gesture_edge_left; NavGesture.EDGE_RIGHT -> R.string.gesture_edge_right
+    NavGesture.SWIPE_LEFT -> R.string.gesture_swipe_left; NavGesture.SWIPE_RIGHT -> R.string.gesture_swipe_right
+    NavGesture.TWO_LEFT -> R.string.gesture_two_left; NavGesture.TWO_RIGHT -> R.string.gesture_two_right
+    NavGesture.TWO_UP -> R.string.gesture_two_up; NavGesture.TWO_DOWN -> R.string.gesture_two_down
+    NavGesture.TWO_TAP -> R.string.gesture_two_tap
+})
+
+/** an action's words in [view] ("switch view" is "open the darkroom" in the lighttable, "back to the lighttable" in the darkroom) */
+fun NavAction.text(view: NavView): String = AppText.get(when (this) {
+    NavAction.NONE -> R.string.gaction_none
+    NavAction.LEFT_PANEL -> R.string.gaction_left_panel; NavAction.RIGHT_PANEL -> R.string.gaction_right_panel
+    NavAction.SWITCH_VIEW -> if (view == NavView.LIGHTTABLE) R.string.gaction_to_darkroom else R.string.gaction_to_lighttable
+    NavAction.SETTINGS -> R.string.gaction_settings
+    NavAction.SELECT_ALL -> R.string.gaction_select_all; NavAction.SELECT_NONE -> R.string.gaction_select_none
+    NavAction.GRID_LIST -> R.string.gaction_grid_list
+    NavAction.NEXT_PHOTO -> R.string.gaction_next_photo; NavAction.PREVIOUS_PHOTO -> R.string.gaction_previous_photo
+    NavAction.UNDO -> R.string.gaction_undo; NavAction.REDO -> R.string.gaction_redo
+    NavAction.FILMSTRIP -> R.string.gaction_filmstrip
+})

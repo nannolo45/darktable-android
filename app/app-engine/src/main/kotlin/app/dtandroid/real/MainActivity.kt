@@ -233,6 +233,14 @@ class MainActivity : ComponentActivity() {
             HostAction(getString(R.string.aij_menu_raw), shown = { aiOffered(AiJobs.Kind.RAW_DENOISE) }) { neuralCurrent(AiJobs.Kind.RAW_DENOISE) },
             HostAction(getString(R.string.aij_menu_denoise), shown = { aiOffered(AiJobs.Kind.DENOISE) }) { neuralCurrent(AiJobs.Kind.DENOISE) },
         )
+        // brief P11a: the darkroom's gestures that leave it: back to the lighttable, settings
+        vm.controller.onNavAction = { a ->
+            when (a) {
+                app.dtandroid.darkroom.NavAction.SWITCH_VIEW -> if (vm.screen.value == Screen.DARKROOM) vm.leaveDarkroom()
+                app.dtandroid.darkroom.NavAction.SETTINGS -> if (vm.screen.value == Screen.DARKROOM) vm.openSettings()
+                else -> {}
+            }
+        }
         if (savedInstanceState == null) handle(intent)
         // brief P8a: the library index; its folders are checked for new photos when the setting is on
         if (savedInstanceState == null) AppLibrary.onAppOpen()
@@ -246,6 +254,8 @@ class MainActivity : ComponentActivity() {
             // brief P8d item 8: light or dark mode of the skin (follow system reads the system's night mode)
             val prefs by AppHost.settings.values.collectAsState()
             val light = prefs.theme.light(systemDark = androidx.compose.foundation.isSystemInDarkTheme())
+            // brief P11a: the darkroom's photo reads settings › gestures from its controller
+            androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures }
             val tokens = remember(skin, light) { DtTokens.load(skin, light) }
             DtTheme(tokens) {
                 val status by AppEngine.status.collectAsState()
@@ -293,7 +303,7 @@ class MainActivity : ComponentActivity() {
                 // brief P3b: a page of the presets or styles sheet goes back to its list first
                 else if (vm.controller.state.value.overlay != null) { if (!vm.controller.stylesPresets.back()) vm.controller.setOverlay(null) }
                 else vm.leaveDarkroom()
-            Screen.SETTINGS -> if (!Processing.ui.value.busy) vm.openGrid()
+            Screen.SETTINGS -> if (!Processing.ui.value.busy) vm.closeSettings()
             Screen.LAYOUTS -> vm.closeLayouts()
             Screen.CRASH_LOG -> vm.show(Screen.SETTINGS)
             Screen.SERVER -> vm.show(vm.lpl.serverReturn)
