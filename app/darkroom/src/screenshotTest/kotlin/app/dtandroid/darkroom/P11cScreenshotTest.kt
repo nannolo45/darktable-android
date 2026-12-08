@@ -98,13 +98,20 @@ class P11cScreenshotTest : P8a2LighttableBase() {
 
     @Test fun gesturesGroupedByPlace() {
         page(SettingsCategory.TOUCH, "phone-p11c-04-settings-gestures")
-        compose.onNodeWithText("lighttable · top bar").performScrollTo().assertExists()
-        compose.onNodeWithText("lighttable · screen edges").performScrollTo().assertExists()
-        compose.onNodeWithText("darkroom · on the photo").performScrollTo().assertExists()
+        // brief P11d: one tab per view, and one for closing panels and reset
+        compose.onNodeWithText("top bar").performScrollTo().assertExists()
+        compose.onNodeWithText("screen edges").performScrollTo().assertExists()
         compose.onNodeWithText("swipe in from the left").performScrollTo().assertExists()
+        compose.onNodeWithText("on the photo").assertDoesNotExist()
+        compose.onNodeWithContentDescription("gestures tab darkroom").performClick()
+        compose.onNodeWithText("on the photo").performScrollTo().assertExists()
+        compose.onNodeWithText("screen edges").assertDoesNotExist()
+        capture("phone-p11d-01-settings-gestures-darkroom")
+        compose.onNodeWithContentDescription("gestures tab closing").performClick()
         compose.onNodeWithText("closing panels").performScrollTo().assertExists()
         compose.onNodeWithText("reset gestures to defaults").performScrollTo().assertExists()
-        capture("phone-p11c-05-settings-gestures-end")
+        capture("phone-p11d-02-settings-gestures-closing")
+        compose.assertNoCutOff(outDir, "phone-p11d-02-settings-gestures-closing")
     }
 
     @Test fun lookPage() = page(SettingsCategory.LOOK, "phone-p11c-06-settings-look")

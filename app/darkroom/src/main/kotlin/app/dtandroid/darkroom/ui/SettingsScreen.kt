@@ -254,8 +254,9 @@ private fun GroupHeader(text: String, label: String, open: Boolean, onToggle: ()
 
 /** Brief P11c: a setting chosen from a list: a row with the value under the name; a tap opens the list. */
 @Composable
-private fun ChoiceRow(title: String, value: String, entries: List<String>, chosen: Int, choose: (SettingsList) -> Unit, pick: (Int) -> Unit) =
-    DtSettingRow(title, value, { choose(SettingsList(title, entries, chosen, pick)) })
+private fun ChoiceRow(title: String, value: String, entries: List<String>, chosen: Int, choose: (SettingsList) -> Unit, inline: Boolean = false,
+                      pick: (Int) -> Unit) =
+    DtSettingRow(title, value, { choose(SettingsList(title, entries, chosen, pick)) }, inline = inline)
 
 @Composable
 private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
@@ -294,7 +295,7 @@ private fun areaOf(g: app.dtandroid.darkroom.NavGesture): GestureArea = when (g.
 }
 
 @Composable
-private fun areaText(view: app.dtandroid.darkroom.NavView, area: GestureArea): String = view.text() + " · " + stringResource(when (area) {
+private fun areaText(area: GestureArea): String = stringResource(when (area) {
     GestureArea.PHOTO -> R.string.gsec_photo; GestureArea.EDGES -> R.string.gsec_edges; GestureArea.TOP -> R.string.gsec_top_bar
     GestureArea.BOTTOM -> R.string.gsec_bottom_bar; GestureArea.TWO -> R.string.gsec_two
 })
@@ -319,43 +320,55 @@ private fun shortText(g: app.dtandroid.darkroom.NavGesture): String = stringReso
 @Composable
 private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
     val g = ui.prefs.gestures
-    for (view in app.dtandroid.darkroom.NavView.entries) {
-        // brief P11b: the lighttable's long press moved here from interface (brief P8i item 2)
-        if (view == app.dtandroid.darkroom.NavView.LIGHTTABLE) {
-            DtSection(view.text() + " · " + stringResource(R.string.gsec_touch_photo), stringResource(R.string.settings_long_press_note)) {
-                val lp = app.dtandroid.darkroom.LongPressAction.entries
-                ChoiceRow(stringResource(R.string.settings_long_press), ui.prefs.longPress.text(), lp.map { it.text() }, lp.indexOf(ui.prefs.longPress), choose) { i ->
-                    a.onPrefs { it.copy(longPress = lp[i]) }
-                }
+    // brief P11d (owner: "split these into tabs"): lighttable, darkroom, and closing & reset, one at a time
+    var tab by rememberSaveable { mutableStateOf(0) }
+    val views = app.dtandroid.darkroom.NavView.entries
+    val tabs = views.map { it.text() } + stringResource(R.string.gtab_closing)
+    val keys = views.map { it.key } + "closing"
+    DtTabRow(tabs.indices.toList(), tab, { tab = it }, DtTheme.sizes.button,
+        Modifier.padding(horizontal = DtTheme.space.page)) { i, sel ->
+        DtText(tabs[i], DtTheme.type.label, activeTabText(sel, DtTheme.colors.text),
+            Modifier.semantics { contentDescription = "gestures tab ${keys[i]}" }, maxLines = 2)
+    }
+    val view = views.getOrNull(tab)
+    if (view == null) {
+        // brief P11b: which swipe closes a panel a swipe opened
+        DtSection(stringResource(R.string.gsec_closing), stringResource(R.string.gestures_close_note)) {
+            val modes = app.dtandroid.darkroom.PanelClose.entries
+            ChoiceRow(stringResource(R.string.gestures_close), g.close.text(), modes.map { it.text() }, modes.indexOf(g.close), choose) { i ->
+                a.onPrefs { it.copy(gestures = it.gestures.copy(close = modes[i])) }
             }
         }
-        val actions = app.dtandroid.darkroom.NavAction.of(view)
-        val byArea = app.dtandroid.darkroom.NavGesture.of(view).groupBy { areaOf(it) }
-        for (area in GestureArea.entries) {
-            val gestures = byArea[area] ?: continue
-            DtSection(areaText(view, area)) {
-                for (gesture in gestures) {
-                    val now = g.action(view, gesture)
-                    val title = gesture.text()
-                    DtSettingRow(shortText(gesture), now.text(view), {
-                        choose(SettingsList("${view.text()} · $title", actions.map { it.text(view) }, actions.indexOf(now)) { i ->
-                            a.onPrefs { it.copy(gestures = it.gestures.set(view, gesture, actions[i])) }
-                        })
+        DtSection(null, stringResource(R.string.gestures_note)) {
+            DtSettingRow(stringResource(R.string.gestures_reset), onClick = { a.onPrefs { it.copy(gestures = app.dtandroid.darkroom.Gestures()) } },
+                enabled = g != app.dtandroid.darkroom.Gestures())
+        }
+        return
+    }
+    // brief P11b: the lighttable's long press moved here from interface (brief P8i item 2)
+    if (view == app.dtandroid.darkroom.NavView.LIGHTTABLE) {
+        DtSection(stringResource(R.string.gsec_touch_photo), stringResource(R.string.settings_long_press_note)) {
+            val lp = app.dtandroid.darkroom.LongPressAction.entries
+            ChoiceRow(stringResource(R.string.settings_long_press), ui.prefs.longPress.text(), lp.map { it.text() }, lp.indexOf(ui.prefs.longPress), choose, inline = true) { i ->
+                a.onPrefs { it.copy(longPress = lp[i]) }
+            }
+        }
+    }
+    val actions = app.dtandroid.darkroom.NavAction.of(view)
+    val byArea = app.dtandroid.darkroom.NavGesture.of(view).groupBy { areaOf(it) }
+    for (area in GestureArea.entries) {
+        val gestures = byArea[area] ?: continue
+        DtSection(areaText(area)) {
+            for (gesture in gestures) {
+                val now = g.action(view, gesture)
+                val title = gesture.text()
+                DtSettingRow(shortText(gesture), now.text(view), {
+                    choose(SettingsList("${view.text()} · $title", actions.map { it.text(view) }, actions.indexOf(now)) { i ->
+                        a.onPrefs { it.copy(gestures = it.gestures.set(view, gesture, actions[i])) }
                     })
-                }
+                }, inline = true)
             }
         }
-    }
-    // brief P11b: which swipe closes a panel a swipe opened
-    DtSection(stringResource(R.string.gsec_closing), stringResource(R.string.gestures_close_note)) {
-        val modes = app.dtandroid.darkroom.PanelClose.entries
-        ChoiceRow(stringResource(R.string.gestures_close), g.close.text(), modes.map { it.text() }, modes.indexOf(g.close), choose) { i ->
-            a.onPrefs { it.copy(gestures = it.gestures.copy(close = modes[i])) }
-        }
-    }
-    DtSection(null, stringResource(R.string.gestures_note)) {
-        DtSettingRow(stringResource(R.string.gestures_reset), onClick = { a.onPrefs { it.copy(gestures = app.dtandroid.darkroom.Gestures()) } },
-            enabled = g != app.dtandroid.darkroom.Gestures())
     }
 }
 
