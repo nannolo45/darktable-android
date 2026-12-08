@@ -56,42 +56,38 @@ fun ProcessingSettings(
     onGpuForce: () -> Unit = {},
 ) {
     var confirmForce by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth()) {
-            Heading(stringResource(R.string.proc_gpu))
-            Row(Modifier.padding(horizontal = DtTheme.space.page).semantics { contentDescription = "gpu ${if (ui.gpu) "on" else "off"}" },
+    // brief P11c: two sections in the settings' card style; the on/off and memory choices stay buttons (one tap each)
+    DtSection(stringResource(R.string.proc_gpu), stringResource(R.string.proc_gpu_note)) {
+        DtSectionBody {
+            Row(Modifier.padding(horizontal = DtTheme.space.s3).semantics { contentDescription = "gpu ${if (ui.gpu) "on" else "off"}" },
                 horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                 DtTextButton(stringResource(R.string.proc_off), { onGpu(false) }, selected = !ui.gpu, enabled = !ui.busy)
                 DtTextButton(stringResource(R.string.proc_on), { onGpu(true) }, selected = ui.gpu, enabled = !ui.busy)
             }
-            Note(stringResource(R.string.proc_gpu_note))
             ui.gpuBusy?.let { Line("$it…", Modifier.semantics { contentDescription = "gpu busy" }) }
             ui.gpuNote?.let { Line(it, Modifier.semantics { contentDescription = "gpu note" }) }
             // brief P4e: a GPU slower than the CPU stays off unless the user confirms twice
-            if (ui.gpuSlower != null && !ui.gpu) {
-                if (!confirmForce) Row(Modifier.padding(horizontal = DtTheme.space.page)) {
-                    DtTextButton(stringResource(R.string.proc_gpu_anyway), { confirmForce = true }, enabled = !ui.busy)
-                } else {
-                    Line(stringResource(R.string.proc_gpu_slow),
-                        Modifier.semantics { contentDescription = "gpu force confirm" })
-                    Row(Modifier.padding(horizontal = DtTheme.space.page), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-                        DtTextButton(stringResource(R.string.proc_gpu_yes), { confirmForce = false; onGpuForce() }, enabled = !ui.busy)
-                        DtTextButton(stringResource(R.string.proc_cancel), { confirmForce = false }, enabled = !ui.busy)
-                    }
+            if (ui.gpuSlower != null && !ui.gpu && confirmForce) {
+                Line(stringResource(R.string.proc_gpu_slow), Modifier.semantics { contentDescription = "gpu force confirm" })
+                Row(Modifier.padding(horizontal = DtTheme.space.s3), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+                    DtTextButton(stringResource(R.string.proc_gpu_yes), { confirmForce = false; onGpuForce() }, enabled = !ui.busy)
+                    DtTextButton(stringResource(R.string.proc_cancel), { confirmForce = false }, enabled = !ui.busy)
                 }
             }
-            Row(Modifier.padding(horizontal = DtTheme.space.page)) {
-                DtTextButton(stringResource(R.string.proc_copy_gpu), onCopyGpu, enabled = ui.gpuDetails != null && !ui.busy)
-            }
-
-            Heading(stringResource(R.string.proc_memory))
-            Row(Modifier.padding(horizontal = DtTheme.space.page), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        }
+        if (ui.gpuSlower != null && !ui.gpu && !confirmForce)
+            DtSettingRow(stringResource(R.string.proc_gpu_anyway), onClick = { confirmForce = true }, enabled = !ui.busy)
+        DtSettingRow(stringResource(R.string.proc_copy_gpu), onClick = onCopyGpu, enabled = ui.gpuDetails != null && !ui.busy)
+    }
+    DtSection(stringResource(R.string.proc_memory), stringResource(R.string.proc_memory_note)) {
+        DtSectionBody {
+            Row(Modifier.padding(horizontal = DtTheme.space.s3), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                 for (ch in listOf(ProcessingResources.Choice.LESS, ProcessingResources.Choice.NORMAL, ProcessingResources.Choice.MORE))
                     DtTextButton(stringResource(when (ch) { ProcessingResources.Choice.LESS -> R.string.proc_less; ProcessingResources.Choice.MORE -> R.string.proc_more; ProcessingResources.Choice.NORMAL -> R.string.proc_normal }), { onMemory(ch) }, selected = ch == ui.memory, enabled = !ui.busy)
             }
-            Note(stringResource(R.string.proc_memory_note))
             ui.memoryNow?.let { Line(stringResource(R.string.proc_now, it)) }
             if (ui.memoryPending) Line(stringResource(R.string.proc_pending), Modifier.semantics { contentDescription = "memory pending" })
-
+        }
     }
 }
 
@@ -107,5 +103,5 @@ private fun Note(text: String) = DtNote(text, Modifier.padding(horizontal = DtTh
 @Composable
 private fun Line(text: String, modifier: Modifier = Modifier) {
     DtText(text, DtTheme.type.small, DtTheme.colors.text,
-        modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair), maxLines = 8)
+        modifier.fillMaxWidth().padding(horizontal = DtTheme.space.s3, vertical = DtTheme.space.hair), maxLines = 8)
 }

@@ -189,7 +189,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                 DtTopBarTitle(page?.text() ?: stringResource(R.string.settings_title), if (page != null) stringResource(R.string.settings_title) else null)
             }
             Divider()
-            ui.message?.let { Line(it, Modifier.semantics { contentDescription = "settings message" }) }
+            ui.message?.let { Line(it, Modifier.padding(vertical = DtTheme.space.s1).semantics { contentDescription = "settings message" }) }
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)) {
                 when {
                     initiallyOpen != null -> {
@@ -201,20 +201,15 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                             if (isOpen) GroupBody(g, ui, actions, bridge, { list = it }) { nav.page = SettingsCategory.CONNECT; open = open + SettingsGroup.LPL.name }
                         }
                     }
-                    page == null -> {
+                    page == null -> DtSection(null) {
                         for (cat in SettingsCategory.entries) {
                             if (cat.groups.none { shown(it) }) continue
                             CategoryRow(cat) { nav.page = cat }
                         }
-                        Note(stringResource(R.string.settings_home_note))
                     }
                     else -> {
-                        val groups = page.groups.filter { shown(it) }
-                        for (g in groups) {
-                            // one group: the page's title says it; more: each under its own band
-                            if (groups.size > 1) { DtSubHeading(g.text(), Modifier.padding(horizontal = DtTheme.space.page).semantics { contentDescription = "group ${g.label}" }); Divider() }
-                            GroupBody(g, ui, actions, bridge, { list = it }) { nav.page = SettingsCategory.CONNECT }
-                        }
+                        // brief P11c: each group is one or more titled sections, so a page needs no band of its own
+                        for (g in page.groups.filter { shown(it) }) GroupBody(g, ui, actions, bridge, { list = it }) { nav.page = SettingsCategory.CONNECT }
                     }
                 }
             }
@@ -230,7 +225,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
 /** One group's settings. [openLpl]: add-ons' "bridge settings…" (LightPhotoLibrary's settings). */
 @Composable
 private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions, bridge: Boolean, choose: (SettingsList) -> Unit, openLpl: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2)) {
+    Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s1, bottom = DtTheme.space.s2)) {
         when (g) {
             SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions, choose)
             SettingsGroup.GESTURES -> GesturesGroup(ui, actions, choose)
@@ -241,109 +236,124 @@ private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions
             SettingsGroup.STYLES -> StylesGroup(actions)
             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
             SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge, openLpl)
-            SettingsGroup.AI -> ui.ai?.let { AiSettingsGroup(it, actions.ai) }
+            SettingsGroup.AI -> ui.ai?.let { ai -> DtSection(null) { DtSectionBody { AiSettingsGroup(ai, actions.ai) } } }
             SettingsGroup.ABOUT -> AboutGroup(ui, actions)
         }
     }
 }
 
-/** Brief P11b: a category of the home page: its icon (accent), name, a muted line of what is in it, and a chevron. */
+/** Brief P11c: the home page: one card of categories, each with its icon, name and what is in it. */
 @Composable
-private fun CategoryRow(cat: SettingsCategory, onOpen: () -> Unit) {
-    val c = DtTheme.colors
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)
-            .semantics { contentDescription = "settings ${cat.key}" }
-            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
-    ) {
-        DtIconImage(cat.icon, null, c.accent, DtTheme.sizes.iconLarge)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
-            DtText(cat.text(), DtTheme.type.label, c.textStrong, maxLines = 2)
-            DtText(cat.summary(), DtTheme.type.small, c.textMuted, maxLines = 2)
-        }
-        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.rotate(-90f))
-    }
-    Divider()
-}
+private fun CategoryRow(cat: SettingsCategory, onOpen: () -> Unit) =
+    DtSettingRow(cat.text(), onClick = onOpen, sub = cat.summary(), icon = cat.icon, description = "settings ${cat.key}")
 
 /** brief P8d item 10: the shared section header (accent while open) */
 @Composable
 private fun GroupHeader(text: String, label: String, open: Boolean, onToggle: () -> Unit) =
     DtSectionHeader(text, open, "group $label ${if (open) "open" else "closed"}", onToggle)
 
+/** Brief P11c: a setting chosen from a list: a row with the value under the name; a tap opens the list. */
+@Composable
+private fun ChoiceRow(title: String, value: String, entries: List<String>, chosen: Int, choose: (SettingsList) -> Unit, pick: (Int) -> Unit) =
+    DtSettingRow(title, value, { choose(SettingsList(title, entries, chosen, pick)) })
+
 @Composable
 private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
-    SubHeading(stringResource(R.string.settings_look))
-    SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } })
-    Note(stringResource(R.string.settings_look_note))
+    DtSection(stringResource(R.string.settings_look), stringResource(R.string.settings_look_note)) {
+        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }) }
+    }
     // brief P8d item 8: light or dark, for either look
-    SubHeading(stringResource(R.string.settings_theme))
-    ThemeChooser(ui.prefs.theme) { m -> a.onPrefs { it.copy(theme = m) } }
+    DtSection(stringResource(R.string.settings_theme)) {
+        DtSectionBody { ThemeChooser(ui.prefs.theme) { m -> a.onPrefs { it.copy(theme = m) } } }
+    }
     // brief P9m: the language of the app and of darktable's own text
-    SubHeading(stringResource(R.string.settings_language))
-    LanguageChooser(ui.prefs.language, a.onLanguage)
-    Note(stringResource(R.string.settings_language_note))
+    DtSection(stringResource(R.string.settings_language), stringResource(R.string.settings_language_note)) {
+        DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
+    }
     // brief P8b: the modern darkroom's bottom bar
     if (ui.prefs.skin == app.dtandroid.ui.theme.Skin.MODERN && ui.l1 != null) {
-        SubHeading(stringResource(R.string.settings_bottom_bar))
-        app.dtandroid.darkroom.ui.l1.L1BarSettings(ui.l1, a.onL1)
+        DtSection(stringResource(R.string.settings_bottom_bar)) {
+            DtSectionBody { app.dtandroid.darkroom.ui.l1.L1BarSettings(ui.l1, a.onL1) }
+        }
     }
-    SubHeading(stringResource(R.string.settings_module_layout))
-    Buttons { DtTextButton(stringResource(R.string.settings_manage_layouts), a.onLayouts) }
-    Note(stringResource(R.string.settings_layouts_note))
-    SubHeading(stringResource(R.string.settings_start_view))
-    Line(stringResource(R.string.settings_last_collection))
+    DtSection(stringResource(R.string.settings_module_layout), stringResource(R.string.settings_layouts_note)) {
+        DtSettingRow(stringResource(R.string.settings_manage_layouts), onClick = a.onLayouts)
+    }
+    DtSection(stringResource(R.string.settings_lighttable)) {
+        DtSettingRow(stringResource(R.string.settings_start_view), stringResource(R.string.settings_last_collection))
+    }
 }
 
+/** Brief P11c: where a gesture is made, the sections of settings › gestures. */
+private enum class GestureArea { PHOTO, EDGES, TOP, BOTTOM, TWO }
+
+private fun areaOf(g: app.dtandroid.darkroom.NavGesture): GestureArea = when (g.name.substringBefore('_')) {
+    "EDGE" -> GestureArea.EDGES; "TOP" -> GestureArea.TOP; "BOTTOM" -> GestureArea.BOTTOM; "TWO" -> GestureArea.TWO
+    else -> GestureArea.PHOTO
+}
+
+@Composable
+private fun areaText(view: app.dtandroid.darkroom.NavView, area: GestureArea): String = view.text() + " · " + stringResource(when (area) {
+    GestureArea.PHOTO -> R.string.gsec_photo; GestureArea.EDGES -> R.string.gsec_edges; GestureArea.TOP -> R.string.gsec_top_bar
+    GestureArea.BOTTOM -> R.string.gsec_bottom_bar; GestureArea.TWO -> R.string.gsec_two
+})
+
+/** the gesture's short name inside its section (the section says where): "swipe left", "from the left edge", "tap" */
+@Composable
+private fun shortText(g: app.dtandroid.darkroom.NavGesture): String = stringResource(when {
+    g.name == "EDGE_LEFT" -> R.string.gshort_from_left
+    g.name == "EDGE_RIGHT" -> R.string.gshort_from_right
+    g.name.endsWith("TAP") -> R.string.gshort_tap
+    else -> when (g.dir) {
+        app.dtandroid.darkroom.SwipeDir.LEFT -> R.string.gshort_left; app.dtandroid.darkroom.SwipeDir.RIGHT -> R.string.gshort_right
+        app.dtandroid.darkroom.SwipeDir.UP -> R.string.gshort_up; else -> R.string.gshort_down
+    }
+})
+
 /**
- * Brief P11a: settings › gestures: per view, each gesture with what it does; a tap opens the list of that view's actions
- * ("nothing" first). Only changed gestures are stored ([app.dtandroid.darkroom.Gestures]).
+ * Brief P11a/P11c: settings › gestures, one section per view and place (the photo, the edges, a bar, two fingers), each
+ * gesture a row with what it does under it; a tap opens the list of that view's actions ("nothing" first). Only changed
+ * gestures are stored ([app.dtandroid.darkroom.Gestures]).
  */
 @Composable
 private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
     val g = ui.prefs.gestures
     for (view in app.dtandroid.darkroom.NavView.entries) {
-        SubHeading(view.text())
         // brief P11b: the lighttable's long press moved here from interface (brief P8i item 2)
         if (view == app.dtandroid.darkroom.NavView.LIGHTTABLE) {
-            Column(Modifier.padding(horizontal = DtTheme.space.page)) {
+            DtSection(view.text() + " · " + stringResource(R.string.gsec_touch_photo), stringResource(R.string.settings_long_press_note)) {
                 val lp = app.dtandroid.darkroom.LongPressAction.entries
-                val lpTitle = stringResource(R.string.settings_long_press)
-                val lpTexts = lp.map { it.text() }
-                ListControl(lpTitle, ui.prefs.longPress.text(), true) {
-                    choose(SettingsList(lpTitle, lpTexts, lp.indexOf(ui.prefs.longPress)) { i -> a.onPrefs { it.copy(longPress = lp[i]) } })
+                ChoiceRow(stringResource(R.string.settings_long_press), ui.prefs.longPress.text(), lp.map { it.text() }, lp.indexOf(ui.prefs.longPress), choose) { i ->
+                    a.onPrefs { it.copy(longPress = lp[i]) }
                 }
             }
-            Note(stringResource(R.string.settings_long_press_note))
         }
-        Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-            val actions = app.dtandroid.darkroom.NavAction.of(view)
-            for (gesture in app.dtandroid.darkroom.NavGesture.of(view)) {
-                val now = g.action(view, gesture)
-                val title = gesture.text()
-                ListControl(title, now.text(view), true) {
-                    choose(SettingsList("${view.text()} · $title", actions.map { it.text(view) }, actions.indexOf(now)) { i ->
-                        a.onPrefs { it.copy(gestures = it.gestures.set(view, gesture, actions[i])) }
+        val actions = app.dtandroid.darkroom.NavAction.of(view)
+        val byArea = app.dtandroid.darkroom.NavGesture.of(view).groupBy { areaOf(it) }
+        for (area in GestureArea.entries) {
+            val gestures = byArea[area] ?: continue
+            DtSection(areaText(view, area)) {
+                for (gesture in gestures) {
+                    val now = g.action(view, gesture)
+                    val title = gesture.text()
+                    DtSettingRow(shortText(gesture), now.text(view), {
+                        choose(SettingsList("${view.text()} · $title", actions.map { it.text(view) }, actions.indexOf(now)) { i ->
+                            a.onPrefs { it.copy(gestures = it.gestures.set(view, gesture, actions[i])) }
+                        })
                     })
                 }
             }
         }
     }
     // brief P11b: which swipe closes a panel a swipe opened
-    SubHeading(stringResource(R.string.gestures_close))
-    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
+    DtSection(stringResource(R.string.gsec_closing), stringResource(R.string.gestures_close_note)) {
         val modes = app.dtandroid.darkroom.PanelClose.entries
-        val title = stringResource(R.string.gestures_close)
-        ListControl(title, g.close.text(), true) {
-            choose(SettingsList(title, modes.map { it.text() }, modes.indexOf(g.close)) { i -> a.onPrefs { it.copy(gestures = it.gestures.copy(close = modes[i])) } })
+        ChoiceRow(stringResource(R.string.gestures_close), g.close.text(), modes.map { it.text() }, modes.indexOf(g.close), choose) { i ->
+            a.onPrefs { it.copy(gestures = it.gestures.copy(close = modes[i])) }
         }
     }
-    Note(stringResource(R.string.gestures_close_note))
-    Note(stringResource(R.string.gestures_note))
-    Buttons {
-        DtTextButton(stringResource(R.string.gestures_reset), { a.onPrefs { it.copy(gestures = app.dtandroid.darkroom.Gestures()) } },
+    DtSection(null, stringResource(R.string.gestures_note)) {
+        DtSettingRow(stringResource(R.string.gestures_reset), onClick = { a.onPrefs { it.copy(gestures = app.dtandroid.darkroom.Gestures()) } },
             enabled = g != app.dtandroid.darkroom.Gestures())
     }
 }
@@ -352,31 +362,26 @@ private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsL
 private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
     val p = ui.prefs
     if (ui.allFilesAccess != null) {
-        SubHeading(stringResource(R.string.settings_folders))
-        if (ui.folders.isEmpty()) Line(stringResource(R.string.settings_no_folders))
-        for (f in ui.folders) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
-            DtText("${f.path} · ${f.photos}", DtTheme.type.small, DtTheme.colors.text, Modifier.weight(1f), middle = true)
-            a.onRemoveFolder?.let { r -> DtTextButton(stringResource(R.string.settings_remove), { r(f.path) }, compact = true) }
-        }
-        Buttons {
-            a.onAddFolder?.let { DtTextButton(stringResource(R.string.settings_add_folder), it) }
-            a.onRescan?.let { DtTextButton(stringResource(R.string.settings_rescan), it, enabled = ui.folders.isNotEmpty()) }
-        }
-        if (ui.allFilesAccess) Note(stringResource(R.string.settings_folders_in_place))
-        else {
-            Note(stringResource(R.string.settings_no_all_files))
-            a.onAllFilesAccess?.let { Buttons { DtTextButton(stringResource(R.string.settings_allow_all_files), it) } }
+        val note = stringResource(if (ui.allFilesAccess) R.string.settings_folders_in_place else R.string.settings_no_all_files)
+        DtSection(stringResource(R.string.settings_folders), note) {
+            if (ui.folders.isEmpty()) DtSettingRow(stringResource(R.string.settings_no_folders))
+            for (f in ui.folders) {
+                val remove: (@Composable () -> Unit)? = a.onRemoveFolder?.let { r -> { DtTextButton(stringResource(R.string.settings_remove), { r(f.path) }, compact = true) } }
+                DtSettingRow(f.path, "${f.photos}", icon = DtIcon.Folder, trailing = remove)
+            }
+            a.onAddFolder?.let { DtSettingRow(stringResource(R.string.settings_add_folder), onClick = it) }
+            a.onRescan?.let { DtSettingRow(stringResource(R.string.settings_rescan), onClick = it, enabled = ui.folders.isNotEmpty()) }
+            if (!ui.allFilesAccess) a.onAllFilesAccess?.let { DtSettingRow(stringResource(R.string.settings_allow_all_files), onClick = it) }
         }
     }
-    a.onFirstRun?.let { Buttons { DtTextButton(stringResource(R.string.settings_first_run), it) } }
-    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-        ToggleControl(stringResource(R.string.settings_write_xmp), p.writeXmpNextToPhoto, true) { a.onPrefs { it.copy(writeXmpNextToPhoto = !it.writeXmpNextToPhoto) } }
-        ToggleControl(stringResource(R.string.settings_check_folders), p.checkFoldersOnOpen, true) { a.onPrefs { it.copy(checkFoldersOnOpen = !it.checkFoldersOnOpen) } }
+    DtSection(stringResource(R.string.group_library)) {
+        DtSwitchRow(stringResource(R.string.settings_write_xmp), p.writeXmpNextToPhoto, { a.onPrefs { it.copy(writeXmpNextToPhoto = !it.writeXmpNextToPhoto) } })
+        DtSwitchRow(stringResource(R.string.settings_check_folders), p.checkFoldersOnOpen, { a.onPrefs { it.copy(checkFoldersOnOpen = !it.checkFoldersOnOpen) } })
         val choices = AppPrefs.THUMBNAIL_CACHE_CHOICES_MB
-        val cacheTitle = stringResource(R.string.settings_thumb_cache)
-        ListControl(cacheTitle, mb(p.thumbnailCacheMb), true) {
-            choose(SettingsList(cacheTitle, choices.map { mb(it) }, choices.indexOf(p.thumbnailCacheMb)) { i -> a.onPrefs { it.copy(thumbnailCacheMb = choices[i]) } })
+        ChoiceRow(stringResource(R.string.settings_thumb_cache), mb(p.thumbnailCacheMb), choices.map { mb(it) }, choices.indexOf(p.thumbnailCacheMb), choose) { i ->
+            a.onPrefs { it.copy(thumbnailCacheMb = choices[i]) }
         }
+        a.onFirstRun?.let { DtSettingRow(stringResource(R.string.settings_first_run), onClick = it) }
     }
 }
 
@@ -384,24 +389,18 @@ private fun mb(v: Int) = if (v >= 1024) "${v / 1024} GB" else "$v MB"
 
 @Composable
 private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
-    SubHeading(stringResource(R.string.settings_servers))
-    if (ui.servers.isEmpty()) Line(stringResource(R.string.settings_no_server))
-    for (s in ui.servers) Column(
-        Modifier.fillMaxWidth().clickable(role = Role.Button) { a.onServer(s.key) }
-            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
-    ) {
-        DtText(s.title, DtTheme.type.label, DtTheme.colors.text, middle = true)
-        DtText(s.line, DtTheme.type.small, DtTheme.colors.textMuted, maxLines = 2)
+    DtSection(stringResource(R.string.settings_servers)) {
+        if (ui.servers.isEmpty()) DtSettingRow(stringResource(R.string.settings_no_server))
+        for (s in ui.servers) DtSettingRow(s.title, s.line, { a.onServer(s.key) }, icon = DtIcon.Sync)
+        DtSettingRow(stringResource(R.string.settings_add_server), onClick = a.onAddServer)
     }
-    Buttons { DtTextButton(stringResource(R.string.settings_add_server), a.onAddServer) }
-    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-        ToggleControl(stringResource(R.string.settings_sync_auto), ui.autoSync, true) { a.onAutoSync(!ui.autoSync) }
+    DtSection(stringResource(R.string.group_lpl), stringResource(R.string.settings_lpl_shared_note)) {
+        DtSwitchRow(stringResource(R.string.settings_sync_auto), ui.autoSync, { a.onAutoSync(!ui.autoSync) })
         // brief P8h item 2: the activity strip under the lighttable's header
-        ToggleControl(stringResource(R.string.settings_lpl_progress), ui.prefs.lplProgressInLighttable, true) {
+        DtSwitchRow(stringResource(R.string.settings_lpl_progress), ui.prefs.lplProgressInLighttable, {
             a.onPrefs { it.copy(lplProgressInLighttable = !it.lplProgressInLighttable) }
-        }
+        })
     }
-    Note(stringResource(R.string.settings_lpl_shared_note))
 }
 
 /**
@@ -410,66 +409,58 @@ private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
  */
 @Composable
 private fun AddonsGroup(ui: SettingsUi, a: SettingsActions, bridge: Boolean, openBridgeSettings: () -> Unit) {
-    // brief P9b: the build without the add-on says so in one line
-    if (!ui.lplIncluded) { Line(stringResource(R.string.settings_lpl_not_included)); return }
-    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-        ToggleControl(stringResource(R.string.settings_lpl_bridge), bridge, true) { a.onLplBridge(!bridge) }
+    DtSection(stringResource(R.string.group_addons), if (ui.lplIncluded) stringResource(R.string.settings_lpl_bridge_note) else null) {
+        // brief P9b: the build without the add-on says so in one line
+        if (!ui.lplIncluded) { DtSettingRow(stringResource(R.string.settings_lpl_not_included)); return@DtSection }
+        DtSwitchRow(stringResource(R.string.settings_lpl_bridge), bridge, { a.onLplBridge(!bridge) })
+        if (bridge) DtSettingRow(stringResource(R.string.settings_bridge_settings), onClick = openBridgeSettings)
     }
-    Note(stringResource(R.string.settings_lpl_bridge_note))
-    if (bridge) Buttons { DtTextButton(stringResource(R.string.settings_bridge_settings), openBridgeSettings) }
 }
 
 @Composable
 private fun ExportGroup(set: ExportSettings, a: SettingsActions, choose: (SettingsList) -> Unit) {
-    Note(stringResource(R.string.settings_export_note))
-    Column(Modifier.padding(horizontal = DtTheme.space.page)) {
+    DtSection(stringResource(R.string.group_export), stringResource(R.string.settings_export_note)) {
         val targets = listOf(ExportTarget.DEVICE, ExportTarget.SHARE)
-        val targetTitle = stringResource(R.string.settings_target_storage)
-        val targetTexts = targets.map { it.text() }
-        ListControl(targetTitle, set.target.text(), true) {
-            choose(SettingsList(targetTitle, targetTexts, targets.indexOf(set.target)) { i -> a.onExport { it.copy(target = targets[i]) } })
+        ChoiceRow(stringResource(R.string.settings_target_storage), set.target.text(), targets.map { it.text() }, targets.indexOf(set.target), choose) { i ->
+            a.onExport { it.copy(target = targets[i]) }
         }
         val formats = ExportFormat.entries
-        val formatTitle = stringResource(R.string.settings_file_format)
-        ListControl(formatTitle, ExportSettings.formatLabel(set.format), true) {
-            choose(SettingsList(formatTitle, formats.map { ExportSettings.formatLabel(it) }, formats.indexOf(set.format)) { i -> a.onExport { it.withFormat(formats[i]) } })
-        }
+        ChoiceRow(stringResource(R.string.settings_file_format), ExportSettings.formatLabel(set.format), formats.map { ExportSettings.formatLabel(it) },
+            formats.indexOf(set.format), choose) { i -> a.onExport { it.withFormat(formats[i]) } }
         val depths = ExportSettings.bitDepths(set.format)
-        val depthTitle = stringResource(R.string.settings_bit_depth)
-        if (depths.size > 1) ListControl(depthTitle, "${set.bitDepth} bit", true) {
-            choose(SettingsList(depthTitle, depths.map { "$it bit" }, depths.indexOf(set.bitDepth)) { i -> a.onExport { it.copy(bitDepth = depths[i]) } })
+        if (depths.size > 1) ChoiceRow(stringResource(R.string.settings_bit_depth), "${set.bitDepth} bit", depths.map { "$it bit" }, depths.indexOf(set.bitDepth), choose) { i ->
+            a.onExport { it.copy(bitDepth = depths[i]) }
         }
-        if (set.lossy) QualitySlider(set.quality, true) { q -> a.onExport { it.withQuality(q) } }
+        if (set.lossy) DtSectionBody {
+            Box(Modifier.padding(horizontal = DtTheme.space.s3)) { QualitySlider(set.quality, true) { q -> a.onExport { it.withQuality(q) } } }
+        }
         val sizes = ExportSize.entries
-        val sizeTitle = stringResource(R.string.settings_set_size)
-        val sizeTexts = sizes.map { it.text() }
-        ListControl(sizeTitle, set.size.text(), true) {
-            choose(SettingsList(sizeTitle, sizeTexts, sizes.indexOf(set.size)) { i -> a.onExport { it.copy(size = sizes[i]) } })
+        ChoiceRow(stringResource(R.string.settings_set_size), set.size.text(), sizes.map { it.text() }, sizes.indexOf(set.size), choose) { i ->
+            a.onExport { it.copy(size = sizes[i]) }
         }
         val profiles = listOf(ExportProfile.IMAGE, ExportProfile.SRGB, ExportProfile.ADOBERGB, ExportProfile.DISPLAYP3)
-        val profileTitle = stringResource(R.string.settings_profile)
-        val profileTexts = profiles.map { profileText(it) }
-        ListControl(profileTitle, profileText(set.profile), true) {
-            choose(SettingsList(profileTitle, profileTexts, profiles.indexOf(set.profile)) { i -> a.onExport { it.copy(profile = profiles[i]) } })
+        ChoiceRow(stringResource(R.string.settings_profile), profileText(set.profile), profiles.map { profileText(it) }, profiles.indexOf(set.profile), choose) { i ->
+            a.onExport { it.copy(profile = profiles[i]) }
         }
     }
 }
 
 @Composable
 private fun StylesGroup(a: SettingsActions) {
-    Buttons {
-        DtTextButton(stringResource(R.string.settings_import_styles), a.onImportStyles)
-        DtTextButton(stringResource(R.string.settings_lut_files), a.onLuts)
+    DtSection(stringResource(R.string.group_styles), stringResource(R.string.settings_styles_note)) {
+        DtSettingRow(stringResource(R.string.settings_import_styles), onClick = a.onImportStyles, icon = DtIcon.Styles)
+        DtSettingRow(stringResource(R.string.settings_lut_files), onClick = a.onLuts)
     }
-    Note(stringResource(R.string.settings_styles_note))
 }
 
 @Composable
 private fun StorageGroup(ui: SettingsUi, a: SettingsActions) {
-    Line(stringResource(R.string.settings_cache_line) + " " + (ui.cacheBytes?.let { bytes(it) } ?: stringResource(R.string.settings_counting)))
-    Buttons { DtTextButton(stringResource(R.string.settings_clear), a.onClearCache, enabled = (ui.cacheBytes ?: 0L) > 0L) }
-    Note(stringResource(R.string.settings_cache_note))
-    Line(stringResource(R.string.settings_copied_photos) + " " + (ui.copiedBytes?.let { bytes(it) } ?: stringResource(R.string.settings_counting)))
+    val counting = stringResource(R.string.settings_counting)
+    DtSection(stringResource(R.string.group_storage), stringResource(R.string.settings_cache_note)) {
+        DtSettingRow(stringResource(R.string.settings_cache_row), ui.cacheBytes?.let { bytes(it) } ?: counting,
+            trailing = { DtTextButton(stringResource(R.string.settings_clear), a.onClearCache, enabled = (ui.cacheBytes ?: 0L) > 0L, compact = true) })
+        DtSettingRow(stringResource(R.string.settings_copied_row), ui.copiedBytes?.let { bytes(it) } ?: counting)
+    }
 }
 
 private fun bytes(b: Long) = when {
@@ -479,39 +470,28 @@ private fun bytes(b: Long) = when {
 
 @Composable
 private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
-    Line("dt-android ${ui.appVersion}")
-    Line(stringResource(R.string.about_engine, ui.engineVersion))
-    Note(stringResource(R.string.settings_about_note))
-    Buttons {
-        DtTextButton(stringResource(R.string.settings_problem_report), a.onProblemReport)
-        DtTextButton(stringResource(R.string.settings_crash_log), a.onCrashLog)
+    DtSection(stringResource(R.string.group_about), stringResource(R.string.settings_about_note)) {
+        DtSettingRow("dt-android", ui.appVersion)
+        DtSettingRow(stringResource(R.string.about_engine, ui.engineVersion))
     }
-    Note(stringResource(R.string.settings_problem_note))
+    DtSection(null, stringResource(R.string.settings_problem_note)) {
+        DtSettingRow(stringResource(R.string.settings_problem_report), onClick = a.onProblemReport)
+        DtSettingRow(stringResource(R.string.settings_crash_log), onClick = a.onCrashLog)
+    }
     // brief P10a: darktable's AI features, a measurement only (no interface for them yet)
     a.onAiBench?.let { run ->
-        SubHeading(AppText.t("AI benchmark (experimental)"))
-        Note(AppText.t("Measures darktable's AI features on this phone: object mask, denoise, upscale, raw denoise. The first run gets darktable's four default models (about 340 MB) into the app's storage. It takes several minutes and the phone may get warm."))
-        Buttons {
-            DtTextButton(AppText.t("run AI benchmark"), run, enabled = !ui.aiBenchBusy)
-            DtTextButton(AppText.t("copy result"), a.onCopyAiBench, enabled = ui.aiBench != null && !ui.aiBenchBusy)
-        }
-        ui.aiBench?.let {
-            DtText(it, DtTheme.type.small, DtTheme.colors.text,
-                Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair), maxLines = 200)
+        DtSection(AppText.t("AI benchmark (experimental)"),
+            AppText.t("Measures darktable's AI features on this phone: object mask, denoise, upscale, raw denoise. The first run gets darktable's four default models (about 340 MB) into the app's storage. It takes several minutes and the phone may get warm.")) {
+            DtSettingRow(AppText.t("run AI benchmark"), onClick = run, enabled = !ui.aiBenchBusy)
+            DtSettingRow(AppText.t("copy result"), onClick = a.onCopyAiBench, enabled = ui.aiBench != null && !ui.aiBenchBusy)
+            ui.aiBench?.let {
+                DtSectionBody {
+                    DtText(it, DtTheme.type.small, DtTheme.colors.text, Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.s3), maxLines = 200)
+                }
+            }
         }
     }
 }
-
-@Composable
-private fun SubHeading(text: String) = DtSubHeading(text, Modifier.padding(horizontal = DtTheme.space.page)) // brief P8k: the shared subheading
-
-@Composable
-private fun Buttons(content: @Composable () -> Unit) {
-    Row(Modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) { content() }
-}
-
-@Composable
-private fun Note(text: String) = DtNote(text, Modifier.padding(horizontal = DtTheme.space.page)) // brief P8k: the shared help note
 
 @Composable
 private fun Line(text: String, modifier: Modifier = Modifier) {
