@@ -29,6 +29,7 @@ import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.windowInsetsPadding
