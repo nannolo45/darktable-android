@@ -259,11 +259,12 @@ private fun ChoiceRow(title: String, value: String, entries: List<String>, chose
 
 @Composable
 private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
+    // brief P12a: the theme (skin) and, apart from it, its variant (dark, mid grey, light, follow system)
+    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     DtSection(stringResource(R.string.settings_look), stringResource(R.string.settings_look_note)) {
-        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }) }
+        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }, variant = ui.prefs.theme.variant(systemDark)) }
     }
-    // brief P8d item 8: light or dark, for either look
-    DtSection(stringResource(R.string.settings_theme)) {
+    DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_variant_note)) {
         DtSectionBody { ThemeChooser(ui.prefs.theme) { m -> a.onPrefs { it.copy(theme = m) } } }
     }
     // brief P9m: the language of the app and of darktable's own text
@@ -271,7 +272,7 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
         DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
     }
     // brief P8b: the modern darkroom's bottom bar
-    if (ui.prefs.skin == app.dtandroid.ui.theme.Skin.MODERN && ui.l1 != null) {
+    if (DtTheme.l1.layout && ui.l1 != null) {
         DtSection(stringResource(R.string.settings_bottom_bar)) {
             DtSectionBody { app.dtandroid.darkroom.ui.l1.L1BarSettings(ui.l1, a.onL1) }
         }
@@ -499,12 +500,17 @@ private fun Line(text: String, modifier: Modifier = Modifier) {
         modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair), maxLines = 4)
 }
 
-/** Brief P8d item 8: dark, light or follow system, the chosen one in the accent (as every tab-like choice). */
+/**
+ * Brief P8d item 8: dark, light or follow system, the chosen one in the accent (as every tab-like choice); brief P12a:
+ * and mid grey, two to a row (four did not fit a phone's width with "follow system").
+ */
 @Composable
 fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandroid.ui.theme.ThemeMode) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        for (m in app.dtandroid.ui.theme.ThemeMode.entries) DtChoice(m.text(), if (m == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(m) },
-            Modifier.weight(1f), description = "theme ${m.label}")
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        for (row in app.dtandroid.ui.theme.ThemeMode.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            for (m in row) DtChoice(m.text(), if (m == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(m) },
+                Modifier.weight(1f), description = "theme ${m.label}")
+        }
     }
 }
 

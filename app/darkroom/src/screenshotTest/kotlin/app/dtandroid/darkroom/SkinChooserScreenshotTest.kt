@@ -34,7 +34,7 @@ import java.io.File
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w390dp-h200dp-port-xhdpi")
+@Config(sdk = [35], qualifiers = "w390dp-h360dp-port-xhdpi")
 class SkinChooserScreenshots {
     @get:Rule val compose = createComposeRule()
     private val outDir = File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots").apply { mkdirs() }

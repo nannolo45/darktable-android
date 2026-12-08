@@ -270,10 +270,11 @@ class MainActivity : ComponentActivity() {
             val skin by AppHost.settings.skin.collectAsState()
             // brief P8d item 8: light or dark mode of the skin (follow system reads the system's night mode)
             val prefs by AppHost.settings.values.collectAsState()
-            val light = prefs.theme.light(systemDark = androidx.compose.foundation.isSystemInDarkTheme())
+            // brief P12a: or mid grey
+            val variant = prefs.theme.variant(systemDark = androidx.compose.foundation.isSystemInDarkTheme())
             // brief P11a: the darkroom's photo reads settings › gestures from its controller
             androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures }
-            val tokens = remember(skin, light) { DtTokens.load(skin, light) }
+            val tokens = remember(skin, variant) { DtTokens.load(skin, variant) }
             DtTheme(tokens) {
                 val status by AppEngine.status.collectAsState()
                 val screen by vm.screen.collectAsState()

@@ -175,16 +175,16 @@ class TokensTest {
     fun skinKeysRoundTrip() {
         for (s in Skin.entries) assertEquals(s, Skin.fromKey(s.key))
         assertEquals(Skin.MODERN, Skin.fromKey("l1"))
-        assertEquals(listOf("darktable", "modern"), Skin.entries.map { it.key })
+        assertEquals(listOf("darktable", "modern", "sumi", "soft"), Skin.entries.map { it.key })
         try { DtTokens.load("""{"shape.darkroom": "tabs"}"""); fail() } catch (e: TokenException) { /* expected */ }
     }
 
     /** Brief P8k: one small scale in every skin and mode (docs/design/ui-consistency.md). */
     @Test
     fun theScaleIsSmallInEverySkin() {
-        for (skin in Skin.entries) for (light in listOf(false, true)) {
-            val t = DtTokens.load(skin, light)
-            val name = "${skin.key} ${if (light) "light" else "dark"}"
+        for (skin in Skin.entries) for (variant in Variant.entries) {
+            val t = DtTokens.load(skin, variant)
+            val name = "${skin.key} $variant"
             assertEquals(name, listOf(17f, 15f, 13f, 12f), listOf(t.text.title, t.text.body, t.text.label, t.text.small).map { it.value })
             assertEquals(name, t.text.body, t.text.moduleName)
             assertEquals(name, listOf(2, 4, 8, 12, 16, 24, 16), with(t.space) { listOf(hair, s1, s2, s3, s4, s5, page) }.map { it.value.toInt() })
@@ -199,5 +199,70 @@ class TokensTest {
             assertTrue(name, t.sizes.radiusMark <= t.sizes.radiusControl)
             checkContrast(t)
         }
+    }
+
+    /** Brief P12a: every skin in every variant: each file's keys are tokens, text readable, photo areas neutral grey. */
+    @Test
+    fun everySkinHasThreeReadableVariants() {
+        for (skin in Skin.entries) {
+            for (f in skin.files + listOf(skin.lightFile, skin.midFile))
+                assertEquals(f, emptyList<String>(), (keys(res(f)) - keys(res("tokens.json"))).toList())
+            for (v in Variant.entries) {
+                val t = DtTokens.load(skin, v)
+                assertEquals("${skin.key} $v", emptyList<String>(), t.unknownOverrides)
+                checkContrast(t)
+                for (g in listOf(t.colors.surround, t.colors.photoBackground)) assertTrue("${skin.key} $v neutral grey", g.red == g.green && g.green == g.blue)
+                // the variant changes colours only: the layout stays the skin's
+                assertEquals(DtTokens.load(skin).l1.layout, t.l1.layout)
+                assertEquals(DtTokens.load(skin).sizes.radiusControl, t.sizes.radiusControl)
+                val l = t.colors.bg.luminance()
+                when (v) {
+                    Variant.DARK -> assertTrue("${skin.key} dark bg $l", l < 0.05f)
+                    Variant.MID -> assertTrue("${skin.key} mid bg $l", l in 0.15f..0.35f)
+                    Variant.LIGHT -> assertTrue("${skin.key} light bg $l", l > 0.6f)
+                }
+            }
+        }
+    }
+
+    /** Brief P12a: Sumi and Soft: their typefaces, icon weights, layouts and shapes; the older skins keep theirs. */
+    @Test
+    fun sumiAndSoftLooks() {
+        val sumi = DtTokens.load(Skin.SUMI)
+        assertEquals(false, sumi.l1.layout)
+        assertEquals("thin", sumi.shapes.iconWeight)
+        assertEquals("shipporiMincho", sumi.shapes.fontDisplay)
+        assertEquals("zenKakuGothic", sumi.shapes.fontBody)
+        assertEquals(true, sumi.shapes.sliderThumbRound)
+        assertEquals(sumi.colors.accent, sumi.colors.accentPower)
+        val soft = DtTokens.load(Skin.SOFT)
+        assertEquals(true, soft.l1.layout)
+        assertEquals("bold", soft.shapes.iconWeight)
+        assertEquals("plusJakarta", soft.shapes.fontBody)
+        assertEquals(16.dp, soft.sizes.radiusControl)
+        assertEquals(28.dp, soft.sizes.radiusSheet)
+        for (s in listOf(Skin.DARKTABLE, Skin.MODERN)) {
+            val t = DtTokens.load(s)
+            assertEquals("regular", t.shapes.iconWeight)
+            assertEquals("system", t.shapes.fontBody)
+            assertEquals("system", t.shapes.fontDisplay)
+        }
+        try { DtTokens.load("""{"font.body": "comic"}"""); fail() } catch (e: TokenException) { /* expected */ }
+        try { DtTokens.load("""{"shape.iconWeight": "heavy"}"""); fail() } catch (e: TokenException) { /* expected */ }
+        assertEquals(Skin.SUMI, Skin.fromKey("sumi"))
+        assertEquals(Skin.SOFT, Skin.fromKey("soft"))
+    }
+
+    /** Brief P12a: the setting `theme`: mid grey stays mid grey, follow system picks dark or light. */
+    @Test
+    fun themeModesPickVariants() {
+        assertEquals(Variant.MID, ThemeMode.MID.variant(systemDark = true))
+        assertEquals(Variant.MID, ThemeMode.MID.variant(systemDark = false))
+        assertEquals(Variant.LIGHT, ThemeMode.SYSTEM.variant(systemDark = false))
+        assertEquals(Variant.DARK, ThemeMode.SYSTEM.variant(systemDark = true))
+        assertEquals(ThemeMode.MID, ThemeMode.fromKey("mid"))
+        for (m in ThemeMode.entries) assertEquals(m, ThemeMode.fromKey(m.key))
+        // the older two-argument load is the dark or light variant
+        assertEquals(DtTokens.load(Skin.SUMI, Variant.LIGHT).colors.bg, DtTokens.load(Skin.SUMI, light = true).colors.bg)
     }
 }
