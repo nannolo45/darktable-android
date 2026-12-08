@@ -523,8 +523,12 @@ private fun profileText(p: ExportProfile): String = when (p) {
 /** Brief P9m: the phone's language, English or Italiano, the chosen one in the accent (as the theme's choice). */
 @Composable
 fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        for (l in AppLanguage.entries) DtChoice(l.text(), if (l == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(l) },
-            Modifier.weight(1f), description = "language ${l.key}")
+    // brief P11c: two a line, as the theme's choice (three side by side cut "phone's language" inside a settings card)
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        for (row in AppLanguage.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            for (l in row) DtChoice(l.text(), if (l == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(l) },
+                Modifier.weight(1f), description = "language ${l.key}")
+            if (row.size == 1) Box(Modifier.weight(1f))
+        }
     }
 }
