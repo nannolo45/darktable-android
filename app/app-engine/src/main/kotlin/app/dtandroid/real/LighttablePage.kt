@@ -52,8 +52,6 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     // brief P10b: neural restore and the AI jobs
     val aiItems by AiJobs.items.collectAsState()
     val aiModels by AiModels.changes.collectAsState()
-    // brief P9l: the import parameters' job (initial rating, metadata) on the photos that just came in
-    val importing by vm.controller.importJob.job.collectAsState()
     LaunchedEffect(Unit) { runCatching { vm.controller.stylesPresets.loadStyles() } }
     LaunchedEffect(Unit) { AiModels.refresh() } // brief P10b: which models are installed
     // a paste job (plain or selective) that ended: the changed sidecars are read again (unchanged files are skipped)
@@ -111,6 +109,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     val sharedBanner = if (!bridge) null else lplSharedBanner(vm)
     val reveal by vm.revealDarkroom.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
+    val jobs = rememberBackgroundJobs(vm, prefs.lplProgressInLighttable)
     val grid = rememberLazyGridState()
     val scrollKey = st.collection.describe()
     LaunchedEffect(scrollKey) {
@@ -160,8 +159,11 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         values = values, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
         lplWaiting = lplWaiting, lplSynced = if (!bridge) emptySet() else all.filter { it.source is PhotoSourceKind.Lpl && it.key !in lplWaiting }.map { it.key }.toSet(),
         message = (listOfNotNull(lib.note) + copied.messages).joinToString(" · ").ifEmpty { null },
-        busy = batch?.label ?: importing?.takeIf { it.running }?.label ?: cp.job?.label ?: copied.busy ?: message ?: if (lib.scanning) AppText.t("scanning…") else null,
-        stoppable = batch?.running == true || cp.job?.running == true || importing?.running == true,
+        // P10h: running jobs are in the background jobs strip and list (with their stop); this line keeps the end of a job
+        // and the short operations (delete…)
+        busy = batch?.takeIf { !it.running }?.label ?: cp.job?.takeIf { !it.running }?.label ?: message,
+        stoppable = false,
+        jobs = jobs,
         styles = sp.styles.orEmpty().map { it.name }, styleMode = sp.prefs.mode.json,
         attachedTags = tags, tagSuggestions = recentTags, metadata = metadata,
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,

@@ -69,6 +69,12 @@ data class LtDrag(val order: List<String>, val base: Set<String>, val start: Str
 
     companion object {
         /**
+         * P10h: a move of ([dx], [dy]) past the touch slop is a sideways swipe (selects in multi-select) when it goes more
+         * across than up or down; otherwise it is a scroll.
+         */
+        fun isSideways(dx: Float, dy: Float): Boolean = kotlin.math.abs(dx) > kotlin.math.abs(dy)
+
+        /**
          * Auto-scroll near an edge: pixels to scroll this frame (negative: up) with the finger at [y] in a box [height] high;
          * [edge] the band at the top and bottom where it scrolls, faster the closer to (or past) the edge, at most [max].
          */

@@ -28,6 +28,10 @@ import kotlinx.coroutines.withContext
 import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 /**
  * The app on the real engine (brief P2b): start (unpack and start the engine), the working folder,
@@ -261,6 +265,15 @@ class MainActivity : ComponentActivity() {
                 val status by AppEngine.status.collectAsState()
                 val screen by vm.screen.collectAsState()
                 val ready = status as? AppEngine.Status.Ready
+                // P10h: what runs in the background, on every screen; the lighttable shows it under its own header
+                val jobs = if (ready != null) rememberBackgroundJobs(vm) else emptyList()
+                val jobsLine = ready != null && screen != Screen.GRID && screen != Screen.CRASH_LOG && jobs.isNotEmpty()
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
+                if (jobsLine) app.dtandroid.darkroom.ui.JobsStrip(jobs,
+                    androidx.compose.ui.Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars))
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f).fillMaxWidth()
+                    .then(if (jobsLine) androidx.compose.ui.Modifier.consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                        else androidx.compose.ui.Modifier)) {
                 when {
                     screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { if (ready == null) vm.show(Screen.GRID) else vm.show(Screen.SETTINGS) })
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
@@ -278,6 +291,8 @@ class MainActivity : ComponentActivity() {
                         onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.LAYOUTS -> LayoutsPage(vm, layoutFiles)
                     screen == Screen.LUTS -> LutFilesPage(vm)
+                }
+                }
                 }
             }
         }
