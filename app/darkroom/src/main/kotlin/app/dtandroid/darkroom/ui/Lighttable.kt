@@ -1363,12 +1363,12 @@ private const val FLING_PER_SWIPE = 5f
 /** Brief P11c: the edge swipes ("swipe in from the left/right edge"), from a strip a little in from each edge. */
 @Composable
 private fun Modifier.edgeDrawerSwipe(ui: LighttableUi, a: LighttableActions, drawers: Drawers): Modifier {
-    val inset = DtTheme.sizes.edgeSwipeInset
-    val strip = DtTheme.sizes.edgeSwipeWidth
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val i = with(density) { DtTheme.sizes.edgeSwipeInset.toPx() }
+    val w = with(density) { DtTheme.sizes.edgeSwipeWidth.toPx() }
     val now by rememberUpdatedState(ui)
     var fromLeft by remember { mutableStateOf(true) }
     return drawerSwipe(drawers, { p, size ->
-        val i = inset.toPx(); val w = strip.toPx()
         when {
             p.x >= i && p.x <= i + w -> { fromLeft = true; true }
             p.x <= size.width - i && p.x >= size.width - i - w -> { fromLeft = false; true }
