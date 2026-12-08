@@ -1,0 +1,199 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :checkLplBoundary
+LightPhotoLibrary boundary: passed
+
+> Task :checkLplBoundarySelfTest
+check-lpl-boundary self-test passed
+
+> Task :checkScreenRules UP-TO-DATE
+> Task :app-engine:preBuild
+> Task :app-engine:preArm64LplDebugBuild
+> Task :app-engine:mergeArm64LplDebugNativeDebugMetadata NO-SOURCE
+> Task :library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sidecars:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sidecars:compileKotlin UP-TO-DATE
+> Task :sidecars:compileJava NO-SOURCE
+> Task :sidecars:processResources NO-SOURCE
+> Task :sidecars:classes UP-TO-DATE
+> Task :sidecars:jar UP-TO-DATE
+> Task :library:compileKotlin UP-TO-DATE
+> Task :library:compileJava NO-SOURCE
+> Task :library:processResources NO-SOURCE
+> Task :library:classes UP-TO-DATE
+> Task :library:jar UP-TO-DATE
+> Task :lpl:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lpl:compileKotlin UP-TO-DATE
+> Task :lpl:compileJava NO-SOURCE
+> Task :lpl:packShared UP-TO-DATE
+> Task :lpl:processResources UP-TO-DATE
+> Task :lpl:classes UP-TO-DATE
+> Task :lpl:jar UP-TO-DATE
+> Task :engine-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-api:compileKotlin UP-TO-DATE
+> Task :engine-api:compileJava NO-SOURCE
+> Task :engine-api:processResources NO-SOURCE
+> Task :engine-api:classes UP-TO-DATE
+> Task :engine-api:jar UP-TO-DATE
+> Task :schema:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :schema:compileKotlin UP-TO-DATE
+> Task :schema:compileJava NO-SOURCE
+> Task :schema:packSchema UP-TO-DATE
+> Task :schema:processResources UP-TO-DATE
+> Task :schema:classes UP-TO-DATE
+> Task :schema:jar UP-TO-DATE
+> Task :app-engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app-engine:generateArm64LplDebugBuildConfig
+> Task :darkroom:preBuild UP-TO-DATE
+> Task :darkroom:preDebugBuild UP-TO-DATE
+> Task :darkroom:writeDebugAarMetadata UP-TO-DATE
+> Task :engine-jni:preBuild UP-TO-DATE
+> Task :engine-jni:preDebugBuild UP-TO-DATE
+> Task :lpl-ui:preBuild UP-TO-DATE
+> Task :lpl-ui:preDebugBuild UP-TO-DATE
+> Task :lpl-ui:writeDebugAarMetadata UP-TO-DATE
+> Task :ui-icons:preBuild UP-TO-DATE
+> Task :ui-icons:preDebugBuild UP-TO-DATE
+> Task :ui-icons:writeDebugAarMetadata UP-TO-DATE
+> Task :ui-theme:preBuild UP-TO-DATE
+> Task :ui-theme:preDebugBuild UP-TO-DATE
+> Task :ui-theme:writeDebugAarMetadata UP-TO-DATE
+> Task :darkroom:processDebugNavigationResources UP-TO-DATE
+> Task :engine-jni:writeDebugAarMetadata
+> Task :engine-jni:processDebugNavigationResources
+> Task :lpl-ui:processDebugNavigationResources UP-TO-DATE
+> Task :ui-icons:processDebugNavigationResources UP-TO-DATE
+> Task :ui-theme:processDebugNavigationResources UP-TO-DATE
+> Task :app-engine:checkArm64LplDebugAarMetadata
+> Task :app-engine:processArm64LplDebugNavigationResources
+> Task :app-engine:compileArm64LplDebugNavigationResources
+> Task :app-engine:appIcons
+> Task :app-engine:generateArm64LplDebugResValues
+> Task :darkroom:generateDebugResValues UP-TO-DATE
+> Task :darkroom:generateDebugResources UP-TO-DATE
+> Task :darkroom:packageDebugResources UP-TO-DATE
+> Task :engine-jni:generateDebugResValues
+> Task :engine-jni:generateDebugResources
+> Task :engine-jni:packageDebugResources
+> Task :lpl-ui:generateDebugResValues UP-TO-DATE
+> Task :lpl-ui:generateDebugResources UP-TO-DATE
+> Task :lpl-ui:packageDebugResources UP-TO-DATE
+> Task :ui-icons:convertIcons UP-TO-DATE
+> Task :ui-icons:generateDebugResValues UP-TO-DATE
+> Task :ui-icons:generateDebugResources UP-TO-DATE
+> Task :ui-icons:packageDebugResources UP-TO-DATE
+> Task :ui-theme:generateDebugResValues UP-TO-DATE
+> Task :ui-theme:generateDebugResources UP-TO-DATE
+> Task :ui-theme:packageDebugResources UP-TO-DATE
+> Task :app-engine:mapArm64LplDebugSourceSetPaths
+> Task :app-engine:generateArm64LplDebugResources
+> Task :app-engine:packageArm64LplDebugResources
+> Task :app-engine:createArm64LplDebugCompatibleScreenManifests
+> Task :app-engine:extractDeepLinksArm64LplDebug
+> Task :darkroom:extractDeepLinksDebug UP-TO-DATE
+> Task :darkroom:processDebugManifest UP-TO-DATE
+> Task :engine-jni:extractDeepLinksDebug
+
+> Task :app-engine:mergeArm64LplDebugResources
+/home/runner/work/darktable-android/darktable-android/app/lpl-ui/build/intermediates/packaged_res/debug/packageDebugResources/values/values.xml:47:4: Multiple substitutions specified in non-positional format of string resource string/t_Updating_d_of_d. Did you mean to add the formatted="false" attribute?
+/home/runner/work/darktable-android/darktable-android/app/lpl-ui/build/intermediates/packaged_res/debug/packageDebugResources/values/values.xml:48:4: Multiple substitutions specified in non-positional format of string resource string/t_Waiting_for_LightPhotoLibrary_d_of_d_done. Did you mean to add the formatted="false" attribute?
+/home/runner/work/darktable-android/darktable-android/app/lpl-ui/build/intermediates/packaged_res/debug/packageDebugResources/values-it/values-it.xml:48:4: Multiple substitutions specified in non-positional format of string resource string/t_Updating_d_of_d. Did you mean to add the formatted="false" attribute?
+/home/runner/work/darktable-android/darktable-android/app/lpl-ui/build/intermediates/packaged_res/debug/packageDebugResources/values-it/values-it.xml:49:4: Multiple substitutions specified in non-positional format of string resource string/t_Waiting_for_LightPhotoLibrary_d_of_d_done. Did you mean to add the formatted="false" attribute?
+
+> Task :lpl-ui:extractDeepLinksDebug UP-TO-DATE
+> Task :lpl-ui:processDebugManifest UP-TO-DATE
+> Task :app-engine:parseArm64LplDebugLocalResources
+> Task :ui-icons:extractDeepLinksDebug UP-TO-DATE
+> Task :ui-icons:processDebugManifest UP-TO-DATE
+> Task :ui-theme:extractDeepLinksDebug UP-TO-DATE
+> Task :ui-theme:processDebugManifest UP-TO-DATE
+> Task :darkroom:compileDebugLibraryResources UP-TO-DATE
+> Task :darkroom:parseDebugLocalResources UP-TO-DATE
+> Task :darkroom:generateDebugRFile UP-TO-DATE
+> Task :engine-jni:processDebugManifest
+> Task :engine-jni:compileDebugLibraryResources
+> Task :engine-jni:parseDebugLocalResources
+> Task :app-engine:processArm64LplDebugMainManifest
+> Task :app-engine:processArm64LplDebugManifest
+> Task :lpl-ui:compileDebugLibraryResources UP-TO-DATE
+> Task :lpl-ui:parseDebugLocalResources UP-TO-DATE
+> Task :app-engine:processArm64LplDebugManifestForPackage
+> Task :lpl-ui:generateDebugRFile UP-TO-DATE
+> Task :ui-icons:compileDebugLibraryResources UP-TO-DATE
+> Task :ui-icons:parseDebugLocalResources UP-TO-DATE
+> Task :ui-icons:generateDebugRFile UP-TO-DATE
+> Task :ui-theme:compileDebugLibraryResources UP-TO-DATE
+> Task :ui-theme:parseDebugLocalResources UP-TO-DATE
+> Task :ui-theme:generateDebugRFile UP-TO-DATE
+> Task :darkroom:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-icons:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-jni:generateDebugRFile
+> Task :ui-icons:compileDebugKotlin UP-TO-DATE
+> Task :ui-icons:javaPreCompileDebug UP-TO-DATE
+> Task :ui-icons:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-icons:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :ui-theme:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:compileDebugKotlin UP-TO-DATE
+> Task :ui-theme:javaPreCompileDebug UP-TO-DATE
+> Task :ui-theme:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-theme:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :darkroom:compileDebugKotlin UP-TO-DATE
+> Task :darkroom:javaPreCompileDebug UP-TO-DATE
+> Task :darkroom:compileDebugJavaWithJavac NO-SOURCE
+> Task :darkroom:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :engine-jni:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app-engine:processArm64LplDebugResources
+> Task :lpl-ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-jni:javaPreCompileDebug
+> Task :lpl-ui:compileDebugKotlin UP-TO-DATE
+> Task :lpl-ui:javaPreCompileDebug UP-TO-DATE
+> Task :lpl-ui:compileDebugJavaWithJavac NO-SOURCE
+> Task :lpl-ui:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app-engine:javaPreCompileArm64LplDebug
+> Task :app-engine:mergeArm64LplDebugShaders
+> Task :app-engine:compileArm64LplDebugShaders NO-SOURCE
+> Task :app-engine:generateArm64LplDebugAssets UP-TO-DATE
+> Task :app-engine:packEngineArm64LplDebug
+> Task :app-engine:packSpektrafilmArm64LplDebug
+> Task :darkroom:mergeDebugShaders UP-TO-DATE
+> Task :darkroom:compileDebugShaders NO-SOURCE
+> Task :darkroom:generateDebugAssets UP-TO-DATE
+> Task :darkroom:mergeDebugAssets UP-TO-DATE
+> Task :engine-jni:mergeDebugShaders
+> Task :engine-jni:compileDebugShaders NO-SOURCE
+> Task :engine-jni:generateDebugAssets UP-TO-DATE
+> Task :engine-jni:mergeDebugAssets
+> Task :lpl-ui:mergeDebugShaders UP-TO-DATE
+> Task :lpl-ui:compileDebugShaders NO-SOURCE
+> Task :lpl-ui:generateDebugAssets UP-TO-DATE
+> Task :lpl-ui:mergeDebugAssets UP-TO-DATE
+> Task :ui-icons:mergeDebugShaders UP-TO-DATE
+> Task :ui-icons:compileDebugShaders NO-SOURCE
+> Task :ui-icons:generateDebugAssets UP-TO-DATE
+> Task :ui-icons:mergeDebugAssets UP-TO-DATE
+> Task :ui-theme:mergeDebugShaders UP-TO-DATE
+> Task :ui-theme:compileDebugShaders NO-SOURCE
+> Task :ui-theme:generateDebugAssets UP-TO-DATE
+> Task :ui-theme:mergeDebugAssets UP-TO-DATE
+> Task :app-engine:mergeArm64LplDebugAssets
+> Task :lpl-ui:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :darkroom:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :ui-theme:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :ui-icons:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :app-engine:compressArm64LplDebugAssets
+> Task :app-engine:desugarArm64LplDebugFileDependencies
+> Task :darkroom:processDebugJavaRes UP-TO-DATE
+> Task :lpl-ui:processDebugJavaRes UP-TO-DATE
+> Task :ui-icons:processDebugJavaRes UP-TO-DATE
+> Task :ui-theme:packTokens UP-TO-DATE
+> Task :ui-theme:processDebugJavaRes UP-TO-DATE
+> Task :app-engine:checkArm64LplDebugDuplicateClasses
+> Task :lpl-ui:bundleLibRuntimeToDirDebug
+> Task :darkroom:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :ui-theme:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :ui-icons:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app-engine:mergeArm64LplDebugJniLibFolders
+> Task :darkroom:mergeDebugJniLibFolders UP-TO-DATE
+> Task :darkroom:mergeDebugNativeLibs NO-SOURCE
+> Task :darkroom:copyDebugJniLibsProjectOnly UP-TO-DATE
