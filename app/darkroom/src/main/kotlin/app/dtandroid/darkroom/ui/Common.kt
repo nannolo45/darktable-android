@@ -182,13 +182,46 @@ fun PanelHeading(text: String) {
     ) { DtText(text, DtTheme.type.moduleName, DtTheme.colors.textStrong) }
 }
 
-/** The About screen's "interface" row: one button per skin, the chosen one in the selected state. */
+/**
+ * The settings' theme choice (brief PUI2a: one button per skin; brief P12a: a card per theme). Each card shows the
+ * theme's own colours in the [variant] in use (page, panel, text, accent) and its name in its own title typeface; the
+ * chosen one has the accent outline. Two cards to a row.
+ */
 @Composable
-fun SkinChooser(chosen: app.dtandroid.ui.theme.Skin, onChoose: (app.dtandroid.ui.theme.Skin) -> Unit, modifier: Modifier = Modifier) {
-    // one button per line: three labels side by side did not fit a phone's width (the third was cut off)
+fun SkinChooser(chosen: app.dtandroid.ui.theme.Skin, onChoose: (app.dtandroid.ui.theme.Skin) -> Unit, modifier: Modifier = Modifier,
+                variant: app.dtandroid.ui.theme.Variant = app.dtandroid.ui.theme.Variant.DARK) {
     Column(modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        // brief P8d item 10: the chosen skin in the accent, as every other tab-like choice
-        for (s in app.dtandroid.ui.theme.Skin.entries) DtChoice(s.text(), if (s == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(s) }, Modifier.fillMaxWidth())
+        for (row in app.dtandroid.ui.theme.Skin.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            for (s in row) SkinCard(s, variant, s == chosen, { onChoose(s) }, Modifier.weight(1f))
+            if (row.size == 1) Box(Modifier.weight(1f))
+        }
+    }
+}
+
+/** Brief P12a: one theme's card: a strip of its colours, then its name in its title typeface. */
+@Composable
+private fun SkinCard(skin: app.dtandroid.ui.theme.Skin, variant: app.dtandroid.ui.theme.Variant, chosen: Boolean, onClick: () -> Unit,
+                     modifier: Modifier = Modifier) {
+    val c = DtTheme.colors
+    // the card's colours are the theme's tokens, not literals: the same files the app loads when it is chosen
+    val t = remember(skin, variant) { app.dtandroid.ui.theme.DtTokens.load(skin, variant) }
+    val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+    Column(
+        modifier.clip(shape)
+            .border(if (chosen) DtTheme.sizes.tabIndicator else DtTheme.sizes.border, if (chosen) c.accentTab else c.border, shape)
+            .background(if (chosen) c.raised else c.bg)
+            .semantics { selected = chosen; stateDescription = if (chosen) "chosen" else "not chosen" }
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(DtTheme.space.s2),
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
+    ) {
+        Row(Modifier.fillMaxWidth().height(DtTheme.space.s5).clip(RoundedCornerShape(minOf(t.sizes.radiusControl, DtTheme.sizes.radiusControl)))
+            .border(DtTheme.sizes.border, c.border, RoundedCornerShape(minOf(t.sizes.radiusControl, DtTheme.sizes.radiusControl)))) {
+            for (col in listOf(t.colors.bg, t.colors.header, t.colors.text, t.colors.accentPower))
+                Box(Modifier.weight(1f).height(DtTheme.space.s5).background(col))
+        }
+        DtText(skin.text(), DtTheme.type.body.copy(fontFamily = app.dtandroid.ui.theme.dtFontFamily(t.shapes.fontDisplay)),
+            if (chosen) c.textStrong else c.text)
     }
 }
 

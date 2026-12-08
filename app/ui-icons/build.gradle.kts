@@ -14,6 +14,9 @@ plugins {
 }
 
 abstract class ConvertIcons : DefaultTask() {
+    /** brief P12a: icon weights and their stroke factor (regular 2 -> thin 1.2, bold 2.6) */
+    private val weights = listOf("" to 1.0, "_thin" to 0.6, "_bold" to 1.3)
+
     @get:InputDirectory abstract val svgDir: DirectoryProperty
     @get:OutputDirectory abstract val resDir: DirectoryProperty
     @get:OutputDirectory abstract val srcDir: DirectoryProperty
@@ -29,11 +32,20 @@ abstract class ConvertIcons : DefaultTask() {
             val key = svg.nameWithoutExtension
             require(Regex("[a-z][A-Za-z0-9]*").matches(key)) { "icon file name $key must be lowerCamelCase" }
             val resName = "dt_icon_" + key.replace(Regex("([A-Z])"), "_$1").lowercase()
-            val out = ByteArrayOutputStream()
-            val errors = Svg2Vector.parseSvgToXml(svg.toPath(), out)
-            require(errors.isNullOrEmpty()) { "${svg.name}: $errors" }
-            drawables.resolve("$resName.xml").writeBytes(out.toByteArray())
-            entries += "    ${key.replaceFirstChar { it.uppercase() }}(\"$key\", R.drawable.$resName)"
+            // brief P12a: each drawing in three stroke weights (regular as drawn, thin, bold), so a skin can pick its
+            // icon weight (token shape.iconWeight); only stroke widths change, fills and shapes stay
+            val text = svg.readText()
+            for ((suffix, factor) in weights) {
+                val weighted = if (factor == 1.0) text else Regex("stroke-width=\"([0-9.]+)\"").replace(text) { m ->
+                    "stroke-width=\"" + (Math.round(m.groupValues[1].toDouble() * factor * 100) / 100.0).toString() + "\""
+                }
+                val tmp = temporaryDir.resolve(svg.name).apply { writeText(weighted) }
+                val out = ByteArrayOutputStream()
+                val errors = Svg2Vector.parseSvgToXml(tmp.toPath(), out)
+                require(errors.isNullOrEmpty()) { "${svg.name}$suffix: $errors" }
+                drawables.resolve("$resName$suffix.xml").writeBytes(out.toByteArray())
+            }
+            entries += "    ${key.replaceFirstChar { it.uppercase() }}(\"$key\", R.drawable.$resName, R.drawable.${resName}_thin, R.drawable.${resName}_bold)"
         }
         src.resolve("DtIcon.kt").writeText(
             """
@@ -41,8 +53,11 @@ abstract class ConvertIcons : DefaultTask() {
             |package app.dtandroid.ui.icons
             |
             |/** Icons by meaning; the drawing of each is svg/<key>.svg. */
-            |enum class DtIcon(val key: String, val drawable: Int) {
+            |enum class DtIcon(val key: String, val drawable: Int, val drawableThin: Int, val drawableBold: Int) {
             |${entries.joinToString(",\n")};
+            |
+            |    /** brief P12a: the drawing in the given stroke weight */
+            |    fun drawable(weight: IconWeight): Int = when (weight) { IconWeight.REGULAR -> drawable; IconWeight.THIN -> drawableThin; IconWeight.BOLD -> drawableBold }
             |
             |    companion object {
             |        fun byKey(key: String): DtIcon? = entries.firstOrNull { it.key == key }
