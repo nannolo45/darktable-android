@@ -143,7 +143,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             folders = library.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n) }, allFilesAccess = allFiles,
             cacheBytes = storage?.first, copiedBytes = storage?.second,
             appVersion = appVersion, engineVersion = "${ready.info.darktableVersion} (package ${AppEngine.engineId})",
-            message = message ?: library.note.takeIf { library.scanning.not() },
+            message = message,
             l1 = l1,
             aiBench = aiBench.text, aiBenchBusy = aiBench.busy,
             ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) },
