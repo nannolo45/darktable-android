@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.darkroom.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import app.dtandroid.ui.icons.DtIcon
+import app.dtandroid.ui.icons.DtIconImage
+import app.dtandroid.ui.theme.DtTheme
+
+/*
+ * Brief P11c: one look for every settings page (and anything else that lists settings). A page is a column of
+ * [DtSection]s: a short accent title, a card of rows, and at most one muted note under the card. Every row is one of
+ * three kinds and looks the same everywhere:
+ *   - [DtSettingRow]: a name (wraps, never cut), its current value under it in the accent, a chevron when a tap opens
+ *     something (a list to choose from, a page, an action); without a tap, an information line;
+ *   - [DtSwitchRow]: a name and a switch;
+ *   - any control that needs more room (a segmented choice, a slider) inside [DtSectionBody] padding.
+ * Rows are separated by a hairline (the card's rows are spaced by the border's width over the border colour).
+ */
+
+/** A section: [title] (accent, small; null: none), the card of [content] rows, then [footer] (muted, small). */
+@Composable
+fun DtSection(title: String?, footer: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val c = DtTheme.colors
+    Column(modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
+        title?.let {
+            DtText(it, DtTheme.type.small, c.accent, Modifier.padding(start = DtTheme.space.s1, bottom = DtTheme.space.s1).semantics { heading() }, maxLines = 2)
+        }
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.border),
+            verticalArrangement = Arrangement.spacedBy(DtTheme.sizes.border),
+            content = content,
+        )
+        footer?.let {
+            DtText(it, DtTheme.type.small, c.textMuted, Modifier.padding(start = DtTheme.space.s1, end = DtTheme.space.s1, top = DtTheme.space.s1), maxLines = 12)
+        }
+    }
+}
+
+/** Room in a section's card for a control that is not a row (a segmented choice, a slider, a preview). */
+@Composable
+fun DtSectionBody(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(DtTheme.colors.panel).padding(vertical = DtTheme.space.s2),
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+        content = content,
+    )
+}
+
+/**
+ * A setting: [label], [value] under it (accent), [sub] under that (muted, for a longer explanation), [icon] before them
+ * (accent). [onClick] null: an information line (no chevron). [trailing] replaces the chevron (a remove button).
+ */
+@Composable
+fun DtSettingRow(
+    label: String,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    sub: String? = null,
+    icon: DtIcon? = null,
+    enabled: Boolean = true,
+    description: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val c = DtTheme.colors
+    val strong = if (enabled) c.textStrong else c.textDisabled
+    Row(
+        modifier.fillMaxWidth().background(c.panel)
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
+            .heightIn(min = DtTheme.sizes.touch)
+            .padding(horizontal = DtTheme.space.s3, vertical = DtTheme.space.s2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
+    ) {
+        icon?.let { DtIconImage(it, null, if (enabled) c.accent else c.textDisabled, DtTheme.sizes.iconLarge) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+            DtText(label, DtTheme.type.label, strong, maxLines = 3)
+            value?.let { DtText(it, DtTheme.type.small, if (enabled) c.accent else c.textDisabled, maxLines = 3) }
+            sub?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 4) }
+        }
+        when {
+            trailing != null -> trailing()
+            onClick != null -> DtIconImage(DtIcon.ChevronDown, null, if (enabled) c.textMuted else c.textDisabled, DtTheme.sizes.icon, Modifier.rotate(-90f))
+        }
+    }
+}
+
+/** A switch setting: [label] (and [sub] under it, muted) and a switch at the right; a tap anywhere on the row switches. */
+@Composable
+fun DtSwitchRow(label: String, on: Boolean, onToggle: () -> Unit, sub: String? = null, enabled: Boolean = true) {
+    val c = DtTheme.colors
+    Row(
+        Modifier.fillMaxWidth().background(c.panel)
+            .clickable(enabled = enabled, role = Role.Switch, onClick = onToggle)
+            .semantics { stateDescription = if (on) "on" else "off" }
+            .heightIn(min = DtTheme.sizes.touch)
+            .padding(horizontal = DtTheme.space.s3, vertical = DtTheme.space.s2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+            DtText(label, DtTheme.type.label, if (enabled) c.textStrong else c.textDisabled, maxLines = 3)
+            sub?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 4) }
+        }
+        DtSwitch(on, enabled)
+    }
+}
+
+/** The switch's look: a pill (accent when on) with the knob at the right when on, at the left when off. */
+@Composable
+fun DtSwitch(on: Boolean, enabled: Boolean = true) {
+    val c = DtTheme.colors
+    val knob = DtTheme.sizes.icon
+    val track = if (!enabled) c.sliderTrack else if (on) c.accent else c.sliderTrack
+    Box(
+        Modifier.size(width = knob * 2, height = knob).clip(RoundedCornerShape(knob)).background(track),
+        contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
+    ) {
+        Box(Modifier.padding(DtTheme.sizes.border * 2).size(knob - DtTheme.sizes.border * 4).clip(CircleShape)
+            .background(if (enabled) c.textStrong else c.textDisabled))
+    }
+}

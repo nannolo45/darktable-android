@@ -76,6 +76,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.gestures.scrollBy
@@ -507,8 +508,11 @@ fun LighttableScreen(
     }
     BoxWithConstraints(modifier.fillMaxSize().background(c.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         val wide = maxWidth >= DtTheme.sizes.wideLayout
+        // brief P11c: the drawers slide, and follow the finger while a swipe opens or closes them
+        val drawerPx = with(androidx.compose.ui.platform.LocalDensity.current) { (maxWidth * DtTheme.sizes.drawerShare).toPx() }
+        val drawers = rememberDrawers(ui, a, drawerPx)
         Column(Modifier.fillMaxSize()) {
-            Header(ui, a, wide, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
+            Header(ui, a, wide, drawers, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
             Divider()
             banner?.invoke()
             // P10h: every background job in one strip (LightPhotoLibrary's transfers too); LightPhotoLibrary's own strip
@@ -526,7 +530,7 @@ fun LighttableScreen(
                 // the edge swipes, which ignore what it consumed
                 Box(Modifier.weight(1f).fillMaxHeight().dragSelect(ui, a, { p -> photoAt(p, ui.listView, gridState, listState) }) {
                     if (ui.listView) listState.scrollBy(it) else gridState.scrollBy(it)
-                }.navGestures(ui, a, edges = !wide)) {
+                }.then(if (!wide) Modifier.edgeDrawerSwipe(ui, a, drawers) else Modifier).navGestures(ui, a, wide)) {
                     val quick: (LibraryImage) -> Unit = { sheet = LtSheet.Quick(it.key) }
                     if (ui.listView) PhotoRows(ui, a, listState, thumbnail, quick) else Grid(ui, a, gridState, thumbnail, quick)
                     if (perRow && !ui.listView) PerRowPopup(ui, a) { perRow = false }
@@ -544,13 +548,14 @@ fun LighttableScreen(
                 if (ui.stoppable) DtTextButton(stringResource(R.string.lt_stop), a.onStop, compact = true)
             } }
             // brief P11b: a swipe across the bottom bar does what settings › gestures says ("bottom bar")
-            Box(Modifier.fillMaxWidth().swipeAcross { d -> barGesture(false, d)?.let { ltGesture(ui, a, it, wide) } ?: false }) {
+            Box(Modifier.fillMaxWidth().barDrawerSwipe(ui, a, drawers, top = false, wide = wide)) {
                 BottomBar(ui, a, { filterInDrawer = false; perRow = false; sheet = it }, perRow, { perRow = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
             }
         }
         if (!wide) {
-            if (ui.leftOpen) Drawer(left = true, onClose = { a.onLeft(false) }, closes = { d -> ui.gestures.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, d) }) { LeftPanel(ui, a, fromPanel) }
-            if (ui.rightOpen) Drawer(left = false, onClose = { a.onRight(false) }, closes = { d -> ui.gestures.closes(NavView.LIGHTTABLE, NavAction.RIGHT_PANEL, d) }) {
+            // brief P11c: composed while open or sliding (the shown amount is read in the drawing step, not here)
+            if (ui.leftOpen || drawers.leftShown) Drawer(true, drawers, ui, a) { LeftPanel(ui, a, fromPanel) }
+            if (ui.rightOpen || drawers.rightShown) Drawer(false, drawers, ui, a) {
                 RightPanel(ui, a, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
             }
         }
@@ -569,11 +574,11 @@ private const val SNACKBAR_MS = 4000L
 // ------------------------------------------------------------------ header, filter bar, bottom bar
 
 @Composable
-private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, openSheet: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
+private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, drawers: Drawers, openSheet: (LtSheet) -> Unit, confirmDelete: (List<LibraryImage>) -> Unit) {
     val c = DtTheme.colors
     // brief P11b: a swipe across the header does what settings › gestures says ("top bar")
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.lighttableHeader)
-        .swipeAcross { d -> barGesture(true, d)?.let { ltGesture(ui, a, it, wide) } ?: false }
+        .barDrawerSwipe(ui, a, drawers, top = true, wide = wide)
         .padding(horizontal = DtTheme.space.s1),
         verticalAlignment = Alignment.CenterVertically) {
         // P9g (owner, as LightPhotoLibrary): every selection command is in the bottom bar (ActionBar: ✕, the count and the
@@ -1225,19 +1230,189 @@ fun stars(rating: Int): String = if (rating < 0) "✕" else "★".repeat(rating.
 
 // ------------------------------------------------------------------ drawers
 
+// ------------------------------------------------------------------ brief P11c: drawers that follow the finger
+
+/** How long a drawer takes to slide open or shut when let go (or opened by a button). */
+private const val DRAWER_MS = 200
+
+/** A drawer let go past this share of its width (or flung) finishes the move; else it goes back. */
+private const val DRAWER_COMMIT = 0.25f
+
 /**
- * A drawer over the screen; a tap on the dimmed rest closes it. Brief P11b: so does a swipe on it (one or two fingers,
- * any of the four directions) for which [closes] says yes (settings › gestures: the opposite swipe, the same one, or either).
+ * Brief P11c: the two drawers' shown amounts (0 shut, 1 open), animated; a swipe sets them as the finger moves
+ * ([set]) and [end] lets go: the drawer slides the rest of the way and the app is told it is open or shut.
+ */
+@androidx.compose.runtime.Stable
+internal class Drawers(
+    val left: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
+    val right: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
+    private val scope: kotlinx.coroutines.CoroutineScope,
+) {
+    var widthPx = 1f
+    var onOpen: (Boolean, Boolean) -> Unit = { _, _ -> }
+    val leftShown by androidx.compose.runtime.derivedStateOf { left.value > 0f }
+    val rightShown by androidx.compose.runtime.derivedStateOf { right.value > 0f }
+
+    fun anim(isLeft: Boolean) = if (isLeft) left else right
+    fun begin() {}
+    fun set(isLeft: Boolean, shown: Float) { scope.launch { anim(isLeft).snapTo(shown.coerceIn(0f, 1f)) } }
+    fun end(isLeft: Boolean, open: Boolean) {
+        scope.launch { anim(isLeft).animateTo(if (open) 1f else 0f, androidx.compose.animation.core.tween(DRAWER_MS)) }
+        onOpen(isLeft, open)
+    }
+}
+
+@Composable
+private fun rememberDrawers(ui: LighttableUi, a: LighttableActions, widthPx: Float): Drawers {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val d = remember {
+        Drawers(androidx.compose.animation.core.Animatable(if (ui.leftOpen) 1f else 0f), androidx.compose.animation.core.Animatable(if (ui.rightOpen) 1f else 0f), scope)
+    }
+    val act by rememberUpdatedState(a)
+    d.widthPx = widthPx.coerceAtLeast(1f)
+    d.onOpen = { l, open -> if (l) act.onLeft(open) else act.onRight(open) }
+    // opened or shut by a button, back or a tap outside: slide
+    LaunchedEffect(ui.leftOpen) { d.left.animateTo(if (ui.leftOpen) 1f else 0f, androidx.compose.animation.core.tween(DRAWER_MS)) }
+    LaunchedEffect(ui.rightOpen) { d.right.animateTo(if (ui.rightOpen) 1f else 0f, androidx.compose.animation.core.tween(DRAWER_MS)) }
+    return d
+}
+
+/** What a swipe that started somewhere does once its direction is known. */
+private sealed interface SwipePlan {
+    /** the drawer on [left] follows the finger, opening (or closing) */
+    data class Track(val left: Boolean, val opening: Boolean) : SwipePlan
+    /** an action at [DtTheme.sizes.gestureSwipe]; true when it did something */
+    class Fire(val run: () -> Boolean) : SwipePlan
+}
+
+/** The plan for gesture [g] in the lighttable: a closed drawer follows the finger; other actions fire at the distance. */
+private fun ltPlan(u: LighttableUi, a: LighttableActions, g: NavGesture, wide: Boolean): SwipePlan? =
+    when (u.gestures.action(NavView.LIGHTTABLE, g)) {
+        NavAction.NONE -> null
+        NavAction.LEFT_PANEL -> if (wide || u.leftOpen) null else SwipePlan.Track(left = true, opening = true)
+        NavAction.RIGHT_PANEL -> if (wide || u.rightOpen) null else SwipePlan.Track(left = false, opening = true)
+        else -> SwipePlan.Fire { ltGesture(u, a, g, wide) }
+    }
+
+/**
+ * Brief P11c: one finger swiping from where [startHere] allows: once it moved past the touch slop its direction picks a
+ * [SwipePlan] ([plan]; null: the swipe is left alone, a vertical move too). Tracking, the drawer follows the finger and
+ * the touch is consumed (no scroll, no tap underneath); let go past [DRAWER_COMMIT] of its width or flung, it finishes.
  */
 @Composable
-private fun BoxScope.Drawer(left: Boolean, onClose: () -> Unit, closes: (SwipeDir) -> Boolean = { false }, content: @Composable () -> Unit) {
+private fun Modifier.drawerSwipe(drawers: Drawers, startHere: (Offset, androidx.compose.ui.unit.IntSize) -> Boolean = { _, _ -> true },
+                                 plan: (SwipeDir) -> SwipePlan?): Modifier {
+    val min = DtTheme.sizes.gestureSwipe
+    val pick by rememberUpdatedState(plan)
+    val start by rememberUpdatedState(startHere)
+    val haptic = LocalHapticFeedback.current
+    return pointerInput(drawers) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (!start(down.position, size)) return@awaitEachGesture
+            val vt = androidx.compose.ui.input.pointer.util.VelocityTracker()
+            vt.addPosition(down.uptimeMillis, down.position)
+            var moved = Offset.Zero
+            var dir = SwipeDir.NONE
+            var mode: SwipePlan? = null
+            var fired = false
+            fun along(o: Offset) = when (dir) { SwipeDir.LEFT -> -o.x; SwipeDir.RIGHT -> o.x; SwipeDir.UP -> -o.y; SwipeDir.DOWN -> o.y; SwipeDir.NONE -> 0f }
+            while (true) {
+                val ev = awaitPointerEvent(PointerEventPass.Initial)
+                val ch = ev.changes.firstOrNull { it.id == down.id }
+                if (ch == null || !ch.pressed) break
+                if (mode == null && (ev.changes.count { it.pressed } > 1 || ch.isConsumed)) return@awaitEachGesture
+                moved += ch.positionChange()
+                vt.addPosition(ch.uptimeMillis, ch.position)
+                when (val m = mode) {
+                    null -> {
+                        if (moved.getDistance() < viewConfiguration.touchSlop) continue
+                        if (kotlin.math.abs(moved.x) < 2 * kotlin.math.abs(moved.y)) return@awaitEachGesture
+                        dir = if (moved.x < 0) SwipeDir.LEFT else SwipeDir.RIGHT
+                        val p = pick(dir) ?: return@awaitEachGesture
+                        mode = p
+                        if (p is SwipePlan.Track) { drawers.begin(); ev.changes.forEach { it.consume() } }
+                    }
+                    is SwipePlan.Track -> {
+                        ev.changes.forEach { it.consume() }
+                        val f = (along(moved) / drawers.widthPx).coerceIn(0f, 1f)
+                        drawers.set(m.left, if (m.opening) f else 1f - f)
+                    }
+                    is SwipePlan.Fire -> {
+                        if (fired) { ev.changes.forEach { it.consume() }; continue }
+                        if (along(moved) >= min.toPx()) {
+                            if (!m.run()) return@awaitEachGesture
+                            fired = true
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            ev.changes.forEach { it.consume() }
+                        }
+                    }
+                }
+            }
+            val m = mode as? SwipePlan.Track ?: return@awaitEachGesture
+            val v = vt.calculateVelocity().let { along(Offset(it.x, it.y)) }
+            val done = along(moved) > drawers.widthPx * DRAWER_COMMIT || v > min.toPx() * FLING_PER_SWIPE
+            drawers.end(m.left, if (m.opening) done else !done)
+        }
+    }
+}
+
+/** A fling: this many swipe distances ([DtTheme.sizes.gestureSwipe]) a second. */
+private const val FLING_PER_SWIPE = 5f
+
+/** Brief P11c: the edge swipes ("swipe in from the left/right edge"), from a strip a little in from each edge. */
+@Composable
+private fun Modifier.edgeDrawerSwipe(ui: LighttableUi, a: LighttableActions, drawers: Drawers): Modifier {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val i = with(density) { DtTheme.sizes.edgeSwipeInset.toPx() }
+    val w = with(density) { DtTheme.sizes.edgeSwipeWidth.toPx() }
+    val now by rememberUpdatedState(ui)
+    var fromLeft by remember { mutableStateOf(true) }
+    return drawerSwipe(drawers, { p, size ->
+        when {
+            p.x >= i && p.x <= i + w -> { fromLeft = true; true }
+            p.x <= size.width - i && p.x >= size.width - i - w -> { fromLeft = false; true }
+            else -> false
+        }
+    }) { d ->
+        when {
+            fromLeft && d == SwipeDir.RIGHT -> ltPlan(now, a, NavGesture.EDGE_LEFT, wide = false)
+            !fromLeft && d == SwipeDir.LEFT -> ltPlan(now, a, NavGesture.EDGE_RIGHT, wide = false)
+            else -> null
+        }
+    }
+}
+
+/** Brief P11c: a swipe across the top bar or the lighttable's bottom bar. */
+@Composable
+private fun Modifier.barDrawerSwipe(ui: LighttableUi, a: LighttableActions, drawers: Drawers, top: Boolean, wide: Boolean): Modifier {
+    val now by rememberUpdatedState(ui)
+    return drawerSwipe(drawers) { d -> barGesture(top, d)?.let { ltPlan(now, a, it, wide) } }
+}
+
+/**
+ * A drawer over the screen, sliding with [drawers]; a tap on the dimmed rest closes it. Brief P11b/P11c: a swipe on it
+ * closes it when settings › gestures says so (the opposite swipe, the same one, or either): sideways with one finger the
+ * drawer follows the finger; up or down with two fingers it closes at the distance.
+ */
+@Composable
+private fun BoxScope.Drawer(left: Boolean, drawers: Drawers, ui: LighttableUi, a: LighttableActions, content: @Composable () -> Unit) {
     val c = DtTheme.colors
-    Box(Modifier.matchParentSize().swipeAcross(vertical = true, anyFingers = true) { d -> if (closes(d)) { onClose(); true } else false }) {
-        Box(Modifier.matchParentSize().background(c.scrim)
+    val panel = if (left) NavAction.LEFT_PANEL else NavAction.RIGHT_PANEL
+    val now by rememberUpdatedState(ui)
+    val onClose = { if (left) a.onLeft(false) else a.onRight(false) }
+    val shown = drawers.anim(left)
+    Box(Modifier.matchParentSize()
+        .drawerSwipe(drawers) { d -> if (now.gestures.closes(NavView.LIGHTTABLE, panel, d)) SwipePlan.Track(left, opening = false) else null }
+        .swipeAcross(vertical = true, anyFingers = true) { d ->
+            if ((d == SwipeDir.UP || d == SwipeDir.DOWN) && now.gestures.closes(NavView.LIGHTTABLE, panel, d)) { onClose(); true } else false
+        }) {
+        Box(Modifier.matchParentSize().graphicsLayer { alpha = shown.value }.background(c.scrim)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)
             .semantics { contentDescription = "close panel" })
         // brief P8d item 4: on a phone a drawer takes most of the width (`ratio.drawerShare`)
         Column(Modifier.align(if (left) Alignment.CenterStart else Alignment.CenterEnd).fillMaxWidth(DtTheme.sizes.drawerShare).fillMaxHeight()
+            .graphicsLayer { translationX = (1f - shown.value) * size.width * (if (left) -1f else 1f) }
             .background(c.panel).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
             .semantics { contentDescription = if (left) "left panel" else "right panel" }) { content() }
     }
@@ -1269,32 +1444,22 @@ private fun barGesture(top: Boolean, dir: SwipeDir): NavGesture? = when (dir) {
 }
 
 /**
- * Edge swipes open the drawers. Android's back gesture owns the screen's edges, so a swipe counts only when it starts
- * [DtTheme.sizes.edgeSwipeInset] in from the edge, on a strip [DtTheme.sizes.edgeSwipeWidth] wide (brief P8a-2, gestures).
- * Brief P11a: what an edge swipe does is set in settings › gestures ([LighttableUi.gestures]), and two fingers add four
- * swipes (left, right, up, down: at least [DtTheme.sizes.gestureSwipe], with the fingers' distance kept, so a pinch is
- * not one) and a tap. [edges]: whether the edge swipes are watched (a phone; the wide layout pins the panels).
- * The events are only watched (never consumed), so a tap there still reaches the photo under it.
+ * Brief P11a: two fingers on the grid: four swipes (left, right, up, down: at least [DtTheme.sizes.gestureSwipe], with the
+ * fingers' distance kept, so a pinch is not one) and a tap, each doing what settings › gestures says. The edge swipes
+ * are [edgeDrawerSwipe] since brief P11c. The events are only watched (never consumed).
  */
 @Composable
-private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, edges: Boolean): Modifier {
-    val inset = DtTheme.sizes.edgeSwipeInset
-    val strip = DtTheme.sizes.edgeSwipeWidth
+private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, wide: Boolean): Modifier {
     val swipe = DtTheme.sizes.gestureSwipe
     // brief P8j item 1: keyed on nothing (the actions are new at each recomposition and restarted it each time)
     val a by rememberUpdatedState(actions)
     val now by rememberUpdatedState(ui)
+    val isWide by rememberUpdatedState(wide)
     val haptic = LocalHapticFeedback.current
-    fun fire(g: NavGesture) { if (ltGesture(now, a, g, wide = !edges)) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-    return pointerInput(edges) {
+    fun fire(g: NavGesture) { if (ltGesture(now, a, g, isWide)) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    return pointerInput(Unit) {
         awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            val g = now.gestures
-            val i = inset.toPx(); val w = strip.toPx(); val x = down.position.x
-            val left = edges && g.on(NavView.LIGHTTABLE, NavGesture.EDGE_LEFT) && x >= i && x <= i + w
-            val right = edges && g.on(NavView.LIGHTTABLE, NavGesture.EDGE_RIGHT) && x <= size.width - i && x >= size.width - i - w
-            var edgeDone = !left && !right
-            var dx = 0f
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             // brief P11a: two fingers: how far their middle moved, how much their distance changed, how long they were down
             var most = 1
             var twoFrom = -1L
@@ -1307,16 +1472,6 @@ private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, e
                 val pressed = ev.changes.count { it.pressed }
                 if (pressed == 0) break
                 most = maxOf(most, pressed)
-                if (!edgeDone) {
-                    val ch = ev.changes.firstOrNull { it.id == down.id }
-                    // brief P8j item 1: a drag to select (it consumes) never opens a drawer; nor does a second finger
-                    if (ch == null || !ch.pressed || ch.isConsumed || pressed > 1) edgeDone = true
-                    else {
-                        dx += ch.positionChange().x
-                        if (left && dx > SWIPE_OPEN_PX) { fire(NavGesture.EDGE_LEFT); edgeDone = true }
-                        if (right && dx < -SWIPE_OPEN_PX) { fire(NavGesture.EDGE_RIGHT); edgeDone = true }
-                    }
-                }
                 if (pressed == 2) {
                     val t = ev.changes.maxOf { it.uptimeMillis }
                     if (twoFrom < 0) twoFrom = t
@@ -2223,7 +2378,6 @@ internal fun lplStatusParts(text: String): Pair<String, List<String>> {
 val LABEL_NAMES = listOf("red", "yellow", "green", "blue", "purple")
 
 private const val PINCH_STEP = 1.35f
-private const val SWIPE_OPEN_PX = 48f
 
 /** brief P11a: two fingers whose distance changed by more than this (as a ratio) made a pinch, not a swipe */
 private const val TWO_SWIPE_ZOOM_TOLERANCE = 0.15f
