@@ -35,6 +35,8 @@ fun NavView.text(): String = AppText.get(when (this) { NavView.LIGHTTABLE -> R.s
 
 fun NavGesture.text(): String = AppText.get(when (this) {
     NavGesture.EDGE_LEFT -> R.string.gesture_edge_left; NavGesture.EDGE_RIGHT -> R.string.gesture_edge_right
+    NavGesture.TOP_LEFT -> R.string.gesture_top_left; NavGesture.TOP_RIGHT -> R.string.gesture_top_right
+    NavGesture.BOTTOM_LEFT -> R.string.gesture_bottom_left; NavGesture.BOTTOM_RIGHT -> R.string.gesture_bottom_right
     NavGesture.SWIPE_LEFT -> R.string.gesture_swipe_left; NavGesture.SWIPE_RIGHT -> R.string.gesture_swipe_right
     NavGesture.TWO_LEFT -> R.string.gesture_two_left; NavGesture.TWO_RIGHT -> R.string.gesture_two_right
     NavGesture.TWO_UP -> R.string.gesture_two_up; NavGesture.TWO_DOWN -> R.string.gesture_two_down
@@ -52,4 +54,8 @@ fun NavAction.text(view: NavView): String = AppText.get(when (this) {
     NavAction.NEXT_PHOTO -> R.string.gaction_next_photo; NavAction.PREVIOUS_PHOTO -> R.string.gaction_previous_photo
     NavAction.UNDO -> R.string.gaction_undo; NavAction.REDO -> R.string.gaction_redo
     NavAction.FILMSTRIP -> R.string.gaction_filmstrip
+})
+
+fun PanelClose.text(): String = AppText.get(when (this) {
+    PanelClose.OPPOSITE -> R.string.gclose_opposite; PanelClose.SAME -> R.string.gclose_same; PanelClose.EITHER -> R.string.gclose_either
 })

@@ -29,6 +29,7 @@ import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -335,7 +336,7 @@ class MainActivity : ComponentActivity() {
                 // brief P3b: a page of the presets or styles sheet goes back to its list first
                 else if (vm.controller.state.value.overlay != null) { if (!vm.controller.stylesPresets.back()) vm.controller.setOverlay(null) }
                 else vm.leaveDarkroom()
-            Screen.SETTINGS -> if (!Processing.ui.value.busy) vm.closeSettings()
+            Screen.SETTINGS -> if (!Processing.ui.value.busy && !vm.settingsNav.back()) vm.closeSettings()
             Screen.LAYOUTS -> vm.closeLayouts()
             Screen.CRASH_LOG -> vm.show(Screen.SETTINGS)
             Screen.SERVER -> vm.show(vm.lpl.serverReturn)

@@ -81,4 +81,38 @@ class P11aGesturesTest {
         assertEquals(NavGesture.SWIPE_RIGHT, NavGesture.oneFingerSwipe(120f, 0f, 72f))
         assertNull(NavGesture.oneFingerSwipe(0f, 200f, 72f))     // vertical: not a photo swipe
     }
+
+    @Test
+    fun theOppositeOrTheSameSwipeClosesAPanel() {
+        val g = Gestures()
+        // the left panel opens with swipes to the right (edge, top and bottom bar): a swipe left closes it
+        assertTrue(g.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, SwipeDir.LEFT))
+        assertFalse(g.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, SwipeDir.RIGHT))
+        assertFalse(g.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, SwipeDir.NONE))
+        val same = g.copy(close = PanelClose.SAME)
+        assertTrue(same.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, SwipeDir.RIGHT))
+        assertFalse(same.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, SwipeDir.LEFT))
+        val either = g.copy(close = PanelClose.EITHER)
+        assertTrue(either.closes(NavView.LIGHTTABLE, NavAction.RIGHT_PANEL, SwipeDir.LEFT))
+        assertTrue(either.closes(NavView.LIGHTTABLE, NavAction.RIGHT_PANEL, SwipeDir.RIGHT))
+        // a vertical swipe closes only when a vertical gesture opens the panel
+        assertFalse(g.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, SwipeDir.UP))
+        val up = g.set(NavView.LIGHTTABLE, NavGesture.TWO_UP, NavAction.LEFT_PANEL)
+        assertTrue(up.closes(NavView.LIGHTTABLE, NavAction.LEFT_PANEL, SwipeDir.DOWN))
+        // the darkroom's filmstrip on two fingers up: two fingers down hide it
+        val fs = g.set(NavView.DARKROOM, NavGesture.TWO_UP, NavAction.FILMSTRIP)
+        assertTrue(fs.closes(NavView.DARKROOM, NavAction.FILMSTRIP, SwipeDir.DOWN))
+        // the choice is stored, and read back
+        assertEquals(PanelClose.EITHER, Gestures.fromStored(either.stored()).close)
+        assertEquals(PanelClose.OPPOSITE, Gestures.fromStored(mapOf("close" to "sideways")).close)
+    }
+
+    @Test
+    fun barSwipeDefaults() {
+        val g = Gestures()
+        assertEquals(NavAction.LEFT_PANEL, g.action(NavView.LIGHTTABLE, NavGesture.TOP_RIGHT))
+        assertEquals(NavAction.RIGHT_PANEL, g.action(NavView.LIGHTTABLE, NavGesture.BOTTOM_LEFT))
+        assertEquals(NavAction.SWITCH_VIEW, g.action(NavView.DARKROOM, NavGesture.TOP_RIGHT))
+        assertEquals(NavAction.NONE, g.action(NavView.DARKROOM, NavGesture.BOTTOM_RIGHT)) // no bottom bar swipe there
+    }
 }
