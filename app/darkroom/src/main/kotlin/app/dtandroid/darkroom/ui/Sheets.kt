@@ -7,6 +7,7 @@ import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,8 @@ import app.dtandroid.darkroom.Overlay
 import app.dtandroid.schema.Binding
 import app.dtandroid.schema.Control
 import app.dtandroid.schema.ValueFormat
+import app.dtandroid.ui.icons.DtIcon
+import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -112,7 +115,7 @@ fun SheetHeader(title: String, onClose: (() -> Unit)?, modifier: Modifier = Modi
 fun SheetSection(label: String) = DtSubHeading(label)
 
 @Composable
-fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, destructive: Boolean = false, onClick: () -> Unit) {
+fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, destructive: Boolean = false, icon: DtIcon? = null, onClick: () -> Unit) {
     val c = DtTheme.colors
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(c.header))
@@ -121,12 +124,18 @@ fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, destru
                 .padding(horizontal = DtTheme.space.hair),
             contentAlignment = Alignment.CenterStart,
         ) {
-            DtText(label, DtTheme.type.body, when {
+            val tint = when {
                 !enabled -> c.textDisabled
                 destructive -> c.destructive
                 selected -> c.textBright
                 else -> c.textStrong
-            })
+            }
+            // owner (9 Dec): an optional icon before the label (the collection properties)
+            if (icon == null) DtText(label, DtTheme.type.body, tint)
+            else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+                DtIconImage(icon, null, if (selected) tint else c.textMuted, DtTheme.sizes.icon)
+                DtText(label, DtTheme.type.body, tint)
+            }
         }
     }
 }

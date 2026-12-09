@@ -1633,9 +1633,17 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
                     LeftModule.FILTERS -> Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) { FilterRules(ui.filters, a, open) }
                     LeftModule.RECENT -> {
                         if (ui.recent.isEmpty()) Line(stringResource(R.string.lt_none_yet))
-                        for (r in ui.recent) Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { a.onRecent(r) }
-                            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)) {
-                            DtText(r.collection.describe(), DtTheme.type.label, c.text, maxLines = 2)
+                        // owner (9 Dec): each rule as its property's icon and its value (not "folder" over and over); two
+                        // entries that would read the same (the same folder name) show once, the newest
+                        for (r in recentShown(ui.recent)) Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { a.onRecent(r) }
+                            .semantics(mergeDescendants = true) { contentDescription = "recent ${r.collection.describe()}" }
+                            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                            for ((j, rule) in r.collection.rules.withIndex()) {
+                                if (j > 0) DtText(if (rule.mode == RuleMode.AND) "·" else Dt10n.tr(rule.mode.word), DtTheme.type.small, c.textMuted)
+                                DtIconImage(kindIcon(rule.kind), null, c.textMuted, DtTheme.sizes.icon)
+                                DtText(ruleValueLabel(rule), DtTheme.type.label, c.text, Modifier.weight(1f, fill = false), maxLines = 1)
+                            }
                         }
                     }
                     LeftModule.INFO -> InfoModule(ui.info)
@@ -1720,16 +1728,23 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.panelRow).padding(start = DtTheme.space.page, end = DtTheme.space.s1),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             if (i > 0) DtPill(Dt10n.tr(r.mode.word), r.mode != RuleMode.AND, { open(LtSheet.RuleCombine(i)) }, description = "rule ${i + 1} mode ${r.mode.label}")
-            Row(Modifier.weight(0.45f).fillMaxHeight().clickable(role = Role.DropdownList) { open(LtSheet.RuleKind(i)) }
-                .semantics(mergeDescendants = true) { contentDescription = "rule ${i + 1} property ${r.kind.label}" },
-                verticalAlignment = Alignment.CenterVertically) {
-                DtText(Dt10n.tr(r.kind.label), DtTheme.type.label, c.textStrong, Modifier.weight(1f, fill = false), maxLines = 1)
-                DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
+            // owner (9 Dec): the property is a muted chip with its icon, so it reads apart from the value beside it
+            Box(Modifier.weight(0.45f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                Row(Modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.moduleHeader)
+                    .border(DtTheme.sizes.border, c.border, RoundedCornerShape(DtTheme.sizes.radiusControl))
+                    .clickable(role = Role.DropdownList) { open(LtSheet.RuleKind(i)) }
+                    .semantics(mergeDescendants = true) { contentDescription = "rule ${i + 1} property ${r.kind.label}" }
+                    .padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                    DtIconImage(kindIcon(r.kind), null, c.textMuted, DtTheme.sizes.icon)
+                    DtText(Dt10n.tr(r.kind.label), DtTheme.type.small, c.textMuted, Modifier.weight(1f, fill = false), maxLines = 1)
+                    DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
+                }
             }
             Row(Modifier.weight(0.55f).fillMaxHeight().clickable(role = Role.DropdownList) { open(LtSheet.RuleValue(i)) }
                 .semantics(mergeDescendants = true) { contentDescription = "rule ${i + 1} value ${ruleValueLabel(r)}" },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-                DtText(ruleValueLabel(r), DtTheme.type.label, c.text, Modifier.weight(1f, fill = false), middle = true)
+                DtText(ruleValueLabel(r), DtTheme.type.label, c.textStrong, Modifier.weight(1f, fill = false), middle = true)
                 DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
             }
             if (rules.size > 1) DtIconButton(DtIcon.Close, "remove rule ${i + 1}", c.textMuted, { a.onCollection(removeRule(col, i)) })
@@ -1741,6 +1756,29 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
         for (n in ui.folders) FolderRow(n, 0, col.rule.value, { open(LtSheet.Folder(it)) }) { p -> a.onCollection(col.copy(rule = col.rule.copy(value = p))) }
     }
 }
+
+/** owner (9 Dec): the icon of a collection property (the rule picker, the rule row, recently used collections) */
+internal fun kindIcon(k: CollectionKind): DtIcon = when (k) {
+    CollectionKind.FILM_ROLL -> DtIcon.FilmRoll
+    CollectionKind.FOLDER -> DtIcon.Folder
+    CollectionKind.FILENAME, CollectionKind.FORMAT -> DtIcon.File
+    CollectionKind.TAG -> DtIcon.Tag
+    CollectionKind.COLOR_LABEL -> DtIcon.ColorLabel
+    CollectionKind.RATING -> DtIcon.Favorite
+    CollectionKind.TITLE, CollectionKind.DESCRIPTION -> DtIcon.Text
+    CollectionKind.DATE_TAKEN, CollectionKind.IMPORT_DATE, CollectionKind.MODIFIED -> DtIcon.Calendar
+    CollectionKind.CAMERA -> DtIcon.Camera
+    CollectionKind.LENS, CollectionKind.APERTURE, CollectionKind.FOCAL_LENGTH -> DtIcon.Aperture
+    CollectionKind.EXPOSURE -> DtIcon.Timer
+    CollectionKind.ISO -> DtIcon.Sensor
+    CollectionKind.HISTORY -> DtIcon.History
+    CollectionKind.GROUPING -> DtIcon.Instances
+    CollectionKind.LPL -> DtIcon.PhotoLibrary
+}
+
+/** owner (9 Dec): the recently used collections as listed: one entry per way it reads (newest kept) */
+internal fun recentShown(recent: List<RecentCollection>): List<RecentCollection> =
+    recent.distinctBy { rc -> rc.collection.rules.map { Triple(it.mode, it.kind, ruleValueLabel(it)) } }
 
 /** the collection without rule [i] (the second rule becomes the first when the first goes) */
 private fun removeRule(c: Collection, i: Int): Collection {
@@ -2039,7 +2077,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             val cur = ui.collection.rules.getOrNull(s.index)
             for (g in CollectionGroup.entries) {
                 SheetSection(Dt10n.tr(g.label))
-                for (k in CollectionKind.entries.filter { it.group == g && (ui.lplIncluded || it != CollectionKind.LPL) }) SheetItem(Dt10n.tr(k.label), true, selected = cur?.kind == k) {
+                for (k in CollectionKind.entries.filter { it.group == g && (ui.lplIncluded || it != CollectionKind.LPL) }) SheetItem(Dt10n.tr(k.label), true, selected = cur?.kind == k, icon = kindIcon(k)) {
                     val r = CollectionRule(k, if (k == CollectionKind.LPL) CollectionRule.LPL_ANY else "", cur?.mode ?: RuleMode.AND)
                     a.onCollection(setRule(ui.collection, s.index, r)); open(LtSheet.RuleValue(s.index))
                 }
