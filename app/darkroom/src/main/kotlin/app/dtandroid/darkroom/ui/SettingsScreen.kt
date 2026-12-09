@@ -309,6 +309,7 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
             DtSectionBody { app.dtandroid.darkroom.ui.l1.L1BarSettings(ui.l1, a.onL1) }
         }
     }
+    SelectionBarSections(ui, a)
     DtSection(stringResource(R.string.settings_module_layout), stringResource(R.string.settings_layouts_note)) {
         DtSettingRow(stringResource(R.string.settings_manage_layouts), onClick = a.onLayouts)
     }
@@ -654,6 +655,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     add(s(R.string.settings_language), s(R.string.settings_language), look)
     if (DtTheme.l1.layout && ui.l1 != null) add(s(R.string.settings_bottom_bar), s(R.string.settings_bottom_bar), look)
     add(s(R.string.settings_manage_layouts), s(R.string.settings_module_layout), look)
+    add(s(R.string.settings_selection_bar), s(R.string.settings_selection_bar), look, keywords = s(R.string.settings_selection_keywords))
     add(s(R.string.settings_start_view), s(R.string.settings_lighttable), look)
 
     val touch = SettingsCategory.TOUCH
@@ -705,4 +707,38 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     add(s(R.string.settings_problem_report), null, ab, keywords = "log"); add(s(R.string.settings_crash_log), null, ab, keywords = "log")
     add("dt-android", s(R.string.group_about), ab, keywords = "version")
     return out
+}
+
+/**
+ * Brief P11g: settings › look › the lighttable's selection bar: its buttons in order (up, down, remove), "more" always
+ * last, then what can be added (any action of the "more" sheet).
+ */
+@Composable
+private fun SelectionBarSections(ui: SettingsUi, a: SettingsActions) {
+    val c = DtTheme.colors
+    val bar = ui.prefs.selectionBar
+    fun change(f: (app.dtandroid.darkroom.SelectionBar) -> app.dtandroid.darkroom.SelectionBar) = a.onPrefs { it.copy(selectionBar = f(it.selectionBar)) }
+    DtSection(stringResource(R.string.settings_selection_bar), stringResource(R.string.settings_selection_bar_note)) {
+        for ((i, act) in bar.actions.withIndex()) {
+            val name = act.text()
+            DtSettingRow(name, icon = act.icon(), trailing = {
+                Row {
+                    DtIconButton(DtIcon.MoveUp, "move $name up", c.text, { change { it.move(act, -1) } }, enabled = i > 0)
+                    DtIconButton(DtIcon.MoveDown, "move $name down", c.text, { change { it.move(act, 1) } }, enabled = i < bar.actions.size - 1)
+                    DtIconButton(DtIcon.Remove, "remove $name from the bar", c.text, { change { it.remove(act) } })
+                }
+            })
+        }
+        DtSettingRow(stringResource(R.string.lt_more), stringResource(R.string.settings_selection_more), icon = DtIcon.More, enabled = false)
+    }
+    val addable = bar.addable
+    DtSection(stringResource(R.string.settings_selection_add), if (addable.isEmpty()) stringResource(R.string.settings_selection_full) else null) {
+        for (act in addable) {
+            val name = act.text()
+            DtSettingRow(name, icon = act.icon(), onClick = { change { it.add(act) } }, description = "add $name to the bar",
+                trailing = { DtIconImage(DtIcon.Add, null, c.accent, DtTheme.sizes.icon) })
+        }
+        DtSettingRow(stringResource(R.string.settings_selection_reset), onClick = { change { app.dtandroid.darkroom.SelectionBar() } },
+            enabled = bar != app.dtandroid.darkroom.SelectionBar())
+    }
 }

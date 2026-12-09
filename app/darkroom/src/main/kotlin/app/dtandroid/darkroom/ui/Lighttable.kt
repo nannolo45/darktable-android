@@ -220,6 +220,8 @@ data class LighttableUi(
     val snackbar: String? = null,
     /** brief P8i item 2: what a long press on a photo does (settings › interface › lighttable) */
     val longPress: app.dtandroid.darkroom.LongPressAction = app.dtandroid.darkroom.LongPressAction.SELECT,
+    /** brief P11g: the selection bar's buttons (settings › look) */
+    val selectionBar: app.dtandroid.darkroom.SelectionBar = app.dtandroid.darkroom.SelectionBar(),
     /** brief P11a: what the navigation gestures do (settings › gestures) */
     val gestures: app.dtandroid.darkroom.Gestures = app.dtandroid.darkroom.Gestures(),
     /** brief P9b: false in the build without the LightPhotoLibrary add-on: its collection property is not offered */
@@ -870,11 +872,13 @@ private fun ActionBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
                 .semantics { contentDescription = "selection count $n" }, maxLines = 1)
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.bottomTabs).padding(horizontal = DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically) {
             // P9g (owner): ✕ clears the selection, here with the other selection commands (it ends multi-select too)
-            BarTab(DtIcon.Close, Dt10n.tr("clear"), "done", { ui.sel.done().let { a.onSelect(it.keys, it.multi) } })
-            BarTab(DtIcon.Favorite, stringResource(R.string.lt_rating_tags), "rating and tags of the selection", { chosen.firstOrNull()?.let { open(LtSheet.Quick(it.key)) } },
-                enabled = chosen.isNotEmpty())
-            BarTab(DtIcon.Trash, stringResource(R.string.lt_delete_dots), "delete the selection", { confirmDelete(chosen) }, enabled = chosen.isNotEmpty(), destructive = true)
-            if (chosen.size == 1) BarTab(DtIcon.Edit, stringResource(R.string.lt_open), "open in the darkroom", { a.onSelect(setOf(chosen[0].key), false); a.onOpen(chosen[0]) })
+            // brief P11g: the buttons and their order come from settings › look › selection bar; "more" always ends it
+            for (act in ui.selectionBar.actions) {
+                // "open" only for one photo, as before; the others are shown greyed when they cannot run
+                if (act == app.dtandroid.darkroom.SelectionAction.OPEN && chosen.size != 1) continue
+                BarTab(act.icon(), act.text(), act.barDescription(), { runSelection(act, ui, a, open, confirmDelete) },
+                    enabled = selectionEnabled(act, ui), destructive = act == app.dtandroid.darkroom.SelectionAction.DELETE)
+            }
             BarTab(DtIcon.More, stringResource(R.string.lt_more), "more actions on the selection", { open(LtSheet.SelectionMenu) })
         }
     }
@@ -2444,3 +2448,88 @@ private const val TWO_SWIPE_ZOOM_TOLERANCE = 0.15f
 /** brief P11a: a two-finger tap: both fingers down for less than this */
 private const val TWO_TAP_MS = 300L
 private const val MAX_SUGGESTIONS = 8
+
+// ------------------------------------------------------------------ brief P11g: the selection bar's actions
+
+/** the action's icon on the selection bar */
+internal fun app.dtandroid.darkroom.SelectionAction.icon(): DtIcon = when (this) {
+    app.dtandroid.darkroom.SelectionAction.CLEAR -> DtIcon.Close
+    app.dtandroid.darkroom.SelectionAction.RATING_TAGS -> DtIcon.Favorite
+    app.dtandroid.darkroom.SelectionAction.DELETE -> DtIcon.Trash
+    app.dtandroid.darkroom.SelectionAction.OPEN -> DtIcon.Edit
+    app.dtandroid.darkroom.SelectionAction.SELECT_MORE -> DtIcon.Add
+    app.dtandroid.darkroom.SelectionAction.SELECT_ALL -> DtIcon.ViewGrid
+    app.dtandroid.darkroom.SelectionAction.SELECT_NONE -> DtIcon.Remove
+    app.dtandroid.darkroom.SelectionAction.INVERT -> DtIcon.Invert
+    app.dtandroid.darkroom.SelectionAction.INFO -> DtIcon.Info
+    app.dtandroid.darkroom.SelectionAction.ACTIONS -> DtIcon.PanelRight
+    app.dtandroid.darkroom.SelectionAction.DUPLICATE -> DtIcon.Duplicate
+    app.dtandroid.darkroom.SelectionAction.PASTE -> DtIcon.Paste
+    app.dtandroid.darkroom.SelectionAction.EXPORT -> DtIcon.Export
+}
+
+/** the action's name, as the "more" sheet says it */
+@Composable
+internal fun app.dtandroid.darkroom.SelectionAction.text(): String = when (this) {
+    app.dtandroid.darkroom.SelectionAction.CLEAR -> Dt10n.tr("clear")
+    app.dtandroid.darkroom.SelectionAction.RATING_TAGS -> stringResource(R.string.lt_rating_tags)
+    app.dtandroid.darkroom.SelectionAction.DELETE -> stringResource(R.string.lt_delete_dots)
+    app.dtandroid.darkroom.SelectionAction.OPEN -> stringResource(R.string.lt_open)
+    app.dtandroid.darkroom.SelectionAction.SELECT_MORE -> stringResource(R.string.lt_select_more)
+    app.dtandroid.darkroom.SelectionAction.SELECT_ALL -> Dt10n.tr("select all")
+    app.dtandroid.darkroom.SelectionAction.SELECT_NONE -> Dt10n.tr("select none")
+    app.dtandroid.darkroom.SelectionAction.INVERT -> Dt10n.tr("invert selection")
+    app.dtandroid.darkroom.SelectionAction.INFO -> Dt10n.tr("image information")
+    app.dtandroid.darkroom.SelectionAction.ACTIONS -> stringResource(R.string.lt_actions_dots)
+    app.dtandroid.darkroom.SelectionAction.DUPLICATE -> Dt10n.tr("duplicate")
+    app.dtandroid.darkroom.SelectionAction.PASTE -> Dt10n.tr("paste history")
+    app.dtandroid.darkroom.SelectionAction.EXPORT -> stringResource(R.string.lt_export_dots)
+}
+
+/** the bar button's description (the ones from before P11g kept, the tests and talkback know them) */
+private fun app.dtandroid.darkroom.SelectionAction.barDescription(): String = when (this) {
+    app.dtandroid.darkroom.SelectionAction.CLEAR -> "done"
+    app.dtandroid.darkroom.SelectionAction.RATING_TAGS -> "rating and tags of the selection"
+    app.dtandroid.darkroom.SelectionAction.DELETE -> "delete the selection"
+    app.dtandroid.darkroom.SelectionAction.OPEN -> "open in the darkroom"
+    else -> "selection ${key.replace('_', ' ')}"
+}
+
+private fun selectionEnabled(act: app.dtandroid.darkroom.SelectionAction, ui: LighttableUi): Boolean {
+    val n = ui.rows.count { it.key in ui.selection }
+    return when (act) {
+        app.dtandroid.darkroom.SelectionAction.CLEAR, app.dtandroid.darkroom.SelectionAction.ACTIONS -> true
+        app.dtandroid.darkroom.SelectionAction.SELECT_MORE -> !ui.sel.multiActive
+        app.dtandroid.darkroom.SelectionAction.SELECT_ALL -> ui.selection.size < ui.rows.size
+        app.dtandroid.darkroom.SelectionAction.SELECT_NONE -> ui.selection.isNotEmpty()
+        app.dtandroid.darkroom.SelectionAction.INVERT -> ui.rows.isNotEmpty()
+        app.dtandroid.darkroom.SelectionAction.INFO, app.dtandroid.darkroom.SelectionAction.OPEN -> n == 1
+        app.dtandroid.darkroom.SelectionAction.PASTE -> ui.canPaste && n > 0
+        else -> n > 0
+    }
+}
+
+/** what the action does, the same from the bar as from the "more" sheet */
+private fun runSelection(act: app.dtandroid.darkroom.SelectionAction, ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit,
+                         confirmDelete: (List<LibraryImage>) -> Unit) {
+    val all = ui.rows.map { it.key }
+    val chosen = ui.rows.filter { it.key in ui.selection }
+    when (act) {
+        app.dtandroid.darkroom.SelectionAction.CLEAR -> ui.sel.done().let { a.onSelect(it.keys, it.multi) }
+        app.dtandroid.darkroom.SelectionAction.RATING_TAGS -> chosen.firstOrNull()?.let { open(LtSheet.Quick(it.key)) }
+        app.dtandroid.darkroom.SelectionAction.DELETE -> confirmDelete(chosen)
+        app.dtandroid.darkroom.SelectionAction.OPEN -> chosen.singleOrNull()?.let { a.onSelect(setOf(it.key), false); a.onOpen(it) }
+        app.dtandroid.darkroom.SelectionAction.SELECT_MORE -> ui.sel.enterMulti().let { a.onSelect(it.keys, it.multi) }
+        app.dtandroid.darkroom.SelectionAction.SELECT_ALL -> ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) }
+        app.dtandroid.darkroom.SelectionAction.SELECT_NONE -> a.onSelect(emptySet(), false)
+        app.dtandroid.darkroom.SelectionAction.INVERT -> ui.sel.invert(all).let { a.onSelect(it.keys, it.multi) }
+        app.dtandroid.darkroom.SelectionAction.INFO -> chosen.singleOrNull()?.let { open(LtSheet.Info(it.key)) }
+        app.dtandroid.darkroom.SelectionAction.ACTIONS -> {
+            if (RightModule.ACTIONS !in ui.rightModules) a.onRightModule(RightModule.ACTIONS)
+            a.onRight(true)
+        }
+        app.dtandroid.darkroom.SelectionAction.DUPLICATE -> a.onDuplicate(chosen)
+        app.dtandroid.darkroom.SelectionAction.PASTE -> a.onPaste(chosen)
+        app.dtandroid.darkroom.SelectionAction.EXPORT -> a.onExport(chosen)
+    }
+}

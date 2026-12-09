@@ -75,4 +75,21 @@ class P11eScreenshotTest {
         compose.onNodeWithContentDescription("search settings").performTextInput("zzzz")
         compose.onNodeWithText("no setting matches").assertExists()
     }
+
+    /** brief P11g: the selection bar rearranged in settings › look */
+    @Test fun selectionBarRearranged() {
+        val prefs = androidx.compose.runtime.mutableStateOf(AppPrefs())
+        compose.setContent {
+            DtTheme(DtTokens.load()) {
+                SettingsScreen(SettingsUi(prefs = prefs.value), SettingsActions(onPrefs = { prefs.value = it(prefs.value) }), nav = SettingsNav(SettingsCategory.LOOK))
+            }
+        }
+        compose.onNodeWithContentDescription("remove delete… from the bar").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("add export… to the bar").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("move export… up").performScrollTo().performClick()
+        assertEquals(listOf(SelectionAction.CLEAR, SelectionAction.RATING_TAGS, SelectionAction.EXPORT, SelectionAction.OPEN),
+            prefs.value.selectionBar.actions)
+        compose.onNodeWithContentDescription("move export… up").performScrollTo()
+        capture("phone-p11g-01-settings-selection-bar")
+    }
 }
