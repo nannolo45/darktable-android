@@ -137,8 +137,13 @@ jobs:
           for i in 1 2 3; do python3 -I schema/extractor/fetch_spektrafilm_pack.py /home/runner/sfxdg b15cfe18fb35ec15084f78c986b0ebc730338e6e > /tmp/sf-pack.log 2>&1 && break; sleep 10; done
           [ -d /home/runner/sfxdg/darktable/spektrafilm ] && export DTA_SF_XDG=/home/runner/sfxdg
           # brief P4b: a dispatch may name the tests to run (a diagnosis run); a full run leaves it empty
-          engine/tests/run_tests.sh /home/runner/dt-linux/bridge-build /home/runner/dt-linux /home/runner/dtt /home/runner/bridge-tests ${{ inputs.tests }}
+          # trial (dt58): stop a hung suite after 20 min and show where it stood
+          timeout -s KILL 1200 engine/tests/run_tests.sh /home/runner/dt-linux/bridge-build /home/runner/dt-linux /home/runner/dtt /home/runner/bridge-tests ${{ inputs.tests }}
           echo "rc=$?" >> "$GITHUB_OUTPUT"
+          echo "=== summary"; cat /home/runner/bridge-tests/summary.txt
+          echo "=== newest logs"; ls -lt /home/runner/bridge-tests | head -8
+          for f in $(ls -t /home/runner/bridge-tests/*.log | head -2); do echo "=== $f"; tail -n 60 "$f"; done
+          echo "=== processes"; ps aux | grep -E 'dtb_|darktable' | grep -v grep | head
           # P1a: every failure counts, T5 included (render_region has its margin now)
           failures=$(grep -c '^FAIL' /home/runner/bridge-tests/summary.txt)
           passes=$(grep -c '^PASS' /home/runner/bridge-tests/summary.txt)
