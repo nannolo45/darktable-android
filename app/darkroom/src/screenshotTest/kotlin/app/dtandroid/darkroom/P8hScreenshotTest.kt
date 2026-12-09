@@ -104,11 +104,10 @@ class P8hScreenshotTest : P8a2LighttableBase() {
         assertEquals(1, anyway); assertEquals(1, first)
     }
 
-    @Test fun selectFromTheBarAndMultiHeader() {
-        var sel: Pair<Set<String>, Boolean>? = null
-        show("phone-p8h-05-select-tab", base, LighttableActions(onSelect = { s, m -> sel = s to m }))
-        compose.onNodeWithContentDescription("select photos").performClick()
-        assertEquals(emptySet<String>() to true, sel)
+    // owner (9 Dec): the "select" tab was removed from the bottom bar
+    @Test fun noSelectTabInTheBar() {
+        show("phone-p8h-05-select-tab", base)
+        compose.onNodeWithContentDescription("select photos").assertDoesNotExist()
     }
 
     @Test fun multiHeader() {
