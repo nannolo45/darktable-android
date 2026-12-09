@@ -1,0 +1,175 @@
+T1 cr2 bridge.ppm vs cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T2 cr2 param_bridge.ppm vs param_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T3 cr2 instances_reopen.ppm vs instances_bridge.ppm --tolerance 0: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T3 cr2 instances_bridge.ppm vs instances_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T4 cr2 history_back.ppm vs history_back_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T4 cr2 history_compressed.ppm vs history_compressed_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/base/region0 region0.ppm vs region0_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/base/region1 region1.ppm vs region1_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/base/region2 region2.ppm vs region2_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/base/region0-vs-cli region0.ppm vs cli.png --crop 1698 1045 512 512 --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/base/region1-vs-cli region1.ppm vs cli.png --crop 0 0 512 512 --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/base/region2-vs-cli region2.ppm vs cli.png --crop 3359 2067 512 512 --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-shadhi/region0 region0.ppm vs region0_crop.ppm --tolerance 2 --mean-tolerance 0.0781: size 512x512 max 2 mean 0.07795 psnr 59.21 differing_values_pct 7.7948
+T5 cr2/on-shadhi/region1 region1.ppm vs region1_crop.ppm --tolerance 1 --mean-tolerance 0.0731: size 512x512 max 1 mean 0.07292 psnr 59.50 differing_values_pct 7.2915
+T5 cr2/on-shadhi/region2 region2.ppm vs region2_crop.ppm --tolerance 1 --mean-tolerance 0.0257: size 512x512 max 1 mean 0.02558 psnr 64.05 differing_values_pct 2.5579
+T5 cr2/on-lowpass/region0 region0.ppm vs region0_crop.ppm --tolerance 1 --mean-tolerance 0.0020: size 512x512 max 1 mean 0.00179 psnr 75.59 differing_values_pct 0.1794
+T5 cr2/on-lowpass/region1 region1.ppm vs region1_crop.ppm --tolerance 1 --mean-tolerance 0.0004: size 512x512 max 1 mean 0.00024 psnr 84.28 differing_values_pct 0.0243
+T5 cr2/on-lowpass/region2 region2.ppm vs region2_crop.ppm --tolerance 1 --mean-tolerance 0.0003: size 512x512 max 1 mean 0.00020 psnr 85.05 differing_values_pct 0.0203
+T5 cr2/on-soften/region0 region0.ppm vs region0_crop.ppm --tolerance 1 --mean-tolerance 0.0004: size 512x512 max 1 mean 0.00027 psnr 83.87 differing_values_pct 0.0267
+T5 cr2/on-soften/region1 region1.ppm vs region1_crop.ppm --tolerance 1 --mean-tolerance 0.0003: size 512x512 max 1 mean 0.00018 psnr 85.69 differing_values_pct 0.0175
+T5 cr2/on-soften/region2 region2.ppm vs region2_crop.ppm --tolerance 1 --mean-tolerance 0.0002: size 512x512 max 1 mean 0.00008 psnr 89.09 differing_values_pct 0.0080
+T5 cr2/on-bloom/region0 region0.ppm vs region0_crop.ppm --tolerance 1 --mean-tolerance 0.0010: size 512x512 max 1 mean 0.00088 psnr 78.69 differing_values_pct 0.0879
+T5 cr2/on-bloom/region1 region1.ppm vs region1_crop.ppm --tolerance 1 --mean-tolerance 0.0003: size 512x512 max 1 mean 0.00018 psnr 85.50 differing_values_pct 0.0183
+T5 cr2/on-bloom/region2 region2.ppm vs region2_crop.ppm --tolerance 1 --mean-tolerance 0.0005: size 512x512 max 1 mean 0.00033 psnr 82.89 differing_values_pct 0.0334
+T5 cr2/on-denoiseprofile/region0 region0.ppm vs region0_crop.ppm --tolerance 1 --mean-tolerance 0.0260: size 512x512 max 1 mean 0.02587 psnr 64.00 differing_values_pct 2.5870
+T5 cr2/on-denoiseprofile/region1 region1.ppm vs region1_crop.ppm --tolerance 1 --mean-tolerance 0.0406: size 512x512 max 1 mean 0.04047 psnr 62.06 differing_values_pct 4.0469
+T5 cr2/on-denoiseprofile/region2 region2.ppm vs region2_crop.ppm --tolerance 1 --mean-tolerance 0.0398: size 512x512 max 1 mean 0.03958 psnr 62.16 differing_values_pct 3.9577
+T5 cr2/on-monochrome/region0 region0.ppm vs region0_crop.ppm --tolerance 1 --mean-tolerance 0.0099: size 512x512 max 1 mean 0.00974 psnr 68.25 differing_values_pct 0.9740
+T5 cr2/on-monochrome/region1 region1.ppm vs region1_crop.ppm --tolerance 1 --mean-tolerance 0.0004: size 512x512 max 1 mean 0.00026 psnr 83.91 differing_values_pct 0.0264
+T5 cr2/on-monochrome/region2 region2.ppm vs region2_crop.ppm --tolerance 1 --mean-tolerance 0.0003: size 512x512 max 1 mean 0.00013 psnr 87.04 differing_values_pct 0.0128
+T5 cr2/on-bilat/region0 region0.ppm vs region0_crop.ppm --tolerance 9 --mean-tolerance 1.6135: size 512x512 max 9 mean 1.61334 psnr 42.82 differing_values_pct 88.9707
+T5 cr2/on-bilat/region1 region1.ppm vs region1_crop.ppm --tolerance 4 --mean-tolerance 1.0405: size 512x512 max 4 mean 1.04038 psnr 46.55 differing_values_pct 84.0755
+T5 cr2/on-bilat/region2 region2.ppm vs region2_crop.ppm --tolerance 5 --mean-tolerance 1.5362: size 512x512 max 5 mean 1.53604 psnr 43.75 differing_values_pct 97.7556
+T5 cr2/on-bilateral/region0 region0.ppm vs region0_crop.ppm --tolerance 1 --mean-tolerance 0.0001: size 512x512 max 1 mean 0.00000 psnr 107.09 differing_values_pct 0.0001
+T5 cr2/on-bilateral/region1 region1.ppm vs region1_crop.ppm --tolerance 1 --mean-tolerance 0.0001: size 512x512 max 1 mean 0.00000 psnr 102.32 differing_values_pct 0.0004
+T5 cr2/on-bilateral/region2 region2.ppm vs region2_crop.ppm --tolerance 1 --mean-tolerance 0.0002: size 512x512 max 1 mean 0.00001 psnr 101.07 differing_values_pct 0.0005
+T5 cr2/on-sharpen/region0 region0.ppm vs region0_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-sharpen/region1 region1.ppm vs region1_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-sharpen/region2 region2.ppm vs region2_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-diffuse/region0 region0.ppm vs region0_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-diffuse/region1 region1.ppm vs region1_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-diffuse/region2 region2.ppm vs region2_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-filmicrgb/region0 region0.ppm vs region0_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-filmicrgb/region1 region1.ppm vs region1_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-filmicrgb/region2 region2.ppm vs region2_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-atrous/region0 region0.ppm vs region0_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-atrous/region1 region1.ppm vs region1_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-atrous/region2 region2.ppm vs region2_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-colorequal/region0 region0.ppm vs region0_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-colorequal/region1 region1.ppm vs region1_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-colorequal/region2 region2.ppm vs region2_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 cr2/on-nlmeans/region0 region0.ppm vs region0_crop.ppm --tolerance 1 --mean-tolerance 0.0002: size 512x512 max 1 mean 0.00001 psnr 97.09 differing_values_pct 0.0013
+T5 cr2/on-nlmeans/region1 region1.ppm vs region1_crop.ppm --tolerance 1 --mean-tolerance 0.0002: size 512x512 max 1 mean 0.00001 psnr 100.10 differing_values_pct 0.0006
+T5 cr2/on-nlmeans/region2 region2.ppm vs region2_crop.ppm --tolerance 1 --mean-tolerance 0.0002: size 512x512 max 1 mean 0.00001 psnr 97.09 differing_values_pct 0.0013
+T5 cr2/on-defringe/region0 region0.ppm vs region0_crop.ppm --tolerance 81 --mean-tolerance 0.2194: size 512x512 max 81 mean 0.21871 psnr 43.36 differing_values_pct 4.9220
+T5 cr2/on-defringe/region1 region1.ppm vs region1_crop.ppm --tolerance 92 --mean-tolerance 0.6026: size 512x512 max 92 mean 0.60243 psnr 40.01 differing_values_pct 10.3161
+T5 cr2/on-defringe/region2 region2.ppm vs region2_crop.ppm --tolerance 92 --mean-tolerance 1.4553: size 512x512 max 92 mean 1.45511 psnr 35.51 differing_values_pct 21.7406
+T5 cr2/on-globaltonemap/region0 region0.ppm vs region0_crop.ppm --tolerance 1 --mean-tolerance 0.2162: size 512x512 max 1 mean 0.21607 psnr 54.78 differing_values_pct 21.6067
+T5 cr2/on-globaltonemap/region1 region1.ppm vs region1_crop.ppm --tolerance 70 --mean-tolerance 63.7601: size 512x512 max 70 mean 63.75999 psnr 11.99 differing_values_pct 99.9966
+T5 cr2/on-globaltonemap/region2 region2.ppm vs region2_crop.ppm --tolerance 48 --mean-tolerance 30.9887: size 512x512 max 48 mean 30.98858 psnr 18.00 differing_values_pct 99.7434
+T9 cr2 mask_bridge.ppm vs mask_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+X1 cr2 x_move_bridge.ppm vs x_move_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+X1 cr2 x_delete_bridge.ppm vs x_delete_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+X1 cr2 x_export.jpg vs x_export_cli.jpg : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C2 cr2 params_bridge.ppm vs params_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C2 cr2 reset_bridge.ppm vs reset_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C3 cr2 undo_bridge.ppm vs undo_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C4 cr2 actions_bridge.ppm vs actions_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C9 cr2 drag_bridge.ppm vs drag_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C8 cr2/default-edit-vs-cli reopen_default_bridge.ppm vs reopen_default_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C7 cr2 e_8.png vs c7_cli.png --tolerance 0: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C7 cr2 e_default.jpg vs c7_cli.jpg --tolerance 0: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C11 cr2 preset_builtin_bridge.ppm vs preset_builtin_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C11 cr2 preset_user_bridge.ppm vs preset_user_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C12 cr2 style_append_bridge.ppm vs style_append_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C12 cr2 style_overwrite_bridge.ppm vs style_overwrite_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C12 cr2 style_created_bridge.ppm vs style_created_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C12 cr2 style_default_append_bridge.ppm vs style_default_append_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C12 cr2/bridge-append-vs-cli-style style_default_append_bridge.ppm vs style_cli_append.png --tolerance 2 --mean-tolerance 0.5: size 3908x2602 max 2 mean 0.17746 psnr 55.64 differing_values_pct 17.7459
+C13 cr2/default-edit-xmp-vs-cli fresh_bridge.ppm vs fresh_cli.png --tolerance 0: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C14 cr2 actions2_bridge.ppm vs actions2_cli.png : size 4342x2891 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C21 cr2 blend_uniform_bridge.ppm vs blend_uniform_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C21 cr2 blend_parametric_bridge.ppm vs blend_parametric_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C21 cr2 blend_lab_bridge.ppm vs blend_lab_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C22 cr2 masks_drawn_bridge.ppm vs masks_drawn_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C22 cr2 masks_duplicate_bridge.ppm vs masks_duplicate_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C22 cr2 masks_shared_bridge.ppm vs masks_shared_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C22 cr2 masks_edited_bridge.ppm vs masks_edited_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C26 cr2 masktree_difference_bridge.ppm vs masktree_difference_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C26 cr2 masktree_groups_bridge.ppm vs masktree_groups_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C26 cr2 masktree_parametric_bridge.ppm vs masktree_parametric_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C33 cr2 p3n_rect_fit_bridge.ppm vs p3n_rect_fit_cli.png : size 3577x2492 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C33 cr2 p3n_drawn_fit_bridge.ppm vs p3n_drawn_fit_cli.png : size 3752x2345 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C33 cr2 p3n_found_fit_bridge.ppm vs p3n_found_fit_cli.png : size 3732x2578 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C33 cr2 p3n_crop_bridge.ppm vs p3n_crop_cli.png : size 3259x2170 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C37 cr2 p4c_focus_bridge.ppm vs p4c_focus_cli.png : size 1954x1301 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C41 cr2 p6a_wb_bridge.ppm vs p6a_wb_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C42 cr2 p6a_grad_bridge.ppm vs p6a_grad_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C44 cr2 p6b_cube_bridge.ppm vs p6b_cube_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C44 cr2 p6b_3dl_bridge.ppm vs p6b_3dl_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C44 cr2 p6b_png_bridge.ppm vs p6b_png_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C44 cr2 p6b_missing_bridge.ppm vs p6b_missing_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C45 cr2 p6d_lens_bridge.ppm vs p6d_lens_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C46 cr2 p6e_watermark_bridge.ppm vs p6e_watermark_cli.png : size 4342x3036 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C47 cr2 p6f_basecurve_bridge.ppm vs p6f_basecurve_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C47 cr2 p6f_satcurvergb_bridge.ppm vs p6f_satcurvergb_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C47 cr2 p6f_lowlight_bridge.ppm vs p6f_lowlight_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C47 cr2 p6f_rawdenoise_bridge.ppm vs p6f_rawdenoise_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C47 cr2 p6f_denoiseprofile_bridge.ppm vs p6f_denoiseprofile_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_basicadj_auto_bridge.ppm vs p6g_basicadj_auto_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_basicadj_auto_area_bridge.ppm vs p6g_basicadj_auto_area_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_colorbalance_bridge.ppm vs p6g_colorbalance_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_colorbalance_grey_bridge.ppm vs p6g_colorbalance_grey_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_colorharmonizer_analyze_bridge.ppm vs p6g_colorharmonizer_analyze_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_graduatednd_ends_bridge.ppm vs p6g_graduatednd_ends_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_graduatednd_whole_bridge.ppm vs p6g_graduatednd_whole_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_levels_auto_bridge.ppm vs p6g_levels_auto_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_spektrafilm_boost_bridge.ppm vs p6g_spektrafilm_boost_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C49 cr2 p6g_spektrafilm_scale_bridge.ppm vs p6g_spektrafilm_scale_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C50 cr2 p6h_basicadj_auto_bridge.ppm vs p6h_basicadj_auto_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C50 cr2 p6h_colorharmonizer_analyze_bridge.ppm vs p6h_colorharmonizer_analyze_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C50 cr2 p6h_graduatednd_newline_bridge.ppm vs p6h_graduatednd_newline_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C50 cr2 p6h_levels_auto_bridge.ppm vs p6h_levels_auto_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C50 cr2 p6h_rgblevels_auto_bridge.ppm vs p6h_rgblevels_auto_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C51 cr2 p6h_checker_accept_bridge.ppm vs p6h_checker_accept_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C52 cr2 p6h_nega_raw_bridge.ppm vs p6h_nega_raw_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C55 cr2 p6i_curve_bridge.ppm vs p6i_curve_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C55 cr2 p6i_deleted_bridge.ppm vs p6i_deleted_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C55 cr2 p6i_handles_bridge.ppm vs p6i_handles_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C55 cr2 p6i_line_bridge.ppm vs p6i_line_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C55 cr2 p6i_nodes_added_bridge.ppm vs p6i_nodes_added_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C55 cr2 p6i_point_bridge.ppm vs p6i_point_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C57 cr2 p6i_hand_bridge.ppm vs p6i_handwritten_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C57 cr2 p6i_hand_bridge.ppm vs p6i_hand_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_shapes_bridge.ppm vs p3m_shapes_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_source_bridge.ppm vs p3m_source_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_settings_bridge.ppm vs p3m_settings_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_removed_bridge.ppm vs p3m_removed_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_wavelet_bridge.ppm vs p3m_wavelet_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_lut_changed_bridge.ppm vs p3m_lut_changed_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_lut_added_bridge.ppm vs p3m_lut_added_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_lut_reset_bridge.ppm vs p3m_lut_reset_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C32 cr2 p3m_lut_deleted_bridge.ppm vs p3m_lut_deleted_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C27 cr2 p3g_export.jpg vs p3g_export_cli.jpg : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C27 cr2 p3g_control.jpg vs p3g_export.jpg : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C27 cr2 p3g_again.jpg vs p3g_export.jpg : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C27 cr2 p3g_plain.jpg vs p3g_export.jpg : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28 cr2 p3h_first_before_reload_bridge.ppm vs p3h_first_before_reload_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28 cr2 p3h_first_after_reload_bridge.ppm vs p3h_first_after_reload_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28 cr2 p3h_first_after_reload_bridge.ppm vs p3h_first_before_reload_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28 cr2 p3h_before_reload_bridge.ppm vs p3h_before_reload_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28 cr2 p3h_after_reload_bridge.ppm vs p3h_after_reload_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28b cr2 t1_undo_after_bridge.ppm vs t1_undo_after_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28b cr2 t1_redo_after_bridge.ppm vs t1_redo_after_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28b cr2 t1_compress_below_bridge.ppm vs t1_compress_below_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C28b cr2 t1_compress_first_bridge.ppm vs t1_compress_first_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C29 cr2 p3j_b_overwrite_bridge.ppm vs p3j_b_overwrite_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C29 cr2 p3j_c_append_bridge.ppm vs p3j_c_append_cli.png : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C29 cr2 p3j_b2_parts_overwrite_bridge.ppm vs p3j_a_bridge.ppm : size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+C29 cr2 info plain copy vs source: size 3908x2602 max 37 mean 19.49804 psnr 21.22 differing_values_pct 88.7700
+C29 cr2 p3j_c_pasted.xmp vs p3j_c_append_ref.xmp: equal: history_end 10, 10 entries, 2 shapes
+C29 cr2 p3j_c_append.xmp vs p3j_c_append_ref-reloaded.xmp: equal: history_end 10, 10 entries, 2 shapes
+C29 cr2 p3j_c_open_paste.xmp vs p3j_c_open_paste_ref-reloaded.xmp: equal: history_end 17, 17 entries, 4 shapes
+T1 raf bridge.ppm vs cli.png : size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T2 raf param_bridge.ppm vs param_cli.png : size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T3 raf instances_reopen.ppm vs instances_bridge.ppm --tolerance 0: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T3 raf instances_bridge.ppm vs instances_cli.png : size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T4 raf history_back.ppm vs history_back_cli.png : size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T4 raf history_compressed.ppm vs history_compressed_cli.png : size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 raf/base/region0 region0.ppm vs region0_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 raf/base/region1 region1.ppm vs region1_crop.ppm --tolerance 11 --mean-tolerance 0.0077: size 512x512 max 11 mean 0.00756 psnr 66.54 differing_values_pct 0.5333
+T5 raf/base/region2 region2.ppm vs region2_crop.ppm --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 raf/base/region0-vs-cli region0.ppm vs cli.png --crop 2869 1828 512 512 --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+T5 raf/base/region1-vs-cli region1.ppm vs cli.png --crop 0 0 512 512 --tolerance 11 --mean-tolerance 0.0077: size 512x512 max 11 mean 0.00756 psnr 66.54 differing_values_pct 0.5333
+T5 raf/base/region2-vs-cli region2.ppm vs cli.png --crop 5701 3633 512 512 --tolerance 0: size 512x512 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000

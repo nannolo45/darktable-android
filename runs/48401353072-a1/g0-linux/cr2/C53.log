@@ -1,0 +1,49 @@
+RESULT checker_2014_none calibrate: max difference 0, report identical; output ΔE: 	avg. 20.62; 	max. 37.56; 0.565412 0.333943 0.097096 0.494056 0.392907 0.082887 1.769354 -1.255895 0.103599 xy 0.412749 0.408412
+RESULT checker_2014_none validate: max difference 0, report identical; output ΔE: 	avg. 31.41; 	max. 78.26;
+RESULT checker_2014_skin_skewed calibrate: max difference 0, report identical; output ΔE: 	avg. 21.24; 	max. 38.39; 1.173199 -0.396533 0.257146 0.822900 0.049838 0.092926 0.005670 0.453478 0.073437 xy 0.383390 0.403034
+RESULT checker_2014_skin_skewed validate: max difference 0, report identical; output ΔE: 	avg. 30.53; 	max. 63.84;
+RESULT checker_spyder48_avgdE calibrate: max difference 0, report identical; output ΔE: 	avg. 14.98; 	max. 32.25; 1.097382 -0.390328 0.379898 1.088421 -0.375525 0.343058 0.806580 -0.099435 0.012239 xy 0.366201 0.365391
+RESULT checker_spyder48_avgdE validate: max difference 0, report identical; output ΔE: 	avg. 33.13; 	max. 58.08;
+RESULT checker_2000_maxdE calibrate: max difference inf, report DIFFERS; output ΔE: 	avg. 20.23; 	max. 34.87; 1.380910 -0.614059 0.289690 0.876020 0.019701 0.082515 -0.276630 1.008262 -0.152901 xy 0.400065 0.386905
+RESULT checker_2000_maxdE darktable's report: 
+<b>Profile quality report: bad</b>
+input ΔE: 	avg. 22.37 ; 	max. 38.51
+WB ΔE: 	avg. 20.75; 	max. 40.38
+output ΔE: 	avg. 20.23; 	max. 34.87
+
+<b>Profile data</b>
+illuminant:  	3586 K 	(daylight)
+matrix in adaptation space:
+<tt>+1.3809 	-0.6141 	+0.2897
++0.8760 	+0.0197 	+0.0825
+-0.2766 	+1.0082 	-0.1529</tt>
+
+<b>Normalization values</b>
+exposure compensation: 	+2.07 EV
+black offset: 	-0.0063
+RESULT checker_2000_maxdE the bridge's report: 
+<b>Profile quality report: bad</b>
+input ΔE: 	avg. 22.37 ; 	max. 38.51
+WB ΔE: 	avg. 20.75; 	max. 40.38
+output ΔE: 	avg. 20.23; 	max. 34.87
+
+<b>Profile data</b>
+illuminant:  	3586 K 	(daylight)
+matrix in adaptation space:
+<tt>+1.3809 	-0.6141 	+0.2897
++0.8760 	+0.0197 	+0.0825
+-0.2766 	+1.0083 	-0.1529</tt>
+
+<b>Normalization values</b>
+exposure compensation: 	+2.07 EV
+black offset: 	-0.0063
+FAIL checker_2000_maxdE calibrate: differs from darktable's process()
+RESULT checker_2000_maxdE validate: max difference 0, report identical; output ΔE: 	avg. 29.92; 	max. 62.84;
+RESULT negadoctor_film_material: negadoctor pick, picked mean 0.574970 0.590005 0.655427, max difference 0: Dmin[0] 0.574969649 = 0.574969649 (was 1) Dmin[1] 0.590004683 = 0.590004683 (was 0.449999988) Dmin[2] 0.655426621 = 0.655426621 (was 0.25) Dmin[3] 0 = 0 (was 1)
+RESULT negadoctor_D_max: negadoctor pick, picked mean 0.318624 0.270805 0.231569, max difference 0: Dmin[0] 0.574969649 = 0.574969649 (was 0.574969649) Dmin[1] 0.590004683 = 0.590004683 (was 0.590004683) Dmin[2] 0.655426621 = 0.655426621 (was 0.655426621) Dmin[3] 0 = 0 (was 0)
+RESULT negadoctor_offset: negadoctor pick, picked mean 0.318624 0.270805 0.231569, max difference 0: Dmin[0] 0.574969649 = 0.574969649 (was 0.574969649) Dmin[1] 0.590004683 = 0.590004683 (was 0.590004683) Dmin[2] 0.655426621 = 0.655426621 (was 0.655426621) Dmin[3] 0 = 0 (was 0)
+RESULT negadoctor_shadows: negadoctor pick, picked mean 0.279245 0.196126 0.169771, max difference 0: Dmin[0] 0.574969649 = 0.574969649 (was 0.574969649) Dmin[1] 0.590004683 = 0.590004683 (was 0.590004683) Dmin[2] 0.655426621 = 0.655426621 (was 0.655426621) Dmin[3] 0 = 0 (was 0)
+RESULT negadoctor_illuminant: negadoctor pick, picked mean 0.250525 0.259392 0.305549, max difference 0: Dmin[0] 0.574969649 = 0.574969649 (was 0.574969649) Dmin[1] 0.590004683 = 0.590004683 (was 0.590004683) Dmin[2] 0.655426621 = 0.655426621 (was 0.655426621) Dmin[3] 0 = 0 (was 0)
+RESULT negadoctor_black: negadoctor pick, picked mean 0.318624 0.270805 0.231569, max difference 0: Dmin[0] 0.574969649 = 0.574969649 (was 0.574969649) Dmin[1] 0.590004683 = 0.590004683 (was 0.590004683) Dmin[2] 0.655426621 = 0.655426621 (was 0.655426621) Dmin[3] 0 = 0 (was 0)
+RESULT negadoctor_exposure: negadoctor pick, picked mean 0.318624 0.270805 0.231569, max difference 0: Dmin[0] 0.574969649 = 0.574969649 (was 0.574969649) Dmin[1] 0.590004683 = 0.590004683 (was 0.590004683) Dmin[2] 0.655426621 = 0.655426621 (was 0.655426621) Dmin[3] 0 = 0 (was 0)
+RESULT p6h worst inf (validation reports: numbers within 0 relative), failures 1

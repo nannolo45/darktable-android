@@ -1,0 +1,338 @@
+RESULT engine f100cb1-dirty
+[dt_dlopencl_init] found specified opencl runtime library '/lib/x86_64-linux-gnu/libOpenCL.so.1'
+[opencl_init] opencl library '/lib/x86_64-linux-gnu/libOpenCL.so.1' found on your system and loaded, preference '/lib/x86_64-linux-gnu/libOpenCL.so.1'
+[opencl_init] found 1 platform
+[opencl_init] found 1 device
+[opencl_write_device_config] writing data 'events:on asyncmode:off device:on unifraction: 0.250' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512amdepyc9v7480coreprocessor'
+[opencl_write_device_config] writing data '' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512amdepyc9v7480coreprocessor_nocl'
+[opencl_write_device_config] writing data 'headroom: 600' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512amdepyc9v7480coreprocessor_id0'
+
+   DEVICE:                   0: 'cpu-skylake-avx512-AMD EPYC 9V74 80-Core Processor'
+   CONF KEY:                 cldevice_v7_portablecomputinglanguagecpuskylakeavx512amdepyc9v7480coreprocessor
+   PLATFORM, VENDOR & ID:    Portable Computing Language, The pocl project, ID=1818455920
+   CANONICAL NAME:           portablecomputinglanguagecpuskylakeavx512amdepyc9v7480coreprocessor
+   DRIVER VERSION:           5.0+debian
+   DEVICE VERSION:           OpenCL 3.0 PoCL HSTR: cpu-x86_64-pc-linux-gnu-skylake-avx512 API=300
+   DEVICE_TYPE:              CPU, unified mem
+   GLOBAL MEM SIZE:          13935 MB
+   MAX IMAGE ALLOC:          4096 MB
+   MAX IMAGE SIZE:           16384 x 16384
+   MAX CONSTANT BUFFER:      1024 KB
+   LOCAL MEM SIZE:           1024 KB
+   COMPUTE UNITS:            4
+   MAX WORK GROUP SIZE:      4096 (8)
+   MAX WORK ITEM DIMENSIONS: 3 [ 4096 4096 4096 ]
+   ASYNC PIXELPIPE:          NO
+   SUPPORTED ATOMICS:        INT32 INT64 FLOAT32 
+   SUPPORTED DOUBLE:         YES
+   FLOAT32 FMA:              YES
+   EXACT FLOAT32 DIV&SQRT:   YES
+   ROUNDUP WIDTH & HEIGHT    32x32
+   EVENTS HANDLED:           YES
+   OPENCL FAST MODE:         NO
+   DEFAULT DEVICE:           NO
+   AVOIDED MODULES:          none
+   KERNEL BUILD DIRECTORY:   /home/runner/dt-linux/share/darktable/kernels
+   KERNEL DIRECTORY:         /home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian
+   CL COMPILER COMMAND:      -w  -DUNKNOWN=1 -DDT_OPENCL_FAST=0 -I"/home/runner/dt-linux/share/darktable/kernels"
+[dt_opencl_device_init] testing program `demosaic_ppg.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/demosaic_ppg.cl.bin' MD5: '8e52cdadb42cc0cd55b5529dae0ae8d9'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_ppg.cl' MD5: '8e52cdadb42cc0cd55b5529dae0ae8d9'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `atrous.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/atrous.cl.bin' MD5: '9a8ca50922ade53444cec484390066d7'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/atrous.cl' MD5: '9a8ca50922ade53444cec484390066d7'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `basic.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/basic.cl.bin' MD5: '17487c9b3b55a7a0d99847fa6775aec1'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/basic.cl' MD5: '17487c9b3b55a7a0d99847fa6775aec1'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `blendop.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/blendop.cl.bin' MD5: '9ea684345b37f1f8c97c7e8a20899134'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/blendop.cl' MD5: '9ea684345b37f1f8c97c7e8a20899134'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `highpass.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/highpass.cl.bin' MD5: '3873c4174e5759de1432ab5487839ab8'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/highpass.cl' MD5: '3873c4174e5759de1432ab5487839ab8'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `nlmeans.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/nlmeans.cl.bin' MD5: 'a0b7b8f9d8a8384db6e485ed785ffcc2'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/nlmeans.cl' MD5: 'a0b7b8f9d8a8384db6e485ed785ffcc2'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `gaussian.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/gaussian.cl.bin' MD5: 'adb09a09c467410756bb85ed244891e8'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/gaussian.cl' MD5: 'adb09a09c467410756bb85ed244891e8'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `sharpen.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/sharpen.cl.bin' MD5: '34b18f27799dacd161f8e4ada5f4a07f'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/sharpen.cl' MD5: '34b18f27799dacd161f8e4ada5f4a07f'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `extended.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/extended.cl.bin' MD5: 'aac9aa50f2369afc50df9259474f20c2'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/extended.cl' MD5: 'aac9aa50f2369afc50df9259474f20c2'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `soften.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/soften.cl.bin' MD5: '1103f1ff605cc21401a8ccc04268a455'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/soften.cl' MD5: '1103f1ff605cc21401a8ccc04268a455'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `bilateral.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/bilateral.cl.bin' MD5: '1a49d28873ecbe0efb0886bd53d05a75'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/bilateral.cl' MD5: '1a49d28873ecbe0efb0886bd53d05a75'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `denoiseprofile.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/denoiseprofile.cl.bin' MD5: '760ede0a855ed47c949710f240d9651b'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/denoiseprofile.cl' MD5: '760ede0a855ed47c949710f240d9651b'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `bloom.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/bloom.cl.bin' MD5: '4b0eec359b169d23c85e8ef346bb75d6'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/bloom.cl' MD5: '4b0eec359b169d23c85e8ef346bb75d6'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `colorreconstruction.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/colorreconstruction.cl.bin' MD5: 'f12fef9cda316084469feba36364c57b'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/colorreconstruction.cl' MD5: 'f12fef9cda316084469feba36364c57b'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `demosaic_other.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/demosaic_other.cl.bin' MD5: '215427671116578579f0afb6217e02a9'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_other.cl' MD5: '215427671116578579f0afb6217e02a9'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `demosaic_vng.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/demosaic_vng.cl.bin' MD5: '286a377bed38c3244613a19d0531e633'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_vng.cl' MD5: '286a377bed38c3244613a19d0531e633'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `demosaic_markesteijn.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/demosaic_markesteijn.cl.bin' MD5: 'c1c5f2f861221a5bf5420bdf439bd540'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_markesteijn.cl' MD5: 'c1c5f2f861221a5bf5420bdf439bd540'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `liquify.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/liquify.cl.bin' MD5: '1dcabd3093bc6955637b925064e3d52e'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/liquify.cl' MD5: '1dcabd3093bc6955637b925064e3d52e'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `basecurve.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/basecurve.cl.bin' MD5: '18f96c61f18f791ae5019b3bedb74048'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/basecurve.cl' MD5: '18f96c61f18f791ae5019b3bedb74048'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `locallaplacian.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/locallaplacian.cl.bin' MD5: '9178d9b2b6c969240a3121f24ad77336'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/locallaplacian.cl' MD5: '9178d9b2b6c969240a3121f24ad77336'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `dwt.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/dwt.cl.bin' MD5: '86f10e85ab5f4f4e92a528d46a4529f4'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/dwt.cl' MD5: '86f10e85ab5f4f4e92a528d46a4529f4'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `retouch.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/retouch.cl.bin' MD5: 'c4953cace546bcb73a84b1bb501e9bfa'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/retouch.cl' MD5: 'c4953cace546bcb73a84b1bb501e9bfa'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `filmic.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/filmic.cl.bin' MD5: 'c9fa03880338d90f5e1460e77927b1da'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/filmic.cl' MD5: 'c9fa03880338d90f5e1460e77927b1da'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `colorspaces.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/colorspaces.cl.bin' MD5: 'd2fded82c45086b5911c70059e4df628'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/colorspaces.cl' MD5: 'd2fded82c45086b5911c70059e4df628'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `basicadj.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/basicadj.cl.bin' MD5: 'baa2faa73afee1708c3327536826000d'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/basicadj.cl' MD5: 'baa2faa73afee1708c3327536826000d'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `rgbcurve.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/rgbcurve.cl.bin' MD5: 'a8a74f5f53e0f638edb5a845503c3693'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/rgbcurve.cl' MD5: 'a8a74f5f53e0f638edb5a845503c3693'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `guided_filter.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/guided_filter.cl.bin' MD5: '6e2b1ceed3e0dc015f7f222975788631'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/guided_filter.cl' MD5: '6e2b1ceed3e0dc015f7f222975788631'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `hazeremoval.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/hazeremoval.cl.bin' MD5: 'd4dbe36345be2f0cd1b2d6f207a1cc4c'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/hazeremoval.cl' MD5: 'd4dbe36345be2f0cd1b2d6f207a1cc4c'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `lut3d.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/lut3d.cl.bin' MD5: '1b3c243e5006b944477fc98a7b5de160'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/lut3d.cl' MD5: '1b3c243e5006b944477fc98a7b5de160'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `rgblevels.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/rgblevels.cl.bin' MD5: '133955ecbd72f9e3682a4a92764bb390'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/rgblevels.cl' MD5: '133955ecbd72f9e3682a4a92764bb390'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `negadoctor.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/negadoctor.cl.bin' MD5: 'e7639b704d70c704e28f31a4358b831c'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/negadoctor.cl' MD5: 'e7639b704d70c704e28f31a4358b831c'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `demosaic_rcd.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/demosaic_rcd.cl.bin' MD5: 'ad47b996d40a149dc8107c5dba91957c'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_rcd.cl' MD5: 'ad47b996d40a149dc8107c5dba91957c'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `channelmixer.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/channelmixer.cl.bin' MD5: 'b47b342e811ed2fe799b87aadf0bb9af'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/channelmixer.cl' MD5: 'b47b342e811ed2fe799b87aadf0bb9af'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `diffuse.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/diffuse.cl.bin' MD5: 'b76918982bcf6b9fdf3a0ddd0bd474c9'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/diffuse.cl' MD5: 'b76918982bcf6b9fdf3a0ddd0bd474c9'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `blurs.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/blurs.cl.bin' MD5: 'd401d971b475747481b09f0989fcf229'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/blurs.cl' MD5: 'd401d971b475747481b09f0989fcf229'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `bspline.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/bspline.cl.bin' MD5: 'e503d8f9cdc11084cf97dac93ac86172'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/bspline.cl' MD5: 'e503d8f9cdc11084cf97dac93ac86172'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `sigmoid.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/sigmoid.cl.bin' MD5: 'c62d84950129b73ad6a9cfee22e437d4'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/sigmoid.cl' MD5: 'c62d84950129b73ad6a9cfee22e437d4'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `colorequal.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/colorequal.cl.bin' MD5: 'a4180c924cabdb99f4c6a2f0b6a23d3a'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/colorequal.cl' MD5: 'a4180c924cabdb99f4c6a2f0b6a23d3a'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `capture.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/capture.cl.bin' MD5: '1f34bf6776d5913585e2e657274a0b09'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/capture.cl' MD5: '1f34bf6776d5913585e2e657274a0b09'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `agx.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/agx.cl.bin' MD5: '9709500219eb5834441d862c18ce552b'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/agx.cl' MD5: '9709500219eb5834441d862c18ce552b'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `colorharmonizer.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/colorharmonizer.cl.bin' MD5: 'f5b9f4245576969d6f82a3da2ccaf891'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/colorharmonizer.cl' MD5: 'f5b9f4245576969d6f82a3da2ccaf891'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `overlay.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/overlay.cl.bin' MD5: '18672069aefac473d6f92474599fabb7'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/overlay.cl' MD5: '18672069aefac473d6f92474599fabb7'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `bilinear.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/bilinear.cl.bin' MD5: '8ecf750c45bb9cb48f338e5e245f39df'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/bilinear.cl' MD5: '8ecf750c45bb9cb48f338e5e245f39df'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `spektrafilm.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/spektrafilm.cl.bin' MD5: '670906f43406e0ce0318699df66cbe08'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/spektrafilm.cl' MD5: '670906f43406e0ce0318699df66cbe08'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `satcurve.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/satcurve.cl.bin' MD5: '51405af6fbc0ccc54cab8ed6ea166154'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/satcurve.cl' MD5: '51405af6fbc0ccc54cab8ed6ea166154'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `toneequal.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/toneequal.cl.bin' MD5: 'e717636b1a3eeebe20f90185a361ed42'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/toneequal.cl' MD5: 'e717636b1a3eeebe20f90185a361ed42'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `contrastntexture.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/contrastntexture.cl.bin' MD5: '89bc63dba4763319431b9735292bbcb6'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/contrastntexture.cl' MD5: '89bc63dba4763319431b9735292bbcb6'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `cacorrectrgb.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/cacorrectrgb.cl.bin' MD5: '8134faa12f225f397342e9c4ee0e6c1f'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/cacorrectrgb.cl' MD5: '8134faa12f225f397342e9c4ee0e6c1f'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `grain.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/grain.cl.bin' MD5: '5b7e09c71de11eb34e5e5a806c987d1c'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/grain.cl' MD5: '5b7e09c71de11eb34e5e5a806c987d1c'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `cacorrect.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/cacorrect.cl.bin' MD5: '363f9b85b0907eda72145915a12c55f4'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/cacorrect.cl' MD5: '363f9b85b0907eda72145915a12c55f4'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `permutohedral.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/permutohedral.cl.bin' MD5: '74683abb69a434a1bb52ee57a6df5fc9'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/permutohedral.cl' MD5: '74683abb69a434a1bb52ee57a6df5fc9'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `demosaic_amaze.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/demosaic_amaze.cl.bin' MD5: '8d30c479c5a6d31f03a2a06b3d64ae37'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_amaze.cl' MD5: '8d30c479c5a6d31f03a2a06b3d64ae37'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `demosaic_lmmse.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/demosaic_lmmse.cl.bin' MD5: 'ec81728b5828d326f13b9ec97d8f5222'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_lmmse.cl' MD5: 'ec81728b5828d326f13b9ec97d8f5222'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[dt_opencl_device_init] testing program `dng_opcode.cl'
+[opencl_load_program] loaded cached binary program from file '/home/runner/bridge-tests/cr2/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512AMDEPYC9V7480CoreProcessor_50debian/dng_opcode.cl.bin' MD5: 'aaa8a7b738b12f52ed971bfa86f96d49'
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/dng_opcode.cl' MD5: 'aaa8a7b738b12f52ed971bfa86f96d49'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+   KERNEL LOADING TIME:      0.1683 sec
+[opencl_write_device_config] writing data 'events:on asyncmode:off device:on unifraction: 0.250' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512amdepyc9v7480coreprocessor'
+[opencl_write_device_config] writing data '' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512amdepyc9v7480coreprocessor_nocl'
+[opencl_write_device_config] writing data 'headroom: 600' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512amdepyc9v7480coreprocessor_id0'
+[opencl_init] OpenCL successfully initialized. internal numbers and names of available devices:
+[opencl_init]		0	'Portable Computing Language cpu-skylake-avx512-AMD EPYC 9V74 80-Core Processor'
+[opencl_init] FINALLY: opencl PREFERENCE=YES is AVAILABLE and ENABLED
+[opencl_init] opencl_scheduling_profile: 'default'
+[opencl_init] opencl_device_priority: '*/!0,*/*/*/!0,*'
+[opencl_init] opencl_mandatory_timeout: 1000
+[opencl_update_priorities] these are your device priorities:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		0	-1	0	0	-1
+[opencl_update_priorities] show if opencl use is mandatory for a given pixelpipe:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		NO	NO	NO	NO	NO
+[opencl_synchronization_timeout] synchronization timeout set to 200
+[opencl_update_priorities] these are your device priorities:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		0	-1	0	0	-1
+[opencl_update_priorities] show if opencl use is mandatory for a given pixelpipe:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		NO	NO	NO	NO	NO
+[opencl_synchronization_timeout] synchronization timeout set to 200
+     0.5055 [opencl_update_settings] scheduling profile set to default
+   AVAILABLE MEM SIZE:       3995 MB
+   UNIFIED MEM SIZE:         3995 MB
+RESULT try0_error /nonexistent/libOpenCL.so: cannot open shared object file: No such file or directory
+RESULT platform Portable Computing Language device cpu-skylake-avx512-AMD EPYC 9V74 80-Core Processor type CPU image 1 memory_mb 13935
+RESULT log_bytes 34861 running 1
+RESULT exit 0
