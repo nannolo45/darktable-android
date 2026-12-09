@@ -1,0 +1,11 @@
+RESULT engine f100cb1-dirty
+     0.5391 [xmp_import] creating tag: Folk
+     0.5394 [xmp_import] creating tag: darktable|changed
+     0.5395 [xmp_import] creating tag: darktable|exported
+     0.5397 [xmp_import] creating tag: darktable|printed|PDF
+RESULT toneequal mask histogram: 256 bins, 1211400 of 1211400 pixels counted, deciles -5.053 .. 1.648 EV
+RESULT toneequal auto: exposure boost -2.585 EV, contrast boost -0.069 EV; deciles -6.869 .. -1.014 EV (desktop aims at about -7 .. -1)
+RESULT satcurvergb histogram: 256 bins, 1211400 of 1211400 pixels
+RESULT colorzones histogram: RGB, 256 bins, L counts 1211400 of 1211400 pixels
+FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p9c.c:119: colour zones histogram not in LCh [which: "exposure" or "contrast"]
+RESULT exit 1

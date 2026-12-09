@@ -1,0 +1,31 @@
+== cr2: mire1.cr2 with exposure.xmp
+FAIL C61 cr2: P9c graph actions: tone equalizer mask histogram (256 bins, counts = pixels, deciles), auto exposure / contrast (off: switched on only; on: one item each, read back), saturation curve and colour zones histograms; nothing written by a histogram: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p9c.c:119: colour zones histogram not in LCh [which: "exposure" or "contrast"]; see /home/runner/bridge-tests/cr2/C61.log
+FAIL C29 cr2: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:143: temperature is listed as safe to copy [nothing copied]; see /home/runner/bridge-tests/cr2/C29.log
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: selective append onto C (XMP written) vs desktop's path: equal: history_end 10, 10 entries, 2 shapes
+PASS C29 cr2: C opened from it and saved vs desktop's path read back: equal: history_end 10, 10 entries, 2 shapes
+PASS C29 cr2: paste onto the open photo vs desktop's path read back: equal: history_end 17, 17 entries, 4 shapes
+FAIL C53 cr2: FAIL checker_2000_maxdE calibrate: differs from darktable's process(); see /home/runner/bridge-tests/cr2/C53.log
+== raf: xtransIV.raf with lens-metadata-xtransIV-modversion-7.xmp
+FAIL C61 raf: P9c graph actions: tone equalizer mask histogram (256 bins, counts = pixels, deciles), auto exposure / contrast (off: switched on only; on: one item each, read back), saturation curve and colour zones histograms; nothing written by a histogram: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p9c.c:119: colour zones histogram not in LCh [which: "exposure" or "contrast"]; see /home/runner/bridge-tests/raf/C61.log
+FAIL C29 raf: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:143: temperature is listed as safe to copy [nothing copied]; see /home/runner/bridge-tests/raf/C29.log
+PASS C29 raf: size 6240x4160 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: selective append onto C (XMP written) vs desktop's path: equal: history_end 13, 13 entries, 2 shapes
+PASS C29 raf: C opened from it and saved vs desktop's path read back: equal: history_end 13, 13 entries, 2 shapes
+PASS C29 raf: paste onto the open photo vs desktop's path read back: equal: history_end 22, 22 entries, 4 shapes
+PASS C53 raf: P6h checker and negadoctor vs darktable's own code: worst 0 (validation reports: numbers within 0 relative), failures 0
+== arw: hlrecovery.arw with spektrafilm.xmp
+FAIL C61 arw: P9c graph actions: tone equalizer mask histogram (256 bins, counts = pixels, deciles), auto exposure / contrast (off: switched on only; on: one item each, read back), saturation curve and colour zones histograms; nothing written by a histogram: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p9c.c:119: colour zones histogram not in LCh [which: "exposure" or "contrast"]; see /home/runner/bridge-tests/arw/C61.log
+FAIL C29 arw: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:143: temperature is listed as safe to copy [nothing copied]; see /home/runner/bridge-tests/arw/C29.log
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: selective append onto C (XMP written) vs desktop's path: equal: history_end 15, 15 entries, 2 shapes
+PASS C29 arw: C opened from it and saved vs desktop's path read back: equal: history_end 14, 14 entries, 0 shapes
+PASS C29 arw: paste onto the open photo vs desktop's path read back: equal: history_end 23, 23 entries, 0 shapes
+FAIL C53 arw: FAIL checker_2014_none calibrate: differs from darktable's process();FAIL checker_2014_skin_skewed calibrate: differs from darktable's process();FAIL checker_spyder48_avgdE calibrate: differs from darktable's process();FAIL checker_spyder48_avgdE validate: differs from darktable's process();FAIL checker_2000_maxdE calibrate: differs from darktable's process(); see /home/runner/bridge-tests/arw/C53.log
+PASS safety: RAW files unchanged
