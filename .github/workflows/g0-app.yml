@@ -143,6 +143,7 @@ jobs:
           echo "=== summary"; cat /home/runner/bridge-tests/summary.txt
           echo "=== newest logs"; ls -lt /home/runner/bridge-tests | head -8
           for f in $(ls -t /home/runner/bridge-tests/*.log | head -2); do echo "=== $f"; tail -n 60 "$f"; done
+          for f in /home/runner/bridge-tests/cr2/C61.log /home/runner/bridge-tests/cr2/C53.log /home/runner/bridge-tests/cr2/C29.log; do [ -f "$f" ] && { echo "=== $f"; grep -vE "^\[opencl|^ +[0-9.]+ \[" "$f" | tail -n 80; }; done
           echo "=== processes"; ps aux | grep -E 'dtb_|darktable' | grep -v grep | head
           # P1a: every failure counts, T5 included (render_region has its margin now)
           failures=$(grep -c '^FAIL' /home/runner/bridge-tests/summary.txt)
