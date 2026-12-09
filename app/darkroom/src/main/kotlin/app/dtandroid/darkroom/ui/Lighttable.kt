@@ -487,9 +487,9 @@ fun LighttableScreen(
     gridState: LazyGridState = rememberLazyGridState(),
     /** brief P8d item 1: a banner under the header (LightPhotoLibrary's shared styles, presets and layouts) */
     banner: (@Composable () -> Unit)? = null,
+    /** P12b: a photo as large as the app has it, for the full-screen preview (null: its thumbnail) */
+    fullPicture: (@Composable (LibraryImage, Modifier) -> Unit)? = null,
     thumbnail: @Composable (LibraryImage, Modifier) -> Unit = { _, _ -> },
-    /** P12b: a photo as large as the app has it, for the full-screen preview (by default its thumbnail) */
-    fullPicture: @Composable (LibraryImage, Modifier) -> Unit = thumbnail,
 ) {
     ProvideAppText()
     val c = DtTheme.colors
@@ -579,7 +579,7 @@ fun LighttableScreen(
             }
         }
         ui.preview?.let { p ->
-            FullPreview(p, ui, a, fullPicture, onPage = { previewed = it }, onInfo = { sheet = LtSheet.Info(it) }) { a.onPreview(null) }
+            FullPreview(p, ui, a, fullPicture ?: thumbnail, onPage = { previewed = it }, onInfo = { sheet = LtSheet.Info(it) }) { a.onPreview(null) }
         }
         sheet?.let { s -> Sheets(s, ui, a, pendingDelete, { sheet = it }, filterInDrawer) { sheet = null } }
         ui.deleteResult?.let { DeleteResultSheet(it, a, thumbnail) }
