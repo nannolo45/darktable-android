@@ -61,6 +61,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -113,6 +117,7 @@ import app.dtandroid.library.SortLevel
 import app.dtandroid.darkroom.HostAction
 import app.dtandroid.darkroom.NameTree
 import app.dtandroid.darkroom.TreeRow
+import app.dtandroid.darkroom.DtNames
 import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
@@ -1903,8 +1908,6 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             GridButton(stringResource(R.string.lt_create_dots), act.size == 1) { open(LtSheet.NewStyle) },
                             GridButton(stringResource(R.string.lt_import_dots)) { a.onImportStyles() },
                         ))
-                        PanelSection(stringResource(R.string.p10i_styles))
-                        if (ui.styles.isEmpty()) Line(stringResource(R.string.lt_no_styles))
                         StyleTree(ui.styles, act.isNotEmpty()) { a.onApplyStyle(act, it) }
                     }
                     // brief P8d item 4: the fields inside the panel's inset, as every other row
@@ -1961,34 +1964,155 @@ fun choiceOf(act: List<LibraryImage>, has: (LibraryImage) -> Boolean): ChoiceSta
     return when { act.isEmpty() || n == 0 -> ChoiceState.OFF; n == act.size -> ChoiceState.ON; else -> ChoiceState.MIXED }
 }
 
+/** P12: the styles panel's view (list or grid) and the folders that are open, kept while the app runs. */
+internal object StylePanelState {
+    var grid by mutableStateOf(false)
+    var open by mutableStateOf(emptySet<String>())
+
+    /** back to a list with every folder closed (tests) */
+    fun reset() { grid = false; open = emptySet() }
+}
+
 /**
  * Brief P8d item 4: the styles grouped by folder as darktable's styles module (`|` separates folders, `_l10n_` prefixes
  * dropped as `dt_util_localize_segmented_name` does without a translation), folders collapsed; the darkroom's [NameTree].
+ * P12: a search line over the names (folders included) with a list / grid switch; the folders come first, each a card
+ * of its own with its count, then the styles that are in no folder. A search opens every folder that has a match.
  */
 @Composable
 private fun StyleTree(names: List<String>, enabled: Boolean, onApply: (String) -> Unit) {
     val c = DtTheme.colors
-    var open by remember { mutableStateOf(emptySet<String>()) }
-    for (r in NameTree.rows(names, open)) {
-        val inset = DtTheme.space.page + DtTheme.space.s3 * r.depth
-        when (r) {
-            is TreeRow.Group -> Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row)
-                .clickable(role = Role.Button) { open = if (r.open) open - r.path else open + r.path }
-                .semantics { contentDescription = "style folder ${r.label} ${if (r.open) "open" else "closed"}" }
-                .padding(start = inset, end = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-                DtIconImage(DtIcon.ChevronDown, null, activeTabText(r.open, c.textMuted), DtTheme.sizes.icon, if (r.open) Modifier else Modifier.rotate(-90f))
-                DtText(r.label, DtTheme.type.label, activeTabText(r.open, c.text), Modifier.weight(1f), middle = true)
-                DtText("${r.count}", DtTheme.type.small, c.textMuted)
+    val st = StylePanelState
+    var query by rememberSaveable { mutableStateOf("") }
+    val q = query.trim().lowercase(Locale.ROOT)
+    // search line and view switch
+    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+        Row(Modifier.weight(1f).height(DtTheme.sizes.touch).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.sliderTrack)
+            .padding(start = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically) {
+            DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
+            Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) DtText(stringResource(R.string.p12_search_styles), DtTheme.type.label, c.textMuted)
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    textStyle = DtTheme.type.label.copy(color = c.textBright),
+                    cursorBrush = SolidColor(c.textBright),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "search styles" },
+                )
             }
-            is TreeRow.Leaf -> Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(enabled = enabled, role = Role.Button) { onApply(r.name) }
-                .semantics { contentDescription = "apply style ${r.name}" }
-                .padding(start = inset + DtTheme.sizes.icon + DtTheme.space.s1, end = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
-                DtText(r.label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, middle = true)
+            if (query.isNotEmpty()) DtIconButton(DtIcon.Close, "clear search", c.text, onClick = { query = "" })
+        }
+        DtIconButton(if (st.grid) DtIcon.ViewList else DtIcon.ViewGrid, if (st.grid) "styles as list" else "styles as grid", c.text,
+            onClick = { st.grid = !st.grid })
+    }
+    if (names.isEmpty()) { Line(stringResource(R.string.lt_no_styles)); return }
+    val shown = remember(names, q) { if (q.isEmpty()) names else names.filter { DtNames.display(it).lowercase(Locale.ROOT).contains(q) } }
+    if (shown.isEmpty()) { Line(stringResource(R.string.p12_no_style_matches), muted = true); return }
+    val rows = remember(shown, st.open, q) { NameTree.rows(shown, st.open, allOpen = q.isNotEmpty()) }
+    // a folder at the top level and the rows under it; the styles that are in no folder
+    val folders = ArrayList<Pair<TreeRow.Group, List<TreeRow>>>()
+    val loose = ArrayList<TreeRow.Leaf>()
+    var i = 0
+    while (i < rows.size) {
+        val r = rows[i++]
+        if (r is TreeRow.Group && r.depth == 0) {
+            val inside = ArrayList<TreeRow>()
+            while (i < rows.size && rows[i].depth > 0) inside += rows[i++]
+            folders += r to inside
+        } else if (r is TreeRow.Leaf) loose += r
+    }
+    val toggle = { g: TreeRow.Group -> st.open = if (g.open) st.open - g.path else st.open + g.path }
+    if (folders.isNotEmpty()) {
+        PanelSection(stringResource(R.string.p12_style_folders, folders.size))
+        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+            verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+            for ((g, inside) in folders) {
+                val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+                Column(Modifier.fillMaxWidth().clip(shape).background(c.header).border(DtTheme.sizes.border, if (g.open) c.accentTab else c.border, shape)) {
+                    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(role = Role.Button) { toggle(g) }
+                        .semantics { contentDescription = "style folder ${g.label} ${if (g.open) "open" else "closed"}" }
+                        .padding(horizontal = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+                        DtIconImage(DtIcon.Folder, null, activeTabText(g.open, c.textMuted), DtTheme.sizes.icon)
+                        DtText(g.label, DtTheme.type.label, activeTabText(g.open, c.textStrong), Modifier.weight(1f), middle = true)
+                        DtText("${g.count}", DtTheme.type.small, c.textMuted)
+                        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, if (g.open) Modifier else Modifier.rotate(-90f))
+                    }
+                    if (g.open && inside.isNotEmpty()) {
+                        Divider()
+                        Column(Modifier.fillMaxWidth().background(c.panel).padding(vertical = DtTheme.space.s1)) {
+                            StyleRows(inside, enabled, st.grid, onApply, toggle)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (loose.isNotEmpty()) {
+        PanelSection(stringResource(R.string.p12_loose_styles, loose.size))
+        Column(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) { StyleRows(loose, enabled, st.grid, onApply, toggle) }
+    }
+}
+
+/** P12: rows inside a folder card or the loose styles: sub-folders as folding rows, styles as rows or as tiles in two columns. */
+@Composable
+private fun StyleRows(rows: List<TreeRow>, enabled: Boolean, grid: Boolean, onApply: (String) -> Unit, toggle: (TreeRow.Group) -> Unit) {
+    val c = DtTheme.colors
+    var i = 0
+    while (i < rows.size) {
+        val r = rows[i]
+        // the card already insets its rows: one step less than the depth
+        val inset = DtTheme.space.s2 + DtTheme.space.s3 * maxOf(0, r.depth - 1)
+        when (r) {
+            is TreeRow.Group -> {
+                Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row)
+                    .clickable(role = Role.Button) { toggle(r) }
+                    .semantics { contentDescription = "style folder ${r.label} ${if (r.open) "open" else "closed"}" }
+                    .padding(start = inset, end = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                    DtIconImage(DtIcon.ChevronDown, null, activeTabText(r.open, c.textMuted), DtTheme.sizes.icon, if (r.open) Modifier else Modifier.rotate(-90f))
+                    DtIconImage(DtIcon.Folder, null, c.textMuted, DtTheme.sizes.icon)
+                    DtText(r.label, DtTheme.type.label, activeTabText(r.open, c.text), Modifier.weight(1f), middle = true)
+                    DtText("${r.count}", DtTheme.type.small, c.textMuted)
+                }
+                i++
+            }
+            is TreeRow.Leaf -> if (!grid) {
+                Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(enabled = enabled, role = Role.Button) { onApply(r.name) }
+                    .semantics { contentDescription = "apply style ${r.name}" }
+                    .padding(start = inset + DtTheme.sizes.icon + DtTheme.space.s1, end = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically) {
+                    DtText(r.label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, middle = true)
+                }
+                i++
+            } else {
+                // the styles side by side until the next folder row
+                val run = ArrayList<TreeRow.Leaf>()
+                while (i < rows.size && rows[i] is TreeRow.Leaf && rows[i].depth == r.depth) run += rows[i++] as TreeRow.Leaf
+                Column(Modifier.fillMaxWidth().padding(start = inset, end = DtTheme.space.s2, top = DtTheme.space.hair, bottom = DtTheme.space.hair),
+                    verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                    for (pair in run.chunked(STYLE_GRID_COLUMNS)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                        for (l in pair) {
+                            val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+                            Box(Modifier.weight(1f).height(DtTheme.sizes.touch + DtTheme.space.s3).clip(shape).background(c.sliderTrack)
+                                .border(DtTheme.sizes.border, c.border, shape)
+                                .clickable(enabled = enabled, role = Role.Button) { onApply(l.name) }
+                                .semantics { contentDescription = "apply style ${l.name}" }
+                                .padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
+                                DtText(l.label, DtTheme.type.small, if (enabled) c.text else c.textDisabled, maxLines = 2)
+                            }
+                        }
+                        repeat(STYLE_GRID_COLUMNS - pair.size) { Box(Modifier.weight(1f)) }
+                    }
+                }
             }
         }
     }
 }
+
+private const val STYLE_GRID_COLUMNS = 2
 
 // ------------------------------------------------------------------ sheets
 
