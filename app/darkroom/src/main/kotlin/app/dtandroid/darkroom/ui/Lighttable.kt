@@ -819,7 +819,7 @@ private fun RowScope.BarTab(icon: DtIcon, label: String, description: String, on
 /**
  * Brief P8g item 4 (option C): the lighttable's bottom bar: one muted summary line, shortened at a word, and equal
  * tabs: layout (grid ↔ list, in the accent), filter (with the number of active rules), sort, "n / row" (a small − n +
- * popup) and (brief P8h item 5) "select" (multi-select on and off). Same height (`size.bottomTabs`) as the darkroom's bottom tabs.
+ * popup). The "select" tab was removed (owner, 9 Dec). Same height (`size.bottomTabs`) as the darkroom's bottom tabs.
  */
 @Composable
 private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, perRowOpen: Boolean, onPerRow: (Boolean) -> Unit,
@@ -840,13 +840,7 @@ private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
             BarTab(DtIcon.Sort, Dt10n.tr("sort"), "sort ${ui.sort.describe()}", { open(LtSheet.Sort) })
             BarTab(DtIcon.PerRow, stringResource(R.string.lt_per_row, ui.columns), if (list) "per row, grid only" else "columns ${ui.columns}",
                 { onPerRow(!perRowOpen) }, enabled = !list)
-            // brief P8h item 5: multi-select from the bar (a long press on a photo still works)
-            // P9f: a photo selected by a tap shows in the tab ("1 selected", accent); a tap on it enters multi-select, keeping it
-            val multi = ui.sel.multiActive
-            val n = ui.selection.size
-            BarTab(DtIcon.Check, if (n > 0 && !multi) pluralStringResource(R.plurals.lt_n_selected, n, n) else Dt10n.tr("select"),
-                if (multi) "end selection" else if (n > 0) "$n selected, select more" else "select photos",
-                { onPerRow(false); (if (multi) ui.sel.done() else ui.sel.enterMulti()).let { a.onSelect(it.keys, it.multi) } }, accent = multi || n > 0)
+            // owner (9 Dec): no "select" tab; a long press (drag to select, or "select" in its sheet) starts multi-select
         }
     }
 }
@@ -1499,7 +1493,8 @@ private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, w
  */
 @Composable
 private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null,
-                         onPresets: (() -> Unit)? = null, chip: String? = null, onHelp: (() -> Unit)? = null, helpOn: Boolean = false) {
+                         onPresets: (() -> Unit)? = null, chip: String? = null, onHelp: (() -> Unit)? = null, helpOn: Boolean = false,
+                         onAdd: Pair<String, () -> Unit>? = null) {
     val c = DtTheme.colors
     // P10i (owner: "no visual distinction"): the header is a band of its own colour (`color.moduleHeader`), open or folded;
     // an open module has the accent bar at the left edge; the name stays the strongest text of the panel
@@ -1517,6 +1512,8 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
                     .padding(horizontal = DtTheme.space.s1).semantics { contentDescription = "$it module" })
             }
         }
+        // owner (9 Dec): collections' "add rule" is a + beside reset, as desktop keeps it out of the rule list
+        onAdd?.let { (desc, run) -> DtIconButton(DtIcon.Add, desc, c.textMuted, run) }
         onReset?.let { DtIconButton(DtIcon.Reset, "reset $label", c.textMuted, it) }
         onPresets?.let { DtIconButton(DtIcon.More, "presets $label", c.textMuted, it) }
         onHelp?.let { DtIconButton(DtIcon.Info, "help $label", if (helpOn) c.textStrong else c.textMuted, it) }
@@ -1532,12 +1529,12 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
  */
 @Composable
 private fun DrawerModule(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null, chip: String? = null,
-                         help: String? = null, content: @Composable ColumnScope.() -> Unit) {
+                         help: String? = null, onAdd: Pair<String, () -> Unit>? = null, content: @Composable ColumnScope.() -> Unit) {
     val c = DtTheme.colors
     var helpOn by rememberSaveable(label) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().background(c.panel)) {
         ModuleHeader(label, open, onToggle, onReset, chip = chip,
-            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn)
+            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn, onAdd = onAdd)
         if (open) Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.moduleIndent, top = DtTheme.space.s1, bottom = DtTheme.space.s2)
             .semantics { contentDescription = "module $label content" }) {
             if (helpOn && help != null) PanelHelp(help)
@@ -1610,7 +1607,10 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
                 LeftModule.COLLECTIONS -> stringResource(R.string.p10h_folder_hint)
                 else -> null
             }
-            DrawerModule(Dt10n.tr(m.label), m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) stringResource(R.string.lt_addon_chip) else null, help = help) {
+            // owner (9 Dec): "add rule" in the collections header (opens the module too, so the new rule shows)
+            val add = if (m == LeftModule.COLLECTIONS && ui.collection.narrow.size < Collection.MAX_NARROW)
+                ("add rule" to { if (m !in ui.leftModules) a.onLeftModule(m); open(LtSheet.RuleKind(ui.collection.rules.size)) }) else null
+            DrawerModule(Dt10n.tr(m.label), m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) stringResource(R.string.lt_addon_chip) else null, help = help, onAdd = add) {
                 when (m) {
                     LeftModule.IMPORT -> {
                         Buttons(fill = true) {
@@ -1708,7 +1708,7 @@ private fun LplModule(l: LplLine, ui: LighttableUi, a: LighttableActions) {
 
 /**
  * Brief P8f item 2: darktable's collections module: one row per rule (its and / or / except, its property, its value, a
- * remove control), "+ add rule", and the folder tree under a folder rule.
+ * remove control) and the folder tree under a folder rule; "add rule" is the + in the module's header.
  */
 @Composable
 private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit) {
@@ -1734,9 +1734,6 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
             }
             if (rules.size > 1) DtIconButton(DtIcon.Close, "remove rule ${i + 1}", c.textMuted, { a.onCollection(removeRule(col, i)) })
         }
-    }
-    if (col.narrow.size < Collection.MAX_NARROW) Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
-        PanelLink(stringResource(R.string.lt_add_rule), chevron = false) { open(LtSheet.RuleKind(rules.size)) }
     }
     if (col.rule.kind == CollectionKind.FOLDER) {
         PanelSection(stringResource(R.string.p10i_folders))

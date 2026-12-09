@@ -79,7 +79,9 @@ class P10hScreenshotTest : P8a2LighttableBase() {
         // a rule is one row: its property and its value
         compose.onNodeWithContentDescription("rule 1 property folder").assertExists()
         compose.onNodeWithContentDescription("rule 1 value trip").assertExists()
-        compose.onNodeWithText("+ add rule").performScrollTo().assertExists()
+        // owner (9 Dec): "add rule" is the + in the collections header, not a row between the rule and the folders
+        compose.onNodeWithText("+ add rule").assertDoesNotExist()
+        compose.onNodeWithContentDescription("add rule").performScrollTo().assertExists()
     }
 
     @Test fun jobsStripAndList() {
