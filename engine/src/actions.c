@@ -18,7 +18,9 @@
 #include "common/image_cache.h"
 #include "common/noiseprofiles.h"
 #include "common/wb_presets.h"
+#include "common/presets.h"
 #include "control/conf.h"
+#include "develop/imageop.h"
 #include "develop/pixelpipe_cache.h"
 
 #include <lcms2.h>
@@ -1350,6 +1352,18 @@ int dtb_workflow_set(const char *workflow)
     if(!strcmp(w, known[i]))
     {
       dt_conf_set_string("plugins/darkroom/workflow", w);
+      // the tone mappers' auto-applied "scene-referred default" presets are
+      // made by their init_presets from this key (pref_based_presets); desktop
+      // remakes them on DT_SIGNAL_PREFERENCES_CHANGE (imageop.c
+      // _iop_preferences_changed), whose handler runs from the GTK main loop
+      // the bridge does not have, so the same is done here
+      for(GList *l = darktable.iop; l; l = g_list_next(l))
+      {
+        dt_iop_module_so_t *mod = l->data;
+        if(!mod->pref_based_presets) continue;
+        dt_presets_delete_builtin(mod->op);
+        if(mod->init_presets) mod->init_presets(mod);
+      }
       return DTB_OK;
     }
   return dtb__err(DTB_E_ARG, "unknown pixel workflow: %s", w);

@@ -328,7 +328,9 @@ int dtb_lut_name_usable(const char *name);
  * "scene-referred (filmic)", "scene-referred (AgX)", "scene-referred
  * (spektrafilm)", "display-referred (legacy)", "none"; NULL or "" =
  * darktable's default (sigmoid). Anything else: DTB_E_ARG. Applies to the
- * next photo opened without an edit (an open edit is not changed). */
+ * next photo opened without an edit (an open edit is not changed): the
+ * modules whose built-in presets follow the key (sigmoid, filmic rgb, ...)
+ * make them again, as desktop does when its preferences change. */
 int dtb_workflow_set(const char *workflow);
 
 /* ---------------------------------------------------------------------- */
