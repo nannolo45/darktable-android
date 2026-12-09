@@ -118,6 +118,9 @@ object NativeBridge {
     @JvmStatic external fun setThreadsCode(n: Int): Int
     /** brief P6b: dtb_lut_folder_set; null = no LUT folder */
     @JvmStatic external fun lutFolderSet(dir: String?): Int
+
+    /** brief P11e: dtb_workflow_set; null = darktable's default */
+    @JvmStatic external fun workflowSet(workflow: String?): Int
     @JvmStatic external fun setThreadCpus(cpus: IntArray): Int
     @JvmStatic external fun xmpCheckStatus(path: String, status: IntArray): String?
     @JvmStatic external fun metadataReload(path: String): Int

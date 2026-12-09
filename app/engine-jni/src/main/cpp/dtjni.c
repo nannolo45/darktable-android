@@ -606,6 +606,16 @@ Java_app_dtandroid_engine_NativeBridge_lutFolderSet(JNIEnv *env, jclass cls, jst
   return r;
 }
 
+/* brief P11e: darktable's "auto-apply pixel workflow defaults" (NULL = its default) */
+JNIEXPORT jint JNICALL
+Java_app_dtandroid_engine_NativeBridge_workflowSet(JNIEnv *env, jclass cls, jstring workflow)
+{
+  jstr_t w = _str(env, workflow);
+  const int r = dtb_workflow_set(w.s);
+  _str_free(&w);
+  return r;
+}
+
 JNIEXPORT jint JNICALL
 Java_app_dtandroid_engine_NativeBridge_setThreadsCode(JNIEnv *env, jclass cls, jint n)
 {

@@ -458,6 +458,10 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     cp -f "$D/p4a_memory.txt" "$OUT/" 2>/dev/null || true
   fi
   # brief P4b (engine-api.md 11): start-up options, resources, switching photos with 3 and 1 inputs kept
+  # brief P11e: the pixel workflow preference picks the tone mapper of a photo without an edit
+  if want C67; then
+    drv C67 p11eworkflow "P11e: auto-apply pixel workflow defaults set through the bridge: filmic or sigmoid on a photo without an edit, unknown values refused"
+  fi
   if want C35; then
     drv C35 resources "resources: options refused when wrong, resource values and cache sizes reach darktable, OpenCL not allowed; back to a photo with 3 inputs kept: no new decode, same renders"
     drv C35 resources1 "resources: back to a photo with 1 input kept decodes it again, same renders"

@@ -455,6 +455,12 @@ class JniEngine private constructor() : DarktableEngine {
         check(NativeBridge.lutFolderSet(dir))
     }
 
+    // brief P11e
+    override suspend fun workflowSet(workflow: String?) = onEngine {
+        requireInit()
+        check(NativeBridge.workflowSet(workflow))
+    }
+
     override suspend fun openclLibraries(names: List<String>) = onEngine {
         requireInit()
         check(NativeBridge.openclLibrary(names.joinToString(":").ifEmpty { null }))

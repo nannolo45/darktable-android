@@ -1337,6 +1337,24 @@ int dtb_lut_name_usable(const char *name)
   return 0;
 }
 
+/* Brief P11e: darktable's darktableconfig.xml.in enum for
+ * plugins/darkroom/workflow; develop.c's auto-apply and dt_is_scene_referred()
+ * read the key each time a photo is loaded */
+int dtb_workflow_set(const char *workflow)
+{
+  NEED_INIT();
+  static const char *const known[] = { "scene-referred (sigmoid)", "scene-referred (filmic)", "scene-referred (AgX)",
+                                       "scene-referred (spektrafilm)", "display-referred (legacy)", "none" };
+  const char *w = (workflow && workflow[0]) ? workflow : known[0];
+  for(size_t i = 0; i < G_N_ELEMENTS(known); i++)
+    if(!strcmp(w, known[i]))
+    {
+      dt_conf_set_string("plugins/darkroom/workflow", w);
+      return DTB_OK;
+    }
+  return dtb__err(DTB_E_ARG, "unknown pixel workflow: %s", w);
+}
+
 /* Brief P6b: the LUT folder is darktable's preference
  * plugins/darkroom/lut3d/def_path, as desktop's preferences dialog sets it.
  * lut3d reads its file in commit_params; with an image open the pipes'
