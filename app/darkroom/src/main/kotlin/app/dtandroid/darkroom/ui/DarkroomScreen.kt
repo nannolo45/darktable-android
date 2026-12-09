@@ -249,7 +249,8 @@ private fun BottomTabs(controller: DarkroomController, s: DarkroomState) {
             // manager), as the top bar's chip did
             if (s.versionsAvailable && s.info != null) {
                 Column(Modifier.weight(1f).fillMaxHeight().activeTab(s.overlay == Overlay.Versions)
-                    .clickable(role = Role.Tab) { controller.launch { openVersions() } }) {
+                    .clickable(role = Role.Tab) { controller.launch { openVersions() } }
+                    .semantics(mergeDescendants = true) { contentDescription = "versions, v${s.current?.version ?: 0}" }) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         DtText("${AppText.t("versions")} · v${s.current?.version ?: 0}", DtTheme.type.label,
                             activeTabText(s.overlay == Overlay.Versions, DtTheme.colors.textDim))
