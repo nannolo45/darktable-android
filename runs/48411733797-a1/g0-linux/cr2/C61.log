@@ -1,0 +1,7 @@
+RESULT engine 04477d3-dirty
+RESULT toneequal mask histogram: 256 bins, 1197513 of 1197513 pixels counted, deciles -3.738 .. 0.082 EV
+RESULT toneequal auto: exposure boost -1.560 EV, contrast boost 0.415 EV; deciles -8.935 .. -1.108 EV (desktop aims at about -7 .. -1)
+RESULT satcurvergb histogram: 256 bins, 1197513 of 1197513 pixels
+RESULT colorzones histogram: RGB, 256 bins, L counts 1197513 of 1197513 pixels
+FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p9c.c:119: colour zones histogram not in LCh [which: "exposure" or "contrast"]
+RESULT exit 1
