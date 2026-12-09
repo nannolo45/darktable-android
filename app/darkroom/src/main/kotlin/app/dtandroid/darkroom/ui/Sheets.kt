@@ -283,6 +283,13 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             SheetItem(AppText.t("export…"), enabled = s.info != null) { controller.setOverlay(Overlay.Export) }
             // brief P3j: copy and paste of the history (l1 has them in its `more` tool)
             if (tablet || !DtTheme.l1.layout) CopyPasteItems(controller, s) { controller.setOverlay(null) }
+            // owner, 9 Dec 2026: the unedited picture, here instead of a "before" button on the top bar (darktable has none;
+            // the snapshots in the history tab compare side by side)
+            if (tablet || !DtTheme.l1.layout) {
+                SheetItem(AppText.t(if (s.before) "show the edit" else "show original"), enabled = s.info != null, selected = s.before) {
+                    controller.setOverlay(null); controller.launch { setBefore(!s.before) }
+                }
+            }
             // brief P3f: the l1 skin has no versions chip: its "more" opens the same sheet as "duplicate"
             if (!tablet && DtTheme.l1.layout && s.versionsAvailable) {
                 SheetItem(AppText.t("duplicate…"), enabled = s.info != null) { controller.launch { openVersions() } }
