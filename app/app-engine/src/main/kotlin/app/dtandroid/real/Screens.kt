@@ -151,6 +151,14 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
         app.dtandroid.darkroom.ui.SettingsActions(
             onBack = { vm.closeSettings() },
             onPrefs = { change -> tryStore { AppHost.settings.update(change) } },
+            // brief P11e: stored, told to darktable for the next photo without an edit, and the layouts' variant follows
+            onWorkflow = { w ->
+                tryStore { AppHost.settings.update { it.copy(workflow = w) } }
+                AppEngine.scope.launch {
+                    if (AppHost.engineReady() != null) runCatching { AppEngine.engine.workflowSet(w) }
+                    runCatching { AppHost.layouts.setWorkflow(w) }
+                }
+            },
             onLayouts = { vm.openLayouts() },
             onAddFolder = onAddFolder,
             onRemoveFolder = { AppLibrary.removeFolder(it) },

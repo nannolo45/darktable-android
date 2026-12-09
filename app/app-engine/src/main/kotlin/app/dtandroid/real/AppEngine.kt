@@ -148,6 +148,8 @@ object AppEngine {
                 runCatching { engine.lutFolderSet(java.io.File(app.filesDir, "lpl/luts").also { it.mkdirs() }.path) }
                 // brief P10b: desktop's "enable AI features" follows settings › AI (the engine starts with it on)
                 runCatching { engine.aiEnable(AppHost.settings.values.value.aiEnabled) }
+                // brief P11e: settings › darkroom & processing › "auto-apply pixel workflow defaults"
+                runCatching { engine.workflowSet(AppHost.settings.values.value.workflow) }
                 AiModels.refresh()
                 val initMs = (System.nanoTime() - t0) / 1_000_000
                 val cores = runCatching { FastCores.detect() }.getOrElse { FastCores(emptyList(), emptyMap(), emptyList()) }

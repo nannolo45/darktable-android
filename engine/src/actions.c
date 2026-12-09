@@ -18,7 +18,9 @@
 #include "common/image_cache.h"
 #include "common/noiseprofiles.h"
 #include "common/wb_presets.h"
+#include "common/presets.h"
 #include "control/conf.h"
+#include "develop/imageop.h"
 #include "develop/pixelpipe_cache.h"
 
 #include <lcms2.h>
@@ -1335,6 +1337,36 @@ int dtb_lut_name_usable(const char *name)
   for(size_t i = 0; name && i < G_N_ELEMENTS(ext); i++)
     if(g_str_has_suffix(name, ext[i])) return 1;
   return 0;
+}
+
+/* Brief P11e: darktable's darktableconfig.xml.in enum for
+ * plugins/darkroom/workflow; develop.c's auto-apply and dt_is_scene_referred()
+ * read the key each time a photo is loaded */
+int dtb_workflow_set(const char *workflow)
+{
+  NEED_INIT();
+  static const char *const known[] = { "scene-referred (sigmoid)", "scene-referred (filmic)", "scene-referred (AgX)",
+                                       "scene-referred (spektrafilm)", "display-referred (legacy)", "none" };
+  const char *w = (workflow && workflow[0]) ? workflow : known[0];
+  for(size_t i = 0; i < G_N_ELEMENTS(known); i++)
+    if(!strcmp(w, known[i]))
+    {
+      dt_conf_set_string("plugins/darkroom/workflow", w);
+      // the tone mappers' auto-applied "scene-referred default" presets are
+      // made by their init_presets from this key (pref_based_presets); desktop
+      // remakes them on DT_SIGNAL_PREFERENCES_CHANGE (imageop.c
+      // _iop_preferences_changed), whose handler runs from the GTK main loop
+      // the bridge does not have, so the same is done here
+      for(GList *l = darktable.iop; l; l = g_list_next(l))
+      {
+        dt_iop_module_so_t *mod = l->data;
+        if(!mod->pref_based_presets) continue;
+        dt_presets_delete_builtin(mod->op);
+        if(mod->init_presets) mod->init_presets(mod);
+      }
+      return DTB_OK;
+    }
+  return dtb__err(DTB_E_ARG, "unknown pixel workflow: %s", w);
 }
 
 /* Brief P6b: the LUT folder is darktable's preference

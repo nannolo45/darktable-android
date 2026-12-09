@@ -321,6 +321,18 @@ int dtb_lut_folder_set(const char *dir);
  * build, so never for .gmz. Needs no engine. */
 int dtb_lut_name_usable(const char *name);
 
+/* Brief P11e: darktable's preference "auto-apply pixel workflow defaults"
+ * (plugins/darkroom/workflow, preferences > processing): which tone mapper
+ * and defaults a photo without an edit starts with. One of darktable's
+ * values, spelt as in its preferences: "scene-referred (sigmoid)",
+ * "scene-referred (filmic)", "scene-referred (AgX)", "scene-referred
+ * (spektrafilm)", "display-referred (legacy)", "none"; NULL or "" =
+ * darktable's default (sigmoid). Anything else: DTB_E_ARG. Applies to the
+ * next photo opened without an edit (an open edit is not changed): the
+ * modules whose built-in presets follow the key (sigmoid, filmic rgb, ...)
+ * make them again, as desktop does when its preferences change. */
+int dtb_workflow_set(const char *workflow);
+
 /* ---------------------------------------------------------------------- */
 /* 2.5 instances                                                           */
 

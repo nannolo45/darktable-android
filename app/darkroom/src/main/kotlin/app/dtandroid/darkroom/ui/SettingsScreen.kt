@@ -25,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -115,6 +117,8 @@ class SettingsActions(
     val onCopyAiBench: () -> Unit = {},
     /** brief P10b: settings › AI */
     val ai: AiActions = AiActions(),
+    /** brief P11e: darkroom & processing › "auto-apply pixel workflow defaults" chosen (the app stores it and tells darktable) */
+    val onWorkflow: (String) -> Unit = {},
 )
 
 /** The groups of the settings page, in order (brief P8a). */
@@ -164,9 +168,28 @@ enum class SettingsCategory(val key: String, val icon: DtIcon, val groups: List<
 class SettingsNav(initial: SettingsCategory? = null) {
     var page by mutableStateOf(initial)
 
+    /** brief P11d: the open tab of settings › gestures (0 lighttable, 1 darkroom, 2 closing & reset) */
+    var gestureTab by mutableStateOf(0)
+
+    /** brief P11e: the section a search result jumped to (its title): shown and outlined until the page is left */
+    var highlight by mutableStateOf<String?>(null)
+
+    /** brief P11e: the search on the home page */
+    var query by mutableStateOf("")
+
     /** back from a page to the home page; false on the home page (settings close) */
-    fun back(): Boolean { if (page == null) return false; page = null; return true }
+    fun back(): Boolean { if (page == null) return false; page = null; highlight = null; return true }
+
+    /** brief P11e: open [cat] at the section titled [section] (gestures: on [tab]) */
+    fun jump(cat: SettingsCategory, section: String?, tab: Int? = null) {
+        tab?.let { gestureTab = it }
+        highlight = section
+        page = cat
+    }
 }
+
+/** brief P11e: the settings' navigation, for the sections (outline after a search) and the gestures' tabs */
+internal val LocalSettingsNav = androidx.compose.runtime.staticCompositionLocalOf<SettingsNav?> { null }
 
 /**
  * The settings. Brief P11b: a home page of categories ([SettingsCategory]), each opening its own page ([nav]). With
@@ -182,14 +205,17 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on; brief P10b: AI where offered
     fun shown(g: SettingsGroup) = !(g == SettingsGroup.LPL && !bridge) && !(g == SettingsGroup.AI && ui.ai == null)
     val page = if (initiallyOpen == null) nav.page?.takeIf { p -> p.groups.any { shown(it) } } else null
+    androidx.compose.runtime.CompositionLocalProvider(LocalSettingsNav provides nav) {
     Box(modifier.fillMaxSize().background(c.bg)) {
         Column(Modifier.fillMaxSize()) {
             DtTopBar {
-                DtIconButton(DtIcon.Back, "Back", c.text, { if (page != null) nav.page = null else actions.onBack() }, iconSize = DtTheme.sizes.iconLarge)
+                DtIconButton(DtIcon.Back, "Back", c.text, { if (page != null) nav.back() else actions.onBack() }, iconSize = DtTheme.sizes.iconLarge)
                 DtTopBarTitle(page?.text() ?: stringResource(R.string.settings_title), if (page != null) stringResource(R.string.settings_title) else null)
             }
             Divider()
             ui.message?.let { Line(it, Modifier.padding(vertical = DtTheme.space.s1).semantics { contentDescription = "settings message" }) }
+            // brief P11e: a search over every setting, on the home page
+            if (initiallyOpen == null && page == null) SettingsSearchLine(nav)
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)) {
                 when {
                     initiallyOpen != null -> {
@@ -201,10 +227,11 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                             if (isOpen) GroupBody(g, ui, actions, bridge, { list = it }) { nav.page = SettingsCategory.CONNECT; open = open + SettingsGroup.LPL.name }
                         }
                     }
+                    page == null && nav.query.isNotBlank() -> SearchResults(nav, settingsIndex(ui, ::shown))
                     page == null -> DtSection(null) {
                         for (cat in SettingsCategory.entries) {
                             if (cat.groups.none { shown(it) }) continue
-                            CategoryRow(cat) { nav.page = cat }
+                            CategoryRow(cat) { nav.jump(cat, null) }
                         }
                     }
                     else -> {
@@ -220,6 +247,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
             }
         }
     }
+    }
 }
 
 /** One group's settings. [openLpl]: add-ons' "bridge settings…" (LightPhotoLibrary's settings). */
@@ -231,7 +259,10 @@ private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions
             SettingsGroup.GESTURES -> GesturesGroup(ui, actions, choose)
             SettingsGroup.LIBRARY -> LibraryGroup(ui, actions, choose)
             SettingsGroup.LPL -> LplGroup(ui, actions)
-            SettingsGroup.PROCESSING -> ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
+            SettingsGroup.PROCESSING -> {
+                WorkflowSection(ui, actions, choose)
+                ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
+            }
             SettingsGroup.EXPORT -> ExportGroup(ui.export, actions, choose)
             SettingsGroup.STYLES -> StylesGroup(actions)
             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
@@ -278,6 +309,7 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
             DtSectionBody { app.dtandroid.darkroom.ui.l1.L1BarSettings(ui.l1, a.onL1) }
         }
     }
+    SelectionBarSections(ui, a)
     DtSection(stringResource(R.string.settings_module_layout), stringResource(R.string.settings_layouts_note)) {
         DtSettingRow(stringResource(R.string.settings_manage_layouts), onClick = a.onLayouts)
     }
@@ -321,11 +353,12 @@ private fun shortText(g: app.dtandroid.darkroom.NavGesture): String = stringReso
 private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
     val g = ui.prefs.gestures
     // brief P11d (owner: "split these into tabs"): lighttable, darkroom, and closing & reset, one at a time
-    var tab by rememberSaveable { mutableStateOf(0) }
+    val nav = LocalSettingsNav.current ?: remember { SettingsNav() }
+    val tab = nav.gestureTab
     val views = app.dtandroid.darkroom.NavView.entries
     val tabs = views.map { it.text() } + stringResource(R.string.gtab_closing)
     val keys = views.map { it.key } + "closing"
-    DtTabRow(tabs.indices.toList(), tab, { tab = it }, DtTheme.sizes.button,
+    DtTabRow(tabs.indices.toList(), tab, { nav.gestureTab = it }, DtTheme.sizes.button,
         Modifier.padding(horizontal = DtTheme.space.page)) { i, sel ->
         DtText(tabs[i], DtTheme.type.label, activeTabText(sel, DtTheme.colors.text),
             Modifier.semantics { contentDescription = "gestures tab ${keys[i]}" }, maxLines = 2)
@@ -543,5 +576,170 @@ fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit) {
                 Modifier.weight(1f), description = "language ${l.key}")
             if (row.size == 1) Box(Modifier.weight(1f))
         }
+    }
+}
+
+/**
+ * Brief P11e: darktable's "auto-apply pixel workflow defaults" (preferences › processing): the tone mapper a photo
+ * without an edit starts with. It also picks the built-in module layouts' variant, as on desktop.
+ */
+@Composable
+private fun WorkflowSection(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
+    val all = app.dtandroid.engine.api.PixelWorkflow.values
+    DtSection(stringResource(R.string.settings_new_edits), stringResource(R.string.settings_workflow_note)) {
+        ChoiceRow(stringResource(R.string.lay_workflow_title), ui.prefs.workflow, all, all.indexOf(ui.prefs.workflow), choose) { i -> a.onWorkflow(all[i]) }
+    }
+}
+
+// ------------------------------------------------------------------ brief P11e: search
+
+/** One setting the search finds: its [label], the [section] it is in (its title, null: none), the page, gestures' tab. */
+internal data class SettingsEntry(val label: String, val section: String?, val cat: SettingsCategory, val tab: Int? = null,
+                                  val keywords: String = "")
+
+/** The search line under the title bar of the home page. */
+@Composable
+private fun SettingsSearchLine(nav: SettingsNav) {
+    val c = DtTheme.colors
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.panel)
+            .heightIn(min = DtTheme.sizes.touch).padding(start = DtTheme.space.s3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
+        Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
+            if (nav.query.isEmpty()) DtText(stringResource(R.string.settings_search_hint), DtTheme.type.label, c.textMuted)
+            androidx.compose.foundation.text.BasicTextField(
+                value = nav.query,
+                onValueChange = { nav.query = it },
+                singleLine = true,
+                textStyle = DtTheme.type.label.copy(color = c.textBright),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.textBright),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "search settings" },
+            )
+        }
+        if (nav.query.isNotEmpty()) DtIconButton(DtIcon.Close, "clear search", c.text, onClick = { nav.query = "" })
+    }
+}
+
+/** Every word of the query in the label, the section, the page's name or the keywords (case and accents aside). */
+internal fun settingsMatch(e: SettingsEntry, query: String): Boolean {
+    fun norm(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+    val hay = norm(listOfNotNull(e.label, e.section, e.cat.text(), e.keywords).joinToString(" "))
+    return norm(query).split(Regex("\\s+")).filter { it.isNotEmpty() }.all { it in hay }
+}
+
+@Composable
+private fun SearchResults(nav: SettingsNav, index: List<SettingsEntry>) {
+    val found = index.filter { settingsMatch(it, nav.query) }
+    DtSection(stringResource(R.string.settings_search_results, found.size)) {
+        if (found.isEmpty()) DtSettingRow(stringResource(R.string.settings_search_none))
+        for (e in found) DtSettingRow(e.label, listOfNotNull(e.cat.text(), e.section).distinct().joinToString(" › "),
+            { nav.jump(e.cat, e.section, e.tab) }, icon = e.cat.icon)
+    }
+}
+
+/** brief P11e: the settings the search knows, in the language in use; [shown]: the groups this build and setup show */
+@Composable
+internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): List<SettingsEntry> {
+    val out = ArrayList<SettingsEntry>()
+    @Composable fun s(id: Int) = stringResource(id)
+    fun add(label: String, section: String?, cat: SettingsCategory, tab: Int? = null, keywords: String = "") {
+        out += SettingsEntry(label, section, cat, tab, keywords)
+    }
+    val look = SettingsCategory.LOOK
+    add(s(R.string.settings_look), s(R.string.settings_look), look, keywords = s(R.string.settings_look_keywords))
+    add(s(R.string.settings_theme), s(R.string.settings_theme), look, keywords = s(R.string.settings_theme_keywords))
+    add(s(R.string.settings_language), s(R.string.settings_language), look)
+    if (DtTheme.l1.layout && ui.l1 != null) add(s(R.string.settings_bottom_bar), s(R.string.settings_bottom_bar), look)
+    add(s(R.string.settings_manage_layouts), s(R.string.settings_module_layout), look)
+    add(s(R.string.settings_selection_bar), s(R.string.settings_selection_bar), look, keywords = s(R.string.settings_selection_keywords))
+    add(s(R.string.settings_start_view), s(R.string.settings_lighttable), look)
+
+    val touch = SettingsCategory.TOUCH
+    add(s(R.string.settings_long_press), s(R.string.gsec_touch_photo), touch, 0)
+    for ((t, view) in app.dtandroid.darkroom.NavView.entries.withIndex())
+        for (g in app.dtandroid.darkroom.NavGesture.of(view)) add("${view.text()} · ${g.text()}", areaText(areaOf(g)), touch, t)
+    add(s(R.string.gestures_close), s(R.string.gsec_closing), touch, 2)
+    add(s(R.string.gestures_reset), s(R.string.gsec_closing), touch, 2)
+
+    val lib = SettingsCategory.LIBRARY
+    if (ui.allFilesAccess != null) {
+        val f = s(R.string.settings_folders)
+        add(f, f, lib); add(s(R.string.settings_add_folder), f, lib); add(s(R.string.settings_rescan), f, lib)
+        add(s(R.string.settings_allow_all_files), f, lib)
+    }
+    val l = s(R.string.group_library)
+    add(s(R.string.settings_write_xmp), l, lib, keywords = "xmp sidecar")
+    add(s(R.string.settings_check_folders), l, lib)
+    add(s(R.string.settings_thumb_cache), l, lib)
+    add(s(R.string.settings_first_run), l, lib)
+
+    val ed = SettingsCategory.EDITING
+    add(s(R.string.lay_workflow_title), s(R.string.settings_new_edits), ed, keywords = s(R.string.settings_workflow_keywords))
+    add(s(R.string.proc_gpu), s(R.string.proc_gpu), ed, keywords = "gpu opencl")
+    add(s(R.string.proc_memory), s(R.string.proc_memory), ed, keywords = "ram")
+    val st = s(R.string.group_styles)
+    add(s(R.string.settings_import_styles), st, ed, keywords = "dtstyle dtpreset")
+    add(s(R.string.settings_lut_files), st, ed, keywords = "lut 3d")
+
+    val ex = SettingsCategory.EXPORT
+    val e = s(R.string.group_export)
+    for (id in listOf(R.string.settings_target_storage, R.string.settings_file_format, R.string.settings_bit_depth,
+                      R.string.settings_set_size, R.string.settings_profile)) add(s(id), e, ex)
+    add(s(R.string.settings_quality), e, ex, keywords = "jpeg")
+
+    val con = SettingsCategory.CONNECT
+    if (ui.lplIncluded) add(s(R.string.settings_lpl_bridge), s(R.string.group_addons), con, keywords = "lpl")
+    if (shown(SettingsGroup.LPL)) {
+        val sv = s(R.string.settings_servers)
+        add(sv, sv, con, keywords = "lpl"); add(s(R.string.settings_add_server), sv, con, keywords = "lpl")
+        add(s(R.string.settings_sync_auto), s(R.string.group_lpl), con, keywords = "lpl")
+        add(s(R.string.settings_lpl_progress), s(R.string.group_lpl), con, keywords = "lpl")
+    }
+    if (shown(SettingsGroup.AI)) add(s(R.string.ai_enable), null, SettingsCategory.AI)
+
+    val ab = SettingsCategory.ABOUT
+    val sto = s(R.string.group_storage)
+    add(s(R.string.settings_cache_row), sto, ab); add(s(R.string.settings_copied_row), sto, ab)
+    add(s(R.string.settings_problem_report), null, ab, keywords = "log"); add(s(R.string.settings_crash_log), null, ab, keywords = "log")
+    add("dt-android", s(R.string.group_about), ab, keywords = "version")
+    return out
+}
+
+/**
+ * Brief P11g: settings › look › the lighttable's selection bar: its buttons in order (up, down, remove), "more" always
+ * last, then what can be added (any action of the "more" sheet).
+ */
+@Composable
+private fun SelectionBarSections(ui: SettingsUi, a: SettingsActions) {
+    val c = DtTheme.colors
+    val bar = ui.prefs.selectionBar
+    fun change(f: (app.dtandroid.darkroom.SelectionBar) -> app.dtandroid.darkroom.SelectionBar) = a.onPrefs { it.copy(selectionBar = f(it.selectionBar)) }
+    DtSection(stringResource(R.string.settings_selection_bar), stringResource(R.string.settings_selection_bar_note)) {
+        for ((i, act) in bar.actions.withIndex()) {
+            val name = act.text()
+            DtSettingRow(name, icon = act.icon(), trailing = {
+                Row {
+                    DtIconButton(DtIcon.MoveUp, "move $name up", c.text, { change { it.move(act, -1) } }, enabled = i > 0)
+                    DtIconButton(DtIcon.MoveDown, "move $name down", c.text, { change { it.move(act, 1) } }, enabled = i < bar.actions.size - 1)
+                    DtIconButton(DtIcon.Remove, "remove $name from the bar", c.text, { change { it.remove(act) } })
+                }
+            })
+        }
+        // the bar's own "more", quoted (the word alone is a button of darkroom & processing)
+        DtSettingRow("\u201C" + stringResource(R.string.lt_more) + "\u201D", stringResource(R.string.settings_selection_more), icon = DtIcon.More, enabled = false)
+    }
+    val addable = bar.addable
+    DtSection(stringResource(R.string.settings_selection_add), if (addable.isEmpty()) stringResource(R.string.settings_selection_full) else null) {
+        for (act in addable) {
+            val name = act.text()
+            DtSettingRow(name, icon = act.icon(), onClick = { change { it.add(act) } }, description = "add $name to the bar",
+                trailing = { DtIconImage(DtIcon.Add, null, c.accent, DtTheme.sizes.icon) })
+        }
+        DtSettingRow(stringResource(R.string.settings_selection_reset), onClick = { change { app.dtandroid.darkroom.SelectionBar() } },
+            enabled = bar != app.dtandroid.darkroom.SelectionBar())
     }
 }

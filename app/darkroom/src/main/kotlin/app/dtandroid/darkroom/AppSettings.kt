@@ -52,6 +52,13 @@ data class AppPrefs(
     val language: AppLanguage = AppLanguage.SYSTEM,
     /** brief P11a: settings › gestures: what each navigation gesture does in the lighttable and the darkroom */
     val gestures: Gestures = Gestures(),
+    /**
+     * brief P11e: settings › darkroom & processing: darktable's "auto-apply pixel workflow defaults", the tone mapper a
+     * photo without an edit starts with ([app.dtandroid.engine.api.PixelWorkflow]); default darktable's, sigmoid
+     */
+    val workflow: String = app.dtandroid.engine.api.PixelWorkflow.DEFAULT,
+    /** brief P11g: settings › look › the lighttable's selection bar: its buttons and their order */
+    val selectionBar: SelectionBar = SelectionBar(),
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -145,6 +152,8 @@ class AppSettings(private val file: File?) {
             aiEnabled = bool("ai_enabled", false),
             aiMobileData = bool("ai_mobile_data", false),
             language = AppLanguage.fromKey(str("language")),
+            selectionBar = SelectionBar.fromStored((o["selection_bar"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }),
+            workflow = str("pixel_workflow")?.takeIf { it in app.dtandroid.engine.api.PixelWorkflow.values } ?: app.dtandroid.engine.api.PixelWorkflow.DEFAULT,
             gestures = (o["gestures"] as? JsonObject)?.let { g ->
                 Gestures.fromStored(g.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.let { k to it } }.toMap())
             } ?: Gestures(),
@@ -186,6 +195,8 @@ class AppSettings(private val file: File?) {
                 put("ai_enabled", v.aiEnabled)
                 put("ai_mobile_data", v.aiMobileData)
                 put("language", v.language.key)
+                put("pixel_workflow", v.workflow)
+                put("selection_bar", kotlinx.serialization.json.JsonArray(v.selectionBar.stored().map { JsonPrimitive(it) }))
                 put("gestures", buildJsonObject { for ((k, a) in v.gestures.stored()) put(k, a) })
             }.toString())
             if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) throw java.io.IOException("cannot write ${f.name}") }

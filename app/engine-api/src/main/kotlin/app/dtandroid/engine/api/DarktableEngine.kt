@@ -101,6 +101,12 @@ interface DarktableEngine {
      */
     suspend fun lutFolderSet(dir: String?) {}
 
+    /**
+     * Brief P11e: darktable's "auto-apply pixel workflow defaults" (`plugins/darkroom/workflow`): the tone mapper and
+     * defaults a photo opened without an edit starts with. One of [PixelWorkflow.values]; null = darktable's default.
+     */
+    suspend fun workflowSet(workflow: String?) {}
+
     // 2.5 instances
 
     /** New instance with default parameters; returns its priority. */

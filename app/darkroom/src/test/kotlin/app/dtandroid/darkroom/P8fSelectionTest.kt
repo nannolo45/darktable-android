@@ -21,10 +21,10 @@ class P8fSelectionTest {
         assertEquals(setOf("b"), s2.keys)
         assertFalse(open2)
         assertFalse(s2.multiActive)
-        // a tap on the selected photo opens it
+        // brief P11h: a tap on the selected photo deselects it, nothing opens
         val (s3, open3) = s2.tap("b")
-        assertEquals(s2, s3)
-        assertTrue(open3)
+        assertEquals(LtSelection(), s3)
+        assertFalse(open3)
         // a double tap opens any photo
         assertEquals(LtSelection(setOf("c")) to true, s2.doubleTap("c"))
     }
@@ -37,8 +37,9 @@ class P8fSelectionTest {
         val (s, open) = back.tap("a")
         assertEquals(LtSelection(setOf("a")), s)
         assertFalse(open)
-        // and a tap on the darkroom photo itself opens it again
-        assertTrue(back.tap("c").second)
+        // brief P11h: a tap on the darkroom photo itself deselects it; a double tap opens it again
+        assertEquals(LtSelection() to false, back.tap("c"))
+        assertTrue(back.doubleTap("c").second)
     }
 
     @Test

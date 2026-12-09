@@ -2,7 +2,9 @@
 package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,15 +42,23 @@ import app.dtandroid.ui.theme.DtTheme
  */
 
 /** A section: [title] (accent, small; null: none), the card of [content] rows, then [footer] (muted, small). */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun DtSection(title: String?, footer: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = DtTheme.colors
-    Column(modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
+    // brief P11e: the section a settings search jumped to is scrolled into view and outlined in the accent
+    val nav = LocalSettingsNav.current
+    val marked = title != null && nav?.highlight == title
+    val bring = androidx.compose.runtime.remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    if (marked) androidx.compose.runtime.LaunchedEffect(title) { kotlinx.coroutines.delay(SECTION_JUMP_MS); bring.bringIntoView() }
+    Column(modifier.fillMaxWidth().bringIntoViewRequester(bring).padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
         title?.let {
             DtText(it, DtTheme.type.small, c.accent, Modifier.padding(start = DtTheme.space.s1, bottom = DtTheme.space.s1).semantics { heading() }, maxLines = 2)
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.border),
+            Modifier.fillMaxWidth()
+                .then(if (marked) Modifier.border(DtTheme.sizes.tabIndicator, c.accent, RoundedCornerShape(DtTheme.sizes.radiusControl)) else Modifier)
+                .clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.border),
             verticalArrangement = Arrangement.spacedBy(DtTheme.sizes.border),
             content = content,
         )
@@ -149,3 +159,6 @@ fun DtSwitch(on: Boolean, enabled: Boolean = true) {
             .background(if (enabled) c.textStrong else c.textDisabled))
     }
 }
+
+/** brief P11e: the page lays out first, then the section a search jumped to is scrolled to */
+private const val SECTION_JUMP_MS = 50L
