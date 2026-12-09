@@ -22,6 +22,7 @@ fun AppLanguage.text(): String = when (this) {
 
 fun LongPressAction.text(): String = AppText.get(when (this) {
     LongPressAction.SELECT -> R.string.longpress_select; LongPressAction.QUICK -> R.string.longpress_quick; LongPressAction.ACTIONS -> R.string.longpress_actions
+    LongPressAction.PREVIEW -> R.string.longpress_preview
 })
 
 fun ExportTarget.text(): String = AppText.get(when (this) { ExportTarget.DEVICE -> R.string.target_device; ExportTarget.SHARE -> R.string.target_share; ExportTarget.LPL -> R.string.target_lpl })
@@ -51,6 +52,7 @@ fun NavAction.text(view: NavView): String = AppText.get(when (this) {
     NavAction.SETTINGS -> R.string.gaction_settings
     NavAction.SELECT_ALL -> R.string.gaction_select_all; NavAction.SELECT_NONE -> R.string.gaction_select_none
     NavAction.GRID_LIST -> R.string.gaction_grid_list
+    NavAction.FULL_PREVIEW -> R.string.gaction_full_preview
     NavAction.NEXT_PHOTO -> R.string.gaction_next_photo; NavAction.PREVIOUS_PHOTO -> R.string.gaction_previous_photo
     NavAction.UNDO -> R.string.gaction_undo; NavAction.REDO -> R.string.gaction_redo
     NavAction.FILMSTRIP -> R.string.gaction_filmstrip

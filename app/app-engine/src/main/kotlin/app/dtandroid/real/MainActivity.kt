@@ -322,7 +322,9 @@ class MainActivity : ComponentActivity() {
             Screen.FIRST_RUN -> vm.firstRunStep.value.let { if (it > 0) vm.firstRunStep(it - 1) else finish() }
             // brief P8a-2: system back closes an open panel first
             Screen.GRID -> AppHost.lighttable.state.value.let { st ->
-                if (st.leftOpen || st.rightOpen) AppHost.lighttable.update(store = false) { it.copy(leftOpen = false, rightOpen = false) }
+                // P12b: the full-screen preview closes first
+                if (st.preview != null) AppHost.lighttable.update(store = false) { it.copy(preview = null) }
+                else if (st.leftOpen || st.rightOpen) AppHost.lighttable.update(store = false) { it.copy(leftOpen = false, rightOpen = false) }
                 else if (st.selection.isNotEmpty()) AppHost.lighttable.update(store = false) { it.copy(selection = emptySet()) }
                 else finish()
             }
