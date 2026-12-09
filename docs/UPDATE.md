@@ -24,3 +24,12 @@ device checklist. Checks that belong to particular bridge files:
   handlers, `mouse_moved`, `button_pressed`, `button_released`, `gui_focus`, `gui_changed`,
   `_event_process_after_preview_callback`, `_get_points`) must still be covered by a macro, and the struct fields it
   sets in `pv_g_new` must still exist. A missed GUI call crashes (GTK is never initialised); test C33 runs all of them.
+- Any bridge file that compiles an upstream module source itself (`p6h_actions.c` with `channelmixerrgb.c`,
+  `p6i_liquify.c` with `liquify.c`, `perspective.c` with `ashift.c`) calls that module's *static* functions, which the
+  prototype check cannot see: a changed signature shows up only as a compile error. It must also carry the module's
+  per-target flags from `src/iop/CMakeLists.txt` (`target_compile_options`, for example channelmixerrgb's
+  `-fno-fast-math -ffp-contract=off` since master `5efe83d`), so its numbers match desktop's.
+- Two checks to run between the old and the new darktable tree (both need the trees unpacked, see their headers):
+  `tools/upstream-verbatim-check.py` (every "copied verbatim" block, line by line) and
+  `tools/upstream-prototype-check.py` (every `dt_*` function the bridge calls). The 5.8 assessment
+  (`docs/experiments/DT58-upstream-assessment.md`) shows their output and what to do with it.
