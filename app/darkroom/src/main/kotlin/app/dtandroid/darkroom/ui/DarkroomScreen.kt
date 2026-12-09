@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -118,12 +117,13 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
     var photoHeight by rememberSaveable { mutableStateOf(Float.NaN) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
-        val shown = if (photoHeight.isNaN()) DtTheme.sizes.photoPhoneHeight else photoHeight.dp
+        // the photo's height in pixels (NaN: the theme's height until the first swipe)
+        val shown = if (photoHeight.isNaN()) DtTheme.sizes.photoPhoneHeight else with(density) { photoHeight.toDp() }
         val minH = maxHeight * MIN_PHOTO_SHARE
         val maxH = maxHeight * MAX_PHOTO_SHARE
         val split = Modifier.draggable(rememberDraggableState { d ->
-            val now = if (photoHeight.isNaN()) shown.value else photoHeight
-            photoHeight = (now + with(density) { d.toDp() }.value).coerceIn(minH.value, maxH.value)
+            val now = if (photoHeight.isNaN()) with(density) { shown.toPx() } else photoHeight
+            photoHeight = (now + d).coerceIn(with(density) { minH.toPx() }, with(density) { maxH.toPx() })
         }, Orientation.Vertical)
         Column(Modifier.fillMaxSize()) {
             PhoneTopBar(controller, s, onBack, onDone, menu)
