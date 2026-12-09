@@ -231,6 +231,8 @@ data class LighttableUi(
     val lplIncluded: Boolean = true,
     /** P10h: the jobs running in the background (export, history jobs, import, scans, AI, LightPhotoLibrary transfers) */
     val jobs: List<BgJob> = emptyList(),
+    /** P12b: the full-screen preview, null while it is closed */
+    val preview: LtPreview? = null,
 ) {
     /** brief P8f item 4: the selection and its mode */
     val sel: LtSelection get() = LtSelection(selection, multiSelect)
@@ -430,6 +432,8 @@ class LighttableActions(
     val onDeleteAgain: () -> Unit = {},
     /** brief P8i item 4: the snackbar went (its time is up) */
     val onSnackbarDone: () -> Unit = {},
+    /** P12b: open the full-screen preview, or close it (null) */
+    val onPreview: (LtPreview?) -> Unit = {},
 )
 
 private sealed interface LtSheet {
@@ -489,6 +493,8 @@ fun LighttableScreen(
     /** brief P8d item 1: a banner under the header (LightPhotoLibrary's shared styles, presets and layouts) */
     banner: (@Composable () -> Unit)? = null,
     thumbnail: @Composable (LibraryImage, Modifier) -> Unit = { _, _ -> },
+    /** P12b: a photo as large as the app has it, for the full-screen preview (by default its thumbnail) */
+    fullPicture: @Composable (LibraryImage, Modifier) -> Unit = thumbnail,
 ) {
     ProvideAppText()
     val c = DtTheme.colors
@@ -500,6 +506,18 @@ fun LighttableScreen(
     var filterInDrawer by remember { mutableStateOf(false) }
     val fromPanel: (LtSheet) -> Unit = { filterInDrawer = true; sheet = it }
     val listState = rememberLazyListState()
+    // P12b: the photo the full-screen preview shows last; once it closes, that photo is scrolled into view
+    var previewed by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(ui.preview == null) {
+        val k = previewed ?: return@LaunchedEffect
+        if (ui.preview != null) return@LaunchedEffect
+        previewed = null
+        val i = ui.rows.indexOfFirst { it.key == k }
+        if (i >= 0) runCatching {
+            if (ui.listView) { if (!listState.wholeVisible(i)) listState.scrollToItem(i) }
+            else if (!gridState.wholeVisible(i)) gridState.scrollToItem(i)
+        }
+    }
     // brief P8e item 3: back from the darkroom, its photo is scrolled into view (where it is not already shown whole);
     // one frame first, so a scroll position the app restores is in place
     LaunchedEffect(ui.revealDarkroom, ui.darkroomKey, ui.listView) {
@@ -564,6 +582,9 @@ fun LighttableScreen(
             if (ui.rightOpen || drawers.rightShown) Drawer(false, drawers, ui, a) {
                 RightPanel(ui, a, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
             }
+        }
+        ui.preview?.let { p ->
+            FullPreview(p, ui, a, fullPicture, onPage = { previewed = it }, onInfo = { sheet = LtSheet.Info(it) }) { a.onPreview(null) }
         }
         sheet?.let { s -> Sheets(s, ui, a, pendingDelete, { sheet = it }, filterInDrawer) { sheet = null } }
         ui.deleteResult?.let { DeleteResultSheet(it, a, thumbnail) }
@@ -1090,6 +1111,10 @@ private fun Modifier.photoClicks(r: LibraryImage, ui: LighttableUi, a: Lighttabl
         onLongClick = when (ui.longPress) {
             app.dtandroid.darkroom.LongPressAction.SELECT -> null
             app.dtandroid.darkroom.LongPressAction.QUICK -> ({ a.onTap(r); quick(r) })
+            // P12b: the full-screen preview from this photo (over the selection when it is part of one)
+            app.dtandroid.darkroom.LongPressAction.PREVIEW -> ({
+                LtPreview.start(ui.rows.map { it.key }, if (r.key in ui.selection) ui.selection else emptySet(), r.key)?.let(a.onPreview)
+            })
             app.dtandroid.darkroom.LongPressAction.ACTIONS -> ({
                 a.onTap(r)
                 val sel = if (ui.sel.multiActive && r.key in ui.selection) ui.sel else LtSelection(setOf(r.key))
@@ -1431,6 +1456,8 @@ private fun ltGesture(u: LighttableUi, a: LighttableActions, g: NavGesture, wide
         NavAction.SELECT_ALL -> u.sel.selectAll(u.rows.map { it.key }).let { a.onSelect(it.keys, it.multi) }
         NavAction.SELECT_NONE -> a.onSelect(emptySet(), false)
         NavAction.GRID_LIST -> a.onListView(!u.listView)
+        // P12b: the full-screen preview of the selection, else of the photo last tapped, else of the first photo
+        NavAction.FULL_PREVIEW -> if (u.preview == null) u.previewFrom()?.let(a.onPreview) ?: return false else return false
         else -> return false
     }
     return true
@@ -2240,6 +2267,8 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             val all = ui.rows.map { it.key }
             val chosen = ui.rows.filter { it.key in ui.selection }
             // P9g: from a photo selected by a tap: multi-select, keeping it (the "n selected" tab is gone while photos are selected)
+            // P12b: the full-screen preview of the selection (one photo: of the collection, from that photo)
+            SheetItem(stringResource(R.string.preview_full_screen), chosen.isNotEmpty()) { close(); ui.previewFrom()?.let(a.onPreview) }
             if (!ui.sel.multiActive) SheetItem(stringResource(R.string.lt_select_more), true) { ui.sel.enterMulti().let { a.onSelect(it.keys, it.multi) }; close() }
             SheetItem(Dt10n.tr("select all"), ui.selection.size < all.size) { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) }; close() }
             // none: multi-select ends with the last photo, the tab bar comes back
@@ -2497,6 +2526,11 @@ private fun BoxScope.QuickSheet(photo: LibraryImage, ui: LighttableUi, a: Lightt
                 { if (targets.all { t in it.tags }) a.onDetachTag(targets, t) else a.onAttachTag(targets, t) }, description = "tag $t")
             DtTextButton(stringResource(R.string.lt_tag_dots), { open(LtSheet.NewTag(targets.map { it.key }.toSet())) }, compact = true)
         }
+        // P12b: the full-screen preview from this photo
+        DtTextButton(stringResource(R.string.preview_full_screen), {
+            close()
+            LtPreview.start(ui.rows.map { it.key }, if (photo.key in ui.selection) ui.selection else emptySet(), photo.key)?.let(a.onPreview)
+        }, Modifier.fillMaxWidth().padding(top = DtTheme.space.s2), icon = DtIcon.Eye)
         Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
             // brief P8i item 3: "select more" (the photo is already the one acted on; this starts multi-select)
             DtTextButton(stringResource(R.string.lt_select_more), { ui.sel.enterMulti(photo.key).let { a.onSelect(it.keys, it.multi) }; close() },

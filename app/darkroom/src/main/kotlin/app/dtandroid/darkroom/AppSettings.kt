@@ -86,7 +86,9 @@ enum class LongPressAction(val key: String, val label: String) {
     /** the rating, labels and tags sheet (the long press before P8i) */
     QUICK("quick", "quick sheet"),
     /** the photo is selected and the right panel opens on "actions on selection" */
-    ACTIONS("actions", "open the actions panel");
+    ACTIONS("actions", "open the actions panel"),
+    /** P12b: the full-screen preview from the photo */
+    PREVIEW("preview", "preview full screen");
 
     companion object {
         fun fromKey(k: String?): LongPressAction = entries.firstOrNull { it.key == k } ?: SELECT
