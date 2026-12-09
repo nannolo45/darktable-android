@@ -61,6 +61,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -113,6 +117,7 @@ import app.dtandroid.library.SortLevel
 import app.dtandroid.darkroom.HostAction
 import app.dtandroid.darkroom.NameTree
 import app.dtandroid.darkroom.TreeRow
+import app.dtandroid.darkroom.DtNames
 import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
@@ -228,6 +233,8 @@ data class LighttableUi(
     val lplIncluded: Boolean = true,
     /** P10h: the jobs running in the background (export, history jobs, import, scans, AI, LightPhotoLibrary transfers) */
     val jobs: List<BgJob> = emptyList(),
+    /** P12b: the full-screen preview, null while it is closed */
+    val preview: LtPreview? = null,
 ) {
     /** brief P8f item 4: the selection and its mode */
     val sel: LtSelection get() = LtSelection(selection, multiSelect)
@@ -427,6 +434,8 @@ class LighttableActions(
     val onDeleteAgain: () -> Unit = {},
     /** brief P8i item 4: the snackbar went (its time is up) */
     val onSnackbarDone: () -> Unit = {},
+    /** P12b: open the full-screen preview, or close it (null) */
+    val onPreview: (LtPreview?) -> Unit = {},
 )
 
 private sealed interface LtSheet {
@@ -485,6 +494,8 @@ fun LighttableScreen(
     gridState: LazyGridState = rememberLazyGridState(),
     /** brief P8d item 1: a banner under the header (LightPhotoLibrary's shared styles, presets and layouts) */
     banner: (@Composable () -> Unit)? = null,
+    /** P12b: a photo as large as the app has it, for the full-screen preview (null: its thumbnail) */
+    fullPicture: (@Composable (LibraryImage, Modifier) -> Unit)? = null,
     thumbnail: @Composable (LibraryImage, Modifier) -> Unit = { _, _ -> },
 ) {
     ProvideAppText()
@@ -497,6 +508,18 @@ fun LighttableScreen(
     var filterInDrawer by remember { mutableStateOf(false) }
     val fromPanel: (LtSheet) -> Unit = { filterInDrawer = true; sheet = it }
     val listState = rememberLazyListState()
+    // P12b: the photo the full-screen preview shows last; once it closes, that photo is scrolled into view
+    var previewed by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(ui.preview == null) {
+        val k = previewed ?: return@LaunchedEffect
+        if (ui.preview != null) return@LaunchedEffect
+        previewed = null
+        val i = ui.rows.indexOfFirst { it.key == k }
+        if (i >= 0) runCatching {
+            if (ui.listView) { if (!listState.wholeVisible(i)) listState.scrollToItem(i) }
+            else if (!gridState.wholeVisible(i)) gridState.scrollToItem(i)
+        }
+    }
     // brief P8e item 3: back from the darkroom, its photo is scrolled into view (where it is not already shown whole);
     // one frame first, so a scroll position the app restores is in place
     LaunchedEffect(ui.revealDarkroom, ui.darkroomKey, ui.listView) {
@@ -561,6 +584,9 @@ fun LighttableScreen(
             if (ui.rightOpen || drawers.rightShown) Drawer(false, drawers, ui, a) {
                 RightPanel(ui, a, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
             }
+        }
+        ui.preview?.let { p ->
+            FullPreview(p, ui, a, fullPicture ?: thumbnail, onPage = { previewed = it }, onInfo = { sheet = LtSheet.Info(it) }) { a.onPreview(null) }
         }
         sheet?.let { s -> Sheets(s, ui, a, pendingDelete, { sheet = it }, filterInDrawer) { sheet = null } }
         ui.deleteResult?.let { DeleteResultSheet(it, a, thumbnail) }
@@ -821,7 +847,7 @@ private fun RowScope.BarTab(icon: DtIcon, label: String, description: String, on
 /**
  * Brief P8g item 4 (option C): the lighttable's bottom bar: one muted summary line, shortened at a word, and equal
  * tabs: layout (grid ↔ list, in the accent), filter (with the number of active rules), sort, "n / row" (a small − n +
- * popup) and (brief P8h item 5) "select" (multi-select on and off). Same height (`size.bottomTabs`) as the darkroom's bottom tabs.
+ * popup). The "select" tab was removed (owner, 9 Dec). Same height (`size.bottomTabs`) as the darkroom's bottom tabs.
  */
 @Composable
 private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, perRowOpen: Boolean, onPerRow: (Boolean) -> Unit,
@@ -842,13 +868,7 @@ private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
             BarTab(DtIcon.Sort, Dt10n.tr("sort"), "sort ${ui.sort.describe()}", { open(LtSheet.Sort) })
             BarTab(DtIcon.PerRow, stringResource(R.string.lt_per_row, ui.columns), if (list) "per row, grid only" else "columns ${ui.columns}",
                 { onPerRow(!perRowOpen) }, enabled = !list)
-            // brief P8h item 5: multi-select from the bar (a long press on a photo still works)
-            // P9f: a photo selected by a tap shows in the tab ("1 selected", accent); a tap on it enters multi-select, keeping it
-            val multi = ui.sel.multiActive
-            val n = ui.selection.size
-            BarTab(DtIcon.Check, if (n > 0 && !multi) pluralStringResource(R.plurals.lt_n_selected, n, n) else Dt10n.tr("select"),
-                if (multi) "end selection" else if (n > 0) "$n selected, select more" else "select photos",
-                { onPerRow(false); (if (multi) ui.sel.done() else ui.sel.enterMulti()).let { a.onSelect(it.keys, it.multi) } }, accent = multi || n > 0)
+            // owner (9 Dec): no "select" tab; a long press (drag to select, or "select" in its sheet) starts multi-select
         }
     }
 }
@@ -1095,6 +1115,10 @@ private fun Modifier.photoClicks(r: LibraryImage, ui: LighttableUi, a: Lighttabl
         onLongClick = when (ui.longPress) {
             app.dtandroid.darkroom.LongPressAction.SELECT -> null
             app.dtandroid.darkroom.LongPressAction.QUICK -> ({ a.onTap(r); quick(r) })
+            // P12b: the full-screen preview from this photo (over the selection when it is part of one)
+            app.dtandroid.darkroom.LongPressAction.PREVIEW -> ({
+                LtPreview.start(ui.rows.map { it.key }, if (r.key in ui.selection) ui.selection else emptySet(), r.key)?.let(a.onPreview)
+            })
             app.dtandroid.darkroom.LongPressAction.ACTIONS -> ({
                 a.onTap(r)
                 val sel = if (ui.sel.multiActive && r.key in ui.selection) ui.sel else LtSelection(setOf(r.key))
@@ -1453,6 +1477,8 @@ private fun ltGesture(u: LighttableUi, a: LighttableActions, g: NavGesture, wide
         NavAction.SELECT_ALL -> u.sel.selectAll(u.rows.map { it.key }).let { a.onSelect(it.keys, it.multi) }
         NavAction.SELECT_NONE -> a.onSelect(emptySet(), false)
         NavAction.GRID_LIST -> a.onListView(!u.listView)
+        // P12b: the full-screen preview of the selection, else of the photo last tapped, else of the first photo
+        NavAction.FULL_PREVIEW -> if (u.preview == null) u.previewFrom()?.let(a.onPreview) ?: return false else return false
         else -> return false
     }
     return true
@@ -1520,7 +1546,8 @@ private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, w
  */
 @Composable
 private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null,
-                         onPresets: (() -> Unit)? = null, chip: String? = null, onHelp: (() -> Unit)? = null, helpOn: Boolean = false) {
+                         onPresets: (() -> Unit)? = null, chip: String? = null, onHelp: (() -> Unit)? = null, helpOn: Boolean = false,
+                         onAdd: Pair<String, () -> Unit>? = null) {
     val c = DtTheme.colors
     // P10i (owner: "no visual distinction"): the header is a band of its own colour (`color.moduleHeader`), open or folded;
     // an open module has the accent bar at the left edge; the name stays the strongest text of the panel
@@ -1538,6 +1565,8 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
                     .padding(horizontal = DtTheme.space.s1).semantics { contentDescription = "$it module" })
             }
         }
+        // owner (9 Dec): collections' "add rule" is a + beside reset, as desktop keeps it out of the rule list
+        onAdd?.let { (desc, run) -> DtIconButton(DtIcon.Add, desc, c.textMuted, run) }
         onReset?.let { DtIconButton(DtIcon.Reset, "reset $label", c.textMuted, it) }
         onPresets?.let { DtIconButton(DtIcon.More, "presets $label", c.textMuted, it) }
         onHelp?.let { DtIconButton(DtIcon.Info, "help $label", if (helpOn) c.textStrong else c.textMuted, it) }
@@ -1553,12 +1582,12 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
  */
 @Composable
 private fun DrawerModule(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null, chip: String? = null,
-                         help: String? = null, content: @Composable ColumnScope.() -> Unit) {
+                         help: String? = null, onAdd: Pair<String, () -> Unit>? = null, content: @Composable ColumnScope.() -> Unit) {
     val c = DtTheme.colors
     var helpOn by rememberSaveable(label) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().background(c.panel)) {
         ModuleHeader(label, open, onToggle, onReset, chip = chip,
-            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn)
+            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn, onAdd = onAdd)
         if (open) Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.moduleIndent, top = DtTheme.space.s1, bottom = DtTheme.space.s2)
             .semantics { contentDescription = "module $label content" }) {
             if (helpOn && help != null) PanelHelp(help)
@@ -1631,7 +1660,10 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
                 LeftModule.COLLECTIONS -> stringResource(R.string.p10h_folder_hint)
                 else -> null
             }
-            DrawerModule(Dt10n.tr(m.label), m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) stringResource(R.string.lt_addon_chip) else null, help = help) {
+            // owner (9 Dec): "add rule" in the collections header (opens the module too, so the new rule shows)
+            val add = if (m == LeftModule.COLLECTIONS && ui.collection.narrow.size < Collection.MAX_NARROW)
+                ("add rule" to { if (m !in ui.leftModules) a.onLeftModule(m); open(LtSheet.RuleKind(ui.collection.rules.size)) }) else null
+            DrawerModule(Dt10n.tr(m.label), m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) stringResource(R.string.lt_addon_chip) else null, help = help, onAdd = add) {
                 when (m) {
                     LeftModule.IMPORT -> {
                         Buttons(fill = true) {
@@ -1654,9 +1686,17 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
                     LeftModule.FILTERS -> Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) { FilterRules(ui.filters, a, open) }
                     LeftModule.RECENT -> {
                         if (ui.recent.isEmpty()) Line(stringResource(R.string.lt_none_yet))
-                        for (r in ui.recent) Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { a.onRecent(r) }
-                            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)) {
-                            DtText(r.collection.describe(), DtTheme.type.label, c.text, maxLines = 2)
+                        // owner (9 Dec): each rule as its property's icon and its value (not "folder" over and over); two
+                        // entries that would read the same (the same folder name) show once, the newest
+                        for (r in recentShown(ui.recent)) Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { a.onRecent(r) }
+                            .semantics(mergeDescendants = true) { contentDescription = "recent ${r.collection.describe()}" }
+                            .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                            for ((j, rule) in r.collection.rules.withIndex()) {
+                                if (j > 0) DtText(if (rule.mode == RuleMode.AND) "·" else Dt10n.tr(rule.mode.word), DtTheme.type.small, c.textMuted)
+                                DtIconImage(kindIcon(rule.kind), null, c.textMuted, DtTheme.sizes.icon)
+                                DtText(ruleValueLabel(rule), DtTheme.type.label, c.text, Modifier.weight(1f, fill = false), maxLines = 1)
+                            }
                         }
                     }
                     LeftModule.INFO -> InfoModule(ui.info)
@@ -1729,7 +1769,7 @@ private fun LplModule(l: LplLine, ui: LighttableUi, a: LighttableActions) {
 
 /**
  * Brief P8f item 2: darktable's collections module: one row per rule (its and / or / except, its property, its value, a
- * remove control), "+ add rule", and the folder tree under a folder rule.
+ * remove control) and the folder tree under a folder rule; "add rule" is the + in the module's header.
  */
 @Composable
 private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit) {
@@ -1741,23 +1781,27 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.panelRow).padding(start = DtTheme.space.page, end = DtTheme.space.s1),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             if (i > 0) DtPill(Dt10n.tr(r.mode.word), r.mode != RuleMode.AND, { open(LtSheet.RuleCombine(i)) }, description = "rule ${i + 1} mode ${r.mode.label}")
-            Row(Modifier.weight(0.45f).fillMaxHeight().clickable(role = Role.DropdownList) { open(LtSheet.RuleKind(i)) }
-                .semantics(mergeDescendants = true) { contentDescription = "rule ${i + 1} property ${r.kind.label}" },
-                verticalAlignment = Alignment.CenterVertically) {
-                DtText(Dt10n.tr(r.kind.label), DtTheme.type.label, c.textStrong, Modifier.weight(1f, fill = false), maxLines = 1)
-                DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
+            // owner (9 Dec): the property is a muted chip with its icon, so it reads apart from the value beside it
+            Box(Modifier.weight(0.45f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                Row(Modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.moduleHeader)
+                    .border(DtTheme.sizes.border, c.border, RoundedCornerShape(DtTheme.sizes.radiusControl))
+                    .clickable(role = Role.DropdownList) { open(LtSheet.RuleKind(i)) }
+                    .semantics(mergeDescendants = true) { contentDescription = "rule ${i + 1} property ${r.kind.label}" }
+                    .padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                    DtIconImage(kindIcon(r.kind), null, c.textMuted, DtTheme.sizes.icon)
+                    DtText(Dt10n.tr(r.kind.label), DtTheme.type.small, c.textMuted, Modifier.weight(1f, fill = false), maxLines = 1)
+                    DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
+                }
             }
             Row(Modifier.weight(0.55f).fillMaxHeight().clickable(role = Role.DropdownList) { open(LtSheet.RuleValue(i)) }
                 .semantics(mergeDescendants = true) { contentDescription = "rule ${i + 1} value ${ruleValueLabel(r)}" },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-                DtText(ruleValueLabel(r), DtTheme.type.label, c.text, Modifier.weight(1f, fill = false), middle = true)
+                DtText(ruleValueLabel(r), DtTheme.type.label, c.textStrong, Modifier.weight(1f, fill = false), middle = true)
                 DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
             }
             if (rules.size > 1) DtIconButton(DtIcon.Close, "remove rule ${i + 1}", c.textMuted, { a.onCollection(removeRule(col, i)) })
         }
-    }
-    if (col.narrow.size < Collection.MAX_NARROW) Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
-        PanelLink(stringResource(R.string.lt_add_rule), chevron = false) { open(LtSheet.RuleKind(rules.size)) }
     }
     if (col.rule.kind == CollectionKind.FOLDER) {
         PanelSection(stringResource(R.string.p10i_folders))
@@ -1765,6 +1809,29 @@ private fun CollectionsModule(ui: LighttableUi, a: LighttableActions, open: (LtS
         for (n in ui.folders) FolderRow(n, 0, col.rule.value, { open(LtSheet.Folder(it)) }) { p -> a.onCollection(col.copy(rule = col.rule.copy(value = p))) }
     }
 }
+
+/** owner (9 Dec): the icon of a collection property (the rule picker, the rule row, recently used collections) */
+internal fun kindIcon(k: CollectionKind): DtIcon = when (k) {
+    CollectionKind.FILM_ROLL -> DtIcon.FilmRoll
+    CollectionKind.FOLDER -> DtIcon.Folder
+    CollectionKind.FILENAME, CollectionKind.FORMAT -> DtIcon.File
+    CollectionKind.TAG -> DtIcon.Tag
+    CollectionKind.COLOR_LABEL -> DtIcon.ColorLabel
+    CollectionKind.RATING -> DtIcon.Favorite
+    CollectionKind.TITLE, CollectionKind.DESCRIPTION -> DtIcon.Text
+    CollectionKind.DATE_TAKEN, CollectionKind.IMPORT_DATE, CollectionKind.MODIFIED -> DtIcon.Calendar
+    CollectionKind.CAMERA -> DtIcon.Camera
+    CollectionKind.LENS, CollectionKind.APERTURE, CollectionKind.FOCAL_LENGTH -> DtIcon.Aperture
+    CollectionKind.EXPOSURE -> DtIcon.Timer
+    CollectionKind.ISO -> DtIcon.Sensor
+    CollectionKind.HISTORY -> DtIcon.History
+    CollectionKind.GROUPING -> DtIcon.Instances
+    CollectionKind.LPL -> DtIcon.PhotoLibrary
+}
+
+/** owner (9 Dec): the recently used collections as listed: one entry per way it reads (newest kept) */
+internal fun recentShown(recent: List<RecentCollection>): List<RecentCollection> =
+    recent.distinctBy { rc -> rc.collection.rules.map { Triple(it.mode, it.kind, ruleValueLabel(it)) } }
 
 /** the collection without rule [i] (the second rule becomes the first when the first goes) */
 private fun removeRule(c: Collection, i: Int): Collection {
@@ -1924,8 +1991,6 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             GridButton(stringResource(R.string.lt_create_dots), act.size == 1) { open(LtSheet.NewStyle) },
                             GridButton(stringResource(R.string.lt_import_dots)) { a.onImportStyles() },
                         ))
-                        PanelSection(stringResource(R.string.p10i_styles))
-                        if (ui.styles.isEmpty()) Line(stringResource(R.string.lt_no_styles))
                         StyleTree(ui.styles, act.isNotEmpty()) { a.onApplyStyle(act, it) }
                     }
                     // brief P8d item 4: the fields inside the panel's inset, as every other row
@@ -1982,34 +2047,155 @@ fun choiceOf(act: List<LibraryImage>, has: (LibraryImage) -> Boolean): ChoiceSta
     return when { act.isEmpty() || n == 0 -> ChoiceState.OFF; n == act.size -> ChoiceState.ON; else -> ChoiceState.MIXED }
 }
 
+/** P12: the styles panel's view (list or grid) and the folders that are open, kept while the app runs. */
+internal object StylePanelState {
+    var grid by mutableStateOf(false)
+    var open by mutableStateOf(emptySet<String>())
+
+    /** back to a list with every folder closed (tests) */
+    fun reset() { grid = false; open = emptySet() }
+}
+
 /**
  * Brief P8d item 4: the styles grouped by folder as darktable's styles module (`|` separates folders, `_l10n_` prefixes
  * dropped as `dt_util_localize_segmented_name` does without a translation), folders collapsed; the darkroom's [NameTree].
+ * P12: a search line over the names (folders included) with a list / grid switch; the folders come first, each a card
+ * of its own with its count, then the styles that are in no folder. A search opens every folder that has a match.
  */
 @Composable
 private fun StyleTree(names: List<String>, enabled: Boolean, onApply: (String) -> Unit) {
     val c = DtTheme.colors
-    var open by remember { mutableStateOf(emptySet<String>()) }
-    for (r in NameTree.rows(names, open)) {
-        val inset = DtTheme.space.page + DtTheme.space.s3 * r.depth
-        when (r) {
-            is TreeRow.Group -> Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row)
-                .clickable(role = Role.Button) { open = if (r.open) open - r.path else open + r.path }
-                .semantics { contentDescription = "style folder ${r.label} ${if (r.open) "open" else "closed"}" }
-                .padding(start = inset, end = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-                DtIconImage(DtIcon.ChevronDown, null, activeTabText(r.open, c.textMuted), DtTheme.sizes.icon, if (r.open) Modifier else Modifier.rotate(-90f))
-                DtText(r.label, DtTheme.type.label, activeTabText(r.open, c.text), Modifier.weight(1f), middle = true)
-                DtText("${r.count}", DtTheme.type.small, c.textMuted)
+    val st = StylePanelState
+    var query by rememberSaveable { mutableStateOf("") }
+    val q = query.trim().lowercase(Locale.ROOT)
+    // search line and view switch
+    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+        Row(Modifier.weight(1f).height(DtTheme.sizes.touch).clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.sliderTrack)
+            .padding(start = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically) {
+            DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
+            Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) DtText(stringResource(R.string.p12_search_styles), DtTheme.type.label, c.textMuted)
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    textStyle = DtTheme.type.label.copy(color = c.textBright),
+                    cursorBrush = SolidColor(c.textBright),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "search styles" },
+                )
             }
-            is TreeRow.Leaf -> Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(enabled = enabled, role = Role.Button) { onApply(r.name) }
-                .semantics { contentDescription = "apply style ${r.name}" }
-                .padding(start = inset + DtTheme.sizes.icon + DtTheme.space.s1, end = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
-                DtText(r.label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, middle = true)
+            if (query.isNotEmpty()) DtIconButton(DtIcon.Close, "clear search", c.text, onClick = { query = "" })
+        }
+        DtIconButton(if (st.grid) DtIcon.ViewList else DtIcon.ViewGrid, if (st.grid) "styles as list" else "styles as grid", c.text,
+            onClick = { st.grid = !st.grid })
+    }
+    if (names.isEmpty()) { Line(stringResource(R.string.lt_no_styles)); return }
+    val shown = remember(names, q) { if (q.isEmpty()) names else names.filter { DtNames.display(it).lowercase(Locale.ROOT).contains(q) } }
+    if (shown.isEmpty()) { Line(stringResource(R.string.p12_no_style_matches), muted = true); return }
+    val rows = remember(shown, st.open, q) { NameTree.rows(shown, st.open, allOpen = q.isNotEmpty()) }
+    // a folder at the top level and the rows under it; the styles that are in no folder
+    val folders = ArrayList<Pair<TreeRow.Group, List<TreeRow>>>()
+    val loose = ArrayList<TreeRow.Leaf>()
+    var i = 0
+    while (i < rows.size) {
+        val r = rows[i++]
+        if (r is TreeRow.Group && r.depth == 0) {
+            val inside = ArrayList<TreeRow>()
+            while (i < rows.size && rows[i].depth > 0) inside += rows[i++]
+            folders += r to inside
+        } else if (r is TreeRow.Leaf) loose += r
+    }
+    val toggle = { g: TreeRow.Group -> st.open = if (g.open) st.open - g.path else st.open + g.path }
+    if (folders.isNotEmpty()) {
+        PanelSection(stringResource(R.string.p12_style_folders, folders.size))
+        Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+            verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+            for ((g, inside) in folders) {
+                val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+                Column(Modifier.fillMaxWidth().clip(shape).background(c.header).border(DtTheme.sizes.border, if (g.open) c.accentTab else c.border, shape)) {
+                    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(role = Role.Button) { toggle(g) }
+                        .semantics { contentDescription = "style folder ${g.label} ${if (g.open) "open" else "closed"}" }
+                        .padding(horizontal = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+                        DtIconImage(DtIcon.Folder, null, activeTabText(g.open, c.textMuted), DtTheme.sizes.icon)
+                        DtText(g.label, DtTheme.type.label, activeTabText(g.open, c.textStrong), Modifier.weight(1f), middle = true)
+                        DtText("${g.count}", DtTheme.type.small, c.textMuted)
+                        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, if (g.open) Modifier else Modifier.rotate(-90f))
+                    }
+                    if (g.open && inside.isNotEmpty()) {
+                        Divider()
+                        Column(Modifier.fillMaxWidth().background(c.panel).padding(vertical = DtTheme.space.s1)) {
+                            StyleRows(inside, enabled, st.grid, onApply, toggle)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (loose.isNotEmpty()) {
+        PanelSection(stringResource(R.string.p12_loose_styles, loose.size))
+        Column(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) { StyleRows(loose, enabled, st.grid, onApply, toggle) }
+    }
+}
+
+/** P12: rows inside a folder card or the loose styles: sub-folders as folding rows, styles as rows or as tiles in two columns. */
+@Composable
+private fun StyleRows(rows: List<TreeRow>, enabled: Boolean, grid: Boolean, onApply: (String) -> Unit, toggle: (TreeRow.Group) -> Unit) {
+    val c = DtTheme.colors
+    var i = 0
+    while (i < rows.size) {
+        val r = rows[i]
+        // the card already insets its rows: one step less than the depth
+        val inset = DtTheme.space.s2 + DtTheme.space.s3 * maxOf(0, r.depth - 1)
+        when (r) {
+            is TreeRow.Group -> {
+                Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row)
+                    .clickable(role = Role.Button) { toggle(r) }
+                    .semantics { contentDescription = "style folder ${r.label} ${if (r.open) "open" else "closed"}" }
+                    .padding(start = inset, end = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                    DtIconImage(DtIcon.ChevronDown, null, activeTabText(r.open, c.textMuted), DtTheme.sizes.icon, if (r.open) Modifier else Modifier.rotate(-90f))
+                    DtIconImage(DtIcon.Folder, null, c.textMuted, DtTheme.sizes.icon)
+                    DtText(r.label, DtTheme.type.label, activeTabText(r.open, c.text), Modifier.weight(1f), middle = true)
+                    DtText("${r.count}", DtTheme.type.small, c.textMuted)
+                }
+                i++
+            }
+            is TreeRow.Leaf -> if (!grid) {
+                Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(enabled = enabled, role = Role.Button) { onApply(r.name) }
+                    .semantics { contentDescription = "apply style ${r.name}" }
+                    .padding(start = inset + DtTheme.sizes.icon + DtTheme.space.s1, end = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically) {
+                    DtText(r.label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, middle = true)
+                }
+                i++
+            } else {
+                // the styles side by side until the next folder row
+                val run = ArrayList<TreeRow.Leaf>()
+                while (i < rows.size && rows[i] is TreeRow.Leaf && rows[i].depth == r.depth) run += rows[i++] as TreeRow.Leaf
+                Column(Modifier.fillMaxWidth().padding(start = inset, end = DtTheme.space.s2, top = DtTheme.space.hair, bottom = DtTheme.space.hair),
+                    verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                    for (pair in run.chunked(STYLE_GRID_COLUMNS)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                        for (l in pair) {
+                            val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+                            Box(Modifier.weight(1f).height(DtTheme.sizes.touch + DtTheme.space.s3).clip(shape).background(c.sliderTrack)
+                                .border(DtTheme.sizes.border, c.border, shape)
+                                .clickable(enabled = enabled, role = Role.Button) { onApply(l.name) }
+                                .semantics { contentDescription = "apply style ${l.name}" }
+                                .padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
+                                DtText(l.label, DtTheme.type.small, if (enabled) c.text else c.textDisabled, maxLines = 2)
+                            }
+                        }
+                        repeat(STYLE_GRID_COLUMNS - pair.size) { Box(Modifier.weight(1f)) }
+                    }
+                }
             }
         }
     }
 }
+
+private const val STYLE_GRID_COLUMNS = 2
 
 // ------------------------------------------------------------------ sheets
 
@@ -2063,7 +2249,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             val cur = ui.collection.rules.getOrNull(s.index)
             for (g in CollectionGroup.entries) {
                 SheetSection(Dt10n.tr(g.label))
-                for (k in CollectionKind.entries.filter { it.group == g && (ui.lplIncluded || it != CollectionKind.LPL) }) SheetItem(Dt10n.tr(k.label), true, selected = cur?.kind == k) {
+                for (k in CollectionKind.entries.filter { it.group == g && (ui.lplIncluded || it != CollectionKind.LPL) }) SheetItem(Dt10n.tr(k.label), true, selected = cur?.kind == k, icon = kindIcon(k)) {
                     val r = CollectionRule(k, if (k == CollectionKind.LPL) CollectionRule.LPL_ANY else "", cur?.mode ?: RuleMode.AND)
                     a.onCollection(setRule(ui.collection, s.index, r)); open(LtSheet.RuleValue(s.index))
                 }
@@ -2102,6 +2288,8 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             val all = ui.rows.map { it.key }
             val chosen = ui.rows.filter { it.key in ui.selection }
             // P9g: from a photo selected by a tap: multi-select, keeping it (the "n selected" tab is gone while photos are selected)
+            // P12b: the full-screen preview of the selection (one photo: of the collection, from that photo)
+            SheetItem(stringResource(R.string.preview_full_screen), chosen.isNotEmpty()) { close(); ui.previewFrom()?.let(a.onPreview) }
             if (!ui.sel.multiActive) SheetItem(stringResource(R.string.lt_select_more), true) { ui.sel.enterMulti().let { a.onSelect(it.keys, it.multi) }; close() }
             SheetItem(Dt10n.tr("select all"), ui.selection.size < all.size) { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) }; close() }
             // none: multi-select ends with the last photo, the tab bar comes back
@@ -2359,6 +2547,11 @@ private fun BoxScope.QuickSheet(photo: LibraryImage, ui: LighttableUi, a: Lightt
                 { if (targets.all { t in it.tags }) a.onDetachTag(targets, t) else a.onAttachTag(targets, t) }, description = "tag $t")
             DtTextButton(stringResource(R.string.lt_tag_dots), { open(LtSheet.NewTag(targets.map { it.key }.toSet())) }, compact = true)
         }
+        // P12b: the full-screen preview from this photo
+        DtTextButton(stringResource(R.string.preview_full_screen), {
+            close()
+            LtPreview.start(ui.rows.map { it.key }, if (photo.key in ui.selection) ui.selection else emptySet(), photo.key)?.let(a.onPreview)
+        }, Modifier.fillMaxWidth().padding(top = DtTheme.space.s2), icon = DtIcon.Eye)
         Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
             // brief P8i item 3: "select more" (the photo is already the one acted on; this starts multi-select)
             DtTextButton(stringResource(R.string.lt_select_more), { ui.sel.enterMulti(photo.key).let { a.onSelect(it.keys, it.multi) }; close() },

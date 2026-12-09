@@ -143,9 +143,9 @@ private fun SnapshotsRow(controller: DarkroomController, s: DarkroomState) {
     }
 }
 
-/** 0 … n over the panel's width; a tap or a drag goes to that step at once (history_goto: navigation only). */
+/** 0 … n over the panel's width; a tap or a drag goes to that step at once (history_goto: navigation only). Also in the plain skin's history tab. */
 @Composable
-private fun Scrubber(controller: DarkroomController, s: DarkroomState) {
+internal fun Scrubber(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
     val n = s.history.items.size
     var dragging by remember { mutableStateOf(false) }

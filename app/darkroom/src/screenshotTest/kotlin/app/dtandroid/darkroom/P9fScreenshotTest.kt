@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Brief P9f: the "select" tab shows "1 selected" in the accent after a single tap and enters multi-select keeping the photo;
+ * Brief P9f: a single tap shows "1 selected" (the "select" tab itself was removed on 9 Dec);
  * "info" in the long-press sheet and in the selection's menu opens the image information sheet (LPL photos: place / NAS folder).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -56,10 +56,11 @@ class P9fScreenshotTest : P8a2LighttableBase() {
         shot("phone-p9f-01-one-selected-tab")
     }
 
-    @Test fun noSelectionKeepsTheSelectTab() {
+    // owner (9 Dec): the bottom bar has no "select" tab any more (a long press starts multi-select)
+    @Test fun noSelectTab() {
         setUp()
-        compose.onNodeWithText("select").assertExists()
-        compose.onNodeWithContentDescription("select photos").assertExists()
+        compose.onNodeWithText("select").assertDoesNotExist()
+        compose.onNodeWithContentDescription("select photos").assertDoesNotExist()
     }
 
     @Test fun infoFromTheLongPressSheet() {

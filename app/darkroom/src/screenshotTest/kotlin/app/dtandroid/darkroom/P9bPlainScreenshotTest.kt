@@ -3,6 +3,7 @@ package app.dtandroid.darkroom
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -65,7 +66,7 @@ class P9bPlainScreenshotTest : P8a2LighttableBase() {
         }
         compose.onNodeWithText("LightPhotoLibrary").assertDoesNotExist() // no module
         shot("phone-darktable-p9b-02-plain-lighttable-left")
-        compose.onNodeWithText("+ add rule").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("add rule").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onNodeWithText("LightPhotoLibrary").assertDoesNotExist() // no collection property
         shot("phone-darktable-p9b-03-plain-collection-properties")

@@ -4,3 +4,6 @@ Brief P8d added `collections.svg` (a stack of folders: the lighttable's left pan
 Brief P8d item 7 added `eye.svg` (the masks list's "display mask" toggle).
 Brief P8f item 7 redrew `viewGrid.svg` (2 x 2 squares) and `viewList.svg` (rows of a small square and a line), shown together as the lighttable's grid / list segmented control.
 Brief P9c added `wand.svg` (a wand with sparks: the "auto-adjust" quad of the tone equalizer's mask exposure and contrast compensation sliders, desktop's dtgtk_cairo_paint_wand).
+Owner (9 Dec 2026) added one icon per collection property (collections rule picker and recently used collections):
+`filmRoll.svg`, `file.svg` (filename, format), `tag.svg`, `colorLabel.svg`, `text.svg` (title, description), `calendar.svg`
+(dates), `camera.svg`, `aperture.svg` (lens, aperture, focal length), `timer.svg` (exposure) and `sensor.svg` (ISO).

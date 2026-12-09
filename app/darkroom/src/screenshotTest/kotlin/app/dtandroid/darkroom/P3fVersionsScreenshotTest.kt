@@ -13,7 +13,7 @@ import org.junit.Test
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Brief P3f: the versions chip and sheet in the darktable and modern skins, and l1's `more` with `duplicate`. */
+/** Brief P3f: the versions tab (the chip until 9 Dec 2026) and sheet in the darktable and modern skins, and l1's `more` with `duplicate`. */
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PhoneVersionsScreenshots : ScreenshotBase() {

@@ -135,6 +135,8 @@ fun HistoryView(controller: DarkroomController, s: DarkroomState, modifier: Modi
     Column(modifier.fillMaxWidth().padding(vertical = DtTheme.space.hair)) {
         SnapshotsSection(controller, s)
         PanelHeading("history")
+        // owner, 9 Dec 2026: the stepped history slider of the l1 skin here too (a tap or drag goes to that step)
+        if (s.history.items.isNotEmpty()) app.dtandroid.darkroom.ui.l1.Scrubber(controller, s)
         HistoryRows(controller, s)
         HistoryActions(controller, s, withUndo = true)
     }

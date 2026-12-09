@@ -48,6 +48,9 @@ import java.io.File
 abstract class P8a2LighttableBase {
     @get:Rule val compose = createComposeRule()
 
+    // P12: the styles panel keeps its view and open folders while the app runs: every test starts from a closed list
+    @org.junit.Before fun closeStyleFolders() = app.dtandroid.darkroom.ui.StylePanelState.reset()
+
     protected val outDir = File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots").apply { mkdirs() }
 
     private fun img(i: Int, rating: Int = i % 6, labels: Int = if (i % 3 == 0) 0b101 else 0, version: Int = 0, edited: Boolean = i % 2 == 0,

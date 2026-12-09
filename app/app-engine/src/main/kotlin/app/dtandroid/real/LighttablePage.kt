@@ -178,6 +178,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         deleteResult = deleteLeft, snackbar = snack, longPress = prefs.longPress, gestures = prefs.gestures, selectionBar = prefs.selectionBar,
         neural = remember(act, prefs.aiEnabled, aiModels) { AiJobs.neuralUi(act) },
         aiJobs = remember(aiItems) { AiJobs.lines() },
+        preview = st.preview,
     )
     // brief P8f item 4: the selection and multi-select; the hint (shown the first time multi-select is on) counts as seen
     // once the mode ends
@@ -193,6 +194,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onSettings = { vm.openSettings() },
         onLplSettings = { vm.openSettings(lpl = true) },
         onRevealed = { vm.darkroomRevealed() },
+        onPreview = { p -> host.update(store = false) { it.copy(preview = p) } },
         onOpen = { r -> vm.openLibraryPhoto(rows, rows.indexOf(r)) },
         onTap = { r -> host.update(store = false) { it.copy(tapped = r.key) } },
         onSelection = { s -> select(s, false) },
@@ -288,7 +290,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onCreateStyle = { r, name -> run("create style") { AppLibrary.createStyle(r, name) } },
         onImportStyles = onImportStyles,
         onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop(); vm.controller.importJob.stop() },
-    ), gridState = grid, banner = sharedBanner) { r, m ->
+    ), gridState = grid, banner = sharedBanner, fullPicture = { r, m -> FullPicture(r, m) }) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(r.key, r.xmpMtime) {
             // brief P9d: an edited photo's placeholder (the camera's preview, shown while the engine starts) is replaced by the render of its edit
@@ -309,6 +311,28 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     if (bridge) LplReviewOverlay(vm)
     }
 }
+
+/**
+ * P12b: a photo in the full-screen preview: its thumbnail at once, then the picture at the screen's size
+ * ([AppLibrary.fullPicture]), fitted and centred.
+ */
+@Composable
+private fun FullPicture(r: LibraryImage, m: androidx.compose.ui.Modifier) {
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val px = (maxOf(conf.screenWidthDp, conf.screenHeightDp) * density).toInt().coerceIn(FULL_MIN_PX, FULL_MAX_PX)
+    var big by remember(r.key, r.xmpMtime, px) { mutableStateOf(AppLibrary.cachedPicture(r, px)) }
+    var small by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(r.key, r.xmpMtime, px) {
+        if (big != null) return@LaunchedEffect
+        small = AppLibrary.thumbnail(r)
+        AppLibrary.fullPicture(r, px)?.let { big = it }
+    }
+    (big ?: small)?.let { Image(it.asImageBitmap(), r.fileName, m, alignment = androidx.compose.ui.Alignment.Center, contentScale = ContentScale.Fit) }
+}
+
+private const val FULL_MIN_PX = 1024
+private const val FULL_MAX_PX = 2560
 
 private fun json(k: String, v: kotlinx.serialization.json.JsonElement) = buildJsonObject { put(k, v) }
 
