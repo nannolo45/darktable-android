@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.dtandroid.lpl.ConcurrencyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-09T20:30:51.492Z" hostname="ip-10-0-142-72" time="8.004">
+  <properties/>
+  <testcase name="oneFileWrittenFromManyThreadsIsAlwaysWhole" classname="app.dtandroid.lpl.ConcurrencyTest" time="1.105"/>
+  <testcase name="onePhotosStateFromManyThreads" classname="app.dtandroid.lpl.ConcurrencyTest" time="2.941"/>
+  <testcase name="serverListAndInstallIdFromManyThreads" classname="app.dtandroid.lpl.ConcurrencyTest" time="0.422"/>
+  <testcase name="theDarkroomClosingDuringASyncLeavesTheRightStatus" classname="app.dtandroid.lpl.ConcurrencyTest" time="0.957"/>
+  <testcase name="aLateLeftDoesNotBringBackARemovedPhoto" classname="app.dtandroid.lpl.ConcurrencyTest" time="0.027"/>
+  <testcase name="backgroundAndForegroundSyncingTheSamePhotoSendItOnce" classname="app.dtandroid.lpl.ConcurrencyTest" time="0.631"/>
+  <testcase name="readersNeverSeeAHalfWrittenFile" classname="app.dtandroid.lpl.ConcurrencyTest" time="0.543"/>
+  <testcase name="removeWaitsForADownloadAndNothingComesBack" classname="app.dtandroid.lpl.ConcurrencyTest" time="1.23"/>
+  <testcase name="aStateFileLostIsRecoveredAsAnEditToSendNotDropped" classname="app.dtandroid.lpl.ConcurrencyTest" time="0.111"/>
+  <testcase name="aStateThatCannotBeWrittenDoesNotThrowAndIsWrittenLater" classname="app.dtandroid.lpl.ConcurrencyTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
