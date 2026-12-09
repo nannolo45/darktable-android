@@ -729,7 +729,8 @@ private fun SelectionBarSections(ui: SettingsUi, a: SettingsActions) {
                 }
             })
         }
-        DtSettingRow(stringResource(R.string.lt_more), stringResource(R.string.settings_selection_more), icon = DtIcon.More, enabled = false)
+        // the bar's own "more", quoted (the word alone is a button of darkroom & processing)
+        DtSettingRow("\u201C" + stringResource(R.string.lt_more) + "\u201D", stringResource(R.string.settings_selection_more), icon = DtIcon.More, enabled = false)
     }
     val addable = bar.addable
     DtSection(stringResource(R.string.settings_selection_add), if (addable.isEmpty()) stringResource(R.string.settings_selection_full) else null) {
