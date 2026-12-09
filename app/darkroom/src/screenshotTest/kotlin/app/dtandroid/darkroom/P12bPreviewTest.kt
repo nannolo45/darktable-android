@@ -15,6 +15,7 @@ import androidx.compose.ui.test.swipeLeft
 import app.dtandroid.darkroom.ui.LighttableActions
 import app.dtandroid.darkroom.ui.LighttableScreen
 import app.dtandroid.darkroom.ui.LtPreview
+import app.dtandroid.darkroom.ui.key
 import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import app.dtandroid.ui.theme.Skin
