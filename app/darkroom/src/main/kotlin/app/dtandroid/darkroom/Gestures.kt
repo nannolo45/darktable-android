@@ -86,6 +86,8 @@ enum class NavAction(val key: String, val views: Set<NavView>) {
     SELECT_NONE("select_none", setOf(NavView.LIGHTTABLE)),
     /** lighttable: grid or list */
     GRID_LIST("grid_list", setOf(NavView.LIGHTTABLE)),
+    /** P12b: lighttable: the full-screen preview (of the selection, else of the photo last tapped) */
+    FULL_PREVIEW("full_preview", setOf(NavView.LIGHTTABLE)),
     /** darkroom: the next or previous photo of the series */
     NEXT_PHOTO("next_photo", setOf(NavView.DARKROOM)),
     PREVIOUS_PHOTO("previous_photo", setOf(NavView.DARKROOM)),
@@ -150,6 +152,8 @@ data class Gestures(val chosen: Map<String, NavAction> = emptyMap(), val close: 
                 // brief P11b: across a bar, right pulls the left panel in and left the right one (as the edge swipes)
                 NavGesture.TOP_RIGHT, NavGesture.BOTTOM_RIGHT -> NavAction.LEFT_PANEL
                 NavGesture.TOP_LEFT, NavGesture.BOTTOM_LEFT -> NavAction.RIGHT_PANEL
+                // P12b: a two-finger tap on the grid opens the full-screen preview
+                NavGesture.TWO_TAP -> NavAction.FULL_PREVIEW
                 else -> NavAction.NONE
             }
             NavView.DARKROOM -> when (g) {

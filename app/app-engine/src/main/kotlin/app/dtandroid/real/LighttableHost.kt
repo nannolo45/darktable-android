@@ -63,6 +63,8 @@ class LighttableState(
     val hintSeen: Boolean = false,
     /** brief P8f item 4: multi-select is on (not kept between starts, as the selection) */
     val multi: Boolean = false,
+    /** P12b: the full-screen preview (not kept between starts) */
+    val preview: app.dtandroid.darkroom.ui.LtPreview? = null,
 ) {
     fun copy(
         collection: Collection = this.collection, filters: Filters = this.filters, sort: Sort = this.sort, columns: Int = this.columns,
@@ -70,7 +72,8 @@ class LighttableState(
         leftModules: Set<LeftModule> = this.leftModules, rightModules: Set<RightModule> = this.rightModules,
         recent: List<RecentCollection> = this.recent, tapped: String? = this.tapped, scroll: Map<String, Pair<Int, Int>> = this.scroll,
         listView: Boolean = this.listView, hintSeen: Boolean = this.hintSeen, multi: Boolean = this.multi,
-    ) = LighttableState(collection, filters, sort, columns, selection, leftOpen, rightOpen, leftModules, rightModules, recent, tapped, scroll, listView, hintSeen, multi)
+        preview: app.dtandroid.darkroom.ui.LtPreview? = this.preview,
+    ) = LighttableState(collection, filters, sort, columns, selection, leftOpen, rightOpen, leftModules, rightModules, recent, tapped, scroll, listView, hintSeen, multi, preview)
 }
 
 class LighttableHost(private val file: File?) {

@@ -591,18 +591,55 @@ object AppLibrary {
     }.getOrNull()
 
     /** The engine's picture of the photo's current edit; null when the engine is not ready or cannot render it. */
-    private suspend fun rendered(img: LibraryImage): Bitmap? {
+    private suspend fun rendered(img: LibraryImage, size: Int = THUMB_SIZE): Bitmap? {
         if (AppHost.engineReady(10_000) == null) return null
         return runCatching {
-            val pic = AppHost.controller.withPhotoSession(img.path, img.xmpPath) { e -> e.renderPreview(THUMB_SIZE) } ?: return null
+            val pic = AppHost.controller.withPhotoSession(img.path, img.xmpPath) { e -> e.renderPreview(size) } ?: return null
             // the darkroom's filmstrip shows the same picture (brief P9d)
-            runCatching { AppHost.thumbs.store(item(img), pic) }
+            if (size == THUMB_SIZE) runCatching { AppHost.thumbs.store(item(img), pic) }
             val px = IntArray(pic.width * pic.height)
             val b = pic.rgba
             for (i in px.indices) px[i] = (0xFF shl 24) or ((b[i * 4].toInt() and 0xFF) shl 16) or ((b[i * 4 + 1].toInt() and 0xFF) shl 8) or (b[i * 4 + 2].toInt() and 0xFF)
             Bitmap.createBitmap(px, pic.width, pic.height, Bitmap.Config.ARGB_8888)
         }.getOrNull()
     }
+
+    /**
+     * P12b: the lighttable's full-screen preview: [img] at most [maxPx] on its long side. A JPEG, PNG, WebP or HEIF without
+     * an edit is decoded from the file (fast); a raw, or any edited photo, is rendered by the engine with its current edit
+     * (as desktop darktable's full preview). Kept in memory for the last few photos ([cachedPicture]); null when neither
+     * works (the caller keeps the thumbnail).
+     */
+    suspend fun fullPicture(img: LibraryImage, maxPx: Int): Bitmap? = withContext(Dispatchers.IO) {
+        val k = fullKey(img, maxPx)
+        fullCache.get(k)?.let { return@withContext it }
+        val xmp = File(img.xmpPath)
+        val edited = if (xmp.isFile) runCatching { XmpReader.read(xmp)?.edited }.getOrNull() ?: img.edited else false
+        val raw = File(img.path)
+        val bmp = (if (!edited && raw.extension.lowercase() in PLAIN_PICTURES) decodeAt(raw, maxPx) else null) ?: rendered(img, maxPx)
+        bmp?.also { fullCache.put(k, it) }
+    }
+
+    /** P12b: [fullPicture]'s picture if it is still in memory (shown at once, without a wait). */
+    fun cachedPicture(img: LibraryImage, maxPx: Int): Bitmap? = fullCache.get(fullKey(img, maxPx))
+
+    private fun fullKey(img: LibraryImage, maxPx: Int) =
+        "${img.key}#${File(img.xmpPath).lastModified()}#${File(img.path).lastModified()}#$maxPx"
+
+    private val fullCache = object : android.util.LruCache<String, Bitmap>(FULL_CACHE_BYTES) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+
+    /** P12b: a JPEG, PNG, WebP or HEIF decoded at about [maxPx] (the power-of-two step at or above it), upright. */
+    private fun decodeAt(f: File, maxPx: Int): Bitmap? = runCatching {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(f.path, o)
+        if (o.outWidth <= 0) return null
+        var s = 1
+        while (maxOf(o.outWidth, o.outHeight) / (s * 2) >= maxPx) s *= 2
+        val bmp = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s }) ?: return null
+        AndroidExif.upright(bmp, AndroidExif.orientation(f))
+    }.getOrNull()
 
     private fun trimThumbs() {
         val limit = AppHost.settings.values.value.thumbnailCacheMb.toLong() shl 20
@@ -615,5 +652,9 @@ object AppLibrary {
         MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(24)
 
     private const val THUMB_SIZE = 384
+    /** P12b: the files [fullPicture] decodes itself when they have no edit */
+    private val PLAIN_PICTURES = setOf("jpg", "jpeg", "png", "webp", "heic", "heif")
+    /** P12b: memory for the full-screen preview's pictures (about four photos of a phone's screen) */
+    private const val FULL_CACHE_BYTES = 64 shl 20
     private const val THUMB_QUALITY = 85
 }
