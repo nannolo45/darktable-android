@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.darkroom.ui.LeftModule
@@ -166,6 +167,37 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         assertEquals(ChoiceState.MIXED, choiceOf(two) { it.rating == rows[1].rating })
         assertEquals(ChoiceState.ON, choiceOf(listOf(rows[2])) { it.rating == rows[2].rating })
         assertEquals(ChoiceState.OFF, choiceOf(two) { it.rating == 9 })
+    }
+
+    /** P12: the styles panel: search line, folders as cards before the loose styles, list / grid switch. */
+    @Test fun stylesSearchFoldersAndGrid() {
+        val styles = listOf("_l10n_darktable|_l10n_camera styles|Canon|EOS R6", "_l10n_darktable|_l10n_basic|contrast",
+            "_l10n_darktable|_l10n_basic|vivid", "film|warm", "film|cold", "AgX OFF", "Exp +2", "Frame", "bw")
+        var applied: String? = null
+        val sel = setOf(rows[1].key, rows[2].key)
+        snap(DtTokens.load(), "phone-p12-styles-01-list", base.copy(rightOpen = true, selection = sel, rightModules = setOf(RightModule.STYLES),
+            styles = styles), LighttableActions(onApplyStyle = { _, n -> applied = n }))
+        compose.onNodeWithText("folders · 2").assertExists()
+        compose.onNodeWithText("styles · 4").assertExists()
+        compose.onNodeWithContentDescription("style folder film closed").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("apply style film|warm").assertExists()
+        compose.onRoot().captureRoboImage(File(outDir, "phone-p12-styles-02-folder-open.png").path)
+        // grid: the same styles as tiles, still applied by a tap
+        compose.onNodeWithContentDescription("styles as grid").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage(File(outDir, "phone-p12-styles-03-grid.png").path)
+        compose.onNodeWithContentDescription("apply style Frame").performScrollTo().performClick()
+        assertEquals("Frame", applied)
+        // search: matches inside folders open them; others are hidden
+        compose.onNodeWithContentDescription("search styles").performScrollTo().performTextInput("vivid")
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("apply style _l10n_darktable|_l10n_basic|vivid").assertExists()
+        compose.onNodeWithContentDescription("apply style Frame").assertDoesNotExist()
+        compose.onNodeWithContentDescription("style folder film closed").assertDoesNotExist()
+        compose.onRoot().captureRoboImage(File(outDir, "phone-p12-styles-04-search.png").path)
+        compose.onNodeWithContentDescription("clear search").performClick()
+        compose.onNodeWithContentDescription("search styles").performTextInput("zzz")
+        compose.onNodeWithText("no style matches").assertExists()
     }
 
     @Test fun listViewAndFilterSheet() {
