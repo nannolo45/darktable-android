@@ -154,7 +154,9 @@ class P8a2LighttableScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithContentDescription("photo IMG_0001.CR2 selected").performClick()
         compose.mainClock.advanceTimeBy(DOUBLE_TAP_WAIT_MS)
         compose.waitForIdle()
-        assertEquals("a tap on the selected photo opens it", "IMG_0001.CR2", opened)
+        // brief P11h: a tap on the selected photo deselects it; only a double tap opens
+        assertEquals("a tap on the selected photo does not open it", null, opened)
+        assertEquals("a tap on the selected photo deselects it", emptySet<String>(), selection)
         compose.onNodeWithContentDescription("photo IMG_0003.CR2").performTouchInput { longClick() }
         compose.onNodeWithContentDescription("quick rating").assertExists()
         compose.onNodeWithText("close").performClick()

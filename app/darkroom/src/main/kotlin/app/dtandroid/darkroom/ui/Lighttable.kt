@@ -1165,6 +1165,8 @@ private fun Cell(r: LibraryImage, ui: LighttableUi, a: LighttableActions, thumbn
             .semantics { contentDescription = "image area ${r.fileName}" }, contentAlignment = Alignment.Center) {
             thumbnail(r, Modifier.fillMaxSize())
             if (selected && ui.sel.multiActive) CheckCircle(Modifier.align(Alignment.TopEnd).padding(DtTheme.space.hair))
+            // brief P11h (owner): the photo open in the darkroom says so on its tile, unlike a selected one
+            if (r.key == ui.darkroomKey) DarkroomBadge(Modifier.align(Alignment.BottomStart).padding(DtTheme.space.hair))
         }
         if (ui.showOverlays) Row(Modifier.fillMaxWidth().height(DtTheme.sizes.cellOverlay).padding(horizontal = DtTheme.space.hair),
             verticalAlignment = Alignment.CenterVertically) {
@@ -1185,6 +1187,21 @@ private fun ArrivingCell(t: ArrivingTile) {
         DtText(t.label, DtTheme.type.small, c.textMuted, Modifier.fillMaxWidth(), middle = true)
         if (t.fraction != null) ThinBar(t.fraction, Modifier.padding(top = DtTheme.space.s1))
         else DtText(stringResource(R.string.lt_waiting), DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.hair))
+    }
+}
+
+/**
+ * Brief P11h: the mark of the photo open in the darkroom: a pill in the text's colour (not the selection's accent) with the
+ * darkroom's pencil and, on a tile, the word "darkroom".
+ */
+@Composable
+private fun DarkroomBadge(modifier: Modifier = Modifier, label: Boolean = true) {
+    val c = DtTheme.colors
+    Row(modifier.clip(RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.textBright)
+        .padding(horizontal = DtTheme.space.s1, vertical = DtTheme.space.hair).semantics { contentDescription = "open in the darkroom now" },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+        DtIconImage(DtIcon.Edit, null, c.bg, DtTheme.sizes.badgeIcon)
+        if (label) DtText(Dt10n.tr("darkroom"), DtTheme.type.small, c.bg)
     }
 }
 
@@ -1213,6 +1230,7 @@ private fun PhotoRows(ui: LighttableUi, a: LighttableActions, state: LazyListSta
                 Box(Modifier.size(DtTheme.sizes.listThumb).background(c.thumbCell).alpha(if (r.rating < 0) DtTheme.alpha.rejected else 1f)) {
                     thumbnail(r, Modifier.fillMaxSize())
                     if (selected && ui.sel.multiActive) CheckCircle(Modifier.align(Alignment.TopEnd).padding(DtTheme.space.hair))
+                    if (r.key == ui.darkroomKey) DarkroomBadge(Modifier.align(Alignment.BottomStart).padding(DtTheme.space.hair), label = false)
                 }
                 Column(Modifier.weight(1f)) {
                     DtText(r.fileName + if (r.version > 0) " (v${r.version})" else "", DtTheme.type.label, c.textStrong, middle = true)

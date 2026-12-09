@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import app.dtandroid.ui.icons.DtIconImage
@@ -159,6 +160,8 @@ class P8eBar360ScreenshotTest : P8eBase(360) {
         snap("phone-p8e-08-darkroom-photo-other-selected", base.copy(columns = 2, selection = setOf(rows[12].key), info = rows[12], darkroomKey = k))
         compose.onNodeWithContentDescription("photo IMG_0013.CR2 selected").assertExists()
         compose.onNodeWithContentDescription("photo IMG_0014.CR2").assertExists()
+        // brief P11h: the darkroom's photo carries its own mark, the selected one does not
+        assertEquals(1, compose.onAllNodesWithContentDescription("open in the darkroom now", useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
     /** a portrait and a landscape tile: the picture inside the image area, between the badge chips and the stars */

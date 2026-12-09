@@ -2,8 +2,8 @@
 package app.dtandroid.darkroom.ui
 
 /**
- * Brief P8f item 4: the lighttable's selection as desktop darktable's: a tap selects only that photo, a tap on the photo
- * already selected (or a double tap) opens it in the darkroom; multi-select is a mode ("select" in the long-press sheet,
+ * Brief P8f item 4: the lighttable's selection as desktop darktable's: a tap selects only that photo; brief P11h: a tap
+ * on the photo already selected deselects it, and only a double tap opens a photo in the darkroom; multi-select is a mode ("select" in the long-press sheet,
  * select all / invert) in which a tap adds or removes a photo, left with "done". [multi] is the mode the user entered;
  * [multiActive] is also true while more than one photo is selected.
  */
@@ -17,7 +17,8 @@ data class LtSelection(val keys: Set<String> = emptySet(), val multi: Boolean = 
             // the last photo taken out of a multi-selection ends the mode
             LtSelection(k, multi = k.isNotEmpty()) to false
         }
-        keys == setOf(key) -> this to true
+        // brief P11h (owner): a tap on the photo already selected takes it out; only a double tap opens a photo
+        keys == setOf(key) -> LtSelection() to false
         else -> LtSelection(setOf(key)) to false
     }
 

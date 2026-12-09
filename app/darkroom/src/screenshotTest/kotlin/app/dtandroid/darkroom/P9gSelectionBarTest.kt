@@ -79,9 +79,12 @@ class P9gSelectionBarTest : P8a2LighttableBase() {
         assertEquals(setOf(rows[4].key), ui.selection)
         compose.onNodeWithContentDescription("selection action bar").assertExists()
         assertNull(opened)
-        // the selected photo tapped again opens it (as before)
+        // brief P11h: the selected photo tapped again is deselected (nothing opens); a tap selects it again
         tap("IMG_0005.CR2")
-        assertEquals(rows[4].key, opened)
+        assertEquals(emptySet<String>(), ui.selection)
+        assertNull(opened)
+        tap("IMG_0005.CR2")
+        assertEquals(setOf(rows[4].key), ui.selection)
         // "open" in the bar opens the selected photo
         opened = null
         compose.onNodeWithText("open").performClick(); compose.waitForIdle()
