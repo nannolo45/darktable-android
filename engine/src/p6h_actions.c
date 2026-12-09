@@ -193,13 +193,13 @@ static void _checker_fn(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, co
   memcpy(XYZ_to_RGB, work_profile->matrix_out, sizeof(XYZ_to_RGB));
   memcpy(XYZ_to_CAM, input_profile->matrix_out, sizeof(XYZ_to_CAM));
   if(r->validate)
-    _validate_color_checker(buf, roi, r->g, RGB_to_XYZ, XYZ_to_RGB, XYZ_to_CAM);
+    _validate_color_checker(buf, roi, r->g, RGB_to_XYZ, XYZ_to_RGB, XYZ_to_CAM, piece);
   else
   {
     // _extract_color_checker writes its out buffer (a copy of the input); a scratch one here
     float *out = dt_alloc_align_float((size_t)4 * roi->width * roi->height);
     if(!out) return;
-    _extract_color_checker(buf, out, roi, r->g, RGB_to_XYZ, XYZ_to_RGB, XYZ_to_CAM, data->adaptation);
+    _extract_color_checker(buf, out, roi, r->g, RGB_to_XYZ, XYZ_to_RGB, XYZ_to_CAM, data->adaptation, piece);
     dt_free_align(out);
   }
   r->done = TRUE;
