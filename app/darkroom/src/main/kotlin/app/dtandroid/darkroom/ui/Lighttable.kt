@@ -1361,24 +1361,23 @@ private fun Modifier.drawerSwipe(drawers: Drawers, startHere: (Offset, androidx.
 /** A fling: this many swipe distances ([DtTheme.sizes.gestureSwipe]) a second. */
 private const val FLING_PER_SWIPE = 5f
 
-/** Brief P11c: the edge swipes ("swipe in from the left/right edge"), from a strip a little in from each edge. */
+/** Brief P11c/P11f: one finger sideways over the photos ("swipe right/left over the photos"), anywhere but the very edges. */
 @Composable
 private fun Modifier.edgeDrawerSwipe(ui: LighttableUi, a: LighttableActions, drawers: Drawers): Modifier {
+    // brief P11f (owner): a sideways swipe works from anywhere over the photos (it did nothing there), not only from a
+    // strip by the edges; only the very edges stay Android's back gesture. Up and down still scroll, and a drag to
+    // select (which consumes) is never taken: drawerSwipe leaves both alone.
+    // In multi-select a sideways swipe on the photos selects them (P10h): then only the old strips by the edges open.
     val density = androidx.compose.ui.platform.LocalDensity.current
     val i = with(density) { DtTheme.sizes.edgeSwipeInset.toPx() }
     val w = with(density) { DtTheme.sizes.edgeSwipeWidth.toPx() }
     val now by rememberUpdatedState(ui)
-    var fromLeft by remember { mutableStateOf(true) }
     return drawerSwipe(drawers, { p, size ->
-        when {
-            p.x >= i && p.x <= i + w -> { fromLeft = true; true }
-            p.x <= size.width - i && p.x >= size.width - i - w -> { fromLeft = false; true }
-            else -> false
-        }
+        p.x >= i && p.x <= size.width - i && (!now.sel.multiActive || p.x <= i + w || p.x >= size.width - i - w)
     }) { d ->
-        when {
-            fromLeft && d == SwipeDir.RIGHT -> ltPlan(now, a, NavGesture.EDGE_LEFT, wide = false)
-            !fromLeft && d == SwipeDir.LEFT -> ltPlan(now, a, NavGesture.EDGE_RIGHT, wide = false)
+        when (d) {
+            SwipeDir.RIGHT -> ltPlan(now, a, NavGesture.EDGE_LEFT, wide = false)
+            SwipeDir.LEFT -> ltPlan(now, a, NavGesture.EDGE_RIGHT, wide = false)
             else -> null
         }
     }
