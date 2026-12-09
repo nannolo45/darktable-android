@@ -196,7 +196,7 @@ private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack
             }
             ExportIndicator(controller, s, compact = true) // brief P3g: the numbers only, the photo's name keeps its room
             OriginalShown(controller, s, compact = true)
-            VersionsChip(controller, s) // brief P3f
+            // owner, 9 Dec 2026: the versions are a tab at the bottom (BottomTabs), not a chip here
         }
     }
 }
@@ -237,11 +237,22 @@ private fun BottomTabs(controller: DarkroomController, s: DarkroomState) {
         Divider()
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.bottomTabs)) {
             for ((v, label) in listOf(BottomView.MODULES to "modules", BottomView.MASKS to "masks", BottomView.HISTORY to "history · ${s.history.end}")) {
-                val sel = s.view == v
+                val sel = s.view == v && s.overlay != Overlay.Versions
                 // brief P8d item 10: the shared open-tab mark (accent underline and text)
                 Column(Modifier.weight(1f).fillMaxHeight().activeTab(sel).clickable(role = Role.Tab) { controller.setView(v) }) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         DtText(label, DtTheme.type.label, activeTabText(sel, DtTheme.colors.textDim))
+                    }
+                }
+            }
+            // owner, 9 Dec 2026: the versions next to modules, masks and history; it opens the versions sheet (duplicate
+            // manager), as the top bar's chip did
+            if (s.versionsAvailable && s.info != null) {
+                Column(Modifier.weight(1f).fillMaxHeight().activeTab(s.overlay == Overlay.Versions)
+                    .clickable(role = Role.Tab) { controller.launch { openVersions() } }) {
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        DtText("${AppText.t("versions")} · v${s.current?.version ?: 0}", DtTheme.type.label,
+                            activeTabText(s.overlay == Overlay.Versions, DtTheme.colors.textDim))
                     }
                 }
             }
