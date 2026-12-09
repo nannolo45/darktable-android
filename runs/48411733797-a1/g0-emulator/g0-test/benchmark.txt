@@ -1,0 +1,21 @@
+dt-android G0 benchmark (diagnostic test app, unofficial darktable port)
+app g0-app-f09bcd84d48c, engine darktable 04477d3-dirty
+device: Google sdk_gphone64_x86_64 (AOSP ranchu)
+android: 13 (API 33), ABI x86_64
+cores: 4
+memory: 6.2 GB total, 4.1 GB available
+image: cr2 file, 3908x2602 after the edit (10.2 MP)
+screen region: 1080x2400 at 100 %, +16 px margin
+engine start: unpack 2088 ms, dtb_init 2651 ms, 111 of 111 plugins loaded
+
+milliseconds
+                                            1 thread   4 threads
+open (import, XMP, history)                      177         393
+preview 1024 px, first                           250         394
+preview after exposure change                     65          78
+screen region, first                             281         181
+screen region after exposure change              148         103
+full size render after exposure change           834        1392
+export JPEG full size                           1275        1710
+
+Each thread setting starts from the RAW file (image closed, caches dropped).
