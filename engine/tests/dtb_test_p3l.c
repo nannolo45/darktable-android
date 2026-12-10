@@ -316,7 +316,7 @@ static int cmd_shared(const char *raw, const char *xmp, const char *outdir)
   MUST(dtb_param_set("exposure", 0, "exposure", "0.61"));
   MUST(dtb_history_seal());
   MUST(dtb_preset_store("exposure", 0, "p3l user preset", "made by C31", 1));
-  MUST(dtb_style_create("p3l user style", "made by C31", NULL, 1));
+  MUST(dtb_style_create("p3l user style", "made by C31", NULL, 1, 1));
   CHECK(p3l_apply("{\"kind\":\"preset\",\"row\":{\"name\":\"p3l short\",\"operation\":\"exposure\",\"op_version\":1,\"op_params\":\"0000\"}}"),
         "a short preset body was not usable");
   snap = p3l_snapshot();

@@ -873,6 +873,8 @@ Java_app_dtandroid_engine_NativeBridge_historySealCode(JNIEnv *env, jclass cls)
 #define DTJ_SHARED_SNAPSHOT 18      /* P3l, PLAN.md 4.5 (R11) */
 #define DTJ_SHARED_APPLY 19
 #define DTJ_SHARED_DELETE 20
+#define DTJ_INSTANCE_MOVE_TO 21      /* desktop's drag and drop of modules */
+#define DTJ_INSTANCE_MOVE_TARGETS 22
 
 JNIEXPORT jstring JNICALL
 Java_app_dtandroid_engine_NativeBridge_p1b(JNIEnv *env, jclass cls, jint what, jstring js1, jstring js2,
@@ -894,7 +896,7 @@ Java_app_dtandroid_engine_NativeBridge_p1b(JNIEnv *env, jclass cls, jint what, j
     case DTJ_STYLE_APPLY: r = dtb_style_apply(a.s, b.s); break;
     case DTJ_STYLES_IMPORT: r = dtb_styles_import(a.s, n2, &s); break;
     case DTJ_STYLE_DELETE: r = dtb_style_delete(a.s); break;
-    case DTJ_STYLE_CREATE: r = dtb_style_create(a.s, b.s, c.s, n2); break;
+    case DTJ_STYLE_CREATE: r = dtb_style_create(a.s, b.s, c.s, n2, n1); break;
     case DTJ_RENDER_TIMES: r = dtb_render_times(&s); break;
     case DTJ_HISTORY_COPY_ITEMS: r = dtb_history_copy_items(&s); break;
     case DTJ_HISTORY_COPY: r = dtb_history_copy(a.s); break;
@@ -904,6 +906,8 @@ Java_app_dtandroid_engine_NativeBridge_p1b(JNIEnv *env, jclass cls, jint what, j
     case DTJ_SHARED_SNAPSHOT: r = dtb_shared_snapshot(&s); break;
     case DTJ_SHARED_APPLY: r = dtb_shared_apply(a.s, &s); break;
     case DTJ_SHARED_DELETE: r = dtb_shared_delete(a.s, b.s, n1, c.s); break;
+    case DTJ_INSTANCE_MOVE_TO: r = dtb_instance_move_to(a.s, n1, b.s, n2); break;
+    case DTJ_INSTANCE_MOVE_TARGETS: r = dtb_instance_move_targets(a.s, n1, &s); break;
     default: break;
   }
   _str_free(&a); _str_free(&b); _str_free(&c);

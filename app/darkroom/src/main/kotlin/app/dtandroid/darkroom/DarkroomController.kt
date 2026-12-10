@@ -1807,6 +1807,23 @@ class DarkroomController(
         _state.update { it.copy(overlay = null) }
     }
 
+    /**
+     * Desktop's drag and drop of a module header onto another (ctrl+shift+drag; here a long press on the header, then
+     * a drag): [key] goes right after [dest] in the pipeline (above it in the list) when it is earlier than [dest], else
+     * right before it (below it). One history step.
+     */
+    suspend fun instanceMoveTo(key: InstanceKey, dest: InstanceKey) = change {
+        engine.instanceMoveTo(key.op, key.priority, dest.op, dest.priority)
+        _state.update { it.copy(overlay = null) }
+    }
+
+    /** The instances [key] may be dropped on (darktable's pipeline rules); null when the engine cannot say. */
+    suspend fun moveTargets(key: InstanceKey): Set<InstanceKey>? = try {
+        engineRead { e -> e.instanceMoveTargets(key.op, key.priority).map { InstanceKey(it.op, it.priority) }.toSet() }
+    } catch (e: EngineException) {
+        null
+    }
+
     suspend fun instanceRename(key: InstanceKey, name: String) = change {
         engine.instanceRename(key.op, key.priority, name)
         _state.update { it.copy(overlay = null) }

@@ -155,7 +155,7 @@ object NativeBridge {
     // PRESET_STORE (s1 op, n1 priority, s2 name, s3 description, n2 overwrite); PRESET_RENAME (s1 op, s2 name, s3 new);
     // PRESET_DELETE (s1 op, s2 name); PRESET_IMPORT (s1 path, n2 overwrite); PRESET_EXPORT (s1 op, s2 name, s3 dir);
     // STYLES_LIST; STYLE_APPLY (s1 name, s2 mode or null); STYLES_IMPORT (s1 JSON array of paths, n2 overwrite);
-    // STYLE_DELETE (s1 name); STYLE_CREATE (s1 name, s2 description, s3 JSON array of nums or null, n2 overwrite);
+    // STYLE_DELETE (s1 name); STYLE_CREATE (s1 name, s2 description, s3 JSON array of nums or null, n2 overwrite, n1 module order);
     // RENDER_TIMES. Returns the JSON ("{}" for calls without one) or null with status[0] = the code.
     const val PRESETS_LIST = 0
     const val PRESET_APPLY = 1
@@ -180,6 +180,10 @@ object NativeBridge {
     const val SHARED_SNAPSHOT = 18
     const val SHARED_APPLY = 19
     const val SHARED_DELETE = 20
+    // desktop's drag and drop of modules: INSTANCE_MOVE_TO (s1 op, n1 priority, s2 dest op, n2 dest priority);
+    // INSTANCE_MOVE_TARGETS (s1 op, n1 priority)
+    const val INSTANCE_MOVE_TO = 21
+    const val INSTANCE_MOVE_TARGETS = 22
     @JvmStatic external fun p1b(what: Int, s1: String?, s2: String?, s3: String?, n1: Int, n2: Int, status: IntArray): String?
 
     // P1b part 2 (engine-api.md section 6): renders with options (JSON, null = none)

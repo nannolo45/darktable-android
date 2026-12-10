@@ -352,6 +352,16 @@ int dtb_instance_delete(const char *op, int priority);
  * pipeline rules forbid (DTB_E_ARG). As on desktop, moving switches the
  * module on. */
 int dtb_instance_move(const char *op, int priority, int direction);
+/* [M] Drag and drop as desktop's module headers (ctrl+shift+drag): put the
+ * instance right after dest when it is earlier in the pipeline than dest,
+ * else right before it. One history item; switches the module on. Refuses
+ * a hidden dest, dest = itself and moves the pipeline rules forbid
+ * (DTB_E_ARG); DTB_E_NOT_FOUND for an unknown instance. */
+int dtb_instance_move_to(const char *op, int priority, const char *dest_op, int dest_priority);
+/* The instances dtb_instance_move_to() accepts as dest for this one, in
+ * pipeline order -> [ { "op", "priority" } ]. Needs a session (read only
+ * is fine). */
+int dtb_instance_move_targets(const char *op, int priority, char **json);
 /* [M] Set the instance label. A non-empty name is kept as typed (hand
  * edited); an empty name returns the label to darktable's automatic one. */
 int dtb_instance_rename(const char *op, int priority, const char *name);
@@ -677,9 +687,12 @@ int dtb_style_apply(const char *name, const char *mode);
 int dtb_styles_import(const char *paths_json, int overwrite, char **json);
 int dtb_style_delete(const char *name);
 /* Create a style from the open image's history: items_json NULL = every
- * item below the history end, else a JSON array of history nums. Does not
+ * item below the history end, else a JSON array of history nums.
+ * module_order non-zero = the style carries the image's module order
+ * (desktop's "module order" row of the dialog, on by default). Does not
  * change the edit. */
-int dtb_style_create(const char *name, const char *description, const char *items_json, int overwrite);
+int dtb_style_create(const char *name, const char *description, const char *items_json, int overwrite,
+                     int module_order);
 
 /* ---------------------------------------------------------------------- */
 /* R11 styles and presets shared through LightPhotoLibrary (P3l, PLAN.md  */
