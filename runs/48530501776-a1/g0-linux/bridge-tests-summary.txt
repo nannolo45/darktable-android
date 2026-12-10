@@ -1,0 +1,25 @@
+== cr2: mire1.cr2 with exposure.xmp
+FAIL C29 cr2: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:331: exposure.0 did not move past (none) (1400 -> 1500, - at -1) []; see /home/runner/bridge-tests/cr2/C29.log
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: selective append onto C (XMP written) vs desktop's path: equal: history_end 10, 10 entries, 2 shapes
+PASS C29 cr2: C opened from it and saved vs desktop's path read back: equal: history_end 10, 10 entries, 2 shapes
+PASS C29 cr2: paste onto the open photo vs desktop's path read back: equal: history_end 16, 16 entries, 4 shapes
+== raf: xtransIV.raf with lens-metadata-xtransIV-modversion-7.xmp
+FAIL C29 raf: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:331: exposure.0 did not move past (none) (2600 -> 2700, - at -1) []; see /home/runner/bridge-tests/raf/C29.log
+PASS C29 raf: size 6240x4160 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: selective append onto C (XMP written) vs desktop's path: equal: history_end 13, 13 entries, 2 shapes
+PASS C29 raf: C opened from it and saved vs desktop's path read back: equal: history_end 13, 13 entries, 2 shapes
+PASS C29 raf: paste onto the open photo vs desktop's path read back: equal: history_end 21, 21 entries, 4 shapes
+== arw: hlrecovery.arw with spektrafilm.xmp
+FAIL C29 arw: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:331: exposure.0 did not move past (none) (2600 -> 2700, - at -1) []; see /home/runner/bridge-tests/arw/C29.log
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: selective append onto C (XMP written) vs desktop's path: equal: history_end 15, 15 entries, 2 shapes
+PASS C29 arw: C opened from it and saved vs desktop's path read back: equal: history_end 14, 14 entries, 0 shapes
+PASS C29 arw: paste onto the open photo vs desktop's path read back: equal: history_end 22, 22 entries, 0 shapes
+PASS safety: RAW files unchanged
