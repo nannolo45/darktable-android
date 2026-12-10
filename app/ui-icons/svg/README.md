@@ -66,3 +66,8 @@ edit shapes", dtgtk_cairo_paint_masks_eye; its dashes drawn one by one, as SVG d
 dtgtk_cairo_paint_perspective 1, 2, 3). Buttons whose desktop icon matches one already here use it: `camera.svg`
 (AgX "read exposure", colour harmonizer "analyze"), `styles.svg` (AgX "reset primaries"), `check.svg` (colour checker
 "accept"), `folder.svg` (lut 3D "choose…"), `showMask.svg` (retouch "display masks").
+
+P12c added, from dtgtk/paint.c: `bulb.svg` (white balance "camera reference", dtgtk_cairo_paint_bulb; "as shot" uses
+`camera.svg`, "user modified" `maskModeDrawn.svg`, as desktop), `cutForms.svg` and `pasteForms.svg` (retouch's cut
+and paste of a scale's shapes), `solidArrowDown.svg` (lens's find camera / find lens, dtgtk_cairo_paint_solid_arrow
+pointing down). Spektrafilm's "reset only this section" uses `reset.svg`.

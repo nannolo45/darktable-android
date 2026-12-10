@@ -39,6 +39,12 @@
  * (dt_dev_get_raster_mask, distorted like a raster mask to gamma's input)
  * or, in uniform mode, the opacity into the mask channel and asks gamma for
  * the overlay (dtb__mask_display_pre_hook).
+ *
+ * P12c: dev->gui_attached is for blend.c alone. Modules whose own code reads
+ * their interface data under it (toneequal.c process: g->mask_display) would
+ * read a NULL gui_data, so times.c runs every module's pixel code with it
+ * off, and the render runs on the CPU (darktable.opencl->enabled off for it),
+ * where that wrapper and the mask channel copy below are.
  */
 #include "dtb_internal.h"
 
@@ -81,6 +87,8 @@ int dtb__mask_display_begin(dtb_pipe_t *p, const dtb_render_opts_t *o, dtb_mask_
   dtb_S.dev.full.pipe = &p->pipe;
   dtb_S.dev.gui_attached = TRUE;
   md->saved_int[2] = p->pipe.store_all_raster_masks;
+  md->saved_int[3] = darktable.opencl ? darktable.opencl->enabled : FALSE;
+  if(darktable.opencl) darktable.opencl->enabled = FALSE;
   m->request_mask_display = DT_DEV_PIXELPIPE_DISPLAY_MASK;
   p->pipe.store_all_raster_masks = TRUE;
   g_shown = m;
@@ -145,6 +153,7 @@ void dtb__mask_display_end(dtb_mask_display_t *md)
   dtb_S.dev.gui_attached = md->saved_int[0];
   md->module->request_mask_display = md->saved_int[1];
   md->pipe->pipe.store_all_raster_masks = md->saved_int[2];
+  if(darktable.opencl) darktable.opencl->enabled = md->saved_int[3];
   g_shown = NULL;
   dtb__mask_display_active = FALSE;
   md->pipe->pipe.mask_display = DT_DEV_PIXELPIPE_DISPLAY_NONE;

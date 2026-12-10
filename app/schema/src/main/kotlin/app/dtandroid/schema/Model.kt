@@ -226,6 +226,8 @@ sealed class Control {
         val currentPos: Int,
         /** "enum", "bool" or "int": how an entry's value is written */
         val paramType: String?,
+        /** P12c: the position of the default entry (bauhaus default_pos), for a section reset */
+        val defaultPos: Int = 0,
     ) : Control() {
         override val isEditable get() = binding !is Binding.None
     }

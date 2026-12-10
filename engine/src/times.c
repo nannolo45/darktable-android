@@ -64,7 +64,13 @@ static void _timed_plain(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_i
   // P12: the overlay of a mask that is the same everywhere (maskdisplay.c)
   dtb__mask_display_pre_hook(self, piece, i, roi_in, roi_out);
   const double w0 = dtb__t(), c0 = _cpu_ms();
+  // P12c: while a mask is shown the develop object says it has a GUI (maskdisplay.c), for blend.c alone; a module's
+  // own code runs as in an export (toneequal.c process reads its interface data, which the bridge has not, whenever
+  // dev->gui_attached is set)
+  const gboolean gui = dtb__mask_display_active ? self->dev->gui_attached : FALSE;
+  if(gui) self->dev->gui_attached = FALSE;
   f(self, piece, i, o, roi_in, roi_out);
+  if(gui) self->dev->gui_attached = TRUE;
   const double w = dtb__t() - w0, c = _cpu_ms() - c0;
   // P1b part 2: a colour picker waiting for this module's buffers (pickers.c)
   dtb__pick_hook(self, piece, i, o, roi_in, roi_out);

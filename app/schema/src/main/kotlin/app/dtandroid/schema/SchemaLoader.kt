@@ -199,6 +199,7 @@ object SchemaLoader {
                 } ?: emptyList(),
                 currentPos = c.int("current_pos") ?: 0,
                 paramType = c.str("param_type"),
+                defaultPos = c.int("default_pos") ?: 0,
             )
             "toggle" -> Control.Toggle(id, label, tooltip, hidden, binding(c), c.bool("default") ?: false)
             "section" -> Control.Section(id, label, tooltip, hidden)
