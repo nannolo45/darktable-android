@@ -2,6 +2,7 @@
 package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.background
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.text
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -258,6 +259,20 @@ fun DtTab(label: String, active: Boolean, onClick: () -> Unit, modifier: Modifie
             .padding(horizontal = DtTheme.space.s2),
         contentAlignment = Alignment.Center,
     ) { DtText(label, style, if (!enabled) DtTheme.colors.textDisabled else activeTabText(active, DtTheme.colors.text)) }
+}
+
+/**
+ * The `lighttable | darkroom` switch of both views' headers, one composable so the words sit at the same place in both
+ * (owner, 10 Dec 2026: "they move when switching"). [darkroom]: the darkroom is the open view.
+ */
+@Composable
+fun DtViewSwitch(darkroom: Boolean, onLighttable: () -> Unit, onDarkroom: () -> Unit, modifier: Modifier = Modifier,
+                 darkroomEnabled: Boolean = true) {
+    Row(modifier, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        DtTab(AppText.t("lighttable"), active = !darkroom, onClick = onLighttable, style = DtTheme.type.title)
+        DtText("|", DtTheme.type.title, DtTheme.colors.textMuted)
+        DtTab(AppText.t("darkroom"), active = darkroom, onClick = onDarkroom, enabled = darkroomEnabled, style = DtTheme.type.title)
+    }
 }
 
 /**

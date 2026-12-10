@@ -193,8 +193,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (i < 0) return
         lastLibrary = rows to i
         val key = "${rows[i].path}#${rows[i].version}"
-        // brief P8f item 4: a single selection (the next tap on another photo replaces it)
-        AppHost.lighttable.update { it.copy(selection = setOf(key), tapped = key, multi = false) }
+        // owner, 10 Dec 2026: back from the darkroom the photo is only brought into view (revealDarkroom), not selected;
+        // a selection of just this photo is cleared, any other selection stays as it was
+        AppHost.lighttable.update { it.copy(selection = if (it.selection == setOf(key)) emptySet() else it.selection, tapped = key) }
         _revealDarkroom.value = true
     }
 
