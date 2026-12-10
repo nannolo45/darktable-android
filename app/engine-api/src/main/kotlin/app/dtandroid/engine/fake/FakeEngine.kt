@@ -1028,6 +1028,33 @@ class FakeEngine(
         s.addItem(op, priority, true, cur.params)
     }
 
+    /** The fake has no pipeline rules: every other instance that is not hidden is a target (the real engine asks darktable). */
+    private fun Session.moveTargets(i: Inst): List<Inst> = insts.filter { it != i && !catalog[it.op]!!.hidden }
+
+    override suspend fun instanceMoveTo(op: String, priority: Int, destOp: String, destPriority: Int) = onEngine {
+        val s = requireWritable()
+        def(op)
+        val i = s.inst(op, priority)
+        val dest = s.insts.firstOrNull { it.op == destOp && it.priority == destPriority }
+            ?: fail(EngineError.NOT_FOUND, "no instance $destOp.$destPriority")
+        if (dest == i) fail(EngineError.ARG, "an instance cannot move next to itself")
+        if (dest !in s.moveTargets(i)) fail(EngineError.ARG, "pipeline rules forbid moving $op next to $destOp")
+        val after = s.insts.indexOf(i) < s.insts.indexOf(dest)
+        val list = s.insts.toMutableList()
+        list.remove(i)
+        list.add(list.indexOf(dest) + if (after) 1 else 0, i)
+        val cur = s.live()[op to priority]!!
+        s.beginChange()
+        s.insts = list
+        s.addItem(op, priority, true, cur.params)
+    }
+
+    override suspend fun instanceMoveTargets(op: String, priority: Int): List<InstanceRef> = onEngine {
+        val s = requireSession()
+        def(op)
+        s.moveTargets(s.inst(op, priority)).map { InstanceRef(it.op, it.priority) }
+    }
+
     override suspend fun instanceRename(op: String, priority: Int, name: String) = onEngine {
         val s = requireWritable()
         def(op)
@@ -1387,7 +1414,7 @@ class FakeEngine(
         val moduleVersion: Int, val blendVersion: Int, val params: JsonObject?,
     )
 
-    private data class FStyle(val name: String, val description: String, val items: List<FStyleItem>)
+    private data class FStyle(val name: String, val description: String, val items: List<FStyleItem>, val moduleOrder: Boolean = false)
 
     private val presetsDb = mutableListOf<FPreset>()
     private val stylesDb = sortedMapOf<String, FStyle>()
@@ -1528,7 +1555,7 @@ class FakeEngine(
     }
 
     private fun FStyle.toApi() = Style(
-        name, description, false,
+        name, description, moduleOrder,
         items.map { StyleItem(it.num, it.op, it.priority, it.instanceName, it.enabled, it.moduleVersion, it.blendVersion, problemOf(it.op, it.moduleVersion, it.blendVersion)) },
         items.none { problemOf(it.op, it.moduleVersion, it.blendVersion) != null },
     )
@@ -1643,7 +1670,7 @@ class FakeEngine(
         Unit
     }
 
-    override suspend fun styleCreate(name: String, description: String, items: List<Int>?, overwrite: Boolean) = onEngine {
+    override suspend fun styleCreate(name: String, description: String, items: List<Int>?, overwrite: Boolean, moduleOrder: Boolean) = onEngine {
         val s = requireSession()
         if (name.isEmpty()) fail(EngineError.ARG, "a style name must be non-empty")
         if (name in stylesDb && !overwrite) fail(EngineError.ARG, "a style '$name' exists (exists)")
@@ -1660,7 +1687,7 @@ class FakeEngine(
         stylesDb[name] = FStyle(name, description, last.values.sorted().map { i ->
             val it = s.items[i]
             FStyleItem(i, it.op, it.priority, it.instanceName, it.enabled, catalog[it.op]!!.version, FAKE_BLEND_VERSION, it.params)
-        })
+        }, moduleOrder)
     }
 
     // ------------------------------------------------------------ 9 (P3j): copy and paste of the history

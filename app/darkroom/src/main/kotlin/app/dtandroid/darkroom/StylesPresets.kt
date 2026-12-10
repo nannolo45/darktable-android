@@ -207,7 +207,7 @@ enum class ImportAnswer { CANCEL, SKIP, OVERWRITE }
 sealed interface SpPage {
     data class StyleDetail(val name: String) : SpPage
     data object StyleCreate : SpPage
-    data class StyleOverwrite(val name: String, val description: String, val items: List<Int>?) : SpPage
+    data class StyleOverwrite(val name: String, val description: String, val items: List<Int>?, val moduleOrder: Boolean = true) : SpPage
     data class StyleDelete(val name: String) : SpPage
     data class ImportAsk(val q: ImportQuestion) : SpPage
     data class ImportResult(val lines: List<ImportLine>) : SpPage
@@ -363,18 +363,20 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
     }
 
     /**
-     * "create style from this edit…": [items] are history nums (null = the whole history up to its end). An
-     * existing name is asked about first ([SpPage.StyleOverwrite]) unless [overwrite].
+     * "create style from this edit…": [items] are history nums (null = the whole history up to its end); [moduleOrder]
+     * the style carries the photo's module order (desktop's "module order" row, on by default). An existing name is
+     * asked about first ([SpPage.StyleOverwrite]) unless [overwrite].
      */
-    suspend fun createStyle(name: String, description: String, items: List<Int>?, overwrite: Boolean = false): Boolean {
+    suspend fun createStyle(name: String, description: String, items: List<Int>?, overwrite: Boolean = false,
+                            moduleOrder: Boolean = true): Boolean {
         val n = name.trim()
         if (n.isEmpty()) { _state.update { it.copy(note = "please give style a name") }; return false }
         if (!overwrite && _state.value.styles?.any { it.name == n } == true) {
-            _state.update { it.copy(page = SpPage.StyleOverwrite(n, description, items), note = null) }
+            _state.update { it.copy(page = SpPage.StyleOverwrite(n, description, items, moduleOrder), note = null) }
             return false
         }
         return try {
-            c.engineRead { e -> e.styleCreate(n, description, items, overwrite) }
+            c.engineRead { e -> e.styleCreate(n, description, items, overwrite, moduleOrder) }
             _state.update { it.copy(page = null, note = "style named '${DtNames.display(n)}' successfully created") }
             loadStyles(force = true)
             true

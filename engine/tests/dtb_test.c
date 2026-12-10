@@ -1280,6 +1280,56 @@ static int cmd_params(const char *raw, const char *xmp, const char *outdir)
   json_node_unref(m);
   fprintf(stdout, "RESULT exposure iop_order %ld, after move +1 %ld, after -1 %ld\n", (long)o0, (long)o1, (long)o2);
   CHECK(o1 > o0 && o2 < o1, "move +1 did not go later in the pipeline, or -1 not earlier");
+  // instance_move_to, desktop's drag and drop of a module header: exposure goes right after the farthest later
+  // target it may pass, in one history item that undo takes back
+  {
+    char *ts = NULL;
+    MUST(dtb_instance_move_targets("exposure", 0, &ts));
+    JsonNode *tn = jparse_owned(ts);
+    JsonArray *ta = json_node_get_array(tn);
+    m = get_modules();
+    const char *dest = NULL;
+    int dprio = 0;
+    for(guint i = 0; i < json_array_get_length(ta); i++)
+    {
+      JsonObject *t = json_array_get_object_element(ta, i);
+      const char *top = json_object_get_string_member(t, "op");
+      const int tp = (int)json_object_get_int_member(t, "priority");
+      CHECK(strcmp(top, "exposure") || tp != 0, "exposure is listed as its own move target");
+      JsonObject *mo = find_mod(m, top, tp);
+      CHECK(mo != NULL, "move target %s.%d is not in modules()", top, tp);
+      if(mo && json_object_get_int_member(mo, "iop_order") > o2) { dest = top; dprio = tp; }
+    }
+    CHECK(dest != NULL, "exposure has no later move target");
+    gchar *dest_op = g_strdup(dest);
+    json_node_unref(m);
+    json_node_unref(tn);
+    if(dest_op)
+    {
+      int e0 = 0;
+      const int h0 = history_count(&e0);
+      MUST(dtb_instance_move_to("exposure", 0, dest_op, dprio));
+      m = get_modules();
+      const gint64 oe = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+      const gint64 od = json_object_get_int_member(find_mod(m, dest_op, dprio), "iop_order");
+      json_node_unref(m);
+      int e1 = 0;
+      const int h1 = history_count(&e1);
+      fprintf(stdout, "RESULT exposure move_to after %s.%d: iop_order %ld (dest %ld), history %d -> %d\n", dest_op, dprio,
+              (long)oe, (long)od, h0, h1);
+      CHECK(oe > od, "move_to did not put exposure after %s", dest_op);
+      CHECK(h1 - h0 <= 1, "move_to added %d history items, not one", h1 - h0);  // desktop merges into a last item of the same module
+      MUST(dtb_undo());
+      m = get_modules();
+      const gint64 ou = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+      json_node_unref(m);
+      fprintf(stdout, "RESULT exposure iop_order after undo of move_to %ld (before %ld)\n", (long)ou, (long)o2);
+      CHECK(ou == o2, "undo did not take the move_to back");
+      g_free(dest_op);
+    }
+    EXPECT(dtb_instance_move_to("exposure", 0, "exposure", 0), DTB_E_ARG);
+    EXPECT(dtb_instance_move_to("exposure", 0, "no such module", 0), DTB_E_NOT_FOUND);
+  }
   MUST(dtb_xmp_write(path_join(outdir, "reset.xmp")));
   buf = render_full(&w, &h, NULL);
   write_ppm(path_join(outdir, "reset_bridge.ppm"), buf, w, h);
@@ -2929,16 +2979,17 @@ static int cmd_styles(const char *raw, const char *xmp, const char *outdir)
   MUST(dtb_undo());
   MUST(dtb_param_set("exposure", 0, "exposure", "0.8"));
   MUST(dtb_history_seal());
-  MUST(dtb_style_create("p1b created", "from the engine test", NULL, 0));
-  EXPECT(dtb_style_create("p1b created", "", NULL, 0), DTB_E_ARG);
+  MUST(dtb_style_create("p1b created", "from the engine test", NULL, 0, 1));
+  EXPECT(dtb_style_create("p1b created", "", NULL, 0, 1), DTB_E_ARG);
+  MUST(dtb_style_create("p1b no order", "desktop's module order row off", NULL, 0, 0));
   {
     int e = 0;
     const int n = history_count(&e);
     gchar *one_item = g_strdup_printf("[%d]", n - 1);
-    MUST(dtb_style_create("p1b one item", "", one_item, 0));
+    MUST(dtb_style_create("p1b one item", "", one_item, 0, 1));
     g_free(one_item);
     gchar *badn = g_strdup_printf("[%d]", n + 5);
-    EXPECT(dtb_style_create("p1b bad", "", badn, 0), DTB_E_ARG);
+    EXPECT(dtb_style_create("p1b bad", "", badn, 0, 1), DTB_E_ARG);
     g_free(badn);
   }
   st = styles_now();
@@ -2947,6 +2998,9 @@ static int cmd_styles(const char *raw, const char *xmp, const char *outdir)
             && !strcmp(json_object_get_string_member(json_array_get_object_element(json_object_get_array_member(c1, "items"), 0), "op"), "exposure"),
         "one-item style does not hold exactly exposure");
   JsonObject *c0 = find_named(json_node_get_array(st), "p1b created");
+  JsonObject *cn = find_named(json_node_get_array(st), "p1b no order");
+  CHECK(c0 && json_object_get_boolean_member(c0, "has_module_order"), "a style created with the module order lacks it");
+  CHECK(cn && !json_object_get_boolean_member(cn, "has_module_order"), "a style created without the module order has one");
   if(c0) fprintf(stdout, "RESULT style created from all items: %u items\n", json_array_get_length(json_object_get_array_member(c0, "items")));
   json_node_unref(st);
   // a created style applied on the default edit gives the picture of the edit it came from

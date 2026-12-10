@@ -83,6 +83,8 @@ private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: andro
             DtTextButton(stringResource(R.string.cp_select_all), { p.selectAll(true) })
             DtTextButton(stringResource(R.string.cp_select_none), { p.selectAll(false) })
         }
+        // desktop's check box under the list; here first, so it is seen without scrolling past every module
+        if (!sheet.paste) ToggleControl(stringResource(R.string.cp_module_order, sheet.moduleOrder), sheet.copyModuleOrder, enabled = true) { p.toggleModuleOrder() }
         for (l in sheet.lines) {
             val extras = listOfNotNull(stringResource(R.string.cp_off).takeIf { !l.item.enabled }, stringResource(R.string.cp_mask).takeIf { l.item.mask }, stringResource(R.string.cp_unsafe).takeIf { !l.item.safe })
             val label = l.item.name + if (extras.isEmpty()) "" else " · " + extras.joinToString(" · ")
@@ -90,7 +92,6 @@ private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: andro
             // desktop's "reset" column: paste the module with its default parameters
             if (l.checked) ToggleControl("    reset its parameters", l.reset, enabled = true) { p.toggleReset(l.item.num) }
         }
-        if (!sheet.paste) ToggleControl(stringResource(R.string.cp_module_order, sheet.moduleOrder), sheet.copyModuleOrder, enabled = true) { p.toggleModuleOrder() }
         if (sheet.lines.isEmpty()) DtText(stringResource(R.string.cp_empty), DtTheme.type.label, c.textMuted)
         val any = sheet.lines.any { it.checked }
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {

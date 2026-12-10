@@ -404,7 +404,8 @@ typedef struct _inst_t
   int num;
 } _inst_t;
 
-int dtb_style_create(const char *name, const char *description, const char *items_json, int overwrite)
+int dtb_style_create(const char *name, const char *description, const char *items_json, int overwrite,
+                     int module_order)
 {
   NEED_SESSION();
   if(!name || !*name || !g_utf8_validate(name, -1, NULL)) return dtb__err(DTB_E_ARG, "a style name must be non-empty UTF-8");
@@ -488,7 +489,8 @@ int dtb_style_create(const char *name, const char *description, const char *item
   // the library holds the history with nums = positions
   dt_dev_write_history(&dtb_S.dev);
   if(_style_id(name)) dt_styles_delete_by_name_adv(name, FALSE, FALSE);
-  const gboolean ok = dt_styles_create_from_image(name, description ? description : "", dtb_S.imgid, filter, TRUE);
+  const gboolean ok = dt_styles_create_from_image(name, description ? description : "", dtb_S.imgid, filter,
+                                                module_order != 0);
   g_list_free(filter);
   if(!ok || !_style_id(name)) return dtb__err(DTB_E_ENGINE, "style '%s' was not created", name);
   return DTB_OK;

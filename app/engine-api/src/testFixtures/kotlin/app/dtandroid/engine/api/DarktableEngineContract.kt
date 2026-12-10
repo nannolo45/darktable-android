@@ -237,6 +237,22 @@ abstract class DarktableEngineContract {
         engine.instanceMove("exposure", before.first(), +1)
         assertNotEquals(before, order())
 
+        // desktop's drag and drop of a module header: right after the farthest later target, one undo step takes it back
+        run {
+            val p = before.first()
+            val iop = { op: String, pr: Int -> runBlocking { engine.modules().first { it.op == op && it.priority == pr }.iopOrder } }
+            val targets = engine.instanceMoveTargets("exposure", p)
+            assertTrue(targets.none { it.op == "exposure" && it.priority == p })
+            val o0 = iop("exposure", p)
+            val dest = targets.last { iop(it.op, it.priority) > o0 }
+            engine.instanceMoveTo("exposure", p, dest.op, dest.priority)
+            assertTrue(iop("exposure", p) > iop(dest.op, dest.priority))
+            engine.undo()
+            assertEquals(o0, iop("exposure", p))
+            expect(EngineError.ARG) { engine.instanceMoveTo("exposure", p, "exposure", p) }
+            expect(EngineError.NOT_FOUND) { engine.instanceMoveTo("exposure", p, "no such module", 0) }
+        }
+
         engine.instanceRename("exposure", p1, "shadows lift")
         assertEquals("shadows lift", instance("exposure", p1).instanceName)
 
@@ -364,6 +380,7 @@ abstract class DarktableEngineContract {
             "instance_duplicate" to { engine.instanceDuplicate("exposure", 0) },
             "instance_delete" to { engine.instanceDelete("exposure", 0) },
             "instance_move" to { engine.instanceMove("exposure", 0, 1) },
+            "instance_move_to" to { engine.instanceMoveTo("exposure", 0, "colorin", 0) },
             "instance_rename" to { engine.instanceRename("exposure", 0, "x") },
             "history_compress" to { engine.historyCompress() },
             "undo" to { engine.undo() },
@@ -641,6 +658,10 @@ abstract class DarktableEngineContract {
             expect(EngineError.ARG) { engine.styleCreate(created) }
             expect(EngineError.ARG) { engine.styleCreate("$created bad", items = listOf(h.end + 3)) }
             assertEquals(listOf("exposure"), engine.styles().first { it.name == created }.items.map { it.op })
+            assertTrue(engine.styles().first { it.name == created }.hasModuleOrder)
+            // desktop's "module order" row of the dialog, turned off
+            engine.styleCreate("$created no order", "contract", listOf(h.end - 1), moduleOrder = false)
+            assertTrue(!engine.styles().first { it.name == "$created no order" }.hasModuleOrder)
             engine.close()
             openSample()
             val n0 = engine.history().items.size
@@ -653,7 +674,7 @@ abstract class DarktableEngineContract {
             assertEquals(0.8, (instance("exposure").params.paramAt("exposure") as JsonPrimitive).doubleOrNull!!, 1e-6)
             engine.styleApply("contract a $stamp", StyleMode.APPEND)
         } finally {
-            for (n in listOf("contract a $stamp", "contract b $stamp", "contract c $stamp", created)) runCatching { engine.styleDelete(n) }
+            for (n in listOf("contract a $stamp", "contract b $stamp", "contract c $stamp", created, "$created no order")) runCatching { engine.styleDelete(n) }
         }
         expect(EngineError.NOT_FOUND) { engine.styleDelete(created) }
     }

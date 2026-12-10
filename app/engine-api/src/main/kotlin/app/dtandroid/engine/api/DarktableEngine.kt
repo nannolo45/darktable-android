@@ -118,6 +118,15 @@ interface DarktableEngine {
 
     /** [direction] +1 moves up the pipe (later in processing), -1 down. */
     suspend fun instanceMove(op: String, priority: Int, direction: Int)
+
+    /**
+     * Desktop's drag and drop of a module header onto another: the instance goes right after [destOp]/[destPriority]
+     * when it is earlier in the pipeline than that one, else right before it. One history item; switches it on.
+     */
+    suspend fun instanceMoveTo(op: String, priority: Int, destOp: String, destPriority: Int)
+
+    /** The instances [instanceMoveTo] accepts as destination for this one (the pipeline rules allow), in pipeline order. */
+    suspend fun instanceMoveTargets(op: String, priority: Int): List<InstanceRef>
     suspend fun instanceRename(op: String, priority: Int, name: String)
 
     // 2.6 history
@@ -268,8 +277,12 @@ interface DarktableEngine {
     suspend fun stylesImport(paths: List<String>, overwrite: Boolean = false): StyleImport
     suspend fun styleDelete(name: String)
 
-    /** Create a style from the open image's history: [items] null = every item below the end, else history nums. */
-    suspend fun styleCreate(name: String, description: String = "", items: List<Int>? = null, overwrite: Boolean = false)
+    /**
+     * Create a style from the open image's history: [items] null = every item below the end, else history nums.
+     * [moduleOrder]: the style carries the image's module order (desktop's "module order" row, on by default).
+     */
+    suspend fun styleCreate(name: String, description: String = "", items: List<Int>? = null, overwrite: Boolean = false,
+                            moduleOrder: Boolean = true)
 
     // R11 (brief P3l, PLAN.md 4.5): styles and presets shared through LightPhotoLibrary. Bodies as 4.5 defines them.
 

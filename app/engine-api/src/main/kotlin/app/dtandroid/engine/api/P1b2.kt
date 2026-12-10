@@ -30,6 +30,14 @@ private fun JsonElement.dbl(what: String) = (this as? JsonPrimitive)?.doubleOrNu
 /** A module instance by name and priority (darktable's multi_priority). */
 data class InstanceRef(val op: String, val priority: Int) {
     fun toJson(): JsonObject = buildJsonObject { put("op", op); put("priority", priority) }
+
+    companion object {
+        /** dtb_instance_move_targets: [ { "op", "priority" } ]. */
+        fun listFromJson(e: JsonElement): List<InstanceRef> = e.a("move targets").map {
+            val o = it as? JsonObject ?: bad("a move target is not an object")
+            InstanceRef(o.s("op"), o.i("priority"))
+        }
+    }
 }
 
 /**

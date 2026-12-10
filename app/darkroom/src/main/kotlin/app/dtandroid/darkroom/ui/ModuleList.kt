@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -209,7 +211,11 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
         val i = mods.indexOfFirst { it.key == s.expanded }
         if (i >= 0) listState.animateScrollToItem(i + 1)
     }
-    LazyColumn((if (l1) modifier.fillMaxSize() else modifier.fillMaxSize().background(DtTheme.colors.bg)), state = listState) {
+    // desktop's drag and drop of module headers (ctrl+shift+drag): here a long press on a header, then a drag
+    val drag = remember { ModuleDragState() }
+    Box((if (l1) modifier.fillMaxSize() else modifier.fillMaxSize().background(DtTheme.colors.bg)).clipToBounds()
+        .moduleReorder(controller, listState, mods, drag, enabled = !s.readOnly && s.group != GroupTab.Quick)) {
+    LazyColumn(Modifier.fillMaxSize(), state = listState) {
         item { Spacer(Modifier.height(DtTheme.space.hair)) }
         if (s.group == GroupTab.Quick && s.search.isEmpty() && s.forceShow == null) {
             item { QuickPanel(controller, s, live, flat = l1) }
@@ -227,10 +233,12 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
                 )
             }
             items(mods, key = { "${it.op}/${it.priority}" }) { m ->
-                ModuleBlock(controller, s, live, m, tablet, l1)
+                Box(Modifier.draggedDim(drag, m.key)) { ModuleBlock(controller, s, live, m, tablet, l1) }
             }
         }
         item { Spacer(Modifier.height(DtTheme.space.s4)) }
+    }
+    ModuleDragOverlay(listState, mods, drag)
     }
 }
 

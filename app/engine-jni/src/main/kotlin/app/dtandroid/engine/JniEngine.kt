@@ -17,6 +17,7 @@ import app.dtandroid.engine.api.ExportProgress
 import app.dtandroid.engine.api.ExportStep
 import app.dtandroid.engine.api.History
 import app.dtandroid.engine.api.ImageInfo
+import app.dtandroid.engine.api.InstanceRef
 import app.dtandroid.engine.api.ModuleInstance
 import app.dtandroid.engine.api.Preset
 import app.dtandroid.engine.api.PresetRef
@@ -563,8 +564,16 @@ class JniEngine private constructor() : DarktableEngine {
 
     override suspend fun styleDelete(name: String) = onEngine { p1b(NativeBridge.STYLE_DELETE, name); Unit }
 
-    override suspend fun styleCreate(name: String, description: String, items: List<Int>?, overwrite: Boolean) = onEngine {
-        p1b(NativeBridge.STYLE_CREATE, name, description, items?.let { jsonArrayOf(it) }, n2 = if (overwrite) 1 else 0); Unit
+    override suspend fun styleCreate(name: String, description: String, items: List<Int>?, overwrite: Boolean, moduleOrder: Boolean) = onEngine {
+        p1b(NativeBridge.STYLE_CREATE, name, description, items?.let { jsonArrayOf(it) }, n1 = if (moduleOrder) 1 else 0, n2 = if (overwrite) 1 else 0); Unit
+    }
+
+    override suspend fun instanceMoveTo(op: String, priority: Int, destOp: String, destPriority: Int) = onEngine {
+        p1b(NativeBridge.INSTANCE_MOVE_TO, op, destOp, n1 = priority, n2 = destPriority); Unit
+    }
+
+    override suspend fun instanceMoveTargets(op: String, priority: Int): List<InstanceRef> = onEngine {
+        InstanceRef.listFromJson(p1b(NativeBridge.INSTANCE_MOVE_TARGETS, op, n1 = priority))
     }
 
     override suspend fun renderTimes(): RenderTimes = onEngine { RenderTimes.fromJson(p1b(NativeBridge.RENDER_TIMES)) }

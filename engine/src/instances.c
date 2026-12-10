@@ -224,6 +224,73 @@ int dtb_instance_move(const char *op, int prio, int direction)
   return DTB_OK;
 }
 
+/* follows _on_drag_motion() in develop/imageop.c, desktop's drag and drop of
+ * a module header onto another (ctrl+shift+drag): the instance goes right
+ * after dest when it is earlier in the pipeline than dest, else right before
+ * it; one history item, and as on desktop the moved module is switched on */
+static gboolean _can_move_to(dt_iop_module_t *src, dt_iop_module_t *dest)
+{
+  if(src == dest || dt_iop_is_hidden(dest)) return FALSE;
+  return src->iop_order < dest->iop_order
+    ? dt_ioppr_check_can_move_after_iop(dtb_S.dev.iop, src, dest)
+    : dt_ioppr_check_can_move_before_iop(dtb_S.dev.iop, src, dest);
+}
+
+int dtb_instance_move_to(const char *op, int prio, const char *dest_op, int dest_prio)
+{
+  dt_iop_module_t *module = NULL;
+  const int r = _find_writable(op, prio, &module);
+  if(r) return r;
+  dt_iop_module_t *dest = dtb__find(dest_op, dest_prio);
+  if(!dest) return dtb__err(DTB_E_NOT_FOUND, "no instance %s.%d", dest_op ? dest_op : "(null)", dest_prio);
+  if(dest == module) return dtb__err(DTB_E_ARG, "an instance cannot move next to itself");
+  if(dt_iop_is_hidden(dest)) return dtb__err(DTB_E_ARG, "%s is hidden", dest->op);
+  const gboolean after = module->iop_order < dest->iop_order;
+  if(!_can_move_to(module, dest))
+    return dtb__err(DTB_E_ARG, "pipeline rules forbid moving %s %s %s", module->op, after ? "after" : "before", dest->op);
+
+  dtb__change_begin(DTB_CHANGE_OTHER, module);
+  dt_pthread_mutex_lock(&dtb_S.dev.history_mutex);
+  const gboolean moved = after ? dt_ioppr_move_iop_after(&dtb_S.dev, module, dest)
+                               : dt_ioppr_move_iop_before(&dtb_S.dev, module, dest);
+  if(moved) dtb_S.dev.iop = g_list_sort(dtb_S.dev.iop, dt_sort_iop_by_order);
+  dt_pthread_mutex_unlock(&dtb_S.dev.history_mutex);
+  if(!moved)
+  {
+    dtb__change_end(DTB_CHANGE_OTHER, NULL);
+    return dtb__err(DTB_E_ENGINE, "move refused by iop order");
+  }
+  dtb__history_add(module, TRUE);
+  dtb__pipes_dirty(DT_DEV_PIPE_REMOVE);
+  dtb__change_end(DTB_CHANGE_OTHER, module);
+  return DTB_OK;
+}
+
+int dtb_instance_move_targets(const char *op, int prio, char **json)
+{
+  if(!json) return dtb__err(DTB_E_ARG, "json is NULL");
+  *json = NULL;
+  NEED_SESSION();
+  dt_iop_module_t *module = dtb__find(op, prio);
+  if(!module) return dtb__err(DTB_E_NOT_FOUND, "no instance %s.%d", op ? op : "(null)", prio);
+  JsonBuilder *b = json_builder_new();
+  json_builder_begin_array(b);
+  for(GList *l = dtb_S.dev.iop; l; l = g_list_next(l))
+  {
+    dt_iop_module_t *m = l->data;
+    if(!_can_move_to(module, m)) continue;
+    json_builder_begin_object(b);
+    json_builder_set_member_name(b, "op");
+    json_builder_add_string_value(b, m->op);
+    json_builder_set_member_name(b, "priority");
+    json_builder_add_int_value(b, m->multi_priority);
+    json_builder_end_object(b);
+  }
+  json_builder_end_array(b);
+  *json = dtb__json_finish(b);
+  return DTB_OK;
+}
+
 /* follows the instance label entry (imageop.c, _rename_module_key_press and
  * dt_iop_update_multi_name with force TRUE): a typed name is kept as hand
  * edited and switches the module on; an empty one clears the hand-edited

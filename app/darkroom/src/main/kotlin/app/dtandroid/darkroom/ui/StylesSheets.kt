@@ -149,7 +149,7 @@ fun BoxScope.StylesOverlays(controller: DarkroomController, s: DarkroomState, ta
         is SpPage.StyleDetail -> if (!stylesInPanel) Sheet(DtNames.leaf(p.name), back, maxW) { StyleDetail(controller, s, sp, p.name, tablet = false) }
         SpPage.StyleCreate -> StyleCreateSheet(controller, s, sp, back, maxW)
         is SpPage.StyleOverwrite -> Confirm("overwrite style?", "style `${DtNames.display(p.name)}' already exists.\ndo you want to overwrite?", "overwrite", sp.note, back, maxW) {
-            controller.launch { stylesPresets.createStyle(p.name, p.description, p.items, overwrite = true) }
+            controller.launch { stylesPresets.createStyle(p.name, p.description, p.items, overwrite = true, moduleOrder = p.moduleOrder) }
         }
         is SpPage.StyleDelete -> Confirm("remove style?", "do you really want to remove the style `${DtNames.display(p.name)}'?", "remove", sp.note, back, maxW) {
             controller.launch { stylesPresets.deleteStyle(p.name) }
@@ -461,6 +461,10 @@ private fun BoxScope.StyleCreateSheet(controller: DarkroomController, s: Darkroo
     var desc by remember { mutableStateOf("") }
     val items = s.history.items.take(s.history.end).filter { !it.unknown }
     var chosen by remember { mutableStateOf(items.map { it.num }.toSet()) }
+    // desktop's dialog lists "module order (v5.0 / custom …)" as its first row, ticked
+    var withOrder by remember { mutableStateOf(true) }
+    var orderName by remember { mutableStateOf("") }
+    LaunchedEffect(s.info) { orderName = runCatching { controller.engineRead { it.historyCopyItems().moduleOrder } }.getOrDefault("") }
     val names = s.modules.associate { (it.op to it.priority) to it.name }
     Sheet(Dt10n.tr("create new style"), onClose, maxW) {
         Field(name, "name", { name = it })
@@ -470,6 +474,10 @@ private fun BoxScope.StyleCreateSheet(controller: DarkroomController, s: Darkroo
             DtTextButton(Dt10n.tr("select all"), { chosen = items.map { it.num }.toSet() }, Modifier.weight(1f), compact = true)
             DtTextButton(Dt10n.tr("select none"), { chosen = emptySet() }, Modifier.weight(1f), compact = true)
         }
+        if (items.isNotEmpty()) {
+            val label = if (orderName.isEmpty()) Dt10n.tr("module order") else stringResource(R.string.cp_module_order, orderName)
+            ToggleControl(label, withOrder, enabled = true) { withOrder = !withOrder }
+        }
         for (it in items.reversed()) {
             val base = names[it.op to it.priority] ?: it.name
             val label = "${it.num + 1}  " + instanceLabel(it.instanceName).let { l -> if (l.isEmpty()) base else "$base $l" } + (if (it.enabled) "" else " (off)")
@@ -478,7 +486,7 @@ private fun BoxScope.StyleCreateSheet(controller: DarkroomController, s: Darkroo
         sp.note?.let { Note(it) }
         SheetItem("save", enabled = items.isNotEmpty() && chosen.isNotEmpty()) {
             val all = chosen.size == items.size
-            controller.launch { stylesPresets.createStyle(name, desc, if (all) null else chosen.sorted()) }
+            controller.launch { stylesPresets.createStyle(name, desc, if (all) null else chosen.sorted(), moduleOrder = withOrder) }
         }
     }
 }
