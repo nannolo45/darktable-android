@@ -1000,11 +1000,12 @@ static int cmd_moduleview(const char *raw, const char *xmp, const char *outdir)
          DTB_E_ARG);
   MUST(dtb_blend_set("toneequal", 0, "{\"masks\":\"off\"}"));
   MUST(dtb_history_seal());
-  // tone equalizer's exposure mask and saturation curve's saturation mask are grey pictures
+  // tone equalizer's exposure mask is a grey picture; saturation curve's is white to magenta
+  // (satcurvergb.c visualize_mask_preview)
   mv_one(outdir, "toneequal", "mask", TRUE);
   MUST(dtb_set_enabled("satcurvergb", 0, 1));
   MUST(dtb_history_seal());
-  mv_one(outdir, "satcurvergb", "mask", TRUE);
+  mv_one(outdir, "satcurvergb", "mask", FALSE);
   // color zones' selection, color balance rgb's three masks (a checkerboard), highlights' clipped areas
   MUST(dtb_set_enabled("colorzones", 0, 1));
   MUST(dtb_set_enabled("colorbalancergb", 0, 1));
