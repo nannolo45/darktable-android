@@ -1,0 +1,58 @@
+== cr2: mire1.cr2 with exposure.xmp
+PASS C2 cr2: paths, types, ranges, params_set, grouping, reset: history after two rgbcurve changes 9 -> 10;grouping history 9 -> 10 -> 11 -> 12 -> 14 -> 15;exposure.0 before 1, after reset 0.7;exposure before 1, reset to defaults;exposure iop_order 1400, after move +1 1500, after -1 1400;exposure move_to after watermark.0: iop_order 9600 (dest 9500), history 16 -> 16;exposure iop_order after undo of move_to 1400 (before 1400);
+PASS C2 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C2 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 cr2: styles: list, import, refuse, apply append/overwrite, create, delete: styles at start: 534 (darktable imports its shipped styles at start-up);styles import: 3 imported, 2 refused;style 'p1b public': 2 items;style apply unknown: style 'p1b unknown' cannot be applied: item 9 'nosuchmodule' unknown_operation (version 1, blend version 13); item 10 'nosuchmodule' unknow;style apply newer: style 'p1b newer' cannot be applied: item 9 'lowlight' newer_module_version (version 99, blend version 13); item 10 'exposure' newer_module_v;style append: history 12 -> 14 items;style overwrite: history 13 items (default edit 11);style created from all items: 11 items;
+PASS C12 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 cr2/bridge-append-vs-cli-style: size 3908x2602 max 2 mean 0.17746 psnr 55.64 differing_values_pct 17.7457
+INFO C12 cr2 bridge overwrite (default edit + style) vs darktable-cli --style-overwrite (style only): size 3908x2602 max 80 mean 24.06215 psnr 18.98 differing_values_pct 97.4813
+PASS C12 cr2: styles kept in the configuration folder across processes
+FAIL C29 cr2: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:331: exposure.0 moved past no module with priority 0 (1400 -> 1500) []; see /home/runner/bridge-tests/cr2/C29.log
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: size 3908x2602 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 cr2: selective append onto C (XMP written) vs desktop's path: equal: history_end 10, 10 entries, 2 shapes
+PASS C29 cr2: C opened from it and saved vs desktop's path read back: equal: history_end 10, 10 entries, 2 shapes
+PASS C29 cr2: paste onto the open photo vs desktop's path read back: equal: history_end 16, 16 entries, 4 shapes
+== raf: xtransIV.raf with lens-metadata-xtransIV-modversion-7.xmp
+PASS C2 raf: paths, types, ranges, params_set, grouping, reset: history after two rgbcurve changes 12 -> 13;grouping history 12 -> 13 -> 14 -> 15 -> 17 -> 18;exposure.0 before 0.7, after reset 0.7;exposure before 0.7, reset to defaults;exposure iop_order 2600, after move +1 2800, after -1 2700;exposure move_to after watermark.0: iop_order 9600 (dest 9500), history 19 -> 19;exposure iop_order after undo of move_to 2700 (before 2700);
+PASS C2 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C2 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 raf: styles: list, import, refuse, apply append/overwrite, create, delete: styles at start: 534 (darktable imports its shipped styles at start-up);styles import: 3 imported, 2 refused;style 'p1b public': 2 items;style apply unknown: style 'p1b unknown' cannot be applied: item 9 'nosuchmodule' unknown_operation (version 1, blend version 13); item 10 'nosuchmodule' unknow;style apply newer: style 'p1b newer' cannot be applied: item 9 'lowlight' newer_module_version (version 99, blend version 13); item 10 'exposure' newer_module_v;style append: history 12 -> 14 items;style overwrite: history 13 items (default edit 11);style created from all items: 11 items;
+PASS C12 raf: size 6240x4160 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 raf: size 6240x4160 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 raf: size 6240x4160 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 raf: size 6240x4160 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 raf/bridge-append-vs-cli-style: size 6240x4160 max 1 mean 0.18920 psnr 55.36 differing_values_pct 18.9195
+INFO C12 raf bridge overwrite (default edit + style) vs darktable-cli --style-overwrite (style only): size 6240x4160 max 36 mean 16.67865 psnr 22.92 differing_values_pct 99.5214
+PASS C12 raf: styles kept in the configuration folder across processes
+FAIL C29 raf: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:331: exposure.0 moved past no module with priority 0 (2600 -> 2700) []; see /home/runner/bridge-tests/raf/C29.log
+PASS C29 raf: size 6240x4160 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: size 6250x4168 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 raf: selective append onto C (XMP written) vs desktop's path: equal: history_end 13, 13 entries, 2 shapes
+PASS C29 raf: C opened from it and saved vs desktop's path read back: equal: history_end 13, 13 entries, 2 shapes
+PASS C29 raf: paste onto the open photo vs desktop's path read back: equal: history_end 21, 21 entries, 4 shapes
+== arw: hlrecovery.arw with spektrafilm.xmp
+PASS C2 arw: paths, types, ranges, params_set, grouping, reset: history after two rgbcurve changes 14 -> 15;grouping history 14 -> 15 -> 16 -> 17 -> 19 -> 20;exposure.0 before 0.7, after reset 0.7;exposure before 0.7, reset to defaults;exposure iop_order 2600, after move +1 2800, after -1 2700;exposure move_to after watermark.0: iop_order 9700 (dest 9600), history 21 -> 21;exposure iop_order after undo of move_to 2700 (before 2700);
+PASS C2 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C2 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 arw: styles: list, import, refuse, apply append/overwrite, create, delete: styles at start: 534 (darktable imports its shipped styles at start-up);styles import: 3 imported, 2 refused;style 'p1b public': 2 items;style apply unknown: style 'p1b unknown' cannot be applied: item 9 'nosuchmodule' unknown_operation (version 1, blend version 13); item 10 'nosuchmodule' unknow;style apply newer: style 'p1b newer' cannot be applied: item 9 'lowlight' newer_module_version (version 99, blend version 13); item 10 'exposure' newer_module_v;style append: history 12 -> 14 items;style overwrite: history 13 items (default edit 11);style created from all items: 11 items;
+PASS C12 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C12 arw/bridge-append-vs-cli-style: size 5492x3672 max 1 mean 0.16968 psnr 55.83 differing_values_pct 16.9679
+INFO C12 arw bridge overwrite (default edit + style) vs darktable-cli --style-overwrite (style only): size 5492x3672 max 70 mean 18.83001 psnr 20.89 differing_values_pct 98.4551
+PASS C12 arw: styles kept in the configuration folder across processes
+FAIL C29 arw: copy all/parts, paste append/overwrite onto the open photo and onto XMP files: FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p3j.c:331: exposure.0 moved past no module with priority 0 (2600 -> 2700) []; see /home/runner/bridge-tests/arw/C29.log
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: size 5492x3672 max 0 mean 0.00000 psnr inf differing_values_pct 0.0000
+PASS C29 arw: selective append onto C (XMP written) vs desktop's path: equal: history_end 15, 15 entries, 2 shapes
+PASS C29 arw: C opened from it and saved vs desktop's path read back: equal: history_end 14, 14 entries, 0 shapes
+PASS C29 arw: paste onto the open photo vs desktop's path read back: equal: history_end 22, 22 entries, 0 shapes
+PASS safety: RAW files unchanged
