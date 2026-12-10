@@ -305,30 +305,31 @@ static int cmd_copypaste(const char *raw, const char *xmp, const char *outdir)
   // as it was, and one undo takes it back
   MUST(dtb_open(raw, path_join(outdir, "p3j_a.xmp")));
   {
+    // X: the module exposure.0 moves past, the next one in the pipeline that is not hidden (instance_move skips those)
     JsonNode *m = get_modules();
     const gint64 a0 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
-    json_node_unref(m);
-    MUST(dtb_instance_move("exposure", 0, 1));
-    m = get_modules();
-    const gint64 a1 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
-    // X: the module exposure.0 passed (the nearest one before it now, with priority 0, that was after it)
     gchar *x = NULL;
-    gint64 best = -1;
+    gint64 best = G_MAXINT64;
     JsonArray *ma = json_node_get_array(m);
     for(guint i = 0; i < json_array_get_length(ma); i++)
     {
       JsonObject *o = json_array_get_object_element(ma, i);
       const gint64 io = json_object_get_int_member(o, "iop_order");
-      if(json_object_get_int_member(o, "priority") == 0 && io > a0 && io < a1 && io > best
-         && strcmp(json_object_get_string_member(o, "op"), "exposure"))
+      if(io > a0 && io < best && !json_object_get_boolean_member(o, "hidden"))
       {
         best = io;
         g_free(x);
-        x = g_strdup(json_object_get_string_member(o, "op"));
+        x = json_object_get_int_member(o, "priority") == 0 ? g_strdup(json_object_get_string_member(o, "op")) : NULL;
       }
     }
     json_node_unref(m);
-    CHECK(x != NULL, "exposure.0 moved past no module with priority 0 (%ld -> %ld)", (long)a0, (long)a1);
+    MUST(dtb_instance_move("exposure", 0, 1));
+    m = get_modules();
+    const gint64 a1 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+    const gint64 ax = x && find_mod(m, x, 0) ? json_object_get_int_member(find_mod(m, x, 0), "iop_order") : -1;
+    json_node_unref(m);
+    CHECK(x != NULL && a1 > ax, "exposure.0 did not move past %s (%ld -> %ld, %s at %ld)", x ? x : "(none)", (long)a0, (long)a1,
+          x ? x : "-", (long)ax);
     EXPECT(dtb_history_copy("{\"items\": [], \"module_order\": false}"), DTB_E_ARG);
     MUST(dtb_history_copy("{\"items\": [], \"module_order\": true}"));
     MUST(dtb_history_clipboard(&j));
