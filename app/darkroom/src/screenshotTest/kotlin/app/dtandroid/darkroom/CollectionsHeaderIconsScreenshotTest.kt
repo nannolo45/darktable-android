@@ -11,6 +11,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.onFirst
 import app.dtandroid.darkroom.ui.LeftModule
 import app.dtandroid.darkroom.ui.LighttableActions
 import app.dtandroid.darkroom.ui.LighttableScreen
@@ -82,5 +87,20 @@ class CollectionsHeaderIconsScreenshotTest : P8a2LighttableBase() {
         show("phone-collections-04-bar-without-select")
         compose.onNodeWithContentDescription("select photos").assertDoesNotExist()
         compose.onNodeWithContentDescription("lighttable bottom bar").assertExists()
+    }
+
+    /** Owner, 10 Dec 2026: a double tap on a folder's name opens or closes it (its subfolders show or hide). */
+    @Test fun doubleTapOpensAndClosesAFolder() {
+        ui = base.copy(leftOpen = true, leftModules = setOf(LeftModule.COLLECTIONS))
+        show("phone-collections-05-before-double-tap")
+        fun day2Shown() = compose.onAllNodes(hasContentDescription("folder day2", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        val before = day2Shown()
+        compose.onAllNodes(hasContentDescription("folder trip ", substring = true)).onFirst().performScrollTo().performTouchInput { doubleClick() }
+        compose.waitForIdle()
+        assertEquals("a double tap flips the folder", !before, day2Shown())
+        compose.onRoot().captureRoboImage(File(outDir, "phone-collections-06-after-double-tap.png").path)
+        compose.onAllNodes(hasContentDescription("folder trip ", substring = true)).onFirst().performTouchInput { doubleClick() }
+        compose.waitForIdle()
+        assertEquals("a second double tap flips it back", before, day2Shown())
     }
 }

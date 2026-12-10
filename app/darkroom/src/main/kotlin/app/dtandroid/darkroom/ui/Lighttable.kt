@@ -615,11 +615,8 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, drawer
         run {
             if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) })
             // brief P8d item 10: the current view in the accent (the shared tab mark)
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                DtTab(AppText.t("lighttable"), active = true, onClick = {}, style = DtTheme.type.title)
-                DtText("|", DtTheme.type.title, c.textMuted)
-                DtTab(AppText.t("darkroom"), active = false, onClick = a.onDarkroom, enabled = ui.canDarkroom, style = DtTheme.type.title)
-            }
+            // owner, 10 Dec 2026: the words stay put when switching: the darkroom's header has the same widths around them
+            DtViewSwitch(darkroom = false, onLighttable = {}, onDarkroom = a.onDarkroom, Modifier.weight(1f), darkroomEnabled = ui.canDarkroom)
             DtIconButton(DtIcon.Settings, "settings", c.text, a.onSettings)
         }
         if (!wide) DtIconButton(DtIcon.ImageInfo, "right panel", if (ui.rightOpen) c.accent else c.text, { a.onRight(!ui.rightOpen) })
@@ -1855,7 +1852,9 @@ private fun FolderRow(n: FolderNode, depth: Int, chosen: String, onMenu: (String
     Row(
         // brief P9h: a long press opens the folder's sheet (rename, remove)
         Modifier.fillMaxWidth().background(if (n.path == chosen) c.selected else c.panel)
-            .combinedClickable(role = Role.Button, onLongClickLabel = "folder actions", onLongClick = { onMenu(n.path) }) { onChoose(n.path) }
+            // owner, 10 Dec 2026: a double tap on a folder with subfolders opens or closes it (a single tap still chooses it)
+            .combinedClickable(role = Role.Button, onLongClickLabel = "folder actions", onLongClick = { onMenu(n.path) },
+                onDoubleClick = if (n.children.isEmpty()) null else ({ expanded = !expanded })) { onChoose(n.path) }
             // P10h: the chevron's drawing (not its touch box) on the module's inset, as the rows above
             .padding(start = DtTheme.space.page - (DtTheme.sizes.button - DtTheme.sizes.icon) / 2 + DtTheme.space.s3 * depth, end = DtTheme.space.page)
             .semantics { contentDescription = "folder ${n.name} ${n.count}" },
@@ -2504,7 +2503,9 @@ private fun DateRow(n: DateNode, depth: Int, chosen: String, onChoose: (String) 
     val c = DtTheme.colors
     val label = if (depth == 1) n.label.toIntOrNull()?.let { java.time.Month.of(it).getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH).lowercase(Locale.ROOT) } ?: n.label else n.label
     Row(
-        Modifier.fillMaxWidth().background(if (n.value == chosen) c.selected else c.panel).clickable(role = Role.Button) { onChoose(n.value) }
+        Modifier.fillMaxWidth().background(if (n.value == chosen) c.selected else c.panel)
+            // owner, 10 Dec 2026: a double tap opens or closes a year or month, as a folder of the collections tree
+            .combinedClickable(role = Role.Button, onDoubleClick = if (n.children.isEmpty()) null else ({ expanded = !expanded })) { onChoose(n.value) }
             .padding(start = DtTheme.space.s3 * depth).semantics { contentDescription = "date ${n.value} ${n.count}" },
         verticalAlignment = Alignment.CenterVertically,
     ) {

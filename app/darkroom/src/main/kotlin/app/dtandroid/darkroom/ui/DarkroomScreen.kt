@@ -172,9 +172,12 @@ private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack
     Column(Modifier.fillMaxWidth().darkroomTopSwipe(controller)) {
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.lighttableHeader).padding(horizontal = DtTheme.space.s1),
             verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.width(DtTheme.sizes.touch))
+            // owner, 10 Dec 2026: the switch's words must not move between the views: the same widths around it as the
+            // lighttable's header (left panel icon | switch | settings, right panel icons)
+            Spacer(Modifier.width(DtTheme.sizes.button))
             ViewSwitch(onDone, Modifier.weight(1f))
-            if (menu) MoreButton(controller) else Spacer(Modifier.width(DtTheme.sizes.touch))
+            Spacer(Modifier.width(DtTheme.sizes.button))
+            if (menu) MoreButton(controller) else Spacer(Modifier.width(DtTheme.sizes.button))
         }
         DtTopBar {
             Row(
@@ -203,13 +206,8 @@ private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack
 
 /** The "lighttable | darkroom" switch of the lighttable's header, darkroom active: "lighttable" leaves the darkroom. */
 @Composable
-private fun ViewSwitch(onLighttable: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        DtTab(AppText.t("lighttable"), active = false, onClick = onLighttable, style = DtTheme.type.title)
-        DtText("|", DtTheme.type.title, DtTheme.colors.textMuted)
-        DtTab(AppText.t("darkroom"), active = true, onClick = {}, style = DtTheme.type.title)
-    }
-}
+private fun ViewSwitch(onLighttable: () -> Unit, modifier: Modifier = Modifier) =
+    DtViewSwitch(darkroom = true, onLighttable = onLighttable, onDarkroom = {}, modifier)
 
 /** Brief P2f: the photo menu behind an icon, so the title keeps its room. */
 @Composable
