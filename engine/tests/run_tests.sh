@@ -441,7 +441,14 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     parity C22 masks_drawn; parity C22 masks_duplicate; parity C22 masks_shared; parity C22 masks_edited
   fi
   if want C24; then drv C24 maskshow "mask display overlay"; fi
-  if want C68; then drv C68 moduleview "a module's own display mask views, retouch auto levels"; fi
+  if want C68; then
+    # P12d: a stalled view names itself (PROGRESS lines go unbuffered to the log)
+    if DTB_TEST_CLASS="$CLASS" timeout 900 "$DTB" "$W" moduleview "$RAW" "$XMP" "$D" > "$D/C68.log" 2>&1; then
+      pass C68 "$C" "module views: $(grep '^RESULT' "$D/C68.log" | grep -v 'RESULT engine\|RESULT exit' | cut -d' ' -f2- | cut -c1-160 | tr '\n' ';')"
+    else
+      fail C68 "$C" "module views (exit $?): $(grep '^FAIL' "$D/C68.log" | head -5 | tr '\n' ';') last: $(grep '^PROGRESS' "$D/C68.log" | tail -1) see $D/C68.log"
+    fi
+  fi
   # brief P3d stage 2a (engine-api.md 6.9): one item per shape and brush session, the mask tree, parametric elements
   if want C26; then
     drv C26 masktree "mask tree: one-step shapes, history groups, tree editing, parametric elements, reopen"

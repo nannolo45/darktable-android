@@ -946,6 +946,7 @@ static double mv_grey(const uint8_t *a, int w, int h)
 static void mv_one(const char *outdir, const char *op, const char *view, gboolean grey)
 {
   int w, h, wv, hv;
+  fprintf(stderr, "PROGRESS %s \"%s\"\n", op, view);  // unbuffered: the last view begun, should the test stall
   uint8_t *plain = preview_ex(NULL, &w, &h);
   gchar *st0 = session_state(outdir, "moduleview-before.xmp");
   gchar *opt = g_strdup_printf("{\"module_view\":{\"op\":\"%s\",\"priority\":0,\"view\":\"%s\"}}", op, view);
@@ -1032,6 +1033,7 @@ static int cmd_moduleview(const char *raw, const char *xmp, const char *outdir)
   mv_one(outdir, "retouch", "wavelet scale", FALSE);
   char *hb = get_history_str();
   char *res = NULL;
+  fprintf(stderr, "PROGRESS retouch auto_levels\n");
   MUST(dtb_module_action("retouch", 0, "auto_levels", "{}", &res));
   fprintf(stdout, "RESULT retouch auto levels: %s\n", res);
   JsonNode *rn = jparse_owned(res);
