@@ -125,7 +125,7 @@ fun RetouchPanel(ctx: PanelContext) {
             }
         }
     }
-    ToggleControl(AppText.t("show and edit shapes"), u.showShapes, true) { rt.toggleShowShapes() }
+    ToggleControl(AppText.t("show and edit shapes"), u.showShapes, true, DtIcon.MasksEye) { rt.toggleShowShapes() }
     DtText("algorithms", DtTheme.type.label, c.text, Modifier.padding(top = sp.s1))
     Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         // desktop's order (packed from the end): heal, clone, fill, blur
@@ -137,8 +137,8 @@ fun RetouchPanel(ctx: PanelContext) {
     }
     if (u.selected != null) DtText(AppText.t("long-press an algorithm to change the selected shape's (clone and heal, blur and fill)"),
         DtTheme.type.small, c.textMuted, Modifier.padding(bottom = sp.hair), maxLines = 2)
-    ToggleControl(AppText.t("display masks"), u.displayMasks, true) { rt.toggleDisplayMasks() }
-    ToggleControl(AppText.t("temporarily switch off shapes"), u.suppress, true) { rt.toggleSuppress() }
+    ToggleControl(AppText.t("display masks"), u.displayMasks, true, DtIcon.ShowMask) { rt.toggleDisplayMasks() }
+    ToggleControl(AppText.t("temporarily switch off shapes"), u.suppress, true, DtIcon.EyeToggle) { rt.toggleSuppress() }
 
     // the tool that is on: how to use it, and the new shape's size
     u.tool?.let { t -> ToolSection(rt, u, t, ro) }

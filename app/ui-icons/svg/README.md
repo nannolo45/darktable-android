@@ -57,3 +57,12 @@ gradient ring is a plain stroke here, its two ticks filled), `showMask.svg` (dtg
 round hole: the masks page's show / hide mask button), and retouch's algorithms `toolHeal.svg` (filled square with a
 cross cut out), `toolClone.svg`, `toolFill.svg` (the bucket's contents filled) and `toolBlur.svg`
 (dtgtk_cairo_paint_tool_heal, _clone, _fill, _blur). The drawings are generated from desktop's coordinates.
+
+P12b added desktop's icons of module buttons, also generated from dtgtk/paint.c: `masksEye.svg` (retouch's "show and
+edit shapes", dtgtk_cairo_paint_masks_eye; its dashes drawn one by one, as SVG dash arrays are not converted),
+`eyeToggle.svg` ("temporarily switch off shapes", dtgtk_cairo_paint_eye_toggle, filled pupil), `refresh.svg`
+(colour checker "recompute"), `softproof.svg` (colour checker "validate", filled with a triangle cut out) and
+`fitVertical.svg`, `fitHorizontal.svg`, `fitBoth.svg` (rotate and perspective's fit buttons,
+dtgtk_cairo_paint_perspective 1, 2, 3). Buttons whose desktop icon matches one already here use it: `camera.svg`
+(AgX "read exposure", colour harmonizer "analyze"), `styles.svg` (AgX "reset primaries"), `check.svg` (colour checker
+"accept"), `folder.svg` (lut 3D "choose…"), `showMask.svg` (retouch "display masks").
