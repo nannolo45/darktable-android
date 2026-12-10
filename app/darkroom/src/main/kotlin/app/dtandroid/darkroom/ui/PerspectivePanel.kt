@@ -139,7 +139,13 @@ private fun FitButton(axis: String, enabled: Boolean, modifier: Modifier, onTap:
             .semantics { role = Role.Button; contentDescription = "fit $axis" },
         contentAlignment = Alignment.Center,
     ) {
-        DtText(axis, DtTheme.type.label, if (enabled) c.textStrong else c.textDisabled)
+        // P12b: desktop's fit icons (dtgtk_cairo_paint_perspective 1, 2, 3) beside the words
+        val tint = if (enabled) c.textStrong else c.textDisabled
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val icon = when (axis) { "vertical" -> DtIcon.FitVertical; "horizontal" -> DtIcon.FitHorizontal; else -> DtIcon.FitBoth }
+            DtIconImage(icon, null, tint, DtTheme.sizes.icon, Modifier.padding(end = DtTheme.space.hair))
+            DtText(axis, DtTheme.type.label, tint, maxLines = 1)
+        }
     }
 }
 

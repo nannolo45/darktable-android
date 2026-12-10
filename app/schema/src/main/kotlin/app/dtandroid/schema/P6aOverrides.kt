@@ -17,7 +17,9 @@ import kotlinx.serialization.json.jsonObject
  */
 data class ActionButton(val controlId: Int, val label: String, val choices: List<Choice>, val tabArgs: Map<String, Int> = emptyMap(),
                         /** brief P9c: the button is a slider's quad (desktop's dt_bauhaus_widget_set_quad, not a colour picker), drawn at the slider's right */
-                        val quad: Boolean = false) {
+                        val quad: Boolean = false,
+                        /** P12b: desktop's icon of the button, a ui-icons key ("camera"); null: words only */
+                        val icon: String? = null) {
     data class Choice(val label: String, val action: String, val args: JsonObject = JsonObject(emptyMap()))
 
     /** The arguments of [choice] with the tab pages [tab] gives. */
@@ -57,7 +59,7 @@ internal object P6aOverrides {
                 if (m0.control(id) !is Control.Tabs) throw SchemaException("$file: tab_args $k: node $id is not tabs")
                 id
             } ?: emptyMap()
-            buttons[node] = ActionButton(node, label, choices, tabs, quad)
+            buttons[node] = ActionButton(node, label, choices, tabs, quad, e.str("icon"))
         }
         return m0.copy(actionButtons = buttons)
     }

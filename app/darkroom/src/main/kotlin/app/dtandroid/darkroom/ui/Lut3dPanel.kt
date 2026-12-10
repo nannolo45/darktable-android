@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.darkroom.Lut3dUi
 import app.dtandroid.sidecars.LutFile
 import app.dtandroid.ui.theme.DtTheme
@@ -77,7 +78,8 @@ fun Lut3dFileRowView(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtText("LUT file", DtTheme.type.label, c.text)
             DtText(path.ifEmpty { "none" }, DtTheme.type.body, if (exists) c.textStrong else c.textMuted, Modifier.weight(1f), middle = true)
-            if (!readOnly) DtTextButton(if (open) "close" else "choose…", { if (open) onClose() else onOpen() }, compact = true)
+            if (!readOnly) DtTextButton(if (open) "close" else "choose…", { if (open) onClose() else onOpen() }, compact = true,
+                icon = if (open) null else DtIcon.Folder) // P12b: desktop's dtgtk_cairo_paint_directory
         }
         if (!exists) {
             // desktop's list shows "INVALID >> <path>" and the module passes the picture through unchanged

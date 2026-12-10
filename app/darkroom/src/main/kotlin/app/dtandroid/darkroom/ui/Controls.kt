@@ -541,7 +541,7 @@ private fun GeneratedToggle(c: Control.Toggle, ctx: PanelContext, sensitive: Boo
 
 /** Label and darktable's check-style box. */
 @Composable
-fun ToggleControl(label: String, on: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+fun ToggleControl(label: String, on: Boolean, enabled: Boolean, icon: DtIcon? = null, onToggle: () -> Unit) {
     val c = DtTheme.colors
     val col = if (enabled) c.text else c.textDisabled
     Row(
@@ -550,6 +550,8 @@ fun ToggleControl(label: String, on: Boolean, enabled: Boolean, onToggle: () -> 
             .semantics { stateDescription = if (on) "on" else "off" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // P12b: desktop's icon of the toggle (retouch's show shapes, display masks, switch off shapes)
+        if (icon != null) DtIconImage(icon, null, col, DtTheme.sizes.icon, Modifier.padding(end = DtTheme.space.s1))
         DtText(label, DtTheme.type.label, col, Modifier.weight(1f), maxLines = 2)
         Box(
             Modifier.padding(start = DtTheme.space.s2).size(DtTheme.sizes.checkbox)
@@ -656,10 +658,16 @@ private fun ActionButtonRow(c: Control.Unsupported, ctx: PanelContext) {
     val b = ctx.module.actionButtons[c.id] ?: return
     Row(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-        if (b.choices.size > 1) DtText(b.label, DtTheme.type.label, if (ctx.readOnly) DtTheme.colors.textDisabled else DtTheme.colors.text, Modifier.weight(1f), maxLines = 2)
+        // P12b: desktop's icon of the button (override "icon"), before its words
+        val icon = b.icon?.let { DtIcon.byKey(it) }
+        if (b.choices.size > 1) {
+            if (icon != null) DtIconImage(icon, null, if (ctx.readOnly) DtTheme.colors.textDisabled else DtTheme.colors.text, DtTheme.sizes.icon)
+            DtText(b.label, DtTheme.type.label, if (ctx.readOnly) DtTheme.colors.textDisabled else DtTheme.colors.text, Modifier.weight(1f), maxLines = 2)
+        }
         for ((i, ch) in b.choices.withIndex()) {
             DtTextButton(ch.label, onClick = { ctx.controller.launch { pressActionButton(ctx.key, c.id, i) } },
-                modifier = if (b.choices.size == 1) Modifier.weight(1f) else Modifier, enabled = !ctx.readOnly, compact = b.choices.size > 1)
+                modifier = if (b.choices.size == 1) Modifier.weight(1f) else Modifier, enabled = !ctx.readOnly, compact = b.choices.size > 1,
+                icon = if (b.choices.size == 1) icon else null)
         }
     }
 }
