@@ -1884,6 +1884,19 @@ class DarkroomController(
         if ((s.expanded != p.key && !inMasks) || s.modules.none { it.key == p.key } || s.readOnly) disarmPicker()
     }
 
+    /**
+     * Owner (10 Dec 2026): the user took the picker's module out of sight (another group or search, the history tab): it
+     * has lost the focus, as desktop's module groups take it away (dt_iop_request_focus(NULL)), and its picker goes with
+     * it. The quick access panel shows no module list, so its pickers stay; a masks picker belongs to the masks tab.
+     */
+    private fun pickerOutOfSight() {
+        pickerCheck()
+        val p = _state.value.picker ?: return
+        val s = _state.value
+        if (p.controlId <= ParametricMasks.PICK_BASE && s.view == BottomView.MASKS) return
+        if (s.view == BottomView.HISTORY || (s.group != GroupTab.Quick && visibleModules(s).none { it.key == p.key })) disarmPicker()
+    }
+
     /** The selection the picker starts with: its last one mapped onto the picture now, else desktop's first one. */
     private suspend fun pickerRecallLocked(key: InstanceKey, controlId: Int, spec: PickerSpec): PickSelection? {
         val mem = pickerMemory[key to controlId]
@@ -2689,12 +2702,18 @@ class DarkroomController(
      * shows all modules of all groups, as on desktop (`_lib_modulegroups_toggle`); choosing
      * a tab clears the search line.
      */
-    fun selectGroup(g: GroupTab) = _state.update {
-        val next = if (g == it.group && g != GroupTab.Quick && it.search.isEmpty() && it.forceShow == null) GroupTab.AllModules else g
-        it.copy(group = next, search = "", forceShow = null, overlay = null)
+    fun selectGroup(g: GroupTab) {
+        _state.update {
+            val next = if (g == it.group && g != GroupTab.Quick && it.search.isEmpty() && it.forceShow == null) GroupTab.AllModules else g
+            it.copy(group = next, search = "", forceShow = null, overlay = null)
+        }
+        pickerOutOfSight() // owner (10 Dec 2026): the picker's module out of sight switches its picker off
     }
 
-    fun setSearch(text: String) = _state.update { it.copy(search = text, forceShow = null) }
+    fun setSearch(text: String) {
+        _state.update { it.copy(search = text, forceShow = null) }
+        pickerOutOfSight()
+    }
 
     // ------------------------------------------------------------------ module layouts
 
@@ -2821,6 +2840,7 @@ class DarkroomController(
         // brief P3d: leaving the masks tab ends "show mask"; opening it reads the chosen module's mask again
         if (was == BottomView.MASKS && v != BottomView.MASKS) { setShowMask(null); if ((_state.value.picker?.controlId ?: 0) <= ParametricMasks.PICK_BASE) disarmPicker() }
         if (v == BottomView.MASKS && was != v) launch { masks.reload() }
+        pickerOutOfSight() // owner (10 Dec 2026): the history tab hides the module, and its picker goes
     }
     fun toggleFilmstrip() = _state.update { it.copy(filmstrip = !it.filmstrip) }
 
