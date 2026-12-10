@@ -143,9 +143,12 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (s.view) {
-                    BottomView.MODULES -> Column(Modifier.fillMaxSize()) {
-                        Box(split) { GroupTabs(controller, s) }
-                        ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f))
+                    // owner, 10 Dec 2026: modern's workspace (layout name, search, groups) adapted to this theme; the
+                    // groups as tabs or a strip as settings › look › module layout says
+                    BottomView.MODULES -> {
+                        val l1Prefs by controller.l1.prefs.collectAsState()
+                        PhoneWorkspace(controller, s, live, strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
+                            split = split, modifier = Modifier.fillMaxSize())
                     }
                     BottomView.HISTORY -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         HistoryView(controller, s)

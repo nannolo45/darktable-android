@@ -230,7 +230,7 @@ private fun ModuleTile(controller: DarkroomController, s: DarkroomState, m: Modu
     }
 }
 
-/** The groups as a rail on the left (icon and short name). */
+/** The groups as a rail on the left (icon and short name); owner, 10 Dec 2026: narrower (`size.l1Rail` 84 → 60) and lower. */
 @Composable
 private fun GroupRail(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
@@ -238,7 +238,7 @@ private fun GroupRail(controller: DarkroomController, s: DarkroomState) {
         for (sec in L1Model.chips(s)) {
             val sel = sec.tab == s.group
             Column(
-                Modifier.fillMaxWidth().height(DtTheme.l1.moduleTile).background(if (sel) c.accent else DtTheme.l1.tile)
+                Modifier.fillMaxWidth().height(DtTheme.l1.railItem).background(if (sel) c.accent else DtTheme.l1.tile)
                     .clickable(role = Role.Tab) { if (!sel) controller.selectGroup(sec.tab) }
                     .semantics { contentDescription = "rail ${sec.label}" + if (sec.marked) ", has changes" else ""; selected = sel },
                 horizontalAlignment = Alignment.CenterHorizontally,

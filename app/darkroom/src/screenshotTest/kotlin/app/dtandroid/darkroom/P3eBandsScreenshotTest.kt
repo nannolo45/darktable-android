@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.doubleClick
@@ -135,6 +136,10 @@ abstract class P3eBandsScreens : ScreenshotBase() {
         }
         val before = c.state.value.history.items.size
         assertEquals(6.0, num(c, key, "curve_num_nodes[2]"), 0.0)
+        // the phone's group tabs and search line both show (the tabs were hidden under the search line before
+        // 10 Dec 2026), so the graph starts lower: bring it into view before touching it
+        compose.onNodeWithContentDescription("band graph: hue").performScrollTo()
+        compose.waitForIdle()
         val node = compose.onNodeWithContentDescription("band graph: hue").fetchSemanticsNode()
         val density = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics.density
         val band = DtTokens.load().band

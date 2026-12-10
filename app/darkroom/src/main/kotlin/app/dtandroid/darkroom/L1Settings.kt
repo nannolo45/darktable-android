@@ -95,6 +95,18 @@ enum class L1ModulesView(val key: String) {
     }
 }
 
+/**
+ * Owner, 10 Dec 2026: where the module groups sit in the darkroom of the darktable and sumi themes: as tabs between
+ * the photo and the module list (the default, as before), or as a narrow strip beside the list (as modern's rail).
+ */
+enum class GroupsPlacement(val key: String) {
+    TABS("tabs"), STRIP("strip");
+
+    companion object {
+        fun fromKey(k: String?): GroupsPlacement = entries.firstOrNull { it.key == k } ?: TABS
+    }
+}
+
 /** The styles tab's views (brief P8b item 4). */
 enum class L1StylesView(val key: String) {
     LIST("list"), GRID("grid");
@@ -118,6 +130,8 @@ data class L1Prefs(
     val moreAsList: Boolean = false,
     val modulesView: L1ModulesView = L1ModulesView.LIST,
     val stylesView: L1StylesView = L1StylesView.LIST,
+    /** owner, 10 Dec 2026: the module groups as tabs or a strip, in the darktable and sumi themes' darkroom */
+    val groupsPlacement: GroupsPlacement = GroupsPlacement.TABS,
 ) {
     /** The stop [tab] opens at. */
     fun stopFor(tab: String): L1Stop = if (stopPerTab) stops[tab] ?: stop else stop
@@ -147,6 +161,7 @@ data class L1Prefs(
                 moreAsList = bool("more_as_list", false),
                 modulesView = L1ModulesView.fromKey(str("modules_view")),
                 stylesView = L1StylesView.fromKey(str("styles_view")),
+                groupsPlacement = GroupsPlacement.fromKey(str("groups_placement")),
             )
         }
     }
@@ -160,6 +175,7 @@ data class L1Prefs(
         put("more_as_list", moreAsList)
         put("modules_view", modulesView.key)
         put("styles_view", stylesView.key)
+        put("groups_placement", groupsPlacement.key)
     }.toString()
 }
 

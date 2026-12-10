@@ -4,6 +4,7 @@ package app.dtandroid.darkroom
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.darkroom.ui.graph.CurveEdit
@@ -118,6 +119,10 @@ abstract class P3eCurveScreens : ScreenshotBase() {
     protected fun curveTouch(name: String) {
         val c = open { curveSet(tone, toneL.writes(0, three, 2)); toggleExpanded(tone) }
         histogram(c)
+        // the phone's group tabs and search line both show (the tabs were hidden under the search line before
+        // 10 Dec 2026), so the graph starts lower: bring it into view before touching it
+        compose.onNodeWithContentDescription("curve graph").performScrollTo()
+        compose.waitForIdle()
         val items0 = c.state.value.history.items.size
         // a node dragged: one history item, the nodes in order
         nodeDrag("curve graph", at("curve graph", 0.5, 0.7), at("curve graph", 0.55, 0.9))
