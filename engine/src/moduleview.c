@@ -24,6 +24,7 @@
  *   overlay (maskdisplay.c), and, for that module's process() alone, the
  *   pipe's type is the darkroom's full pipe (DT_DEV_PIXELPIPE_FULL) and
  *   gui_attached stays on (times.c hides it from every other module);
+ * - the module's gui_lock, a recursive lock as dt_iop_gui_init makes it;
  * - darktable.gui, when there is none, for color balance rgb (its checker
  *   size is DT_PIXEL_APPLY_DPI) and retouch (DT_IN_GUI_UPDATE): a zeroed
  *   dt_gui_gtk_t with desktop's 96 dpi, for that module's process() alone.
@@ -413,6 +414,7 @@ static const _view_t *g_view = NULL;
 static void *g_gui = NULL;          // the zeroed interface data
 static dt_iop_gui_data_t *g_saved_gui = NULL;
 static dt_gui_gtk_t g_fake_gtk;
+static dt_pthread_mutex_t g_saved_lock;
 static gboolean g_levels_valid = FALSE;
 static float g_levels[3];
 
@@ -456,6 +458,10 @@ int dtb__module_view_begin(dtb_pipe_t *p, dt_iop_module_t *m, int view, dtb_mask
   if(darktable.opencl) darktable.opencl->enabled = FALSE;
   g_saved_gui = m->gui_data;
   m->gui_data = g;
+  // the module's gui_lock is made in dt_iop_gui_init (imageop.c), which the bridge never runs: as there, a recursive
+  // lock (toneequal.c process takes it again inside its critical section, hash_set_get)
+  memcpy(&g_saved_lock, &m->gui_lock, sizeof(g_saved_lock));
+  dt_pthread_recursive_mutex_init(&m->gui_lock);
   g_gui = g;
   g_view = &_views[view];
   g_levels_valid = FALSE;
@@ -479,6 +485,8 @@ void dtb__module_view_end(dtb_mask_display_t *md)
     }
   }
   m->gui_data = g_saved_gui;
+  dt_pthread_mutex_destroy(&m->gui_lock);
+  memcpy(&m->gui_lock, &g_saved_lock, sizeof(g_saved_lock));
   g_free(g_gui);
   g_gui = NULL;
   g_saved_gui = NULL;
