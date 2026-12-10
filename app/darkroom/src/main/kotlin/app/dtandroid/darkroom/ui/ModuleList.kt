@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -99,42 +100,39 @@ private fun GroupFace(s: DarkroomState, tab: GroupTab, col: androidx.compose.ui.
 
 /**
  * Owner, 10 Dec 2026: the modern darkroom's workspace in the darktable and sumi themes (phone): the module layout's
- * name ▾ (darktable's layouts menu, as modern's header), the search line, then the module groups as tabs above the
- * list or as a narrow strip beside it ([strip]; settings › look › module layout). [split] is the swipe that resizes
- * the photo: on the header, and on the tabs when they show.
+ * name ▾ (darktable's layouts menu, as modern's header) at the start of the search line, then the module groups as
+ * tabs above the list or as a narrow strip beside it ([strip]; settings › look › module layout). [split] is the swipe
+ * that resizes the photo: on the layout's name, and on the tabs when they show. The name shares the search's row, so
+ * the module list keeps the height it had.
  */
 @Composable
 fun PhoneWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, strip: Boolean,
                    split: Modifier, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Box(split) { WorkspaceHeader(controller, s) }
-        if (strip) {
-            if (s.layout.showSearch) SearchLine(controller, s)
-            Row(Modifier.weight(1f).fillMaxWidth()) {
-                GroupStrip(controller, s)
-                ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f))
-            }
-        } else {
-            Box(split) { GroupTabRow(controller, s, Modifier.fillMaxWidth()) }
-            if (s.layout.showSearch) SearchLine(controller, s)
+        val name: @Composable () -> Unit = { WorkspaceName(controller, s, split) }
+        if (!strip) GroupTabRow(controller, s, split.fillMaxWidth())
+        if (s.layout.showSearch) SearchLine(controller, s, leading = name)
+        else Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(DtTheme.colors.bg), verticalAlignment = Alignment.CenterVertically) { name() }
+        if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
+            GroupStrip(controller, s)
             ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f))
-        }
+        } else ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f))
     }
 }
 
 /** The module layout's name and ▾; a tap opens (or closes) the layouts menu. */
 @Composable
-private fun WorkspaceHeader(controller: DarkroomController, s: DarkroomState) {
+private fun WorkspaceName(controller: DarkroomController, s: DarkroomState, split: Modifier) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.bg)
+        split.fillMaxHeight().widthIn(max = DtTheme.sizes.workspaceName)
             .clickable(role = Role.Button) { controller.setOverlay(if (s.overlay == Overlay.Layouts) null else Overlay.Layouts) }
             .semantics { contentDescription = "module layouts: ${s.layoutName}" }
-            .padding(horizontal = DtTheme.space.page),
+            .padding(start = DtTheme.space.page, end = DtTheme.space.s2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtText(s.layoutName, DtTheme.type.label, c.textStrong, Modifier.weight(1f, fill = false))
-        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.padding(start = DtTheme.space.s1))
+        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
     }
 }
 
@@ -171,12 +169,13 @@ private fun TabFace(icon: DtIcon, name: String, description: String, col: androi
 
 /** "search modules by name or tag": shown when the layout has "show search line" on. */
 @Composable
-internal fun SearchLine(controller: DarkroomController, s: DarkroomState) {
+internal fun SearchLine(controller: DarkroomController, s: DarkroomState, leading: (@Composable () -> Unit)? = null) {
     val c = DtTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.bg).padding(start = DtTheme.space.page),
+        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.bg).padding(start = if (leading == null) DtTheme.space.page else DtTheme.space.none),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        leading?.invoke()
         DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
         Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
             if (s.search.isEmpty()) DtText(AppText.t("search modules by name or tag"), DtTheme.type.label, c.textMuted)
