@@ -49,3 +49,11 @@ Brief P8g added the lighttable tab bar's icons: `filter.svg` (a funnel), `sort.s
 `perRow.svg` (a small and a large square: thumbnails per row).
 
 Brief P8i added `trash.svg`, the delete button of the lighttable's multi-select header (drawn in the destructive colour).
+
+P12 (owner, 10 Dec 2026) added desktop's mask mode icons, drawn after dtgtk/paint.c (darktable's own drawings):
+`maskModeOff.svg` (dtgtk_cairo_paint_cancel), `maskModeUniform.svg`, `maskModeDrawn.svg`, `maskModeParametric.svg` and
+`maskModeDrawnParametric.svg` (dtgtk_cairo_paint_masks_uniform, _drawn, _parametric, _drawn_and_parametric; desktop's
+gradient ring is a plain stroke here, its two ticks filled), `showMask.svg` (dtgtk_cairo_paint_showmask, filled with a
+round hole: the masks page's show / hide mask button), and retouch's algorithms `toolHeal.svg` (filled square with a
+cross cut out), `toolClone.svg`, `toolFill.svg` (the bucket's contents filled) and `toolBlur.svg`
+(dtgtk_cairo_paint_tool_heal, _clone, _fill, _blur). The drawings are generated from desktop's coordinates.

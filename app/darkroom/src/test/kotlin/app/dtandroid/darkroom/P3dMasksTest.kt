@@ -251,9 +251,12 @@ class P3dMasksTest {
     @Test fun showMaskIsARenderOptionAndEndsWithTheMask() = runBlocking {
         val (c, e) = controller()
         onExposure(c)
+        // P12: as desktop's button, a mask that is off becomes uniform and is shown (all of the picture)
         c.masks.toggleShowMask()
-        assertNull("no mask: nothing to show", c.state.value.showMask)
-        assertNotNull(c.masks.state.value.note)
+        waitFor("off mask made uniform and shown") { c.state.value.showMask == exposure }
+        assertEquals("uniform", c.state.value.maskModes[exposure])
+        c.masks.toggleShowMask()
+        assertNull(c.state.value.showMask)
         drawCircleAt(c, 0.4, 0.4)
         c.masks.toggleShowMask()
         assertEquals(exposure, c.state.value.showMask)

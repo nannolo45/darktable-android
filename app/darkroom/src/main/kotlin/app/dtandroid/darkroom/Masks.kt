@@ -606,7 +606,7 @@ class Masks internal constructor(private val c: DarkroomController) {
             return
         }
         if (!mode.available || m.mode == mode) return
-        if (mode != MaskMode.DRAWN && mode != MaskMode.PARAMETRIC && mode != MaskMode.BOTH) c.setShowMask(null)
+        if (mode == MaskMode.OFF) c.setShowMask(null)
         val asked = if (mode == MaskMode.BOTH) MaskMode.DRAWN.engineName else mode.engineName
         edit { e -> e.blendSet(m.key.op, m.key.priority, mapOf("masks" to JsonPrimitive(asked))); e.historySeal() }
     }
@@ -747,16 +747,26 @@ class Masks internal constructor(private val c: DarkroomController) {
         made?.let { g -> _state.update { it.copy(expanded = it.expanded + g) } }
     }
 
-    /** "show mask": the engine's mask display of the module (only for a drawn mask of a module that is on). */
+    /**
+     * "show mask": the engine's mask display of the module, for every mask mode that is on (uniform too: P12, the whole
+     * picture at the opacity's strength). As desktop's button (blend_gui.c dt_iop_gui_blend_mask_display), a module
+     * that is off is switched on and a mask that is off becomes uniform first.
+     */
     fun toggleShowMask() {
         val m = current() ?: return
         if (c.state.value.showMask == m.key) { c.setShowMask(null); return }
         val on = c.state.value.modules.firstOrNull { it.key == m.key }?.enabled == true
-        if (!on || !displayable(m.engineMode)) {
+        if (on && displayable(m.engineMode)) { c.setShowMask(m.key); return }
+        if (readOnly) {
             _state.update { it.copy(note = "show mask: the module must be on and have a mask") }
             return
         }
-        c.setShowMask(m.key)
+        c.launch {
+            if (!on) setEnabled(m.key, true)
+            if (!displayable(m.engineMode)) this@Masks.setMode(MaskMode.UNIFORM)
+            val now = state.value
+            if (now.modules.firstOrNull { it.key == m.key }?.enabled == true && displayable(now.maskModes[m.key])) setShowMask(m.key)
+        }
     }
 
     // ------------------------------------------------------------------ drawing mode
@@ -1164,7 +1174,7 @@ class Masks internal constructor(private val c: DarkroomController) {
         }
 
         /** whether the engine can show the mask of an instance in this mode (engine-api.md 6.8: not off, not uniform) */
-        fun displayable(engineMode: String?): Boolean = engineMode != null && engineMode != "off" && engineMode != "uniform"
+        fun displayable(engineMode: String?): Boolean = engineMode != null && engineMode != "off"
 
         /** whether the header shows the mask indicator for this mode */
         fun indicated(engineMode: String?): Boolean = engineMode != null && engineMode != "off"

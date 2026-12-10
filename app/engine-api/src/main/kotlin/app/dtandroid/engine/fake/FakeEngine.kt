@@ -1120,7 +1120,8 @@ class FakeEngine(
             val m = options.showMask
             inst(m.op, m.priority)
             val masks = (live()[m.op to m.priority]?.blend?.get("masks") as? JsonPrimitive)?.content ?: "off"
-            if (masks == "off" || masks == "uniform") fail(EngineError.ARG, "${m.op} ${m.priority} has no mask to show (mask mode off or uniform)")
+            // P12: a uniform mask is shown too (all of the picture), as the bridge shows it
+            if (masks == "off") fail(EngineError.ARG, "${m.op} ${m.priority} has no mask to show (mask mode off)")
         }
         return options.bypass.map { b ->
             inst(b.op, b.priority)

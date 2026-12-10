@@ -977,6 +977,26 @@ static int cmd_maskshow(const char *raw, const char *xmp, const char *outdir)
   fprintf(stdout, "RESULT session unchanged %s; plain preview afterwards equal %s\n", strcmp(st0, st1) ? "NO" : "yes",
           (w2 == w && h2 == h && !memcmp(again, plain, (size_t)4 * w * h)) ? "yes" : "NO");
   EXPECT(dtb_render_preview_ex(512, "{\"show_mask\":{\"op\":\"colorin\",\"priority\":0}}", &b, &w, &h), DTB_E_ARG);
+  // P12: a mask that is the same everywhere is shown all yellow (uniform, and a drawn mask with no shape yet)
+  const char *exo = "{\"show_mask\":{\"op\":\"exposure\",\"priority\":0}}";
+  const char *modes[] = { "uniform", "drawn" };
+  for(int k = 0; k < 2; k++)
+  {
+    gchar *set = g_strdup_printf("{\"masks\":\"%s\"}", modes[k]);
+    MUST(dtb_blend_set("exposure", 0, set));
+    g_free(set);
+    int wu, hu;
+    uint8_t *u = preview_ex(exo, &wu, &hu);
+    px_at(u, wu, cx, cy, in);
+    px_at(u, wu, fx, fy, out);
+    fprintf(stdout, "RESULT exposure's %s mask with no shape shown: %d %d %d and %d %d %d\n", modes[k], in[0], in[1], in[2],
+            out[0], out[1], out[2]);
+    CHECK(in[2] + 20 < in[0] && in[2] + 20 < in[1] && out[2] + 20 < out[0] && out[2] + 20 < out[1],
+          "a mask the same everywhere is not yellow everywhere");
+    free(u);
+  }
+  MUST(dtb_blend_set("exposure", 0, "{\"masks\":\"off\"}"));
+  EXPECT(dtb_render_preview_ex(512, exo, &b, &w, &h), DTB_E_ARG);  // mask off: nothing to show
   // a module before the input colour profile (the mask channel kept through colorin, see maskdisplay.c)
   MUST(dtb_mask_attach("exposure", 0, c, NULL));
   int we, he;

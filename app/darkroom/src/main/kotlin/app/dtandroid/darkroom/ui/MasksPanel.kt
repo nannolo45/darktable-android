@@ -237,8 +237,13 @@ private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, 
     val masks = controller.masks
     val m = ms.module ?: return
     val pst by controller.parametric.state.collectAsState()
-    SheetSection("mask")
     val mode = m.mode
+    // P12 (owner, 10 Dec 2026): show / hide the mask on top, above the mask modes; every mode that is on can be shown
+    // (desktop's "display mask" button: an off module is switched on and an off mask becomes uniform first)
+    val shown = s.showMask == m.key
+    ModeButton(AppText.t(if (shown) "hide mask" else "show mask"), DtIcon.ShowMask, shown, enabled = !ro || shown || (inst.enabled && Masks.displayable(m.engineMode)),
+        Modifier.fillMaxWidth().padding(top = sp.hair, bottom = sp.s1), description = "show mask") { masks.toggleShowMask() }
+    SheetSection("mask")
     for (row in listOf(listOf(MaskMode.OFF, MaskMode.UNIFORM, MaskMode.DRAWN), listOf(MaskMode.PARAMETRIC, MaskMode.BOTH))) {
         Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
             for (md in row) {
@@ -249,7 +254,9 @@ private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, 
                     MaskMode.BOTH -> mode == MaskMode.BOTH || (mode == MaskMode.DRAWN && hasParam)
                     else -> mode == md
                 }
-                ModeButton(md.label, on, !ro && md.available, Modifier.weight(1f)) { controller.launch { masks.setMode(md) } }
+                ModeButton(md.label, modeIcon(md), on, !ro && md.available, Modifier.weight(1f), description = "mask mode ${md.label}") {
+                    controller.launch { masks.setMode(md) }
+                }
             }
         }
     }
@@ -262,13 +269,11 @@ private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, 
     }
     if (mode == MaskMode.DRAWN || mode == MaskMode.BOTH) {
         DrawnShapes(controller, ms, inst, m, ro)
-        ToggleControl(AppText.t("show mask"), s.showMask == m.key, enabled = true) { masks.toggleShowMask() }
         ToggleControl(AppText.t("invert mask"), m.invert, enabled = !ro) { controller.launch { masks.setInvert(!m.invert) } }
     }
     // brief P3d stage 2b: the parametric mode and the refinement
     if (mode == MaskMode.PARAMETRIC || mode == MaskMode.DRAWN || mode == MaskMode.BOTH) ParametricSection(controller, s, ro)
     if (mode == MaskMode.PARAMETRIC) {
-        ToggleControl(AppText.t("show mask"), s.showMask == m.key, enabled = true) { masks.toggleShowMask() }
         ToggleControl(AppText.t("invert mask"), m.invert, enabled = !ro) { controller.launch { masks.setInvert(!m.invert) } }
     }
     if (mode != null && mode != MaskMode.OFF && mode != MaskMode.UNIFORM) RefinementSection(controller, s, ro)
@@ -370,23 +375,38 @@ private fun MemberRow(controller: DarkroomController, ms: MasksState, f: MaskSha
     }
 }
 
-/** A mask mode: the chosen one with a ring in the accent colour (as the mockup), so it shows in both skins. */
+/** P12: desktop's icon of each mask mode (blend_gui.c's mode buttons, dtgtk/paint.c), drawn in app/ui-icons/svg. */
+internal fun modeIcon(mode: MaskMode): DtIcon = when (mode) {
+    MaskMode.OFF -> DtIcon.MaskModeOff
+    MaskMode.UNIFORM -> DtIcon.MaskModeUniform
+    MaskMode.DRAWN -> DtIcon.MaskModeDrawn
+    MaskMode.PARAMETRIC -> DtIcon.MaskModeParametric
+    MaskMode.BOTH -> DtIcon.MaskModeDrawnParametric
+}
+
+/**
+ * A mask mode (or show mask): desktop's icon and the name; the chosen one with a ring in the accent colour (as the
+ * mockup), so it shows in every skin.
+ */
 @Composable
-private fun ModeButton(label: String, selected: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun ModeButton(label: String, icon: DtIcon, selected: Boolean, enabled: Boolean, modifier: Modifier, description: String = label,
+                       onClick: () -> Unit) {
     val c = DtTheme.colors
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
     var m = modifier.height(DtTheme.sizes.button).clip(shape).background(if (selected) c.selected else c.raised)
     if (selected) m = m.border(DtTheme.sizes.border, c.accent, shape)
-    Box(
-        m.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "mask mode $label"; stateDescription = if (selected) "selected" else "not selected" },
-        contentAlignment = Alignment.Center,
+    val tint = when {
+        !enabled -> c.textDisabled
+        selected -> c.textBright
+        else -> c.textStrong
+    }
+    Row(
+        m.clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = DtTheme.space.s1)
+            .semantics { contentDescription = description; stateDescription = if (selected) "selected" else "not selected" },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        DtText(label, DtTheme.type.label, when {
-            !enabled -> c.textDisabled
-            selected -> c.textBright
-            else -> c.textStrong
-        })
+        DtIconImage(icon, null, tint, DtTheme.sizes.icon)
+        DtText(label, DtTheme.type.label, tint, Modifier.padding(start = DtTheme.space.s1), maxLines = 1)
     }
 }
 
