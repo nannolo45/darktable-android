@@ -56,6 +56,9 @@ static dt_imgid_t g_src = NO_IMGID;
 static GList *g_ops = NULL;
 static gboolean g_full = FALSE;
 static gboolean g_order = TRUE;
+// a selective copy of the module order alone (no item ticked, the module order box ticked): the paste sets the
+// target's module order and leaves its history alone
+static gboolean g_order_only = FALSE;
 
 /* a photo of the library by film and file name, never the clipboard image (dt_image_get_id() takes whichever
  * row of that name comes first) */
@@ -148,6 +151,30 @@ static gboolean _paste(const dt_imgid_t src, const dt_imgid_t dest, const gboole
   return ok;
 }
 
+/* the module order alone, as dt_history_copy_and_paste_on_image() writes it
+ * before it pastes the items (common/history.c): the source's list, with the
+ * target's multi-instances kept, as its merge mode does; the history is not
+ * touched */
+static gboolean _paste_order(const dt_imgid_t src, const dt_imgid_t dest)
+{
+  GList *iop_list = dt_ioppr_get_iop_order_list(src, FALSE);
+  if(!iop_list) return FALSE;
+  GList *dest_iop_list = dt_ioppr_get_iop_order_list(dest, FALSE);
+  GList *mi_iop_list = dt_ioppr_extract_multi_instances_list(dest_iop_list);
+  if(mi_iop_list) dt_ioppr_merge_multi_instance_iop_order_list(iop_list, mi_iop_list);
+  const gboolean ok = dt_ioppr_write_iop_order_list(iop_list, dest);
+  g_list_free_full(dest_iop_list, g_free);
+  g_list_free_full(mi_iop_list, g_free);
+  g_list_free_full(iop_list, g_free);
+  return ok;
+}
+
+/* a paste of the clipboard onto dest */
+static gboolean _paste_clip(const dt_imgid_t dest, const gboolean merge)
+{
+  return g_order_only ? _paste_order(g_clip, dest) : _paste(g_clip, dest, merge, g_ops, g_order, g_full);
+}
+
 /* ------------------------------------------------------------------ */
 /* the items desktop's "selective copy" / "selective paste" dialog lists */
 
@@ -227,7 +254,7 @@ static void _items_json(JsonBuilder *b, const dt_imgid_t imgid, const gboolean w
     if(with_selection)
     {
       // hist_dialog.c _gui_is_set: every item when nothing was chosen
-      sel = g_ops == NULL;
+      sel = g_ops == NULL && !g_order_only;
       for(GList *o = g_ops; o && !sel; o = g_list_next(o)) sel = abs(GPOINTER_TO_INT(o->data)) == (int)it->num;
     }
     _item_json(b, imgid, it, sel);
@@ -265,9 +292,11 @@ int dtb_history_clipboard(char **json)
   JsonBuilder *b = json_builder_new();
   json_builder_begin_object(b);
   json_builder_set_member_name(b, "parts");
-  json_builder_add_boolean_value(b, g_ops != NULL);
+  json_builder_add_boolean_value(b, g_ops != NULL || g_order_only);
   json_builder_set_member_name(b, "copy_module_order");
   json_builder_add_boolean_value(b, g_order);
+  json_builder_set_member_name(b, "order_only");
+  json_builder_add_boolean_value(b, g_order_only);
   _items_json(b, g_clip, TRUE);
   json_builder_end_object(b);
   *json = dtb__json_finish(b);
@@ -365,11 +394,15 @@ int dtb_history_copy(const char *options_json)
     }
     order = json_node_get_boolean(m);
   }
+  // the module order alone: "items" empty and "module_order": true given (the box ticked)
+  JsonNode *in = o && json_object_has_member(o, "items") ? json_object_get_member(o, "items") : NULL;
+  const gboolean order_only = order && in && json_object_has_member(o, "module_order") && JSON_NODE_TYPE(in) == JSON_NODE_ARRAY
+                              && json_array_get_length(json_node_get_array(in)) == 0;
   // the session's history (items above its end included) into the library,
   // as dt_history_copy() does for the darkroom's image
   dt_dev_write_history(&dtb_S.dev);
   GList *ops = NULL;
-  if(_selection(o, dtb_S.imgid, &ops))
+  if(!order_only && _selection(o, dtb_S.imgid, &ops))
   {
     if(n) json_node_unref(n);
     return DTB_E_ARG;
@@ -398,6 +431,7 @@ int dtb_history_copy(const char *options_json)
   // dt_history_copy_parts: full_copy TRUE, the dialog's module order box
   g_full = parts;
   g_order = parts ? order : TRUE;
+  g_order_only = order_only;
   return DTB_OK;
 }
 
@@ -430,6 +464,12 @@ static int _paste_options(const char *options_json, _paste_t *p)
     }
   }
   GList *ops = NULL;
+  if(g_order_only)
+  {
+    // nothing to choose: the module order is the whole clipboard
+    if(n) json_node_unref(n);
+    return DTB_OK;
+  }
   if(_selection(o, g_clip, &ops))
   {
     if(n) json_node_unref(n);
@@ -454,7 +494,7 @@ int dtb_history_paste(const char *options_json)
   dtb__change_begin(DTB_CHANGE_OTHER, NULL);
   // as desktop in the darkroom: the image's history is written first
   dt_dev_write_history(&dtb_S.dev);
-  const gboolean ok = _paste(g_clip, dtb_S.imgid, p.merge, g_ops, g_order, g_full);
+  const gboolean ok = _paste_clip(dtb_S.imgid, p.merge);
   dtb__reload_dev();
   // the history end never above the items: a reopened XMP has it so (darktable clamps it when it reads the
   // file), and undo and redo keep what this state says (C29 on arw had 23 of 22 after a paste)
@@ -523,7 +563,7 @@ static int _paste_file(const char *raw, const char *xmp, const _paste_t *p)
     dt_mipmap_cache_evict_at_size(imgid, DT_MIPMAP_FULL);
   }
   if(imgid == g_src) return dtb__err(DTB_E_ARG, "%s is the photo the history was copied from", raw);
-  if(!_paste(g_clip, imgid, p->merge, g_ops, g_order, g_full))
+  if(!_paste_clip(imgid, p->merge))
     return dtb__err(DTB_E_ENGINE, "the paste onto %s failed", raw);
   return dtb__xmp_write_image(imgid, xmp);
 }

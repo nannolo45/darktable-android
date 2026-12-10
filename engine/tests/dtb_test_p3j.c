@@ -21,6 +21,8 @@
  *      (masks travel), and not the vignette
  *   4. paste onto the open photo: one undo step; saved and reopened, the
  *      history is the same
+ *   4b. the module order alone (no item ticked): C gets A's order, not its
+ *      history; one undo
  *   5. refusals: nothing copied, a session open for paste_files, a target
  *      XMP with an unknown module (file unchanged), a read-only session,
  *      items that are not listed
@@ -295,6 +297,106 @@ static int cmd_copypaste(const char *raw, const char *xmp, const char *outdir)
     CHECK(!strcmp(h2, h3), "the pasted photo's XMP does not reopen the same history:\nbefore: %s\nafter:  %s", h2, h3);
     g_free(h0); g_free(h1); g_free(h2); g_free(h3);
     free(cx2);
+  }
+  MUST(dtb_close());
+
+  // 4b. the module order alone (owner, 10 Dec 2026; desktop's selective copy with only "module order" ticked):
+  // on A a module M with one instance is moved one step later, past X (one instance too: the paste keeps the target's
+  // multi-instances where they are, as upstream's merge); on C the paste puts M after X too, leaves C's history as it
+  // was, and one undo takes it back
+  MUST(dtb_open(raw, path_join(outdir, "p3j_a.xmp")));
+  {
+    gchar *mop = NULL, *x = NULL;
+    JsonNode *m = get_modules();
+    JsonArray *ma = json_node_get_array(m);
+    // the modules that are shown and have one instance, in pipeline order
+    GPtrArray *single = g_ptr_array_new_with_free_func(g_free);
+    GArray *orders = g_array_new(FALSE, FALSE, sizeof(gint64));
+    for(guint i = 0; i < json_array_get_length(ma); i++)
+    {
+      JsonObject *o = json_array_get_object_element(ma, i);
+      const char *op = json_object_get_string_member(o, "op");
+      if(json_object_get_boolean_member(o, "hidden")) continue;
+      int n = 0;
+      for(guint k = 0; k < json_array_get_length(ma); k++)
+        n += !strcmp(json_object_get_string_member(json_array_get_object_element(ma, k), "op"), op);
+      if(n != 1) continue;
+      const gint64 io = json_object_get_int_member(o, "iop_order");
+      guint at = 0;
+      while(at < orders->len && g_array_index(orders, gint64, at) < io) at++;
+      g_array_insert_val(orders, at, io);
+      g_ptr_array_insert(single, at, g_strdup(op));
+    }
+    json_node_unref(m);
+    // the first M whose next shown module is X (both single) and that the pipeline rules let move past it
+    for(guint i = 0; i + 1 < single->len && !mop; i++)
+    {
+      const char *a = g_ptr_array_index(single, i), *b = g_ptr_array_index(single, i + 1);
+      m = get_modules();
+      // nothing shown between them (else instance_move would pass that one instead)
+      gboolean adjacent = TRUE;
+      const gint64 oa = json_object_get_int_member(find_mod(m, a, 0), "iop_order");
+      const gint64 ob = json_object_get_int_member(find_mod(m, b, 0), "iop_order");
+      for(guint k = 0; k < json_array_get_length(json_node_get_array(m)); k++)
+      {
+        JsonObject *o = json_array_get_object_element(json_node_get_array(m), k);
+        const gint64 io = json_object_get_int_member(o, "iop_order");
+        if(io > oa && io < ob && !json_object_get_boolean_member(o, "hidden")) adjacent = FALSE;
+      }
+      json_node_unref(m);
+      if(!adjacent || dtb_instance_move(a, 0, 1) != DTB_OK) continue;
+      mop = g_strdup(a);
+      x = g_strdup(b);
+    }
+    g_ptr_array_free(single, TRUE);
+    g_array_free(orders, TRUE);
+    CHECK(mop != NULL, "no module with one instance could move past the next one");
+    if(mop)
+    {
+      m = get_modules();
+      const gint64 am = json_object_get_int_member(find_mod(m, mop, 0), "iop_order");
+      const gint64 ax = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
+      json_node_unref(m);
+      fprintf(stdout, "RESULT order only: on A %s moved past %s (%ld > %ld)\n", mop, x, (long)am, (long)ax);
+      CHECK(am > ax, "%s did not move past %s on A", mop, x);
+    }
+    EXPECT(dtb_history_copy("{\"items\": [], \"module_order\": false}"), DTB_E_ARG);
+    MUST(dtb_history_copy("{\"items\": [], \"module_order\": true}"));
+    MUST(dtb_history_clipboard(&j));
+    fprintf(stdout, "RESULT clipboard of the module order alone: %.200s\n", j);
+    CHECK(strstr(j, "\"order_only\":true") || strstr(j, "\"order_only\" : true"), "the clipboard does not say order only");
+    dtb_free(j);
+    MUST(dtb_close());
+    MUST(dtb_open(c, cx));
+    if(mop)
+    {
+      m = get_modules();
+      const gint64 c_e0 = json_object_get_int_member(find_mod(m, mop, 0), "iop_order");
+      const gint64 c_x0 = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
+      json_node_unref(m);
+      gchar *h0 = get_history_str();
+      MUST(dtb_history_paste("{\"mode\": \"append\", \"items\": []}"));
+      m = get_modules();
+      const gint64 c_e1 = json_object_get_int_member(find_mod(m, mop, 0), "iop_order");
+      const gint64 c_x1 = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
+      json_node_unref(m);
+      gchar *h1 = get_history_str();
+      fprintf(stdout, "RESULT order only on C: %s %ld, %s %ld before; %ld, %ld after\n", mop, (long)c_e0, x, (long)c_x0,
+              (long)c_e1, (long)c_x1);
+      CHECK(c_e0 < c_x0, "on C %s was not before %s before the paste", mop, x);
+      CHECK(c_e1 > c_x1, "the module order alone did not put %s after %s on C", mop, x);
+      CHECK(!strcmp(h0, h1), "the module order alone changed C's history");
+      MUST(dtb_undo());
+      m = get_modules();
+      const gint64 c_e2 = json_object_get_int_member(find_mod(m, mop, 0), "iop_order");
+      const gint64 c_x2 = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
+      json_node_unref(m);
+      fprintf(stdout, "RESULT order only on C after undo: %s %ld, %s %ld\n", mop, (long)c_e2, x, (long)c_x2);
+      CHECK(c_e2 < c_x2, "undo did not take the module order back");
+      g_free(h0); g_free(h1);
+    }
+    g_free(mop);
+    g_free(x);
   }
   MUST(dtb_close());
 

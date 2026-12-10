@@ -92,8 +92,10 @@ private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: andro
             // desktop's "reset" column: paste the module with its default parameters
             if (l.checked) ToggleControl("    reset its parameters", l.reset, enabled = true) { p.toggleReset(l.item.num) }
         }
+        if (sheet.paste && sheet.orderOnly) DtText(stringResource(R.string.cp_order_only_note, sheet.moduleOrder), DtTheme.type.label, c.textMuted,
+            maxLines = 3)
         if (sheet.lines.isEmpty()) DtText(stringResource(R.string.cp_empty), DtTheme.type.label, c.textMuted)
-        val any = sheet.lines.any { it.checked }
+        val any = sheet.canRun
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton("cancel", { p.closeSheet() })
             if (sheet.paste) {

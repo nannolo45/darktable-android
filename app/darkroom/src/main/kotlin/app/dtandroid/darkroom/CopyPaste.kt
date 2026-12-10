@@ -32,7 +32,12 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
      * photos a selective paste goes to (null: the open photo).
      */
     data class Sheet(val paste: Boolean, val lines: List<Line>, val moduleOrder: String, val copyModuleOrder: Boolean = true,
-                     val from: SeriesItem? = null, val onto: List<SeriesItem>? = null)
+                     val from: SeriesItem? = null, val onto: List<SeriesItem>? = null,
+                     /** a paste sheet of a clipboard that holds the module order alone */
+                     val orderOnly: Boolean = false) {
+        /** what the sheet's copy or paste buttons can do: an item ticked, or the module order alone */
+        val canRun: Boolean get() = lines.any { it.checked } || (if (paste) orderOnly else copyModuleOrder)
+    }
 
     /** A paste onto several photos under way or just finished: for [app.dtandroid.darkroom.ui.BatchProgress]. */
     data class Job(val total: Int, val done: Int = 0, val failed: Int = 0, val fileName: String = "", val step: String? = null,
@@ -110,13 +115,13 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
     /** Brief P8a-2: the lighttable's "selective paste…" onto [items] (a batch job, as [pasteOnto]). */
     suspend fun openPasteSheetFor(items: List<SeriesItem>) {
         val cb = refresh() ?: run { c.showMessage(NOTHING_COPIED); return }
-        _state.update { it.copy(sheet = Sheet(true, cb.items.map { i -> Line(i, i.selected ?: true) }, cb.moduleOrder, cb.copyModuleOrder, onto = items)) }
+        _state.update { it.copy(sheet = Sheet(true, cb.items.map { i -> Line(i, i.selected ?: true) }, cb.moduleOrder, cb.copyModuleOrder, onto = items, orderOnly = cb.orderOnly)) }
     }
 
     /** "selective paste…": the copied items, ticked as the last copy or paste chose them (all after a plain copy). */
     suspend fun openPasteSheet() {
         val cb = refresh() ?: run { c.showMessage(NOTHING_COPIED); return }
-        _state.update { it.copy(sheet = Sheet(true, cb.items.map { i -> Line(i, i.selected ?: true) }, cb.moduleOrder, cb.copyModuleOrder)) }
+        _state.update { it.copy(sheet = Sheet(true, cb.items.map { i -> Line(i, i.selected ?: true) }, cb.moduleOrder, cb.copyModuleOrder, orderOnly = cb.orderOnly)) }
     }
 
     fun toggle(num: Int) = _state.update { s ->
@@ -136,6 +141,8 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
     /** The sheet's choice as the engine takes it; null when nothing is ticked. */
     fun selectionOf(sheet: Sheet): HistorySelection? {
         val on = sheet.lines.filter { it.checked }
+        // the module order alone: copied with no item ticked, or a clipboard that holds nothing else
+        if (on.isEmpty() && sheet.canRun) return HistorySelection(emptyList(), emptyList(), moduleOrder = true)
         if (on.isEmpty()) return null
         return HistorySelection(on.map { it.item.num }, on.filter { it.reset }.map { it.item.num }, sheet.copyModuleOrder)
     }
@@ -149,7 +156,8 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
             if (from != null) c.withPhotoSession(from.rawPath, from.xmpPath) { it.historyCopy(sel) } else c.engineRead { it.historyCopy(sel) }
             closeSheet()
             refresh()
-            c.showMessage("${Words.count(sel.items.size, "module")} copied")
+            c.showMessage(if (sel.items.isEmpty()) AppText.or(R.string.cp_order_copied, "module order copied")
+                else "${Words.count(sel.items.size, "module")} copied")
         } catch (e: EngineException) {
             c.showMessage(problem(e))
         }

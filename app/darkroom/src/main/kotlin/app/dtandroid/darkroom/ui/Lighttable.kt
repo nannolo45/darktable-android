@@ -400,7 +400,8 @@ class LighttableActions(
     val onSelectivePaste: (List<LibraryImage>) -> Unit = {},
     val onApplyStyle: (List<LibraryImage>, String) -> Unit = { _, _ -> },
     val onStyleMode: () -> Unit = {},
-    val onCreateStyle: (LibraryImage, String) -> Unit = { _, _ -> },
+    /** name, and whether the style carries the photo's module order (desktop's dialog's first row, on by default) */
+    val onCreateStyle: (LibraryImage, String, Boolean) -> Unit = { _, _, _ -> },
     val onImportStyles: () -> Unit = {},
     val onStop: () -> Unit = {},
     val onAttachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
@@ -2315,13 +2316,17 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             SheetItem(Dt10n.tr("discard history"), true) { a.onDiscardHistory(ui.actOn); close() }
             SheetItem(stringResource(R.string.lt_cancel), true) { close() }
         }
-        LtSheet.NewStyle -> TextEntrySheet(stringResource(R.string.lt_new_style), stringResource(R.string.lt_name_hint), "", number = false, onClose = close) { t ->
-            val name = t.trim()
-            val one = ui.actOn.singleOrNull()
-            when {
-                name.isEmpty() -> AppText.get(R.string.lt_type_name)
-                one == null -> AppText.get(R.string.lt_choose_one)
-                else -> { a.onCreateStyle(one, name); close(); null }
+        LtSheet.NewStyle -> {
+            var withOrder by remember { mutableStateOf(true) }
+            TextEntrySheet(stringResource(R.string.lt_new_style), stringResource(R.string.lt_name_hint), "", number = false, onClose = close,
+                extra = { ToggleControl(Dt10n.tr("module order"), withOrder, enabled = true) { withOrder = !withOrder } }) { t ->
+                val name = t.trim()
+                val one = ui.actOn.singleOrNull()
+                when {
+                    name.isEmpty() -> AppText.get(R.string.lt_type_name)
+                    one == null -> AppText.get(R.string.lt_choose_one)
+                    else -> { a.onCreateStyle(one, name, withOrder); close(); null }
+                }
             }
         }
         is LtSheet.NewTag -> TextEntrySheet(stringResource(R.string.lt_new_tag), "a|b|c", "", number = false, onClose = close) { t ->

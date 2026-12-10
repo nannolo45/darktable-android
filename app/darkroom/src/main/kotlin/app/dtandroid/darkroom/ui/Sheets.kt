@@ -317,9 +317,10 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
     }
 }
 
-/** A sheet with one text field; [onSet] returns an error text or null when done. */
+/** A sheet with one text field; [onSet] returns an error text or null when done; [extra]: more choices above "set". */
 @Composable
-internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: String, number: Boolean, onClose: () -> Unit, onSet: (String) -> String?) {
+internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: String, number: Boolean, onClose: () -> Unit,
+                                     extra: (@Composable () -> Unit)? = null, onSet: (String) -> String?) {
     val c = DtTheme.colors
     var text by remember { mutableStateOf(initial) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -341,6 +342,7 @@ internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: Strin
             )
         }
         DtText(error ?: hint, DtTheme.type.small, if (error != null) c.textStrong else c.textMuted, Modifier.padding(vertical = DtTheme.space.s2))
+        extra?.invoke()
         SheetItem("set", enabled = true) { error = onSet(text) }
     }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }

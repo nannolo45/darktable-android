@@ -735,11 +735,13 @@ int dtb_history_copy_items(char **json);
 /* Copy the open image's history to the engine's clipboard (it outlives the
  * session). options_json NULL = desktop's "copy" (the whole history, unsafe
  * modules left out), or { "items": [num...], "reset": [num...],
- * "module_order": bool } = "selective copy" of listed items. Needs a
- * writable session; does not change the edit. */
+ * "module_order": bool } = "selective copy" of listed items; "items": []
+ * with "module_order": true copies the module order alone (a paste then
+ * sets the target's module order, its multi-instances kept, and leaves its
+ * history alone). Needs a writable session; does not change the edit. */
 int dtb_history_copy(const char *options_json);
-/* The clipboard: "null", or { "parts", "copy_module_order", "items": [ as
- * above plus "selected" ], "module_order" }. */
+/* The clipboard: "null", or { "parts", "copy_module_order", "order_only",
+ * "items": [ as above plus "selected" ], "module_order" }. */
 int dtb_history_clipboard(char **json);
 /* [M] Paste onto the open image; options_json NULL or { "mode": "append" |
  * "overwrite" | null, "items": [...], "reset": [...] } (items = selective

@@ -4,6 +4,7 @@ package app.dtandroid.darkroom
 import app.dtandroid.engine.api.EnginePaths
 import app.dtandroid.engine.api.ParamValue
 import app.dtandroid.engine.api.PasteMode
+import app.dtandroid.engine.api.HistorySelection
 import app.dtandroid.engine.fake.FakeEngine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -44,13 +45,45 @@ class P3jCopyPasteTest {
         for (op in listOf("temperature", "rawprepare", "flip")) byOp[op]?.let { assertFalse("$op is not ticked", it.checked) }
         assertTrue(sheet.lines.all { it.checked == it.item.safe })
         c.copyPaste.selectAll(false)
+        // nothing ticked but the module order (on, as desktop's box): the module order alone; with it off, nothing
+        assertEquals(HistorySelection(emptyList(), emptyList(), true), c.copyPaste.selectionOf(c.copyPaste.state.value.sheet!!))
+        c.copyPaste.toggleModuleOrder()
         assertEquals(null, c.copyPaste.selectionOf(c.copyPaste.state.value.sheet!!))
+        c.copyPaste.toggleModuleOrder()
         c.copyPaste.toggle(byOp["exposure"]!!.item.num)
         c.copyPaste.copySelected()
         val cb = c.copyPaste.state.value.clipboard
         assertNotNull(cb)
         assertTrue(cb!!.parts)
         assertEquals(listOf("exposure"), cb.items.filter { it.selected == true }.map { it.op })
+    }
+
+    /** Owner (10 Dec 2026): a selective copy of the module order alone; the paste moves modules, not the history. */
+    @Test fun moduleOrderAlone() = runBlocking<Unit> {
+        val (c, _) = TestSetup.controller(tmp.root)
+        c.instanceMove(InstanceKey("exposure", 0), up = true)
+        val order = { runBlocking { c.engineRead { e -> e.modules().sortedBy { it.iopOrder }.map { "${it.op}.${it.priority}" } } } }
+        val copied = order()
+        c.copyPaste.openCopySheet()
+        c.copyPaste.selectAll(false)
+        c.copyPaste.copySelected()
+        assertEquals("module order copied", c.state.value.message)
+        val cb = c.copyPaste.state.value.clipboard!!
+        assertTrue(cb.orderOnly)
+        c.openPhoto(1)
+        waitFor("photo 2 open") { c.state.value.info != null && c.state.value.index == 1 }
+        val before = order()
+        assertTrue("photo 2 starts in another order", before != copied)
+        val h0 = c.state.value.history
+        c.copyPaste.openPasteSheet()
+        val sheet = c.copyPaste.state.value.sheet!!
+        assertTrue(sheet.orderOnly)
+        assertTrue("paste is offered with no item", sheet.canRun)
+        c.copyPaste.closeSheetAndPaste(PasteMode.APPEND)
+        waitFor("pasted") { order() == copied }
+        assertEquals("the history is left alone", h0.items, c.state.value.history.items)
+        c.undo()
+        assertEquals(before, order())
     }
 
     @Test fun pasteModeIsRemembered() = runBlocking<Unit> {
