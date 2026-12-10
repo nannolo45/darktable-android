@@ -128,7 +128,7 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
         Column(Modifier.fillMaxSize()) {
             PhoneTopBar(controller, s, onBack, onDone, menu)
             PhotoView(controller, s, DtTheme.space.s2, twoFingerUndo = true, Modifier.fillMaxWidth().height(shown.coerceIn(minH, maxH)))
-            Box(split.semantics { contentDescription = "drag up or down to resize the photo" }) { InfoLine(s) }
+            Box(split.semantics { contentDescription = "drag up or down to resize the photo" }) { InfoLine(s, controller.showPickedValues) }
             // brief P3a deliverable 4: rotation and straighten while the crop tool is open
             CropRotationRow(controller, s)
             LastEditLine(s)
@@ -334,7 +334,7 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
                 Notices(s)
                 PhotoView(controller, s, DtTheme.space.s4, twoFingerUndo = false, Modifier.weight(1f).fillMaxWidth())
                 CropRotationRow(controller, s) // brief P3a deliverable 4
-                if (s.picker != null) InfoLine(s) // brief P3c deliverable 4: the picked values under the photo
+                if (pickerLine(s, controller.showPickedValues)) InfoLine(s, controller.showPickedValues) // brief P3c deliverable 4: the picked values under the photo
                 if (s.filmstrip) Filmstrip(controller, s, DtTheme.sizes.filmstripTablet, DtTheme.sizes.thumbTabletWidth, DtTheme.sizes.thumbTabletHeight, centered = true)
             }
             VerticalDivider(Modifier.fillMaxHeight())

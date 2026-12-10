@@ -1151,10 +1151,17 @@ fun exifLine(e: Exif, withCamera: Boolean = true): String {
 
 fun cameraName(e: Exif) = listOf(e.maker, e.model).filter { it.isNotBlank() }.joinToString(" ")
 
+/**
+ * Whether the line under the photo speaks for the armed picker: with "show picked colour values" on (settings), or to
+ * say the selection is outside the picture. Off, the picked values are not shown (desktop shows them only in its
+ * global colour picker module); the module's own picker still works.
+ */
+fun pickerLine(s: DarkroomState, showValues: Boolean): Boolean = s.picker?.let { showValues || it.outside } == true
+
 @Composable
-fun InfoLine(s: DarkroomState) {
+fun InfoLine(s: DarkroomState, showValues: Boolean) {
     // brief P3c deliverable 4: with a picker armed, the picked values (one line, or mean, min and max for an area)
-    s.picker?.let { p ->
+    s.picker?.takeIf { pickerLine(s, showValues) }?.let { p ->
         androidx.compose.foundation.layout.Column(
             Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.infoLine).semantics { contentDescription = "picked values" },
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,

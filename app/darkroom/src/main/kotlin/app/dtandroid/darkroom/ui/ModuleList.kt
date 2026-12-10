@@ -293,9 +293,12 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
                 .semantics { contentDescription = full; stateDescription = if (open) "expanded" else "collapsed" },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DtText(Dt10n.tr(m.name), DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim, Modifier.weight(1f, fill = false))
-            if (m.instanceName.isNotEmpty()) {
-                DtText(m.instanceName, DtTheme.type.moduleName, c.textDim, Modifier.padding(start = DtTheme.space.s2))
+            // owner (10 Dec 2026): the module's name is never squeezed by its label; the label takes what is left and is
+            // shortened at its end (desktop's header: "name • label", the label ellipsized)
+            DtText(Dt10n.tr(m.name), DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim)
+            val label = instanceLabel(m.instanceName)
+            if (label.isNotEmpty()) {
+                DtText("• $label", DtTheme.type.moduleName, c.textDim, Modifier.padding(start = DtTheme.space.s2).weight(1f, fill = false))
             }
         }
         // brief P3d: the module has a mask (also when closed); a tap opens the masks tab
@@ -317,7 +320,14 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
 private const val CHEVRON_OPEN = 180f
 private const val CHEVRON_CLOSED = -90f
 
-fun fullName(m: ModuleInstance) = if (m.instanceName.isEmpty()) Dt10n.tr(m.name) else "${Dt10n.tr(m.name)} ${m.instanceName}"
+fun fullName(m: ModuleInstance) = instanceLabel(m.instanceName).let { if (it.isEmpty()) Dt10n.tr(m.name) else "${Dt10n.tr(m.name)} $it" }
+
+/**
+ * A module instance's label as desktop shows it (develop/imageop.c `_iop_panel_name`): none for an empty name or "0";
+ * else the name through `dt_util_localize_segmented_name`, so a preset darktable applied by itself (stored
+ * "_builtin_scene-referred default") reads "scene-referred default", translated. A name the user typed stays as is.
+ */
+fun instanceLabel(name: String): String = if (name.isEmpty() || name == "0") "" else app.dtandroid.darkroom.DtNames.display(name)
 
 /** What the instances menu offers for a module (ui-spec.md 2), shared by the sheet and the inline menu. */
 data class MenuItem(val label: String, val enabled: Boolean, val run: () -> Unit)

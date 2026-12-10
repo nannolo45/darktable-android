@@ -40,6 +40,7 @@ import app.dtandroid.darkroom.ui.CropRotationRow
 import app.dtandroid.darkroom.ui.Filmstrip
 import app.dtandroid.darkroom.ui.ImportFiles
 import app.dtandroid.darkroom.ui.InfoLine
+import app.dtandroid.darkroom.ui.pickerLine
 import app.dtandroid.darkroom.ui.LastEditLine
 import app.dtandroid.darkroom.ui.LocalSliderDrag
 import app.dtandroid.darkroom.ui.Notices
@@ -201,7 +202,7 @@ private fun UnderPhoto(controller: DarkroomController, s: DarkroomState, strip: 
     // brief P3a deliverable 4: rotation and straighten while the crop tool is open
     CropRotationRow(controller, s)
     // the crop size or the picked values while those tools are open
-    if (s.cropTool != null || s.picker != null) InfoLine(s)
+    if (s.cropTool != null || pickerLine(s, controller.showPickedValues)) InfoLine(s, controller.showPickedValues)
 }
 
 /** The photo, fitted on black, the top bar over it, and the pill while a slider is dragged. */

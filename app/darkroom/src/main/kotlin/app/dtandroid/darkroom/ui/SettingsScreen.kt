@@ -598,6 +598,10 @@ private fun WorkflowSection(ui: SettingsUi, a: SettingsActions, choose: (Setting
     DtSection(stringResource(R.string.settings_new_edits), stringResource(R.string.settings_workflow_note)) {
         ChoiceRow(stringResource(R.string.lay_workflow_title), ui.prefs.workflow, all, all.indexOf(ui.prefs.workflow), choose) { i -> a.onWorkflow(all[i]) }
     }
+    // owner (10 Dec 2026): the picked values under the photo are off unless asked for (desktop: its global colour picker module)
+    DtSection(stringResource(R.string.settings_picker), stringResource(R.string.settings_picker_values_note)) {
+        DtSwitchRow(stringResource(R.string.settings_picker_values), ui.prefs.pickerValues, { a.onPrefs { it.copy(pickerValues = !it.pickerValues) } })
+    }
 }
 
 // ------------------------------------------------------------------ brief P11e: search
@@ -689,6 +693,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
 
     val ed = SettingsCategory.EDITING
     add(s(R.string.lay_workflow_title), s(R.string.settings_new_edits), ed, keywords = s(R.string.settings_workflow_keywords))
+    add(s(R.string.settings_picker_values), s(R.string.settings_picker), ed, keywords = "rgb lab")
     add(s(R.string.proc_gpu), s(R.string.proc_gpu), ed, keywords = "gpu opencl")
     add(s(R.string.proc_memory), s(R.string.proc_memory), ed, keywords = "ram")
     val st = s(R.string.group_styles)

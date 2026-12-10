@@ -172,6 +172,21 @@ class P3cPickerTest {
         c.toggleExpanded(exposure)
         assertNull(c.state.value.picker)
         arm(c, exposure, 5)
+        // owner (10 Dec 2026): the history tab hides the module: disarmed; the quick access panel keeps it
+        c.setView(BottomView.HISTORY)
+        assertNull(c.state.value.picker)
+        c.setView(BottomView.MODULES)
+        arm(c, exposure, 5)
+        c.selectGroup(GroupTab.Quick)
+        assertNotNull(c.state.value.picker)
+        c.selectGroup(GroupTab.AllModules)
+        if (c.state.value.layout.showSearch) {
+            if (c.state.value.picker == null) arm(c, exposure, 5)
+            c.setSearch("no module is called this")
+            assertNull("searched out of sight: disarmed", c.state.value.picker)
+            c.setSearch("")
+        }
+        if (c.state.value.picker == null) arm(c, exposure, 5)
         // another photo: disarmed
         c.openPhoto(1)
         assertNull(c.state.value.picker)

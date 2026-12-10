@@ -19,6 +19,7 @@ import app.dtandroid.darkroom.CopyPaste
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.engine.api.PasteMode
+import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.theme.DtTheme
 
 /*
@@ -35,12 +36,13 @@ fun ColumnScope.CopyPasteItems(controller: DarkroomController, s: DarkroomState,
     val writable = s.info != null && s.readOnlyReason == null
     val has = cp.clipboard != null
     val p = controller.copyPaste
-    SheetItem(stringResource(R.string.cp_copy_history), enabled = writable) { onDone(); controller.launch { p.copy() } }
-    SheetItem(stringResource(R.string.cp_sel_copy_dots), enabled = writable) { onDone(); controller.launch { p.openCopySheet() } }
-    SheetItem(stringResource(R.string.cp_paste_history), enabled = writable && has) { onDone(); controller.launch { p.paste() } }
-    SheetItem(stringResource(R.string.cp_sel_paste_dots), enabled = writable && has) { onDone(); controller.launch { p.openPasteSheet() } }
-    SheetItem(stringResource(R.string.cp_paste_onto_dots), enabled = has && s.series.items.size > 1 && cp.job?.running != true) { onDone(); p.choosePhotos() }
-    SheetItem(stringResource(R.string.cp_paste_mode, cp.mode.json), enabled = true) {
+    SheetItem(stringResource(R.string.cp_copy_history), enabled = writable, icon = DtIcon.Copy) { onDone(); controller.launch { p.copy() } }
+    SheetItem(stringResource(R.string.cp_sel_copy_dots), enabled = writable, icon = DtIcon.CopySelective) { onDone(); controller.launch { p.openCopySheet() } }
+    SheetItem(stringResource(R.string.cp_paste_history), enabled = writable && has, icon = DtIcon.Paste) { onDone(); controller.launch { p.paste() } }
+    SheetItem(stringResource(R.string.cp_sel_paste_dots), enabled = writable && has, icon = DtIcon.PasteSelective) { onDone(); controller.launch { p.openPasteSheet() } }
+    SheetItem(stringResource(R.string.cp_paste_onto_dots), enabled = has && s.series.items.size > 1 && cp.job?.running != true, icon = DtIcon.PasteOnto) { onDone(); p.choosePhotos() }
+    SheetItem(stringResource(R.string.cp_paste_mode, cp.mode.json), enabled = true,
+        icon = if (cp.mode == PasteMode.APPEND) DtIcon.Add else DtIcon.Edit) {
         p.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND)
     }
 }

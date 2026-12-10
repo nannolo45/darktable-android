@@ -47,6 +47,7 @@ import app.dtandroid.darkroom.ui.l1.L1FileMenuOverlay
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.HostAction
+import app.dtandroid.darkroom.HostKind
 import app.dtandroid.darkroom.Overlay
 import app.dtandroid.schema.Binding
 import app.dtandroid.schema.Control
@@ -133,11 +134,21 @@ fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, destru
             // owner (9 Dec): an optional icon before the label (the collection properties)
             if (icon == null) DtText(label, DtTheme.type.body, tint)
             else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-                DtIconImage(icon, null, if (selected) tint else c.textMuted, DtTheme.sizes.icon)
+                DtIconImage(icon, null, if (selected || !enabled) tint else c.textMuted, DtTheme.sizes.icon)
                 DtText(label, DtTheme.type.body, tint)
             }
         }
     }
+}
+
+/** owner (10 Dec 2026): the icon of a host entry of the photo menu, as the l1 file menu draws it. */
+fun hostIcon(kind: HostKind): DtIcon = when (kind) {
+    HostKind.SYNC -> DtIcon.Sync
+    HostKind.OPEN_IN_LPL -> DtIcon.PhotoLibrary
+    HostKind.SHARE -> DtIcon.Share
+    HostKind.JPEG_FILE -> DtIcon.SaveFile
+    HostKind.SAVE_XMP -> DtIcon.Sidecar
+    HostKind.OTHER -> DtIcon.More
 }
 
 /** Whatever overlay the state asks for. On tablets the instances menu is inline in the list instead. */
@@ -278,23 +289,23 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
         Overlay.HostMenu -> if (!tablet && DtTheme.l1.layout) L1FileMenuOverlay(controller, s, actions)
         else Sheet(s.current?.fileName ?: "photo", close, maxW) {
             // brief P3b: the styles, as desktop's quick styles button in the darkroom
-            SheetItem(AppText.t("styles…"), enabled = s.info != null) { controller.setOverlay(Overlay.Styles) }
+            SheetItem(AppText.t("styles…"), enabled = s.info != null, icon = DtIcon.Styles) { controller.setOverlay(Overlay.Styles) }
             // brief P3g: the export screen (darktable's export module, with progress)
-            SheetItem(AppText.t("export…"), enabled = s.info != null) { controller.setOverlay(Overlay.Export) }
+            SheetItem(AppText.t("export…"), enabled = s.info != null, icon = DtIcon.Export) { controller.setOverlay(Overlay.Export) }
             // brief P3j: copy and paste of the history (l1 has them in its `more` tool)
             if (tablet || !DtTheme.l1.layout) CopyPasteItems(controller, s) { controller.setOverlay(null) }
             // owner, 9 Dec 2026: the unedited picture, here instead of a "before" button on the top bar (darktable has none;
             // the snapshots in the history tab compare side by side)
             if (tablet || !DtTheme.l1.layout) {
-                SheetItem(AppText.t(if (s.before) "show the edit" else "show original"), enabled = s.info != null, selected = s.before) {
+                SheetItem(AppText.t(if (s.before) "show the edit" else "show original"), enabled = s.info != null, selected = s.before, icon = DtIcon.Compare) {
                     controller.setOverlay(null); controller.launch { setBefore(!s.before) }
                 }
             }
             // brief P3f: the l1 skin has no versions chip: its "more" opens the same sheet as "duplicate"
             if (!tablet && DtTheme.l1.layout && s.versionsAvailable) {
-                SheetItem(AppText.t("duplicate…"), enabled = s.info != null) { controller.launch { openVersions() } }
+                SheetItem(AppText.t("duplicate…"), enabled = s.info != null, icon = DtIcon.Duplicate) { controller.launch { openVersions() } }
             }
-            for (a in actions) SheetItem(a.label, a.enabled) { controller.setOverlay(null); a.run() }
+            for (a in actions) SheetItem(a.label, a.enabled, icon = hostIcon(a.kind)) { controller.setOverlay(null); a.run() }
         }
         is Overlay.Rename -> {
             val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority } ?: return

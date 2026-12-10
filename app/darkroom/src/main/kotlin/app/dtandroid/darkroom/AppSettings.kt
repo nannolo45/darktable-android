@@ -59,6 +59,11 @@ data class AppPrefs(
     val workflow: String = app.dtandroid.engine.api.PixelWorkflow.DEFAULT,
     /** brief P11g: settings › look › the lighttable's selection bar: its buttons and their order */
     val selectionBar: SelectionBar = SelectionBar(),
+    /**
+     * Settings › darkroom & processing: the picked colour's values (mean, min, max in RGB and Lab) under the photo while a
+     * module's colour picker is on. Off by default: desktop shows them only in its separate global colour picker module.
+     */
+    val pickerValues: Boolean = false,
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -151,6 +156,7 @@ class AppSettings(private val file: File?) {
             longPress = LongPressAction.fromKey(str("lighttable_long_press")),
             aiEnabled = bool("ai_enabled", false),
             aiMobileData = bool("ai_mobile_data", false),
+            pickerValues = bool("picker_values", false),
             language = AppLanguage.fromKey(str("language")),
             selectionBar = SelectionBar.fromStored((o["selection_bar"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }),
             workflow = str("pixel_workflow")?.takeIf { it in app.dtandroid.engine.api.PixelWorkflow.values } ?: app.dtandroid.engine.api.PixelWorkflow.DEFAULT,
@@ -194,6 +200,7 @@ class AppSettings(private val file: File?) {
                 put("lighttable_long_press", v.longPress.key)
                 put("ai_enabled", v.aiEnabled)
                 put("ai_mobile_data", v.aiMobileData)
+                put("picker_values", v.pickerValues)
                 put("language", v.language.key)
                 put("pixel_workflow", v.workflow)
                 put("selection_bar", kotlinx.serialization.json.JsonArray(v.selectionBar.stored().map { JsonPrimitive(it) }))
