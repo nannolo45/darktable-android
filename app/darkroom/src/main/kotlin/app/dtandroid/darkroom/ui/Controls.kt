@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.FlipAuto
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -127,9 +128,14 @@ fun ModulePanel(ctx: PanelContext, modifier: Modifier = Modifier) {
 
 @Composable
 private fun Controls(controls: List<Control>, ctx: PanelContext) {
-    for (c in controls) {
+    for ((i, c) in controls.withIndex()) {
         // brief P3e-b: what the band editor replaces (its notebook, colour zones' own lists) is not built here
         if (!Rules.isVisible(ctx.module, c, ctx.inputs) || BandHost.hides(ctx.module, c)) continue
+        // P12c: spektrafilm's section heading with desktop's "reset only this section" button
+        if (c is Control.Group && SectionReset.isHeading(c, ctx)) {
+            SectionReset.Heading(c, SectionReset.following(controls, i), ctx)
+            continue
+        }
         ControlView(c, ctx)
         // brief P2j: a control that waits for a later tool says so in one line (brief P6f: not under a slider the app now drives)
         // (brief P6h: nor under the colour checker's hand-built section)
@@ -195,7 +201,7 @@ private fun ControlBody(c: Control, ctx: PanelContext) {
             Controls(c.pages.filter { it.id == want }, ctx)
         } else Controls(c.pages, ctx)
         is Control.Page -> Controls(c.children, ctx)
-        is Control.Group -> Controls(c.children, ctx)
+        is Control.Group -> if (WhiteBalanceButtons.isRow(c, ctx)) WhiteBalanceButtons.Row(c, ctx) else Controls(c.children, ctx)
         is Control.Label -> if (!c.label.isNullOrBlank()) {
             DtText(c.label!!.trim(), DtTheme.type.subheading, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 3)
         }
@@ -581,6 +587,8 @@ private fun Collapsible(c: Control.Collapsible, ctx: PanelContext) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtText(c.label ?: "", DtTheme.type.label, DtTheme.colors.textStrong, Modifier.weight(1f))
+        // P12c: spektrafilm's collapsible sections carry desktop's "reset only this section" in their header too
+        if (SectionReset.module(ctx)) SectionReset.Button(c.label ?: "", SectionReset.leaves(c.children), ctx)
         DtIconImage(DtIcon.ChevronDown, null, DtTheme.colors.textMuted, DtTheme.sizes.icon,
             Modifier.rotate(if (open) HALF_TURN else NO_TURN))
     }
@@ -681,5 +689,95 @@ private fun PickerButtonRow(c: Control.Unsupported, ctx: PanelContext) {
     Row(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically) {
         DtText(text, DtTheme.type.label, if (enabled) DtTheme.colors.text else DtTheme.colors.textDisabled, Modifier.weight(1f), maxLines = 2)
         PickerButton(ctx, c.id)
+    }
+}
+
+/**
+ * P12c: white balance's row of desktop buttons (temperature.c gui_init: "as shot" dtgtk_cairo_paint_camera, the "from
+ * image area" picker, "user modified" dtgtk_cairo_paint_masks_drawn, "camera reference" dtgtk_cairo_paint_bulb). Each
+ * chooses that entry of the settings list (the same module action, one history item); the one in use is shown on, and
+ * one the list greys out ("user modified" with no remembered values) is greyed out here too.
+ */
+internal object WhiteBalanceButtons {
+    private const val SETTINGS = "settings/settings"
+    private val BUTTONS = listOf(
+        Triple("settings/as shot", "as shot", DtIcon.Camera),
+        Triple("settings/user modified", "user modified", DtIcon.MaskModeDrawn),
+        Triple("settings/camera reference", "camera reference", DtIcon.Bulb),
+    )
+
+    fun isRow(c: Control.Group, ctx: PanelContext): Boolean =
+        ctx.module.op == "temperature" && c.children.any { ctx.module.actionPaths[it.id] == BUTTONS[0].first }
+
+    @Composable
+    fun Row(c: Control.Group, ctx: PanelContext) {
+        val listId = ctx.module.actionPaths.entries.firstOrNull { it.value == SETTINGS }?.key
+        val model = listId?.let { ctx.module.actionLists[it] }
+        val entries = model?.entries(ctx.state.actionLists[ctx.key to listId]) ?: emptyList()
+        val cur = model?.currentIndex(entries) ?: -1
+        val picker = c.children.firstOrNull { it.id in ctx.module.pickerMarks }
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.sliderRow).padding(vertical = DtTheme.space.hair),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+        ) {
+            for ((i, b) in BUTTONS.withIndex()) {
+                val index = entries.indexOfFirst { (it["name"] as? kotlinx.serialization.json.JsonPrimitive)?.content == b.second }
+                val e = entries.getOrNull(index)
+                val enabled = !ctx.readOnly && e != null && model?.isEnabled(e) == true
+                DtTextButton(AppText.t(b.second), { ctx.controller.launch { chooseActionList(ctx.key, listId!!, index) } },
+                    Modifier.weight(1f).semantics { contentDescription = "white balance ${b.second}" },
+                    selected = index >= 0 && index == cur, enabled = enabled, compact = true, icon = b.third)
+                // desktop's order: as shot, the picker, user modified, camera reference
+                if (i == 0 && picker != null) PickerButton(ctx, picker.id)
+            }
+        }
+    }
+}
+
+/**
+ * P12c: spektrafilm's "reset only this section" (spektrafilm.c _section_add, _section_reset_clicked): a fixed section's
+ * heading row (its label and the reset button, desktop's dtgtk_cairo_paint_reset) resets the controls under it up to
+ * the next section; a collapsible section's header resets what it holds.
+ */
+internal object SectionReset {
+    private const val TOOLTIP = "reset only this section"
+
+    fun module(ctx: PanelContext) = ctx.module.op == "spektrafilm"
+
+    fun isHeading(c: Control.Group, ctx: PanelContext): Boolean =
+        module(ctx) && c.children.any { it is Control.Section } && c.children.any { it is Control.Unsupported && it.tooltip == TOOLTIP }
+
+    /** The controls a fixed section holds: those after its heading, up to the next section. */
+    fun following(controls: List<Control>, heading: Int): List<Control> {
+        val out = ArrayList<Control>()
+        for (c in controls.drop(heading + 1)) {
+            if (c is Control.Collapsible || (c is Control.Group && c.children.any { it is Control.Section })) break
+            out += c
+        }
+        return leaves(out)
+    }
+
+    fun leaves(cs: List<Control>): List<Control> = cs.flatMap { c ->
+        when (c) {
+            is Control.Group -> leaves(c.children)
+            is Control.Collapsible -> leaves(c.children)
+            is Control.Slider, is Control.Toggle, is Control.ComboBox -> listOf(c)
+            else -> emptyList()
+        }
+    }
+
+    @Composable
+    fun Heading(c: Control.Group, targets: List<Control>, ctx: PanelContext) {
+        val label = c.children.firstOrNull { it is Control.Section }?.label ?: ""
+        Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically) {
+            DtText(label, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.weight(1f))
+            Button(label, targets, ctx)
+        }
+    }
+
+    @Composable
+    fun Button(label: String, targets: List<Control>, ctx: PanelContext) {
+        DtIconButton(DtIcon.Reset, AppText.t("reset this section") + ": " + label, DtTheme.colors.textMuted,
+            onClick = { ctx.controller.launch { resetControls(ctx.key, targets) } }, enabled = !ctx.readOnly && targets.isNotEmpty())
     }
 }

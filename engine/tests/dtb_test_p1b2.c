@@ -1007,6 +1007,20 @@ static int cmd_maskshow(const char *raw, const char *xmp, const char *outdir)
   CHECK(in[2] + 20 < in[0] && in[2] + 20 < in[1], "exposure: inside the mask is not yellow");
   CHECK(abs(out[0] - out[1]) <= 3 && abs(out[1] - out[2]) <= 3, "exposure: outside the mask is not grey");
   free(ex);
+  // P12c: a module that reads its interface data when darktable has a GUI (toneequal.c process: g->mask_display
+  // under dev->gui_attached) runs as in an export while a mask is shown, its own mask included
+  MUST(dtb_set_enabled("toneequal", 0, 1));
+  uint8_t *te = preview_ex("{\"show_mask\":{\"op\":\"exposure\",\"priority\":0}}", &we, &he);
+  px_at(te, we, cx, cy, in);
+  fprintf(stdout, "RESULT with tone equalizer on, exposure's mask shown: inside %d %d %d\n", in[0], in[1], in[2]);
+  CHECK(in[2] + 20 < in[0] && in[2] + 20 < in[1], "tone equalizer on: inside the mask is not yellow");
+  free(te);
+  MUST(dtb_blend_set("toneequal", 0, "{\"masks\":\"uniform\"}"));
+  te = preview_ex("{\"show_mask\":{\"op\":\"toneequal\",\"priority\":0}}", &we, &he);
+  px_at(te, we, fx, fy, out);
+  fprintf(stdout, "RESULT tone equalizer's own uniform mask shown: %d %d %d\n", out[0], out[1], out[2]);
+  CHECK(out[2] + 20 < out[0] && out[2] + 20 < out[1], "tone equalizer's uniform mask is not yellow");
+  free(te);
   free(plain);
   free(shown);
   free(again);

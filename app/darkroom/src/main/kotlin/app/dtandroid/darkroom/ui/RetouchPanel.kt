@@ -155,6 +155,15 @@ fun RetouchPanel(ctx: PanelContext) {
             DtTheme.type.small, c.textMuted, maxLines = 2)
         MaskSlider(scalesSlider, bar.num.toDouble(), !ro, live = false) { v -> scope.launch { rt.setScales(num = Math.round(v).toInt()) } }
         MaskSlider(mergeSlider, bar.merge.toDouble(), !ro && bar.num > 0, live = false) { v -> scope.launch { rt.setScales(merge = Math.round(v).toInt()) } }
+        // P12c: desktop's "cut shapes from current scale" and "paste cut shapes to current scale" (retouch.c)
+        Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
+            DtTextButton(AppText.t("cut shapes"), { rt.toggleCut() }, Modifier.weight(1f)
+                .semantics { contentDescription = "cut shapes from current scale"; stateDescription = if (u.cutScale != null) "on" else "off" },
+                selected = u.cutScale != null, enabled = !ro, compact = true, icon = DtIcon.CutForms)
+            DtTextButton(AppText.t("paste shapes"), { scope.launch { rt.pasteCut() } }, Modifier.weight(1f)
+                .semantics { contentDescription = "paste cut shapes to current scale" },
+                enabled = !ro && u.cutScale != null, compact = true, icon = DtIcon.PasteForms)
+        }
     }
 
     Section(AppText.t("shapes"))

@@ -46,7 +46,7 @@ Brief: the brief (`docs/briefs/`) that introduced it.
 | C21 | blend | dtb_test_p1b2.c | P1b2 | blending |
 | C22 | masks | dtb_test_p1b2.c | P1b2 | drawn masks |
 | C23 | masks_desktop | dtb_test_p1b2.c | P1b2 | masks against desktop darktable |
-| C24 | maskshow | dtb_test_p1b2.c | P1b2 | mask display overlay (P12: uniform and shapeless drawn masks all yellow, off refused) |
+| C24 | maskshow | dtb_test_p1b2.c | P1b2 | mask display overlay (P12: uniform and shapeless drawn masks all yellow, off refused; P12c: with tone equalizer on, and its own mask) |
 | C25 | dtb_pickref (tool) | dtb_pickref.c, pickref_*.c | P3c | picker actions against darktable's callbacks |
 | C26 | masktree | dtb_test_p3d.c | P3d | mask tree |
 | C27 | exportprog | dtb_test_p3g.c | P3g | export progress and cancel |

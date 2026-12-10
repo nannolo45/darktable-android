@@ -115,6 +115,8 @@ data class RetouchUi(
     val focus: RetouchFocus? = null,
     /** brief P6h: two fingers turning the selected ellipse: its id, the fingers' turn on the screen and the rotation */
     val spin: RetouchSpin? = null,
+    /** P12c: desktop's "cut shapes from current scale": the scale whose shapes "paste" moves (null: nothing cut) */
+    val cutScale: Int? = null,
 ) {
     val selectedShape: RetouchShape? get() = selected?.let { id -> st?.shapes?.firstOrNull { it.id == id } }
     val wavelet: Boolean get() = (st?.numScales ?: 0) > 0
@@ -466,6 +468,26 @@ class Retouch internal constructor(private val c: DarkroomController) {
                 if (next.merge != now.merge) put("merge_from_scale", JsonPrimitive(next.merge))
             })
         }
+    }
+
+    /**
+     * P12c: desktop's "cut shapes from current scale" (retouch.c rt_copypaste_scale_callback): on, the current scale
+     * is remembered; off again, nothing.
+     */
+    fun toggleCut() = _state.update { u -> u.copy(cutScale = if (u.cutScale != null) null else u.st?.currScale) }
+
+    /**
+     * P12c: desktop's "paste cut shapes to current scale" (rt_paste_forms_from_scale): the shapes of the cut scale
+     * move to the current scale, one history item; the cut ends.
+     */
+    suspend fun pasteCut() {
+        val from = _state.value.cutScale ?: return
+        val st = _state.value.st ?: return
+        _state.update { it.copy(cutScale = null) }
+        val to = st.currScale
+        val moved = st.shapes.filter { it.scale == from }
+        if (from == to || from < 0 || to < 0 || moved.isEmpty()) return
+        change { e, k -> e.paramsSet(k.op, k.priority, moved.associate { "rt_forms[${it.index}].scale" to JsonPrimitive(to) }) }
     }
 
     // ------------------------------------------------------------------ P6h item 2: two fingers turn the shape

@@ -106,7 +106,8 @@ private fun LensChooserRow(
                     .semantics { contentDescription = label },
                 contentAlignment = Alignment.CenterStart,
             ) { DtText(title, DtTheme.type.body, if (hint != null) c.text else c.textStrong, maxLines = 2) }
-            DtTextButton(findLabel, onFind, compact = true, enabled = !readOnly)
+            // P12c: desktop's find buttons carry a down arrow (dtgtk_cairo_paint_solid_arrow, CPF_DIRECTION_DOWN)
+            DtTextButton(findLabel, onFind, compact = true, enabled = !readOnly, icon = DtIcon.SolidArrowDown)
         }
         if (hint != null) DtText(hint, DtTheme.type.small, c.textMuted, maxLines = 3)
         for (d in details) DtText(d, DtTheme.type.small, c.textMuted, maxLines = 2)

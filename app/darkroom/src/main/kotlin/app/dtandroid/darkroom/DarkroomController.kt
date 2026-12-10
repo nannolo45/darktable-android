@@ -880,6 +880,31 @@ class DarkroomController(
         engine.historySeal()
     }
 
+    /**
+     * P12c: spektrafilm's "reset only this section" (spektrafilm.c _section_reset_clicked): every slider, list and
+     * switch of the section back to its default, switches last as desktop does; one history step (desktop makes one
+     * undo step of it).
+     */
+    suspend fun resetControls(key: InstanceKey, controls: List<app.dtandroid.schema.Control>) = change {
+        val ms = schema.modules[key.op] ?: throw EngineException(EngineError.STATE, "no such module")
+        val ordered = controls.filter { it !is app.dtandroid.schema.Control.Toggle } + controls.filterIsInstance<app.dtandroid.schema.Control.Toggle>()
+        for (c in ordered) when (c) {
+            is app.dtandroid.schema.Control.Slider -> if (c.binding is Binding.Param || c.binding == Binding.Computed) writeBinding(key, c.binding, c.default, c.integer, c.id)
+            is app.dtandroid.schema.Control.Toggle -> (c.binding as? Binding.Param)?.let { engine.paramSet(key.op, key.priority, it.path, JsonPrimitive(c.default)) }
+            is app.dtandroid.schema.Control.ComboBox -> (c.binding as? Binding.Param)?.let { b ->
+                val e = c.entries.getOrNull(c.defaultPos) ?: return@let
+                val v: JsonPrimitive? = when (c.paramType) {
+                    "enum" -> ms.params[b.path]?.enumValues?.entries?.firstOrNull { it.value == e.value }?.key?.let { JsonPrimitive(it) }
+                    "bool" -> JsonPrimitive(e.value != 0)
+                    else -> JsonPrimitive(e.value)
+                }
+                if (v != null) engine.paramSet(key.op, key.priority, b.path, v)
+            }
+            else -> {}
+        }
+        engine.historySeal()
+    }
+
     /** Brief P6e: several parameters as one history step (a colour's three floats). */
     suspend fun setParams(key: InstanceKey, values: Map<String, JsonPrimitive>) = change {
         engine.paramsSet(key.op, key.priority, values)
