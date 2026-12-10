@@ -301,35 +301,65 @@ static int cmd_copypaste(const char *raw, const char *xmp, const char *outdir)
   MUST(dtb_close());
 
   // 4b. the module order alone (owner, 10 Dec 2026; desktop's selective copy with only "module order" ticked):
-  // A with exposure.0 moved one step later, past X; on C the paste puts exposure.0 after X too, leaves C's history
-  // as it was, and one undo takes it back
+  // on A a module M with one instance is moved one step later, past X (one instance too: the paste keeps the target's
+  // multi-instances where they are, as upstream's merge); on C the paste puts M after X too, leaves C's history as it
+  // was, and one undo takes it back
   MUST(dtb_open(raw, path_join(outdir, "p3j_a.xmp")));
   {
-    // X: the module exposure.0 moves past, the next one in the pipeline that is not hidden (instance_move skips those)
+    gchar *mop = NULL, *x = NULL;
     JsonNode *m = get_modules();
-    const gint64 a0 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
-    gchar *x = NULL;
-    gint64 best = G_MAXINT64;
     JsonArray *ma = json_node_get_array(m);
+    // the modules that are shown and have one instance, in pipeline order
+    GPtrArray *single = g_ptr_array_new_with_free_func(g_free);
+    GArray *orders = g_array_new(FALSE, FALSE, sizeof(gint64));
     for(guint i = 0; i < json_array_get_length(ma); i++)
     {
       JsonObject *o = json_array_get_object_element(ma, i);
+      const char *op = json_object_get_string_member(o, "op");
+      if(json_object_get_boolean_member(o, "hidden")) continue;
+      int n = 0;
+      for(guint k = 0; k < json_array_get_length(ma); k++)
+        n += !strcmp(json_object_get_string_member(json_array_get_object_element(ma, k), "op"), op);
+      if(n != 1) continue;
       const gint64 io = json_object_get_int_member(o, "iop_order");
-      if(io > a0 && io < best && !json_object_get_boolean_member(o, "hidden"))
-      {
-        best = io;
-        g_free(x);
-        x = json_object_get_int_member(o, "priority") == 0 ? g_strdup(json_object_get_string_member(o, "op")) : NULL;
-      }
+      guint at = 0;
+      while(at < orders->len && g_array_index(orders, gint64, at) < io) at++;
+      g_array_insert_val(orders, at, io);
+      g_ptr_array_insert(single, at, g_strdup(op));
     }
     json_node_unref(m);
-    MUST(dtb_instance_move("exposure", 0, 1));
-    m = get_modules();
-    const gint64 a1 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
-    const gint64 ax = x && find_mod(m, x, 0) ? json_object_get_int_member(find_mod(m, x, 0), "iop_order") : -1;
-    json_node_unref(m);
-    CHECK(x != NULL && a1 > ax, "exposure.0 did not move past %s (%ld -> %ld, %s at %ld)", x ? x : "(none)", (long)a0, (long)a1,
-          x ? x : "-", (long)ax);
+    // the first M whose next shown module is X (both single) and that the pipeline rules let move past it
+    for(guint i = 0; i + 1 < single->len && !mop; i++)
+    {
+      const char *a = g_ptr_array_index(single, i), *b = g_ptr_array_index(single, i + 1);
+      m = get_modules();
+      // nothing shown between them (else instance_move would pass that one instead)
+      gboolean adjacent = TRUE;
+      const gint64 oa = json_object_get_int_member(find_mod(m, a, 0), "iop_order");
+      const gint64 ob = json_object_get_int_member(find_mod(m, b, 0), "iop_order");
+      for(guint k = 0; k < json_array_get_length(json_node_get_array(m)); k++)
+      {
+        JsonObject *o = json_array_get_object_element(json_node_get_array(m), k);
+        const gint64 io = json_object_get_int_member(o, "iop_order");
+        if(io > oa && io < ob && !json_object_get_boolean_member(o, "hidden")) adjacent = FALSE;
+      }
+      json_node_unref(m);
+      if(!adjacent || dtb_instance_move(a, 0, 1) != DTB_OK) continue;
+      mop = g_strdup(a);
+      x = g_strdup(b);
+    }
+    g_ptr_array_free(single, TRUE);
+    g_array_free(orders, TRUE);
+    CHECK(mop != NULL, "no module with one instance could move past the next one");
+    if(mop)
+    {
+      m = get_modules();
+      const gint64 am = json_object_get_int_member(find_mod(m, mop, 0), "iop_order");
+      const gint64 ax = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
+      json_node_unref(m);
+      fprintf(stdout, "RESULT order only: on A %s moved past %s (%ld > %ld)\n", mop, x, (long)am, (long)ax);
+      CHECK(am > ax, "%s did not move past %s on A", mop, x);
+    }
     EXPECT(dtb_history_copy("{\"items\": [], \"module_order\": false}"), DTB_E_ARG);
     MUST(dtb_history_copy("{\"items\": [], \"module_order\": true}"));
     MUST(dtb_history_clipboard(&j));
@@ -338,33 +368,34 @@ static int cmd_copypaste(const char *raw, const char *xmp, const char *outdir)
     dtb_free(j);
     MUST(dtb_close());
     MUST(dtb_open(c, cx));
-    if(x)
+    if(mop)
     {
       m = get_modules();
-      const gint64 c_e0 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
-      const gint64 c_x0 = find_mod(m, x, 0) ? json_object_get_int_member(find_mod(m, x, 0), "iop_order") : -1;
+      const gint64 c_e0 = json_object_get_int_member(find_mod(m, mop, 0), "iop_order");
+      const gint64 c_x0 = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
       json_node_unref(m);
       gchar *h0 = get_history_str();
       MUST(dtb_history_paste("{\"mode\": \"append\", \"items\": []}"));
       m = get_modules();
-      const gint64 c_e1 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
-      const gint64 c_x1 = find_mod(m, x, 0) ? json_object_get_int_member(find_mod(m, x, 0), "iop_order") : -1;
+      const gint64 c_e1 = json_object_get_int_member(find_mod(m, mop, 0), "iop_order");
+      const gint64 c_x1 = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
       json_node_unref(m);
       gchar *h1 = get_history_str();
-      fprintf(stdout, "RESULT order only on C: exposure %ld, %s %ld before; exposure %ld, %s %ld after\n", (long)c_e0, x,
-              (long)c_x0, (long)c_e1, x, (long)c_x1);
-      CHECK(c_x0 >= 0 && c_e0 < c_x0, "on C exposure.0 was not before %s before the paste", x);
-      CHECK(c_e1 > c_x1, "the module order alone did not put exposure.0 after %s on C", x);
+      fprintf(stdout, "RESULT order only on C: %s %ld, %s %ld before; %ld, %ld after\n", mop, (long)c_e0, x, (long)c_x0,
+              (long)c_e1, (long)c_x1);
+      CHECK(c_e0 < c_x0, "on C %s was not before %s before the paste", mop, x);
+      CHECK(c_e1 > c_x1, "the module order alone did not put %s after %s on C", mop, x);
       CHECK(!strcmp(h0, h1), "the module order alone changed C's history");
       MUST(dtb_undo());
       m = get_modules();
-      const gint64 c_e2 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+      const gint64 c_e2 = json_object_get_int_member(find_mod(m, mop, 0), "iop_order");
       const gint64 c_x2 = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
       json_node_unref(m);
-      fprintf(stdout, "RESULT order only on C after undo: exposure %ld, %s %ld\n", (long)c_e2, x, (long)c_x2);
+      fprintf(stdout, "RESULT order only on C after undo: %s %ld, %s %ld\n", mop, (long)c_e2, x, (long)c_x2);
       CHECK(c_e2 < c_x2, "undo did not take the module order back");
       g_free(h0); g_free(h1);
     }
+    g_free(mop);
     g_free(x);
   }
   MUST(dtb_close());
