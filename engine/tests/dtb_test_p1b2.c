@@ -919,6 +919,139 @@ static int cmd_masks_desktop(const char *raw, const char *xmp, const char *outdi
   return g_fail;
 }
 
+/* ---- C68: a module's own views (P12d, moduleview.c) ---- */
+
+/* mean absolute difference of two pictures of one size, over R, G and B */
+static double mv_diff(const uint8_t *a, const uint8_t *b, int w, int h)
+{
+  double d = 0.0;
+  for(size_t k = 0; k < (size_t)w * h; k++)
+    for(int c = 0; c < 3; c++) d += abs((int)a[4 * k + c] - (int)b[4 * k + c]);
+  return d / (3.0 * w * h);
+}
+
+/* share of the pixels with R, G and B within 3 of each other */
+static double mv_grey(const uint8_t *a, int w, int h)
+{
+  size_t n = 0;
+  for(size_t k = 0; k < (size_t)w * h; k++)
+  {
+    const int r = a[4 * k], g = a[4 * k + 1], b = a[4 * k + 2];
+    if(abs(r - g) <= 3 && abs(g - b) <= 3) n++;
+  }
+  return (double)n / ((double)w * h);
+}
+
+/* one view: render it, compare with the plain picture; grey: the view must be grey */
+static void mv_one(const char *outdir, const char *op, const char *view, gboolean grey)
+{
+  int w, h, wv, hv;
+  uint8_t *plain = preview_ex(NULL, &w, &h);
+  gchar *st0 = session_state(outdir, "moduleview-before.xmp");
+  gchar *opt = g_strdup_printf("{\"module_view\":{\"op\":\"%s\",\"priority\":0,\"view\":\"%s\"}}", op, view);
+  uint8_t *v = preview_ex(opt, &wv, &hv);
+  gchar *name = g_strdup_printf("moduleview_%s_%s.ppm", op, view);
+  for(char *c = name; *c; c++)
+    if(*c == ' ') *c = '_';
+  write_ppm(path_join(outdir, name), v, wv, hv);
+  const gboolean same = (w == wv && h == hv);
+  const double d = same ? mv_diff(plain, v, w, h) : -1.0, gr = mv_grey(v, wv, hv);
+  fprintf(stdout, "RESULT %s \"%s\": mean difference to the picture %.1f, grey pixels %.0f%%\n", op, view, d, 100.0 * gr);
+  CHECK(same, "%s %s: view size %dx%d, picture %dx%d", op, view, wv, hv, w, h);
+  CHECK(d > 2.0, "%s %s: the view looks like the picture (mean difference %.2f)", op, view, d);
+  if(grey) CHECK(gr > 0.98, "%s %s: the view is not grey (%.1f%% grey)", op, view, 100.0 * gr);
+  // the next plain render is the one from before
+  int w2, h2;
+  uint8_t *again = preview_ex(NULL, &w2, &h2);
+  CHECK(w2 == w && h2 == h && !memcmp(again, plain, (size_t)4 * w * h), "%s %s: plain preview after the view differs", op,
+        view);
+  // nothing of the session changed
+  gchar *st1 = session_state(outdir, "moduleview-after.xmp");
+  CHECK(!strcmp(st0, st1), "%s %s: the session changed", op, view);
+  g_free(st0);
+  g_free(st1);
+  free(again);
+  free(plain);
+  free(v);
+  g_free(opt);
+  g_free(name);
+}
+
+static int cmd_moduleview(const char *raw, const char *xmp, const char *outdir)
+{
+  MUST(dtb_open(raw, xmp));
+  uint8_t *b = NULL;
+  int w, h;
+  // refused: a module that is off, a view the module has not, a view of another module, with show_mask
+  EXPECT(dtb_render_preview_ex(512, "{\"module_view\":{\"op\":\"toneequal\",\"priority\":0,\"view\":\"mask\"}}", &b, &w, &h),
+         DTB_E_ARG);
+  MUST(dtb_set_enabled("toneequal", 0, 1));
+  EXPECT(dtb_render_preview_ex(512, "{\"module_view\":{\"op\":\"toneequal\",\"priority\":0,\"view\":\"nosuch\"}}", &b, &w, &h),
+         DTB_E_ARG);
+  EXPECT(dtb_render_preview_ex(512, "{\"module_view\":{\"op\":\"exposure\",\"priority\":0,\"view\":\"mask\"}}", &b, &w, &h),
+         DTB_E_ARG);
+  EXPECT(dtb_render_preview_ex(512, "{\"module_view\":{\"op\":\"toneequal\",\"priority\":0}}", &b, &w, &h), DTB_E_TYPE);
+  MUST(dtb_blend_set("toneequal", 0, "{\"masks\":\"uniform\"}"));
+  EXPECT(dtb_render_preview_ex(512,
+                               "{\"show_mask\":{\"op\":\"toneequal\",\"priority\":0},"
+                               "\"module_view\":{\"op\":\"toneequal\",\"priority\":0,\"view\":\"mask\"}}",
+                               &b, &w, &h),
+         DTB_E_ARG);
+  MUST(dtb_blend_set("toneequal", 0, "{\"masks\":\"off\"}"));
+  MUST(dtb_history_seal());
+  // tone equalizer's exposure mask and saturation curve's saturation mask are grey pictures
+  mv_one(outdir, "toneequal", "mask", TRUE);
+  MUST(dtb_set_enabled("satcurvergb", 0, 1));
+  MUST(dtb_history_seal());
+  mv_one(outdir, "satcurvergb", "mask", TRUE);
+  // color zones' selection, color balance rgb's three masks (a checkerboard), highlights' clipped areas
+  MUST(dtb_set_enabled("colorzones", 0, 1));
+  MUST(dtb_set_enabled("colorbalancergb", 0, 1));
+  MUST(dtb_history_seal());
+  mv_one(outdir, "colorzones", "mask", FALSE);
+  mv_one(outdir, "colorbalancergb", "shadows", FALSE);
+  mv_one(outdir, "colorbalancergb", "midtones", FALSE);
+  mv_one(outdir, "colorbalancergb", "highlights", FALSE);
+  mv_one(outdir, "highlights", "clipped", FALSE);
+  // filmic's highlight reconstruction mask, with reconstruction on and a low threshold so there is something to show
+  MUST(dtb_set_enabled("filmicrgb", 0, 1));
+  MUST(dtb_param_set("filmicrgb", 0, "enable_highlight_reconstruction", "true"));
+  MUST(dtb_param_set("filmicrgb", 0, "reconstruct_threshold", "-3"));
+  MUST(dtb_history_seal());
+  mv_one(outdir, "filmicrgb", "mask", FALSE);
+  // demosaic's capture sharpening areas (the yellow overlay)
+  MUST(dtb_param_set("demosaic", 0, "cs_enabled", "true"));
+  MUST(dtb_history_seal());
+  mv_one(outdir, "demosaic", "sharpened", FALSE);
+  mv_one(outdir, "demosaic", "radius", FALSE);
+  // retouch's wavelet scale and auto levels
+  MUST(dtb_set_enabled("retouch", 0, 1));
+  MUST(dtb_param_set("retouch", 0, "num_scales", "4"));
+  MUST(dtb_param_set("retouch", 0, "curr_scale", "2"));
+  MUST(dtb_history_seal());
+  mv_one(outdir, "retouch", "wavelet scale", FALSE);
+  char *hb = get_history_str();
+  char *res = NULL;
+  MUST(dtb_module_action("retouch", 0, "auto_levels", "{}", &res));
+  fprintf(stdout, "RESULT retouch auto levels: %s\n", res);
+  JsonNode *rn = jparse_owned(res);
+  JsonArray *lv = json_object_get_array_member(json_node_get_object(rn), "preview_levels");
+  CHECK(lv && json_array_get_length(lv) == 3, "auto levels: no preview_levels");
+  if(lv && json_array_get_length(lv) == 3)
+  {
+    const double l0 = json_array_get_double_element(lv, 0), l1 = json_array_get_double_element(lv, 1),
+                 l2 = json_array_get_double_element(lv, 2);
+    CHECK(l0 < l1 && l1 < l2, "auto levels not in order: %g %g %g", l0, l1, l2);
+  }
+  json_node_unref(rn);
+  char *ha = get_history_str();
+  CHECK(strcmp(hb, ha), "auto levels added no history item");
+  dtb_free(hb);
+  dtb_free(ha);
+  MUST(dtb_close());
+  return g_fail;
+}
+
 /* ---- C24: mask display (6.8) ---- */
 
 static void px_at(const uint8_t *b, int w, int x, int y, int *rgb)

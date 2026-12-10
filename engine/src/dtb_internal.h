@@ -173,6 +173,8 @@ typedef struct dtb_render_opts_t
 {
   GPtrArray *bypass;            // dt_iop_module_t *, left out for one call; NULL = none
   dt_iop_module_t *show_mask;   // "show mask" overlay of this instance; NULL = none
+  dt_iop_module_t *view_module; // P12d: a module's own view (moduleview.c); NULL = none
+  int view;                     // its index in moduleview.c's table
   int history_end;              // P3h: render this history position; -1 = the session's
 } dtb_render_opts_t;
 /* P3h (engine-api.md 8): the develop object at another history position for
@@ -228,6 +230,19 @@ void dtb__mask_display_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece
 /* times.c calls it before every process_plain: a uniform mask's overlay (P12) */
 void dtb__mask_display_pre_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *const i,
                                 const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out);
+/* P12d: a module's own "display mask" views (moduleview.c) */
+typedef void (*dtb__plain_f)(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_iop_t *piece, const void *const i,
+                             void *const o, const struct dt_iop_roi_t *const roi_in,
+                             const struct dt_iop_roi_t *const roi_out);
+extern dt_iop_module_t *dtb__module_view;
+int dtb__module_view_find(const char *op, const char *view);
+int dtb__module_view_begin(dtb_pipe_t *p, dt_iop_module_t *m, int view, dtb_mask_display_t *md);
+void dtb__module_view_end(dtb_mask_display_t *md);
+int dtb__module_action_p12d(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
+/* times.c: TRUE when it ran (or stood in for) the module's process_plain */
+gboolean dtb__module_view_process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, dtb__plain_f f,
+                                  const void *const i, void *const o, const dt_iop_roi_t *const roi_in,
+                                  const dt_iop_roi_t *const roi_out);
 /* run a ready pipe like an export (render.c _pipe_run): float output in
  * pipe.backbuf, 8-bit copy in out (w*h*4) */
 int dtb__pipe_run(dtb_pipe_t *p, int x, int y, int w, int h, float scale, uint8_t *out);

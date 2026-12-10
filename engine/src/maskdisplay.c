@@ -56,6 +56,8 @@ static dt_iop_module_t *g_shown = NULL;
 int dtb__mask_display_begin(dtb_pipe_t *p, const dtb_render_opts_t *o, dtb_mask_display_t *md)
 {
   memset(md, 0, sizeof(*md));
+  // P12d: a module's own view (moduleview.c); the render options allow one of the two
+  if(o && o->view_module) return dtb__module_view_begin(p, o->view_module, o->view, md);
   if(!o || !o->show_mask) return DTB_OK;
   dt_iop_module_t *m = o->show_mask;
   if(!(m->flags() & IOP_FLAGS_SUPPORTS_BLENDING) || !m->blend_params)
@@ -148,6 +150,7 @@ void dtb__mask_display_pre_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *p
 void dtb__mask_display_end(dtb_mask_display_t *md)
 {
   if(!md->active) return;
+  if(md->saved_int[4]) dtb__module_view_end(md);
   dtb_S.dev.gui_module = md->saved[0];
   dtb_S.dev.full.pipe = md->saved[1];
   dtb_S.dev.gui_attached = md->saved_int[0];
