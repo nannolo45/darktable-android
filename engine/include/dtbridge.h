@@ -428,8 +428,17 @@ int dtb_render_region(int x, int y, int w, int h, float scale, uint8_t *rgba8_ou
  *     XMP; sizes and regions are those of the picture without them.
  *     DTB_E_NOT_FOUND: no such instance; DTB_E_ARG: a module without an on/off
  *     switch.
- *   "show_mask": { "op": s, "priority": n } | null }
- *     desktop's "show mask" overlay of that instance (6.8). */
+ *   "show_mask": { "op": s, "priority": n } | null,
+ *     desktop's "show mask" overlay of that instance (6.8).
+ *   "module_view": { "op": s, "priority": n, "view": s } | null }
+ *     P12d: a view the module draws itself from a button of its desktop
+ *     panel: toneequal, satcurvergb, filmicrgb, colorzones "mask";
+ *     highlights "clipped" | "combine" | "candidating" | "strength";
+ *     demosaic "dual" | "sharpened" | "radius"; colorbalancergb "shadows" |
+ *     "midtones" | "highlights"; retouch "wavelet scale" | "auto levels".
+ *     DTB_E_ARG: the instance is off, has no such view, or show_mask is
+ *     given too. Retouch's levels go into its params through the module
+ *     action "auto_levels" {"max_size": n (1024)}. */
 int dtb_render_size_ex(float scale, const char *options_json, int *width, int *height);
 int dtb_render_preview_ex(int max_size, const char *options_json, uint8_t **rgba8_out, int *width,
                           int *height);

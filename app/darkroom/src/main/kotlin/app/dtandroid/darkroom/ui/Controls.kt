@@ -202,12 +202,15 @@ private fun ControlBody(c: Control, ctx: PanelContext) {
         } else Controls(c.pages, ctx)
         is Control.Page -> Controls(c.children, ctx)
         is Control.Group -> if (WhiteBalanceButtons.isRow(c, ctx)) WhiteBalanceButtons.Row(c, ctx) else Controls(c.children, ctx)
-        is Control.Label -> if (!c.label.isNullOrBlank()) {
+        // P12d: the label desktop puts beside a "display mask" button; the button carries the same words here
+        is Control.Label -> if (!c.label.isNullOrBlank() && !ModuleViews.isButtonLabel(ctx.module.op, c.id)) {
             DtText(c.label!!.trim(), DtTheme.type.subheading, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 3)
         }
         is Control.ButtonRow -> ButtonRowView(c, ctx)
         // brief P3c: a picker button that stands alone (white balance's "from image area", levels' black, gray, white)
         is Control.Unsupported -> when {
+            // P12d: a module's own "display mask" button (tone equalizer, saturation curve, filmic, color zones)
+            ModuleViews.button(ctx.module.op, c.id) != null -> ModuleViews.Toggle(c, ctx)
             c.id in ctx.module.pickerMarks -> PickerButtonRow(c, ctx)
             // brief P6a: a desktop button the engine does (rgb levels' "auto", AgX's buttons)
             c.id in ctx.module.actionButtons -> ActionButtonRow(c, ctx)
@@ -272,6 +275,14 @@ private fun GeneratedSlider(c0: Control.Slider, ctx: PanelContext, sensitive: Bo
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { GeneratedSliderBody(c, ctx, enabled, value, label) }
             PickerButton(ctx, c.id, sensitive)
+        }
+        return
+    }
+    // P12d: a slider with desktop's "display mask" quad (highlights, demosaic, color balance rgb), at its right
+    if (ModuleViews.quad(ctx.module.op, c.id) != null && label == null) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { GeneratedSliderBody(c, ctx, enabled, value, label) }
+            ModuleViews.QuadButton(c, ctx, sensitive)
         }
         return
     }
@@ -779,5 +790,55 @@ internal object SectionReset {
     fun Button(label: String, targets: List<Control>, ctx: PanelContext) {
         DtIconButton(DtIcon.Reset, AppText.t("reset this section") + ": " + label, DtTheme.colors.textMuted,
             onClick = { ctx.controller.launch { resetControls(ctx.key, targets) } }, enabled = !ctx.readOnly && targets.isNotEmpty())
+    }
+}
+
+/**
+ * P12d: the modules' own views, from desktop's buttons and slider quads (dtgtk_cairo_paint_showmask): by schema
+ * node, the view dtbridge.h's "module_view" names. A tap shows the view on the photo, a second tap ends it; one view
+ * at a time, and it ends when the module loses the focus (DarkroomController.toggleModuleView).
+ */
+object ModuleViews {
+    /** desktop's toggle buttons: tone equalizer "display exposure mask", saturation curve "display saturation mask",
+     *  filmic "display highlight reconstruction mask", color zones "display selection" */
+    internal val buttons = mapOf(
+        ("toneequal" to 25) to "mask", ("satcurvergb" to 6) to "mask", ("filmicrgb" to 15) to "mask", ("colorzones" to 12) to "mask",
+    )
+
+    /** desktop's toggle quads on sliders: highlights' four "visualize" quads, demosaic's three, color balance rgb's masks */
+    internal val quads = mapOf(
+        ("highlights" to 5) to "clipped", ("highlights" to 6) to "combine", ("highlights" to 7) to "candidating",
+        ("highlights" to 9) to "strength",
+        ("demosaic" to 8) to "dual", ("demosaic" to 17) to "sharpened", ("demosaic" to 18) to "radius",
+        ("colorbalancergb" to 41) to "shadows", ("colorbalancergb" to 42) to "midtones", ("colorbalancergb" to 43) to "highlights",
+    )
+
+    fun button(op: String, id: Int): String? = buttons[op to id]
+    fun isButtonLabel(op: String, id: Int): Boolean = (op to id) in labels
+
+    /** the labels beside tone equalizer's and filmic's buttons (desktop's row: label, button) */
+    private val labels = setOf("toneequal" to 24, "filmicrgb" to 14)
+    fun quad(op: String, id: Int): String? = quads[op to id]
+
+    @Composable
+    fun Toggle(c: Control.Unsupported, ctx: PanelContext) {
+        val view = button(ctx.module.op, c.id) ?: return
+        val on = ctx.state.moduleView == app.dtandroid.darkroom.ModuleView(ctx.key, view)
+        ToggleControl(c.tooltip ?: c.label ?: "", on, !ctx.readOnly, DtIcon.ShowMask) {
+            ctx.controller.toggleModuleView(ctx.key, view)
+        }
+    }
+
+    @Composable
+    fun QuadButton(c: Control.Slider, ctx: PanelContext, sensitive: Boolean) {
+        val view = quad(ctx.module.op, c.id) ?: return
+        val on = ctx.state.moduleView == app.dtandroid.darkroom.ModuleView(ctx.key, view)
+        val col = DtTheme.colors
+        DtIconButton(
+            DtIcon.ShowMask, AppText.t("show mask"), if (on) col.textBright else col.text,
+            onClick = { ctx.controller.toggleModuleView(ctx.key, view) },
+            modifier = (if (on) Modifier.background(col.selected) else Modifier).semantics { stateDescription = if (on) "on" else "off" },
+            enabled = sensitive && !ctx.readOnly,
+        )
     }
 }

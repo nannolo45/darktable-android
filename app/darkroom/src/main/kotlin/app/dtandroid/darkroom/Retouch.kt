@@ -490,6 +490,29 @@ class Retouch internal constructor(private val c: DarkroomController) {
         change { e, k -> e.paramsSet(k.op, k.priority, moved.associate { "rt_forms[${it.index}].scale" to JsonPrimitive(to) }) }
     }
 
+    /** P12d: desktop's "display wavelet scale" (retouch.c rt_display_wavelet_scale_callback): the current scale on the photo. */
+    fun toggleWaveletView() {
+        val k = _state.value.key ?: return
+        c.toggleModuleView(InstanceKey(k.op, k.priority), "wavelet scale")
+    }
+
+    /** P12d: the darkroom's state, for the wavelet scale view's button. */
+    val darkroomState: kotlinx.coroutines.flow.StateFlow<DarkroomState> get() = c.state
+
+    /** P12d: whether "display wavelet scale" is on for this retouch instance. */
+    fun waveletViewOn(s: DarkroomState): Boolean {
+        val k = _state.value.key ?: return false
+        return s.moduleView == ModuleView(InstanceKey(k.op, k.priority), "wavelet scale")
+    }
+
+    /**
+     * P12d: desktop's "auto levels" (rt_auto_levels_callback): the levels of the shown scale go into the params, one
+     * history item (the bridge's module action "auto_levels").
+     */
+    suspend fun autoLevels() {
+        change { e, k -> e.moduleAction(k.op, k.priority, "auto_levels", kotlinx.serialization.json.JsonObject(emptyMap())) }
+    }
+
     // ------------------------------------------------------------------ P6h item 2: two fingers turn the shape
 
     private var spinMirrored = false

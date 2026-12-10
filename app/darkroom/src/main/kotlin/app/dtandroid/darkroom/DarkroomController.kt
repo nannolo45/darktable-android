@@ -441,7 +441,7 @@ class DarkroomController(
         _state.update {
             it.copy(index = index, loading = true, toneEqCursor = null, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(),
                 expanded = null, overlay = null, message = null, readOnlyReason = null, info = null, syncStep = null, syncProgress = null, lastEdit = null,
-                cropTool = null, picker = null, showMask = null, maskModes = emptyMap())
+                cropTool = null, picker = null, showMask = null, moduleView = null, maskModes = emptyMap())
         }
         masksOrNull?.reset() // brief P3d: another photo: no drawing, no sheet, no module chosen
         retouchOrNull?.reset() // brief P3m: the same for retouch's tools
@@ -506,7 +506,7 @@ class DarkroomController(
             _state.update {
                 it.copy(info = null, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(), modules = emptyList(),
                     expanded = null, overlay = null, readOnlyReason = null, loading = false, placeholder = null, working = null, workingProgress = null,
-                    cropTool = null, picker = null, showMask = null, maskModes = emptyMap())
+                    cropTool = null, picker = null, showMask = null, moduleView = null, maskModes = emptyMap())
             }
             masksOrNull?.reset()
             retouchOrNull?.reset()
@@ -820,10 +820,12 @@ class DarkroomController(
             val expanded = s.expanded?.takeIf { k -> modules.any { it.key == k } }
             // brief P3d: "show mask" ends when its instance is gone, off, or has no drawn or parametric mask any more
             val shown = s.showMask?.takeIf { k -> modules.any { it.key == k && it.enabled } && Masks.displayable(maskModes[k]) }
+            // P12d: a module's own view ends when its instance is gone or off (desktop switches the button off with it)
+            val view = s.moduleView?.takeIf { v -> modules.any { it.key == v.key && it.enabled } }
             // brief P3h: a snapshot is a history position: it goes when the history below it changed
             val snaps = SnapshotRules.prune(s.snapshots, s.history, history, compressedNow, navigationNow)
             s.copy(modules = modules, history = history, undo = undo, actionValues = actions, info = info, expanded = expanded, actionLists = lists,
-                maskModes = maskModes, showMask = shown, snapshots = snaps)
+                maskModes = maskModes, showMask = shown, moduleView = view, snapshots = snaps)
         }
     }
 
@@ -1915,11 +1917,23 @@ class DarkroomController(
      * it. The quick access panel shows no module list, so its pickers stay; a masks picker belongs to the masks tab.
      */
     private fun pickerOutOfSight() {
+        viewOutOfFocus()
         pickerCheck()
         val p = _state.value.picker ?: return
         val s = _state.value
         if (p.controlId <= ParametricMasks.PICK_BASE && s.view == BottomView.MASKS) return
         if (s.view == BottomView.HISTORY || (s.group != GroupTab.Quick && visibleModules(s).none { it.key == p.key })) disarmPicker()
+    }
+
+    /**
+     * P12d: a module's own view goes when its module loses the focus (collapsed, another group or search, the history
+     * tab), as desktop's modules switch their display mask off in gui_focus (toneequal.c, colorbalancergb.c, ...).
+     */
+    private fun viewOutOfFocus() {
+        val s = _state.value
+        val v = s.moduleView ?: return
+        if (s.view == BottomView.HISTORY || (s.group != GroupTab.Quick && (s.expanded != v.key || visibleModules(s).none { it.key == v.key })))
+            setModuleView(null)
     }
 
     /** The selection the picker starts with: its last one mapped onto the picture now, else desktop's first one. */
@@ -2327,7 +2341,7 @@ class DarkroomController(
         val info = _state.value.info ?: return
         _state.update { it.copy(preview = PhotoLayer(img, 0, 0, img.width.toDouble() / info.width), region = null, placeholder = null, working = null, workingProgress = null) }
         Timeline.mark("darkroom: preview shown")
-        if (_state.value.showMask != null) return // brief P3d: the mask display is no picture for the filmstrip
+        if (_state.value.showMask != null || _state.value.moduleView != null) return // brief P3d, P12d: a mask display is no picture for the filmstrip
         if (uncroppedView()) return // brief P4c: nor is the uncropped picture of a focused module
         // the filmstrip keeps a small copy, not the preview itself (a 1024 px preview is about 3 MB)
         val thumb = Thumbnails.downscale(img, thumbnailSize)
@@ -2831,6 +2845,7 @@ class DarkroomController(
 
     fun toggleExpanded(key: InstanceKey) {
         _state.update { it.copy(expanded = if (it.expanded == key) null else key, overlay = null) }
+        viewOutOfFocus() // P12d: a collapsed module's own view goes
         pickerCheck() // brief P3c: leaving the picker's module disarms it
         retouchFocus()
         launch { syncCropTool() } // brief P3a: opening crop's panel opens the tool; closing it or opening another leaves it
@@ -3091,7 +3106,9 @@ class DarkroomController(
      * off shapes" leaves retouch out of the render (the edit untouched).
      */
     private fun maskRenderOptions(): RenderOptions {
-        val base = _state.value.showMask?.let { RenderOptions(showMask = app.dtandroid.engine.api.InstanceRef(it.op, it.priority)) } ?: RenderOptions.NONE
+        val base = _state.value.showMask?.let { RenderOptions(showMask = app.dtandroid.engine.api.InstanceRef(it.op, it.priority)) }
+            ?: _state.value.moduleView?.let { RenderOptions(moduleView = app.dtandroid.engine.api.ModuleViewRef(it.key.op, it.key.priority, it.view)) }
+            ?: RenderOptions.NONE
         val off = retouchOrNull?.suppressed() ?: return base
         return base.copy(bypass = base.bypass + app.dtandroid.engine.api.InstanceRef(off.op, off.priority))
     }
@@ -3145,7 +3162,29 @@ class DarkroomController(
     /** Brief P3d: "show mask" on for [key] or off (null); renders again. */
     fun setShowMask(key: InstanceKey?) {
         if (_state.value.showMask == key) return
-        _state.update { it.copy(showMask = key) }
+        // P12d: one view at a time, as desktop's buttons switch each other off
+        _state.update { it.copy(showMask = key, moduleView = if (key != null) null else it.moduleView) }
+        requestRender()
+    }
+
+    /**
+     * P12d: a module's own "display mask" button or quad (tone equalizer, saturation curve, filmic, color zones,
+     * highlights, demosaic, color balance rgb, retouch's wavelet scale): on for [view], or off when it is on. A tap on
+     * a module that is off switches it on first, as desktop's callbacks do (colorbalancergb.c, satcurvergb.c).
+     */
+    fun toggleModuleView(key: InstanceKey, view: String) {
+        val s = _state.value
+        if (s.moduleView == ModuleView(key, view)) { setModuleView(null); return }
+        launch {
+            if (s.modules.firstOrNull { it.key == key }?.enabled == false) setEnabled(key, true)
+            setModuleView(ModuleView(key, view))
+        }
+    }
+
+    /** P12d: a module's own view on, or off (null); renders again. */
+    fun setModuleView(v: ModuleView?) {
+        if (_state.value.moduleView == v) return
+        _state.update { it.copy(moduleView = v, showMask = if (v != null) null else it.showMask) }
         requestRender()
     }
 

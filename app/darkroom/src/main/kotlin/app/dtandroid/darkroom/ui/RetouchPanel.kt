@@ -144,9 +144,8 @@ fun RetouchPanel(ctx: PanelContext) {
     u.tool?.let { t -> ToolSection(rt, u, t, ro) }
 
     // brief P6h item 3: desktop's wavelet decompose bar: a tap on a box is the current scale (its shapes are shown and
-    // new shapes go to it); the scales and merge from as sliders (desktop drags the bar's two triangles). Desktop's
-    // "display wavelet scale" and "preview single scale" need its interface data in process() (g->display_wavelet_scale
-    // on the full pipe with the module focused): not available here (report P6h)
+    // new shapes go to it); the scales and merge from as sliders (desktop drags the bar's two triangles). P12d:
+    // "display wavelet scale" shows the current scale on the photo and "auto levels" sets its levels (moduleview.c)
     if (st != null) {
         Section(AppText.t("wavelet decompose"))
         val bar = app.dtandroid.darkroom.WaveletBar(st.numScales, st.currScale, st.mergeFromScale)
@@ -163,6 +162,16 @@ fun RetouchPanel(ctx: PanelContext) {
             DtTextButton(AppText.t("paste shapes"), { scope.launch { rt.pasteCut() } }, Modifier.weight(1f)
                 .semantics { contentDescription = "paste cut shapes to current scale" },
                 enabled = !ro && u.cutScale != null, compact = true, icon = DtIcon.PasteForms)
+        }
+        // P12d: desktop's "display wavelet scale" and "auto levels" (retouch.c, editing row)
+        val ds by rt.darkroomState.collectAsState()
+        val waveOn = rt.waveletViewOn(ds)
+        Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
+            DtTextButton(AppText.t("display wavelet scale"), { rt.toggleWaveletView() }, Modifier.weight(1f)
+                .semantics { stateDescription = if (waveOn) "on" else "off" },
+                selected = waveOn, enabled = !ro && bar.num > 0, compact = true, icon = DtIcon.WaveletScale)
+            DtTextButton(AppText.t("auto levels"), { scope.launch { rt.autoLevels() } }, Modifier.weight(1f),
+                enabled = !ro && waveOn, compact = true, icon = DtIcon.AutoLevels)
         }
     }
 

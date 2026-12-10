@@ -208,6 +208,8 @@ data class DarkroomState(
     val maskModes: Map<InstanceKey, String> = emptyMap(),
     /** Brief P3d: "show mask" is on for this instance: the photo is the engine's mask display (engine-api.md 6.8) */
     val showMask: InstanceKey? = null,
+    /** P12d: a module's own view is on (its "display mask" button or quad): the photo is that view (dtbridge.h module_view) */
+    val moduleView: ModuleView? = null,
     /** Brief P3f: the app supports versions for the open photo (the versions chip and the sheet are shown) */
     val versionsAvailable: Boolean = false,
     /** Brief P3f: the rows of the versions sheet, refreshed when it opens and after each change */
@@ -228,3 +230,6 @@ data class DarkroomState(
 
 /** Brief P9c: see [DarkroomState.toneEqCursor]. [ev] is not clamped: outside -8..0 EV desktop draws the mark in orange at the edge. */
 data class ToneEqCursor(val key: InstanceKey, val px: Float, val py: Float, val ev: Double?)
+
+/** P12d: a module's own view: [view] as dtbridge.h's "module_view" names it ("mask", "clipped", "shadows", ...). */
+data class ModuleView(val key: InstanceKey, val view: String)

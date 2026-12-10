@@ -237,6 +237,8 @@ void dtb__render_opts_clear(dtb_render_opts_t *o)
   if(o->bypass) g_ptr_array_free(o->bypass, TRUE);
   o->bypass = NULL;
   o->show_mask = NULL;
+  o->view_module = NULL;
+  o->view = -1;
   o->history_end = -1;
 }
 
@@ -302,6 +304,33 @@ int dtb__render_opts_from(JsonObject *o, dtb_render_opts_t *out)
       }
     }
   }
+  // P12d: {"op", "priority", "view"}: a module's own view (moduleview.c)
+  out->view = -1;
+  if(json_object_has_member(o, "module_view"))
+  {
+    JsonNode *n = json_object_get_member(o, "module_view");
+    if(!JSON_NODE_HOLDS_NULL(n))
+    {
+      int r = _instance_ref(n, "module_view", &out->view_module);
+      if(!r)
+      {
+        JsonObject *v = json_node_get_object(n);
+        JsonNode *vn = json_object_has_member(v, "view") ? json_object_get_member(v, "view") : NULL;
+        if(!vn || !JSON_NODE_HOLDS_VALUE(vn) || json_node_get_value_type(vn) != G_TYPE_STRING)
+          r = dtb__err(DTB_E_TYPE, "module_view: view must be a string");
+        else if((out->view = dtb__module_view_find(out->view_module->op, json_node_get_string(vn))) < 0)
+          r = dtb__err(DTB_E_ARG, "module_view: %s has no view \"%s\"", out->view_module->op,
+                       json_node_get_string(vn));
+        else if(out->show_mask)
+          r = dtb__err(DTB_E_ARG, "module_view and show_mask cannot go together");
+      }
+      if(r)
+      {
+        dtb__render_opts_clear(out);
+        return r;
+      }
+    }
+  }
   return DTB_OK;
 }
 
@@ -345,7 +374,7 @@ int dtb__render_opts_parse(const char *json, dtb_render_opts_t *out)
 
 gboolean dtb__render_opts_empty(const dtb_render_opts_t *o)
 {
-  return !o || ((!o->bypass || o->bypass->len == 0) && !o->show_mask && o->history_end < 0);
+  return !o || ((!o->bypass || o->bypass->len == 0) && !o->show_mask && !o->view_module && o->history_end < 0);
 }
 
 

@@ -33,6 +33,27 @@ data class InstanceRef(val op: String, val priority: Int) {
 }
 
 /**
+ * P12d: a view a module draws itself from a button of its desktop panel (dtbridge.h "module_view"): toneequal,
+ * satcurvergb, filmicrgb, colorzones "mask"; highlights "clipped", "combine", "candidating", "strength"; demosaic
+ * "dual", "sharpened", "radius"; colorbalancergb "shadows", "midtones", "highlights"; retouch "wavelet scale".
+ */
+data class ModuleViewRef(val op: String, val priority: Int, val view: String) {
+    fun toJson(): JsonObject = buildJsonObject { put("op", op); put("priority", priority); put("view", view) }
+}
+
+/** P12d: the views each module has (dtbridge.h "module_view"). */
+object ModuleViewNames {
+    private val views = mapOf(
+        "toneequal" to setOf("mask"), "satcurvergb" to setOf("mask"), "filmicrgb" to setOf("mask"), "colorzones" to setOf("mask"),
+        "highlights" to setOf("clipped", "combine", "candidating", "strength"),
+        "demosaic" to setOf("dual", "sharpened", "radius"),
+        "colorbalancergb" to setOf("shadows", "midtones", "highlights"),
+        "retouch" to setOf("wavelet scale", "auto levels"),
+    )
+    fun of(op: String): Set<String>? = views[op]
+}
+
+/**
  * Options of one render (engine-api.md 6.1). [bypass]: instances processed as if switched off for this call only
  * (no history item, no undo step, the edit untouched). [showMask]: desktop's "show mask" overlay of that instance.
  */
@@ -45,13 +66,16 @@ data class RenderOptions(
      * undo step, the open history item stays open). Render calls only (preview, region, size); null: the session's.
      */
     val historyEnd: Int? = null,
+    /** P12d: a module's own view ([ModuleViewRef]); not with [showMask]. */
+    val moduleView: ModuleViewRef? = null,
 ) {
-    val isNone: Boolean get() = bypass.isEmpty() && showMask == null && historyEnd == null
+    val isNone: Boolean get() = bypass.isEmpty() && showMask == null && historyEnd == null && moduleView == null
 
     fun toJson(): JsonObject = buildJsonObject {
         if (bypass.isNotEmpty()) put("bypass", JsonArray(bypass.map { it.toJson() }))
         showMask?.let { put("show_mask", it.toJson()) }
         historyEnd?.let { put("history_end", it) }
+        moduleView?.let { put("module_view", it.toJson()) }
     }
 
     companion object {

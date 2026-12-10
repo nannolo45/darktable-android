@@ -98,6 +98,7 @@ add_library(dtbridge SHARED
   src/copypaste.c   # copy and paste of the history (P3j, 9)
   src/times.c       # per-module times of the last render (P1b, 5.6)
   src/maskdisplay.c # mask display for one render (P1b part 2, 6.8)
+  src/moduleview.c  # a module's own "display mask" views (P12d, 6.8)
   src/pickers.c     # colour pickers, histogram (P1b part 2, 6.3, 6.4)
   src/actions3.c    # module actions that pick (P1b part 2, 6.3)
   src/p6a_actions.c # pickers and auto buttons of brief P6a

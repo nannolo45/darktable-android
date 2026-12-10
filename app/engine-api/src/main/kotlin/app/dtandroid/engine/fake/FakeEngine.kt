@@ -25,6 +25,7 @@ import app.dtandroid.engine.api.ImageClass
 import app.dtandroid.engine.api.ImageInfo
 import app.dtandroid.engine.api.ModuleInstance
 import app.dtandroid.engine.api.ParamPath
+import app.dtandroid.engine.api.ModuleViewNames
 import app.dtandroid.engine.api.RenderOptions
 import app.dtandroid.engine.api.PickRequest
 import app.dtandroid.engine.api.MaskForm
@@ -655,6 +656,14 @@ class FakeEngine(
             // brief P6h: color calibration's colour checker; the stand-in places the box and its patches without a
             // homography (a straight grid between the corners) and answers a fixed profile (the solver is the engine's:
             // C51, C53)
+            // P12d: retouch's auto levels (moduleview.c): the stand-in answers fixed levels, one history item
+            "retouch" to "auto_levels" -> {
+                requireWritable()
+                if (s.live()[op to priority]?.enabled != true) fail(EngineError.ARG, "retouch $priority is switched off")
+                val lv = listOf(-1.5, 0.1, 1.8)
+                s.setParams(op, priority, (0 until 3).associate { "preview_levels[$it]" to JsonPrimitive(lv[it]) }, merge = false)
+                buildJsonObject { put("preview_levels", JsonArray(lv.map { JsonPrimitive(it) })) }
+            }
             "channelmixerrgb" to "checker_list" -> buildJsonObject {
                 put("charts", JsonArray(listOf("Xrite ColorChecker 24 before 2014", "Xrite ColorChecker 24 after 2014",
                     "Datacolor SpyderCheckr 24", "Datacolor SpyderCheckr 48", "Datacolor SpyderCheckr Photo").map { n ->
@@ -1123,6 +1132,13 @@ class FakeEngine(
             // P12: a uniform mask is shown too (all of the picture), as the bridge shows it
             if (masks == "off") fail(EngineError.ARG, "${m.op} ${m.priority} has no mask to show (mask mode off)")
         }
+        options.moduleView?.let { v ->
+            // P12d: refused as the bridge refuses it; the stand-in draws the picture in grey
+            if (options.showMask != null) fail(EngineError.ARG, "module_view and show_mask cannot go together")
+            inst(v.op, v.priority)
+            if (live()[v.op to v.priority]?.enabled != true) fail(EngineError.ARG, "${v.op} ${v.priority} is switched off")
+            if (ModuleViewNames.of(v.op)?.contains(v.view) != true) fail(EngineError.ARG, "${v.op} has no view \"${v.view}\"")
+        }
         return options.bypass.map { b ->
             inst(b.op, b.priority)
             if (!def(b.op).canSwitch) fail(EngineError.ARG, "${b.op} cannot be left out: it has no on/off switch")
@@ -1171,7 +1187,7 @@ class FakeEngine(
             val (fw, fh) = r.processedSize(o, 1.0)
             val scale = min(1.0, maxSize.toDouble() / max(fw, fh))
             val (w, h) = r.processedSize(o, scale)
-            render(s, r, 0, 0, w, h, scale, o, timing.previewFixedMs, "preview", bypass).let { if (options.showMask != null) grey(it) else it }
+            render(s, r, 0, 0, w, h, scale, o, timing.previewFixedMs, "preview", bypass).let { if (options.showMask != null || options.moduleView != null) grey(it) else it }
         }
     }
 
@@ -1200,7 +1216,7 @@ class FakeEngine(
             if (w <= 0 || h <= 0 || x < 0 || y < 0 || x + w > fw || y + h > fh)
                 fail(EngineError.ARG, "region $x,$y ${w}x$h outside ${fw}x$fh")
             if (w.toLong() * h > 64L * 1024 * 1024) fail(EngineError.ARG, "region too large")
-            render(s, r, x, y, w, h, scale, o, timing.regionFixedMs, "full", bypass).let { if (options.showMask != null) grey(it) else it }
+            render(s, r, x, y, w, h, scale, o, timing.regionFixedMs, "full", bypass).let { if (options.showMask != null || options.moduleView != null) grey(it) else it }
         }
     }
 
