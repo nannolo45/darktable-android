@@ -21,6 +21,8 @@
  *      (masks travel), and not the vignette
  *   4. paste onto the open photo: one undo step; saved and reopened, the
  *      history is the same
+ *   4b. the module order alone (no item ticked): C gets A's order, not its
+ *      history; one undo
  *   5. refusals: nothing copied, a session open for paste_files, a target
  *      XMP with an unknown module (file unchanged), a read-only session,
  *      items that are not listed
@@ -295,6 +297,74 @@ static int cmd_copypaste(const char *raw, const char *xmp, const char *outdir)
     CHECK(!strcmp(h2, h3), "the pasted photo's XMP does not reopen the same history:\nbefore: %s\nafter:  %s", h2, h3);
     g_free(h0); g_free(h1); g_free(h2); g_free(h3);
     free(cx2);
+  }
+  MUST(dtb_close());
+
+  // 4b. the module order alone (owner, 10 Dec 2026; desktop's selective copy with only "module order" ticked):
+  // A with exposure.0 moved one step later, past X; on C the paste puts exposure.0 after X too, leaves C's history
+  // as it was, and one undo takes it back
+  MUST(dtb_open(raw, path_join(outdir, "p3j_a.xmp")));
+  {
+    JsonNode *m = get_modules();
+    const gint64 a0 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+    json_node_unref(m);
+    MUST(dtb_instance_move("exposure", 0, 1));
+    m = get_modules();
+    const gint64 a1 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+    // X: the module exposure.0 passed (the nearest one before it now, with priority 0, that was after it)
+    gchar *x = NULL;
+    gint64 best = -1;
+    JsonArray *ma = json_node_get_array(m);
+    for(guint i = 0; i < json_array_get_length(ma); i++)
+    {
+      JsonObject *o = json_array_get_object_element(ma, i);
+      const gint64 io = json_object_get_int_member(o, "iop_order");
+      if(json_object_get_int_member(o, "priority") == 0 && io > a0 && io < a1 && io > best
+         && strcmp(json_object_get_string_member(o, "op"), "exposure"))
+      {
+        best = io;
+        g_free(x);
+        x = g_strdup(json_object_get_string_member(o, "op"));
+      }
+    }
+    json_node_unref(m);
+    CHECK(x != NULL, "exposure.0 moved past no module with priority 0 (%ld -> %ld)", (long)a0, (long)a1);
+    EXPECT(dtb_history_copy("{\"items\": [], \"module_order\": false}"), DTB_E_ARG);
+    MUST(dtb_history_copy("{\"items\": [], \"module_order\": true}"));
+    MUST(dtb_history_clipboard(&j));
+    fprintf(stdout, "RESULT clipboard of the module order alone: %.200s\n", j);
+    CHECK(strstr(j, "\"order_only\":true") || strstr(j, "\"order_only\" : true"), "the clipboard does not say order only");
+    dtb_free(j);
+    MUST(dtb_close());
+    MUST(dtb_open(c, cx));
+    if(x)
+    {
+      m = get_modules();
+      const gint64 c_e0 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+      const gint64 c_x0 = find_mod(m, x, 0) ? json_object_get_int_member(find_mod(m, x, 0), "iop_order") : -1;
+      json_node_unref(m);
+      gchar *h0 = get_history_str();
+      MUST(dtb_history_paste("{\"mode\": \"append\", \"items\": []}"));
+      m = get_modules();
+      const gint64 c_e1 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+      const gint64 c_x1 = find_mod(m, x, 0) ? json_object_get_int_member(find_mod(m, x, 0), "iop_order") : -1;
+      json_node_unref(m);
+      gchar *h1 = get_history_str();
+      fprintf(stdout, "RESULT order only on C: exposure %ld, %s %ld before; exposure %ld, %s %ld after\n", (long)c_e0, x,
+              (long)c_x0, (long)c_e1, x, (long)c_x1);
+      CHECK(c_x0 >= 0 && c_e0 < c_x0, "on C exposure.0 was not before %s before the paste", x);
+      CHECK(c_e1 > c_x1, "the module order alone did not put exposure.0 after %s on C", x);
+      CHECK(!strcmp(h0, h1), "the module order alone changed C's history");
+      MUST(dtb_undo());
+      m = get_modules();
+      const gint64 c_e2 = json_object_get_int_member(find_mod(m, "exposure", 0), "iop_order");
+      const gint64 c_x2 = json_object_get_int_member(find_mod(m, x, 0), "iop_order");
+      json_node_unref(m);
+      fprintf(stdout, "RESULT order only on C after undo: exposure %ld, %s %ld\n", (long)c_e2, x, (long)c_x2);
+      CHECK(c_e2 < c_x2, "undo did not take the module order back");
+      g_free(h0); g_free(h1);
+    }
+    g_free(x);
   }
   MUST(dtb_close());
 

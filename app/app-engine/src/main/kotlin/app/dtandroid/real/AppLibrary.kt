@@ -519,11 +519,14 @@ object AppLibrary {
         }
     }
 
-    /** darktable's "create" of the styles module from one photo's history (a session of its own). */
-    suspend fun createStyle(r: LibraryImage, name: String): String? {
+    /**
+     * darktable's "create" of the styles module from one photo's history (a session of its own); [moduleOrder]: the
+     * style carries the photo's module order (desktop's dialog's first row).
+     */
+    suspend fun createStyle(r: LibraryImage, name: String, moduleOrder: Boolean = true): String? {
         if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
         return try {
-            AppHost.controller.withPhotoSession(r.path, r.xmpPath) { e -> e.styleCreate(name) }
+            AppHost.controller.withPhotoSession(r.path, r.xmpPath) { e -> e.styleCreate(name, moduleOrder = moduleOrder) }
             AppHost.controller.stylesPresets.loadStyles(force = true)
             AppText.get(R.string.lib_style_created, name, r.fileName)
         } catch (e: EngineException) {

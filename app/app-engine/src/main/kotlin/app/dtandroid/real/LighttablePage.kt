@@ -287,7 +287,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onCompressHistory = { list -> vm.controller.lighttableBatch.compress(list.map { AppLibrary.item(it) }) { AppLibrary.afterBatch(list) } },
         onApplyStyle = { list, name -> vm.controller.lighttableBatch.applyStyle(list.map { AppLibrary.item(it) }, name, sp.prefs.mode) { AppLibrary.afterBatch(list) } },
         onStyleMode = { vm.controller.stylesPresets.setMode(if (sp.prefs.mode == app.dtandroid.engine.api.StyleMode.APPEND) app.dtandroid.engine.api.StyleMode.OVERWRITE else app.dtandroid.engine.api.StyleMode.APPEND) },
-        onCreateStyle = { r, name -> run("create style") { AppLibrary.createStyle(r, name) } },
+        onCreateStyle = { r, name, order -> run("create style") { AppLibrary.createStyle(r, name, order) } },
         onImportStyles = onImportStyles,
         onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop(); vm.controller.importJob.stop() },
     ), gridState = grid, banner = sharedBanner, fullPicture = { r, m -> FullPicture(r, m) }) { r, m ->

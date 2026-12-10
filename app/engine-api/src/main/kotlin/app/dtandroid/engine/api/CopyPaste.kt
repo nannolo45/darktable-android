@@ -68,10 +68,14 @@ data class CopyItems(val items: List<CopyItem>, val moduleOrder: String) {
     }
 }
 
-/** What was copied ([DarktableEngine.historyClipboard]); [parts]: a selective copy or paste chose the items. */
-data class Clipboard(val parts: Boolean, val copyModuleOrder: Boolean, val items: List<CopyItem>, val moduleOrder: String) {
+/**
+ * What was copied ([DarktableEngine.historyClipboard]); [parts]: a selective copy or paste chose the items;
+ * [orderOnly]: the module order alone was copied (no item ticked), a paste sets it and leaves the history alone.
+ */
+data class Clipboard(val parts: Boolean, val copyModuleOrder: Boolean, val items: List<CopyItem>, val moduleOrder: String,
+                     val orderOnly: Boolean = false) {
     fun toJson(): JsonObject = buildJsonObject {
-        put("parts", parts); put("copy_module_order", copyModuleOrder)
+        put("parts", parts); put("copy_module_order", copyModuleOrder); put("order_only", orderOnly)
         put("items", JsonArray(items.map { it.toJson() })); put("module_order", moduleOrder)
     }
 
@@ -79,14 +83,16 @@ data class Clipboard(val parts: Boolean, val copyModuleOrder: Boolean, val items
         fun fromJson(e: JsonElement): Clipboard? {
             if (e is JsonNull) return null
             val o = e.o("clipboard")
-            return Clipboard(o.b("parts"), o.b("copy_module_order"), CopyItem.listFromJson(o["items"]), o.s("module_order"))
+            return Clipboard(o.b("parts"), o.b("copy_module_order"), CopyItem.listFromJson(o["items"]), o.s("module_order"),
+                (o["order_only"] as? JsonPrimitive)?.booleanOrNull ?: false)
         }
     }
 }
 
 /**
  * A selective copy or paste: the history nums of the chosen [items] (as listed), those of them to [reset] (desktop's
- * "reset" column: pasted with their default parameters), and, for a copy, whether the module order travels.
+ * "reset" column: pasted with their default parameters), and, for a copy, whether the module order travels. A copy
+ * with no item and [moduleOrder] copies the module order alone.
  */
 data class HistorySelection(val items: List<Int>, val reset: List<Int> = emptyList(), val moduleOrder: Boolean = true) {
     fun toJson(withOrder: Boolean): JsonObject = buildJsonObject {

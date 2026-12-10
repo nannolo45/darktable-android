@@ -1697,7 +1697,8 @@ class FakeEngine(
     // empty history. Modules unsafe to copy (white balance, raw black/white point, orientation) are left out by a
     // plain copy, as darktable's IOP_FLAGS_UNSAFE_COPY.
 
-    private class FClip(val items: List<Pair<Int, Item>>, val parts: Boolean, val order: Boolean, var selected: Set<Int>?, val source: String)
+    private class FClip(val items: List<Pair<Int, Item>>, val parts: Boolean, val order: Boolean, var selected: Set<Int>?, val source: String,
+                        val orderOnly: Boolean = false, val pipe: List<Pair<String, Int>> = emptyList())
     private var clip: FClip? = null
 
     private fun Session.copyList(): List<Pair<Int, Item>> {
@@ -1724,16 +1725,28 @@ class FakeEngine(
     override suspend fun historyCopy(selection: HistorySelection?) = onEngine {
         val s = requireWritable()
         val list = s.copyList()
-        selection?.let { checkSelection(it, list.map { p -> p.first }.toSet()) }
-        clip = FClip(list, selection != null, selection?.moduleOrder ?: true, selection?.items?.toSet(), File(s.rawPath).absolutePath)
+        // the module order alone: no item, the module order box ticked
+        val orderOnly = selection != null && selection.items.isEmpty() && selection.moduleOrder
+        if (!orderOnly) selection?.let { checkSelection(it, list.map { p -> p.first }.toSet()) }
+        clip = FClip(list, selection != null, selection?.moduleOrder ?: true, if (orderOnly) emptySet() else selection?.items?.toSet(),
+            File(s.rawPath).absolutePath, orderOnly, s.insts.map { it.op to it.priority })
     }
 
     override suspend fun historyClipboard(): Clipboard? = onEngine {
         requireInit()
-        clip?.let { c -> Clipboard(c.parts, c.order, c.items.map { (n, it) -> copyItemOf(n, it, c.selected?.contains(n) ?: true) }, "v5.0") }
+        clip?.let { c -> Clipboard(c.parts, c.order, c.items.map { (n, it) -> copyItemOf(n, it, c.selected?.contains(n) ?: true) }, "v5.0", c.orderOnly) }
     }
 
     private fun pasteOnto(s: Session, c: FClip, mode: PasteMode?) {
+        if (c.orderOnly) {
+            // the instances the source has take its order, in the places they hold; the others stay where they are
+            val rank = c.pipe.withIndex().associate { (i, k) -> k to i }
+            val slots = s.insts.indices.filter { (s.insts[it].op to s.insts[it].priority) in rank }
+            val moved = slots.map { s.insts[it] }.sortedBy { rank.getValue(it.op to it.priority) }
+            s.beginChange()
+            s.insts = s.insts.toMutableList().also { l -> slots.forEachIndexed { k, at -> l[at] = moved[k] } }
+            return
+        }
         val chosen = c.items.filter { (n, it) -> c.selected?.contains(n) ?: (c.parts || it.op !in FAKE_UNSAFE_COPY) }
         s.beginChange()
         if (mode == PasteMode.OVERWRITE) {
@@ -1749,7 +1762,7 @@ class FakeEngine(
     }
 
     private fun pasteSelection(c: FClip, selection: HistorySelection?) {
-        if (selection != null) {
+        if (selection != null && !c.orderOnly) {
             checkSelection(selection, c.items.map { it.first }.toSet())
             c.selected = selection.items.toSet()
         }
