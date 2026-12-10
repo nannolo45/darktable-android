@@ -44,6 +44,7 @@ import app.dtandroid.darkroom.RetouchOutline
 import app.dtandroid.darkroom.RetouchPart
 import app.dtandroid.darkroom.RetouchTool
 import app.dtandroid.darkroom.RetouchUi
+import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DataDraw
 import app.dtandroid.ui.theme.DtTheme
@@ -287,12 +288,25 @@ private fun AlgoButton(label: String, selected: Boolean, enabled: Boolean, modif
             .semantics { role = Role.Button; contentDescription = "algorithm $label"; stateDescription = if (selected) "selected" else "not selected" },
         contentAlignment = Alignment.Center,
     ) {
-        DtText(label, DtTheme.type.label, when {
+        val tint = when {
             !enabled -> c.textDisabled
             selected -> c.textBright
             else -> c.textStrong
-        })
+        }
+        // P12: desktop's algorithm icons (dtgtk_cairo_paint_tool_heal, _clone, _fill, _blur) beside the name
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            algoIcon(label)?.let { DtIconImage(it, null, tint, DtTheme.sizes.icon, Modifier.padding(end = DtTheme.space.hair)) }
+            DtText(label, DtTheme.type.label, tint, maxLines = 1)
+        }
     }
+}
+
+private fun algoIcon(algorithm: String): DtIcon? = when (algorithm) {
+    "heal" -> DtIcon.ToolHeal
+    "clone" -> DtIcon.ToolClone
+    "fill" -> DtIcon.ToolFill
+    "blur" -> DtIcon.ToolBlur
+    else -> null
 }
 
 /** A choice of a few values as a row of buttons (desktop: a combo box). */

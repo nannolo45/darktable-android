@@ -61,6 +61,8 @@ static void _timed_plain(struct dt_iop_module_t *self, struct dt_dev_pixelpipe_i
   }
   // P3g: export progress (which module of how many) and cancel between modules (output.c)
   dtb__export_hook(self, piece);
+  // P12: the overlay of a mask that is the same everywhere (maskdisplay.c)
+  dtb__mask_display_pre_hook(self, piece, i, roi_in, roi_out);
   const double w0 = dtb__t(), c0 = _cpu_ms();
   f(self, piece, i, o, roi_in, roi_out);
   const double w = dtb__t() - w0, c = _cpu_ms() - c0;

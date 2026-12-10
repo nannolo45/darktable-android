@@ -225,6 +225,9 @@ extern gboolean dtb__mask_display_active;
 /* times.c calls it after every process_plain: the mask channel kept */
 void dtb__mask_display_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *const i, void *const o,
                             const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out);
+/* times.c calls it before every process_plain: a uniform mask's overlay (P12) */
+void dtb__mask_display_pre_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *const i,
+                                const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out);
 /* run a ready pipe like an export (render.c _pipe_run): float output in
  * pipe.backbuf, 8-bit copy in out (w*h*4) */
 int dtb__pipe_run(dtb_pipe_t *p, int x, int y, int w, int h, float scale, uint8_t *out);

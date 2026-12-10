@@ -27,12 +27,25 @@
  * every module behind the shown one whose input and output windows are the
  * same, the bridge copies the fourth channel from input to output, as
  * dt_iop_alpha_copy does (dtb__mask_display_hook, called from times.c).
+ *
+ * A mask that is the same everywhere (P12: the owner's ask, 10 Dec 2026):
+ * uniform mode, and a drawn mask with no shape yet (blend.c fills it with
+ * the opacity), is shown too, all yellow at the opacity's strength, where
+ * the pinned blend.c draws no overlay (its mask_is_uniform_fallback, with
+ * request_mask_display only for drawn, parametric or details masks). The
+ * bridge keeps every module's final blend mask for the render
+ * (pipe->store_all_raster_masks, as export does), and just before gamma
+ * runs, if no module asked for the overlay, writes the shown module's mask
+ * (dt_dev_get_raster_mask, distorted like a raster mask to gamma's input)
+ * or, in uniform mode, the opacity into the mask channel and asks gamma for
+ * the overlay (dtb__mask_display_pre_hook).
  */
 #include "dtb_internal.h"
 
 #include "develop/blend.h"
 
 gboolean dtb__mask_display_active = FALSE;
+static dt_iop_module_t *g_shown = NULL;
 
 int dtb__mask_display_begin(dtb_pipe_t *p, const dtb_render_opts_t *o, dtb_mask_display_t *md)
 {
@@ -45,9 +58,9 @@ int dtb__mask_display_begin(dtb_pipe_t *p, const dtb_render_opts_t *o, dtb_mask_
   // desktop shows a mask for drawn, parametric, raster and flexi masks, and
   // for the details threshold (blend.c: mode_parametric || mode_drawn ||
   // details != 0, and raster)
-  const gboolean has_mask = (bp->mask_mode & DEVELOP_MASK_ENABLED)
-                            && ((bp->mask_mode & ~DEVELOP_MASK_ENABLED) || bp->details != 0.0f);
-  if(!has_mask) return dtb__err(DTB_E_ARG, "%s %d has no mask to show (mask mode off or uniform)", m->op, m->multi_priority);
+  // and (P12) uniform masks, all of the picture at the opacity's strength
+  const gboolean has_mask = (bp->mask_mode & DEVELOP_MASK_ENABLED);
+  if(!has_mask) return dtb__err(DTB_E_ARG, "%s %d has no mask to show (mask mode off)", m->op, m->multi_priority);
   dt_dev_pixelpipe_iop_t *piece = NULL;
   for(GList *n = p->pipe.nodes; n; n = g_list_next(n))
     if(((dt_dev_pixelpipe_iop_t *)n->data)->module == m) piece = n->data;
@@ -67,7 +80,10 @@ int dtb__mask_display_begin(dtb_pipe_t *p, const dtb_render_opts_t *o, dtb_mask_
   dtb_S.dev.gui_module = m;
   dtb_S.dev.full.pipe = &p->pipe;
   dtb_S.dev.gui_attached = TRUE;
+  md->saved_int[2] = p->pipe.store_all_raster_masks;
   m->request_mask_display = DT_DEV_PIXELPIPE_DISPLAY_MASK;
+  p->pipe.store_all_raster_masks = TRUE;
+  g_shown = m;
   dtb__mask_display_active = TRUE;
   return DTB_OK;
 }
@@ -86,6 +102,41 @@ void dtb__mask_display_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece
   for(size_t k = 0; k < n; k++) out[4 * k + 3] = in[4 * k + 3];
 }
 
+void dtb__mask_display_pre_hook(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, const void *const i,
+                                const dt_iop_roi_t *const roi_in, const dt_iop_roi_t *const roi_out)
+{
+  if(!dtb__mask_display_active || !g_shown || !dt_iop_module_is_gamma(self)) return;
+  dt_dev_pixelpipe_t *pipe = piece->pipe;
+  // a module asked for the overlay or a channel view: gamma draws it as desktop does
+  if(pipe->mask_display & (DT_DEV_PIXELPIPE_DISPLAY_MASK | DT_DEV_PIXELPIPE_DISPLAY_CHANNEL)) return;
+  if(piece->colors != 4 || roi_in->width != roi_out->width || roi_in->height != roi_out->height) return;
+  dt_dev_pixelpipe_iop_t *shown = NULL;
+  for(GList *n = pipe->nodes; n; n = g_list_next(n))
+    if(((dt_dev_pixelpipe_iop_t *)n->data)->module == g_shown) shown = n->data;
+  if(!shown || !shown->enabled || !shown->blendop_data) return;
+  const dt_develop_blend_params_t *bp = shown->blendop_data;
+  if(!(bp->mask_mode & DEVELOP_MASK_ENABLED)) return;
+  float *const px = (float *)i;  // gamma drops its input line after a mask display (gamma.c)
+  const size_t n = (size_t)roi_in->width * roi_in->height;
+  if(bp->mask_mode == DEVELOP_MASK_ENABLED)
+  {
+    // uniform: blend.c fills the mask with the opacity (the details threshold
+    // makes blend.c ask for the overlay itself, so it does not get here)
+    const float v = CLAMP(bp->opacity / 100.0f, 0.0f, 1.0f);
+    for(size_t k = 0; k < n; k++) px[4 * k + 3] = v;
+  }
+  else
+  {
+    // a mask blend.c computed but did not show (an empty drawn mask)
+    gboolean free_mask = FALSE;
+    float *mask = dt_dev_get_raster_mask(piece, g_shown, BLEND_RASTER_ID, self, &free_mask);
+    if(!mask) return;
+    for(size_t k = 0; k < n; k++) px[4 * k + 3] = mask[k];
+    if(free_mask) dt_free_align(mask);
+  }
+  pipe->mask_display = DT_DEV_PIXELPIPE_DISPLAY_MASK;
+}
+
 void dtb__mask_display_end(dtb_mask_display_t *md)
 {
   if(!md->active) return;
@@ -93,6 +144,8 @@ void dtb__mask_display_end(dtb_mask_display_t *md)
   dtb_S.dev.full.pipe = md->saved[1];
   dtb_S.dev.gui_attached = md->saved_int[0];
   md->module->request_mask_display = md->saved_int[1];
+  md->pipe->pipe.store_all_raster_masks = md->saved_int[2];
+  g_shown = NULL;
   dtb__mask_display_active = FALSE;
   md->pipe->pipe.mask_display = DT_DEV_PIXELPIPE_DISPLAY_NONE;
   ((dt_dev_pixelpipe_iop_t *)md->piece)->hash = md->hash;
