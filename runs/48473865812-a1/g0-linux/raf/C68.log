@@ -1,0 +1,27 @@
+RESULT engine 04477d3-dirty
+PROGRESS toneequal "mask"
+RESULT toneequal "mask": mean difference to the picture 27.7, grey pixels 100%
+PROGRESS satcurvergb "mask"
+RESULT satcurvergb "mask": mean difference to the picture 128.7, grey pixels 0%
+FAIL /home/runner/work/darktable-android/darktable-android/engine/tests/dtb_test_p1b2.c:963: satcurvergb mask: the view is not grey (0.0% grey) [module_view and show_mask cannot go together]
+PROGRESS colorzones "mask"
+RESULT colorzones "mask": mean difference to the picture 19.8, grey pixels 100%
+PROGRESS colorbalancergb "shadows"
+RESULT colorbalancergb "shadows": mean difference to the picture 46.5, grey pixels 80%
+PROGRESS colorbalancergb "midtones"
+RESULT colorbalancergb "midtones": mean difference to the picture 47.2, grey pixels 83%
+PROGRESS colorbalancergb "highlights"
+RESULT colorbalancergb "highlights": mean difference to the picture 29.3, grey pixels 72%
+PROGRESS highlights "clipped"
+RESULT highlights "clipped": mean difference to the picture 119.2, grey pixels 100%
+PROGRESS filmicrgb "mask"
+RESULT filmicrgb "mask": mean difference to the picture 66.6, grey pixels 100%
+PROGRESS demosaic "sharpened"
+RESULT demosaic "sharpened": mean difference to the picture 66.0, grey pixels 43%
+PROGRESS demosaic "radius"
+RESULT demosaic "radius": mean difference to the picture 41.2, grey pixels 100%
+PROGRESS retouch "wavelet scale"
+RESULT retouch "wavelet scale": mean difference to the picture 124.3, grey pixels 100%
+PROGRESS retouch auto_levels
+RESULT retouch auto levels: {"preview_levels": [-0.460539162, -0.00245931745, 0.246394157]}
+RESULT exit 1
