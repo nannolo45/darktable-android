@@ -71,3 +71,8 @@ P12c added, from dtgtk/paint.c: `bulb.svg` (white balance "camera reference", dt
 `camera.svg`, "user modified" `maskModeDrawn.svg`, as desktop), `cutForms.svg` and `pasteForms.svg` (retouch's cut
 and paste of a scale's shapes), `solidArrowDown.svg` (lens's find camera / find lens, dtgtk_cairo_paint_solid_arrow
 pointing down). Spektrafilm's "reset only this section" uses `reset.svg`.
+
+P12d added, from dtgtk/paint.c: `autoLevels.svg` (retouch "auto levels", dtgtk_cairo_paint_auto_levels) and
+`waveletScale.svg` (retouch "display wavelet scale", dtgtk_cairo_paint_display_wavelet_scale, its "off" drawing).
+The modules' own "display mask" buttons and quads (tone equalizer, saturation curve, filmic, color zones,
+highlights, demosaic, color balance rgb) use `showMask.svg` (dtgtk_cairo_paint_showmask), as desktop.
