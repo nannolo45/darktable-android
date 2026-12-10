@@ -312,6 +312,15 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     SelectionBarSections(ui, a)
     DtSection(stringResource(R.string.settings_module_layout), stringResource(R.string.settings_layouts_note)) {
         DtSettingRow(stringResource(R.string.settings_manage_layouts), onClick = a.onLayouts)
+        // owner, 10 Dec 2026: the darktable and sumi themes' module groups as tabs or a strip (modern and soft: "modules as"
+        // in the darkroom bottom bar's settings)
+        if (!DtTheme.l1.layout && ui.l1 != null) {
+            val entries = listOf(stringResource(R.string.settings_groups_tabs), stringResource(R.string.settings_groups_strip))
+            val chosen = app.dtandroid.darkroom.GroupsPlacement.entries.indexOf(ui.l1.groupsPlacement)
+            ChoiceRow(stringResource(R.string.settings_module_groups), entries[chosen], entries, chosen, choose) { i ->
+                a.onL1 { it.copy(groupsPlacement = app.dtandroid.darkroom.GroupsPlacement.entries[i]) }
+            }
+        }
     }
     DtSection(stringResource(R.string.settings_lighttable)) {
         DtSettingRow(stringResource(R.string.settings_start_view), stringResource(R.string.settings_last_collection))
@@ -655,6 +664,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     add(s(R.string.settings_language), s(R.string.settings_language), look)
     if (DtTheme.l1.layout && ui.l1 != null) add(s(R.string.settings_bottom_bar), s(R.string.settings_bottom_bar), look)
     add(s(R.string.settings_manage_layouts), s(R.string.settings_module_layout), look)
+    if (!DtTheme.l1.layout && ui.l1 != null) add(s(R.string.settings_module_groups), s(R.string.settings_module_layout), look)
     add(s(R.string.settings_selection_bar), s(R.string.settings_selection_bar), look, keywords = s(R.string.settings_selection_keywords))
     add(s(R.string.settings_start_view), s(R.string.settings_lighttable), look)
 

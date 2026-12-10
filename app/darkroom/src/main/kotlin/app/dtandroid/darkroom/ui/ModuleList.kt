@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -56,28 +59,102 @@ import app.dtandroid.ui.theme.DtTheme
  */
 @Composable
 fun GroupTabs(controller: DarkroomController, s: DarkroomState) {
-    val tabs = buildList<GroupTab> {
-        add(GroupTab.Active)
-        if (s.layout.quickAccessShown) add(GroupTab.Quick)
-        s.layout.groups.indices.forEach { add(GroupTab.Group(it)) }
-    }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        DtTabRow(tabs, s.group, { controller.selectGroup(it) }, DtTheme.sizes.groupTabs, Modifier.weight(1f)) { tab, sel ->
-            val col = if (sel && s.search.isEmpty() && s.forceShow == null) DtTheme.colors.textBright else DtTheme.colors.textDim
-            when (tab) {
-                GroupTab.Active -> TabFace(DtIcon.Power, AppText.t("active"), "active modules", col)
-                GroupTab.Quick -> TabFace(DtIcon.QuickAccess, AppText.t("quick"), "quick access panel", col)
-                is GroupTab.Group -> s.layout.groups.getOrNull(tab.index)?.let { g ->
-                    TabFace(groupIcon(g.icon), Dt10n.tr(g.name), "group ${g.name}", col)
-                }
-                GroupTab.AllModules -> Unit
-            }
-        }
+        GroupTabRow(controller, s, Modifier.weight(1f))
         DtIconButton(DtIcon.Presets, "module layouts: ${s.layoutName}", DtTheme.colors.text, onClick = {
             controller.setOverlay(if (s.overlay == Overlay.Layouts) null else Overlay.Layouts)
         })
     }
     if (s.layout.showSearch) SearchLine(controller, s)
+}
+
+/** The group tabs' entries: active, quick access when the layout shows it, then the layout's groups. */
+private fun groupEntries(s: DarkroomState): List<GroupTab> = buildList {
+    add(GroupTab.Active)
+    if (s.layout.quickAccessShown) add(GroupTab.Quick)
+    s.layout.groups.indices.forEach { add(GroupTab.Group(it)) }
+}
+
+/** Whether [tab] is the group shown (not while a search or a single module is shown). */
+private fun groupShown(s: DarkroomState, tab: GroupTab, sel: Boolean) = sel && s.search.isEmpty() && s.forceShow == null && tab == s.group
+
+@Composable
+private fun GroupTabRow(controller: DarkroomController, s: DarkroomState, modifier: Modifier) {
+    DtTabRow(groupEntries(s), s.group, { controller.selectGroup(it) }, DtTheme.sizes.groupTabs, modifier) { tab, sel ->
+        GroupFace(s, tab, if (groupShown(s, tab, sel)) DtTheme.colors.textBright else DtTheme.colors.textDim)
+    }
+}
+
+@Composable
+private fun GroupFace(s: DarkroomState, tab: GroupTab, col: androidx.compose.ui.graphics.Color) {
+    when (tab) {
+        GroupTab.Active -> TabFace(DtIcon.Power, AppText.t("active"), "active modules", col)
+        GroupTab.Quick -> TabFace(DtIcon.QuickAccess, AppText.t("quick"), "quick access panel", col)
+        is GroupTab.Group -> s.layout.groups.getOrNull(tab.index)?.let { g ->
+            TabFace(groupIcon(g.icon), Dt10n.tr(g.name), "group ${g.name}", col)
+        }
+        GroupTab.AllModules -> Unit
+    }
+}
+
+/**
+ * Owner, 10 Dec 2026: the modern darkroom's workspace in the darktable and sumi themes (phone): the module layout's
+ * name ▾ (darktable's layouts menu, as modern's header), the search line, then the module groups as tabs above the
+ * list or as a narrow strip beside it ([strip]; settings › look › module layout). [split] is the swipe that resizes
+ * the photo: on the header, and on the tabs when they show.
+ */
+@Composable
+fun PhoneWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, strip: Boolean,
+                   split: Modifier, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Box(split) { WorkspaceHeader(controller, s) }
+        if (strip) {
+            if (s.layout.showSearch) SearchLine(controller, s)
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                GroupStrip(controller, s)
+                ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f))
+            }
+        } else {
+            Box(split) { GroupTabRow(controller, s, Modifier.fillMaxWidth()) }
+            if (s.layout.showSearch) SearchLine(controller, s)
+            ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+/** The module layout's name and ▾; a tap opens (or closes) the layouts menu. */
+@Composable
+private fun WorkspaceHeader(controller: DarkroomController, s: DarkroomState) {
+    val c = DtTheme.colors
+    Row(
+        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.bg)
+            .clickable(role = Role.Button) { controller.setOverlay(if (s.overlay == Overlay.Layouts) null else Overlay.Layouts) }
+            .semantics { contentDescription = "module layouts: ${s.layoutName}" }
+            .padding(horizontal = DtTheme.space.page),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DtText(s.layoutName, DtTheme.type.label, c.textStrong, Modifier.weight(1f, fill = false))
+        DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.padding(start = DtTheme.space.s1))
+    }
+}
+
+/** The groups as a narrow strip on the left: icon and short name, the open one marked as the theme marks tabs. */
+@Composable
+private fun GroupStrip(controller: DarkroomController, s: DarkroomState) {
+    val c = DtTheme.colors
+    Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().background(c.header).verticalScroll(rememberScrollState())) {
+        for (tab in groupEntries(s)) {
+            val sel = tab == s.group
+            val shown = groupShown(s, tab, sel)
+            Box(
+                Modifier.fillMaxWidth().height(DtTheme.sizes.groupStripItem)
+                    .background(if (sel) c.bg else c.header)
+                    .activeTab(sel, vertical = true)
+                    .clickable(role = Role.Tab) { controller.selectGroup(tab) },
+                contentAlignment = Alignment.Center,
+            ) { GroupFace(s, tab, if (shown) c.textBright else c.textDim) }
+        }
+    }
 }
 
 /** The icon of a group's icon name; names darktable does not know draw as "basic", as on desktop. */

@@ -164,6 +164,9 @@ class DtSizes(t: TokenSource) {
     val checkbox = t.dp("size.checkbox")
     val infoLine = t.dp("size.infoLine")
     val groupTabs = t.dp("size.groupTabs")
+    /** owner, 10 Dec 2026: the darkroom's module groups as a strip beside the list: its width and an entry's height */
+    val groupStrip = t.dp("size.groupStrip")
+    val groupStripItem = t.dp("size.groupStripItem")
     val bottomTabs = t.dp("size.bottomTabs")
     /** brief P8i item 1: drag to select: the band at the top and bottom of the grid that scrolls, and the fastest scroll per frame */
     val dragScrollEdge = t.dp("size.dragScrollEdge")
@@ -383,6 +386,8 @@ class DtL1(t: TokenSource) {
     /** the modules tab's rail of groups (width), its tiles (height, per row), the group chips, a tile's outline when on */
     val rail = t.dp("size.l1Rail")
     val moduleTile = t.dp("size.l1ModuleTile")
+    /** owner, 10 Dec 2026: a rail entry's height (lower than a tile, so the narrower rail keeps its proportions) */
+    val railItem = t.dp("size.groupStripItem")
     val tileColumns: Int = t.number("count.l1TileColumns").toInt()
     val chip = t.dp("size.l1Chip")
     val tileOutline = t.dp("size.l1TileOutline")
