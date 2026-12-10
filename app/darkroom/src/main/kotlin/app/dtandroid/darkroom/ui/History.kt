@@ -42,7 +42,7 @@ fun HistoryRows(controller: DarkroomController, s: DarkroomState) {
         val sel = n == s.history.end
         val name = if (item == null) Dt10n.tr("original") else {
             val base = names[item.op to item.priority] ?: item.name
-            if (item.instanceName.isEmpty()) base else "$base ${item.instanceName}"
+            instanceLabel(item.instanceName).let { if (it.isEmpty()) base else "$base $it" }
         }
         Row(
             Modifier.fillMaxWidth().height(DtTheme.sizes.row)

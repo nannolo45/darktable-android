@@ -49,7 +49,7 @@ object SnapshotRules {
         if (end <= 0) return "original"
         val item = history.items.getOrNull(end - 1) ?: return "unknown"
         val base = (modules.firstOrNull { it.op == item.op && it.priority == item.priority }?.name ?: item.name).let { app.dtandroid.schema.Dt10n.tr(it) }
-        return if (item.instanceName.isEmpty()) base else "$base ${item.instanceName}"
+        return app.dtandroid.darkroom.ui.instanceLabel(item.instanceName).let { if (it.isEmpty()) base else "$base $it" }
     }
 
     /** a snapshot of the history end, selected at once (desktop shows it); null when all slots are used */

@@ -419,7 +419,7 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
         val module = controller.schema.modules[it.op]?.name ?: names[it.op] ?: it.op
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                DtText(if (it.instanceName.isEmpty()) module else "$module ${it.instanceName}", DtTheme.type.body,
+                DtText(instanceLabel(it.instanceName).let { l -> if (l.isEmpty()) module else "$module $l" }, DtTheme.type.body,
                     if (it.problem == null) c.textStrong else c.textDisabled)
                 it.problem?.let { p -> DtText(controller.stylesPresets.problemText(it.op, it.moduleVersion, p), DtTheme.type.small, c.textMuted, maxLines = 2) }
             }
@@ -472,7 +472,7 @@ private fun BoxScope.StyleCreateSheet(controller: DarkroomController, s: Darkroo
         }
         for (it in items.reversed()) {
             val base = names[it.op to it.priority] ?: it.name
-            val label = "${it.num + 1}  " + (if (it.instanceName.isEmpty()) base else "$base ${it.instanceName}") + (if (it.enabled) "" else " (off)")
+            val label = "${it.num + 1}  " + instanceLabel(it.instanceName).let { l -> if (l.isEmpty()) base else "$base $l" } + (if (it.enabled) "" else " (off)")
             ToggleControl(label, it.num in chosen, enabled = true) { chosen = if (it.num in chosen) chosen - it.num else chosen + it.num }
         }
         sp.note?.let { Note(it) }

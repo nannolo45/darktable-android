@@ -45,6 +45,7 @@ abstract class P3cPickerScreens : ScreenshotBase() {
             setEnabled(curve, true)
             toggleExpanded(curve)
         }
+        c.showPickedValues = true // the readout is off by default (settings › darkroom & processing)
         compose.onNodeWithContentDescription("colour picker: show color").performClick()
         waitUntil("armed") { c.state.value.picker?.readout?.isNotEmpty() == true }
         // a tap on the photo: the point moves there
@@ -59,6 +60,7 @@ abstract class P3cPickerScreens : ScreenshotBase() {
     protected fun armedArea(name: String) {
         val wb = InstanceKey("temperature", 0)
         val c = show(filmstrip = layout == DarkroomLayout.TABLET) { toggleExpanded(wb) }
+        c.showPickedValues = true
         compose.onNodeWithContentDescription("colour picker: from image area").performClick()
         waitUntil("armed") { c.state.value.picker?.readout?.size == 3 }
         // a drag on the photo away from the area's handles draws a new area... the first area covers the picture,

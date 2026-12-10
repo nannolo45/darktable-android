@@ -2826,6 +2826,12 @@ class DarkroomController(
 
     // ------------------------------------------------------------------ brief P11a: navigation gestures on the photo
 
+    /**
+     * Settings › darkroom & processing › "show picked colour values": the readout under the photo while a picker is on
+     * (the app keeps it in step with the setting). Off: the line shows what it shows without a picker.
+     */
+    var showPickedValues by androidx.compose.runtime.mutableStateOf(false)
+
     /** What the navigation gestures do on the photo (the app keeps it in step with settings › gestures). */
     @Volatile var gestures: Gestures = Gestures()
 
