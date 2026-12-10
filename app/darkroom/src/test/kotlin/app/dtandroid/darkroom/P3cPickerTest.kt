@@ -181,12 +181,12 @@ class P3cPickerTest {
         assertNotNull(c.state.value.picker)
         c.selectGroup(GroupTab.AllModules)
         if (c.state.value.layout.showSearch) {
-            arm(c, exposure, 5)
+            if (c.state.value.picker == null) arm(c, exposure, 5)
             c.setSearch("no module is called this")
             assertNull("searched out of sight: disarmed", c.state.value.picker)
             c.setSearch("")
         }
-        arm(c, exposure, 5)
+        if (c.state.value.picker == null) arm(c, exposure, 5)
         // another photo: disarmed
         c.openPhoto(1)
         assertNull(c.state.value.picker)
