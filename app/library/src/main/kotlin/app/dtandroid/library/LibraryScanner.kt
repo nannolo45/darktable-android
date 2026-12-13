@@ -16,7 +16,21 @@ data class ExifData(
     val iso: Int? = null,
     val width: Int? = null,
     val height: Int? = null,
-)
+    // brief X3: the EXIF numbers desktop's collections module uses (exiv2's words are made by [ExifWords])
+    val exposureBias: Double? = null,
+    val flash: Int? = null,
+    val whiteBalance: Int? = null,
+    val exposureProgram: Int? = null,
+    val meteringMode: Int? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+) {
+    companion object {
+        /** what a row already holds of its file's EXIF (the words of flash … metering are kept as they are in the row) */
+        fun of(r: LibraryImage) = ExifData(r.dateTaken, r.camera, r.lens, r.focalLength, r.aperture, r.exposureTime, r.iso, r.width, r.height,
+            r.exposureBias, latitude = r.latitude, longitude = r.longitude)
+    }
+}
 
 /** Reads a photo's EXIF; null when it cannot (the engine's image info fills it when the photo is first opened). */
 fun interface ExifReader {
@@ -119,12 +133,19 @@ class LibraryScanner(
                         val old = known[key]
                         if (old != null && old.size == size && old.fileMtime == mtime && old.xmpMtime == xmpMtime && (nasFolder == null || old.nasFolder == nasFolder)) { unchanged++; continue }
                         // EXIF: from the row when the file itself did not change, else read once per file
-                        val sameFile = old != null && old.size == size && old.fileMtime == mtime && old.exifRead
-                        val e = when {
-                            sameFile -> old!!.let { ExifData(it.dateTaken, it.camera, it.lens, it.focalLength, it.aperture, it.exposureTime, it.iso, it.width, it.height) }
+                        val sameBytes = old != null && old.size == size && old.fileMtime == mtime
+                        val sameFile = sameBytes && old!!.exifRead
+                        val read = when {
+                            sameFile -> null
                             exifData != null || exifRead -> exifData
                             else -> runCatching { exif.read(file) }.getOrNull().also { exifData = it; exifRead = true }
                         }
+                        // brief X3: a row read again (index upgrade) whose file the reader cannot read keeps what the engine filled in
+                        val e = if (sameFile) ExifData.of(old!!) else read ?: if (sameBytes) ExifData.of(old!!) else null
+                        // the words of flash … metering: from the reader when it read the file, else those of the row
+                        val words = if (read != null) listOf(ExifWords.flash(read.flash), ExifWords.whiteBalance(read.whiteBalance),
+                            ExifWords.exposureProgram(read.exposureProgram), ExifWords.meteringMode(read.meteringMode))
+                            else listOf(old?.flash, old?.whiteBalance, old?.exposureProgram, old?.meteringMode)
                         val x = if (xmpMtime != 0L) XmpReader.read(xmp) else null
                         // brief P9l: a new photo without a sidecar gets the initial rating; one already in the index keeps its own
                         val rating = x?.rating ?: old?.rating ?: if (source is PhotoSourceKind.Lpl) DEFAULT_RATING_WITHOUT_XMP else initial
@@ -135,7 +156,13 @@ class LibraryScanner(
                             aperture = e?.aperture, exposureTime = e?.exposureTime, iso = e?.iso, width = e?.width, height = e?.height,
                             rating = rating, colorLabels = x?.colorLabels ?: 0, tags = x?.tags.orEmpty(),
                             title = x?.title, description = x?.description, edited = x?.edited == true, source = source,
-                            added = old?.added ?: now(), exifRead = e != null || old?.exifRead == true, nasFolder = nasFolder ?: old?.nasFolder,
+                            added = old?.added ?: now(), exifRead = read != null || (sameFile && old?.exifRead == true), nasFolder = nasFolder ?: old?.nasFolder,
+                            exposureBias = e?.exposureBias, flash = words[0], whiteBalance = words[1], exposureProgram = words[2], meteringMode = words[3],
+                            // desktop's geotagging writes the sidecar: it comes before the file's own GPS
+                            latitude = x?.latitude ?: e?.latitude, longitude = x?.longitude ?: e?.longitude,
+                            creator = x?.creator, publisher = x?.publisher, rights = x?.rights, notes = x?.notes, versionName = x?.versionName,
+                            modules = x?.modules.orEmpty(), historyState = x?.historyState ?: CollectionKind.HISTORY_BASIC, moduleOrder = x?.moduleOrder,
+                            exportTime = x?.exportTime ?: 0, printTime = x?.printTime ?: 0,
                         )
                         index.put(row)
                         if (old == null) added++ else updated++

@@ -235,6 +235,12 @@ object AppLibrary {
         AppEngine.scope.launch(Dispatchers.IO) { index.removeFolder(path); publish(AppText.get(R.string.lib_removed_path, path)) }
     }
 
+    /** Brief X3: desktop's custom sort positions after a drag and drop in the grid (row id to position). */
+    fun setPositions(positions: Map<Long, Long>) {
+        if (positions.isEmpty()) return
+        AppEngine.scope.launch(Dispatchers.IO) { index.setPositions(positions); publish() }
+    }
+
     /** The darkroom item of a row. */
     fun item(img: LibraryImage): SeriesItem = SeriesItem(img.fileName, img.path, img.xmpPath, img.version)
 

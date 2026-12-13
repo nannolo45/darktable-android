@@ -27,7 +27,33 @@ data class XmpInfo(
     val historyItems: Int = 0,
     val historyEnd: Int? = null,
     val dateTaken: String? = null,
+    // brief X3
+    val versionName: String? = null,
+    /** operations of the history items that are enabled (desktop's module rule: any enabled history item) */
+    val modules: List<String> = emptyList(),
+    val basicHash: String? = null,
+    val autoHash: String? = null,
+    val currentHash: String? = null,
+    val moduleOrder: Int? = null,
+    /** ms since 1970, 0 = not set ([DtTimestamps]) */
+    val exportTime: Long = 0,
+    val printTime: Long = 0,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 ) {
+    /**
+     * brief X3: desktop's history state (src/common/collection.c, history rule, on the sidecar's history hashes): basic when
+     * the history is what darktable gives every photo (or none), auto applied when it is what auto-applied presets give, else
+     * altered. A sidecar without hashes (written before darktable 3.0) is altered when it has a history.
+     */
+    val historyState: String get() = when {
+        !edited -> CollectionKind.HISTORY_BASIC
+        currentHash == null -> CollectionKind.HISTORY_ALTERED
+        basicHash != null && currentHash == basicHash -> CollectionKind.HISTORY_BASIC
+        autoHash != null && currentHash == autoHash -> CollectionKind.HISTORY_AUTO
+        else -> CollectionKind.HISTORY_ALTERED
+    }
+
     /** darktable's "altered": the history is not empty (and not reset to nothing by history_end = 0) */
     val edited: Boolean get() = historyItems > 0 && (historyEnd ?: historyItems) > 0
 }
@@ -89,6 +115,13 @@ object XmpReader {
         var historyItems = 0
         var historyEnd: Int? = null
         var dateTaken: String? = null
+        // brief X3
+        private var inHistoryLi = false
+        private var liOperation: String? = null
+        private var liEnabled: String? = null
+        private var historyField: String? = null
+        val modules = ArrayList<String>()
+        val plain = HashMap<String, String>()
 
         override fun startElement(uri: String, localName: String, qName: String, a: Attributes) {
             depth++
@@ -98,7 +131,13 @@ object XmpReader {
                 return
             }
             if (inHistory) {
-                if (uri == NS_RDF && localName == "li" && depth == historyDepth + 2) historyItems++
+                if (uri == NS_RDF && localName == "li" && depth == historyDepth + 2) {
+                    historyItems++
+                    liOperation = a.getValue(NS_DT, "operation"); liEnabled = a.getValue(NS_DT, "enabled")
+                    inHistoryLi = true
+                } else if (inHistoryLi && uri == NS_DT && (localName == "operation" || localName == "enabled")) {
+                    historyField = localName; text.setLength(0)
+                }
                 return
             }
             if (property == null) {
@@ -119,12 +158,20 @@ object XmpReader {
         }
 
         override fun characters(ch: CharArray, start: Int, length: Int) {
-            if (property != null) text.append(ch, start, length)
+            if (property != null || historyField != null) text.append(ch, start, length)
         }
 
         override fun endElement(uri: String, localName: String, qName: String) {
             try {
                 if (inHistory) {
+                    if (historyField != null && uri == NS_DT && localName == historyField) {
+                        if (localName == "operation") liOperation = text.toString().trim() else liEnabled = text.toString().trim()
+                        historyField = null
+                    } else if (inHistoryLi && uri == NS_RDF && localName == "li" && depth == historyDepth + 2) {
+                        val op = liOperation
+                        if (!op.isNullOrEmpty() && liEnabled?.trim() != "0" && op !in modules) modules += op
+                        inHistoryLi = false; liOperation = null; liEnabled = null
+                    }
                     if (depth == historyDepth) inHistory = false
                     return
                 }
@@ -154,6 +201,9 @@ object XmpReader {
                 ns == NS_DT && name == "colorlabels" -> value.trim().toIntOrNull()?.let { if (it in 0..4) { labels = labels or (1 shl it); labelsSeen = true } }
                 ns == NS_DC && name in ALT_NAMES -> if (value.isNotBlank()) alt[name] = value
                 ns == NS_ACDSEE && name == "notes" -> if (value.isNotBlank()) alt["notes"] = value
+                ns == NS_DT && name == "version_name" -> if (value.isNotBlank()) alt["version_name"] = value
+                ns == NS_DT && name in PLAIN_DT -> plain[name] = value.trim()
+                ns == NS_EXIF && (name == "GPSLatitude" || name == "GPSLongitude") -> plain[name] = value.trim()
             }
         }
 
@@ -168,6 +218,7 @@ object XmpReader {
                 }
                 ns == NS_ACDSEE && name == "notes" -> (values.firstOrNull { it.first == "x-default" } ?: values.firstOrNull())?.second?.takeIf { it.isNotBlank() }?.let { alt["notes"] = it }
                 ns == NS_XMP && name == "Rating" -> values.firstOrNull()?.let { attribute(ns, name, it.second) }
+                ns == NS_DT && name == "version_name" -> (values.firstOrNull { it.first == "x-default" } ?: values.firstOrNull())?.second?.takeIf { it.isNotBlank() }?.let { alt["version_name"] = it }
             }
         }
 
@@ -178,11 +229,38 @@ object XmpReader {
                 title = alt["title"], description = alt["description"], creator = alt["creator"], publisher = alt["publisher"],
                 rights = alt["rights"], notes = alt["notes"],
                 historyItems = historyItems, historyEnd = historyEnd, dateTaken = dateTaken,
+                versionName = alt["version_name"], modules = modules.toList(),
+                basicHash = plain["history_basic_hash"]?.ifEmpty { null }, autoHash = plain["history_auto_hash"]?.ifEmpty { null },
+                currentHash = plain["history_current_hash"]?.ifEmpty { null }, moduleOrder = plain["iop_order_version"]?.toIntOrNull(),
+                exportTime = timestamp("export_timestamp"), printTime = timestamp("print_timestamp"),
+                latitude = plain["GPSLatitude"]?.let { gps(it) }, longitude = plain["GPSLongitude"]?.let { gps(it) },
             )
         }
+
+        private fun timestamp(name: String): Long =
+            plain[name]?.toLongOrNull()?.let { DtTimestamps.toMs(it, plain["xmp_version"]?.toIntOrNull()) } ?: 0
     }
 
     private val ALT_NAMES = setOf("title", "description", "creator", "publisher", "rights")
+
+    /** brief X3: plain darktable properties read for the collections module */
+    private val PLAIN_DT = setOf("history_basic_hash", "history_auto_hash", "history_current_hash", "iop_order_version",
+        "export_timestamp", "print_timestamp", "xmp_version")
+
+    /**
+     * Brief X3: an XMP GPS coordinate (`DDD,MM.mmmmN`, `DDD,MM,SSN`, as exiv2 writes `exif:GPSLatitude`) in degrees, south and
+     * west negative; null when unreadable.
+     */
+    fun gps(v: String): Double? {
+        val t = v.trim()
+        if (t.isEmpty()) return null
+        val ref = t.last().uppercaseChar()
+        val body = if (ref in "NSEW") t.dropLast(1) else t
+        val parts = body.split(',').map { it.trim().toDoubleOrNull() ?: return null }
+        if (parts.isEmpty() || parts.size > 3) return null
+        val deg = parts[0] + (parts.getOrNull(1) ?: 0.0) / 60 + (parts.getOrNull(2) ?: 0.0) / 3600
+        return if (ref == 'S' || ref == 'W') -deg else deg
+    }
 
     /** darktable's internal tags (`darktable|format|cr2`, `darktable|changed`…) are not the user's. */
     fun isDarktableTag(t: String) = t == "darktable" || t.startsWith("darktable|")
