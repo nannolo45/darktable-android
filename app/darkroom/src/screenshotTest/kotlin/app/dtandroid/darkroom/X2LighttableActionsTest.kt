@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -80,13 +81,15 @@ class X2LighttableActionsTest : P8a2LighttableBase() {
 
     private fun shot(name: String) { compose.waitForIdle(); compose.onRoot().captureRoboImage(File(outDir, "$name.png").path) }
 
-    private fun tap(description: String) {
-        compose.onNodeWithContentDescription(description).performScrollTo().performClick(); compose.waitForIdle()
+    /** scrolled into view where it is in a scrolling column (the panel, a sheet), then tapped */
+    private fun SemanticsNodeInteraction.scrollAndClick() {
+        runCatching { performScrollTo() }
+        performClick(); compose.waitForIdle()
     }
 
-    private fun tapText(text: String) {
-        compose.onNodeWithText(text).performScrollTo().performClick(); compose.waitForIdle()
-    }
+    private fun tap(description: String) = compose.onNodeWithContentDescription(description).scrollAndClick()
+
+    private fun tapText(text: String) = compose.onNodeWithText(text).scrollAndClick()
 
     private val two get() = setOf(rows[0].key, rows[1].key)
 
@@ -141,10 +144,9 @@ class X2LighttableActionsTest : P8a2LighttableBase() {
         tap("preferences metadata editor")
         shot("phone-x2-04-metadata-preferences")
         // version name: hidden; creator: private
-        compose.onNodeWithContentDescription("preferences version_name").performScrollTo()
-        compose.onAllNodesWithText("visible")[6].performScrollTo().performClick(); compose.waitForIdle()
+        compose.onAllNodesWithText("visible")[6].scrollAndClick()
         assertEquals("pref version_name false false", calls.last())
-        compose.onAllNodesWithText("private")[2].performScrollTo().performClick(); compose.waitForIdle()
+        compose.onAllNodesWithText("private")[2].scrollAndClick()
         assertEquals("pref creator true true", calls.last())
         assertEquals(MetaFieldPref(visible = false), ui.metadataPrefs["version_name"])
         assertTrue(ui.visibleFields.none { it == "version_name" })

@@ -2036,7 +2036,10 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                                 GridButton(Dt10n.tr("remove"), act.isNotEmpty()) { a.onRemove(act) },
                                 GridButton(stringResource(R.string.lt_delete_dots), act.isNotEmpty(), destructive = true) { confirmDelete(act) },
                                 GridButton(Dt10n.tr("duplicate"), act.isNotEmpty()) { a.onDuplicate(act) },
-                                // brief X2: desktop's rotation row (↺ ↻ and reset rotation) as a flip item in each photo's history
+                            ))
+                            // brief X2: desktop's rotation row (↺ ↻ and reset rotation) as a flip item in each photo's history,
+                            // copy… / move… to another folder, group / ungroup; two columns so the words fit (Italian too)
+                            ButtonGrid(2, listOf(
                                 GridButton(stringResource(R.string.x2_rotate_ccw), act.isNotEmpty(), description = "rotate ccw") { a.onRotate(act, 0) },
                                 GridButton(stringResource(R.string.x2_rotate_cw), act.isNotEmpty(), description = "rotate cw") { a.onRotate(act, 1) },
                                 GridButton(Dt10n.tr("reset rotation"), act.isNotEmpty()) { a.onRotate(act, 2) },
@@ -2170,7 +2173,7 @@ private fun MetadataActions(ui: LighttableUi, a: LighttableActions, act: List<Li
         val next = if (ui.metaMode == app.dtandroid.library.MetaMode.MERGE) app.dtandroid.library.MetaMode.OVERWRITE else app.dtandroid.library.MetaMode.MERGE
         PanelChoice(Dt10n.tr("mode"), Dt10n.tr(ui.metaMode.key), description = "metadata mode") { a.onMetaMode(next) }
     }
-    ButtonGrid(3, listOf(
+    ButtonGrid(2, listOf(
         GridButton(Dt10n.tr("refresh EXIF"), act.isNotEmpty()) { a.onRefreshExif(act) },
         GridButton(Dt10n.tr("monochrome"), act.isNotEmpty()) { a.onMonochrome(act, true) },
         GridButton(Dt10n.tr("color"), act.isNotEmpty()) { a.onMonochrome(act, false) },
