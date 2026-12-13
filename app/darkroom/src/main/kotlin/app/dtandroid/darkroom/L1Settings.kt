@@ -132,6 +132,8 @@ data class L1Prefs(
     val stylesView: L1StylesView = L1StylesView.LIST,
     /** owner, 10 Dec 2026: the module groups as tabs or a strip, in the darktable and sumi themes' darkroom */
     val groupsPlacement: GroupsPlacement = GroupsPlacement.TABS,
+    /** owner, 13 Dec 2026: "simplified" chosen in the module layouts menu (sliders in place of the module list) */
+    val simplified: Boolean = false,
 ) {
     /** The stop [tab] opens at. */
     fun stopFor(tab: String): L1Stop = if (stopPerTab) stops[tab] ?: stop else stop
@@ -162,6 +164,7 @@ data class L1Prefs(
                 modulesView = L1ModulesView.fromKey(str("modules_view")),
                 stylesView = L1StylesView.fromKey(str("styles_view")),
                 groupsPlacement = GroupsPlacement.fromKey(str("groups_placement")),
+                simplified = bool("simplified", false),
             )
         }
     }
@@ -176,6 +179,7 @@ data class L1Prefs(
         put("modules_view", modulesView.key)
         put("styles_view", stylesView.key)
         put("groups_placement", groupsPlacement.key)
+        put("simplified", simplified)
     }.toString()
 }
 

@@ -1,0 +1,607 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.darkroom.simple
+
+import app.dtandroid.darkroom.InstanceKey
+import app.dtandroid.darkroom.key
+import app.dtandroid.engine.api.ModuleInstance
+import app.dtandroid.engine.api.paramAt
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlin.math.abs
+import kotlin.math.ln
+import kotlin.math.log2
+import kotlin.math.pow
+
+/**
+ * Simplified mode (owner, 13 Dec 2026): Lightroom-style sliders that read and write ordinary darktable module
+ * parameters. Nothing is stored outside the modules: every slider is computed from the module list each time it is
+ * drawn, so presets and styles applied in full mode show at once as slider values, and every move is a normal history
+ * item that desktop darktable reads. The plan, with the formulas: https://claude.ai/artifact/FPKt6JN23bTTWr9mf3AYHS
+ */
+enum class SimpleGroup(val key: String, val label: String, val short: String, val icon: String, val modules: String) {
+    WHITE_BALANCE("wb", "white balance", "WB", "groupWhiteBalance", "white balance · color calibration"),
+    LIGHT("light", "light", "light", "groupTone", "exposure · sigmoid, AgX or filmic rgb · tone equalizer"),
+    PRESENCE("presence", "presence", "presence", "groupPresence", "local contrast · haze removal · color balance rgb"),
+    MIXER("mixer", "color mixer", "mixer", "groupColor", "color equalizer"),
+    GRADING("grading", "color grading", "grading", "groupGrading", "color balance rgb"),
+    DETAIL("detail", "detail", "detail", "groupDetail", "sharpen · denoise (profiled)"),
+    EFFECTS("effects", "effects", "effects", "groupEffect", "vignetting · grain"),
+}
+
+/**
+ * How a slider's value relates to its module: [EXACT] the formula fits; [TUNED] it fits and other fields of the module
+ * were changed in full mode; [CUSTOM] the fields cannot be expressed by the slider (a preset's shape, a value past the
+ * slider's range): the slider shows the nearest value and a move adds on top; [OFF] the module is switched off (the
+ * value is what it holds); [LOCKED] nothing sensible can be written.
+ */
+enum class SimpleState { EXACT, TUNED, CUSTOM, OFF, LOCKED }
+
+data class SimpleValue(val value: Double, val state: SimpleState = SimpleState.EXACT, val note: String? = null)
+
+/** One engine call of a slider move. */
+sealed interface SimpleWrite {
+    val op: String
+    val priority: Int
+
+    data class Params(override val op: String, override val priority: Int, val values: Map<String, JsonPrimitive>) : SimpleWrite
+    data class Action(override val op: String, override val priority: Int, val action: String, val args: JsonObject) : SimpleWrite
+    data class Enable(override val op: String, override val priority: Int, val on: Boolean) : SimpleWrite
+}
+
+/** The colour equalizer's eight nodes (colorequal.c), with an approximate display colour for the swatches (0..1 RGB). */
+enum class MixerColour(val key: String, val r: Double, val g: Double, val b: Double) {
+    RED("red", 0.78, 0.29, 0.24), ORANGE("orange", 0.85, 0.52, 0.23), YELLOW("yellow", 0.84, 0.76, 0.29),
+    GREEN("green", 0.37, 0.62, 0.37), CYAN("cyan", 0.31, 0.65, 0.69), BLUE("blue", 0.31, 0.44, 0.75),
+    LAVENDER("lavender", 0.56, 0.45, 0.77), MAGENTA("magenta", 0.76, 0.34, 0.61),
+}
+
+/** color balance rgb's four ranges, by their field prefix. */
+enum class GradingRange(val key: String) { SHADOWS("shadows"), MIDTONES("midtones"), HIGHLIGHTS("highlights"), GLOBAL("global") }
+
+/** What the sliders read: the module list and what the bridge's actions answered, as the darkroom holds them. */
+class SimpleInput(
+    val modules: List<ModuleInstance>,
+    val actionValues: Map<InstanceKey, JsonObject> = emptyMap(),
+    /** each instance's mask mode ("off", "drawn", ...); an instance with a mask is never moved by a slider */
+    val maskModes: Map<InstanceKey, String> = emptyMap(),
+    val colour: MixerColour = MixerColour.RED,
+    val range: GradingRange = GradingRange.SHADOWS,
+) {
+    /** The module's first instance (the one desktop makes), or null when the pipe has none. */
+    fun first(op: String): ModuleInstance? = modules.filter { it.op == op }.minByOrNull { it.priority }
+
+    fun masked(m: ModuleInstance): Boolean = maskModes[m.key].let { it != null && it != "off" }
+}
+
+class SimpleSlider(
+    /** stable index in [SimpleSliders.all] (the live drag value's id) */
+    val id: Int,
+    val key: String,
+    val group: SimpleGroup,
+    val label: String,
+    val softMin: Double,
+    val softMax: Double,
+    /** the value a double tap resets to */
+    val neutral: Double,
+    val digits: Int = 0,
+    /** text after the number: " EV", " K", "°", " px" */
+    val unit: String = "",
+    val read: (SimpleInput) -> SimpleValue,
+    val write: (SimpleInput, Double) -> List<SimpleWrite>,
+)
+
+object SimpleSliders {
+    const val NOTE_MASKED = "has a mask: edit it in full mode"
+    const val NOTE_OFF = "module off: moving switches it on"
+    const val NOTE_CUSTOM_SHAPE = "custom (a preset or full mode): moving adds on top"
+    const val NOTE_RANGE = "past the slider's range"
+    const val NOTE_MISSING = "not available for this photo"
+    const val NOTE_TUNED = "other settings changed in full mode"
+
+    private fun num(m: ModuleInstance, name: String): Double? = (m.params.paramAt(name) as? JsonPrimitive)?.doubleOrNull
+
+    private fun word(m: ModuleInstance, name: String): String? = (m.params.paramAt(name) as? JsonPrimitive)?.content
+
+    private fun locked(note: String) = SimpleValue(0.0, SimpleState.LOCKED, note)
+
+    private fun p(v: Double) = JsonPrimitive(v)
+
+    // ------------------------------------------------------------------ building blocks
+
+    /**
+     * One slider on one float field: slider = [toSlider](field), field = [fromSlider](slider), clamped to [hard] (the
+     * field's limits). An [amount] module (local contrast, haze removal, sharpen, denoise, vignetting, grain) reads its
+     * neutral value while it is off, and a move back to the neutral value switches it off, as Lightroom's 0.
+     */
+    private fun field(
+        key: String, group: SimpleGroup, label: String, op: String, path: String,
+        softMin: Double, softMax: Double, neutral: Double, hard: ClosedFloatingPointRange<Double>,
+        toSlider: (Double) -> Double, fromSlider: (Double) -> Double,
+        digits: Int = 0, unit: String = "", amount: Boolean = false,
+        tuned: ((ModuleInstance) -> Boolean)? = null,
+        extra: ((ModuleInstance, Double) -> Map<String, JsonPrimitive>)? = null,
+    ): (Int) -> SimpleSlider = { id ->
+        SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit,
+            read = read@{ inp ->
+                val m = inp.first(op) ?: return@read locked(NOTE_MISSING)
+                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                if (amount && !m.enabled) return@read SimpleValue(neutral)
+                val f = num(m, path) ?: return@read locked(NOTE_MISSING)
+                val v = toSlider(f)
+                when {
+                    !m.enabled -> SimpleValue(v, SimpleState.OFF, NOTE_OFF)
+                    v < softMin - 1e-6 || v > softMax + 1e-6 -> SimpleValue(v.coerceIn(softMin, softMax), SimpleState.CUSTOM, NOTE_RANGE)
+                    tuned?.invoke(m) == true -> SimpleValue(v, SimpleState.TUNED, NOTE_TUNED)
+                    else -> SimpleValue(v)
+                }
+            },
+            write = write@{ inp, value ->
+                val m = inp.first(op) ?: return@write emptyList()
+                if (inp.masked(m)) return@write emptyList()
+                if (amount && abs(value - neutral) < 1e-9) {
+                    return@write if (m.enabled) listOf(SimpleWrite.Enable(op, m.priority, false)) else emptyList()
+                }
+                val f = fromSlider(value).coerceIn(hard)
+                listOf(SimpleWrite.Params(op, m.priority, mapOf(path to p(f)) + (extra?.invoke(m, f) ?: emptyMap())))
+            },
+        )
+    }
+
+    private fun custom(
+        key: String, group: SimpleGroup, label: String, softMin: Double, softMax: Double, neutral: Double,
+        digits: Int = 0, unit: String = "",
+        read: (SimpleInput) -> SimpleValue, write: (SimpleInput, Double) -> List<SimpleWrite>,
+    ): (Int) -> SimpleSlider = { id -> SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit, read, write) }
+
+    // ------------------------------------------------------------------ contrast: the tone mapper that is on
+
+    /** A tone mapper's contrast field and its darktable default (the slider's 0). */
+    private class Mapper(val op: String, val path: String, val c0: Double, val hard: ClosedFloatingPointRange<Double>)
+
+    private val MAPPERS = listOf(
+        Mapper("sigmoid", "middle_grey_contrast", 1.5, 0.1..10.0),
+        Mapper("agx", "curve_contrast_around_pivot", 3.0, 0.1..10.0),
+        Mapper("filmicrgb", "contrast", 1.0, 0.0..5.0),
+    )
+
+    private fun mapperOn(inp: SimpleInput): Pair<Mapper, ModuleInstance>? {
+        val on = MAPPERS.mapNotNull { mp -> inp.first(mp.op)?.takeIf { it.enabled }?.let { mp to it } }
+        return on.singleOrNull()
+    }
+
+    private fun mappersOn(inp: SimpleInput) = MAPPERS.count { mp -> inp.first(mp.op)?.enabled == true }
+
+    private val contrast = custom("contrast", SimpleGroup.LIGHT, "contrast", -100.0, 100.0, 0.0,
+        read = read@{ inp ->
+            if (mappersOn(inp) > 1) return@read locked("two tone mappers are on")
+            val on = mapperOn(inp)
+            if (on == null) {
+                val cb = inp.first("colorbalancergb") ?: return@read locked(NOTE_MISSING)
+                if (inp.masked(cb)) return@read locked(NOTE_MASKED)
+                val v = 200.0 * (num(cb, "contrast") ?: 0.0)
+                return@read if (!cb.enabled) SimpleValue(v, SimpleState.OFF, NOTE_OFF) else rangeChecked(v, -100.0, 100.0)
+            }
+            val (mp, m) = on
+            if (inp.masked(m)) return@read locked(NOTE_MASKED)
+            val c = num(m, mp.path) ?: return@read locked(NOTE_MISSING)
+            if (c <= 0.0) return@read SimpleValue(-100.0, SimpleState.CUSTOM, NOTE_RANGE)
+            rangeChecked(100.0 * log2(c / mp.c0), -100.0, 100.0)
+        },
+        write = write@{ inp, value ->
+            if (mappersOn(inp) > 1) return@write emptyList()
+            val on = mapperOn(inp)
+            if (on == null) {
+                val cb = inp.first("colorbalancergb") ?: return@write emptyList()
+                if (inp.masked(cb)) return@write emptyList()
+                return@write listOf(SimpleWrite.Params(cb.op, cb.priority, mapOf("contrast" to p((value / 200.0).coerceIn(-1.0, 1.0)))))
+            }
+            val (mp, m) = on
+            if (inp.masked(m)) return@write emptyList()
+            listOf(SimpleWrite.Params(mp.op, m.priority, mapOf(mp.path to p((mp.c0 * 2.0.pow(value / 100.0)).coerceIn(mp.hard)))))
+        })
+
+    private fun rangeChecked(v: Double, lo: Double, hi: Double) =
+        if (v < lo - 1e-6 || v > hi + 1e-6) SimpleValue(v.coerceIn(lo, hi), SimpleState.CUSTOM, NOTE_RANGE) else SimpleValue(v)
+
+    // ------------------------------------------------------------------ tone equalizer: five sliders on nine bands
+
+    /** The tone equalizer's nine bands, -8 EV to 0 EV (toneequal.c's field names). */
+    val BANDS = listOf("noise", "ultra_deep_blacks", "deep_blacks", "blacks", "shadows", "midtones", "highlights", "whites", "speculars")
+
+    /** Each slider's band shape, EV at +100: blacks, shadows, midtones, highlights, whites. */
+    val SHAPES: List<DoubleArray> = listOf(
+        doubleArrayOf(1.0, 0.7, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+        doubleArrayOf(0.3, 0.75, 1.35, 1.5, 0.9, 0.3, 0.0, 0.0, 0.0),
+        doubleArrayOf(0.0, 0.0, 0.0, 0.25, 0.75, 1.0, 0.75, 0.25, 0.0),
+        doubleArrayOf(0.0, 0.0, 0.0, 0.0, 0.15, 0.6, 1.35, 1.5, 0.75),
+        doubleArrayOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.6, 1.0),
+    )
+
+    /** Leftover (EV, any band) above which the band shape is called custom. */
+    const val TONE_RESIDUAL = 0.1
+
+    /** Least-squares slider values (-1..1 = -100..100) for [bands], and the largest leftover in any band. */
+    fun toneFit(bands: DoubleArray): Pair<DoubleArray, Double> {
+        val k = SHAPES.size
+        val ata = Array(k) { i -> DoubleArray(k) { j -> (0 until 9).sumOf { b -> SHAPES[i][b] * SHAPES[j][b] } } }
+        val atv = DoubleArray(k) { i -> (0 until 9).sumOf { b -> SHAPES[i][b] * bands[b] } }
+        val s = solve(ata, atv)
+        val res = (0 until 9).maxOf { b -> abs(bands[b] - (0 until k).sumOf { i -> SHAPES[i][b] * s[i] }) }
+        return s to res
+    }
+
+    /** Gaussian elimination with partial pivoting ([a] is small and well conditioned). */
+    private fun solve(a0: Array<DoubleArray>, b0: DoubleArray): DoubleArray {
+        val n = b0.size
+        val a = Array(n) { a0[it].copyOf() }
+        val b = b0.copyOf()
+        for (c in 0 until n) {
+            val piv = (c until n).maxBy { abs(a[it][c]) }
+            val tr = a[c]; a[c] = a[piv]; a[piv] = tr
+            val tb = b[c]; b[c] = b[piv]; b[piv] = tb
+            for (r in c + 1 until n) {
+                val f = a[r][c] / a[c][c]
+                for (j in c until n) a[r][j] -= f * a[c][j]
+                b[r] -= f * b[c]
+            }
+        }
+        val x = DoubleArray(n)
+        for (r in n - 1 downTo 0) x[r] = (b[r] - (r + 1 until n).sumOf { a[r][it] * x[it] }) / a[r][r]
+        return x
+    }
+
+    private fun bandsOf(m: ModuleInstance): DoubleArray? {
+        val v = BANDS.map { num(m, it) ?: return null }
+        return v.toDoubleArray()
+    }
+
+    private fun tone(key: String, label: String, shape: Int) = custom(key, SimpleGroup.LIGHT, label, -100.0, 100.0, 0.0,
+        read = read@{ inp ->
+            val m = inp.first("toneequal") ?: return@read locked(NOTE_MISSING)
+            if (inp.masked(m)) return@read locked(NOTE_MASKED)
+            val bands = bandsOf(m) ?: return@read locked(NOTE_MISSING)
+            val (s, res) = toneFit(bands)
+            val v = 100.0 * s[shape]
+            when {
+                !m.enabled -> SimpleValue(v.coerceIn(-100.0, 100.0), SimpleState.OFF, NOTE_OFF)
+                res > TONE_RESIDUAL -> SimpleValue(v.coerceIn(-100.0, 100.0), SimpleState.CUSTOM, NOTE_CUSTOM_SHAPE)
+                abs(v) > 100.0 + 1e-6 -> SimpleValue(v.coerceIn(-100.0, 100.0), SimpleState.CUSTOM, NOTE_RANGE)
+                else -> SimpleValue(v)
+            }
+        },
+        write = write@{ inp, value ->
+            val m = inp.first("toneequal") ?: return@write emptyList()
+            if (inp.masked(m)) return@write emptyList()
+            val bands = bandsOf(m) ?: return@write emptyList()
+            val (s, _) = toneFit(bands)
+            val delta = value / 100.0 - s[shape].coerceIn(-1.0, 1.0)
+            val out = BANDS.indices.associate { b -> BANDS[b] to p((bands[b] + SHAPES[shape][b] * delta).coerceIn(-2.0, 2.0)) }
+            listOf(SimpleWrite.Params(m.op, m.priority, out))
+        })
+
+    // ------------------------------------------------------------------ white balance
+
+    private const val TINT_DUV = 0.02
+
+    private fun catActive(inp: SimpleInput): ModuleInstance? {
+        val cm = inp.first("channelmixerrgb") ?: return null
+        if (!cm.enabled || inp.masked(cm)) return null
+        val adaptation = word(cm, "adaptation") ?: return null
+        if (adaptation == "DT_ADAPTATION_RGB" || adaptation == "4") return null
+        val ill = word(cm, "illuminant") ?: return null
+        if (ill in listOf("DT_ILLUMINANT_FROM_WB", "11", "DT_ILLUMINANT_PIPE", "0")) return null
+        return cm
+    }
+
+    /** The colour calibration illuminant's chromaticity as temperature (K) and Duv, with a note on where it comes from. */
+    private fun catCct(cm: ModuleInstance): Triple<Double, Double, String?>? {
+        val ill = word(cm, "illuminant") ?: return null
+        val t = num(cm, "temperature") ?: 5003.0
+        val xy = when (ill) {
+            "DT_ILLUMINANT_D", "2" -> Planck.daylightXy(t)
+            "DT_ILLUMINANT_BB", "6" -> Planck.planckXy(t)
+            else -> (num(cm, "x") ?: return null) to (num(cm, "y") ?: return null)
+        }
+        val (cct, duv) = Planck.cctDuv(xy.first, xy.second)
+        val note = when (ill) {
+            "DT_ILLUMINANT_CAMERA", "10" -> "as shot in camera"
+            "DT_ILLUMINANT_D", "2", "DT_ILLUMINANT_BB", "6", "DT_ILLUMINANT_CUSTOM", "7" -> null
+            else -> "illuminant from full mode: moving sets a custom one"
+        }
+        return Triple(cct, duv, note)
+    }
+
+    private fun catWrite(cm: ModuleInstance, cct: Double, duv: Double): List<SimpleWrite> {
+        val t = cct.coerceIn(Planck.T_MIN, Planck.T_MAX)
+        val (x, y) = Planck.xyAt(t, duv.coerceIn(-0.05, 0.05))
+        return listOf(SimpleWrite.Params(cm.op, cm.priority, mapOf(
+            "illuminant" to JsonPrimitive("DT_ILLUMINANT_CUSTOM"), "x" to p(x), "y" to p(y), "temperature" to p(t),
+        )))
+    }
+
+    /** The white balance module's temperature (K) and tint as its panel shows them (bridge action get_wb). */
+    private fun wbValues(inp: SimpleInput): Pair<ModuleInstance, Pair<Double, Double>>? {
+        val tm = inp.first("temperature") ?: return null
+        val v = inp.actionValues[tm.key] ?: return null
+        val t = (v["temperature"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        val tint = (v["tint"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        return tm to (t to tint)
+    }
+
+    /** darktable's tint is a factor (below 1 magenta, above 1 green); Lightroom's tint is + for magenta. */
+    fun tintToSlider(dt: Double): Double = if (dt <= 0.0) 100.0 else -100.0 * log2(dt)
+
+    fun sliderToTint(s: Double): Double = 2.0.pow(-s / 100.0)
+
+    private fun wbWrite(tm: ModuleInstance, t: Double, tint: Double): List<SimpleWrite> =
+        listOf(SimpleWrite.Action(tm.op, tm.priority, "set_wb", JsonObject(mapOf("temperature" to p(t), "tint" to p(tint)))))
+
+    private val temperature = custom("temperature", SimpleGroup.WHITE_BALANCE, "temperature", 2000.0, 12000.0, 5000.0, unit = " K",
+        read = read@{ inp ->
+            val cm = catActive(inp)
+            if (cm != null) {
+                val (cct, _, note) = catCct(cm) ?: return@read locked(NOTE_MISSING)
+                return@read SimpleValue(cct.coerceIn(2000.0, 12000.0), if (note != null && note != "as shot in camera") SimpleState.CUSTOM else SimpleState.EXACT, note)
+            }
+            val (_, v) = wbValues(inp) ?: return@read locked(NOTE_MISSING)
+            rangeChecked(v.first, 2000.0, 12000.0)
+        },
+        write = write@{ inp, value ->
+            val cm = catActive(inp)
+            if (cm != null) {
+                val (_, duv, _) = catCct(cm) ?: return@write emptyList()
+                return@write catWrite(cm, value, duv)
+            }
+            val (tm, v) = wbValues(inp) ?: return@write emptyList()
+            wbWrite(tm, value, v.second)
+        })
+
+    private val tint = custom("tint", SimpleGroup.WHITE_BALANCE, "tint", -100.0, 100.0, 0.0,
+        read = read@{ inp ->
+            val cm = catActive(inp)
+            if (cm != null) {
+                val (_, duv, note) = catCct(cm) ?: return@read locked(NOTE_MISSING)
+                val v = -100.0 * duv / TINT_DUV
+                return@read SimpleValue(v.coerceIn(-100.0, 100.0), if (note != null && note != "as shot in camera") SimpleState.CUSTOM else SimpleState.EXACT, note)
+            }
+            val (_, v) = wbValues(inp) ?: return@read locked(NOTE_MISSING)
+            rangeChecked(tintToSlider(v.second), -100.0, 100.0)
+        },
+        write = write@{ inp, value ->
+            val cm = catActive(inp)
+            if (cm != null) {
+                val (cct, _, _) = catCct(cm) ?: return@write emptyList()
+                return@write catWrite(cm, cct, -value / 100.0 * TINT_DUV)
+            }
+            val (tm, v) = wbValues(inp) ?: return@write emptyList()
+            wbWrite(tm, v.first, sliderToTint(value))
+        })
+
+    // ------------------------------------------------------------------ colour mixer (colour equalizer)
+
+    private fun mixer(key: String, label: String, prefix: String, toSlider: (Double) -> Double, fromSlider: (Double) -> Double,
+                      hard: ClosedFloatingPointRange<Double>) = custom(key, SimpleGroup.MIXER, label, -100.0, 100.0, 0.0,
+        read = read@{ inp ->
+            val m = inp.first("colorequal") ?: return@read locked(NOTE_MISSING)
+            if (inp.masked(m)) return@read locked(NOTE_MASKED)
+            val f = num(m, prefix + inp.colour.key) ?: return@read locked(NOTE_MISSING)
+            val v = toSlider(f)
+            if (!m.enabled) SimpleValue(v.coerceIn(-100.0, 100.0), SimpleState.OFF, NOTE_OFF) else rangeChecked(v, -100.0, 100.0)
+        },
+        write = write@{ inp, value ->
+            val m = inp.first("colorequal") ?: return@write emptyList()
+            if (inp.masked(m)) return@write emptyList()
+            listOf(SimpleWrite.Params(m.op, m.priority, mapOf(prefix + inp.colour.key to p(fromSlider(value).coerceIn(hard)))))
+        })
+
+    // ------------------------------------------------------------------ colour grading (color balance rgb)
+
+    private fun grading(key: String, label: String, suffix: String, softMin: Double, softMax: Double, scale: Double,
+                        hard: ClosedFloatingPointRange<Double>, unit: String = "") =
+        custom(key, SimpleGroup.GRADING, label, softMin, softMax, 0.0, unit = unit,
+            read = read@{ inp ->
+                val m = inp.first("colorbalancergb") ?: return@read locked(NOTE_MISSING)
+                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                val f = num(m, inp.range.key + suffix) ?: return@read locked(NOTE_MISSING)
+                val v = f * scale
+                if (!m.enabled) SimpleValue(v.coerceIn(softMin, softMax), SimpleState.OFF, NOTE_OFF) else rangeChecked(v, softMin, softMax)
+            },
+            write = write@{ inp, value ->
+                val m = inp.first("colorbalancergb") ?: return@write emptyList()
+                if (inp.masked(m)) return@write emptyList()
+                listOf(SimpleWrite.Params(m.op, m.priority, mapOf(inp.range.key + suffix to p((value / scale).coerceIn(hard)))))
+            })
+
+    /** Balance b (-1..1) and blending k (0..1) from the two fall-off weights, and back (plan section 4). */
+    fun balanceBlending(ws: Double, wh: Double): Pair<Double, Double> =
+        0.5 * log2(wh / ws) to 0.25 * log2(wh * ws) + 0.5
+
+    fun weights(b: Double, k: Double): Pair<Double, Double> =
+        2.0.pow(-b + 2 * k - 1).coerceIn(0.0, 3.0) to 2.0.pow(b + 2 * k - 1).coerceIn(0.0, 3.0)
+
+    private fun weightsSlider(key: String, label: String, balance: Boolean) =
+        custom(key, SimpleGroup.GRADING, label, if (balance) -100.0 else 0.0, 100.0, if (balance) 0.0 else 50.0,
+            read = read@{ inp ->
+                val m = inp.first("colorbalancergb") ?: return@read locked(NOTE_MISSING)
+                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                val ws = num(m, "shadows_weight") ?: return@read locked(NOTE_MISSING)
+                val wh = num(m, "highlights_weight") ?: return@read locked(NOTE_MISSING)
+                if (ws <= 0.0 || wh <= 0.0) return@read SimpleValue(if (balance) 0.0 else 50.0, SimpleState.CUSTOM, NOTE_RANGE)
+                val (b, k) = balanceBlending(ws, wh)
+                val v = 100.0 * if (balance) b else k
+                if (!m.enabled) SimpleValue(v, SimpleState.OFF, NOTE_OFF) else rangeChecked(v, if (balance) -100.0 else 0.0, 100.0)
+            },
+            write = write@{ inp, value ->
+                val m = inp.first("colorbalancergb") ?: return@write emptyList()
+                if (inp.masked(m)) return@write emptyList()
+                val ws = (num(m, "shadows_weight") ?: 1.0).coerceAtLeast(0.01)
+                val wh = (num(m, "highlights_weight") ?: 1.0).coerceAtLeast(0.01)
+                val (b0, k0) = balanceBlending(ws, wh)
+                val (s, h) = if (balance) weights(value / 100.0, k0) else weights(b0, value / 100.0)
+                listOf(SimpleWrite.Params(m.op, m.priority, mapOf("shadows_weight" to p(s), "highlights_weight" to p(h))))
+            })
+
+    // ------------------------------------------------------------------ grain size: darktable's coarseness on a log scale
+
+    private const val GRAIN_SCALE_FACTOR = 213.2
+    private const val GRAIN_MIN = 20.0 / GRAIN_SCALE_FACTOR
+    private const val GRAIN_MAX = 6400.0 / GRAIN_SCALE_FACTOR
+
+    fun grainSize(scale: Double): Double = 100.0 * ln(scale.coerceAtLeast(GRAIN_MIN) / GRAIN_MIN) / ln(GRAIN_MAX / GRAIN_MIN)
+
+    fun grainScale(size: Double): Double = GRAIN_MIN * (GRAIN_MAX / GRAIN_MIN).pow(size / 100.0)
+
+    // ------------------------------------------------------------------ the sliders, group by group
+
+    private val builders: List<(Int) -> SimpleSlider> = listOf(
+        temperature,
+        tint,
+        field("exposure", SimpleGroup.LIGHT, "exposure", "exposure", "exposure", -5.0, 5.0, 0.0, -18.0..18.0,
+            { it }, { it }, digits = 2, unit = " EV"),
+        contrast,
+        tone("highlights", "highlights", 3),
+        tone("shadows", "shadows", 1),
+        tone("whites", "whites", 4),
+        tone("blacks", "blacks", 0),
+        tone("midtones", "midtones", 2),
+        field("clarity", SimpleGroup.PRESENCE, "clarity", "bilat", "detail", -100.0, 100.0, 0.0, -1.0..4.0,
+            { it * 100.0 }, { it / 100.0 }, amount = true),
+        field("dehaze", SimpleGroup.PRESENCE, "dehaze", "hazeremoval", "strength", -100.0, 100.0, 0.0, -1.0..1.0,
+            { it * 100.0 }, { it / 100.0 }, amount = true),
+        field("vibrance", SimpleGroup.PRESENCE, "vibrance", "colorbalancergb", "vibrance", -100.0, 100.0, 0.0, -1.0..1.0,
+            { it * 100.0 }, { it / 100.0 }),
+        field("saturation", SimpleGroup.PRESENCE, "saturation", "colorbalancergb", "chroma_global", -100.0, 100.0, 0.0, -1.0..1.0,
+            { it * 100.0 }, { it / 100.0 }),
+        mixer("mixer_hue", "hue", "hue_", { it / 0.3 }, { it * 0.3 }, -180.0..180.0),
+        mixer("mixer_saturation", "saturation", "sat_", { (it - 1.0) * 100.0 }, { 1.0 + it / 100.0 }, 0.0..2.0),
+        mixer("mixer_luminance", "luminance", "bright_", { if (it <= 0.0) -1000.0 else 100.0 * log2(it) }, { 2.0.pow(it / 100.0) }, 0.0..2.0),
+        grading("grading_hue", "hue", "_H", 0.0, 360.0, 1.0, 0.0..360.0, unit = "°"),
+        grading("grading_strength", "strength", "_C", 0.0, 100.0, 100.0, 0.0..1.0),
+        grading("grading_luminance", "luminance", "_Y", -100.0, 100.0, 100.0, -1.0..1.0),
+        weightsSlider("grading_balance", "balance", balance = true),
+        weightsSlider("grading_blending", "blending", balance = false),
+        field("sharpening", SimpleGroup.DETAIL, "sharpening", "sharpen", "amount", 0.0, 150.0, 0.0, 0.0..2.0,
+            { it * 100.0 }, { it / 100.0 }, amount = true),
+        field("sharpen_radius", SimpleGroup.DETAIL, "radius", "sharpen", "radius", 0.5, 3.0, 2.0, 0.0..99.0,
+            { it }, { it }, digits = 1, unit = " px"),
+        field("noise", SimpleGroup.DETAIL, "noise reduction", "denoiseprofile", "strength", 0.0, 100.0, 0.0, 0.001..4.0,
+            { it * 50.0 }, { it / 50.0 }, amount = true),
+        field("vignette", SimpleGroup.EFFECTS, "vignette", "vignette", "brightness", -100.0, 100.0, 0.0, -1.0..1.0,
+            { it * 100.0 }, { it / 100.0 }, amount = true,
+            tuned = { m -> val b = num(m, "brightness") ?: 0.0; abs((num(m, "saturation") ?: 0.0) - b / 2) > 0.01 },
+            extra = { _, f -> mapOf("saturation" to p(f / 2)) }),
+        field("vignette_midpoint", SimpleGroup.EFFECTS, "midpoint", "vignette", "scale", 0.0, 100.0, 50.0, 0.0..200.0,
+            { it / 1.6 }, { it * 1.6 }),
+        field("vignette_feather", SimpleGroup.EFFECTS, "feather", "vignette", "falloff_scale", 0.0, 100.0, 50.0, 0.0..200.0,
+            { it }, { it }),
+        field("grain", SimpleGroup.EFFECTS, "grain", "grain", "strength", 0.0, 100.0, 0.0, 0.0..100.0,
+            { it }, { it }, amount = true),
+        field("grain_size", SimpleGroup.EFFECTS, "grain size", "grain", "scale", 0.0, 100.0, grainSize(1600.0 / GRAIN_SCALE_FACTOR),
+            GRAIN_MIN..GRAIN_MAX, { grainSize(it) }, { grainScale(it) }),
+    )
+
+    val all: List<SimpleSlider> = builders.mapIndexed { i, b -> b(i) }
+
+    fun of(group: SimpleGroup): List<SimpleSlider> = all.filter { it.group == group }
+
+    fun byKey(key: String): SimpleSlider = all.first { it.key == key }
+
+    /** Whether any slider of [group] is away from its neutral value (the group's edit dot; temperature has no neutral value). */
+    fun edited(group: SimpleGroup, inp: SimpleInput): Boolean = of(group).filter { it.key != "temperature" }.any { sl ->
+        val v = sl.read(inp)
+        v.state != SimpleState.LOCKED && v.state != SimpleState.OFF && abs(v.value - sl.neutral) > 0.5 * 10.0.pow(-sl.digits)
+    }
+}
+
+/**
+ * Correlated colour temperature and Duv (CIE 1960 uv) to and from xy chromaticity: the Planckian locus by Kim et al.'s
+ * cubic fit (1667 K to 25000 K), CIE daylight for the D illuminant, and the nearest locus point by a search on the mired
+ * scale (Duv positive above the locus, toward green).
+ */
+object Planck {
+    const val T_MIN = 1667.0
+    const val T_MAX = 25000.0
+
+    fun planckXy(t0: Double): Pair<Double, Double> {
+        val t = t0.coerceIn(T_MIN, T_MAX)
+        val t2 = t * t
+        val t3 = t2 * t
+        val x = if (t <= 4000.0) -0.2661239e9 / t3 - 0.2343589e6 / t2 + 0.8776956e3 / t + 0.179910
+        else -3.0258469e9 / t3 + 2.1070379e6 / t2 + 0.2226347e3 / t + 0.240390
+        val x2 = x * x
+        val x3 = x2 * x
+        val y = when {
+            t <= 2222.0 -> -1.1063814 * x3 - 1.34811020 * x2 + 2.18555832 * x - 0.20219683
+            t <= 4000.0 -> -0.9549476 * x3 - 1.37418593 * x2 + 2.09137015 * x - 0.16748867
+            else -> 3.0817580 * x3 - 5.87338670 * x2 + 3.75112997 * x - 0.37001483
+        }
+        return x to y
+    }
+
+    fun daylightXy(t0: Double): Pair<Double, Double> {
+        val t = t0.coerceIn(4000.0, 25000.0)
+        val x = if (t <= 7000.0) -4.6070e9 / (t * t * t) + 2.9678e6 / (t * t) + 0.09911e3 / t + 0.244063
+        else -2.0064e9 / (t * t * t) + 1.9018e6 / (t * t) + 0.24748e3 / t + 0.237040
+        return x to (-3.0 * x * x + 2.87 * x - 0.275)
+    }
+
+    fun uv(x: Double, y: Double): Pair<Double, Double> {
+        val d = -2 * x + 12 * y + 3
+        return 4 * x / d to 6 * y / d
+    }
+
+    fun xy(u: Double, v: Double): Pair<Double, Double> {
+        val d = 2 * u - 8 * v + 4
+        return 3 * u / d to 2 * v / d
+    }
+
+    private fun locusUv(t: Double) = planckXy(t).let { uv(it.first, it.second) }
+
+    /** The locus' unit normal at [t], pointing above it (larger v). */
+    private fun normal(t: Double): Pair<Double, Double> {
+        val a = locusUv(t * 0.995)
+        val b = locusUv(t * 1.005)
+        var nu = -(b.second - a.second)
+        var nv = b.first - a.first
+        val len = kotlin.math.sqrt(nu * nu + nv * nv)
+        nu /= len; nv /= len
+        return if (nv < 0) -nu to -nv else nu to nv
+    }
+
+    /** The chromaticity at temperature [t] and [duv] from the locus. */
+    fun xyAt(t: Double, duv: Double): Pair<Double, Double> {
+        val (u, v) = locusUv(t)
+        val (nu, nv) = normal(t)
+        return xy(u + duv * nu, v + duv * nv)
+    }
+
+    /** Temperature (K) and Duv of the chromaticity (x, y). */
+    fun cctDuv(x: Double, y: Double): Pair<Double, Double> {
+        val (u, v) = uv(x, y)
+        fun dist(mired: Double): Double { val (lu, lv) = locusUv(1e6 / mired); return (lu - u) * (lu - u) + (lv - v) * (lv - v) }
+        val lo = 1e6 / T_MAX
+        val hi = 1e6 / T_MIN
+        var best = lo
+        var bestD = Double.MAX_VALUE
+        val steps = 400
+        for (i in 0..steps) {
+            val m = lo + (hi - lo) * i / steps
+            val d = dist(m)
+            if (d < bestD) { bestD = d; best = m }
+        }
+        val step = (hi - lo) / steps
+        var a = (best - step).coerceAtLeast(lo)
+        var b = (best + step).coerceAtMost(hi)
+        repeat(60) {
+            val m1 = a + (b - a) / 3
+            val m2 = b - (b - a) / 3
+            if (dist(m1) < dist(m2)) b = m2 else a = m1
+        }
+        val t = 1e6 / ((a + b) / 2)
+        val (lu, lv) = locusUv(t)
+        val (nu, nv) = normal(t)
+        val duv = (u - lu) * nu + (v - lv) * nv
+        return t to duv
+    }
+}

@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -279,9 +280,12 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             }
         }
         Overlay.Layouts -> Sheet(AppText.t("module layouts"), close, maxW) {
-            // desktop's presets menu next to the module groups: built-in layouts first, then the user's
+            // owner, 13 Dec 2026: simplified mode first (Lightroom-style sliders over the modules), then desktop's presets
+            // menu next to the module groups: built-in layouts first, then the user's
+            val simplified = controller.l1.prefs.collectAsState().value.simplified
+            SheetItem(AppText.t("simplified"), enabled = true, selected = simplified) { controller.chooseSimplified() }
             for (l in s.layoutList) {
-                SheetItem(l.name, enabled = true, selected = l.name == s.layoutName) { controller.launch { chooseLayout(l.name) } }
+                SheetItem(l.name, enabled = true, selected = !simplified && l.name == s.layoutName) { controller.launch { chooseLayout(l.name) } }
             }
             SheetItem(AppText.t("manage module layouts…"), enabled = true) { controller.launch { openLayoutEditor() } }
         }

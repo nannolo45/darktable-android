@@ -7,3 +7,7 @@ Brief P9c added `wand.svg` (a wand with sparks: the "auto-adjust" quad of the to
 Owner (9 Dec 2026) added one icon per collection property (collections rule picker and recently used collections):
 `filmRoll.svg`, `file.svg` (filename, format), `tag.svg`, `colorLabel.svg`, `text.svg` (title, description), `calendar.svg`
 (dates), `camera.svg`, `aperture.svg` (lens, aperture, focal length), `timer.svg` (exposure) and `sensor.svg` (ISO).
+Simplified mode (13 Dec 2026) added three group icons in the group circle style: `groupWhiteBalance.svg` (thermometer),
+`groupPresence.svg` (zigzag: texture, clarity, dehaze, vibrance, saturation) and `groupDetail.svg` (sharp triangle:
+sharpening, noise reduction). Light, colour mixer, colour grading and effects reuse `groupTone`, `groupColor`,
+`groupGrading` and `groupEffect`.

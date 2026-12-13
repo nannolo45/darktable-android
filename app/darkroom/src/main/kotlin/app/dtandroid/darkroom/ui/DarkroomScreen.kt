@@ -147,8 +147,10 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
                     // groups as tabs or a strip as settings › look › module layout says
                     BottomView.MODULES -> {
                         val l1Prefs by controller.l1.prefs.collectAsState()
-                        PhoneWorkspace(controller, s, live, strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
-                            split = split, modifier = Modifier.fillMaxSize())
+                        val strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP
+                        // owner, 13 Dec 2026: "simplified" in the module layouts menu: sliders in place of the module list
+                        if (l1Prefs.simplified) SimpleWorkspace(controller, s, live, strip = strip, split = split, modifier = Modifier.fillMaxSize())
+                        else PhoneWorkspace(controller, s, live, strip = strip, split = split, modifier = Modifier.fillMaxSize())
                     }
                     BottomView.HISTORY -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         HistoryView(controller, s)
@@ -342,8 +344,14 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
                 // brief P3b deliverable 5: presets and styles beside the photo, in place of the module list
                 if (stylesPanelWanted(s, sp)) StylesPanel(controller, s, importFiles, Modifier.weight(1f))
                 else {
-                    GroupTabs(controller, s)
-                    ModuleList(controller, s, live, tablet = true, modifier = Modifier.weight(1f))
+                    val l1Prefs by controller.l1.prefs.collectAsState()
+                    if (l1Prefs.simplified) {
+                        SimpleWorkspace(controller, s, live, strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
+                            split = Modifier, modifier = Modifier.weight(1f))
+                    } else {
+                        GroupTabs(controller, s)
+                        ModuleList(controller, s, live, tablet = true, modifier = Modifier.weight(1f))
+                    }
                 }
             }
         }

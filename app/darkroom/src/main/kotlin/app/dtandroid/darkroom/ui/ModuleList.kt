@@ -161,7 +161,7 @@ fun groupIcon(name: String): DtIcon =
     DtIcon.byKey("group" + GroupIcons.drawn(name).replaceFirstChar { it.uppercase() }) ?: DtIcon.GroupBasic
 
 @Composable
-private fun TabFace(icon: DtIcon, name: String, description: String, col: androidx.compose.ui.graphics.Color) {
+internal fun TabFace(icon: DtIcon, name: String, description: String, col: androidx.compose.ui.graphics.Color) {
     Column(Modifier.semantics { contentDescription = description }, horizontalAlignment = Alignment.CenterHorizontally) {
         DtIconImage(icon, null, col, DtTheme.sizes.icon)
         DtText(name, DtTheme.type.small, col, Modifier.padding(horizontal = DtTheme.space.hair))
