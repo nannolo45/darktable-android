@@ -170,7 +170,9 @@ object AppEngine {
                 // brief X8: desktop's preferences darktable reads (settings), now and at every change
                 for ((k, v) in AppHost.settings.values.value.desktop.engineConf()) runCatching { engine.confSet(k, v) }
                 followDesktopConf()
+                AiModels.pushConf() // brief ai-tab-parity: per-task models and AI acceleration
                 AiModels.refresh()
+                AiModels.autoCheck() // desktop's "automatically check for model updates", once per start
                 val initMs = (System.nanoTime() - t0) / 1_000_000
                 val cores = runCatching { FastCores.detect() }.getOrElse { FastCores(emptyList(), emptyMap(), emptyList()) }
                 // brief P2g: never an error from here; the result says what happened

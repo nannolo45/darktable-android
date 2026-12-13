@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- brief ai-tab-parity: settings › AI messages (desktop's preferences › AI texts). values/ is English, values-it/ Italian. -->
+<resources>
+    <string name="aitm_source_file">importato da file</string>
+    <string name="aitm_source_local">locale</string>
+    <string name="aitm_index_missing">il repository di modelli \"%1$s\" non ha releases-index.json</string>
+    <string name="aitm_index_http">impossibile scaricare releases-index.json (HTTP %1$d)</string>
+    <string name="aitm_no_release">nessuna release di modelli IA compatibile in %1$s per darktable %2$s</string>
+    <string name="aitm_versions_failed">impossibile leggere l\'elenco dei modelli pubblicato da %1$s (release %2$s)</string>
+    <string name="aitm_network_error">errore di rete: %1$s</string>
+    <string name="aitm_not_listed">%1$s non è offerto da %2$s</string>
+    <string name="aitm_up_to_date">tutti i modelli installati sono aggiornati</string>
+    <string name="aitm_check_title">verifica aggiornamenti</string>
+    <string name="aitm_update_now">aggiorna ora</string>
+    <string name="aitm_import_not_dtmodel">non è un pacchetto di modelli IA (*.dtmodel)</string>
+    <string name="aitm_import_unreadable">il file scelto non si può leggere</string>
+    <string name="aitm_upscale">l\'ingrandimento non è disponibile sui telefoni: il modello non verrebbe usato</string>
+    <string name="aitm_official">il repository ufficiale</string>
+    <string name="aitm_local_install">un\'installazione locale</string>
+    <string name="aitm_replace_title">sostituire il modello installato?</string>
+    <string name="aitm_replace">\"%1$s\" è già installato da %2$s.\n\ninstallarlo da %3$s sostituisce quei file</string>
+    <string name="aitm_replace_yes">sostituisci</string>
+    <string name="aitm_repo_malformed">non è un repository: scrivilo come proprietario/repo</string>
+    <string name="aitm_repo_listed">quel repository è già nell\'elenco</string>
+    <string name="aitm_repo_checking">recupero dell\'elenco dei modelli di %1$s…</string>
+    <string name="aitm_repo_unusable">repository non utilizzabile: %1$s</string>
+    <string name="aitm_repo_none">questo repository non offre modelli per questa versione di darktable</string>
+    <string name="aitm_add_title">aggiungere questo repository?</string>
+    <string name="aitm_add_yes">aggiungi</string>
+    <plurals name="aitm_unreachable">
+        <item quantity="one">impossibile raggiungere %d repository di modelli</item>
+        <item quantity="other">impossibile raggiungere %d repository di modelli</item>
+    </plurals>
+    <plurals name="aitm_available">
+        <item quantity="one">%d modello ha un aggiornamento disponibile</item>
+        <item quantity="other">%d modelli hanno aggiornamenti disponibili</item>
+    </plurals>
+    <plurals name="aitm_required">
+        <item quantity="one">%d modello è troppo vecchio per questa versione di darktable e va aggiornato</item>
+        <item quantity="other">%d modelli sono troppo vecchi per questa versione di darktable e vanno aggiornati</item>
+    </plurals>
+    <plurals name="aitm_partial">
+        <item quantity="one">%d repository non è stato raggiunto, quindi potrebbero essercene altri</item>
+        <item quantity="other">%d repository non sono stati raggiunti, quindi potrebbero essercene altri</item>
+    </plurals>
+    <plurals name="aitm_add">
+        <item quantity="one">%1$s offre %2$d modello per questa versione di darktable\n\nnon è mantenuto né controllato dal progetto darktable, e un modello installato da esso sostituisce un modello installato con lo stesso nome</item>
+        <item quantity="other">%1$s offre %2$d modelli per questa versione di darktable\n\nnon è mantenuto né controllato dal progetto darktable, e un modello installato da esso sostituisce un modello installato con lo stesso nome</item>
+    </plurals>
+</resources>

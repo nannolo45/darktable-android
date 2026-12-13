@@ -172,7 +172,7 @@ object AppHost {
             c.source = Lpl.host.source
             c.versionHost = Lpl.host.versions // brief P3f
             // brief P10b: the masks' object shape while AI is on and its model is installed
-            c.masks.objectAvailable = { settings.values.value.aiEnabled && AiModels.installed("mask-object-sam21-small") }
+            c.masks.objectAvailable = { settings.values.value.aiEnabled && AiModels.taskReady("mask") }
             // brief P6b: lut 3D's LUT folder (app storage, synced through LightPhotoLibrary)
             c.lut3d.attach(Lpl.host.luts)
             // brief P3b: favourite and recently used styles and the apply mode, in the app's settings (not darktable's database)

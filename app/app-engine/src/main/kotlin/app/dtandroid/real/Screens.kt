@@ -115,7 +115,7 @@ fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: 
  */
 @Composable
 fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: String, onCopy: (String) -> Unit, onShare: (String) -> Unit,
-                 onImportStyles: () -> Unit, onAddFolder: () -> Unit, onAllFilesAccess: () -> Unit) = Page {
+                 onImportStyles: () -> Unit, onAddFolder: () -> Unit, onAllFilesAccess: () -> Unit, onImportModel: () -> Unit = {}) = Page {
     val library by AppLibrary.state.collectAsState()
     val allFiles by vm.allFiles.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
@@ -149,7 +149,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             message = message,
             l1 = l1,
             aiBench = aiBench.text, aiBenchBusy = aiBench.busy,
-            ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) },
+            ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData, prefs.ai) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) },
             showWelcome = tutorialState.setupDue,
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
@@ -211,6 +211,19 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
                 onDownload = { AiModels.download(it) },
                 onCancel = { AiModels.cancel(it) },
                 onDelete = { AiModels.delete(it) },
+                // brief ai-tab-parity: the rest of desktop's preferences › AI
+                onAutoCheck = { on -> tryStore { AiModels.setAutoCheck(on) } },
+                onProvider = { p -> tryStore { AiModels.setProvider(p) } },
+                onModelEnabled = { id, on -> tryStore { AiModels.setModelEnabled(id, on) } },
+                onCheckUpdates = { AiModels.checkUpdates() },
+                onDownloadDefault = { AiModels.downloadDefault() },
+                onImport = onImportModel,
+                onBrowse = { AiModels.browse(it) },
+                onCloseBrowse = { AiModels.closeBrowse() },
+                onInstallOffered = { AiModels.installOffered(it) },
+                onAddRepository = { AiModels.addRepository(it) },
+                onRemoveRepository = { r -> tryStore { AiModels.removeRepository(r) } },
+                onAnswer = { k, yes -> AiModels.answer(k, yes) },
             ),
         ),
         // brief P11b: the home page of categories (or the page "settings…" asked for); the app keeps which page shows
