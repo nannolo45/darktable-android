@@ -17,13 +17,18 @@
 #include "common/tags.h"
 #include "views/view.h"
 
+#include <math.h>
 #include <string.h>
 
-/* the metadata editor's default visible fields (data.meta_data, common/database.c) */
+/* the metadata editor's fields (data.meta_data, common/database.c); brief X2
+ * added version name and preserved filename (desktop's editor shows them;
+ * image id is internal and not editable) */
 static const struct { const char *json, *key; } _fields[] = {
   { "title", "Xmp.dc.title" },         { "description", "Xmp.dc.description" },
   { "creator", "Xmp.dc.creator" },     { "publisher", "Xmp.dc.publisher" },
   { "rights", "Xmp.dc.rights" },       { "notes", "Xmp.acdsee.notes" },
+  { "version_name", "Xmp.darktable.version_name" },
+  { "preserved_filename", "Xmp.xmpMM.PreservedFileName" },
 };
 
 /* the library's image for raw_path, imported when new (as dtb_open does) */
@@ -69,6 +74,7 @@ static int _load(const char *raw_path, const char *xmp_path, dt_imgid_t *out)
     const gboolean failed = dt_exif_xmp_read(img, xmp_path, FALSE);
     dt_image_cache_write_release(img, DT_IMAGE_CACHE_RELAXED);
     if(failed) return dtb__err(DTB_E_IO, "cannot load XMP %s", xmp_path);
+    dtb__monochrome_from_tag(imgid);
   }
   else
     dtb__reset_to_default_edit(imgid);
@@ -181,12 +187,47 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
     if(!JSON_NODE_HOLDS_NULL(n) && !(JSON_NODE_HOLDS_VALUE(n) && json_node_get_value_type(n) == G_TYPE_STRING))
     { r = dtb__err(DTB_E_ARG, "%s must be a string or null", _fields[i].json); goto done; }
   }
+  // brief X2: geo tags (desktop's geotagging: latitude, longitude, elevation; null clears) and the monochrome flag
+  dt_image_geoloc_t geo = { NAN, NAN, NAN };
+  const gboolean has_geo = json_object_has_member(o, "geo");
+  if(has_geo)
+  {
+    JsonNode *n = json_object_get_member(o, "geo");
+    if(!JSON_NODE_HOLDS_NULL(n))
+    {
+      if(!JSON_NODE_HOLDS_OBJECT(n)) { r = dtb__err(DTB_E_ARG, "geo must be null or { latitude, longitude, elevation }"); goto done; }
+      JsonObject *g = json_node_get_object(n);
+      static const char *const gk[] = { "latitude", "longitude", "elevation" };
+      double *gv[] = { &geo.latitude, &geo.longitude, &geo.elevation };
+      for(int i = 0; i < 3; i++)
+      {
+        if(!json_object_has_member(g, gk[i]) || json_object_get_null_member(g, gk[i])) continue;
+        JsonNode *e = json_object_get_member(g, gk[i]);
+        const GType t = JSON_NODE_HOLDS_VALUE(e) ? json_node_get_value_type(e) : G_TYPE_INVALID;
+        if(t != G_TYPE_DOUBLE && t != G_TYPE_INT64) { r = dtb__err(DTB_E_ARG, "geo.%s must be a number or null", gk[i]); goto done; }
+        *gv[i] = json_node_get_double(e);
+      }
+      if(isnan(geo.latitude) != isnan(geo.longitude)
+         || (!isnan(geo.latitude) && (fabs(geo.latitude) > 90.0 || fabs(geo.longitude) > 180.0)))
+      { r = dtb__err(DTB_E_ARG, "geo: latitude -90..90 and longitude -180..180, both or neither"); goto done; }
+    }
+  }
+  const gboolean has_mono = json_object_has_member(o, "monochrome");
+  gboolean mono = FALSE;
+  if(has_mono)
+  {
+    JsonNode *n = json_object_get_member(o, "monochrome");
+    if(!JSON_NODE_HOLDS_VALUE(n) || json_node_get_value_type(n) != G_TYPE_BOOLEAN)
+    { r = dtb__err(DTB_E_ARG, "monochrome must be true or false"); goto done; }
+    mono = json_node_get_boolean(n);
+  }
   {
     GList *ms = json_object_get_members(o);
     for(GList *m = ms; m; m = g_list_next(m))
     {
       const char *k = (const char *)m->data;
-      gboolean known = !strcmp(k, "rating") || !strcmp(k, "color_labels") || !strcmp(k, "tags");
+      gboolean known = !strcmp(k, "rating") || !strcmp(k, "color_labels") || !strcmp(k, "tags")
+                       || !strcmp(k, "geo") || !strcmp(k, "monochrome");
       for(size_t i = 0; i < G_N_ELEMENTS(_fields) && !known; i++) known = !strcmp(k, _fields[i].json);
       if(!known) { r = dtb__err(DTB_E_ARG, "unknown member \"%s\"", k); g_list_free(ms); goto done; }
     }
@@ -230,6 +271,14 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
     dt_metadata_set(imgid, _fields[i].key, (v && *v) ? v : NULL, FALSE);
   }
   dtb__tlog("metadata_set.fields", t0);
+  if(has_geo)
+  {
+    // as dt_image_set_locations without undo (common/image.c)
+    GList *one = g_list_prepend(NULL, GINT_TO_POINTER(imgid));
+    dt_image_set_locations(one, &geo, FALSE);
+    g_list_free(one);
+  }
+  if(has_mono) dtb__monochrome_set(imgid, mono);
   r = dtb__xmp_write_image(imgid, xmp_path);
   dtb__tlog("metadata_set.write", t0);
 done:
@@ -272,6 +321,26 @@ int dtb_metadata_get(const char *raw_path, const char *xmp_path, char **json)
       json_builder_add_null_value(b);
     g_list_free_full(v, g_free);
   }
+  // brief X2: geo tags and the monochrome flag, as dtb_metadata_set takes them
+  dt_image_geoloc_t geo = { NAN, NAN, NAN };
+  dt_image_get_location(imgid, &geo);
+  json_builder_set_member_name(b, "geo");
+  if(isnan(geo.latitude) || isnan(geo.longitude))
+    json_builder_add_null_value(b);
+  else
+  {
+    json_builder_begin_object(b);
+    json_builder_set_member_name(b, "latitude");
+    json_builder_add_double_value(b, geo.latitude);
+    json_builder_set_member_name(b, "longitude");
+    json_builder_add_double_value(b, geo.longitude);
+    json_builder_set_member_name(b, "elevation");
+    if(isnan(geo.elevation)) json_builder_add_null_value(b);
+    else json_builder_add_double_value(b, geo.elevation);
+    json_builder_end_object(b);
+  }
+  json_builder_set_member_name(b, "monochrome");
+  json_builder_add_boolean_value(b, dtb__monochrome_get(imgid));
   json_builder_end_object(b);
   *json = dtb__json_finish(b);
   return DTB_OK;

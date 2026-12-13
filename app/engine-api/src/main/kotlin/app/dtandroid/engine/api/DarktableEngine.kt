@@ -69,6 +69,26 @@ interface DarktableEngine {
     suspend fun metadataGet(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject =
         throw EngineException(EngineError.STATE, "this engine cannot read metadata without a session")
 
+    /** Brief X2 (dtb_image_flip): desktop's lighttable rotation of a closed photo: [cw] 0 = 90° CCW, 1 = 90° CW, 2 = reset. */
+    suspend fun imageFlip(rawPath: String, xmpPath: String, cw: Int): Unit =
+        throw EngineException(EngineError.STATE, "this engine cannot rotate a photo without a session")
+
+    /** Brief X2 (dtb_sidecar_load): desktop's "load sidecar file": [sourceXmp]'s history replaces the photo's. */
+    suspend fun sidecarLoad(rawPath: String, xmpPath: String, sourceXmp: String): Unit =
+        throw EngineException(EngineError.STATE, "this engine cannot load a sidecar file")
+
+    /** Brief X2 (dtb_image_details): image information darktable reads on import (exposure bias, flash, GPS, timestamps…). */
+    suspend fun imageDetails(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject =
+        throw EngineException(EngineError.STATE, "this engine has no image details")
+
+    /** Brief X2 (dtb_metadata_fields): the metadata editor's fields with their visible / private preferences. */
+    suspend fun metadataFields(): kotlinx.serialization.json.JsonArray =
+        throw EngineException(EngineError.STATE, "this engine has no metadata preferences")
+
+    /** Brief X2 (dtb_metadata_field_set): a field's visible and private preferences. */
+    suspend fun metadataFieldSet(tagname: String, visible: Boolean, private: Boolean): Unit =
+        throw EngineException(EngineError.STATE, "this engine has no metadata preferences")
+
     // 2.4 modules and parameters
 
     /** Every module instance in pipeline order. */

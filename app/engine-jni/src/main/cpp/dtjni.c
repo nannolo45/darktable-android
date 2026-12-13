@@ -676,6 +676,52 @@ Java_app_dtandroid_engine_NativeBridge_metadataGet(JNIEnv *env, jclass cls, jstr
   return _json_status(env, res, s, status);
 }
 
+/* brief X2: the lighttable's actions on closed photos */
+JNIEXPORT jint JNICALL
+Java_app_dtandroid_engine_NativeBridge_imageFlip(JNIEnv *env, jclass cls, jstring raw, jstring xmp, jint cw)
+{
+  jstr_t r = _str(env, raw), x = _str(env, xmp);
+  const int res = dtb_image_flip(r.s, x.s, cw);
+  _str_free(&r); _str_free(&x);
+  return res;
+}
+
+JNIEXPORT jint JNICALL
+Java_app_dtandroid_engine_NativeBridge_sidecarLoad(JNIEnv *env, jclass cls, jstring raw, jstring xmp, jstring source)
+{
+  jstr_t r = _str(env, raw), x = _str(env, xmp), src = _str(env, source);
+  const int res = dtb_sidecar_load(r.s, x.s, src.s);
+  _str_free(&r); _str_free(&x); _str_free(&src);
+  return res;
+}
+
+JNIEXPORT jstring JNICALL
+Java_app_dtandroid_engine_NativeBridge_imageDetails(JNIEnv *env, jclass cls, jstring raw, jstring xmp, jintArray status)
+{
+  jstr_t r = _str(env, raw), x = _str(env, xmp);
+  char *s = NULL;
+  const int res = dtb_image_details(r.s, x.s, &s);
+  _str_free(&r); _str_free(&x);
+  return _json_status(env, res, s, status);
+}
+
+JNIEXPORT jstring JNICALL
+Java_app_dtandroid_engine_NativeBridge_metadataFields(JNIEnv *env, jclass cls, jintArray status)
+{
+  char *s = NULL;
+  const int res = dtb_metadata_fields(&s);
+  return _json_status(env, res, s, status);
+}
+
+JNIEXPORT jint JNICALL
+Java_app_dtandroid_engine_NativeBridge_metadataFieldSet(JNIEnv *env, jclass cls, jstring tagname, jboolean visible, jboolean priv)
+{
+  jstr_t t = _str(env, tagname);
+  const int res = dtb_metadata_field_set(t.s, visible ? 1 : 0, priv ? 1 : 0);
+  _str_free(&t);
+  return res;
+}
+
 JNIEXPORT jint JNICALL
 Java_app_dtandroid_engine_NativeBridge_paramSet(JNIEnv *env, jclass cls, jstring op, jint prio,
                                                 jstring path, jstring value_json)

@@ -304,6 +304,30 @@ class JniEngine private constructor() : DarktableEngine {
         json(synchronized(cancelGuard) { NativeBridge.metadataGet(rawPath, xmpPath, st) }, st) as kotlinx.serialization.json.JsonObject
     }
 
+    override suspend fun imageFlip(rawPath: String, xmpPath: String, cw: Int) = onEngine {
+        requireInit(); check(synchronized(cancelGuard) { NativeBridge.imageFlip(rawPath, xmpPath, cw) })
+    }
+
+    override suspend fun sidecarLoad(rawPath: String, xmpPath: String, sourceXmp: String) = onEngine {
+        requireInit(); check(synchronized(cancelGuard) { NativeBridge.sidecarLoad(rawPath, xmpPath, sourceXmp) })
+    }
+
+    override suspend fun imageDetails(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject = onEngine {
+        requireInit()
+        val st = IntArray(1)
+        json(synchronized(cancelGuard) { NativeBridge.imageDetails(rawPath, xmpPath, st) }, st) as kotlinx.serialization.json.JsonObject
+    }
+
+    override suspend fun metadataFields(): kotlinx.serialization.json.JsonArray = onEngine {
+        requireInit()
+        val st = IntArray(1)
+        json(NativeBridge.metadataFields(st), st) as kotlinx.serialization.json.JsonArray
+    }
+
+    override suspend fun metadataFieldSet(tagname: String, visible: Boolean, private: Boolean) = onEngine {
+        requireInit(); check(NativeBridge.metadataFieldSet(tagname, visible, private))
+    }
+
     // ------------------------------------------------------------------ 2.4 modules and parameters
 
     override suspend fun modules(): List<ModuleInstance> = onEngine {
