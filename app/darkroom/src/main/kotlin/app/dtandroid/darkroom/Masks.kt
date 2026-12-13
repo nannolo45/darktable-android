@@ -669,6 +669,8 @@ class Masks internal constructor(private val c: DarkroomController) {
         val m = current() ?: return
         _state.update { it.copy(sheet = null) }
         if (!src.usable) return
+        // as a shape button: the mode becomes drawn when it was off or uniform
+        if (m.mode == MaskMode.OFF || m.mode == MaskMode.UNIFORM) setMode(MaskMode.DRAWN)
         val group = target(_state.value)?.takeIf { it != m.rootId }
         var made: Int? = null
         edit { e ->
