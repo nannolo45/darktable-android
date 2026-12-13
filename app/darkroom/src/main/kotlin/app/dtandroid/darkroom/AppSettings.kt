@@ -23,6 +23,16 @@ data class AppPrefs(
     val skin: Skin = Skin.DARKTABLE,
     /** brief P8d item 8: dark (default), light or as the system is set; for either skin */
     val theme: app.dtandroid.ui.theme.ThemeMode = app.dtandroid.ui.theme.ThemeMode.DARK,
+    /**
+     * owner, 13 Dec 2026: the variant of the "original darktable" skin: desktop's GTK theme (desktop's `ui_last/theme`);
+     * default desktop's, darktable-elegant-grey. Kept apart from [theme], so each skin keeps its own variant.
+     */
+    val desktopTheme: app.dtandroid.ui.theme.DesktopTheme = app.dtandroid.ui.theme.DesktopTheme.DEFAULT,
+    /**
+     * owner, 13 Dec 2026: the LUT 3D root folder (desktop's `plugins/darkroom/lut3d/def_path`), a real path; null = the
+     * app's own folder (the default). [LutRoot] decides which folder is used.
+     */
+    val lutFolder: String? = null,
     /** library: look for new and changed photos in the folders when the app opens; default on */
     val checkFoldersOnOpen: Boolean = true,
     /** library: the thumbnail cache's size limit, MB */
@@ -153,6 +163,8 @@ class AppSettings(private val file: File?) {
             import = imp,
             skin = Skin.fromKey(str("interface")),
             theme = app.dtandroid.ui.theme.ThemeMode.fromKey(str("theme")),
+            desktopTheme = app.dtandroid.ui.theme.DesktopTheme.fromKey(str("desktop_theme")),
+            lutFolder = str("lut_folder")?.takeIf { it.startsWith("/") },
             checkFoldersOnOpen = bool("check_folders_on_open", true),
             thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
             ignoreNonRaw = bool("ignore_non_raw", false),
@@ -188,6 +200,8 @@ class AppSettings(private val file: File?) {
             tmp.writeText(buildJsonObject {
                 put("interface", v.skin.key)
                 put("theme", v.theme.key)
+                put("desktop_theme", v.desktopTheme.key)
+                v.lutFolder?.let { put("lut_folder", it) }
                 put("check_folders_on_open", v.checkFoldersOnOpen)
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)
                 put("ignore_non_raw", v.ignoreNonRaw)

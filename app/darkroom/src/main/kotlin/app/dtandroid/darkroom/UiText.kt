@@ -9,7 +9,7 @@ import app.dtandroid.ui.theme.ThemeMode
  * language in use. The English [label]s stay as they are; screens show these.
  */
 
-fun Skin.text(): String = AppText.or(when (this) { Skin.DARKTABLE -> R.string.skin_darktable; Skin.MODERN -> R.string.skin_modern; Skin.SUMI -> R.string.skin_sumi; Skin.SOFT -> R.string.skin_soft }, key)
+fun Skin.text(): String = AppText.or(when (this) { Skin.DARKTABLE -> R.string.skin_darktable; Skin.MODERN -> R.string.skin_modern; Skin.SUMI -> R.string.skin_sumi; Skin.SOFT -> R.string.skin_soft; Skin.ORIGINAL -> R.string.skin_original }, label)
 
 fun ThemeMode.text(): String = AppText.get(when (this) { ThemeMode.DARK -> R.string.theme_dark; ThemeMode.MID -> R.string.theme_mid; ThemeMode.LIGHT -> R.string.theme_light; ThemeMode.SYSTEM -> R.string.theme_system })
 

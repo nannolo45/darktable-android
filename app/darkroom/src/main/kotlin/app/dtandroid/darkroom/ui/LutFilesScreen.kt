@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import app.dtandroid.sidecars.LutConflict
 import app.dtandroid.sidecars.LutFile
 import app.dtandroid.sidecars.LutSyncState
@@ -41,6 +43,10 @@ data class LutFilesUi(
     val error: String? = null,
     val message: String? = null,
     val busy: Boolean = false,
+    /** owner, 13 Dec 2026: the LUT 3D root folder in use (a path), whether it is the app's own, and why a chosen one is not used */
+    val folder: String = "",
+    val folderDefault: Boolean = true,
+    val folderProblem: app.dtandroid.darkroom.LutRootProblem? = null,
 )
 
 private fun mb(b: Long) = String.format(Locale.ROOT, "%.1f MB", b / 1e6)
@@ -61,6 +67,10 @@ fun LutFilesScreen(
     onGet: (String) -> Unit = {},
     onGetAll: () -> Unit = {},
     onAutoDownload: (Boolean) -> Unit = {},
+    /** owner, 13 Dec 2026: Android's folder picker for the LUT folder, "back to the default", Android's "all files access" page */
+    onChooseFolder: () -> Unit = {},
+    onDefaultFolder: () -> Unit = {},
+    onAllFilesAccess: () -> Unit = {},
 ) {
     val sp = DtTheme.space
     val c = DtTheme.colors
@@ -138,6 +148,8 @@ fun LutFilesScreen(
                     DtText(st.words, DtTheme.type.label, c.textMuted)
                 }
             }
+            // owner, 13 Dec 2026: where the files above live (below them, so the list keeps its place on the page)
+            LutFolderBlock(ui, onChooseFolder, onDefaultFolder, onAllFilesAccess, onAdd)
         }
         ask?.let { p ->
             Divider()
@@ -149,6 +161,37 @@ fun LutFilesScreen(
                     DtTextButton("cancel", { ask = null }, compact = true)
                 }
             }
+        }
+    }
+}
+
+/**
+ * Owner, 13 Dec 2026: the LUT 3D root folder (desktop's preferences › processing › "LUT 3D root folder"): the folder in
+ * use, "choose folder…", "back to the default" when another is chosen; when a picked or chosen folder cannot be used,
+ * why, with the app's folder and "copy LUT files in…" (and Android's "all files access" page when that is the reason).
+ */
+@Composable
+private fun LutFolderBlock(ui: LutFilesUi, onChoose: () -> Unit, onDefault: () -> Unit, onAccess: () -> Unit, onCopyIn: () -> Unit) {
+    val c = DtTheme.colors
+    Divider()
+    DtText(stringResource(R.string.lut_folder_title), DtTheme.type.body, c.textStrong)
+    DtText(if (ui.folderDefault) stringResource(R.string.lut_folder_default, ui.folder) else ui.folder, DtTheme.type.label, c.textMuted,
+        maxLines = 3, modifier = Modifier.semantics { contentDescription = "LUT folder ${ui.folder}" })
+    DtText(stringResource(R.string.lut_folder_note), DtTheme.type.label, c.textMuted, maxLines = 5)
+    Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        DtTextButton(stringResource(R.string.lut_folder_choose), onChoose, compact = true)
+        if (!ui.folderDefault) DtTextButton(stringResource(R.string.lut_folder_back_default), onDefault, compact = true)
+    }
+    ui.folderProblem?.let { p ->
+        DtText(stringResource(when (p) {
+            app.dtandroid.darkroom.LutRootProblem.NO_PATH -> R.string.lut_folder_no_path
+            app.dtandroid.darkroom.LutRootProblem.NEEDS_ACCESS -> R.string.lut_folder_needs_access
+            app.dtandroid.darkroom.LutRootProblem.NOT_READABLE -> R.string.lut_folder_not_readable
+        }), DtTheme.type.label, c.textBright, maxLines = 6, modifier = Modifier.semantics { contentDescription = "LUT folder problem ${p.name.lowercase()}" })
+        Column(verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            if (p == app.dtandroid.darkroom.LutRootProblem.NEEDS_ACCESS) DtTextButton(stringResource(R.string.lut_folder_access), onAccess, Modifier.fillMaxWidth())
+            if (!ui.folderDefault) DtTextButton(stringResource(R.string.lut_folder_use_app), onDefault, Modifier.fillMaxWidth())
+            DtTextButton(stringResource(R.string.lut_folder_copy_in), onCopyIn, Modifier.fillMaxWidth())
         }
     }
 }

@@ -177,7 +177,7 @@ class TokensTest {
     fun skinKeysRoundTrip() {
         for (s in Skin.entries) assertEquals(s, Skin.fromKey(s.key))
         assertEquals(Skin.MODERN, Skin.fromKey("l1"))
-        assertEquals(listOf("darktable", "modern", "sumi", "soft"), Skin.entries.map { it.key })
+        assertEquals(listOf("darktable", "modern", "sumi", "soft", "original"), Skin.entries.map { it.key })
         try { DtTokens.load("""{"shape.darkroom": "tabs"}"""); fail() } catch (e: TokenException) { /* expected */ }
     }
 
@@ -206,8 +206,9 @@ class TokensTest {
     /** Brief P12a: every skin in every variant: each file's keys are tokens, text readable, photo areas neutral grey. */
     @Test
     fun everySkinHasThreeReadableVariants() {
-        for (skin in Skin.entries) {
-            for (f in skin.files + listOf(skin.lightFile, skin.midFile))
+        // owner, 13 Dec 2026: the "original darktable" skin's variants are desktop's themes (originalDarktableSkin below)
+        for (skin in Skin.entries.filter { !it.desktopThemes }) {
+            for (f in skin.files + listOfNotNull(skin.lightFile, skin.midFile))
                 assertEquals(f, emptyList<String>(), (keys(res(f)) - keys(res("tokens.json"))).toList())
             for (v in Variant.entries) {
                 val t = DtTokens.load(skin, v)
@@ -225,6 +226,56 @@ class TokensTest {
                 }
             }
         }
+    }
+
+    /**
+     * Owner, 13 Dec 2026: the "original darktable" skin: one variant per desktop theme, each file's keys are tokens, text
+     * readable, photo areas desktop's middle grey, darktable's panels layout and sizes; the default is desktop's
+     * darktable-elegant-grey; the [Variant] does not change it; the files carry desktop's colours where they are readable.
+     */
+    @Test
+    fun originalDarktableSkin() {
+        val skin = Skin.ORIGINAL
+        assertTrue(skin.desktopThemes)
+        assertEquals(Skin.ORIGINAL, Skin.fromKey("original"))
+        assertEquals(DesktopTheme.ELEGANT_GREY, DesktopTheme.DEFAULT)
+        assertEquals(listOf("darktable", "darktable-elegant-dark", "darktable-elegant-darker", "darktable-elegant-grey",
+            "darktable-elegant-highcontrast"), DesktopTheme.entries.map { it.label })
+        for (t in DesktopTheme.entries) {
+            assertEquals(t, DesktopTheme.fromKey(t.key))
+            assertEquals(t.file, emptyList<String>(), (keys(res(t.file)) - keys(res("tokens.json"))).toList())
+            val tok = DtTokens.load(skin, Variant.DARK, t)
+            assertEquals(t.key, emptyList<String>(), tok.unknownOverrides)
+            checkContrast(tok)
+            // desktop: "darkroom_bg_color ... middle grey to correctly work on images. And for all themes" (grey_50)
+            assertEquals(t.key, Color(0xFF777777), tok.colors.surround)
+            assertEquals(t.key, Color(0xFF777777), tok.colors.photoBackground)
+            assertEquals(false, tok.l1.layout)
+            assertEquals(DtTokens.load(Skin.DARKTABLE).sizes.radiusControl, tok.sizes.radiusControl)
+            for (v in Variant.entries) assertEquals(tok.colors.bg, DtTokens.load(skin, v, t).colors.bg)
+        }
+        // the variant-only load gives desktop's default theme; other skins ignore the desktop theme
+        assertEquals(DtTokens.load(skin, Variant.DARK, DesktopTheme.ELEGANT_GREY).colors.bg, DtTokens.load(skin, Variant.LIGHT).colors.bg)
+        assertEquals(DtTokens.load(Skin.SUMI, Variant.MID).colors.bg, DtTokens.load(Skin.SUMI, Variant.MID, DesktopTheme.DARKTABLE).colors.bg)
+        // desktop's colours (data/themes/*.css): general background, module boxes, colour labels
+        val grey = DtTokens.load(skin, Variant.DARK, DesktopTheme.ELEGANT_GREY).colors
+        assertEquals(Color(0xFF6A6A6A), grey.bg)  // @grey_45
+        assertEquals(Color(0xFF717171), grey.panel)  // shade(@darkroom_bg_color, 0.95)
+        val classic = DtTokens.load(skin, Variant.DARK, DesktopTheme.DARKTABLE).colors
+        assertEquals(Color(0xFF262626), classic.bg)  // @grey_15
+        assertEquals(Color(0xFF303030), classic.panel)  // @grey_20
+        assertEquals(Color(0xFFE60000), classic.labelRed)  // rgb(230,0,0)
+        val dark = DtTokens.load(skin, Variant.DARK, DesktopTheme.ELEGANT_DARK).colors
+        assertEquals(Color(0xFF474747), dark.bg)  // @grey_30
+        assertEquals(Color(0xFF0028FF), dark.labelBlue)  // rgb(0,40,255)
+        val hc = DtTokens.load(skin, Variant.DARK, DesktopTheme.ELEGANT_HIGHCONTRAST).colors
+        assertEquals(Color(0xFFF1F1F1), hc.text)  // @grey_95
+        // desktop's darktable-icons* themes open their colour twins; anything else desktop's default
+        assertEquals(DesktopTheme.DARKTABLE, DesktopTheme.fromKey("darktable-icons"))
+        assertEquals(DesktopTheme.ELEGANT_DARKER, DesktopTheme.fromKey("darktable-icons-darker"))
+        assertEquals(DesktopTheme.ELEGANT_HIGHCONTRAST, DesktopTheme.fromKey("darktable-icons-highcontrast"))
+        assertEquals(DesktopTheme.ELEGANT_GREY, DesktopTheme.fromKey(null))
+        assertEquals(DesktopTheme.ELEGANT_GREY, DesktopTheme.fromKey("my-theme"))
     }
 
     /** Brief P12a: Sumi and Soft: their typefaces, icon weights, layouts and shapes; the older skins keep theirs. */

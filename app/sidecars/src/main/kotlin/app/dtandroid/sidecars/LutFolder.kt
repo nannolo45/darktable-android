@@ -100,11 +100,42 @@ sealed interface LutImport {
 }
 
 /**
- * The phone's LUT folder ([root], in the app's private storage) and its marks ([stateFile]: paths the user removed
- * here, which are not downloaded again). Never follows links out of [root]. Thread-safe enough for one writer at a
- * time: the app's sync and its screens go through the same instance.
+ * The phone's LUT folder ([root]) and its marks ([stateFile]: paths the user removed here, which are not downloaded
+ * again). Never follows links out of [root]. Thread-safe enough for one writer at a time: the app's sync and its
+ * screens go through the same instance.
+ *
+ * Owner, 13 Dec 2026: the folder is choosable (desktop's `plugins/darkroom/lut3d/def_path`): [moveTo] points the same
+ * instance at another folder ([defaultRoot], the app's own, when null). Each folder keeps its own marks, beside
+ * [defaultState]: a removal in one folder does not hide the file in another.
  */
-class LutFolder(val root: File, private val stateFile: File) {
+class LutFolder(val defaultRoot: File, private val defaultState: File) {
+    @Volatile var root: File = defaultRoot
+        private set
+    @Volatile private var stateFile: File = defaultState
+
+    /** whether [root] is the app's own folder */
+    val isDefault: Boolean get() = root == defaultRoot
+
+    /**
+     * Use [newRoot] (null: [defaultRoot]) from now on. Readers of [version] see a change, so the engine is told the new
+     * folder and screens list it. Nothing is copied or moved: the files stay where they are.
+     */
+    @Synchronized
+    fun moveTo(newRoot: File?) {
+        val r = newRoot ?: defaultRoot
+        if (r == root) return
+        root = r
+        stateFile = marksFor(r)
+        hashes.clear()
+        changed()
+    }
+
+    /** the marks file of folder [r]: the default one's as before, another's named after its path */
+    fun marksFor(r: File): File = if (r == defaultRoot) defaultState else {
+        val id = MessageDigest.getInstance("SHA-256").digest(r.absolutePath.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
+        File(defaultState.parentFile, defaultState.nameWithoutExtension + "-" + id + ".json")
+    }
+
     private val json = Json { ignoreUnknownKeys = true }
     private val hashes = HashMap<String, Triple<Long, Long, String>>()  // path -> (size, mtime, sha256)
 

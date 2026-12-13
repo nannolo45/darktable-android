@@ -230,6 +230,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Owner, 13 Dec 2026: settings › LUT files › "choose folder…": the folder picker of "add folder"; the picked folder's
+     * path (as the library's folders) goes to [AppLutFolder], which keeps it or says why not.
+     */
+    private val pickLutFolder = registerForActivityResult(folderPicker) { uri ->
+        if (uri == null) return@registerForActivityResult
+        AppLutFolder.picked(treePath(uri))
+    }
+
     /** brief X7: ICC profiles (.icc, .icm) through Android's picker, copied into the engine's color/in or color/out */
     private var iccKind = "in"
     private val importIcc = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -352,6 +361,8 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         AppHost.askNotifications = null
         AppHost.pickLuts = null
+        AppHost.pickLutFolder = null
+        AppHost.askAllFiles = null
         vm.controller.icc.picker = null
         if (vm.controller.stylesPresets.saver === exportSaver) vm.controller.stylesPresets.saver = null
         super.onDestroy()
@@ -387,6 +398,9 @@ class MainActivity : ComponentActivity() {
         AppHost.askNotifications = { runOnUiThread { askNotificationsOnce() } }
         // brief P6b: "Add from phone…" in lut 3D's chooser and in Settings › LUT files
         AppHost.pickLuts = { sub -> runOnUiThread { lutSubfolder = sub; importLuts.launch(arrayOf("*/*")) } }
+        // owner, 13 Dec 2026: the LUT 3D root folder's picker and Android's "all files access" page, for settings › LUT files
+        AppHost.pickLutFolder = { runOnUiThread { pickLutFolder.launch(null) } }
+        AppHost.askAllFiles = { runOnUiThread { askAllFilesAccess() } }
         // brief X7: "add ICC profile…" in input and output colour profile
         vm.controller.icc.picker = { kind -> runOnUiThread { iccKind = kind; importIcc.launch(arrayOf("*/*")) } }
         // brief X5: exported styles and presets go through Android's save dialog / folder picker
@@ -436,7 +450,9 @@ class MainActivity : ComponentActivity() {
             val variant = prefs.theme.variant(systemDark = androidx.compose.foundation.isSystemInDarkTheme())
             // brief P11a: the darkroom's photo reads settings › gestures from its controller
             androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures; vm.controller.showPickedValues = prefs.pickerValues; vm.controller.desktopPrefs = prefs.desktop }
-            val tokens = remember(skin, variant) { DtTokens.load(skin, variant) }
+            // owner, 13 Dec 2026: the "original darktable" skin's variant is desktop's theme
+            val desktopTheme = prefs.desktopTheme
+            val tokens = remember(skin, variant, desktopTheme) { DtTokens.load(skin, variant, desktopTheme) }
             // brief X8b: desktop's "use system font size" / "font size in points"
             val fontScale = if (prefs.desktop.useSystemFont) null else app.dtandroid.darkroom.FontPoints.scale(false, prefs.desktop.fontSize, 1f)
             DtTheme(tokens, fontScale) {
@@ -577,6 +593,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // brief P8a: back from Android's "all files access" page: the settings show the new state
         vm.refreshAccess()
+        // owner, 13 Dec 2026: a chosen LUT folder that needed "all files access" is used once it is granted
+        AppLutFolder.apply()
         vm.lpl.refreshBattery()  // brief P3k: the settings line shows the state after a visit to the system's list
     }
 
