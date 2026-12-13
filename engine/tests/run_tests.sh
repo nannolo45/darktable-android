@@ -614,6 +614,7 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
   if want C74; then drv C74 x5styles "X5 styles: export to .dtstyle (desktop's file, refusals, overwrite, import round trip), edit (rename keeps the module order, description, items, order off/on), duplicate, refusals change nothing"; fi
   if want C75; then drv C75 x5presets "X5 presets: edit preset fields read back, fits follows the filter, refusals, auto-apply on a photo without an edit (on, off, other camera)"; fi
   if want C78; then drv C78 x7raster "X7 raster masks: sources offered, raster element added and read back, render follows the source mask, inverted, refusals, undo, XMP round trip; blend fulcrum shown and reset as desktop"; fi
+  if want C79; then drv C79 x7curve "X7 AgX curve graph: 201 points, non-decreasing in 0..1, pivot on the curve, EV range, no history, higher contrast steeper"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops
