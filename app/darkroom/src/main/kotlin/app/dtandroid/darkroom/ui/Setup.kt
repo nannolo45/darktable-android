@@ -519,7 +519,7 @@ private fun Option(label: String, sub: String?, chosen: Boolean, description: St
 private enum class Diagram { TABS, STRIP, LIST, GRID, RAIL, MODULES, SLIDERS }
 
 /**
- * Brief P13a 2.5: a small drawing of a darkroom layout, from theme tokens only: the photo (the slider track's grey), the
+ * Brief P13a 2.5: a small drawing of a darkroom layout, from theme tokens only: the photo (the disabled text's grey, seen in every theme), the
  * module groups (the accent), the modules (raised blocks) and, for the phone darkroom, the bar at the bottom.
  */
 @Composable
@@ -527,7 +527,7 @@ private fun LayoutDiagram(d: Diagram, chosen: Boolean) {
     val c = DtTheme.colors
     val gap = DtTheme.space.hair
     val shape = RoundedCornerShape(DtTheme.sizes.radiusMark)
-    @Composable fun block(m: Modifier, accent: Boolean = false) = Box(m.clip(shape).background(if (accent) c.accent else c.raised))
+    @Composable fun block(m: Modifier, accent: Boolean) = Box(m.clip(shape).background(if (accent) c.accent else c.raised))
     Column(
         Modifier.size(width = DtTheme.sizes.touch, height = DtTheme.sizes.touch + DtTheme.space.s4)
             .clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
@@ -535,7 +535,7 @@ private fun LayoutDiagram(d: Diagram, chosen: Boolean) {
             .background(c.bg).padding(DtTheme.space.s1),
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
-        if (d != Diagram.MODULES && d != Diagram.SLIDERS) Box(Modifier.fillMaxWidth().weight(PHOTO_SHARE).clip(shape).background(c.sliderTrack))
+        if (d != Diagram.MODULES && d != Diagram.SLIDERS) Box(Modifier.fillMaxWidth().weight(PHOTO_SHARE).clip(shape).background(c.textDisabled))
         when (d) {
             Diagram.TABS -> {
                 Row(Modifier.fillMaxWidth().height(DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -553,7 +553,7 @@ private fun LayoutDiagram(d: Diagram, chosen: Boolean) {
             Diagram.GRID -> Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
                 repeat(2) {
                     Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                        repeat(GROUPS) { block(Modifier.weight(1f).fillMaxHeight()) }
+                        repeat(GROUPS) { block(Modifier.weight(1f).fillMaxHeight(), accent = false) }
                     }
                 }
             }

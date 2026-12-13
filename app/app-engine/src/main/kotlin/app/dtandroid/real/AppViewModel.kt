@@ -3,6 +3,7 @@ package app.dtandroid.real
 
 import app.dtandroid.darkroom.ui.SettingsCategory
 import app.dtandroid.darkroom.ui.SettingsNav
+import app.dtandroid.darkroom.ui.SetupStep
 import androidx.compose.ui.res.stringResource
 import app.dtandroid.darkroom.AppText
 import android.app.Application
@@ -458,22 +459,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------ brief P8a-2: the first run
 
     // brief P13a: the setup (eight steps and "ready") in place of the four steps; the tutorial's store says when it is due
-    private val _setupStep = MutableStateFlow(app.dtandroid.darkroom.ui.SetupStep.WELCOME)
-    val setupStep: StateFlow<app.dtandroid.darkroom.ui.SetupStep> = _setupStep.asStateFlow()
+    private val _setupStep = MutableStateFlow(SetupStep.WELCOME)
+    val setupStep: StateFlow<SetupStep> = _setupStep.asStateFlow()
 
-    fun setupStep(s: app.dtandroid.darkroom.ui.SetupStep) { _setupStep.value = s }
+    fun setupStep(s: SetupStep) { _setupStep.value = s }
 
     /** System back: one step back; false on the first step (the app is left, the setup stays due). */
     fun setupBack(): Boolean {
-        val steps = app.dtandroid.darkroom.ui.SetupStep.list()
+        val steps = SetupStep.list()
         if (_setupStep.value == steps.first()) return false
-        _setupStep.value = app.dtandroid.darkroom.ui.SetupStep.previous(steps, _setupStep.value)
+        _setupStep.value = SetupStep.previous(steps, _setupStep.value)
         return true
     }
 
     /** The setup from its first step (a fresh install, or settings › about › tutorial); the present values are filled in. */
     fun startFirstRun() {
-        _setupStep.value = app.dtandroid.darkroom.ui.SetupStep.WELCOME
+        _setupStep.value = SetupStep.WELCOME
         Processing.show()
         _screen.value = Screen.FIRST_RUN
     }
