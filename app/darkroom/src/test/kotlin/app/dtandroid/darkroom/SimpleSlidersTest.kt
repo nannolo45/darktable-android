@@ -105,6 +105,20 @@ class SimpleSlidersTest {
         assertTrue(c.write(SimpleInput(listOf(sig, agx)), 10.0).isEmpty())
     }
 
+    @Test fun contrastIsSpektrafilmsPrintContrastWhenItIsOn() {
+        val sf = module("spektrafilm", true, "print_contrast" to 1.0)
+        val sg = module("sigmoid", true, "middle_grey_contrast" to 1.5)
+        val ct = SimpleSliders.byKey("contrast")
+        val inp = SimpleInput(listOf(sg, sf))
+        near(0.0, ct.read(inp).value)
+        assertEquals(SimpleState.EXACT, ct.read(inp).state)
+        val w = ct.write(inp, 100.0).single() as SimpleWrite.Params
+        assertEquals("spektrafilm", w.op)
+        near(2.0, (w.values["print_contrast"] as JsonPrimitive).doubleOrNull!!)
+        // spektrafilm off: sigmoid again
+        assertEquals("sigmoid", (ct.write(SimpleInput(listOf(sg, sf.copy(enabled = false))), 50.0).single() as SimpleWrite.Params).op)
+    }
+
     @Test fun amountModulesReadZeroWhenOffAndSwitchOffAtZero() {
         val cl = SimpleSliders.byKey("clarity")
         val off = module("bilat", false, "detail" to 0.25)
@@ -199,6 +213,11 @@ class SimpleSlidersTest {
         assertEquals("set_wb", w.action)
         near(2.0.pow(-0.5), (w.args["tint"] as JsonPrimitive).doubleOrNull!!)
         near(5200.0, (w.args["temperature"] as JsonPrimitive).doubleOrNull!!)
+        // a double tap goes back to as shot, not to a fixed temperature
+        val r = SimpleSliders.byKey("temperature").reset!!(inp).single() as SimpleWrite.Action
+        assertEquals("apply_preset", r.action)
+        assertEquals("as shot", (r.args["name"] as JsonPrimitive).content)
+        assertEquals(r, SimpleSliders.byKey("tint").reset!!(inp).single())
     }
 
     @Test fun colorCalibrationIlluminantRoundTrip() {
@@ -216,6 +235,9 @@ class SimpleSlidersTest {
         near(30.0, tint.read(SimpleInput(listOf(tinted))).value, 0.5)
         near(4500.0, temp.read(SimpleInput(listOf(tinted))).value, 5.0)
         assertTrue(t0.isFinite())
+        // double tap: colour calibration's illuminant back to "as shot in camera"
+        val r = temp.reset!!(SimpleInput(listOf(tinted))).single() as SimpleWrite.Params
+        assertEquals("DT_ILLUMINANT_CAMERA", (r.values["illuminant"] as JsonPrimitive).content)
     }
 
     @Test fun grainSizeScaleRoundTrip() {

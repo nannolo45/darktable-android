@@ -347,6 +347,15 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     }
     SelectionBarSections(ui, a)
     DtSection(stringResource(R.string.settings_module_layout), stringResource(R.string.settings_layouts_note)) {
+        // owner, 13 Dec 2026: darktable's modules or the simplified sliders; the layout name ▾ in the darkroom then lists
+        // only the layouts of that kind
+        if (ui.l1 != null) {
+            val modes = listOf(stringResource(R.string.setup_edit_modules), stringResource(R.string.setup_edit_simplified))
+            val chosen = if (ui.l1.simplified) 1 else 0
+            ChoiceRow(stringResource(R.string.setup_how_edit), modes[chosen], modes, chosen, choose) { i ->
+                a.onL1 { it.copy(simplified = i == 1) }
+            }
+        }
         DtSettingRow(stringResource(R.string.settings_manage_layouts), onClick = a.onLayouts)
         // owner, 10 Dec 2026: the darktable and sumi themes' module groups as tabs or a strip (modern and soft: "modules as"
         // in the darkroom bottom bar's settings)

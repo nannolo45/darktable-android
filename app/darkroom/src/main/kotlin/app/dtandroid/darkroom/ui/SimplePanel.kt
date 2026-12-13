@@ -174,7 +174,7 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
         enabled = v.state != SimpleState.LOCKED,
         onDrag = { controller.simpleDrag(sl, it) },
         onDragEnd = { controller.simpleEndDrag(sl) },
-        onReset = { controller.launch { simpleSet(sl, sl.neutral) } },
+        onReset = { controller.launch { simpleReset(sl) } },
         onExact = {},
     )
     val note = v.note

@@ -2856,6 +2856,15 @@ class DarkroomController(
         drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, v, false, end = true, run = { applySimpleGrouped(slider.write(base, v), end = true) }))
     }
 
+    /** A double tap: the slider's own reset (white balance: as shot), else its neutral value; one undo step. */
+    suspend fun simpleReset(slider: app.dtandroid.darkroom.simple.SimpleSlider) {
+        val r = slider.reset ?: return simpleSet(slider, slider.neutral)
+        change {
+            applySimpleGrouped(r(simpleInput(_state.value)), end = true)
+            engine.historySeal()
+        }
+    }
+
     /** A simplified slider set at once (a double tap resets it to its neutral value): one undo step. */
     suspend fun simpleSet(slider: app.dtandroid.darkroom.simple.SimpleSlider, value: Double) = change {
         applySimpleGrouped(slider.write(simpleInput(_state.value), value), end = true)
