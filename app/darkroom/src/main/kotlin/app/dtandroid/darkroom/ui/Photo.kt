@@ -354,8 +354,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 frame = true
                             }
                         }
-                        // brief P3c: with a picker armed, a touch on its area or point moves or resizes it; one
-                        // finger elsewhere draws a new area once it moves (or places a point when it only taps);
+                        // brief P3c: with a picker armed, a touch on its area's sides or corners resizes it, one on
+                        // its point moves it; one finger elsewhere, inside the area too, draws a new area once it
+                        // moves (or places a point when it only taps);
                         // a second finger before that is a pinch
                         // brief P3d: drawing a shape: the first finger draws, a second one turns the touch into a pinch
                         var draw = false
@@ -704,7 +705,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                     if (ch != null && ch.pressed) {
                                         pickMoved = (ch.position - down.position).getDistance()
                                         if (pickMoved > slop) {
-                                            // a drag away from the selection: a new area (a point for point pickers)
+                                            // a drag away from the area's sides and corners (inside it too): a new area (a point for point pickers)
                                             controller.pickerDragStart(PickerTool.GRAB_NONE, pickFrom.first, pickFrom.second)
                                             val (px, py) = picturePoint(ch.position)
                                             controller.pickerDragMove(px, py)
