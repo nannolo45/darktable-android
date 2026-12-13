@@ -79,8 +79,12 @@ class SimpleInput(
      * The module's first instance (the one desktop makes), or null when the pipe has none. The instances simplified
      * mode makes for itself ([SimpleSliders.OWN_INSTANCES]) are left out: they belong to their own sliders.
      */
-    fun first(op: String): ModuleInstance? =
-        modules.filter { it.op == op && it.instanceName !in SimpleSliders.OWN_INSTANCES }.minByOrNull { it.priority }
+    fun first(op: String): ModuleInstance? {
+        val all = modules.filter { it.op == op && it.instanceName !in SimpleSliders.OWN_INSTANCES }.sortedBy { it.priority }
+        // owner, 13 Dec 2026: an instance with a mask (a local adjustment) is left alone: the first one without a mask
+        // is the slider's; only when every instance has a mask is the first one given (and the slider adds its own)
+        return all.firstOrNull { !masked(it) } ?: all.firstOrNull()
+    }
 
     /** The instance of [op] labelled [name] (an instance made by a simplified slider), or null. */
     fun named(op: String, name: String): ModuleInstance? = modules.filter { it.op == op && it.instanceName == name }.minByOrNull { it.priority }
@@ -88,7 +92,8 @@ class SimpleInput(
     /** Any instance of [op], to make a new one after. */
     fun any(op: String): ModuleInstance? = modules.filter { it.op == op }.minByOrNull { it.priority }
 
-    fun masked(m: ModuleInstance): Boolean = maskModes[m.key].let { it != null && it != "off" }
+    /** Whether [m] has a mask. Blending without one ("uniform": an opacity or a blend mode) is not a mask. */
+    fun masked(m: ModuleInstance): Boolean = maskModes[m.key].let { it != null && it != "off" && it != "uniform" }
 }
 
 class SimpleSlider(
@@ -110,6 +115,7 @@ class SimpleSlider(
 
 object SimpleSliders {
     const val NOTE_MASKED = "has a mask: edit it in full mode"
+    const val NOTE_MASKED_NEW = "the module has a mask, kept as it is: moving adds an instance without one"
     const val NOTE_OFF = "module off: moving switches it on"
     const val NOTE_CUSTOM_SHAPE = "custom (a preset or full mode): moving adds on top"
     const val NOTE_RANGE = "past the slider's range"
@@ -120,6 +126,9 @@ object SimpleSliders {
     const val TEXTURE_INSTANCE = "texture"
     const val COLOR_NOISE_INSTANCE = "color noise"
     val OWN_INSTANCES = setOf(TEXTURE_INSTANCE, COLOR_NOISE_INSTANCE)
+
+    /** Label of the instance a slider adds when every instance of its module has a mask (found by [SimpleInput.first]). */
+    const val UNMASKED_INSTANCE = "simplified"
 
     private fun num(m: ModuleInstance, name: String): Double? = (m.params.paramAt(name) as? JsonPrimitive)?.doubleOrNull
 
@@ -160,7 +169,7 @@ object SimpleSliders {
         SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit,
             read = read@{ inp ->
                 val m = inp.first(op) ?: return@read locked(NOTE_MISSING)
-                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                if (inp.masked(m)) return@read SimpleValue(neutral, SimpleState.OFF, NOTE_MASKED_NEW)
                 if (amount && !m.enabled) return@read SimpleValue(neutral)
                 val f = num(m, path) ?: return@read locked(NOTE_MISSING)
                 val v = toSlider(f)
@@ -173,7 +182,13 @@ object SimpleSliders {
             },
             write = write@{ inp, value ->
                 val m = inp.first(op) ?: return@write emptyList()
-                if (inp.masked(m)) return@write emptyList()
+                if (inp.masked(m)) {
+                    // every instance has a mask: they stay as they are, and the slider gets an instance of its own
+                    val f = fromSlider(value).coerceIn(hard)
+                    val off = amount && abs(value - neutral) < 1e-9
+                    return@write listOf(SimpleWrite.Instance(op, m.priority, UNMASKED_INSTANCE,
+                        mapOf(path to p(f)) + (extra?.invoke(m, f) ?: emptyMap()), on = !off))
+                }
                 if (amount && abs(value - neutral) < 1e-9) {
                     return@write if (m.enabled) listOf(SimpleWrite.Enable(op, m.priority, false)) else emptyList()
                 }

@@ -116,13 +116,43 @@ class SimpleSlidersTest {
         near(0.4, (w.values["detail"] as JsonPrimitive).doubleOrNull!!)
     }
 
-    @Test fun aMaskedInstanceIsLockedAndNeverWritten() {
+    @Test fun aMaskedInstanceIsLeftAloneAndTheSliderAddsItsOwn() {
         val cb = module("colorbalancergb", true, "vibrance" to 0.2)
-        val inp = SimpleInput(listOf(cb), maskModes = mapOf(InstanceKey("colorbalancergb", 0) to "drawn"))
+        val key = InstanceKey("colorbalancergb", 0)
+        val inp = SimpleInput(listOf(cb), maskModes = mapOf(key to "drawn"))
         val vib = SimpleSliders.byKey("vibrance")
-        assertEquals(SimpleState.LOCKED, vib.read(inp).state)
-        assertTrue(vib.write(inp, 50.0).isEmpty())
-        near(20.0, vib.read(SimpleInput(listOf(cb), maskModes = mapOf(InstanceKey("colorbalancergb", 0) to "off"))).value)
+        assertEquals(SimpleState.OFF, vib.read(inp).state)
+        val w = vib.write(inp, 50.0).single() as SimpleWrite.Instance
+        assertEquals(SimpleSliders.UNMASKED_INSTANCE, w.name)
+        near(0.5, (w.values["vibrance"] as JsonPrimitive).doubleOrNull!!)
+        // blending without a mask (opacity, blend mode) is not a mask
+        near(20.0, vib.read(SimpleInput(listOf(cb), maskModes = mapOf(key to "uniform"))).value)
+        assertTrue(vib.write(SimpleInput(listOf(cb), maskModes = mapOf(key to "uniform")), 50.0).single() is SimpleWrite.Params)
+        // an unmasked later instance is the slider's; the masked first one is never written
+        val cb1 = module("colorbalancergb", true, "vibrance" to -0.1, priority = 1)
+        val two = SimpleInput(listOf(cb, cb1), maskModes = mapOf(key to "drawn"))
+        near(-10.0, vib.read(two).value)
+        assertEquals(1, (vib.write(two, 30.0).single() as SimpleWrite.Params).priority)
+    }
+
+    @Test fun exposureWithAMaskAddsAnInstanceAsOneUndoStep() = runBlocking<Unit> {
+        val c = controller()
+        val ex = SimpleSliders.byKey("exposure")
+        val first = c.state.value.modules.first { it.op == "exposure" }
+        c.engineRead { e -> e.blendSet("exposure", first.priority, mapOf("masks" to JsonPrimitive("drawn"))) }
+        c.simpleSet(SimpleSliders.byKey("vibrance"), 10.0) // any change reads the modules and their masks again
+        assertEquals("drawn", c.state.value.maskModes[first.key])
+        assertEquals(SimpleState.OFF, ex.read(c.simpleInput(c.state.value)).state)
+        c.simpleSet(ex, 1.0)
+        val made = c.state.value.modules.filter { it.op == "exposure" && it.instanceName == SimpleSliders.UNMASKED_INSTANCE }
+        assertEquals(1, made.size)
+        near(1.0, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
+        assertEquals(first.params, c.state.value.modules.first { it.key == first.key }.params)
+        // a second move writes the same instance
+        c.simpleSet(ex, 0.5)
+        assertEquals(1, c.state.value.modules.count { it.op == "exposure" && it.instanceName == SimpleSliders.UNMASKED_INSTANCE })
+        c.undo(); c.undo()
+        assertEquals(0, c.state.value.modules.count { it.op == "exposure" && it.instanceName == SimpleSliders.UNMASKED_INSTANCE })
     }
 
     @Test fun mixerSlidersRoundTripOnTheChosenColour() {
