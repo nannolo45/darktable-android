@@ -1983,7 +1983,7 @@ class DarkroomController(
     private fun pickerTab(s: DarkroomState, key: InstanceKey, tabsId: Int): Int {
         val ms = schema.modules[key.op] ?: return 0
         val m = s.modules.firstOrNull { it.key == key } ?: return 0
-        val inputs = ParamRuleInputs(ms, m.params)
+        val inputs = ParamRuleInputs(ms, m.params) { k -> settingValue(s, key.op, k) }
         return if (ms.pathTo(tabsId).all { Rules.isVisible(ms, it, inputs) }) tabPage(s, key, tabsId) else 0
     }
 
@@ -3276,6 +3276,9 @@ class DarkroomController(
     /** Graduated density's filter line and the finger on the photo (GraduatedLine.kt). */
     val gradLine: GraduatedLine get() = gradLineLazy.value
 
+    /** Brief X7: vignetting's handles on the photo (VignetteHandles.kt). */
+    val vignette: VignetteHandles by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { VignetteHandles(this) }
+
     private val lutLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { Lut(this) }
     private val lutLazyInit: Boolean get() = lutLazy.isInitialized()
 
@@ -3411,7 +3414,7 @@ class DarkroomController(
     fun quickVisible(m: ModuleInstance, e: QuickAccess.Entry): Boolean {
         val ms = e.module ?: return true
         val c = e.control ?: return true
-        val inputs = ParamRuleInputs(ms, m.params)
+        val inputs = ParamRuleInputs(ms, m.params) { k -> settingValue(_state.value, m.op, k) }
         return ms.pathTo(c.id).all { Rules.isVisible(ms, it, inputs) }
     }
     /** The value a control shows: the finger's value while dragging, else the engine's. */
