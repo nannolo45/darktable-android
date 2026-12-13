@@ -28,8 +28,8 @@ data class ImportParams(
     val overrideDateText: String = "",
     /** copy & import: desktop's `session/sub_directory_pattern` (the film roll's name) */
     val filmRollPattern: String = DEFAULT_FILM_ROLL_PATTERN,
-    /** copy & import: desktop's `session/use_filename`; on here (desktop: off) because the app kept original names until now */
-    val keepOriginalName: Boolean = true,
+    /** copy & import: desktop's `session/use_filename`, off as on desktop (brief X8b: same default; it was on before) */
+    val keepOriginalName: Boolean = false,
     /** copy & import: desktop's `session/filename_pattern`; used when [keepOriginalName] is off */
     val filePattern: String = DEFAULT_FILE_PATTERN,
 ) {
