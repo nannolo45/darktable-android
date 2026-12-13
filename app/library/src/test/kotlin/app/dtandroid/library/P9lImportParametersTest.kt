@@ -166,7 +166,7 @@ class P9lImportParametersTest {
     }
 
     @Test fun `file names, kept or by the pattern, and what is done when a name is taken`() {
-        val keep = ImportParams()
+        val keep = ImportParams(keepOriginalName = true)
         assertEquals("IMG_0042.CR2", ImportNaming.fileName(keep, ctx(), 0))
         assertEquals("IMG_0042_2.CR2", ImportNaming.fileName(keep, ctx(), 1))
         val pat = ImportParams(keepOriginalName = false)
