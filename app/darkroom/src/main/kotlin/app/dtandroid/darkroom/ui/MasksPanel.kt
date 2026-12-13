@@ -243,6 +243,10 @@ private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, 
     val shown = s.showMask == m.key
     ModeButton(AppText.t(if (shown) "hide mask" else "show mask"), DtIcon.ShowMask, shown, enabled = !ro || shown || (inst.enabled && Masks.displayable(m.engineMode)),
         Modifier.fillMaxWidth().padding(top = sp.hair, bottom = sp.s1), description = "show mask") { masks.toggleShowMask() }
+    // brief X7: desktop's mask lock (blend_gui.c _mask_lock_sync): the mask's own controls are out of reach while it is
+    // locked; the blend mode, opacity and showing the mask stay
+    val blendRo = ro
+    @Suppress("NAME_SHADOWING") val ro = ro || m.locked
     SheetSection("mask")
     for (row in listOf(listOf(MaskMode.OFF, MaskMode.UNIFORM, MaskMode.DRAWN), listOf(MaskMode.PARAMETRIC, MaskMode.BOTH))) {
         Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
@@ -261,11 +265,21 @@ private fun ModuleMaskSection(controller: DarkroomController, s: DarkroomState, 
         }
     }
     if (mode == null) Note(stringResource(R.string.msk_not_edited, m.engineMode ?: ""))
+    // brief X7: the lock, beside the modes as desktop's lock beside its header (shown while it can matter)
+    if ((mode != null && mode != MaskMode.OFF) || m.locked) {
+        ToggleControl(stringResource(R.string.x7_lock_mask), m.locked, enabled = !blendRo) { controller.launch { masks.setLocked(!m.locked) } }
+        if (m.locked) Note(stringResource(R.string.x7_lock_note))
+    }
     if (mode != null && mode != MaskMode.OFF) {
-        MaskSlider(maskSlider(1, "opacity", 0.0, 100.0, 100.0, 1.0, 0, " %"), m.opacity, !ro, live = false) {
+        MaskSlider(maskSlider(1, "opacity", 0.0, 100.0, 100.0, 1.0, 0, " %"), m.opacity, !blendRo, live = false) {
             controller.launch { masks.setOpacity(it) }
         }
-        ListControl(AppText.t("blend mode"), Masks.blendLabel(m.blendMode), enabled = !ro) { masks.openSheet(MaskSheet.BlendModes) }
+        ListControl(AppText.t("blend mode"), Masks.blendLabel(m.blendMode), enabled = !blendRo) { masks.openSheet(MaskSheet.BlendModes) }
+        // brief X7: desktop's blend order toggle next to the blend mode, and the fulcrum for the modes that use it
+        ToggleControl(stringResource(R.string.x7_reverse_order), m.reverse, enabled = !blendRo) { controller.launch { masks.setReverse(!m.reverse) } }
+        if (m.fulcrumUsed) {
+            MaskSlider(fulcrumSlider(stringResource(R.string.x7_fulcrum)), m.fulcrum, !blendRo, live = false) { controller.launch { masks.setFulcrum(it) } }
+        }
     }
     if (mode == MaskMode.DRAWN || mode == MaskMode.BOTH) {
         DrawnShapes(controller, ms, inst, m, ro)
@@ -325,6 +339,9 @@ private fun DrawnShapes(controller: DarkroomController, ms: MasksState, inst: Mo
     Spacer(Modifier.height(sp.s1))
     DtTextButton(AppText.t("use an existing shape…"), { masks.openSheet(MaskSheet.Existing) }, Modifier.fillMaxWidth(), enabled = !ro)
     AddParametric(controller, target, ro)
+    // brief X7: desktop's "add raster mask": another module's mask as an element of the tree
+    DtTextButton(stringResource(R.string.x7_add_raster), { masks.openSheet(MaskSheet.Raster) }, Modifier.fillMaxWidth()
+        .semantics { contentDescription = "add raster mask" }, enabled = !ro)
     // P3d 2a: the mask as a tree (MaskTree.kt) replaces stage 1's single "combine shapes" row and flat member rows
     MaskTree(controller, ms, m, ro)
 }
@@ -575,6 +592,12 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
                 }
             }
         }
+        MaskSheet.Raster -> {
+            val m = ms.module ?: return
+            Sheet(stringResource(R.string.x7_add_raster_title), close, maxW) {
+                RasterSourceItems(controller, m, ro)
+            }
+        }
         MaskSheet.Combine -> {
             val m = ms.module ?: return
             Sheet(AppText.t("combine shapes"), close, maxW) {
@@ -740,5 +763,37 @@ fun DrawScope.drawDrawTool(d: DrawTool, left: Float, top: Float, w: Float, h: Fl
                 for (p in pts) handle(p, look)
             }
         }
+    }
+}
+
+// ----------------------------------------------------------------------- brief X7: blending and raster masks
+
+/** desktop's fulcrum slider (blend_gui.c): -18..18 EV, soft -3..3, 3 digits shown as 2 here. */
+internal fun fulcrumSlider(label: String) = Control.Slider(
+    id = 4, label = label, tooltip = null, hiddenByDefault = false, binding = Binding.Param("mask.fulcrum"),
+    softMin = -Masks.FULCRUM_SOFT, softMax = Masks.FULCRUM_SOFT, hardMin = -Masks.FULCRUM_MAX, hardMax = Masks.FULCRUM_MAX,
+    default = 0.0, step = 0.01, digits = 2, factor = 1.0, offset = 0.0, format = " EV", textDefault = null, integer = false,
+)
+
+/**
+ * The entries of "add raster mask": the masks other instances offer, in pipe order. Those after this module are greyed
+ * (desktop lists them in its menu but cannot use them: they are processed later); a switched-off source says so.
+ */
+@Composable
+internal fun RasterSourceItems(controller: DarkroomController, m: ModuleMask, ro: Boolean) {
+    val masks = controller.masks
+    if (m.rasterSources.isEmpty()) {
+        SheetSection(stringResource(R.string.x7_raster_none))
+        return
+    }
+    val usable = m.rasterSources.filter { it.usable }
+    val later = m.rasterSources.filter { !it.usable }
+    for (src in usable) {
+        val off = if (src.enabled) "" else " · " + stringResource(R.string.x7_raster_source_off)
+        SheetItem(src.name + off, enabled = !ro) { controller.launch { masks.addRaster(src) } }
+    }
+    if (later.isNotEmpty()) {
+        SheetSection(stringResource(R.string.x7_raster_later))
+        for (src in later) SheetItem(src.name, enabled = false) {}
     }
 }

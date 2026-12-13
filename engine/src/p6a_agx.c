@@ -712,16 +712,62 @@ static float _effective_exposure(void)
 }
 
 /* 1 = no such action here */
+/* brief X7: the curve desktop's graph draws (_agx_draw_curve: _rendered_curve
+ * over 200 steps of the normalised log input; the phone's pipe is SDR, so
+ * _pipe_tone_mapping_params is _calculate_tone_mapping_params and
+ * _rendered_curve is _apply_curve), its EV range and gamma for the guides, and
+ * where desktop overdraws the toe / shoulder warning */
+static int _act_agx_curve(dt_iop_module_t *m, char **res)
+{
+  const dt_iop_agx_params_t *p = m->params;
+  const tone_mapping_params_t t = _calculate_tone_mapping_params(p);
+  JsonBuilder *b = json_builder_new();
+  json_builder_begin_object(b);
+  json_builder_set_member_name(b, "points");
+  json_builder_begin_array(b);
+  const int steps = 200;
+  for(int k = 0; k <= steps; k++)
+  {
+    const float x = (float)k / steps;
+    json_builder_begin_array(b);
+    json_builder_add_double_value(b, x);
+    json_builder_add_double_value(b, _apply_curve(x, &t));
+    json_builder_end_array(b);
+  }
+  json_builder_end_array(b);
+  json_builder_set_member_name(b, "black_relative_ev");
+  json_builder_add_double_value(b, t.black_relative_ev);
+  json_builder_set_member_name(b, "white_relative_ev");
+  json_builder_add_double_value(b, t.white_relative_ev);
+  json_builder_set_member_name(b, "curve_gamma");
+  json_builder_add_double_value(b, t.curve_gamma);
+  json_builder_set_member_name(b, "pivot");
+  json_builder_begin_array(b);
+  json_builder_add_double_value(b, t.pivot_x);
+  json_builder_add_double_value(b, t.pivot_y);
+  json_builder_end_array(b);
+  json_builder_set_member_name(b, "toe_warning_end");
+  if(t.need_convex_toe) json_builder_add_double_value(b, t.toe_transition_x);
+  else json_builder_add_null_value(b);
+  json_builder_set_member_name(b, "shoulder_warning_start");
+  if(t.need_concave_shoulder) json_builder_add_double_value(b, t.shoulder_transition_x);
+  else json_builder_add_null_value(b);
+  json_builder_end_object(b);
+  *res = dtb__json_finish(b);
+  return DTB_OK;
+}
+
 int dtb__module_action_agx(dt_iop_module_t *m, const char *action, JsonObject *args, char **result)
 {
   if(!dt_iop_module_is(m, "agx")) return 1;
-  const gboolean known = !strcmp(action, "pick") || !strcmp(action, "read_exposure")
+  const gboolean known = !strcmp(action, "pick") || !strcmp(action, "curve") || !strcmp(action, "read_exposure")
                          || !strcmp(action, "reset_primaries") || !strcmp(action, "primaries_from_above");
   if(!known) return 1;
   if(m->params_size != sizeof(dt_iop_agx_params_t))
     return dtb__err(DTB_E_ENGINE, "agx's parameters are %d bytes, the copy's %d (upstream changed?)", m->params_size,
                     (int)sizeof(dt_iop_agx_params_t));
   if(!strcmp(action, "pick")) return _act_agx_pick(m, args, result);
+  if(!strcmp(action, "curve")) return _act_agx_curve(m, result);
   if(dtb_S.read_only) return dtb__err(DTB_E_READ_ONLY, "session is read-only: its XMP failed the version guard");
   dt_iop_agx_params_t p;
   memcpy(&p, m->params, sizeof(p));

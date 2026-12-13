@@ -76,6 +76,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -83,6 +84,7 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
@@ -315,7 +317,38 @@ class FakeEngine(
         initThreads = if (threads == 0) Runtime.getRuntime().availableProcessors() else threads
         this.threads = initThreads
         presetsDb.clear(); presetsDb += builtinPresets(); stylesDb.clear(); lastTimes = null
+        configDir = paths.configDir
+        userIcc.clear()
         initialised = true
+    }
+
+    /** brief X7: the configuration folder (the user's ICC files are in color/in and color/out) */
+    private var configDir: String = ""
+    /** brief X7: the user's ICC files the stand-in's profile lists hold: (kind, file name) to profile name */
+    private val userIcc = LinkedHashMap<Pair<String, String>, String>()
+
+    /** brief X7: as the bridge's user_profiles: files of color/in and color/out; an ICC header is "loaded" */
+    private fun userProfiles(): JsonObject {
+        var added = 0
+        val files = ArrayList<JsonObject>()
+        for ((sub, kind) in listOf("in" to "input", "out" to "output")) {
+            val dir = File(configDir, "color/$sub").apply { mkdirs() }
+            val names = dir.listFiles { f -> f.isFile && f.name.substringAfterLast('.', "").lowercase() in setOf("icc", "icm") }
+                ?.map { it.name }?.sorted() ?: emptyList()
+            for (n in names) {
+                val bytes = File(dir, n).readBytes()
+                val icc = bytes.size >= 132 && String(bytes, 36, 4, Charsets.ISO_8859_1) == "acsp"
+                if (icc && (kind to n) !in userIcc) { userIcc[kind to n] = n.substringBeforeLast('.'); added++ }
+                files += buildJsonObject {
+                    put("kind", kind); put("file", n); put("filename", File(dir, n).path); put("name", userIcc[kind to n] ?: "")
+                    put("loaded", icc); put("working", icc && kind == "output"); put("reason", if (icc) "" else "not an ICC profile")
+                }
+            }
+        }
+        return buildJsonObject {
+            put("files", JsonArray(files)); put("added", added)
+            put("folder_in", File(configDir, "color/in").path); put("folder_out", File(configDir, "color/out").path)
+        }
     }
 
     override suspend fun shutdown() = onEngine {
@@ -670,6 +703,16 @@ class FakeEngine(
                 s.setParams(op, priority, (0 until 3).associate { "preview_levels[$it]" to JsonPrimitive(lv[it]) }, merge = false)
                 buildJsonObject { put("preview_levels", JsonArray(lv.map { JsonPrimitive(it) })) }
             }
+            // brief X7: AgX's curve for the graph; the stand-in answers a fixed sigmoid (the engine's arithmetic: C78)
+            "agx" to "curve" -> buildJsonObject {
+                put("points", JsonArray((0..200).map { k ->
+                    val x = k / 200.0
+                    JsonArray(listOf(JsonPrimitive(x), JsonPrimitive(1.0 / (1.0 + kotlin.math.exp(-8.0 * (x - 0.6))))))
+                }))
+                put("black_relative_ev", -10.0); put("white_relative_ev", 6.5); put("curve_gamma", 2.2)
+                put("pivot", JsonArray(listOf(JsonPrimitive(0.606), JsonPrimitive(0.459))))
+                put("toe_warning_end", JsonNull); put("shoulder_warning_start", JsonNull)
+            }
             "channelmixerrgb" to "checker_list" -> buildJsonObject {
                 put("charts", JsonArray(listOf("Xrite ColorChecker 24 before 2014", "Xrite ColorChecker 24 after 2014",
                     "Datacolor SpyderCheckr 24", "Datacolor SpyderCheckr 48", "Datacolor SpyderCheckr Photo").map { n ->
@@ -866,6 +909,23 @@ class FakeEngine(
                 buildJsonArray {
                     for ((ty, n) in inputs) add(buildJsonObject { put("kind", "input"); put("type", ty); put("filename", ""); put("name", n); put("current", ty == t) })
                     for ((ty, n) in works) add(buildJsonObject { put("kind", "work"); put("type", ty); put("filename", ""); put("name", n); put("current", ty == tw) })
+                }
+            }
+            "colorin" to "user_profiles", "colorout" to "user_profiles" -> userProfiles()
+            // brief X7: the export profile list with the user's output files
+            "colorout" to "list_profiles" -> {
+                val p = s.live()[op to priority]?.params ?: JsonObject(emptyMap())
+                val t = (p["type"] as? JsonPrimitive)?.content
+                val f = (p["filename"] as? JsonPrimitive)?.content ?: ""
+                val outs = listOf("DT_COLORSPACE_SRGB" to "sRGB (web-safe)", "DT_COLORSPACE_ADOBERGB" to "Adobe RGB (compatible)",
+                    "DT_COLORSPACE_LIN_REC709" to "linear Rec709 RGB", "DT_COLORSPACE_LIN_REC2020" to "linear Rec2020 RGB")
+                buildJsonArray {
+                    for ((ty, n) in outs) add(buildJsonObject { put("kind", "output"); put("type", ty); put("filename", ""); put("name", n); put("current", ty == t) })
+                    for ((k, n) in userIcc) if (k.first == "output") {
+                        val path = File(configDir, "color/out/${k.second}").path
+                        add(buildJsonObject { put("kind", "output"); put("type", "DT_COLORSPACE_FILE"); put("filename", path); put("name", n)
+                            put("current", t == "DT_COLORSPACE_FILE" && f == path) })
+                    }
                 }
             }
             "borders" to "set_aspect" -> {
@@ -2252,7 +2312,36 @@ class FakeEngine(
         val s = requireSession()
         val d = def(op)
         s.inst(op, priority)
-        Blend(s.live()[op to priority]?.blend ?: defaultBlend(d.supportsBlending))
+        val b = s.live()[op to priority]?.blend ?: defaultBlend(d.supportsBlending)
+        if (!d.supportsBlending) return@onEngine Blend(b)
+        // brief X7: as the bridge, whether the mode takes the fulcrum and the masks other instances offer
+        val cs = (b["effective_colorspace"] as? JsonPrimitive)?.content ?: "rgb_scene"
+        val mode = (b["mode"] as? JsonPrimitive)?.content ?: "normal"
+        Blend(JsonObject(b + mapOf("parameter_used" to JsonPrimitive(fulcrumUsed(cs, mode)), "raster_sources" to rasterSources(s, op, priority))))
+    }
+
+    /** brief X7: blend_gui.c `_blendif_blend_parameter_enabled` */
+    private fun fulcrumUsed(cs: String, mode: String) =
+        cs == "rgb_scene" && mode in setOf("addition", "multiply", "subtract", "divide",
+            "subtract_inverse_deprecated", "divide_inverse_deprecated", "rgb_red", "rgb_green", "rgb_blue")
+
+    /** brief X7: every other instance whose mask is on, in pipe order; those after [op] [priority] not usable */
+    private fun rasterSources(s: Session, op: String, priority: Int): JsonArray {
+        val live = s.live()
+        var past = false
+        val out = ArrayList<JsonObject>()
+        for (i in s.insts) {
+            if (i.op == op && i.priority == priority) { past = true; continue }
+            val l = live[i.op to i.priority] ?: continue
+            val m = (l.blend?.get("masks") as? JsonPrimitive)?.content ?: "off"
+            if (m == "off" || m == "raster") continue
+            out += buildJsonObject {
+                put("op", i.op); put("priority", i.priority); put("id", 0)
+                put("name", (catalog[i.op]?.name ?: i.op) + if (i.priority > 0) " ${i.priority}" else "")
+                put("usable", !past); put("enabled", l.enabled)
+            }
+        }
+        return JsonArray(out)
     }
 
     private val maskModes = mapOf("off" to listOf<String>(), "uniform" to listOf("enabled"), "drawn" to listOf("enabled", "drawn"),
@@ -2329,6 +2418,9 @@ class FakeEngine(
                 else -> fail(EngineError.NOT_FOUND, "no blend setting '$k'")
             }
         }
+        // brief X7: a mode without a fulcrum sets it back to 0 EV (blend_gui.c)
+        if (!fulcrumUsed((b["effective_colorspace"] as JsonPrimitive).content, (b["mode"] as JsonPrimitive).content)) b["parameter"] = JsonPrimitive(0.0)
+        b.remove("parameter_used"); b.remove("raster_sources")
         val blend = JsonObject(b)
         val key = op to priority
         val cur = s.live()[key]!!
@@ -2373,6 +2465,22 @@ class FakeEngine(
     }
 
     /** checked as the bridge checks it; returns the geometry the form keeps */
+    /** brief X7: a raster element's source, checked as the bridge (dtb__raster_source_check) */
+    private fun checkRaster(s: Session, op: String, priority: Int, g: JsonObject): JsonObject {
+        for (k in g.keys) if (k !in setOf("source", "priority", "id")) fail(EngineError.NOT_FOUND, "no raster setting '$k' (source, priority, id)")
+        val src = (g["source"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            ?: if (g["source"] == null) fail(EngineError.ARG, "a raster mask needs its source module (\"source\")") else fail(EngineError.TYPE, "source: a module's op")
+        val prio = (g["priority"] as? JsonPrimitive)?.intOrNull ?: 0
+        val id = (g["id"] as? JsonPrimitive)?.intOrNull ?: 0
+        if (src == op && prio == priority) fail(EngineError.ARG, "a module cannot use its own mask as a raster mask")
+        if (s.insts.none { it.op == src && it.priority == prio }) fail(EngineError.NOT_FOUND, "no instance $src $prio")
+        val e = rasterSources(s, op, priority).map { it.jsonObject }.firstOrNull {
+            it["op"]!!.jsonPrimitive.content == src && it["priority"]!!.jsonPrimitive.int == prio && it["id"]!!.jsonPrimitive.int == id
+        } ?: fail(EngineError.ARG, "$src $prio offers no raster mask $id (its mask is off)")
+        if (!e["usable"]!!.jsonPrimitive.boolean) fail(EngineError.ARG, "$src $prio comes after $op $priority in the pipe")
+        return buildJsonObject { put("source", src); put("priority", prio); put("id", id); put("source_found", true) }
+    }
+
     private fun checkGeometry(type: String, g: JsonObject): JsonObject {
         when (type) {
             "circle" -> { pos(g, "center", true); num(g, "radius", 0.0005, 1.0); num(g, "border", 0.0005, 1.0) }
@@ -2408,7 +2516,7 @@ class FakeEngine(
         val g = checkGeometry(type, geometry)
         s.beginChange(truncate = false)
         val id = s.nextFormId++
-        val n = name?.takeIf { it.isNotEmpty() } ?: "$type #${s.forms.count { it.type == type } + 1}"
+        val n = name?.takeIf { it.isNotEmpty() } ?: if (type == "raster") "raster mask" else "$type #${s.forms.count { it.type == type } + 1}"
         s.forms = s.forms + FakeForm(id, type, n, g)
         id
     }
@@ -2613,7 +2721,11 @@ class FakeEngine(
     override suspend fun maskAdd(op: String, priority: Int, type: String, geometry: JsonObject, name: String?, group: Int?, member: MaskMember): Int = onEngine {
         val s = requireWritable()
         val cur = s.maskInstance(op, priority)
-        val g = if (type == "parametric") checkParametric(geometry) else checkGeometry(type, geometry)
+        val g = when (type) {
+            "parametric" -> checkParametric(geometry)
+            "raster" -> checkRaster(s, op, priority, geometry)
+            else -> checkGeometry(type, geometry)
+        }
         val root = s.rootOf(op, priority)
         if (group != null && group > 0) {
             s.flexiGroup(group)

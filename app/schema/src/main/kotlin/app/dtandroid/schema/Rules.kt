@@ -17,7 +17,12 @@ interface RuleInputs {
  * enums by constant name, bools as booleans) and from the interface-only lists
  * of the schema, which stay at the position desktop showed.
  */
-class ParamRuleInputs(private val module: ModuleSchema, private val params: JsonObject) : RuleInputs {
+class ParamRuleInputs(
+    private val module: ModuleSchema,
+    private val params: JsonObject,
+    /** brief X7: the app's value of a picker setting by key (null: its default); lists bound to one follow it */
+    private val settings: (String) -> JsonPrimitive? = { null },
+) : RuleInputs {
     override fun param(name: String): Int? {
         val p = params[name] as? JsonPrimitive ?: return null
         return when {
@@ -31,6 +36,11 @@ class ParamRuleInputs(private val module: ModuleSchema, private val params: Json
         // brief P2j: a list the app computes from the parameters shows what desktop would show
         (module.computed[id] as? ComputedList)?.let { return it.ruleValue(params) }
         val c = module.control(id) as? Control.ComboBox ?: return null
+        // brief X7: a list holding a setting of the app (color balance's "color control sliders") shows the setting
+        module.pickerSettings[id]?.let { ps ->
+            val i = ps.entryOf(settings(ps.key) ?: ps.default)
+            if (i >= 0) return c.entries.getOrNull(i)?.value
+        }
         return c.entries.getOrNull(c.currentPos)?.value
     }
 }

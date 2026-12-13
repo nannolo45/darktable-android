@@ -312,6 +312,19 @@ data class Blend(val json: JsonObject) {
     val combineInvert: Boolean get() = ((json["combine"] as? JsonObject)?.get("invert") as? JsonPrimitive)?.content == "true"
     val combineMode: String? get() = ((json["combine"] as? JsonObject)?.get("mode") as? JsonPrimitive)?.content
     val maskId: Int? get() = (json["mask_id"] as? JsonPrimitive)?.intOrNull
+    /** brief X7: desktop's mask lock (a locked mask cannot be edited) */
+    val maskLock: Boolean get() = bool("mask_lock")
+    /** brief X7: whether desktop shows the fulcrum slider for the blend mode (RGB scene arithmetic and channel modes) */
+    val parameterUsed: Boolean get() = bool("parameter_used")
+    /** brief X7: the masks other instances offer as raster masks (desktop's "add raster mask"), in pipe order */
+    val rasterSources: List<RasterSource>
+        get() = (json["raster_sources"] as? JsonArray)?.mapNotNull { e ->
+            val o = e as? JsonObject ?: return@mapNotNull null
+            val op = (o["op"] as? JsonPrimitive)?.content ?: return@mapNotNull null
+            RasterSource(op, (o["priority"] as? JsonPrimitive)?.intOrNull ?: 0, (o["id"] as? JsonPrimitive)?.intOrNull ?: 0,
+                (o["name"] as? JsonPrimitive)?.content ?: op, (o["usable"] as? JsonPrimitive)?.content == "true",
+                (o["enabled"] as? JsonPrimitive)?.content != "false")
+        } ?: emptyList()
     val parametric: Map<String, BlendChannel>
         get() = (json["parametric"] as? JsonObject)?.mapValues { (_, v) ->
             val o = v.o("channel")
@@ -333,6 +346,9 @@ data class MaskUser(val op: String, val priority: Int, val root: Boolean)
  * One form of the session (engine-api.md 6.7): [type] "circle", "ellipse", "gradient", "path", "brush", "group" or
  * another darktable type by name; [geometry] in normalised original-image coordinates, as the JSON gives it.
  */
+/** Brief X7: a mask another instance offers as a raster mask; [usable] false for instances after the one asking. */
+data class RasterSource(val op: String, val priority: Int, val id: Int, val name: String, val usable: Boolean, val enabled: Boolean)
+
 data class MaskForm(
     val id: Int,
     val type: String,
