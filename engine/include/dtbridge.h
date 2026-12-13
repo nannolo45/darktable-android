@@ -513,7 +513,20 @@ int dtb_render_region(int x, int y, int w, int h, float scale, uint8_t *rgba8_ou
  *     "midtones" | "highlights"; retouch "wavelet scale" | "auto levels".
  *     DTB_E_ARG: the instance is off, has no such view, or show_mask is
  *     given too. Retouch's levels go into its params through the module
- *     action "auto_levels" {"max_size": n (1024)}. */
+ *     action "auto_levels" {"max_size": n (1024)}.
+ *   "display": { (X6) the darkroom's viewing aids, render calls only:
+ *     "clipping": { "mode": "gamut" | "any_rgb" | "luminance" | "saturation",
+ *       "scheme": "black_white" | "red_blue" | "purple_green", "lower": EV
+ *       -30..0, "upper": % 0..100 } | null   desktop's clipping indicator
+ *       (iop/overexposed.c; defaults gamut, red_blue, -12.69, 99.99),
+ *     "raw_overexposed": { "mode": "cfa" | "solid" | "false_color", "color":
+ *       "red" | "green" | "blue" | "black", "threshold": 0..2 } | null
+ *       desktop's raw overexposed indicator (iop/rawoverexposed.c; defaults
+ *       cfa, red, 1.0); raw images with a CFA only, else nothing is marked.
+ *       A preview with it is rendered from the full-size input (slower),
+ *     "focus_peaking": bool   desktop's focus peaking
+ *       (common/focus_peaking.h) drawn over the returned picture }
+ *     Nothing outside the one render changes. */
 int dtb_render_size_ex(float scale, const char *options_json, int *width, int *height);
 int dtb_render_preview_ex(int max_size, const char *options_json, uint8_t **rgba8_out, int *width,
                           int *height);

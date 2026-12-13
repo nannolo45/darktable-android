@@ -348,6 +348,9 @@ int dtb__render_opts_parse(const char *json, dtb_render_opts_t *out)
   }
   JsonObject *obj = json_node_get_object(root);
   int r = dtb__render_opts_from(obj, out);
+  // X6: the viewing aids, render calls only (x6_display.c)
+  if(!r) r = dtb__display_opts_from(json_object_has_member(obj, "display") ? json_object_get_member(obj, "display") : NULL, out);
+  if(r) dtb__render_opts_clear(out);
   // P3h: only the render calls take a history position (engine-api.md 8)
   if(!r && json_object_has_member(obj, "history_end"))
   {
@@ -374,7 +377,8 @@ int dtb__render_opts_parse(const char *json, dtb_render_opts_t *out)
 
 gboolean dtb__render_opts_empty(const dtb_render_opts_t *o)
 {
-  return !o || ((!o->bypass || o->bypass->len == 0) && !o->show_mask && !o->view_module && o->history_end < 0);
+  return !o || ((!o->bypass || o->bypass->len == 0) && !o->show_mask && !o->view_module && o->history_end < 0
+                && !o->clip_on && !o->raw_on && !o->focus_peaking);
 }
 
 
@@ -747,8 +751,12 @@ int dtb_render_region_ex(int x, int y, int w, int h, float scale, const char *op
     if(!r)
     {
       dtb__bypass_begin(&dtb_S.full, &o, &saved);
+      dtb_display_t disp;
+      dtb__display_begin(&dtb_S.full, &o, &disp);  // X6
       r = _region(x, y, w, h, scale, rgba8_out);
+      dtb__display_end(&disp);
       dtb__bypass_end(&saved);
+      if(!r && o.focus_peaking) dtb__focus_peaking(rgba8_out, w, h);
       dtb__mask_display_end(&md);
     }
   }
@@ -774,9 +782,14 @@ int dtb_render_preview_ex(int max_size, const char *options_json, uint8_t **out,
   const double t0 = dtb__t();
   // DT_MIPMAP_F is the downscaled float input the darkroom's preview pipe
   // runs on (dt_dev_process_image_job, develop.c)
+  // X6: the raw overexposed indicator finds raw photosites through the full
+  // pipe's transforms (x6_display.c): such a preview is rendered on the full
+  // pipe, at the scale that gives the preview's size
+  const gboolean on_full = o.raw_on && dtb__display_raw_possible();
+  dtb_pipe_t *pp = on_full ? &dtb_S.full : &dtb_S.preview;
   dtb_history_at_t at;
   dtb__history_at_begin(&o, &at);
-  r = _pipe_ensure(&dtb_S.preview, DT_MIPMAP_F);
+  r = _pipe_ensure(pp, on_full ? DT_MIPMAP_FULL : DT_MIPMAP_F);
   if(r)
   {
     dtb__history_at_end(&at);
@@ -784,7 +797,7 @@ int dtb_render_preview_ex(int max_size, const char *options_json, uint8_t **out,
     return r;
   }
   dtb_mask_display_t md;
-  r = dtb__mask_display_begin(&dtb_S.preview, &o, &md);
+  r = dtb__mask_display_begin(pp, &o, &md);
   if(r)
   {
     dtb__history_at_end(&at);
@@ -792,8 +805,10 @@ int dtb_render_preview_ex(int max_size, const char *options_json, uint8_t **out,
     return r;
   }
   dtb_bypass_t saved;
-  dtb__bypass_begin(&dtb_S.preview, &o, &saved);
-  const int pw = dtb_S.preview.pipe.processed_width, ph = dtb_S.preview.pipe.processed_height;
+  dtb__bypass_begin(pp, &o, &saved);
+  dtb_display_t disp;
+  dtb__display_begin(pp, &o, &disp);  // X6
+  const int pw = pp->pipe.processed_width, ph = pp->pipe.processed_height;
   const float scale = fminf(1.0f, (float)max_size / (float)MAX(pw, ph));
   const int w = (int)floor(scale * pw), h = (int)floor(scale * ph);
   uint8_t *buf = g_try_malloc((size_t)4 * MAX(1, w) * MAX(1, h));
@@ -802,10 +817,12 @@ int dtb_render_preview_ex(int max_size, const char *options_json, uint8_t **out,
   else
   {
     dtb__times_begin("preview");
-    r = _pipe_run(&dtb_S.preview, 0, 0, w, h, scale, buf);
+    r = _pipe_run(pp, 0, 0, w, h, scale, buf);
     dtb__times_end();
   }
+  dtb__display_end(&disp);
   dtb__bypass_end(&saved);
+  if(!r && o.focus_peaking) dtb__focus_peaking(buf, w, h);
   dtb__mask_display_end(&md);
   dtb__history_at_end(&at);
   dtb__render_opts_clear(&o);
