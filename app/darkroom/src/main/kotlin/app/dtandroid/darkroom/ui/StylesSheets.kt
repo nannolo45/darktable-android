@@ -182,9 +182,22 @@ fun BoxScope.StylesOverlays(controller: DarkroomController, s: DarkroomState, ta
                 controller.launch { stylesPresets.updatePreset(pr.key, p.name) }
             }
         }
-        is SpPage.PresetEdit -> Sheet(stringResource(R.string.sty_edit_title, DtNames.display(p.name)), back, maxW) {
-            SheetItem(stringResource(R.string.sty_rename), enabled = true) { controller.stylesPresets.setPage(SpPage.PresetRename(p.name)) }
-            SheetItem(Dt10n.tr("delete this preset"), enabled = true) { controller.stylesPresets.setPage(SpPage.PresetDelete(p.name)) }
+        // brief X5: desktop's edit preset dialog
+        is SpPage.PresetEdit -> (o as? Overlay.Presets)?.let { pr ->
+            val preset = sp.presets.firstOrNull { it.name == p.name && it.usable } ?: sp.presets.firstOrNull { it.name == p.name }
+            if (preset != null) PresetEditSheet(preset, sp.note, maxW, back,
+                onSave = { newName, changes -> controller.launch { stylesPresets.editPreset(pr.key, p.name, newName, changes) } },
+                onExport = { controller.launch { stylesPresets.exportPreset(pr.key.op, p.name) } },
+                onDelete = { controller.stylesPresets.setPage(SpPage.PresetDelete(p.name)) })
+        }
+        is SpPage.StyleEdit -> controller.stylesPresets.style(p.name)?.let { st ->
+            StyleEditSheet(st, p.duplicate, sp.note, maxW, { op -> moduleShownName(controller, s, op) },
+                onClose = { controller.stylesPresets.setPage(SpPage.StyleDetail(p.name)) }) { changes ->
+                controller.launch { stylesPresets.editStyle(p.name, changes) }
+            }
+        }
+        is SpPage.StyleExport -> StyleExportSheet(sp.styles.orEmpty(), p.preselected, sp.note, maxW, back) { names ->
+            controller.launch { stylesPresets.exportStyles(names) }
         }
         is SpPage.PresetRename -> (o as? Overlay.Presets)?.let { pr ->
             FormSheet("rename `${DtNames.display(p.name)}'", listOf("name" to p.name), "rename", sp.note, back, maxW) { v ->
@@ -233,6 +246,15 @@ fun PresetsList(controller: DarkroomController, s: DarkroomState, sp: StylesPres
         }
     }
     if (sp.presetsFor == key && list.isEmpty()) Note(stringResource(R.string.sty_no_presets))
+    // brief X5: the user's presets hidden by "only show this preset for matching images" (desktop reaches them in its
+    // preferences' presets tab): listed on request, greyed, to edit their conditions
+    val hidden = if (sp.presetsFor == key) sp.presets.filter { it.fits == false && !it.builtin }.distinctBy { it.name } else emptyList()
+    if (hidden.isNotEmpty()) {
+        var showHidden by remember(key) { mutableStateOf(false) }
+        ToggleControl(stringResource(R.string.x5_show_hidden_presets, hidden.size), showHidden, enabled = true) { showHidden = !showHidden }
+        if (showHidden) for (p in hidden) PresetRow(p, TreeRow.Leaf(p.name, DtNames.display(p.name), 0), enabled = false, onApply = {},
+            onEdit = { controller.stylesPresets.setPage(SpPage.PresetEdit(p.name)) })
+    }
     Box(Modifier.fillMaxWidth().height(DtTheme.space.s2))
     if (active != null && !active.builtin) {
         SheetItem(stringResource(R.string.sty_edit_this), enabled = true) { controller.stylesPresets.setPage(SpPage.PresetEdit(active.name)) }
@@ -299,6 +321,9 @@ fun StylesList(controller: DarkroomController, s: DarkroomState, sp: StylesPrese
         DtTextButton(stringResource(R.string.sty_create_from_edit), { controller.stylesPresets.setPage(SpPage.StyleCreate) }, Modifier.weight(1f),
             enabled = s.info != null, compact = true)
         if (files != null) DtTextButton(stringResource(R.string.sty_import), { files.pickImport() }, compact = true)
+        // brief X5: desktop's "export..." of the styles module
+        DtTextButton(stringResource(R.string.x5_export_dots), { controller.stylesPresets.setPage(SpPage.StyleExport()) }, compact = true,
+            enabled = !styles.isNullOrEmpty())
     }
     sp.note?.let { Note(it) }
     if (styles == null) { Note(if (sp.loading) stringResource(R.string.sty_reading) else stringResource(R.string.sty_no_styles)); return }
@@ -427,6 +452,16 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
         }
     }
     if (st.hasModuleOrder) DtText(stringResource(R.string.sty_includes_order), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1))
+    // brief X5: desktop's style preview (on hover there): the open photo with the style, made only while this page shows it
+    if (s.info != null && !s.readOnly) {
+        val ps by controller.l1Styles.state.collectAsState()
+        val show = sp.prefs.preview
+        if (show) LaunchedEffect(name, s.history, s.modules, s.info) { controller.l1Styles.request(listOf(name)) }
+        val thumb = ps.thumbs[controller.l1Styles.key(s, name)]
+        StylePreviewBox(thumb?.let { remember(it) { it.toImageBitmap() } }, show, busy = show && thumb == null, note = null) {
+            controller.stylesPresets.setPreview(!show)
+        }
+    }
     SheetSection("mode")
     val mode = sp.prefs.mode
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
@@ -450,6 +485,10 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
     sp.note?.let { Note(it) }
     val fav = name in sp.prefs.favorites
     SheetItem(if (fav) stringResource(R.string.sty_remove_fav) else stringResource(R.string.sty_add_fav), enabled = true) { controller.stylesPresets.toggleFavorite(name) }
+    // brief X5: desktop's edit dialog (with its "create duplicate" box), duplicate and export of this style
+    SheetItem(stringResource(R.string.x5_edit_dots), enabled = st.usable) { controller.stylesPresets.setPage(SpPage.StyleEdit(name)) }
+    SheetItem(stringResource(R.string.x5_duplicate_dots), enabled = st.usable) { controller.stylesPresets.setPage(SpPage.StyleEdit(name, duplicate = true)) }
+    SheetItem(stringResource(R.string.x5_export_dots), enabled = true) { controller.launch { stylesPresets.exportStyles(listOf(name)) } }
     if (!DtNames.shipped(name)) SheetItem("remove", enabled = true) { controller.stylesPresets.setPage(SpPage.StyleDelete(name)) }
     else Note(stringResource(R.string.sty_shipped))
 }
@@ -508,6 +547,10 @@ private fun BoxScope.ImportAskSheet(controller: DarkroomController, p: SpPage.Im
 }
 
 // ----------------------------------------------------------------------- small parts
+
+/** A module's shown name for a style item (the schema's, else the open photo's, else the operation). */
+internal fun moduleShownName(controller: DarkroomController, s: DarkroomState, op: String): String =
+    controller.schema.modules[op]?.name ?: s.modules.firstOrNull { it.op == op }?.name ?: op
 
 @Composable
 private fun Note(text: String) = DtNote(text, maxLines = 6) // brief P8k: the shared help note

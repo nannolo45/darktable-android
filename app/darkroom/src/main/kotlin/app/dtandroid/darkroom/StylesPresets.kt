@@ -7,6 +7,10 @@ import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.ItemProblem
 import app.dtandroid.engine.api.LayoutStoreException
 import app.dtandroid.engine.api.Preset
+import app.dtandroid.engine.api.PresetChanges
+import app.dtandroid.engine.api.PresetMatch
+import app.dtandroid.engine.api.PresetRange
+import app.dtandroid.engine.api.StyleChanges
 import app.dtandroid.engine.api.Style
 import app.dtandroid.engine.api.StyleMode
 import app.dtandroid.schema.layout.DtPreset
@@ -39,9 +43,15 @@ data class StylePrefs(
     val favorites: List<String> = emptyList(),
     /** the last styles applied, newest first */
     val recent: List<String> = emptyList(),
+    /** brief X5: desktop's "create duplicate" of the styles module (ui_last/styles_create_duplicate, off by default) */
+    val duplicate: Boolean = false,
+    /** brief X5: the style preview in a style's page (desktop's "hide preview" off by default: shown) */
+    val preview: Boolean = true,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("apply_mode", mode.json)
+        put("create_duplicate", duplicate)
+        put("show_preview", preview)
         put("favorites", JsonArray(favorites.map { JsonPrimitive(it) }))
         put("recent", JsonArray(recent.map { JsonPrimitive(it) }))
     }
@@ -54,7 +64,8 @@ data class StylePrefs(
             val o = Json.parseToJsonElement(text).jsonObject
             fun list(k: String) = (o[k] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content } ?: emptyList()
             val mode = StyleMode.entries.firstOrNull { it.json == o["apply_mode"]?.jsonPrimitive?.content } ?: StyleMode.APPEND
-            return StylePrefs(mode, list("favorites"), list("recent").take(RECENT))
+            fun flag(k: String, default: Boolean) = (o[k] as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: default
+            return StylePrefs(mode, list("favorites"), list("recent").take(RECENT), flag("create_duplicate", false), flag("show_preview", true))
         }
     }
 }
@@ -217,7 +228,20 @@ sealed interface SpPage {
     data class PresetEdit(val name: String) : SpPage
     data class PresetRename(val name: String) : SpPage
     data class PresetDelete(val name: String) : SpPage
+    /** brief X5: desktop's style edit dialog; [duplicate] ticked when it was opened as "duplicate…" */
+    data class StyleEdit(val name: String, val duplicate: Boolean = false) : SpPage
+    /** brief X5: the styles to export (several at once, as desktop's multi-selection) */
+    data class StyleExport(val preselected: Set<String> = emptySet()) : SpPage
 }
+
+/** Brief X5: the host's way to hand exported files to the user (Android's save dialog or folder picker). */
+interface FileSaver {
+    /** [files]: file name to bytes; one file or several */
+    fun save(files: List<Pair<String, ByteArray>>)
+}
+
+/** Brief X5: a rendered preview of a style on a photo (the lighttable's style page; the darkroom uses [L1StylePreview]). */
+data class StylePreview(val style: String, val photo: String, val image: app.dtandroid.engine.api.RenderedImage?, val busy: Boolean, val note: String? = null)
 
 data class StylesPresetsState(
     /** the styles as last read from the engine; null until read (brief P3b: cached, read again after a change) */
@@ -238,6 +262,8 @@ data class StylesPresetsState(
     val page: SpPage? = null,
     /** the answer of the last action in the sheet (an error, or what was done) */
     val note: String? = null,
+    /** brief X5: the lighttable's style preview */
+    val preview: StylePreview? = null,
 )
 
 /**
@@ -249,6 +275,12 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
     /** where favourites, recently used styles and the apply mode are kept; the app sets its settings file */
     @Volatile var settings: StyleSettings = MemoryStyleSettings()
         set(v) { field = v; _state.update { it.copy(prefs = v.load()) } }
+
+    /** brief X5: where exported files go (the app sets Android's save dialog); null: they stay in [workDir] (tests) */
+    @Volatile var saver: FileSaver? = null
+
+    /** brief X5: the folder the engine writes exported files into before they are handed to [saver] */
+    @Volatile var workDir: File = File(System.getProperty("java.io.tmpdir") ?: ".")
 
     private val _state = MutableStateFlow(StylesPresetsState())
     val state: StateFlow<StylesPresetsState> = _state.asStateFlow()
@@ -391,6 +423,93 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
         }
     }
 
+    fun setDuplicate(on: Boolean) = savePrefs { it.copy(duplicate = on) }
+    fun setPreview(on: Boolean) = savePrefs { it.copy(preview = on) }
+
+    /**
+     * Brief X5: desktop's style edit dialog (gui/styles_dialog.c): rename, description, which items stay, module order;
+     * [StyleChanges.duplicate] saves the result as a new style and leaves [name] as it was. Returns true when done.
+     */
+    suspend fun editStyle(name: String, changes: StyleChanges): Boolean {
+        val newName = (changes.name ?: name).trim()
+        if (newName.isEmpty()) { _state.update { it.copy(note = AppText.or(R.string.x5_style_name_needed, "please give style a name")) }; return false }
+        if (changes.items != null && changes.items.isEmpty()) { _state.update { it.copy(note = AppText.or(R.string.x5_style_item_needed, "a style needs at least one module")) }; return false }
+        if (changes.duplicate && newName == name) { _state.update { it.copy(note = AppText.or(R.string.x5_style_new_name, "a duplicate needs a new name")) }; return false }
+        if (newName != name && _state.value.styles?.any { it.name == newName } == true) {
+            _state.update { it.copy(note = AppText.or(R.string.x5_style_exists, "style `%1\$s' already exists", DtNames.display(newName))) }
+            return false
+        }
+        return try {
+            c.engineRead { e -> e.styleUpdate(name, changes.copy(name = newName)) }
+            if (!changes.duplicate && newName != name) savePrefs { p ->
+                p.copy(favorites = p.favorites.map { if (it == name) newName else it }, recent = p.recent.map { if (it == name) newName else it })
+            }
+            val text = if (changes.duplicate) AppText.or(R.string.x5_style_created, "style named '%1\$s' successfully created", DtNames.display(newName))
+                else AppText.or(R.string.x5_style_saved, "style `%1\$s' saved", DtNames.display(newName))
+            _state.update { it.copy(page = SpPage.StyleDetail(newName), note = text) }
+            loadStyles(force = true)
+            true
+        } catch (e: EngineException) {
+            _state.update { it.copy(note = message(e)) }
+            false
+        }
+    }
+
+    /**
+     * Brief X5: desktop's "export..." of the styles module: each style as a `.dtstyle` file written by darktable
+     * (dt_styles_save_to_file), handed to [saver]. Returns the files (name and bytes); empty when nothing was written.
+     */
+    suspend fun exportStyles(names: List<String>): List<Pair<String, ByteArray>> {
+        if (names.isEmpty()) return emptyList()
+        val dir = File(workDir, "style-export-${System.nanoTime()}").apply { mkdirs() }
+        return try {
+            val r = c.engineRead { e -> e.stylesExport(names, dir.path, overwrite = true) }
+            val files = r.written.map { (_, path) -> File(path).let { it.name to it.readBytes() } }
+            val text = buildString {
+                append(AppText.pluralOr(R.plurals.x5_styles_exported, files.size, "%d style exported", "%d styles exported"))
+                if (r.refused.isNotEmpty()) append(" · ").append(AppText.or(R.string.x5_not_exported, "not exported: %1\$s", r.refused.joinToString { DtNames.display(it.first) }))
+            }
+            _state.update { it.copy(note = text, page = if (it.page is SpPage.StyleExport) null else it.page) }
+            if (files.isNotEmpty()) saver?.save(files)
+            files
+        } catch (e: EngineException) {
+            _state.update { it.copy(note = message(e)) }
+            emptyList()
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    /**
+     * Brief X5: desktop's style preview (shown on hover in the lighttable, gui/styles_dialog.c with dt_imageio_preview) for a
+     * photo that is not open: a session of its own, the style applied inside a history group that is cancelled (nothing of
+     * the photo's edit changes), a small render. Only asked for when a style's page shows it, so lists stay fast.
+     */
+    suspend fun previewOn(item: SeriesItem, name: String) {
+        val cur = _state.value.preview
+        if (cur != null && cur.style == name && cur.photo == item.xmpPath && (cur.busy || cur.image != null)) return
+        _state.update { it.copy(preview = StylePreview(name, item.xmpPath, null, busy = true)) }
+        val mode = _state.value.prefs.mode
+        val img = try {
+            c.withPhotoSession(item.rawPath, item.xmpPath) { e ->
+                e.historyGroupBegin()
+                try {
+                    e.styleApply(name, mode)
+                    e.renderPreview(PREVIEW_PX)
+                } finally {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { e.historyGroupEnd(false) }
+                }
+            }
+        } catch (e: EngineException) {
+            _state.update { s -> s.copy(preview = s.preview?.takeIf { it.style == name }?.copy(busy = false, note = message(e))) }
+            return
+        }
+        val note = if (img == null) AppText.or(R.string.x5_preview_busy, "no preview while another photo is open in the darkroom") else null
+        _state.update { s -> if (s.preview?.style == name && s.preview.photo == item.xmpPath) s.copy(preview = StylePreview(name, item.xmpPath, img, false, note)) else s }
+    }
+
+    fun clearPreview() = _state.update { it.copy(preview = null) }
+
     // ------------------------------------------------------------------ presets
 
     /** Read the presets of [key] (its preset list is opened, or changed). */
@@ -473,6 +592,52 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
             _state.update { it.copy(note = message(e)) }
         }
         loadPresets(key)
+    }
+
+    /**
+     * Brief X5: desktop's "edit preset" dialog (gui/presets.c): a new name (renamed first, as desktop's dialog does),
+     * description, auto-apply, "only show this preset for matching images" and the image conditions, on every version
+     * of the user's preset. darktable applies auto-apply presets itself when a photo without an edit is opened.
+     */
+    suspend fun editPreset(key: InstanceKey, name: String, newName: String, changes: PresetChanges): Boolean {
+        val n = newName.trim()
+        if (n.isEmpty() || n == NEW_PRESET) { _state.update { it.copy(note = "please give preset a name") }; return false }
+        changes.match?.let { m ->
+            if (m.format.none { it == "raw" || it == "ldr" } || m.format.none { it == "hdr" || it == "monochrome" || it == "color" }) {
+                _state.update { it.copy(note = AppText.or(R.string.x5_preset_format_needed, "choose raw or non-raw, and HDR, monochrome or color")) }
+                return false
+            }
+        }
+        return try {
+            if (n != name) c.engineRead { e -> e.presetRename(key.op, name, n) }
+            c.engineRead { e -> e.presetUpdate(key.op, n, changes) }
+            _state.update { s ->
+                s.copy(page = null, note = AppText.or(R.string.x5_preset_saved, "preset `%1\$s' saved", DtNames.display(n)),
+                    lastPreset = s.lastPreset.mapValues { (k, v) -> if (k.op == key.op && v == name) n else v })
+            }
+            loadPresets(key)
+            true
+        } catch (e: EngineException) {
+            _state.update { it.copy(note = if (e.detail.contains("exists")) "preset `$n' already exists" else message(e)) }
+            false
+        }
+    }
+
+    /** Brief X5: desktop's "export" of the edit preset dialog: one `.dtpreset` file (dt_presets_save_to_file), to [saver]. */
+    suspend fun exportPreset(op: String, name: String): Pair<String, ByteArray>? {
+        val dir = File(workDir, "preset-export-${System.nanoTime()}").apply { mkdirs() }
+        return try {
+            val path = c.engineRead { e -> e.presetExport(op, name, dir.path) }
+            val f = File(path).let { it.name to it.readBytes() }
+            _state.update { it.copy(note = AppText.or(R.string.x5_preset_exported, "preset `%1\$s' exported", DtNames.display(name))) }
+            saver?.save(listOf(f))
+            f
+        } catch (e: EngineException) {
+            _state.update { it.copy(note = message(e)) }
+            null
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     // ------------------------------------------------------------------ import
@@ -634,6 +799,8 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
     companion object {
         /** desktop's placeholder name of a new preset, refused as a name (gui/presets.c) */
         const val NEW_PRESET = "new preset"
+        /** brief X5: the long edge of a style preview, px (desktop's ui/style/preview_size default is 250) */
+        const val PREVIEW_PX = 256
         private const val LAYOUT_OPERATION = "modulegroups"
         private const val MAX_FILE_NAME = 120
         private const val UNUSABLE_MARK = "\u0000unusable:"
@@ -641,5 +808,61 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
         internal fun xmlField(text: String, tag: String): String? =
             Regex("<$tag>(.*?)</$tag>", RegexOption.DOT_MATCHES_ALL).find(text)?.groupValues?.get(1)
                 ?.replace("&lt;", "<")?.replace("&gt;", ">")?.replace("&quot;", "\"")?.replace("&apos;", "'")?.replace("&amp;", "&")
+    }
+}
+
+/**
+ * Brief X5: the choices of desktop's edit preset dialog (gui/presets.c): exposure and aperture comboboxes
+ * (dt_gui_presets_exposure_value, dt_gui_presets_aperture_value; the last entry, "+", is "no upper limit"), the
+ * focal length spin buttons (0 to 1000) and the five format buttons (non-raw, raw, HDR, monochrome, color).
+ */
+object PresetFilterValues {
+    const val MAX_FOCAL_LENGTH = 1000.0
+
+    /** seconds; null = no limit */
+    val EXPOSURE: List<Double?> = listOf(0.0, 1 / 8000.0, 1 / 4000.0, 1 / 2000.0, 1 / 1000.0, 1 / 500.0, 1 / 250.0, 1 / 125.0, 1 / 60.0,
+        1 / 30.0, 1 / 15.0, 1 / 8.0, 1 / 4.0, 1 / 2.0, 1.0, 2.0, 4.0, 8.0, 15.0, 30.0, 60.0, null)
+    val EXPOSURE_LABELS = listOf("0", "1/8000", "1/4000", "1/2000", "1/1000", "1/500", "1/250", "1/125", "1/60", "1/30", "1/15",
+        "1/8", "1/4", "1/2", "1\"", "2\"", "4\"", "8\"", "15\"", "30\"", "60\"", "+")
+    val APERTURE: List<Double?> = listOf(0.0, 0.95, 1.0, 1.2, 1.4, 1.8, 2.0, 2.4, 2.8, 4.0, 5.6, 8.0, 11.0, 16.0, 22.0, 32.0, 45.0, 64.0,
+        90.0, 128.0, null)
+    val APERTURE_LABELS = listOf("f/0", "f/0.95", "f/1.0", "f/1.2", "f/1.4", "f/1.8", "f/2", "f/2.4", "f/2.8", "f/4", "f/5.6", "f/8",
+        "f/11", "f/16", "f/22", "f/32", "f/45", "f/64", "f/90", "f/128", "f/+")
+
+    /** the combobox entry of a stored value as desktop picks it: the first entry not below it (null: the last, "+") */
+    private fun index(values: List<Double?>, v: Double?): Int {
+        if (v == null) return values.lastIndex
+        val i = values.indexOfFirst { it == null || v <= it + 1e-9 }
+        return if (i < 0) values.lastIndex else i
+    }
+
+    fun exposureIndex(v: Double?) = index(EXPOSURE, v)
+    fun apertureIndex(v: Double?) = index(APERTURE, v)
+
+    /** a number as a field shows it: no ".0" */
+    fun number(v: Double): String = if (v == Math.floor(v) && Math.abs(v) < 1e12) v.toLong().toString() else v.toString()
+
+    private val BUTTONS = listOf("ldr", "raw", "hdr", "monochrome", "color")
+
+    /** the five buttons' state from a preset's format; a preset without a format (any) has them all on */
+    fun formatButtons(format: List<String>): List<Boolean> = if (format.none { it in BUTTONS }) BUTTONS.map { true } else BUTTONS.map { it in format }
+
+    /** the conditions from the dialog's fields; an unreadable number counts as the field's default */
+    fun match(model: String, maker: String, lens: String, isoMin: String, isoMax: String, expMin: Int, expMax: Int, apMin: Int, apMax: Int,
+              flMin: String, flMax: String, format: List<Boolean>): PresetMatch {
+        fun num(t: String) = t.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 }
+        val iMin = num(isoMin) ?: 0.0
+        val iMax = num(isoMax)?.coerceAtLeast(iMin)
+        val eMin = EXPOSURE[expMin] ?: 0.0
+        val eMax = EXPOSURE[expMax]?.coerceAtLeast(eMin)
+        val aMin = APERTURE[apMin] ?: 0.0
+        val aMax = APERTURE[apMax]?.coerceAtLeast(aMin)
+        val fMin = (num(flMin) ?: 0.0).coerceAtMost(MAX_FOCAL_LENGTH)
+        val fMax = (num(flMax) ?: MAX_FOCAL_LENGTH).coerceIn(fMin, MAX_FOCAL_LENGTH)
+        return PresetMatch(
+            model.trim().ifEmpty { "%" }, maker.trim().ifEmpty { "%" }, lens.trim().ifEmpty { "%" },
+            PresetRange(iMin, iMax), PresetRange(eMin, eMax), PresetRange(aMin, aMax), PresetRange(fMin, fMax),
+            BUTTONS.filterIndexed { i, _ -> format.getOrElse(i) { false } },
+        )
     }
 }
