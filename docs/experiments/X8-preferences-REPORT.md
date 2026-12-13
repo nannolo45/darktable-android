@@ -1,6 +1,6 @@
 # X8: desktop preferences on the phone (pull request description)
 
-Branch `x8-preferences`, rebased on main 4b3cf82d (P13a-2). No pull request was opened (brief: the reviewer merges).
+Branch `x8-preferences`, rebased on main 2cd3ffdb (#99). No pull request was opened (brief: the reviewer merges).
 
 ## 1. What the brief asked and what was delivered
 
@@ -83,6 +83,11 @@ On a Linux engine build: `engine/tests/run_tests.sh <bridge-build> <dt-linux> <i
   `app.dtandroid...` name inside package `app.dtandroid.real`). p2a-app does not compile app-engine, so it did not see
   it. Fixed in a044b114. **apk-only run 49114306468 (a044b114): success** ("BUILD SUCCESSFUL in 4m 38s"; release
   dt-android-a044b114...). The fix only touches app-engine, so the p2a-app result above still holds.
+
+- **Final runs after the last rebase (head 0f5a122a, main 2cd3ffdb):** p2a-app run 49114975199: all builds
+  successful, 1251 tests, 0 failed (X8PreferencesTest 7/7, X8PreferencesScreenshotTest 6/6). Only the final "Publish"
+  step failed, and the brief says to ignore that step. apk-only run 49114977037: **success** ("BUILD SUCCESSFUL in
+  3m 35s"). The engine did not change in either rebase, so the earlier engine.yml and C82 results still apply.
 
 ## 4. Upstream surprises
 - `src/common/interpolation.c` `dt_interpolation_new` reads `plugins/lighttable/export/pixel_interpolator(_warp)`
