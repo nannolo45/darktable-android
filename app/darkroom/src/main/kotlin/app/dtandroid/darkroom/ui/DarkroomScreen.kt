@@ -150,8 +150,8 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
                         val l1Prefs by controller.l1.prefs.collectAsState()
                         val strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP
                         // owner, 13 Dec 2026: "simplified" in the module layouts menu: sliders in place of the module list
-                        if (l1Prefs.simplified) SimpleWorkspace(controller, s, live, strip = strip, split = split, modifier = Modifier.fillMaxSize())
-                        else PhoneWorkspace(controller, s, live, strip = strip, split = split, modifier = Modifier.fillMaxSize())
+                        if (l1Prefs.simplified) SimpleWorkspace(controller, s, live, strip = strip, split = split, modifier = Modifier.fillMaxSize(), side = l1Prefs.groupsSide)
+                        else PhoneWorkspace(controller, s, live, strip = strip, split = split, modifier = Modifier.fillMaxSize(), side = l1Prefs.groupsSide)
                     }
                     BottomView.HISTORY -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         HistoryView(controller, s)
@@ -348,7 +348,7 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
                     val l1Prefs by controller.l1.prefs.collectAsState()
                     if (l1Prefs.simplified) {
                         SimpleWorkspace(controller, s, live, strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
-                            split = Modifier, modifier = Modifier.weight(1f))
+                            split = Modifier, modifier = Modifier.weight(1f), side = l1Prefs.groupsSide)
                     } else {
                         GroupTabs(controller, s)
                         ModuleList(controller, s, live, tablet = true, modifier = Modifier.weight(1f))

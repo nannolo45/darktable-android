@@ -45,6 +45,7 @@ import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.GroupTab
 import app.dtandroid.darkroom.InstanceKey
+import app.dtandroid.darkroom.GroupsSide
 import app.dtandroid.darkroom.L1ModulesView
 import app.dtandroid.darkroom.Masks
 import app.dtandroid.darkroom.Overlay
@@ -63,7 +64,7 @@ import app.dtandroid.ui.theme.DtTheme
 /**
  * Brief P8b item 3: the modules tab in l1. A header with the module layout (its menu) and the view switch, the search
  * when the layout shows it, then the list (today's), the grid (group chips that wrap, tiles three per row) or the rail
- * (groups on the left, rows beside). From the grid and the rail a module opens alone with a "‹ group" row.
+ * (groups at the side, rows beside). From the grid and the rail a module opens alone with a "‹ group" row.
  */
 @Composable
 internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, fade: Float, modifier: Modifier) {
@@ -75,7 +76,7 @@ internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live
     if (prefs.simplified) {
         app.dtandroid.darkroom.ui.SimpleWorkspace(controller, s, live,
             strip = view == L1ModulesView.RAIL || prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
-            split = Modifier, modifier = modifier.alpha(fade))
+            split = Modifier, modifier = modifier.alpha(fade), side = prefs.groupsSide)
         return
     }
     Column(modifier) {
@@ -97,8 +98,11 @@ internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live
             }
             else -> Row(Modifier.weight(1f).fillMaxWidth()) {
                 val searching = s.search.isNotEmpty()
-                GroupRail(controller, s)
+                // brief P13b-1: the rail on the side chosen (left as before)
+                val right = prefs.groupsSide == GroupsSide.RIGHT
+                if (!right) GroupRail(controller, s)
                 if (s.group == GroupTab.Quick && !searching) list(Modifier.weight(1f)) else ModuleRows(controller, s, Modifier.weight(1f))
+                if (right) GroupRail(controller, s)
             }
         }
     }
@@ -241,7 +245,7 @@ private fun ModuleTile(controller: DarkroomController, s: DarkroomState, m: Modu
     }
 }
 
-/** The groups as a rail on the left (icon and short name); owner, 10 Dec 2026: narrower (`size.l1Rail` 84 → 60) and lower. */
+/** The groups as a rail at the side (icon and short name); owner, 10 Dec 2026: narrower (`size.l1Rail` 84 → 60) and lower. */
 @Composable
 private fun GroupRail(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors

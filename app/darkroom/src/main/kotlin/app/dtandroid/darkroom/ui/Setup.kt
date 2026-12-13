@@ -44,6 +44,7 @@ import app.dtandroid.darkroom.ExportSize
 import app.dtandroid.darkroom.ExportNames
 import app.dtandroid.darkroom.Gestures
 import app.dtandroid.darkroom.GroupsPlacement
+import app.dtandroid.darkroom.GroupsSide
 import app.dtandroid.darkroom.L1ModulesView
 import app.dtandroid.darkroom.L1Prefs
 import app.dtandroid.darkroom.L1Store
@@ -157,6 +158,7 @@ class SetupActions(
     fun skin(s: Skin) = onPrefs { it.copy(skin = s) }
     fun theme(m: ThemeMode) = onPrefs { it.copy(theme = m) }
     fun groups(p: GroupsPlacement) = onL1 { it.copy(groupsPlacement = p) }
+    fun groupsSide(s: GroupsSide) = onL1 { it.copy(groupsSide = s) }
     fun modulesView(v: L1ModulesView) = onL1 { it.copy(modulesView = v) }
     fun simplified(on: Boolean) = onL1 { it.copy(simplified = on) }
     fun longPress(a: LongPressAction) = onPrefs { it.copy(longPress = a) }
@@ -345,21 +347,30 @@ private fun LayoutStep(ui: SetupUi, a: SetupActions) {
     val phone = DtTheme.l1.layout
     Title(stringResource(R.string.setup_layout_title))
     Text(stringResource(if (phone) R.string.setup_layout_intro_l1 else R.string.setup_layout_intro_panels))
+    val right = ui.l1.groupsSide == GroupsSide.RIGHT
     if (!phone) DtSection(stringResource(R.string.setup_groups)) {
         Option(stringResource(R.string.setup_groups_tabs), stringResource(R.string.setup_groups_tabs_note), ui.l1.groupsPlacement == GroupsPlacement.TABS,
             "module groups tabs", Diagram.TABS) { a.groups(GroupsPlacement.TABS) }
         Option(stringResource(R.string.setup_groups_strip), stringResource(R.string.setup_groups_strip_note), ui.l1.groupsPlacement == GroupsPlacement.STRIP,
-            "module groups strip", Diagram.STRIP) { a.groups(GroupsPlacement.STRIP) }
+            "module groups strip", Diagram.STRIP, mirrored = right) { a.groups(GroupsPlacement.STRIP) }
     } else DtSection(stringResource(R.string.setup_modules_as)) {
         Option(stringResource(R.string.setup_view_list), stringResource(R.string.setup_view_list_note), ui.l1.modulesView == L1ModulesView.LIST,
             "modules as list", Diagram.LIST) { a.modulesView(L1ModulesView.LIST) }
         Option(stringResource(R.string.setup_view_grid), stringResource(R.string.setup_view_grid_note), ui.l1.modulesView == L1ModulesView.GRID,
             "modules as grid", Diagram.GRID) { a.modulesView(L1ModulesView.GRID) }
         Option(stringResource(R.string.setup_view_rail), stringResource(R.string.setup_view_rail_note), ui.l1.modulesView == L1ModulesView.RAIL,
-            "modules as rail", Diagram.RAIL) { a.modulesView(L1ModulesView.RAIL) }
+            "modules as rail", Diagram.RAIL, mirrored = right) { a.modulesView(L1ModulesView.RAIL) }
         // the bar as it is now; its editor stays in settings
         DtSettingRow(stringResource(R.string.setup_bottom_bar), ui.l1.bar.joinToString(" · ") { it.label },
             sub = stringResource(R.string.setup_bottom_bar_note, SettingsCategory.LOOK.text()))
+    }
+    // brief P13b-1: with the groups beside the list (the strip, the rail): on which side, each with its drawing
+    if (ui.l1.groupsBeside(phone)) DtSection(stringResource(R.string.settings_groups_side), stringResource(R.string.setup_groups_side_note)) {
+        val d = if (phone) Diagram.RAIL else Diagram.STRIP
+        Option(stringResource(R.string.setup_side_left), stringResource(R.string.setup_side_left_note), !right,
+            "module groups left", d) { a.groupsSide(GroupsSide.LEFT) }
+        Option(stringResource(R.string.setup_side_right), stringResource(R.string.setup_side_right_note), right,
+            "module groups right", d, mirrored = true) { a.groupsSide(GroupsSide.RIGHT) }
     }
     DtSection(stringResource(R.string.setup_how_edit), stringResource(R.string.setup_how_edit_note)) {
         Option(stringResource(R.string.setup_edit_modules), stringResource(R.string.setup_edit_modules_note), !ui.l1.simplified,
@@ -473,11 +484,13 @@ private fun ReadyStep(ui: SetupUi, a: SetupActions) {
             stringResource(if (p.writeXmpNextToPhoto) R.string.setup_edits_next else R.string.setup_edits_inside), SetupStep.STORAGE, ui, a)
         Summary("exports", stringResource(R.string.setup_exports), exportFolderText(ui.export), SetupStep.STORAGE, ui, a)
         Summary("theme", stringResource(R.string.settings_look), "${p.skin.text()} · ${p.theme.text()}", SetupStep.THEME, ui, a)
-        Summary("layout", stringResource(R.string.setup_sum_layout),
-            if (DtTheme.l1.layout) stringResource(R.string.setup_modules_as) + " " + stringResource(when (ui.l1.modulesView) {
-                L1ModulesView.LIST -> R.string.setup_view_list; L1ModulesView.GRID -> R.string.setup_view_grid; L1ModulesView.RAIL -> R.string.setup_view_rail
-            }) else stringResource(if (ui.l1.groupsPlacement == GroupsPlacement.TABS) R.string.setup_groups_tabs else R.string.setup_groups_strip),
-            SetupStep.LAYOUT, ui, a)
+        val layout = if (DtTheme.l1.layout) stringResource(R.string.setup_modules_as) + " " + stringResource(when (ui.l1.modulesView) {
+            L1ModulesView.LIST -> R.string.setup_view_list; L1ModulesView.GRID -> R.string.setup_view_grid; L1ModulesView.RAIL -> R.string.setup_view_rail
+        }) else stringResource(if (ui.l1.groupsPlacement == GroupsPlacement.TABS) R.string.setup_groups_tabs else R.string.setup_groups_strip)
+        // brief P13b-1: and their side, while they sit beside the list
+        val side = if (!ui.l1.groupsBeside(DtTheme.l1.layout)) ""
+            else " · " + stringResource(if (ui.l1.groupsSide == GroupsSide.RIGHT) R.string.setup_side_right else R.string.setup_side_left)
+        Summary("layout", stringResource(R.string.setup_sum_layout), layout + side, SetupStep.LAYOUT, ui, a)
         Summary("editing", stringResource(R.string.setup_sum_editing),
             stringResource(if (ui.l1.simplified) R.string.setup_edit_simplified else R.string.setup_edit_modules), SetupStep.LAYOUT, ui, a)
         Summary("workflow", stringResource(R.string.setup_sum_workflow), p.workflow, SetupStep.WORKFLOW, ui, a)
@@ -523,11 +536,12 @@ private fun Text(text: String) = DtText(text, DtTheme.type.label, DtTheme.colors
 
 /** One choice of several, as a settings row: its name, a line on it, a small diagram, and the check on the chosen one. */
 @Composable
-private fun Option(label: String, sub: String?, chosen: Boolean, description: String, diagram: Diagram? = null, onClick: () -> Unit) {
+private fun Option(label: String, sub: String?, chosen: Boolean, description: String, diagram: Diagram? = null, mirrored: Boolean = false,
+                   onClick: () -> Unit) {
     val c = DtTheme.colors
     DtSettingRow(label, onClick = onClick, modifier = Modifier.semantics { selected = chosen }, sub = sub, description = description, trailing = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            diagram?.let { LayoutDiagram(it, chosen) }
+            diagram?.let { LayoutDiagram(it, chosen, mirrored) }
             if (chosen) DtIconImage(DtIcon.Check, null, c.accent, DtTheme.sizes.icon) else Box(Modifier.size(DtTheme.sizes.icon))
         }
     })
@@ -541,9 +555,10 @@ private enum class Diagram { TABS, STRIP, LIST, GRID, RAIL, MODULES, SLIDERS, HO
 /**
  * Brief P13a 2.5: a small drawing of a darkroom layout, from theme tokens only: the photo (the disabled text's grey, seen in every theme), the
  * module groups (the accent), the modules (raised blocks) and, for the phone darkroom, the bar at the bottom.
+ * [mirrored] (brief P13b-1): the strip or the rail on the right.
  */
 @Composable
-private fun LayoutDiagram(d: Diagram, chosen: Boolean) {
+private fun LayoutDiagram(d: Diagram, chosen: Boolean, mirrored: Boolean = false) {
     val c = DtTheme.colors
     val gap = DtTheme.space.hair
     val shape = RoundedCornerShape(DtTheme.sizes.radiusMark)
@@ -564,10 +579,15 @@ private fun LayoutDiagram(d: Diagram, chosen: Boolean) {
                 Rows(Modifier.fillMaxWidth().weight(1f))
             }
             Diagram.STRIP, Diagram.RAIL -> Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                Column(Modifier.width(DtTheme.space.s1).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gap)) {
-                    repeat(GROUPS) { block(Modifier.fillMaxWidth().weight(1f), accent = true) }
+                // brief P13b-1: [mirrored] draws the groups on the right
+                val groups: @Composable () -> Unit = {
+                    Column(Modifier.width(DtTheme.space.s1).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gap)) {
+                        repeat(GROUPS) { block(Modifier.fillMaxWidth().weight(1f), accent = true) }
+                    }
                 }
+                if (!mirrored) groups()
                 Rows(Modifier.weight(1f).fillMaxHeight())
+                if (mirrored) groups()
             }
             Diagram.LIST, Diagram.MODULES -> Rows(Modifier.fillMaxWidth().weight(1f))
             // the lighttable's photos; the selected ones, the sheet and the panel in the accent
