@@ -64,6 +64,8 @@ object AppHost {
         // brief P8h item 6: the LightPhotoLibrary bridge add-on (on for installs that had a server set up)
         // brief P9a: a photo that arrives is indexed at once (and noted when the collection does not show it)
         Lpl.host.onArrived = LplArrivals::arrived
+        // network folders: a placeholder photo is downloaded before the engine reads it
+        app.dtandroid.engine.RawAccess.prepare = { p -> NetFolders.prepare(p) }
         runCatching { Lpl.host.init() }
     }
 

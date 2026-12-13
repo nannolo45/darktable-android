@@ -280,7 +280,7 @@ private fun PhotosStep(ui: SetupUi, a: SetupActions) {
     DtSection(stringResource(R.string.settings_folders),
         stringResource(if (ui.allFilesAccess) R.string.setup_folders_note else R.string.setup_folder_first_access)) {
         if (ui.folders.isEmpty()) DtSettingRow(stringResource(R.string.settings_no_folders))
-        for (f in ui.folders) DtSettingRow(f.path, pluralStringResource(R.plurals.photos, f.photos, f.photos), icon = DtIcon.Folder,
+        for (f in ui.folders) DtSettingRow(f.label ?: f.path, pluralStringResource(R.plurals.photos, f.photos, f.photos), icon = DtIcon.Folder,
             trailing = { DtTextButton(stringResource(R.string.settings_remove), { a.onRemoveFolder(f.path) }, compact = true) })
         DtSettingRow(stringResource(R.string.settings_add_folder), onClick = a.onAddFolder, enabled = ui.allFilesAccess)
     }

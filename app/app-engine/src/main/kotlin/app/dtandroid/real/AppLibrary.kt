@@ -57,7 +57,8 @@ object AppLibrary {
 
     /** Where a folder's sidecars go: next to the photos (darktable's way, the default), else a folder of the app's. */
     fun sidecarFolder(dir: File): File =
-        if (AppHost.settings.values.value.writeXmpNextToPhoto) dir else File(sidecars, hash(dir.path))
+        // a network folder's sidecars always sit next to the photos, so they go up to the share (NetFolders)
+        if (AppHost.settings.values.value.writeXmpNextToPhoto || NetFolders.isNetwork(dir.path)) dir else File(sidecars, hash(dir.path))
 
     init { LplSendInfo.of = { Lpl.host.sendNoteOf(it) } }
 
@@ -154,7 +155,11 @@ object AppLibrary {
                 val note = withContext(Dispatchers.IO) {
                     runCatching {
                         var r = LibraryScanner.Result.NONE
+                        // network folders: their shadows made like the shares first (one out of reach stays as it was)
+                        val unreachable = if (!ownOnly) NetFolders.syncAll() else emptyList()
                         if (!ownOnly && allFilesAccess()) r += scanner.scanAll()
+                        else if (!ownOnly) for (f in index.folders().filter { NetFolders.isNetwork(it) }) r += scanner.scan(File(f), PhotoSourceKind.Folder)
+                        if (unreachable.isNotEmpty()) return@runCatching AppText.get(R.string.lib_scanned, r.files, r.ms, r.added, r.updated, r.removed) + " · " + unreachable.joinToString(" · ")
                         r += scanner.scan(File(app.filesDir, "work"), PhotoSourceKind.Copied)
                         // brief P9a: the folders of LightPhotoLibrary's photos, from the bridge's host
                         for ((d, key) in Lpl.host.photoRoots()) r += scanner.scan(d, PhotoSourceKind.Lpl(key))
@@ -195,12 +200,13 @@ object AppLibrary {
     fun rescanFolder(path: String, phone: Boolean) {
         if (!phone) { rescan(ownOnly = true); return }
         AppEngine.scope.launch {
-            if (!allFilesAccess()) { note(AppText.get(R.string.lib_not_read_access)); return@launch }
+            if (!allFilesAccess() && !NetFolders.isNetwork(path)) { note(AppText.get(R.string.lib_not_read_access)); return@launch }
             scanLock.withLock {
                 _state.update { it.copy(scanning = true) }
                 val note = withContext(Dispatchers.IO) {
                     runCatching {
                         val dir = File(path)
+                        if (NetFolders.isNetwork(path)) NetFolders.sync(path)
                         if (!dir.isDirectory || dir.listFiles() == null) return@runCatching AppText.get(R.string.lib_no_read_folder, dir.name)
                         val r = scanner.scan(dir, PhotoSourceKind.Folder)
                         val formats = index.under(path).filter { it.source == PhotoSourceKind.Folder && it.version == 0 }.groupingBy { it.format }.eachCount()
@@ -235,7 +241,12 @@ object AppLibrary {
     }
 
     fun removeFolder(path: String) {
-        AppEngine.scope.launch(Dispatchers.IO) { index.removeFolder(path); publish(AppText.get(R.string.lib_removed_path, path)) }
+        AppEngine.scope.launch(Dispatchers.IO) {
+            index.removeFolder(path)
+            val label = NetFolders.label(path)
+            NetFolders.remove(path)
+            publish(AppText.get(R.string.lib_removed_path, label ?: path))
+        }
     }
 
     /** Brief X3: desktop's custom sort positions after a drag and drop in the grid (row id to position). */
@@ -476,6 +487,8 @@ object AppLibrary {
             scanLock.withLock { LibraryDelete(index, scanner).run(list) { r -> outcomes[r.key] ?: LibraryDelete.Outcome.NotMine } }
         }
         withContext(Dispatchers.IO) { for (r in report.deleted) runCatching { thumbFile(r, File(r.xmpPath)).delete() } }
+        // network folders: what went from the shadow goes from the share
+        withContext(Dispatchers.IO) { NetFolders.afterDelete(report.deleted.flatMap { listOf(it.path, it.xmpPath) }) }
         publish(report.text)
         return report
     }
@@ -751,12 +764,14 @@ object AppLibrary {
                     val why = item.problem
                     if (why != null) { left += "${File(item.path).name} (${problemWords(why)})"; continue }
                     val ok = runCatching {
-                        for (st in item.steps) { st.to.parentFile?.mkdirs(); st.from.copyTo(st.to, overwrite = false) }
+                        // a network folder's placeholder: the whole photo first
+                        for (st in item.steps) { NetFolders.prepare(st.from.path); st.to.parentFile?.mkdirs(); st.from.copyTo(st.to, overwrite = false) }
                         item.steps.all { st -> st.to.length() == st.from.length() }
                     }.getOrDefault(false)
                     if (!ok) { left += "${File(item.path).name} (${AppText.get(R.string.x2_copy_failed)})"; continue }
                     if (move) {
                         for (st in item.steps) runCatching { st.from.delete() }
+                        NetFolders.afterDelete(item.steps.map { it.from.path })
                         index.deletePhoto(item.path)
                     }
                     done++
@@ -857,6 +872,8 @@ object AppLibrary {
      */
     fun uprightThumbnail(raw: File): Bitmap? {
         val bytes = AndroidExif.embeddedPreview(raw)
+        // a network folder's JPEG or PNG without an embedded preview: the file itself is needed
+        if (bytes == null && NetFolders.isPlaceholder(raw) && raw.length() < 64L shl 20) runCatching { NetFolders.prepare(raw.path) }
         val bmp = (if (bytes != null) BitmapFactory.decodeByteArray(bytes, 0, bytes.size) else null)
             ?: (if (raw.length() < 64L shl 20) decodeSmall(raw) else null) ?: return null
         return AndroidExif.upright(bmp, AndroidExif.orientation(raw))
@@ -898,6 +915,7 @@ object AppLibrary {
         val xmp = File(img.xmpPath)
         val edited = if (xmp.isFile) runCatching { XmpReader.read(xmp)?.edited }.getOrNull() ?: img.edited else false
         val raw = File(img.path)
+        if (!edited && raw.extension.lowercase() in PLAIN_PICTURES) runCatching { NetFolders.prepare(raw.path) }
         val bmp = (if (!edited && raw.extension.lowercase() in PLAIN_PICTURES) decodeAt(raw, maxPx) else null) ?: rendered(img, maxPx)
         bmp?.also { fullCache.put(k, it) }
     }

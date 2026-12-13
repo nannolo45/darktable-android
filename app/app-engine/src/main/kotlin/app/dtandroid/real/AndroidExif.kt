@@ -15,7 +15,8 @@ import java.io.File
  */
 object AndroidExif : ExifReader {
     override fun read(file: File): ExifData? {
-        val e = runCatching { ExifInterface(file.path) }.getOrNull() ?: return null
+        // a network folder's placeholder: read from the share piece by piece (NetFolders)
+        val e = runCatching { NetFolders.exif(file) { it } ?: ExifInterface(file.path) }.getOrNull() ?: return null
         fun s(tag: String) = e.getAttribute(tag)?.trim()?.ifEmpty { null }
         fun d(tag: String) = e.getAttributeDouble(tag, Double.NaN).takeIf { !it.isNaN() && it > 0 }
         fun i(tag: String) = e.getAttributeInt(tag, 0).takeIf { it > 0 }
@@ -48,7 +49,7 @@ object AndroidExif : ExifReader {
 
     /** Brief P8c: the file's EXIF orientation tag (1 to 8; 1 when it has none or it cannot be read). */
     fun orientation(file: File): Int =
-        runCatching { ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
+        runCatching { (NetFolders.exif(file) { it } ?: ExifInterface(file.path)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }
             .getOrNull()?.takeIf { it in 1..8 } ?: ExifInterface.ORIENTATION_NORMAL
 
     /** Brief P8c: [bmp] (stored pixels) turned and mirrored as EXIF orientation [o] says; [bmp] itself for 1. */
@@ -70,5 +71,5 @@ object AndroidExif : ExifReader {
     }
 
     /** The embedded preview (JPEG) of a photo, for thumbnails of photos without history; null when there is none. */
-    fun embeddedPreview(file: File): ByteArray? = runCatching { ExifInterface(file.path).thumbnailBytes }.getOrNull()
+    fun embeddedPreview(file: File): ByteArray? = runCatching { NetFolders.exif(file) { it.thumbnailBytes } ?: ExifInterface(file.path).thumbnailBytes }.getOrNull()
 }
