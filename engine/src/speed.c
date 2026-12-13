@@ -371,12 +371,23 @@ static char *_cl_info(void)
   _bool(b, "enabled", cl && cl->enabled);
   _bool(b, "stopped", cl && cl->stopped);
   _int(b, "error_count", cl ? cl->error_count : 0);
+  // brief X8b: the scheduling profile darktable applies (common/opencl.c _opencl_apply_scheduling_profile)
+  {
+    const char *prof = NULL;
+    if(cl && cl->inited)
+      prof = cl->scheduling_profile == OPENCL_PROFILE_MULTIPLE_GPUS ? "multiple GPUs"
+           : cl->scheduling_profile == OPENCL_PROFILE_VERYFAST_GPU ? "very fast GPU" : "default";
+    _str(b, "scheduling_profile", prof);
+    _bool(b, "fast_mode", cl && cl->fastcl);
+  }
 #else
   _str(b, "library", NULL);
   _bool(b, "inited", FALSE);
   _bool(b, "enabled", FALSE);
   _bool(b, "stopped", FALSE);
   _int(b, "error_count", 0);
+  _str(b, "scheduling_profile", NULL);
+  _bool(b, "fast_mode", FALSE);
 #endif
   _bool(b, "running", dt_opencl_running());
   json_builder_set_member_name(b, "devices");
@@ -761,7 +772,15 @@ int dtb_opencl_set(const int enabled, char **json)
       saved = darktable.cachedir;
       darktable.cachedir = g_strdup(g_speed.kernel_dir);
     }
+    // brief X8b: dt_opencl_init sets the scheduling profile back to "default"
+    // when it sees a new device setup (common/opencl.c, opencl_checksum);
+    // desktop then asks the user again, the app has already chosen one
+    // (dtb_conf_set), so that choice is kept
+    gchar *profile = dt_conf_get_string("opencl_scheduling_profile");
     _init_logged();
+    if(profile && strcmp(profile, dt_conf_get_string_const("opencl_scheduling_profile")))
+      dt_conf_set_string("opencl_scheduling_profile", profile);
+    g_free(profile);
     if(saved)
     {
       g_free(darktable.cachedir);

@@ -66,6 +66,7 @@
  *   p10bjobs p10bobject p10bdenoise  C63 C64 C66: P10b, see dtb_test_p10b.c
  *   p11eworkflow                C67: P11e, see dtb_test_p11e.c
  *   x8conf                      C82: X8, see dtb_test_x8.c
+ *   x8bopencl                   C86: X8b, see dtb_test_x8b.c
  *   memory                         C34: P4a, see dtb_test_p4a.c
  *   exportprog                     C27: P3g export progress and cancel, see dtb_test_p3g.c
  *   snaphist                       C28: P3h render of another history position, see dtb_test_p3h.c
@@ -3432,6 +3433,7 @@ static int cmd_cpus(const char *workdir)
 #include "dtb_test_p10b.c"
 #include "dtb_test_p11e.c"
 #include "dtb_test_x8.c"
+#include "dtb_test_x8b.c"
 
 int main(int argc, char **argv)
 {
@@ -3475,7 +3477,7 @@ int main(int argc, char **argv)
   else if(argc == 6)
   {
     static const struct { const char *name; int (*f)(const char *, const char *, const char *); } cmds[] = {
-      { "x8conf", cmd_x8conf },
+      { "x8conf", cmd_x8conf }, { "x8bopencl", cmd_x8bopencl },
       { "param", cmd_param }, { "instances", cmd_instances }, { "history", cmd_history },
       { "region", cmd_region }, { "guard", cmd_guard }, { "timing", cmd_timing },
       { "cancel", cmd_cancel }, { "mask", cmd_mask }, { "extras", cmd_extras },
