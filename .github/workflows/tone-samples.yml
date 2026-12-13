@@ -64,11 +64,16 @@ jobs:
           cd /home/runner/out
           cp /home/runner/thumbs.log . 2>/dev/null || true
           gzip -9 -k listing.json || true
+          # the repository's API allowance is shared with its other workflows: wait and try again when it is used up
+          for i in 1 2 3 4 5 6 7 8; do
           gh release view -R "$GITHUB_REPOSITORY" "$TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
               --notes "Brief P13b-3, a first look at candidate sample photos: contact sheets of the JPEG previews embedded in raw files that raw.pixls.us lists as CC0 (public domain). For the reviewer; nothing here is part of the app. Made from commit $GITHUB_SHA." || true
           files=""; for f in sheet-*.jpg thumbs.json exif-sample.txt cc0.json listing-summary.txt listing.json.gz thumbs.log; do [ -f "$f" ] && files="$files $f"; done
-          gh release upload -R "$GITHUB_REPOSITORY" "$TAG" $files --clobber
+          gh release upload -R "$GITHUB_REPOSITORY" "$TAG" $files --clobber && exit 0
+          echo "attempt $i failed"; sleep 420
+          done
+          exit 1
 
   render:
     # the Linux build of the pinned darktable with the bridge, as g0-app's linux job makes it
@@ -146,8 +151,13 @@ jobs:
         if: always() && env.STAGE == 'render'
         run: |
           cd /home/runner/out
+          # the repository's API allowance is shared with its other workflows: wait and try again when it is used up
+          for i in 1 2 3 4 5 6 7 8; do
           gh release view -R "$GITHUB_REPOSITORY" "$TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
               --notes "Brief P13b-3, candidate sample photos for the tone mapper step: raw files that raw.pixls.us lists as CC0 (public domain), rendered by the Linux build of the engine as a new photo starts with each pixel workflow. index.md lists source, SHA-256, camera and licence of each. For the reviewer; not yet part of the app. Made from commit $GITHUB_SHA." || true
           files=""; for f in c*.jpg index.json index.md picks.json listing-summary.txt render.log; do [ -f "$f" ] && files="$files $f"; done
-          gh release upload -R "$GITHUB_REPOSITORY" "$TAG" $files --clobber
+          gh release upload -R "$GITHUB_REPOSITORY" "$TAG" $files --clobber && exit 0
+          echo "attempt $i failed"; sleep 420
+          done
+          exit 1
