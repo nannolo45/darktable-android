@@ -182,7 +182,32 @@ typedef struct dtb_render_opts_t
   dt_iop_module_t *view_module; // P12d: a module's own view (moduleview.c); NULL = none
   int view;                     // its index in moduleview.c's table
   int history_end;              // P3h: render this history position; -1 = the session's
+  // X6: the darkroom's viewing aids, render calls only (x6_display.c)
+  gboolean clip_on;             // the clipping indicator (iop/overexposed.c)
+  int clip_mode, clip_scheme;   // dt_clipping_preview_mode_t, dt_dev_overexposed_colorscheme_t
+  float clip_lower, clip_upper; // EV, %
+  gboolean raw_on;              // the raw overexposed indicator (iop/rawoverexposed.c)
+  int raw_mode, raw_color;      // dt_dev_rawoverexposed_mode_t, dt_dev_rawoverexposed_colorscheme_t
+  float raw_threshold;
+  gboolean focus_peaking;       // common/focus_peaking.h over the 8-bit picture
 } dtb_render_opts_t;
+/* X6 (x6_display.c): the "display" render option */
+int dtb__display_opts_from(JsonNode *n, dtb_render_opts_t *out);
+/* the open image can show the raw indicator (rawoverexposed.c's own conditions) */
+gboolean dtb__display_raw_possible(void);
+typedef struct dtb_display_t
+{
+  gboolean active;
+  int n;
+  dt_dev_pixelpipe_iop_t *piece[2];
+  dt_hash_t hash[2];
+  void *saved_full_pipe;
+  int clip[3], raw[3];
+  float clipf[2], rawf;
+} dtb_display_t;
+void dtb__display_begin(dtb_pipe_t *p, const dtb_render_opts_t *o, dtb_display_t *d);
+void dtb__display_end(dtb_display_t *d);
+void dtb__focus_peaking(uint8_t *rgba, int w, int h);
 /* P3h (engine-api.md 8): the develop object at another history position for
  * one render, by the steps history_goto takes (library write, reload) but
  * without closing an open group or the open item; _end goes back the same
