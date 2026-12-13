@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.dtandroid.darkroom.PhoneX1ExportScreenshots" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-13T02:23:44.957Z" hostname="runnervmdxvd2" time="2.379">
+  <properties/>
+  <testcase name="metadataSheetTogglesDesktopsFlags" classname="app.dtandroid.darkroom.PhoneX1ExportScreenshots" time="0.469">
+    <failure message="java.lang.AssertionError: no 'EXIF data' in:&#10;Printing with useUnmergedTree = 'false'&#10;Node #87033 at (l=0.0, t=0.0, r=780.0, b=1688.0)px&#10; |-Node #87034 at (l=0.0, t=0.0, r=780.0, b=1688.0)px&#10;    |-Node #87036 at (l=0.0, t=0.0, r=780.0, b=1688.0)px&#10;    |  |-Node #87136 at (l=0.0, t=0.0, r=780.0, b=792.0)px&#10;    |  | ContentDescription = '[photo]'&#10;    |  |-Node #87140 at (l=8.0, t=0.0, r=772.0, b=88.0)px&#10;    |  |  |-Node #87141 at (l=8.0, t=0.0, r=96.0, b=88.0)px&#10;    |  |  | ContentDescription = '[Back]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Button'&#10;    |  |  | Actions = [OnClick, RequestFocus]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87143 at (l=100.0, t=0.0, r=216.0, b=88.0)px&#10;    |  |  | ContentDescription = '[Show filmstrip for Sample series]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Button'&#10;    |  |  | StateDescription = 'collapsed'&#10;    |  |  | Text = '[1 / 12]'&#10;    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87147 at (l=408.0, t=0.0, r=496.0, b=88.0)px&#10;    |  |  | ContentDescription = '[undo]'&#10;    |  |  | Role = 'Button'&#10;    |  |  | [Disabled]&#10;    |  |  | Actions = [OnClick]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87149 at (l=500.0, t=0.0, r=588.0, b=88.0)px&#10;    |  |  | ContentDescription = '[compare]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Button'&#10;    |  |  | StateDescription = 'off'&#10;    |  |  | Actions = [OnClick, RequestFocus]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87151 at (l=592.0, t=0.0, r=680.0, b=88.0)px&#10;    |  |  | ContentDescription = '[export…]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Button'&#10;    |  |  | Actions = [OnClick, RequestFocus]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87153 at (l=684.0, t=0.0, r=772.0, b=88.0)px&#10;    |  |    ContentDescription = '[more]'&#10;    |  |    Focused = 'false'&#10;    |  |    Role = 'Button'&#10;    |  |    Actions = [OnClick, RequestFocus]&#10;    |  |    MergeDescendants = 'true'&#10;    |  |-Node #87155 at (l=0.0, t=792.0, r=780.0, b=880.0)px&#10;    |  | ContentDescription = '[panel handle]'&#10;    |  | CustomActions = '[CustomAccessibilityAction(label=full photo, action=app.dtandroid.darkroom.ui.l1.L1HandleKt$$Lambda$2585/0x00007f9c794ebc00@152c8db4), CustomAccessibilityAction(label=photo, action=app.dtandroid.darkroom.ui.l1.L1HandleKt$$Lambda$2585/0x00007f9c794ebc00@1aadc50d), CustomAccessibilityAction(label=tools, action=app.dtandroid.darkroom.ui.l1.L1HandleKt$$Lambda$2585/0x00007f9c794ebc00@79f67d59), CustomAccessibilityAction(label=full tools, action=app.dtandroid.darkroom.ui.l1.L1HandleKt$$Lambda$2585/0x00007f9c794ebc00@664fbf82)]'&#10;    |  | StateDescription = 'split'&#10;    |  |  |-Node #87156 at (l=354.0, t=800.0, r=426.0, b=808.0)px&#10;    |  |  |-Node #87158 at (l=32.0, t=829.0, r=132.0, b=859.0)px&#10;    |  |    Text = '[modules]'&#10;    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |-Node #87160 at (l=0.0, t=880.0, r=780.0, b=1480.0)px&#10;    |  |  |-Node #87165 at (l=32.0, t=880.0, r=780.0, b=968.0)px&#10;    |  |  | ContentDescription = '[module layout workflow: scene-referred]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Button'&#10;    |  |  | Text = '[workflow: scene-referred]'&#10;    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87170 at (l=32.0, t=968.0, r=780.0, b=1056.0)px&#10;    |  |  |  |-Node #87171 at (l=32.0, t=994.0, r=68.0, b=1030.0)px&#10;    |  |  |  |-Node #87173 at (l=84.0, t=997.0, r=446.0, b=1027.0)px&#10;    |  |  |  | Text = '[search modules by name or tag]'&#10;    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |  |  |-Node #87174 at (l=84.0, t=997.0, r=764.0, b=1027.0)px&#10;    |  |  |    ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'&#10;    |  |  |    ContentDescription = '[search modules]'&#10;    |  |  |    EditableText = ''&#10;    |  |  |    Focused = 'false'&#10;    |  |  |    ImeAction = 'Search'&#10;    |  |  |    InputText = ''&#10;    |  |  |    IsEditable = 'true'&#10;    |  |  |    TextSelectionRange = 'TextRange(0, 0)'&#10;    |  |  |    Actions = [GetTextLayoutResult, InsertTextAtCursor, OnAutofillText, OnClick, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]&#10;    |  |  |    MergeDescendants = 'true'&#10;    |  |  |-Node #87178 at (l=0.0, t=1056.0, r=780.0, b=1058.0)px&#10;    |  |  |-Node #87179 at (l=0.0, t=1058.0, r=780.0, b=1480.0)px&#10;    |  |     |-Node #87180 at (l=0.0, t=1058.0, r=780.0, b=1480.0)px&#10;    |  |       CollectionInfo = 'androidx.compose.ui.semantics.CollectionInfo@177fdfd2'&#10;    |  |       IsTraversalGroup = 'true'&#10;    |  |       VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=100.0, reverseScrolling=false)'&#10;    |  |       Actions = [GetScrollViewportLength, IndexForKey, ScrollBy, ScrollByOffset, ScrollToIndex]&#10;    |  |        |-Node #87221 at (l=0.0, t=1062.0, r=780.0, b=1064.0)px&#10;    |  |        |-Node #87222 at (l=0.0, t=1064.0, r=780.0, b=1160.0)px&#10;    |  |        |  |-Node #87224 at (l=32.0, t=1064.0, r=704.0, b=1160.0)px&#10;    |  |        |  | ContentDescription = '[output color profile]'&#10;    |  |        |  | Focused = 'false'&#10;    |  |        |  | Role = 'Button'&#10;    |  |        |  | StateDescription = 'collapsed'&#10;    |  |        |  | Text = '[output color profile]'&#10;    |  |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |        |  | MergeDescendants = 'true'&#10;    |  |        |  |-Node #87226 at (l=712.0, t=1130.0, r=748.0, b=1166.0)px&#10;    |  |        |-Node #87230 at (l=0.0, t=1160.0, r=780.0, b=1162.0)px&#10;    |  |        |-Node #87231 at (l=0.0, t=1162.0, r=780.0, b=1258.0)px&#10;    |  |        |  |-Node #87232 at (l=0.0, t=1162.0, r=96.0, b=1258.0)px&#10;    |  |        |  | ContentDescription = '[Turn off sigmoid]'&#10;    |  |        |  | Focused = 'false'&#10;    |  |        |  | Role = 'Button'&#10;    |  |        |  | StateDescription = 'on'&#10;    |  |        |  | Actions = [OnClick, RequestFocus]&#10;    |  |        |  | MergeDescendants = 'true'&#10;    |  |        |  |-Node #87234 at (l=96.0, t=1162.0, r=704.0, b=1258.0)px&#10;    |  |        |  | ContentDescription = '[sigmoid]'&#10;    |  |        |  | Focused = 'false'&#10;    |  |        |  | Role = 'Button'&#10;    |  |        |  | StateDescription = 'collapsed'&#10;    |  |        |  | Text = '[sigmoid]'&#10;    |  |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |        |  | MergeDescendants = 'true'&#10;    |  |        |  |-Node #87236 at (l=712.0, t=1228.0, r=748.0, b=1264.0)px&#10;    |  |        |-Node #87240 at (l=0.0, t=1258.0, r=780.0, b=1260.0)px&#10;    |  |        |-Node #87241 at (l=0.0, t=1260.0, r=780.0, b=1356.0)px&#10;    |  |        |  |-Node #87242 at (l=0.0, t=1260.0, r=96.0, b=1356.0)px&#10;    |  |        |  | ContentDescription = '[Turn off color calibration]'&#10;    |  |        |  | Focused = 'false'&#10;    |  |        |  | Role = 'Button'&#10;    |  |        |  | StateDescription = 'on'&#10;    |  |        |  | Actions = [OnClick, RequestFocus]&#10;    |  |        |  | MergeDescendants = 'true'&#10;    |  |        |  |-Node #87244 at (l=96.0, t=1260.0, r=704.0, b=1356.0)px&#10;    |  |        |  | ContentDescription = '[color calibration]'&#10;    |  |        |  | Focused = 'false'&#10;    |  |        |  | Role = 'Button'&#10;    |  |        |  | StateDescription = 'collapsed'&#10;    |  |        |  | Text = '[color calibration]'&#10;    |  |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |        |  | MergeDescendants = 'true'&#10;    |  |        |  |-Node #87246 at (l=712.0, t=1326.0, r=748.0, b=1362.0)px&#10;    |  |        |-Node #87250 at (l=0.0, t=1356.0, r=780.0, b=1358.0)px&#10;    |  |        |-Node #87251 at (l=0.0, t=1358.0, r=780.0, b=1454.0)px&#10;    |  |        |  |-Node #87253 at (l=32.0, t=1358.0, r=704.0, b=1454.0)px&#10;    |  |        |  | ContentDescription = '[input color profile]'&#10;    |  |        |  | Focused = 'false'&#10;    |  |        |  | Role = 'Button'&#10;    |  |        |  | StateDescription = 'collapsed'&#10;    |  |        |  | Text = '[input color profile]'&#10;    |  |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |        |  | MergeDescendants = 'true'&#10;    |  |        |  |-Node #87255 at (l=712.0, t=1424.0, r=748.0, b=1460.0)px&#10;    |  |        |-Node #87259 at (l=0.0, t=1454.0, r=780.0, b=1456.0)px&#10;    |  |        |-Node #87260 at (l=0.0, t=1456.0, r=780.0, b=1552.0)px&#10;    |  |           |-Node #87261 at (l=0.0, t=1456.0, r=96.0, b=1552.0)px&#10;    |  |           | ContentDescription = '[Turn off exposure]'&#10;    |  |           | Focused = 'false'&#10;    |  |           | Role = 'Button'&#10;    |  |           | StateDescription = 'on'&#10;    |  |           | Actions = [OnClick, RequestFocus]&#10;    |  |           | MergeDescendants = 'true'&#10;    |  |           |-Node #87263 at (l=96.0, t=1456.0, r=704.0, b=1552.0)px&#10;    |  |           | ContentDescription = '[exposure]'&#10;    |  |           | Focused = 'false'&#10;    |  |           | Role = 'Button'&#10;    |  |           | StateDescription = 'collapsed'&#10;    |  |           | Text = '[exposure]'&#10;    |  |           | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |           | MergeDescendants = 'true'&#10;    |  |           |-Node #87265 at (l=712.0, t=1522.0, r=748.0, b=1558.0)px&#10;    |  |-Node #87181 at (l=0.0, t=1480.0, r=780.0, b=1576.0)px&#10;    |  |  |-Node #87182 at (l=0.0, t=1480.0, r=130.0, b=1576.0)px&#10;    |  |  | ContentDescription = '[quick access panel]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Tab'&#10;    |  |  | Selected = 'false'&#10;    |  |  | Text = '[quick]'&#10;    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87185 at (l=130.0, t=1480.0, r=260.0, b=1576.0)px&#10;    |  |  | ContentDescription = '[group base, has changes]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Tab'&#10;    |  |  | Selected = 'false'&#10;    |  |  | Text = '[base]'&#10;    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87188 at (l=260.0, t=1480.0, r=390.0, b=1576.0)px&#10;    |  |  | ContentDescription = '[group color, has changes]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Tab'&#10;    |  |  | Selected = 'false'&#10;    |  |  | Text = '[color]'&#10;    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87191 at (l=390.0, t=1480.0, r=520.0, b=1576.0)px&#10;    |  |  | ContentDescription = '[group correct]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Tab'&#10;    |  |  | Selected = 'false'&#10;    |  |  | Text = '[correct]'&#10;    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87194 at (l=520.0, t=1480.0, r=650.0, b=1576.0)px&#10;    |  |  | ContentDescription = '[group effect]'&#10;    |  |  | Focused = 'false'&#10;    |  |  | Role = 'Tab'&#10;    |  |  | Selected = 'false'&#10;    |  |  | Text = '[effect]'&#10;    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |  | MergeDescendants = 'true'&#10;    |  |  |-Node #87197 at (l=650.0, t=1480.0, r=780.0, b=1576.0)px&#10;    |  |    ContentDescription = '[active modules]'&#10;    |  |    Focused = 'false'&#10;    |  |    Role = 'Tab'&#10;    |  |    Selected = 'true'&#10;    |  |    Text = '[active]'&#10;    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |  |    MergeDescendants = 'true'&#10;    |  |-Node #87200 at (l=8.0, t=1584.0, r=772.0, b=1680.0)px&#10;    |     |-Node #87201 at (l=8.0, t=1584.0, r=155.0, b=1680.0)px&#10;    |     | ContentDescription = '[tool styles]'&#10;    |     | Focused = 'false'&#10;    |     | Role = 'Tab'&#10;    |     | Selected = 'false'&#10;    |     | Text = '[styles]'&#10;    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |     | MergeDescendants = 'true'&#10;    |     |-Node #87204 at (l=163.0, t=1584.0, r=310.0, b=1680.0)px&#10;    |     | ContentDescription = '[tool modules]'&#10;    |     | Focused = 'false'&#10;    |     | Role = 'Tab'&#10;    |     | Selected = 'true'&#10;    |     | Text = '[modules]'&#10;    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |     | MergeDescendants = 'true'&#10;    |     |-Node #87207 at (l=318.0, t=1584.0, r=464.0, b=1680.0)px&#10;    |     | ContentDescription = '[tool masks]'&#10;    |     | Focused = 'false'&#10;    |     | Role = 'Tab'&#10;    |     | Selected = 'false'&#10;    |     | Text = '[masks]'&#10;    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |     | MergeDescendants = 'true'&#10;    |     |-Node #87210 at (l=472.0, t=1584.0, r=618.0, b=1680.0)px&#10;    |     | ContentDescription = '[tool history]'&#10;    |     | Focused = 'false'&#10;    |     | Role = 'Tab'&#10;    |     | Selected = 'false'&#10;    |     | Text = '[history]'&#10;    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |     | MergeDescendants = 'true'&#10;    |     |-Node #87213 at (l=626.0, t=1584.0, r=772.0, b=1680.0)px&#10;    |       ContentDescription = '[tool more]'&#10;    |       Focused = 'false'&#10;    |       Role = 'Tab'&#10;    |       Selected = 'false'&#10;    |       Text = '[more]'&#10;    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;    |       MergeDescendants = 'true'&#10;    |-Node #87037 at (l=0.0, t=0.0, r=780.0, b=1688.0)px&#10;      ContentDescription = '[quality, quality bar]'&#10;      Focused = 'false'&#10;      IsTraversalGroup = 'true'&#10;      StateDescription = '95 %'&#10;      Text = '[export, SAMPLE_0001.RAF · Sample series · 1 of 12, storage options, Saved on this device, in Pictures/darktable., LightPhotoLibrary is not on offer: this build cannot send to LightPhotoLibrary, format options, quality, 95 %, global options]'&#10;      VerticalScrollAxisRange = 'ScrollAxisRange(value=372.0, maxValue=492.0, reverseScrolling=false)'&#10;      Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, ScrollBy, ScrollByOffset, SetTextSubstitution, ShowTextSubstitution]&#10;      MergeDescendants = 'true'&#10;       |-Node #87040 at (l=8.0, t=12.0, r=96.0, b=100.0)px&#10;       | ContentDescription = '[Back]'&#10;       | Focused = 'false'&#10;       | Role = 'Button'&#10;       | Actions = [OnClick, RequestFocus]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87049 at (l=32.0, t=-164.0, r=748.0, b=-60.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[target storage, this device]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87054 at (l=32.0, t=-60.0, r=748.0, b=44.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[images, this image]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87059 at (l=32.0, t=44.0, r=748.0, b=148.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[folder, Pictures/darktable]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87064 at (l=32.0, t=148.0, r=748.0, b=252.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[file name, $(FILE_NAME)]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87069 at (l=32.0, t=252.0, r=748.0, b=356.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[on conflict, create unique filename]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87079 at (l=32.0, t=552.0, r=748.0, b=656.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[file format, JPEG]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87091 at (l=32.0, t=760.0, r=748.0, b=864.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[chroma subsampling, auto]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87099 at (l=32.0, t=960.0, r=748.0, b=1064.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[set size, original size]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87104 at (l=32.0, t=1064.0, r=748.0, b=1168.0)px&#10;       | Focused = 'false'&#10;       | Role = 'Checkbox'&#10;       | StateDescription = 'off'&#10;       | Text = '[allow upscaling]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87107 at (l=32.0, t=1168.0, r=748.0, b=1272.0)px&#10;       | Focused = 'false'&#10;       | Role = 'Checkbox'&#10;       | StateDescription = 'off'&#10;       | Text = '[high quality resampling]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87110 at (l=32.0, t=1272.0, r=748.0, b=1376.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[profile, image settings]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87115 at (l=32.0, t=1376.0, r=748.0, b=1480.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[intent, image settings]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87120 at (l=32.0, t=1480.0, r=748.0, b=1584.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[style, none]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;       |-Node #87125 at (l=32.0, t=1584.0, r=748.0, b=1688.0)px&#10;       | Focused = 'false'&#10;       | Role = 'DropdownList'&#10;       | Text = '[metadata, darktable's default]'&#10;       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]&#10;       | MergeDescendants = 'true'&#10;     " type="java.lang.AssertionError">java.lang.AssertionError: no 'EXIF data' in:
+Printing with useUnmergedTree = 'false'
+Node #87033 at (l=0.0, t=0.0, r=780.0, b=1688.0)px
+ |-Node #87034 at (l=0.0, t=0.0, r=780.0, b=1688.0)px
+    |-Node #87036 at (l=0.0, t=0.0, r=780.0, b=1688.0)px
+    |  |-Node #87136 at (l=0.0, t=0.0, r=780.0, b=792.0)px
+    |  | ContentDescription = '[photo]'
+    |  |-Node #87140 at (l=8.0, t=0.0, r=772.0, b=88.0)px
+    |  |  |-Node #87141 at (l=8.0, t=0.0, r=96.0, b=88.0)px
+    |  |  | ContentDescription = '[Back]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87143 at (l=100.0, t=0.0, r=216.0, b=88.0)px
+    |  |  | ContentDescription = '[Show filmstrip for Sample series]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | StateDescription = 'collapsed'
+    |  |  | Text = '[1 / 12]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87147 at (l=408.0, t=0.0, r=496.0, b=88.0)px
+    |  |  | ContentDescription = '[undo]'
+    |  |  | Role = 'Button'
+    |  |  | [Disabled]
+    |  |  | Actions = [OnClick]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87149 at (l=500.0, t=0.0, r=588.0, b=88.0)px
+    |  |  | ContentDescription = '[compare]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | StateDescription = 'off'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87151 at (l=592.0, t=0.0, r=680.0, b=88.0)px
+    |  |  | ContentDescription = '[export…]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87153 at (l=684.0, t=0.0, r=772.0, b=88.0)px
+    |  |    ContentDescription = '[more]'
+    |  |    Focused = 'false'
+    |  |    Role = 'Button'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |-Node #87155 at (l=0.0, t=792.0, r=780.0, b=880.0)px
+    |  | ContentDescription = '[panel handle]'
+    |  | CustomActions = '[CustomAccessibilityAction(label=full photo, action=app.dtandroid.darkroom.ui.l1.L1HandleKt$$Lambda$2585/0x00007f9c794ebc00@152c8db4), CustomAccessibilityAction(label=photo, action=app.dtandroid.darkroom.ui.l1.L1HandleKt$$Lambda$2585/0x00007f9c794ebc00@1aadc50d), CustomAccessibilityAction(label=tools, action=app.dtandroid.darkroom.ui.l1.L1HandleKt$$Lambda$2585/0x00007f9c794ebc00@79f67d59), CustomAccessibilityAction(label=full tools, action=app.dtandroid.darkroom.ui.l1.L1HandleKt$$Lambda$2585/0x00007f9c794ebc00@664fbf82)]'
+    |  | StateDescription = 'split'
+    |  |  |-Node #87156 at (l=354.0, t=800.0, r=426.0, b=808.0)px
+    |  |  |-Node #87158 at (l=32.0, t=829.0, r=132.0, b=859.0)px
+    |  |    Text = '[modules]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #87160 at (l=0.0, t=880.0, r=780.0, b=1480.0)px
+    |  |  |-Node #87165 at (l=32.0, t=880.0, r=780.0, b=968.0)px
+    |  |  | ContentDescription = '[module layout workflow: scene-referred]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Text = '[workflow: scene-referred]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87170 at (l=32.0, t=968.0, r=780.0, b=1056.0)px
+    |  |  |  |-Node #87171 at (l=32.0, t=994.0, r=68.0, b=1030.0)px
+    |  |  |  |-Node #87173 at (l=84.0, t=997.0, r=446.0, b=1027.0)px
+    |  |  |  | Text = '[search modules by name or tag]'
+    |  |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |  |-Node #87174 at (l=84.0, t=997.0, r=764.0, b=1027.0)px
+    |  |  |    ContentDataType = 'AndroidContentDataType(androidAutofillType=1)'
+    |  |  |    ContentDescription = '[search modules]'
+    |  |  |    EditableText = ''
+    |  |  |    Focused = 'false'
+    |  |  |    ImeAction = 'Search'
+    |  |  |    InputText = ''
+    |  |  |    IsEditable = 'true'
+    |  |  |    TextSelectionRange = 'TextRange(0, 0)'
+    |  |  |    Actions = [GetTextLayoutResult, InsertTextAtCursor, OnAutofillText, OnClick, OnLongClick, PasteText, PerformImeAction, RequestFocus, SetSelection, SetText]
+    |  |  |    MergeDescendants = 'true'
+    |  |  |-Node #87178 at (l=0.0, t=1056.0, r=780.0, b=1058.0)px
+    |  |  |-Node #87179 at (l=0.0, t=1058.0, r=780.0, b=1480.0)px
+    |  |     |-Node #87180 at (l=0.0, t=1058.0, r=780.0, b=1480.0)px
+    |  |       CollectionInfo = 'androidx.compose.ui.semantics.CollectionInfo@177fdfd2'
+    |  |       IsTraversalGroup = 'true'
+    |  |       VerticalScrollAxisRange = 'ScrollAxisRange(value=0.0, maxValue=100.0, reverseScrolling=false)'
+    |  |       Actions = [GetScrollViewportLength, IndexForKey, ScrollBy, ScrollByOffset, ScrollToIndex]
+    |  |        |-Node #87221 at (l=0.0, t=1062.0, r=780.0, b=1064.0)px
+    |  |        |-Node #87222 at (l=0.0, t=1064.0, r=780.0, b=1160.0)px
+    |  |        |  |-Node #87224 at (l=32.0, t=1064.0, r=704.0, b=1160.0)px
+    |  |        |  | ContentDescription = '[output color profile]'
+    |  |        |  | Focused = 'false'
+    |  |        |  | Role = 'Button'
+    |  |        |  | StateDescription = 'collapsed'
+    |  |        |  | Text = '[output color profile]'
+    |  |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |        |  | MergeDescendants = 'true'
+    |  |        |  |-Node #87226 at (l=712.0, t=1130.0, r=748.0, b=1166.0)px
+    |  |        |-Node #87230 at (l=0.0, t=1160.0, r=780.0, b=1162.0)px
+    |  |        |-Node #87231 at (l=0.0, t=1162.0, r=780.0, b=1258.0)px
+    |  |        |  |-Node #87232 at (l=0.0, t=1162.0, r=96.0, b=1258.0)px
+    |  |        |  | ContentDescription = '[Turn off sigmoid]'
+    |  |        |  | Focused = 'false'
+    |  |        |  | Role = 'Button'
+    |  |        |  | StateDescription = 'on'
+    |  |        |  | Actions = [OnClick, RequestFocus]
+    |  |        |  | MergeDescendants = 'true'
+    |  |        |  |-Node #87234 at (l=96.0, t=1162.0, r=704.0, b=1258.0)px
+    |  |        |  | ContentDescription = '[sigmoid]'
+    |  |        |  | Focused = 'false'
+    |  |        |  | Role = 'Button'
+    |  |        |  | StateDescription = 'collapsed'
+    |  |        |  | Text = '[sigmoid]'
+    |  |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |        |  | MergeDescendants = 'true'
+    |  |        |  |-Node #87236 at (l=712.0, t=1228.0, r=748.0, b=1264.0)px
+    |  |        |-Node #87240 at (l=0.0, t=1258.0, r=780.0, b=1260.0)px
+    |  |        |-Node #87241 at (l=0.0, t=1260.0, r=780.0, b=1356.0)px
+    |  |        |  |-Node #87242 at (l=0.0, t=1260.0, r=96.0, b=1356.0)px
+    |  |        |  | ContentDescription = '[Turn off color calibration]'
+    |  |        |  | Focused = 'false'
+    |  |        |  | Role = 'Button'
+    |  |        |  | StateDescription = 'on'
+    |  |        |  | Actions = [OnClick, RequestFocus]
+    |  |        |  | MergeDescendants = 'true'
+    |  |        |  |-Node #87244 at (l=96.0, t=1260.0, r=704.0, b=1356.0)px
+    |  |        |  | ContentDescription = '[color calibration]'
+    |  |        |  | Focused = 'false'
+    |  |        |  | Role = 'Button'
+    |  |        |  | StateDescription = 'collapsed'
+    |  |        |  | Text = '[color calibration]'
+    |  |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |        |  | MergeDescendants = 'true'
+    |  |        |  |-Node #87246 at (l=712.0, t=1326.0, r=748.0, b=1362.0)px
+    |  |        |-Node #87250 at (l=0.0, t=1356.0, r=780.0, b=1358.0)px
+    |  |        |-Node #87251 at (l=0.0, t=1358.0, r=780.0, b=1454.0)px
+    |  |        |  |-Node #87253 at (l=32.0, t=1358.0, r=704.0, b=1454.0)px
+    |  |        |  | ContentDescription = '[input color profile]'
+    |  |        |  | Focused = 'false'
+    |  |        |  | Role = 'Button'
+    |  |        |  | StateDescription = 'collapsed'
+    |  |        |  | Text = '[input color profile]'
+    |  |        |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |        |  | MergeDescendants = 'true'
+    |  |        |  |-Node #87255 at (l=712.0, t=1424.0, r=748.0, b=1460.0)px
+    |  |        |-Node #87259 at (l=0.0, t=1454.0, r=780.0, b=1456.0)px
+    |  |        |-Node #87260 at (l=0.0, t=1456.0, r=780.0, b=1552.0)px
+    |  |           |-Node #87261 at (l=0.0, t=1456.0, r=96.0, b=1552.0)px
+    |  |           | ContentDescription = '[Turn off exposure]'
+    |  |           | Focused = 'false'
+    |  |           | Role = 'Button'
+    |  |           | StateDescription = 'on'
+    |  |           | Actions = [OnClick, RequestFocus]
+    |  |           | MergeDescendants = 'true'
+    |  |           |-Node #87263 at (l=96.0, t=1456.0, r=704.0, b=1552.0)px
+    |  |           | ContentDescription = '[exposure]'
+    |  |           | Focused = 'false'
+    |  |           | Role = 'Button'
+    |  |           | StateDescription = 'collapsed'
+    |  |           | Text = '[exposure]'
+    |  |           | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |           | MergeDescendants = 'true'
+    |  |           |-Node #87265 at (l=712.0, t=1522.0, r=748.0, b=1558.0)px
+    |  |-Node #87181 at (l=0.0, t=1480.0, r=780.0, b=1576.0)px
+    |  |  |-Node #87182 at (l=0.0, t=1480.0, r=130.0, b=1576.0)px
+    |  |  | ContentDescription = '[quick access panel]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Tab'
+    |  |  | Selected = 'false'
+    |  |  | Text = '[quick]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87185 at (l=130.0, t=1480.0, r=260.0, b=1576.0)px
+    |  |  | ContentDescription = '[group base, has changes]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Tab'
+    |  |  | Selected = 'false'
+    |  |  | Text = '[base]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87188 at (l=260.0, t=1480.0, r=390.0, b=1576.0)px
+    |  |  | ContentDescription = '[group color, has changes]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Tab'
+    |  |  | Selected = 'false'
+    |  |  | Text = '[color]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87191 at (l=390.0, t=1480.0, r=520.0, b=1576.0)px
+    |  |  | ContentDescription = '[group correct]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Tab'
+    |  |  | Selected = 'false'
+    |  |  | Text = '[correct]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87194 at (l=520.0, t=1480.0, r=650.0, b=1576.0)px
+    |  |  | ContentDescription = '[group effect]'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Tab'
+    |  |  | Selected = 'false'
+    |  |  | Text = '[effect]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |  | MergeDescendants = 'true'
+    |  |  |-Node #87197 at (l=650.0, t=1480.0, r=780.0, b=1576.0)px
+    |  |    ContentDescription = '[active modules]'
+    |  |    Focused = 'false'
+    |  |    Role = 'Tab'
+    |  |    Selected = 'true'
+    |  |    Text = '[active]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |  |    MergeDescendants = 'true'
+    |  |-Node #87200 at (l=8.0, t=1584.0, r=772.0, b=1680.0)px
+    |     |-Node #87201 at (l=8.0, t=1584.0, r=155.0, b=1680.0)px
+    |     | ContentDescription = '[tool styles]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Text = '[styles]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |     | MergeDescendants = 'true'
+    |     |-Node #87204 at (l=163.0, t=1584.0, r=310.0, b=1680.0)px
+    |     | ContentDescription = '[tool modules]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'true'
+    |     | Text = '[modules]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |     | MergeDescendants = 'true'
+    |     |-Node #87207 at (l=318.0, t=1584.0, r=464.0, b=1680.0)px
+    |     | ContentDescription = '[tool masks]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Text = '[masks]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |     | MergeDescendants = 'true'
+    |     |-Node #87210 at (l=472.0, t=1584.0, r=618.0, b=1680.0)px
+    |     | ContentDescription = '[tool history]'
+    |     | Focused = 'false'
+    |     | Role = 'Tab'
+    |     | Selected = 'false'
+    |     | Text = '[history]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |     | MergeDescendants = 'true'
+    |     |-Node #87213 at (l=626.0, t=1584.0, r=772.0, b=1680.0)px
+    |       ContentDescription = '[tool more]'
+    |       Focused = 'false'
+    |       Role = 'Tab'
+    |       Selected = 'false'
+    |       Text = '[more]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+    |       MergeDescendants = 'true'
+    |-Node #87037 at (l=0.0, t=0.0, r=780.0, b=1688.0)px
+      ContentDescription = '[quality, quality bar]'
+      Focused = 'false'
+      IsTraversalGroup = 'true'
+      StateDescription = '95 %'
+      Text = '[export, SAMPLE_0001.RAF · Sample series · 1 of 12, storage options, Saved on this device, in Pictures/darktable., LightPhotoLibrary is not on offer: this build cannot send to LightPhotoLibrary, format options, quality, 95 %, global options]'
+      VerticalScrollAxisRange = 'ScrollAxisRange(value=372.0, maxValue=492.0, reverseScrolling=false)'
+      Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, ScrollBy, ScrollByOffset, SetTextSubstitution, ShowTextSubstitution]
+      MergeDescendants = 'true'
+       |-Node #87040 at (l=8.0, t=12.0, r=96.0, b=100.0)px
+       | ContentDescription = '[Back]'
+       | Focused = 'false'
+       | Role = 'Button'
+       | Actions = [OnClick, RequestFocus]
+       | MergeDescendants = 'true'
+       |-Node #87049 at (l=32.0, t=-164.0, r=748.0, b=-60.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[target storage, this device]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87054 at (l=32.0, t=-60.0, r=748.0, b=44.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[images, this image]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87059 at (l=32.0, t=44.0, r=748.0, b=148.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[folder, Pictures/darktable]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87064 at (l=32.0, t=148.0, r=748.0, b=252.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[file name, $(FILE_NAME)]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87069 at (l=32.0, t=252.0, r=748.0, b=356.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[on conflict, create unique filename]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87079 at (l=32.0, t=552.0, r=748.0, b=656.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[file format, JPEG]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87091 at (l=32.0, t=760.0, r=748.0, b=864.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[chroma subsampling, auto]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87099 at (l=32.0, t=960.0, r=748.0, b=1064.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[set size, original size]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87104 at (l=32.0, t=1064.0, r=748.0, b=1168.0)px
+       | Focused = 'false'
+       | Role = 'Checkbox'
+       | StateDescription = 'off'
+       | Text = '[allow upscaling]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87107 at (l=32.0, t=1168.0, r=748.0, b=1272.0)px
+       | Focused = 'false'
+       | Role = 'Checkbox'
+       | StateDescription = 'off'
+       | Text = '[high quality resampling]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87110 at (l=32.0, t=1272.0, r=748.0, b=1376.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[profile, image settings]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87115 at (l=32.0, t=1376.0, r=748.0, b=1480.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[intent, image settings]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87120 at (l=32.0, t=1480.0, r=748.0, b=1584.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[style, none]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+       |-Node #87125 at (l=32.0, t=1584.0, r=748.0, b=1688.0)px
+       | Focused = 'false'
+       | Role = 'DropdownList'
+       | Text = '[metadata, darktable's default]'
+       | Actions = [ClearTextSubstitution, GetTextLayoutResult, OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution]
+       | MergeDescendants = 'true'
+     
+	at app.dtandroid.darkroom.PhoneX1ExportScreenshots.exists(X1ExportScreenshotTest.kt:41)
+	at app.dtandroid.darkroom.PhoneX1ExportScreenshots.metadataSheetTogglesDesktopsFlags(X1ExportScreenshotTest.kt:75)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:306)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:318)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:569)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:566)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:549)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:318)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+	at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+	at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+	at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</failure>
+  </testcase>
+  <testcase name="sizeListHasQuickChoicesAndModes" classname="app.dtandroid.darkroom.PhoneX1ExportScreenshots" time="0.575"/>
+  <testcase name="variablesSheetInsertsOnTap" classname="app.dtandroid.darkroom.PhoneX1ExportScreenshots" time="0.554"/>
+  <testcase name="rowsOfTiffInPrintSize" classname="app.dtandroid.darkroom.PhoneX1ExportScreenshots" time="0.78"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
