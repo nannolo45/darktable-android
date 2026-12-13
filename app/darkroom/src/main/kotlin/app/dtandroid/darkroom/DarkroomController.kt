@@ -2819,6 +2819,46 @@ class DarkroomController(
     /** The masks of the edit, as the chips above the sliders show them. */
     fun simpleMasks(s: DarkroomState): List<String> = SimpleMasks.names(s.modules, s.maskModes)
 
+    private fun photoKey(s: DarkroomState = _state.value): String? = s.current?.xmpPath
+
+    /** Whether mask [name] shows as a chip (the masks tab pins and unpins). */
+    fun simpleMaskPinned(s: DarkroomState, name: String): Boolean =
+        name !in (photoKey(s)?.let { l1.prefs.value.simpleMasksUnpinned[it] } ?: emptyList())
+
+    /** The masks the chips show: the pinned ones, and the one the sliders are in. */
+    fun simpleMaskChips(s: DarkroomState): List<String> = simpleMasks(s).filter { simpleMaskPinned(s, it) || it == s.simpleScope }
+
+    fun toggleSimpleMaskPin(name: String) {
+        val key = photoKey() ?: return
+        l1.update { p ->
+            val now = p.simpleMasksUnpinned[key].orEmpty()
+            val next = if (name in now) now - name else now + name
+            p.copy(simpleMasksUnpinned = if (next.isEmpty()) p.simpleMasksUnpinned - key else p.simpleMasksUnpinned + (key to next))
+        }
+    }
+
+    /** "rename": every instance of mask [old] takes the new name, one undo step. Null or a sentence why not. */
+    suspend fun simpleRenameMask(old: String, new: String): String? {
+        val name = new.trim()
+        val s = _state.value
+        if (name.isEmpty() || name == old) return null
+        if (s.modules.any { it.instanceName == name }) return "this name is used already"
+        val members = SimpleMasks.members(s.modules, old)
+        if (members.isEmpty()) return null
+        change {
+            val open = runCatching { engine.historyGroupBegin() }.isSuccess
+            try { for (m in members) engine.instanceRename(m.op, m.priority, name) } finally { if (open) runCatching { engine.historyGroupEnd(true) } }
+            engine.historySeal()
+        }
+        val key = photoKey()
+        if (key != null) l1.update { p ->
+            val un = p.simpleMasksUnpinned[key].orEmpty()
+            if (old in un) p.copy(simpleMasksUnpinned = p.simpleMasksUnpinned + (key to (un - old + name))) else p
+        }
+        _state.update { if (it.simpleScope == old) it.copy(simpleScope = name, overlay = null) else it.copy(overlay = null) }
+        return null
+    }
+
     /** A chip tapped: the sliders work in mask [name] (null = the whole photo). */
     fun selectSimpleScope(name: String?) = _state.update { it.copy(simpleScope = name, simpleNewMask = false, overlay = null) }
 
@@ -2847,21 +2887,21 @@ class DarkroomController(
     }
 
     /** "edit mask": the masks tab on the instance that holds the mask's shapes. */
-    suspend fun simpleEditMask() {
+    suspend fun simpleEditMask(mask: String? = null) {
         val s = _state.value
-        val name = s.simpleScope ?: return
+        val name = mask ?: s.simpleScope ?: return
         val c = SimpleMasks.carrier(s.modules, s.maskModes, name) ?: return
         setView(BottomView.MASKS)
         masks.select(c.key)
     }
 
     /** "delete mask": every instance of the mask goes, one undo step; the sliders are back on the whole photo. */
-    suspend fun simpleDeleteMask() {
+    suspend fun simpleDeleteMask(mask: String? = null) {
         val s = _state.value
-        val name = s.simpleScope ?: return
+        val name = mask ?: s.simpleScope ?: return
         if (s.readOnly) return
         val gone = SimpleMasks.members(s.modules, name).sortedByDescending { it.priority }
-        _state.update { it.copy(simpleScope = null) }
+        _state.update { if (it.simpleScope == name) it.copy(simpleScope = null) else it }
         if (gone.isEmpty()) return
         change {
             val open = runCatching { engine.historyGroupBegin() }.isSuccess

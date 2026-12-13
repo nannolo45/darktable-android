@@ -329,6 +329,12 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             }
             for (a in actions) SheetItem(a.label, a.enabled, icon = hostIcon(a.kind)) { controller.setOverlay(null); a.run() }
         }
+        is Overlay.SimpleMaskName -> {
+            TextEntrySheet(AppText.t("rename mask"), AppText.t("mask name"), o.name, number = false, onClose = close) { text ->
+                controller.launch { simpleRenameMask(o.name, text)?.let { why -> showMessage(why) } }
+                null
+            }
+        }
         is Overlay.Rename -> {
             val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority } ?: return
             TextEntrySheet(stringResource(R.string.sh_rename, fullName(m)), AppText.t("instance name"), m.instanceName, number = false, onClose = close) { text ->

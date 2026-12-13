@@ -80,6 +80,8 @@ sealed interface Overlay {
     /** exact numeric entry for a slider */
     data class NumberEntry(val key: InstanceKey, val controlId: Int) : Overlay
     data class Rename(val key: InstanceKey) : Overlay
+    /** owner, 13 Dec 2026: rename a simplified mask (all its instances) */
+    data class SimpleMaskName(val name: String) : Overlay
     /** the layouts menu next to the group tabs: choose a layout, "manage module layouts…" */
     data object Layouts : Overlay
     /** the app's own photo menu ("more" in the top bar): export, save XMP, timings (brief P2b) */

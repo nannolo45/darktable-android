@@ -134,7 +134,8 @@ private fun GroupWithDot(g: SimpleLayoutGroup, inp: SimpleInput, col: Color) {
 @Composable
 private fun SimpleMaskRow(controller: DarkroomController, s: DarkroomState, inp: SimpleInput, split: Modifier) {
     val c = DtTheme.colors
-    val names = controller.simpleMasks(s)
+    // the pinned masks (the masks tab lists them all and pins them)
+    val names = controller.simpleMaskChips(s)
     Column(split.fillMaxWidth().background(c.header)) {
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.s2),
@@ -144,15 +145,7 @@ private fun SimpleMaskRow(controller: DarkroomController, s: DarkroomState, inp:
             for (n in names) DtTab(n, inp.scope == n, { controller.selectSimpleScope(n) })
             DtTab("+ " + AppText.t("mask"), s.simpleNewMask, { controller.toggleSimpleNewMask() }, enabled = !s.readOnly)
         }
-        if (s.simpleNewMask) Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1),
-            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
-        ) {
-            DtTextButton(AppText.t("brush"), { controller.launch { simpleNewMask(ShapeType.BRUSH) } }, compact = true)
-            DtTextButton(AppText.t("linear gradient"), { controller.launch { simpleNewMask(ShapeType.GRADIENT) } }, compact = true)
-            DtTextButton(AppText.t("radial gradient"), { controller.launch { simpleNewMask(ShapeType.ELLIPSE) } }, compact = true)
-            if (controller.masks.objectAvailable()) DtTextButton(AppText.t("object"), { controller.launch { simpleNewMask(null) } }, compact = true)
-        }
+        if (s.simpleNewMask) NewSimpleMaskKinds(controller, Modifier.padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1))
         val scope = inp.scope
         if (scope != null) Row(
             Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
@@ -161,6 +154,55 @@ private fun SimpleMaskRow(controller: DarkroomController, s: DarkroomState, inp:
             DtText(AppText.t("only inside the mask") + " · " + scope, DtTheme.type.small, c.textMuted, Modifier.weight(1f), maxLines = 1)
             DtTextButton(AppText.t("edit mask"), { controller.launch { simpleEditMask() } }, compact = true)
             DtTextButton(AppText.t("delete"), { controller.launch { simpleDeleteMask() } }, compact = true, enabled = !s.readOnly, destructive = true)
+        }
+    }
+}
+
+/** The kinds of a new simplified mask: brush, linear and radial gradient, and darktable's object shape when AI is set up. */
+@Composable
+internal fun NewSimpleMaskKinds(controller: DarkroomController, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+        DtTextButton(AppText.t("brush"), { controller.launch { simpleNewMask(ShapeType.BRUSH) } }, compact = true)
+        DtTextButton(AppText.t("linear gradient"), { controller.launch { simpleNewMask(ShapeType.GRADIENT) } }, compact = true)
+        DtTextButton(AppText.t("radial gradient"), { controller.launch { simpleNewMask(ShapeType.ELLIPSE) } }, compact = true)
+        if (controller.masks.objectAvailable()) DtTextButton(AppText.t("object"), { controller.launch { simpleNewMask(null) } }, compact = true)
+    }
+}
+
+/**
+ * Owner, 13 Dec 2026: the masks tab in simplified mode: every simplified mask of the photo, each pinned as a chip above
+ * the sliders or not, with its shapes (darktable's mask editor on the instance that holds them), rename and delete;
+ * the kinds of a new mask above.
+ */
+@Composable
+internal fun SimpleMasksList(controller: DarkroomController, s: DarkroomState) {
+    val c = DtTheme.colors
+    val sp = DtTheme.space
+    val ro = s.readOnly
+    DtText(AppText.t("new mask"), DtTheme.type.label, c.textMuted, Modifier.padding(top = sp.s1))
+    if (!ro) NewSimpleMaskKinds(controller, Modifier.padding(vertical = sp.s1))
+    val names = controller.simpleMasks(s)
+    if (names.isEmpty()) {
+        DtText(AppText.t("no masks in this edit yet"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s2))
+        return
+    }
+    DtText(AppText.t("pinned masks show as chips above the sliders"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 2)
+    for (n in names) {
+        val pinned = controller.simpleMaskPinned(s, n)
+        Column(Modifier.fillMaxWidth().padding(vertical = sp.s1)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).height(DtTheme.sizes.touch)
+                    .clickable(role = Role.Button) { controller.selectSimpleScope(n); controller.setView(app.dtandroid.darkroom.BottomView.MODULES) }
+                    .semantics { contentDescription = "work in mask $n" }, contentAlignment = Alignment.CenterStart) {
+                    DtText(n, DtTheme.type.body, if (n == s.simpleScope) c.textBright else c.textStrong, maxLines = 1)
+                }
+                DtTextButton(AppText.t(if (pinned) "pinned" else "pin"), { controller.toggleSimpleMaskPin(n) }, compact = true, selected = pinned)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
+                DtTextButton(AppText.t("edit mask"), { controller.launch { simpleEditMask(n) } }, compact = true)
+                DtTextButton(AppText.t("rename"), { controller.setOverlay(Overlay.SimpleMaskName(n)) }, compact = true, enabled = !ro)
+                DtTextButton(AppText.t("delete"), { controller.launch { simpleDeleteMask(n) } }, compact = true, enabled = !ro, destructive = true)
+            }
         }
     }
 }

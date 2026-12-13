@@ -364,9 +364,22 @@ class SimpleSlidersTest {
         c.undo()
         assertEquals(0, c.state.value.modules.count { it.op == "colorbalancergb" && it.instanceName == "mask 1" })
         c.simpleSet(vib, 20.0)
+        // the masks tab pins and unpins: an unpinned mask has no chip unless the sliders are in it
+        assertTrue(c.simpleMaskPinned(c.state.value, "mask 1"))
+        c.toggleSimpleMaskPin("mask 1")
+        c.selectSimpleScope(null)
+        assertEquals(emptyList<String>(), c.simpleMaskChips(c.state.value))
+        assertEquals(listOf("mask 1"), c.simpleMasks(c.state.value))
+        c.toggleSimpleMaskPin("mask 1")
+        assertEquals(listOf("mask 1"), c.simpleMaskChips(c.state.value))
+        // rename: every instance of the mask, one undo step
         c.selectSimpleScope("mask 1")
-        c.simpleDeleteMask()
+        assertEquals(null, c.simpleRenameMask("mask 1", "sky"))
         assertEquals(0, c.state.value.modules.count { it.instanceName == "mask 1" })
+        assertEquals(2, c.state.value.modules.count { it.instanceName == "sky" })
+        assertEquals("sky", c.simpleInput(c.state.value).scope)
+        c.simpleDeleteMask()
+        assertEquals(0, c.state.value.modules.count { it.instanceName == "sky" })
         assertEquals(null, c.simpleInput(c.state.value).scope)
     }
 
