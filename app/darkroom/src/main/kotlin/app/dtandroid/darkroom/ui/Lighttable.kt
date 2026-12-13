@@ -615,6 +615,8 @@ fun LighttableScreen(
     banner: (@Composable () -> Unit)? = null,
     /** P12b: a photo as large as the app has it, for the full-screen preview (null: its thumbnail) */
     fullPicture: (@Composable (LibraryImage, Modifier) -> Unit)? = null,
+    /** brief P13b-2: the setup's pictures show the long-press sheet of this photo (null: only a long press opens it) */
+    quickSheet: String? = null,
     thumbnail: @Composable (LibraryImage, Modifier) -> Unit = { _, _ -> },
 ) {
     ProvideAppText()
@@ -711,7 +713,7 @@ fun LighttableScreen(
         ui.preview?.let { p ->
             FullPreview(p, ui, a, fullPicture ?: thumbnail, onPage = { previewed = it }, onInfo = { sheet = LtSheet.Info(it) }) { a.onPreview(null) }
         }
-        sheet?.let { s -> Sheets(s, ui, a, pendingDelete, { sheet = it }, filterInDrawer) { sheet = null } }
+        (quickSheet?.let { LtSheet.Quick(it) } ?: sheet)?.let { s -> Sheets(s, ui, a, pendingDelete, { sheet = it }, filterInDrawer) { sheet = null } }
         ui.deleteResult?.let { DeleteResultSheet(it, a, thumbnail) }
         ui.snackbar?.let { t ->
             LaunchedEffect(t) { kotlinx.coroutines.delay(SNACKBAR_MS); a.onSnackbarDone() }

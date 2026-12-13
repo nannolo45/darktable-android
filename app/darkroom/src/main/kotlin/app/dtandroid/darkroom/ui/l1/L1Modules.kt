@@ -2,6 +2,7 @@
 package app.dtandroid.darkroom.ui.l1
 
 import androidx.compose.foundation.background
+import app.dtandroid.darkroom.ui.l1Shown
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -68,7 +69,7 @@ import app.dtandroid.ui.theme.DtTheme
  */
 @Composable
 internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, fade: Float, modifier: Modifier) {
-    val prefs by controller.l1.prefs.collectAsState()
+    val prefs = controller.l1Shown()
     val view = prefs.modulesView
     val opened = view != L1ModulesView.LIST && s.forceShow != null
     // owner, 13 Dec 2026: "simplified" in the module layouts menu: sliders in place of the module list (groups as a strip

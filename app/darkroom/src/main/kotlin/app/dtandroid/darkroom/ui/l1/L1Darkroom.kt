@@ -2,6 +2,7 @@
 package app.dtandroid.darkroom.ui.l1
 
 import androidx.compose.foundation.background
+import app.dtandroid.darkroom.ui.l1Shown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -75,7 +76,7 @@ fun L1Darkroom(
     CompositionLocalProvider(LocalSliderDrag provides watch) {
         val chrome = L1Model.chrome(s, draw != null, watch.drag)
         val fade = dragFade() ?: 1f
-        val prefs by controller.l1.prefs.collectAsState()
+        val prefs = controller.l1Shown()
         val page by controller.l1.page.collectAsState()
         val content = L1Model.content(s, page)
         val chosen = L1Model.selectedTab(s, page, prefs.bar)

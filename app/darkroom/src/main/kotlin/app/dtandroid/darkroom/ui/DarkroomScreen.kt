@@ -147,7 +147,7 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
                     // owner, 10 Dec 2026: modern's workspace (layout name, search, groups) adapted to this theme; the
                     // groups as tabs or a strip as settings › look › module layout says
                     BottomView.MODULES -> {
-                        val l1Prefs by controller.l1.prefs.collectAsState()
+                        val l1Prefs = controller.l1Shown()
                         val strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP
                         // owner, 13 Dec 2026: "simplified" in the module layouts menu: sliders in place of the module list
                         if (l1Prefs.simplified) SimpleWorkspace(controller, s, live, strip = strip, split = split, modifier = Modifier.fillMaxSize(), side = l1Prefs.groupsSide)
@@ -345,7 +345,7 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
                 // brief P3b deliverable 5: presets and styles beside the photo, in place of the module list
                 if (stylesPanelWanted(s, sp)) StylesPanel(controller, s, importFiles, Modifier.weight(1f))
                 else {
-                    val l1Prefs by controller.l1.prefs.collectAsState()
+                    val l1Prefs = controller.l1Shown()
                     if (l1Prefs.simplified) {
                         SimpleWorkspace(controller, s, live, strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
                             split = Modifier, modifier = Modifier.weight(1f), side = l1Prefs.groupsSide)
