@@ -1,0 +1,285 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :engine-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-api:processResources NO-SOURCE
+> Task :engine-api:processTestFixturesResources NO-SOURCE
+> Task :engine-api:processTestResources NO-SOURCE
+> Task :schema:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :schema:packSchema
+> Task :schema:processResources
+> Task :schema:processTestResources
+> Task :ui-icons:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-icons:convertIcons
+> Task :ui-icons:preBuild UP-TO-DATE
+> Task :ui-icons:preDebugBuild UP-TO-DATE
+> Task :ui-icons:generateDebugResValues
+> Task :ui-icons:generateDebugResources
+> Task :ui-icons:packageDebugResources
+> Task :ui-icons:processDebugNavigationResources
+> Task :ui-theme:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:preBuild UP-TO-DATE
+> Task :ui-theme:preDebugBuild UP-TO-DATE
+> Task :ui-icons:javaPreCompileDebug
+> Task :ui-theme:generateDebugResValues
+> Task :ui-theme:generateDebugResources
+> Task :ui-theme:packageDebugResources
+> Task :ui-theme:processDebugNavigationResources
+> Task :ui-theme:javaPreCompileDebug
+> Task :ui-theme:preDebugUnitTestBuild UP-TO-DATE
+> Task :ui-theme:javaPreCompileDebugUnitTest
+> Task :ui-theme:parseDebugLocalResources
+> Task :ui-theme:packTokens
+> Task :library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sidecars:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ui-theme:generateDebugRFile
+> Task :sidecars:processResources NO-SOURCE
+> Task :library:processResources NO-SOURCE
+> Task :darkroom:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :checkScreenRules UP-TO-DATE
+> Task :darkroom:preBuild UP-TO-DATE
+> Task :darkroom:preDebugBuild UP-TO-DATE
+> Task :darkroom:generateDebugResValues
+> Task :darkroom:generateDebugResources
+> Task :ui-icons:parseDebugLocalResources
+> Task :darkroom:packageDebugResources
+> Task :darkroom:processDebugNavigationResources
+> Task :ui-icons:generateDebugRFile
+> Task :darkroom:parseDebugLocalResources
+> Task :ui-theme:generateDebugUnitTestStubRFile
+> Task :darkroom:generateDebugRFile
+> Task :darkroom:javaPreCompileDebug
+> Task :darkroom:preDebugUnitTestBuild UP-TO-DATE
+> Task :darkroom:writeDebugAarMetadata
+> Task :ui-icons:writeDebugAarMetadata
+> Task :ui-theme:writeDebugAarMetadata
+> Task :darkroom:checkDebugUnitTestAarMetadata
+> Task :darkroom:compileDebugLibraryResources
+> Task :darkroom:generateDebugUnitTestResValues
+> Task :darkroom:mapDebugUnitTestSourceSetPaths
+> Task :darkroom:generateDebugUnitTestResources
+
+> Task :darkroom:mergeDebugUnitTestResources
+/home/runner/work/darktable-android/darktable-android/app/darkroom/build/intermediates/packaged_res/debug/packageDebugResources/values/values.xml:745:4: Multiple substitutions specified in non-positional format of string resource string/t_Updating_d_of_d. Did you mean to add the formatted="false" attribute?
+/home/runner/work/darktable-android/darktable-android/app/darkroom/build/intermediates/packaged_res/debug/packageDebugResources/values/values.xml:747:4: Multiple substitutions specified in non-positional format of string resource string/t_Waiting_for_LightPhotoLibrary_d_of_d_done. Did you mean to add the formatted="false" attribute?
+/home/runner/work/darktable-android/darktable-android/app/darkroom/build/intermediates/packaged_res/debug/packageDebugResources/values-it/values-it.xml:760:4: Multiple substitutions specified in non-positional format of string resource string/t_Updating_d_of_d. Did you mean to add the formatted="false" attribute?
+/home/runner/work/darktable-android/darktable-android/app/darkroom/build/intermediates/packaged_res/debug/packageDebugResources/values-it/values-it.xml:762:4: Multiple substitutions specified in non-positional format of string resource string/t_Waiting_for_LightPhotoLibrary_d_of_d_done. Did you mean to add the formatted="false" attribute?
+
+> Task :darkroom:extractDeepLinksDebug
+> Task :darkroom:processDebugManifest
+> Task :ui-icons:extractDeepLinksDebug
+> Task :ui-icons:processDebugManifest
+> Task :ui-theme:extractDeepLinksDebug
+> Task :ui-theme:processDebugManifest
+> Task :darkroom:processDebugUnitTestManifest
+> Task :ui-icons:compileDebugLibraryResources
+> Task :ui-theme:compileDebugLibraryResources
+> Task :darkroom:processDebugUnitTestResources
+> Task :darkroom:javaPreCompileDebugUnitTest
+> Task :darkroom:generateDebugUnitTestAssets UP-TO-DATE
+> Task :darkroom:mergeDebugShaders
+> Task :darkroom:compileDebugShaders NO-SOURCE
+> Task :darkroom:generateDebugAssets UP-TO-DATE
+> Task :darkroom:mergeDebugAssets
+> Task :ui-icons:mergeDebugShaders
+> Task :ui-icons:compileDebugShaders NO-SOURCE
+> Task :ui-icons:generateDebugAssets UP-TO-DATE
+> Task :ui-icons:mergeDebugAssets
+> Task :ui-theme:mergeDebugShaders
+> Task :ui-theme:compileDebugShaders NO-SOURCE
+> Task :ui-theme:generateDebugAssets UP-TO-DATE
+> Task :ui-theme:mergeDebugAssets
+> Task :darkroom:mergeDebugUnitTestAssets
+> Task :darkroom:packageDebugUnitTestForUnitTest
+> Task :darkroom:generateDebugUnitTestConfig
+> Task :ui-icons:compileDebugKotlin
+> Task :ui-icons:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-icons:processDebugJavaRes
+> Task :ui-icons:bundleLibRuntimeToJarDebug
+> Task :ui-icons:bundleLibCompileToJarDebug
+> Task :sidecars:compileKotlin
+> Task :sidecars:compileJava NO-SOURCE
+> Task :sidecars:classes UP-TO-DATE
+> Task :sidecars:jar
+
+> Task :ui-theme:compileDebugKotlin
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:443:70 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:450:82 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:454:98 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+w: file:///home/runner/work/darktable-android/darktable-android/app/ui-theme/src/main/kotlin/app/dtandroid/ui/theme/Tokens.kt:458:100 Java type mismatch: inferred type is 'ClassLoader?', but 'ClassLoader' was expected.
+
+> Task :ui-theme:compileDebugJavaWithJavac NO-SOURCE
+> Task :ui-theme:bundleLibRuntimeToJarDebug
+> Task :ui-theme:bundleLibCompileToJarDebug
+> Task :ui-theme:processDebugJavaRes
+> Task :engine-api:compileKotlin
+> Task :ui-theme:compileDebugUnitTestKotlin
+> Task :ui-theme:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ui-theme:processDebugUnitTestJavaRes
+> Task :library:compileKotlin
+> Task :ui-theme:testDebugUnitTest
+> Task :library:compileJava NO-SOURCE
+> Task :library:classes UP-TO-DATE
+> Task :library:jar
+> Task :engine-api:compileJava NO-SOURCE
+> Task :engine-api:classes UP-TO-DATE
+> Task :engine-api:jar
+> Task :engine-api:compileTestFixturesKotlin
+> Task :engine-api:compileTestFixturesJava NO-SOURCE
+> Task :engine-api:testFixturesClasses UP-TO-DATE
+> Task :engine-api:testFixturesJar
+> Task :engine-api:compileTestKotlin
+> Task :engine-api:compileTestJava NO-SOURCE
+> Task :engine-api:testClasses UP-TO-DATE
+> Task :schema:compileKotlin
+> Task :engine-api:test
+> Task :schema:compileJava NO-SOURCE
+> Task :schema:classes
+> Task :schema:jar
+
+> Task :schema:compileTestKotlin FAILED
+e: file:///home/runner/work/darktable-android/darktable-android/app/schema/src/test/kotlin/app/dtandroid/schema/DarktableLanguagesTest.kt:93:1 Syntax error: Unclosed comment.
+
+> Task :darkroom:compileDebugKotlin
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/DarkroomController.kt:310:22 Condition is always 'true'.
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/main/kotlin/app/dtandroid/darkroom/ui/Photo.kt:1370:33 Condition is always 'true'.
+
+> Task :darkroom:compileDebugJavaWithJavac NO-SOURCE
+> Task :darkroom:processDebugJavaRes
+> Task :darkroom:bundleLibCompileToJarDebug
+> Task :darkroom:bundleLibRuntimeToJarDebug
+
+> Task :darkroom:compileDebugUnitTestKotlin
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/test/kotlin/app/dtandroid/darkroom/P13aTutorialTest.kt:104:32 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/test/kotlin/app/dtandroid/darkroom/P9lImportTest.kt:44:41 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/test/kotlin/app/dtandroid/darkroom/PhotoSourceTest.kt:40:13 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/src/test/kotlin/app/dtandroid/darkroom/PhotoSourceTest.kt:56:55 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+
+> Task :darkroom:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :darkroom:processDebugUnitTestJavaRes
+> Task :darkroom:testDebugUnitTest
+
+PhoneCopyPasteScreenshots > modernSkin FAILED
+    java.util.NoSuchElementException at P3jCopyPasteScreenshotTest.kt:23
+
+PhoneCopyPasteScreenshots > l1More FAILED
+    java.util.NoSuchElementException at P3jCopyPasteScreenshotTest.kt:51
+
+PhoneCopyPasteScreenshots > pasteOntoPhotos FAILED
+    java.util.NoSuchElementException at P3jCopyPasteScreenshotTest.kt:23
+
+PhoneCopyPasteScreenshots > darktableSkin FAILED
+    java.util.NoSuchElementException at P3jCopyPasteScreenshotTest.kt:23
+
+PhoneL1Screenshots > dragging FAILED
+    java.lang.AssertionError at PUI3aL1ScreenshotTest.kt:163
+
+PhoneL1Screenshots > more FAILED
+    java.util.NoSuchElementException at PUI3aL1ScreenshotTest.kt:145
+
+PhoneP6aScreenshots > darktable FAILED
+    java.lang.AssertionError at P6aScreenshotTest.kt:28
+
+PhoneP6aScreenshots > modern FAILED
+    java.lang.AssertionError at P6aScreenshotTest.kt:28
+
+PhoneP6aScreenshots > l1 FAILED
+    java.lang.AssertionError at P6aScreenshotTest.kt:28
+
+PhoneP8bTabsScreenshots > historyTab FAILED
+    java.util.NoSuchElementException at P8bL1TabsScreenshotTest.kt:48
+
+PhoneScreenshots > modernHistory FAILED
+    java.util.NoSuchElementException at DarkroomScreenshotTest.kt:169
+
+PhoneScreenshots > sliderDragChangesTheValueAndSealsOneStep FAILED
+    java.lang.AssertionError at DarkroomScreenshotTest.kt:378
+
+PhoneScreenshots > quickPanelFurtherDown FAILED
+    java.lang.AssertionError at DarkroomScreenshotTest.kt:205
+
+PhoneScreenshots > history FAILED
+    java.util.NoSuchElementException at DarkroomScreenshotTest.kt:129
+
+PhoneScreenshots > sliderColours FAILED
+    java.lang.AssertionError at DarkroomScreenshotTest.kt:321
+
+PhoneScreenshots > quickPanel FAILED
+    java.lang.AssertionError at DarkroomScreenshotTest.kt:197
+
+PhoneScreenshots > exactEntry FAILED
+    java.util.NoSuchElementException at DarkroomScreenshotTest.kt:352
+
+PhoneSnapshotScreenshots > horizontalModern FAILED
+    java.util.NoSuchElementException at P3hSnapshotsScreenshotTest.kt:96
+
+PhoneSnapshotScreenshots > verticalDarktable FAILED
+    java.util.NoSuchElementException at P3hSnapshotsScreenshotTest.kt:93
+
+PhoneSnapshotScreenshots > verticalModern FAILED
+    java.util.NoSuchElementException at P3hSnapshotsScreenshotTest.kt:94
+
+PhoneSnapshotScreenshots > l1 FAILED
+    java.util.NoSuchElementException at P3hSnapshotsScreenshotTest.kt:98
+
+PhoneSnapshotScreenshots > horizontalDarktable FAILED
+    java.util.NoSuchElementException at P3hSnapshotsScreenshotTest.kt:95
+
+PhoneSnapshotScreenshots > dividerDarktable FAILED
+    java.util.NoSuchElementException at P3hSnapshotsScreenshotTest.kt:97
+
+PhoneVersionsScreenshots > modernSkin FAILED
+    java.util.NoSuchElementException at P3fVersionsScreenshotTest.kt:22
+
+PhoneVersionsScreenshots > darktableSkin FAILED
+    java.util.NoSuchElementException at P3fVersionsScreenshotTest.kt:22
+
+PhoneX5Screenshots > styleSheets FAILED
+    java.util.NoSuchElementException at X5StylesPresetsScreenshotTest.kt:189
+
+TabletScreenshots > history FAILED
+    java.util.NoSuchElementException at DarkroomScreenshotTest.kt:441
+
+TabletSnapshotScreenshots > horizontalModern FAILED
+    java.util.NoSuchElementException at P3hSnapshotsScreenshotTest.kt:107
+
+TabletSnapshotScreenshots > verticalDarktable FAILED
+    java.util.NoSuchElementException at P3hSnapshotsScreenshotTest.kt:106
+
+TabletX5Screenshots > styleSheets FAILED
+    java.util.NoSuchElementException at X5StylesPresetsScreenshotTest.kt:198
+
+X7MasksModulesScreenshotTest > agxCurveGraph FAILED
+    java.lang.AssertionError at X7MasksModulesScreenshotTest.kt:100
+
+1193 tests completed, 31 failed
+
+> Task :darkroom:testDebugUnitTest FAILED
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':schema:compileTestKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':darkroom:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/darktable-android/darktable-android/app/darkroom/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+==============================================================================
+
+BUILD FAILED in 9m 35s
+89 actionable tasks: 88 executed, 1 up-to-date
