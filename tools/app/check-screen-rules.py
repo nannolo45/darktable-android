@@ -18,6 +18,8 @@ import os
 import re
 import sys
 
+DRAWABLE_RESOURCE = re.compile(r"\bpainterResource\s*\(|\bvectorResource\s*\(|\bR\.drawable\.")
+
 RULES = [
     ("literal size", re.compile(r"\.(dp|sp|em)\b")),
     ("literal size", re.compile(r"\b(Dp|TextUnit)\s*\(")),
@@ -27,12 +29,18 @@ RULES = [
     ("literal colour", re.compile(r"android\.graphics\.Color\b|\bColorUtils\b")),
     ("literal colour", re.compile(r"\bR\.color\.|colorResource\s*\(")),
     ("icon drawn outside ui-icons", re.compile(r"\bImageVector\b|\bIcons\.|material\.icons|materialIcon\b")),
-    ("icon drawn outside ui-icons", re.compile(r"\bpainterResource\s*\(|\bvectorResource\s*\(|\bR\.drawable\.")),
+    ("icon drawn outside ui-icons", DRAWABLE_RESOURCE),
     ("icon drawn outside ui-icons", re.compile(r"\bdrawPath\s*\(|\bPath\s*\(\s*\)|\bdrawArc\s*\(|\bdrawLine\s*\(|\bdrawCircle\s*\(")),
     ("Material component (brings its own colours and sizes)", re.compile(r"\bandroidx\.compose\.material3?\b")),
 ]
 
 COLOUR_STRING = re.compile(r'"#[0-9A-Fa-f]{3,8}"')
+
+# Brief P13b-3: photographs bundled as resources are pictures, not icon drawings. Only the files named here may load
+# a drawable resource (R.drawable, painterResource); every other screen file still may not. Each has its reason:
+PHOTO_FILES = {
+    "ToneSamples.kt": "the setup's tone mapper sample photos (docs/credits/tone-samples.md)",
+}
 
 
 def strip(line, state):
@@ -71,12 +79,15 @@ def strip(line, state):
 def check_file(path):
     problems = []
     state = [False]
+    photos = os.path.basename(path) in PHOTO_FILES
     with open(path, encoding="utf-8") as f:
         for n, raw in enumerate(f, 1):
             code, state = strip(raw.rstrip("\n"), state)
             if COLOUR_STRING.search(code):
                 problems.append((path, n, "literal colour", raw.strip()))
             for name, rx in RULES:
+                if photos and rx is DRAWABLE_RESOURCE:
+                    continue
                 if rx.search(code):
                     problems.append((path, n, name, raw.strip()))
                     break
