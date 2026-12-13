@@ -38,10 +38,20 @@ the list); modern and soft themes: `L1ModulesView.RAIL` puts the groups in a rai
 
 ## P13b-2: pictures and animations
 
+### Owner, 13 Dec 2026 (after seeing the first drawings): "still too abstract. Can you fit a screenshot or simplified view of what's actually going to be displayed?"
+**Hard rule for every picture in the setup and the tours: it is the real app, drawn small.** Not coloured blocks.
+Render the actual composables (`LighttableScreen` with the interface preview's sample series and thumbnails, the
+darkroom on the stand-in engine as the screenshot tests already do, the real side panels, the real quick sheet, the
+real bottom bar), at phone proportions, scaled down into a frame (a phone outline), in the theme and variant chosen
+at that moment, with touch disabled inside. The finger mark and the result (selection, sheet, panel, full screen)
+happen on that real miniature. If a real screen cannot be drawn small without crashing or costing too much (measure
+on the stand-in engine; no engine renders inside the setup), use a static screenshot of that same screen made by a
+screenshot test and packed as a resource, refreshed by the test (say which ones in the PR). The abstract
+`LayoutDiagram` blocks are removed everywhere, including the darkroom layout step and the groups side choice.
+Text labels ("photo", "module groups", "modules") point at the real parts of the miniature.
+
 ### The building block: `SetupPicture`
-A small "mini screen" drawn from theme tokens and `ui-icons` only (rule 5), in `app/darkroom/.../ui/SetupPictures.kt`:
-a phone outline with a schematic lighttable (grid of photo tiles, header, bottom bar, side panels) or darkroom (photo,
-groups, module rows, bar), reusing/absorbing the present `LayoutDiagram`. On top of it a **finger mark** (a circle)
+A real miniature of the app (see the hard rule above) in a phone outline, in `app/darkroom/.../ui/SetupPictures.kt`. On top of it a **finger mark** (a circle)
 that can tap, double tap, hold, drag and swipe, and the screen answers (a tile becomes selected, a panel slides in, a
 sheet rises, the photo changes).
 
