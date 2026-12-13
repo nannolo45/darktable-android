@@ -21,7 +21,7 @@ import kotlin.math.pow
  */
 enum class SimpleGroup(val key: String, val label: String, val short: String, val icon: String, val modules: String) {
     WHITE_BALANCE("wb", "white balance", "WB", "groupWhiteBalance", "white balance · color calibration"),
-    LIGHT("light", "light", "light", "groupTone", "exposure · sigmoid, AgX or filmic rgb · tone equalizer"),
+    LIGHT("light", "light", "light", "groupTone", "exposure · sigmoid, AgX, filmic rgb or spektrafilm · tone equalizer"),
     PRESENCE("presence", "presence", "presence", "groupPresence", "local contrast · haze removal · color balance rgb"),
     MIXER("mixer", "color mixer", "mixer", "groupColor", "color equalizer"),
     GRADING("grading", "color grading", "grading", "groupGrading", "color balance rgb"),
@@ -79,8 +79,12 @@ class SimpleInput(
      * The module's first instance (the one desktop makes), or null when the pipe has none. The instances simplified
      * mode makes for itself ([SimpleSliders.OWN_INSTANCES]) are left out: they belong to their own sliders.
      */
-    fun first(op: String): ModuleInstance? =
-        modules.filter { it.op == op && it.instanceName !in SimpleSliders.OWN_INSTANCES }.minByOrNull { it.priority }
+    fun first(op: String): ModuleInstance? {
+        val all = modules.filter { it.op == op && it.instanceName !in SimpleSliders.OWN_INSTANCES }.sortedBy { it.priority }
+        // owner, 13 Dec 2026: an instance with a mask (a local adjustment) is left alone: the first one without a mask
+        // is the slider's; only when every instance has a mask is the first one given (and the slider adds its own)
+        return all.firstOrNull { !masked(it) } ?: all.firstOrNull()
+    }
 
     /** The instance of [op] labelled [name] (an instance made by a simplified slider), or null. */
     fun named(op: String, name: String): ModuleInstance? = modules.filter { it.op == op && it.instanceName == name }.minByOrNull { it.priority }
@@ -88,7 +92,8 @@ class SimpleInput(
     /** Any instance of [op], to make a new one after. */
     fun any(op: String): ModuleInstance? = modules.filter { it.op == op }.minByOrNull { it.priority }
 
-    fun masked(m: ModuleInstance): Boolean = maskModes[m.key].let { it != null && it != "off" }
+    /** Whether [m] has a mask. Blending without one ("uniform": an opacity or a blend mode) is not a mask. */
+    fun masked(m: ModuleInstance): Boolean = maskModes[m.key].let { it != null && it != "off" && it != "uniform" }
 }
 
 class SimpleSlider(
@@ -106,10 +111,13 @@ class SimpleSlider(
     val unit: String = "",
     val read: (SimpleInput) -> SimpleValue,
     val write: (SimpleInput, Double) -> List<SimpleWrite>,
+    /** what a double tap writes, when it is not [neutral] (white balance: back to as shot) */
+    val reset: ((SimpleInput) -> List<SimpleWrite>)? = null,
 )
 
 object SimpleSliders {
     const val NOTE_MASKED = "has a mask: edit it in full mode"
+    const val NOTE_MASKED_NEW = "the module has a mask, kept as it is: moving adds an instance without one"
     const val NOTE_OFF = "module off: moving switches it on"
     const val NOTE_CUSTOM_SHAPE = "custom (a preset or full mode): moving adds on top"
     const val NOTE_RANGE = "past the slider's range"
@@ -120,6 +128,9 @@ object SimpleSliders {
     const val TEXTURE_INSTANCE = "texture"
     const val COLOR_NOISE_INSTANCE = "color noise"
     val OWN_INSTANCES = setOf(TEXTURE_INSTANCE, COLOR_NOISE_INSTANCE)
+
+    /** Label of the instance a slider adds when every instance of its module has a mask (found by [SimpleInput.first]). */
+    const val UNMASKED_INSTANCE = "simplified"
 
     private fun num(m: ModuleInstance, name: String): Double? = (m.params.paramAt(name) as? JsonPrimitive)?.doubleOrNull
 
@@ -160,7 +171,7 @@ object SimpleSliders {
         SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit,
             read = read@{ inp ->
                 val m = inp.first(op) ?: return@read locked(NOTE_MISSING)
-                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                if (inp.masked(m)) return@read SimpleValue(neutral, SimpleState.OFF, NOTE_MASKED_NEW)
                 if (amount && !m.enabled) return@read SimpleValue(neutral)
                 val f = num(m, path) ?: return@read locked(NOTE_MISSING)
                 val v = toSlider(f)
@@ -173,7 +184,13 @@ object SimpleSliders {
             },
             write = write@{ inp, value ->
                 val m = inp.first(op) ?: return@write emptyList()
-                if (inp.masked(m)) return@write emptyList()
+                if (inp.masked(m)) {
+                    // every instance has a mask: they stay as they are, and the slider gets an instance of its own
+                    val f = fromSlider(value).coerceIn(hard)
+                    val off = amount && abs(value - neutral) < 1e-9
+                    return@write listOf(SimpleWrite.Instance(op, m.priority, UNMASKED_INSTANCE,
+                        mapOf(path to p(f)) + (extra?.invoke(m, f) ?: emptyMap()), on = !off))
+                }
                 if (amount && abs(value - neutral) < 1e-9) {
                     return@write if (m.enabled) listOf(SimpleWrite.Enable(op, m.priority, false)) else emptyList()
                 }
@@ -187,7 +204,8 @@ object SimpleSliders {
         key: String, group: SimpleGroup, label: String, softMin: Double, softMax: Double, neutral: Double,
         digits: Int = 0, unit: String = "",
         read: (SimpleInput) -> SimpleValue, write: (SimpleInput, Double) -> List<SimpleWrite>,
-    ): (Int) -> SimpleSlider = { id -> SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit, read, write) }
+        reset: ((SimpleInput) -> List<SimpleWrite>)? = null,
+    ): (Int) -> SimpleSlider = { id -> SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit, read, write, reset) }
 
     /**
      * A slider with an instance of its own, labelled [name]: local contrast as texture, denoise as colour noise. It
@@ -235,12 +253,21 @@ object SimpleSliders {
         Mapper("filmicrgb", "contrast", 1.0, 0.0..5.0),
     )
 
+    /**
+     * Owner, 13 Dec 2026: spektrafilm (the film simulation, last in the pipe) makes the picture's tone when it is on, so
+     * contrast is its print contrast then (0.5 to 2, default 1), whatever else is on.
+     */
+    private val SPEKTRAFILM = Mapper("spektrafilm", "print_contrast", 1.0, 0.5..2.0)
+
+    private fun spektrafilmOn(inp: SimpleInput) = inp.first(SPEKTRAFILM.op)?.takeIf { it.enabled }
+
     private fun mapperOn(inp: SimpleInput): Pair<Mapper, ModuleInstance>? {
+        spektrafilmOn(inp)?.let { return SPEKTRAFILM to it }
         val on = MAPPERS.mapNotNull { mp -> inp.first(mp.op)?.takeIf { it.enabled }?.let { mp to it } }
         return on.singleOrNull()
     }
 
-    private fun mappersOn(inp: SimpleInput) = MAPPERS.count { mp -> inp.first(mp.op)?.enabled == true }
+    private fun mappersOn(inp: SimpleInput) = if (spektrafilmOn(inp) != null) 1 else MAPPERS.count { mp -> inp.first(mp.op)?.enabled == true }
 
     private val contrast = custom("contrast", SimpleGroup.LIGHT, "contrast", -100.0, 100.0, 0.0,
         read = read@{ inp ->
@@ -407,6 +434,18 @@ object SimpleSliders {
     private fun wbWrite(tm: ModuleInstance, t: Double, tint: Double): List<SimpleWrite> =
         listOf(SimpleWrite.Action(tm.op, tm.priority, "set_wb", JsonObject(mapOf("temperature" to p(t), "tint" to p(tint)))))
 
+    /**
+     * White balance's double tap (owner, 13 Dec 2026): back to as shot, the photo's own white balance, not a fixed
+     * temperature: colour calibration's illuminant "as shot in camera", or the white balance module's "as shot".
+     */
+    private fun wbReset(inp: SimpleInput): List<SimpleWrite> {
+        val cm = catActive(inp)
+        if (cm != null) return listOf(SimpleWrite.Params(cm.op, cm.priority, mapOf("illuminant" to JsonPrimitive("DT_ILLUMINANT_CAMERA"))))
+        val tm = inp.first("temperature") ?: return emptyList()
+        if (inp.masked(tm)) return emptyList()
+        return listOf(SimpleWrite.Action(tm.op, tm.priority, "apply_preset", JsonObject(mapOf("name" to JsonPrimitive("as shot")))))
+    }
+
     private val temperature = custom("temperature", SimpleGroup.WHITE_BALANCE, "temperature", 2000.0, 12000.0, 5000.0, unit = " K",
         read = read@{ inp ->
             val cm = catActive(inp)
@@ -425,7 +464,7 @@ object SimpleSliders {
             }
             val (tm, v) = wbValues(inp) ?: return@write emptyList()
             wbWrite(tm, value, v.second)
-        })
+        }, reset = ::wbReset)
 
     private val tint = custom("tint", SimpleGroup.WHITE_BALANCE, "tint", -100.0, 100.0, 0.0,
         read = read@{ inp ->
@@ -446,7 +485,7 @@ object SimpleSliders {
             }
             val (tm, v) = wbValues(inp) ?: return@write emptyList()
             wbWrite(tm, v.first, sliderToTint(value))
-        })
+        }, reset = ::wbReset)
 
     // ------------------------------------------------------------------ colour mixer (colour equalizer)
 
@@ -527,7 +566,9 @@ object SimpleSliders {
     private val builders: List<(Int) -> SimpleSlider> = listOf(
         temperature,
         tint,
-        field("exposure", SimpleGroup.LIGHT, "exposure", "exposure", "exposure", -5.0, 5.0, 0.0, -18.0..18.0,
+        // neutral = darktable's default for a raw in the scene-referred workflow (exposure.c reload_defaults: +0.7 EV),
+        // so a double tap returns to the photo's default as the full module's slider does
+        field("exposure", SimpleGroup.LIGHT, "exposure", "exposure", "exposure", -5.0, 5.0, 0.7, -18.0..18.0,
             { it }, { it }, digits = 2, unit = " EV"),
         contrast,
         tone("highlights", "highlights", 3),

@@ -287,17 +287,21 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             // owner, 13 Dec 2026: simplified mode first (Lightroom-style sliders over the modules), then desktop's presets
             // menu next to the module groups: built-in layouts first, then the user's
             val prefs = controller.l1.prefs.collectAsState().value
-            val simplified = prefs.simplified
-            // owner, 13 Dec 2026: the simplified layouts (the built-in one reads "simplified"), then the module layouts
-            for (l in controller.simpleLayouts.layouts()) {
-                val label = if (l.name == app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME) AppText.t("simplified") else l.name
-                SheetItem(label, enabled = true, selected = simplified && l.name == controller.simpleLayouts.current().name) { controller.chooseSimpleLayout(l.name) }
+            // owner, 13 Dec 2026: modules or simplified sliders is chosen in settings; this menu lists the layouts of the
+            // kind in use and manages them (import and export are in the manage screens)
+            if (prefs.simplified) {
+                val current = app.dtandroid.darkroom.simple.SimpleLayouts.current(prefs.simpleLayouts, prefs.simpleLayout).name
+                for (l in controller.simpleLayouts.layouts()) {
+                    val label = if (l.name == app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME) AppText.t("simplified") else l.name
+                    SheetItem(label, enabled = true, selected = l.name == current) { controller.chooseSimpleLayout(l.name) }
+                }
+                SheetItem(AppText.t("manage simplified layouts…"), enabled = true) { controller.openSimpleLayoutEditor() }
+            } else {
+                for (l in s.layoutList) {
+                    SheetItem(l.name, enabled = true, selected = l.name == s.layoutName) { controller.launch { chooseLayout(l.name) } }
+                }
+                SheetItem(AppText.t("manage module layouts…"), enabled = true) { controller.launch { openLayoutEditor() } }
             }
-            for (l in s.layoutList) {
-                SheetItem(l.name, enabled = true, selected = !simplified && l.name == s.layoutName) { controller.launch { chooseLayout(l.name) } }
-            }
-            SheetItem(AppText.t("manage simplified layouts…"), enabled = true) { controller.openSimpleLayoutEditor() }
-            SheetItem(AppText.t("manage module layouts…"), enabled = true) { controller.launch { openLayoutEditor() } }
         }
         // brief P8b section 5: the l1 phone layout's ⋮ is the file menu, dropping from the top bar
         Overlay.HostMenu -> if (!tablet && DtTheme.l1.layout) L1FileMenuOverlay(controller, s, actions)
