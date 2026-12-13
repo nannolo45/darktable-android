@@ -2274,7 +2274,8 @@ class FakeEngine(
 
     /** brief X7: blend_gui.c `_blendif_blend_parameter_enabled` */
     private fun fulcrumUsed(cs: String, mode: String) =
-        cs == "rgb_scene" && mode in setOf("addition", "multiply", "subtract", "divide", "rgb_red", "rgb_green", "rgb_blue")
+        cs == "rgb_scene" && mode in setOf("addition", "multiply", "subtract", "divide",
+            "subtract_inverse_deprecated", "divide_inverse_deprecated", "rgb_red", "rgb_green", "rgb_blue")
 
     /** brief X7: every other instance whose mask is on, in pipe order; those after [op] [priority] not usable */
     private fun rasterSources(s: Session, op: String, priority: Int): JsonArray {
