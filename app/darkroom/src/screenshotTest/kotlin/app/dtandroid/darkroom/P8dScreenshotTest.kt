@@ -225,7 +225,9 @@ class P8dLighttableScreenshotTest : P8a2LighttableBase() {
         var theme: ThemeMode? = null
         compose.setContent { DtTheme(tok.value) { SettingsScreen(SettingsUi(prefs = prefs.value), SettingsActions(onPrefs = { f -> theme = f(prefs.value).theme }),
             initiallyOpen = setOf(app.dtandroid.darkroom.ui.SettingsGroup.INTERFACE)) } }
-        for (skin in Skin.entries) for (light in listOf(false, true)) {
+        // owner, 13 Dec 2026: "original darktable" has desktop's themes instead of dark / light / follow system
+        // (TlThemeOriginalScreenshotTest checks its settings page)
+        for (skin in Skin.entries.filter { !it.desktopThemes }) for (light in listOf(false, true)) {
             tok.value = DtTokens.load(skin, light)
             prefs.value = app.dtandroid.darkroom.AppPrefs(skin = skin, theme = if (light) ThemeMode.LIGHT else ThemeMode.DARK)
             compose.waitForIdle()

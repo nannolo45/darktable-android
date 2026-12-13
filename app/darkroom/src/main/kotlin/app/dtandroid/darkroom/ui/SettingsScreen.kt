@@ -330,9 +330,13 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     // brief P12a: the theme (skin) and, apart from it, its variant (dark, mid grey, light, follow system)
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     DtSection(stringResource(R.string.settings_look), stringResource(R.string.settings_look_note)) {
-        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }, variant = ui.prefs.theme.variant(systemDark)) }
+        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }, variant = ui.prefs.theme.variant(systemDark),
+            desktopTheme = ui.prefs.desktopTheme) }
     }
-    DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_variant_note)) {
+    // owner, 13 Dec 2026: the variant row is the skin's own list: desktop's themes for "original darktable"
+    if (ui.prefs.skin.desktopThemes) DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_desktop_theme_note)) {
+        DtSectionBody { DesktopThemeChooser(ui.prefs.desktopTheme) { t -> a.onPrefs { it.copy(desktopTheme = t) } } }
+    } else DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_variant_note)) {
         DtSectionBody { ThemeChooser(ui.prefs.theme) { m -> a.onPrefs { it.copy(theme = m) } } }
     }
     // brief P9m: the language of the app and of darktable's own text
@@ -643,6 +647,19 @@ fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandr
             for (m in row) DtChoice(m.text(), if (m == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(m) },
                 Modifier.weight(1f), description = "theme ${m.label}")
         }
+    }
+}
+
+/**
+ * Owner, 13 Dec 2026: the variants of the "original darktable" skin: desktop's themes by desktop's names (preferences ›
+ * general › theme), one to a row (the names are long), the chosen one in the accent.
+ */
+@Composable
+fun DesktopThemeChooser(chosen: app.dtandroid.ui.theme.DesktopTheme, onChoose: (app.dtandroid.ui.theme.DesktopTheme) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        for (t in app.dtandroid.ui.theme.DesktopTheme.entries)
+            DtChoice(t.label, if (t == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(t) }, Modifier.fillMaxWidth(),
+                description = "desktop theme ${t.key}")
     }
 }
 
