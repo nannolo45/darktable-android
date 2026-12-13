@@ -38,6 +38,7 @@ import app.dtandroid.schema.Dt10n
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.GroupTab
+import app.dtandroid.darkroom.GroupsSide
 import app.dtandroid.darkroom.InstanceKey
 import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.key
@@ -103,21 +104,25 @@ private fun GroupFace(s: DarkroomState, tab: GroupTab, col: androidx.compose.ui.
 /**
  * Owner, 10 Dec 2026: the modern darkroom's workspace in the darktable and sumi themes (phone): the module layout's
  * name ▾ (darktable's layouts menu, as modern's header) at the start of the search line, then the module groups as
- * tabs above the list or as a narrow strip beside it ([strip]; settings › look › module layout). [split] is the swipe
+ * tabs above the list or as a narrow strip beside it ([strip], on the left or the right as [side] says; settings › look
+ * › module layout). [split] is the swipe
  * that resizes the photo: on the layout's name, and on the tabs when they show. The name shares the search's row, so
  * the module list keeps the height it had.
  */
 @Composable
 fun PhoneWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, strip: Boolean,
-                   split: Modifier, modifier: Modifier = Modifier) {
+                   split: Modifier, modifier: Modifier = Modifier, side: GroupsSide = GroupsSide.LEFT) {
     Column(modifier) {
         val name: @Composable (Modifier) -> Unit = { m -> WorkspaceName(controller, s, split.then(m)) }
         if (!strip) GroupTabRow(controller, s, split.fillMaxWidth().tourAnchor(TourAnchor.DR_GROUPS))
         if (s.layout.showSearch) SearchLine(controller, s, leading = name)
         else Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(DtTheme.colors.bg), verticalAlignment = Alignment.CenterVertically) { name(Modifier) }
         if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
-            GroupStrip(controller, s)
+            // brief P13b-1: the strip on the side chosen (left as before)
+            val right = side == GroupsSide.RIGHT
+            if (!right) GroupStrip(controller, s, right)
             ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f))
+            if (right) GroupStrip(controller, s, right)
         } else ModuleList(controller, s, live, tablet = false, modifier = Modifier.weight(1f))
     }
 }
@@ -138,9 +143,12 @@ private fun WorkspaceName(controller: DarkroomController, s: DarkroomState, spli
     }
 }
 
-/** The groups as a narrow strip on the left: icon and short name, the open one marked as the theme marks tabs. */
+/**
+ * The groups as a narrow strip at the side: icon and short name, the open one marked as the theme marks tabs, on the
+ * strip's outer edge ([right]: the strip is on the right).
+ */
 @Composable
-private fun GroupStrip(controller: DarkroomController, s: DarkroomState) {
+private fun GroupStrip(controller: DarkroomController, s: DarkroomState, right: Boolean) {
     val c = DtTheme.colors
     Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().tourAnchor(TourAnchor.DR_GROUPS).background(c.header).verticalScroll(rememberScrollState())) {
         for (tab in groupEntries(s)) {
@@ -149,7 +157,7 @@ private fun GroupStrip(controller: DarkroomController, s: DarkroomState) {
             Box(
                 Modifier.fillMaxWidth().height(DtTheme.sizes.groupStripItem)
                     .background(if (sel) c.bg else c.header)
-                    .activeTab(sel, vertical = true)
+                    .activeTab(sel, vertical = true, atEnd = right)
                     .clickable(role = Role.Tab) { controller.selectGroup(tab) },
                 contentAlignment = Alignment.Center,
             ) { GroupFace(s, tab, if (shown) c.textBright else c.textDim) }

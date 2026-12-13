@@ -133,11 +133,27 @@ fun SnapshotsSection(controller: DarkroomController, s: DarkroomState) {
 @Composable
 fun HistoryView(controller: DarkroomController, s: DarkroomState, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(vertical = DtTheme.space.hair)) {
+        // owner, 13 Dec 2026: undo and redo at the top of the tab, not under the whole list
+        UndoRedoRow(controller, s)
         SnapshotsSection(controller, s)
         PanelHeading("history")
         // owner, 9 Dec 2026: the stepped history slider of the l1 skin here too (a tap or drag goes to that step)
         if (s.history.items.isNotEmpty()) app.dtandroid.darkroom.ui.l1.Scrubber(controller, s)
         HistoryRows(controller, s)
-        HistoryActions(controller, s, withUndo = true)
+        HistoryActions(controller, s, withUndo = false)
+    }
+}
+
+/** Undo and redo, at the right of a row of their own (the phone's history tab, above the snapshots). */
+@Composable
+private fun UndoRedoRow(controller: DarkroomController, s: DarkroomState) {
+    val c = DtTheme.colors
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2, Alignment.End),
+    ) {
+        DtIconButton(DtIcon.Undo, "undo", c.textStrong, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } })
+        DtIconButton(DtIcon.Redo, "redo", c.textStrong, enabled = s.undo.canRedo, onClick = { controller.launch { redo() } })
     }
 }

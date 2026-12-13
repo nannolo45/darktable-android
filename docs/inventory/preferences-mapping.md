@@ -67,7 +67,7 @@ Counts: **a** 24, **b** 19, **c** 84, **—** 7 (total 134).
 | prioritize the hovered image over the selected images | `plugins/lighttable/act_on` | true | **c** | hovered image vs selection: there is no hover on a touch screen; actions use the selection or the long-pressed photo |
 | expand a single utility module at a time | `lighttable/ui/single_module` | false | **c** | shift-click on module headers |
 | scroll utility modules to the top when expanded | `lighttable/ui/scroll_to_module` | false | **c** | side panel scrolling of a desktop window; the phone's panels are drawers |
-| rating an image one star twice will not zero out the rating | `rating_one_double_tap` | false | **a** | settings › library › lighttable (app: RatingTap) |
+| rating an image one star twice will not zero out the rating | `rating_one_double_tap` | false | **a** | settings › library › lighttable (app: RatingTap; as desktop, only one star tapped again clears the rating, 13 Dec) |
 | show scrollbars for central view | `lighttable/ui/scrollbars` | true | **c** | scrollbars of the central view; touch scrolling |
 | show image time with milliseconds | `lighttable/ui/milliseconds` | false | **—** | not done: the library index keeps the EXIF time without sub-seconds (SubSecTime is not read); listed in the report |
 
@@ -166,7 +166,7 @@ Counts: **a** 24, **b** 19, **c** 84, **—** 7 (total 134).
 | create database snapshot | `database/create_snapshot` | once a week | **c** | the phone's library index is not darktable's library.db; the edits are the sidecars |
 | how many snapshots to keep | `database/keep_snapshots` | 10 | **c** | same |
 | *XMP sidecar files* | | | | |
-| create XMP files | `write_sidecar_files` | on import | **a** | settings › library › XMP sidecar files › create XMP files: after edit / on import (desktop's "never" = "write the XMP next to the photo" off) |
+| create XMP files | `write_sidecar_files` | on import | **a** | settings › library › XMP sidecar files › create XMP files and setup step 5: never / after edit / on import, default on import, as desktop ("never" keeps the edits inside the app; it replaced the former "write .xmp next to the photo" switch, 13 Dec) |
 | store XMP tags in compressed format | `compress_xmp_tags` | only large entries | **a** | settings › library › XMP sidecar files (engine) |
 | auto-save interval | `autosave_interval` | 10 | **—** | not done: the phone writes the edit when it leaves or switches photos (DarkroomController.save); a timed save would cancel renders in flight; listed in the report |
 | look for updated XMP files on startup | `run_crawler_on_start` | false | **b** | settings › library › check folders for new photos when the app opens (changed sidecars are read again by their time stamp) |

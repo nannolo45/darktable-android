@@ -347,11 +347,25 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
                 a.onL1 { it.copy(groupsPlacement = app.dtandroid.darkroom.GroupsPlacement.entries[i]) }
             }
         }
+        // brief P13b-1: the side of the groups, while they sit beside the list (the strip, modern's and soft's rail)
+        if (ui.l1 != null && ui.l1.groupsBeside(DtTheme.l1.layout)) {
+            val sides = app.dtandroid.darkroom.GroupsSide.entries
+            val names = sides.map { it.text() }
+            val chosen = sides.indexOf(ui.l1.groupsSide)
+            ChoiceRow(stringResource(R.string.settings_groups_side), names[chosen], names, chosen, choose) { i ->
+                a.onL1 { it.copy(groupsSide = sides[i]) }
+            }
+        }
     }
     DtSection(stringResource(R.string.settings_lighttable)) {
         DtSettingRow(stringResource(R.string.settings_start_view), stringResource(R.string.settings_last_collection))
     }
 }
+
+/** Brief P13b-1: a side of the module groups, as settings and the setup name it. */
+@Composable
+internal fun app.dtandroid.darkroom.GroupsSide.text(): String =
+    stringResource(if (this == app.dtandroid.darkroom.GroupsSide.LEFT) R.string.groups_side_left else R.string.groups_side_right)
 
 /** Brief P11c: where a gesture is made, the sections of settings › gestures. */
 private enum class GestureArea { PHOTO, EDGES, TOP, BOTTOM, TWO }
@@ -458,7 +472,6 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
         }
     }
     DtSection(stringResource(R.string.group_library)) {
-        DtSwitchRow(stringResource(R.string.settings_write_xmp), p.writeXmpNextToPhoto, { a.onPrefs { it.copy(writeXmpNextToPhoto = !it.writeXmpNextToPhoto) } })
         DtSwitchRow(stringResource(R.string.settings_check_folders), p.checkFoldersOnOpen, { a.onPrefs { it.copy(checkFoldersOnOpen = !it.checkFoldersOnOpen) } })
         val choices = AppPrefs.THUMBNAIL_CACHE_CHOICES_MB
         ChoiceRow(stringResource(R.string.settings_thumb_cache), mb(p.thumbnailCacheMb), choices.map { mb(it) }, choices.indexOf(p.thumbnailCacheMb), choose) { i ->
@@ -715,6 +728,8 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     if (DtTheme.l1.layout && ui.l1 != null) add(s(R.string.settings_bottom_bar), s(R.string.settings_bottom_bar), look)
     add(s(R.string.settings_manage_layouts), s(R.string.settings_module_layout), look)
     if (!DtTheme.l1.layout && ui.l1 != null) add(s(R.string.settings_module_groups), s(R.string.settings_module_layout), look)
+    if (ui.l1 != null && ui.l1.groupsBeside(DtTheme.l1.layout))
+        add(s(R.string.settings_groups_side), s(R.string.settings_module_layout), look, keywords = s(R.string.settings_groups_side_keywords))
     add(s(R.string.settings_selection_bar), s(R.string.settings_selection_bar), look, keywords = s(R.string.settings_selection_keywords))
     add(s(R.string.settings_start_view), s(R.string.settings_lighttable), look)
 
@@ -733,7 +748,6 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
         add(s(R.string.pfm_pick_folders), f, lib, keywords = "PFM lite files file manager picker")
     }
     val l = s(R.string.group_library)
-    add(s(R.string.settings_write_xmp), l, lib, keywords = "xmp sidecar")
     add(s(R.string.settings_check_folders), l, lib)
     add(s(R.string.settings_thumb_cache), l, lib)
     desktopLibraryIndex(::add)
