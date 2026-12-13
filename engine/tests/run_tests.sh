@@ -392,6 +392,22 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     DTB_AI_MODELS_DIR="$D/ai-models" \
       drv C62 p10aai "P10a AI: models installed; object mask (synthetic disc IoU, test raw), RGB denoise, 2x upscale, raw denoise crop; ONNX Runtime per provider"
   fi
+  # brief ai-tab-parity: desktop's preferences > AI (AI engines; only when named; no download: two small archives made here)
+  if [ -n "$ONLY" ] && want C88 && [ "$C" = cr2 ]; then
+    rm -rf "$D/aitab-models" "$D/aitab-archives"
+    mkdir -p "$D/aitab-archives"
+    python3 -I - "$D/aitab-archives" <<'PYEOF'
+import json, sys, zipfile, os
+d = sys.argv[1]
+for mid, cfg in (("aitab-test-mask", {"id": "aitab-test-mask", "name": "aitab test mask", "task": "mask", "version": "2.0"}),
+                 ("denoise-nind", {"id": "denoise-nind", "name": "denoise nind", "task": "denoise", "version": "0.5"})):
+    with zipfile.ZipFile(os.path.join(d, mid + ".dtmodel"), "w") as z:
+        z.writestr(mid + "/config.json", json.dumps(cfg))
+PYEOF
+    DTB_AI_MODELS_DIR="$D/aitab-models" DTB_TEST_AITAB_DIR="$D/aitab-archives" \
+      drv C88 aitab "ai-tab-parity: imported model listed (name, version, origin file), per-task model on/off through plugins/ai/models/active, bad ids refused, provider auto/CPU, update required below min_version, delete"
+    cp -f "$D/aitab.txt" "$OUT/" 2>/dev/null || true
+  fi
   # brief P10b: the AI thread, raw denoise, object mask, RGB denoise (AI engines; only when named, with models)
   if [ -n "$ONLY" ] && want C63 && [ "$C" = cr2 ]; then
     DTB_AI_MODELS_DIR="$D/ai-models" \

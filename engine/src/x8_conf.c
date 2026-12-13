@@ -20,6 +20,19 @@
  * is up). Fast mode is read by dt_opencl_init when it builds the kernels
  * (common/opencl.c dt_opencl_init: cl->fastcl picks the compile options), so, as on
  * desktop ("restart required"), it counts from the next start of OpenCL.
+ *
+ * Brief ai-tab-parity adds two keys of desktop's preferences › AI:
+ * - plugins/ai/models/active/<task> (mask, denoise, rawdenoise, upscale):
+ *   desktop's per-model "enabled" column (gui/preferences_ai.c
+ *   _on_enabled_toggled -> common/ai_models.c dt_ai_models_set_active_for_task:
+ *   one model per task, or none). The value is a model id or "" (no model for
+ *   the task: the feature is off); darktable's own loaders read the key
+ *   (common/ai/restore.c, develop/masks/object.c via
+ *   dt_ai_models_get_active_for_task), so setting it is all desktop does.
+ * - plugins/ai/provider: desktop's "AI acceleration", restricted to the two
+ *   entries desktop's combo shows on this platform (ai/backend_common.c
+ *   dt_ai_providers_bundled: auto and CPU; the others are not compiled for
+ *   Android). Desktop also tells the registry (dt_ai_registry_set_provider).
  */
 #include "dtb_internal.h"
 
@@ -32,7 +45,12 @@
 #include "common/opencl.h"
 #endif
 
-typedef enum x8_type_t { X8_BOOL, X8_ENUM } x8_type_t;
+#ifdef HAVE_AI
+#include "ai/backend.h"
+#include "common/ai_models.h"
+#endif
+
+typedef enum x8_type_t { X8_BOOL, X8_ENUM, X8_MODEL } x8_type_t;
 
 typedef struct x8_key_t
 {
@@ -47,6 +65,7 @@ static const char *const x8_warp[] = { "bilinear", "bicubic", "lanczos2", NULL }
 static const char *const x8_scaling[] = { "bilinear", "bicubic", "lanczos2", "lanczos3", NULL };
 static const char *const x8_compress[] = { "never", "always", "only large entries", NULL };
 static const char *const x8_cl_profile[] = { "default", "multiple GPUs", "very fast GPU", NULL };
+static const char *const x8_ai_provider[] = { "auto", "CPU", NULL };
 
 static const x8_key_t x8_keys[] = {
   { "plugins/lighttable/export/pixel_interpolator_warp", X8_ENUM, x8_warp, 1 },
@@ -59,7 +78,22 @@ static const x8_key_t x8_keys[] = {
   { "omit_tag_hierarchy", X8_BOOL, NULL, 0 },
   { "opencl_scheduling_profile", X8_ENUM, x8_cl_profile, 0, 1 },
   { "opencl_fast", X8_BOOL, NULL, 0 },
+  { "plugins/ai/models/active/mask", X8_MODEL, NULL, 0 },
+  { "plugins/ai/models/active/denoise", X8_MODEL, NULL, 0 },
+  { "plugins/ai/models/active/rawdenoise", X8_MODEL, NULL, 0 },
+  { "plugins/ai/models/active/upscale", X8_MODEL, NULL, 0 },
+  { "plugins/ai/provider", X8_ENUM, x8_ai_provider, 0 },
 };
+
+/* a model id as common/ai_models.c _valid_model_id takes it (it names a folder and a conf key); "" = none */
+static int x8_model_id_ok(const char *v)
+{
+  if(!v[0]) return 1;
+  if(strchr(v, '/') || strchr(v, '\\') || !strcmp(v, ".") || !strcmp(v, "..")) return 0;
+  for(const char *p = v; *p; p++)
+    if((unsigned char)*p < 0x20 || *p == ',') return 0;
+  return 1;
+}
 
 static const x8_key_t *x8_find(const char *key)
 {
@@ -82,6 +116,11 @@ int dtb_conf_set(const char *key, const char *value)
     else return dtb__err(DTB_E_ARG, "%s takes true or false, not \"%s\"", key, value);
     dt_conf_set_bool(key, on);
   }
+  else if(k->type == X8_MODEL)
+  {
+    if(!x8_model_id_ok(value)) return dtb__err(DTB_E_ARG, "\"%s\" is not a model id (%s)", value, key);
+    dt_conf_set_string(key, value);
+  }
   else
   {
     int found = 0;
@@ -89,6 +128,9 @@ int dtb_conf_set(const char *key, const char *value)
       if(!strcmp(value, k->values[i])) found = 1;
     if(!found) return dtb__err(DTB_E_ARG, "\"%s\" is not one of darktable's choices for %s", value, key);
     dt_conf_set_string(key, value);
+#ifdef HAVE_AI
+    if(!strcmp(key, DT_AI_CONF_PROVIDER)) dt_ai_registry_set_provider(dt_ai_provider_from_string(value));
+#endif
   }
 #ifdef HAVE_OPENCL
   if(k->opencl) dt_opencl_update_settings();
