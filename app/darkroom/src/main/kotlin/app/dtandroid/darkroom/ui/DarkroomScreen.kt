@@ -128,7 +128,7 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
         Column(Modifier.fillMaxSize()) {
             PhoneTopBar(controller, s, onBack, onDone, menu)
             PhotoView(controller, s, DtTheme.space.s2, twoFingerUndo = true, Modifier.fillMaxWidth().height(shown.coerceIn(minH, maxH)))
-            Box(split.semantics { contentDescription = "drag up or down to resize the photo" }) { InfoLine(s, controller.showPickedValues) }
+            Box(split.semantics { contentDescription = "drag up or down to resize the photo" }) { InfoLine(s, controller.showPickedValues, controller.desktopPrefs) }
             // brief P3a deliverable 4: rotation and straighten while the crop tool is open
             CropRotationRow(controller, s)
             LastEditLine(s)
@@ -374,7 +374,7 @@ private fun TabletTopBar(controller: DarkroomController, s: DarkroomState, onBac
         ) {
             DtText(s.current?.fileName ?: "", DtTheme.type.title, c.textStrong, middle = true)
             // brief P3a: with the crop tool open, the size the cropped picture will have
-            DtText(s.cropTool?.let { cropNote(it) } ?: s.info?.exif?.let { exifLine(it, withCamera = false) } ?: "", DtTheme.type.label,
+            DtText(s.cropTool?.let { cropNote(it) } ?: infoLineText(s, controller.desktopPrefs), DtTheme.type.label, // brief X8
                 if (s.cropTool != null) c.text else c.textMuted)
             Row(
                 Modifier.height(DtTheme.sizes.touch).clickable(role = Role.Button) { controller.toggleFilmstrip() }

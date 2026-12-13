@@ -61,6 +61,8 @@ import app.dtandroid.ui.theme.DtTheme
  * list, sort by name / count, darktable tags, hide path (list view: the last step only).
  */
 data class TagDictionaryUi(
+    /** brief X8: desktop's "ask before deleting a tag" */
+    val askDelete: Boolean = true,
     val tags: List<DictTag> = emptyList(),
     val targets: Int = 0,
     val attached: Map<String, Int> = emptyMap(),
@@ -316,9 +318,9 @@ private fun BoxScope.TagSheets(s: TagSheet, ui: TagDictionaryUi, a: TagDictionar
                     SheetItem(stringResource(R.string.x4_synonyms) + if (tag.props.synonyms.isEmpty()) "" else ": " + tag.props.synonymText, !ui.busy) {
                         open(TagSheet.Synonyms(s.path))
                     }
-                    SheetItem(stringResource(R.string.x4_delete), !ui.busy, destructive = true) { open(TagSheet.Delete(s.path, withSub = false)) }
+                    SheetItem(stringResource(R.string.x4_delete), !ui.busy, destructive = true) { if (ui.askDelete) open(TagSheet.Delete(s.path, withSub = false)) else { a.onDelete(s.path, false); close() } }
                 }
-                if (subTags > 0) SheetItem(stringResource(R.string.x4_delete_node), !ui.busy, destructive = true) { open(TagSheet.Delete(s.path, withSub = true)) }
+                if (subTags > 0) SheetItem(stringResource(R.string.x4_delete_node), !ui.busy, destructive = true) { if (ui.askDelete) open(TagSheet.Delete(s.path, withSub = true)) else { a.onDelete(s.path, true); close() } }
             }
         }
         is TagSheet.Rename -> {
