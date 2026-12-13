@@ -138,7 +138,7 @@ private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, layo
 private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, g: SimpleLayoutGroup?, inp: SimpleInput,
                              live: Map<Pair<InstanceKey, Int>, Double>, modifier: Modifier) {
     val c = DtTheme.colors
-    Column(modifier.fillMaxHeight().background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
+    Column(modifier.fillMaxHeight().tourAnchor(TourAnchor.DR_SLIDERS).background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
         if (g == null) return@Column
         DtText(AppText.t(g.name), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s1))
         var colours = false
