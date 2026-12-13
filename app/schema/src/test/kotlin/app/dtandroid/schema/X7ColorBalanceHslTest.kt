@@ -16,8 +16,15 @@ class X7ColorBalanceHslTest {
     private val schema by lazy { SchemaLoader.fromResources() }
     private fun slider(id: Int) = schema.modules.getValue("colorbalance").computed.getValue(id) as ComputedSlider
     private val noRecall: (Int) -> Double? = { null }
+    /** the parameters as the engine gives them: lift is an array (factor, red, green, blue) */
     private fun lift(r: Double, g: Double, b: Double) =
-        JsonObject(mapOf("lift[1]" to JsonPrimitive(r), "lift[2]" to JsonPrimitive(g), "lift[3]" to JsonPrimitive(b)))
+        JsonObject(mapOf("lift" to kotlinx.serialization.json.JsonArray(listOf(1.0, r, g, b).map { JsonPrimitive(it) })))
+    private fun JsonObject.at(i: Int) = ((this["lift"] as kotlinx.serialization.json.JsonArray)[i] as JsonPrimitive).double
+    /** writes keyed "lift[i]" applied to the array */
+    private fun JsonObject.with(w: Map<String, JsonPrimitive>): JsonObject {
+        val a = (0..3).map { i -> w["lift[$i]"] ?: JsonPrimitive(at(i)) }
+        return JsonObject(this + ("lift" to kotlinx.serialization.json.JsonArray(a)))
+    }
 
     @Test fun hueAndSaturationSlidersAreComputed() {
         for (id in listOf(9, 10, 16, 17, 23, 24)) {
@@ -36,16 +43,18 @@ class X7ColorBalanceHslTest {
         // saturation 40 % on neutral factors, then hue 120 degrees (green)
         val p1 = lift(1.0, 1.0, 1.0)
         val w1 = sat.write(40.0, p1, noRecall)
-        val p2 = JsonObject(p1 + w1)
+        assertEquals(setOf("lift[1]", "lift[2]", "lift[3]"), w1.keys)
+        val p2 = p1.with(w1)
         val w2 = hue.write(120.0, p2, noRecall)
-        val p3 = JsonObject(p2 + w2)
+        val p3 = p2.with(w2)
         assertEquals(120.0, hue.value(p3, noRecall)!!, 0.05)
         assertEquals(40.0, sat.value(p3, noRecall)!!, 0.05)
-        val r = p3.getValue("lift[1]").let { (it as JsonPrimitive).double }
-        val g = p3.getValue("lift[2]").let { (it as JsonPrimitive).double }
+        assertEquals("the factor is not touched", 1.0, p3.at(0), 0.0)
+        val r = p3.at(1)
+        val g = p3.at(2)
         assertTrue("green is the largest factor", g > r)
         // lightness 0.5: the factors average around 1 (hsl2rgb(h, s, 0.5) * 2)
-        val b = p3.getValue("lift[3]").let { (it as JsonPrimitive).double }
+        val b = p3.at(3)
         assertEquals(1.0, (maxOf(r, g, b) + minOf(r, g, b)) / 2.0, 1e-5)
     }
 
