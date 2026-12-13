@@ -20,6 +20,8 @@
 
 /* the mean of the RGB channels over a square patch (centre cx, cy as
  * fractions; half side r pixels) */
+#include <lcms2.h>
+
 static double x7_patch(const uint8_t *buf, const int w, const int h, const double cx, const double cy, const int r)
 {
   const int x0 = (int)(cx * w), y0 = (int)(cy * h);
@@ -306,6 +308,121 @@ static int cmd_x7curve(const char *raw, const char *xmp, const char *outdir)
   const double s1 = y1[b] - y1[a], s2 = y2[b] - y2[a];
   fprintf(stdout, "RESULT agx contrast 2 -> 4: rise around the pivot %.4f -> %.4f\n", s1, s2);
   CHECK(s2 > s1, "a higher contrast did not make the curve steeper (%.4f -> %.4f)", s1, s2);
+  MUST(dtb_close());
+  return g_fail;
+}
+
+/* C80: the user's ICC files (colorin / colorout action user_profiles): files
+ * put in <configdir>/color/in and /out are added to the profile lists
+ * without a restart, as darktable adds them at start; a file that is no ICC
+ * profile is listed with loaded false; a second call adds nothing; the file
+ * appears in colorin's and colorout's list_profiles and can be chosen;
+ * nothing is written to history by the listing */
+static void x7_write_icc(const char *path, const char *desc)
+{
+  cmsHPROFILE p = cmsCreate_sRGBProfile();
+  cmsMLU *mlu = cmsMLUalloc(NULL, 1);
+  cmsMLUsetASCII(mlu, "en", "US", desc);
+  cmsWriteTag(p, cmsSigProfileDescriptionTag, mlu);
+  cmsMLUfree(mlu);
+  cmsSaveProfileToFile(p, path);
+  cmsCloseProfile(p);
+}
+
+static JsonObject *x7_file(JsonArray *files, const char *file, const char *kind)
+{
+  for(guint i = 0; i < json_array_get_length(files); i++)
+  {
+    JsonObject *o = json_array_get_object_element(files, i);
+    if(!strcmp(json_object_get_string_member(o, "file"), file) && !strcmp(json_object_get_string_member(o, "kind"), kind)) return o;
+  }
+  return NULL;
+}
+
+static int x7_listed(JsonArray *a, const char *kind, const char *filename, int *current)
+{
+  int n = 0;
+  for(guint i = 0; i < json_array_get_length(a); i++)
+  {
+    JsonObject *o = json_array_get_object_element(a, i);
+    if(strcmp(json_object_get_string_member(o, "kind"), kind) || strcmp(json_object_get_string_member(o, "filename"), filename)) continue;
+    n++;
+    if(current) *current = json_object_get_boolean_member(o, "current");
+  }
+  return n;
+}
+
+static int cmd_x7icc(const char *raw, const char *xmp, const char *outdir)
+{
+  (void)outdir;
+  MUST(dtb_open(raw, xmp));
+  int end = 0;
+  const int h0 = history_count(&end);
+  JsonNode *u0 = action("colorin", 0, "user_profiles", NULL, DTB_OK);
+  if(!u0) { MUST(dtb_close()); return 1; }
+  gchar *fin = g_strdup(json_object_get_string_member(json_node_get_object(u0), "folder_in"));
+  gchar *fout = g_strdup(json_object_get_string_member(json_node_get_object(u0), "folder_out"));
+  json_node_unref(u0);
+  gchar *pin = g_build_filename(fin, "x7-test-in.icc", NULL);
+  gchar *pout = g_build_filename(fout, "x7-test-out.icc", NULL);
+  gchar *pbad = g_build_filename(fin, "x7-not-a-profile.icc", NULL);
+  x7_write_icc(pin, "X7 test input RGB");
+  x7_write_icc(pout, "X7 test output RGB");
+  g_file_set_contents(pbad, "this is not an ICC profile", -1, NULL);
+
+  JsonNode *u1 = action("colorout", 0, "user_profiles", NULL, DTB_OK);
+  JsonObject *o1 = u1 ? json_node_get_object(u1) : NULL;
+  JsonArray *files = o1 ? json_object_get_array_member(o1, "files") : NULL;
+  JsonObject *fi = files ? x7_file(files, "x7-test-in.icc", "input") : NULL;
+  JsonObject *fo = files ? x7_file(files, "x7-test-out.icc", "output") : NULL;
+  JsonObject *fb = files ? x7_file(files, "x7-not-a-profile.icc", "input") : NULL;
+  const int added1 = o1 ? (int)json_object_get_int_member(o1, "added") : -1;
+  fprintf(stdout, "RESULT user ICC files: %u listed, %d added; input %s (%s), output %s (%s, working %d), bad file loaded %d (%s)\n",
+          files ? json_array_get_length(files) : 0, added1, fi && json_object_get_boolean_member(fi, "loaded") ? "loaded" : "NOT loaded",
+          fi ? json_object_get_string_member(fi, "name") : "-", fo && json_object_get_boolean_member(fo, "loaded") ? "loaded" : "NOT loaded",
+          fo ? json_object_get_string_member(fo, "name") : "-", fo ? json_object_get_boolean_member(fo, "working") : -1,
+          fb ? json_object_get_boolean_member(fb, "loaded") : -1, fb ? json_object_get_string_member(fb, "reason") : "-");
+  CHECK(fi && json_object_get_boolean_member(fi, "loaded"), "the input ICC file was not loaded");
+  CHECK(fo && json_object_get_boolean_member(fo, "loaded"), "the output ICC file was not loaded");
+  CHECK(fo && json_object_get_boolean_member(fo, "working"), "an sRGB matrix profile is a working profile too");
+  CHECK(fi && !strcmp(json_object_get_string_member(fi, "name"), "X7 test input RGB"), "the profile's name is its description");
+  CHECK(fb && !json_object_get_boolean_member(fb, "loaded") && json_object_get_string_member(fb, "reason")[0],
+        "a file that is no ICC profile is listed as not loaded, with a reason");
+  if(u1) json_node_unref(u1);
+
+  JsonNode *u2 = action("colorin", 0, "user_profiles", NULL, DTB_OK);
+  const int added2 = u2 ? (int)json_object_get_int_member(json_node_get_object(u2), "added") : -1;
+  if(u2) json_node_unref(u2);
+  fprintf(stdout, "RESULT second call: %d added\n", added2);
+  CHECK(added2 == 0, "a second call added %d profiles", added2);
+
+  JsonNode *li = action("colorin", 0, "list_profiles", NULL, DTB_OK);
+  const int nin = li ? x7_listed(json_node_get_array(li), "input", pin, NULL) : 0;
+  const int nwork = li ? x7_listed(json_node_get_array(li), "work", pout, NULL) : 0;
+  if(li) json_node_unref(li);
+  JsonNode *lo = action("colorout", 0, "list_profiles", NULL, DTB_OK);
+  const int nout = lo ? x7_listed(json_node_get_array(lo), "output", pout, NULL) : 0;
+  const guint out_entries = lo ? json_array_get_length(json_node_get_array(lo)) : 0;
+  if(lo) json_node_unref(lo);
+  fprintf(stdout, "RESULT lists: input %d, working %d, export %d (of %u export entries)\n", nin, nwork, nout, out_entries);
+  CHECK(nin == 1, "colorin lists the input file %d times", nin);
+  CHECK(nwork == 1, "colorin's working profiles list the output file %d times", nwork);
+  CHECK(nout == 1, "colorout lists the output file %d times", nout);
+  CHECK(history_count(&end) == h0, "listing profiles wrote history");
+
+  // choosing it: colorout writes type and filename; the list marks it
+  gchar *v = g_strdup_printf("{\"type\":\"DT_COLORSPACE_FILE\",\"filename\":\"%s\"}", pout);
+  MUST(dtb_params_set("colorout", 0, v));
+  g_free(v);
+  MUST(dtb_history_seal());
+  int cur = 0;
+  JsonNode *lo2 = action("colorout", 0, "list_profiles", NULL, DTB_OK);
+  if(lo2) { x7_listed(json_node_get_array(lo2), "output", pout, &cur); json_node_unref(lo2); }
+  fprintf(stdout, "RESULT chosen: current %d, history %d -> %d\n", cur, h0, history_count(&end));
+  CHECK(cur, "the chosen file is not the current export profile");
+  CHECK(history_count(&end) == h0 + 1, "choosing the profile is one history item");
+  unlink(pin); unlink(pout); unlink(pbad);
+  g_free(pin); g_free(pout); g_free(pbad); g_free(fin); g_free(fout);
   MUST(dtb_close());
   return g_fail;
 }
