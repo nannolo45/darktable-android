@@ -197,6 +197,11 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     val liqOn = controller.liquify.active(s, lqu) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn && !checkerOn
     val currentLiq by rememberUpdatedState(liqOn)
     val liqLook = liquifyLook()
+    // brief X7: vignetting's panel is open: its ellipses and handles over the photo; a finger on a handle drags it
+    val vgu by controller.vignette.state.collectAsState()
+    LaunchedEffect(iw, ih) { controller.vignette.setPictureSize(iw, ih) }
+    val vigOn = controller.vignette.active(s) && tool == null && !drawOn && s.picker == null && !retouchOn && !perspOn && !gradOn && !checkerOn && !liqOn
+    val currentVig by rememberUpdatedState(vigOn)
     val gradWhy by rememberUpdatedState("active ${controller.gradLine.active(s, glu)}, crop tool ${tool != null}, draw $drawOn, picker ${s.picker != null}, retouch $retouchOn, perspective $perspOn")
     val guideLook = guideLook()
     // brief P3e: the tone equalizer's panel is open: a vertical one-finger drag on the photo edits the band under the finger
@@ -403,6 +408,16 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 gl = true
                             } else glPending = true
                         }
+                        // brief X7: the finger goes to a vignetting handle when it lands on one
+                        var vg = false
+                        if (currentVig && currentTool == null && !draw && !rt && !ps && !lq && !gl && currentPicker == null) {
+                            val ds = currentFit * zoom
+                            val (vx, vy) = picturePoint(down.position)
+                            if (controller.vignette.touchDown(vx.toDouble(), vy.toDouble(), (touch.toPx() / 2 / (iw * ds)).toDouble())) {
+                                down.consume()
+                                vg = true
+                            }
+                        }
                         var pick = false
                         var pickPending = false
                         var pickMoved = 0f
@@ -591,6 +606,21 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                     continue
                                 }
                             }
+                            if (vg) {
+                                if (pressed >= 2) {
+                                    controller.vignette.touchUp()
+                                    vg = false
+                                    maxPointers = max(maxPointers, pressed)
+                                } else {
+                                    val ch = ev.changes.firstOrNull { it.id == down.id }
+                                    if (ch != null && ch.pressed && ch.positionChanged()) {
+                                        val (vx, vy) = picturePoint(ch.position)
+                                        controller.vignette.touchMove(vx.toDouble(), vy.toDouble())
+                                    }
+                                    ev.changes.forEach { it.consume() }
+                                    continue
+                                }
+                            }
                             if (pick) {
                                 if (pressed >= 2 && pickMoved < slop) {
                                     controller.pickerDragCancel()
@@ -728,6 +758,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         if (draw) { controller.masks.touchUp(); return@awaitEachGesture }
                         if (ps) { controller.perspective.touchUp(psLast.first.toDouble(), psLast.second.toDouble(), upTime); return@awaitEachGesture }
                         if (gl) { controller.gradLine.touchUp(); return@awaitEachGesture }
+                        if (vg) { controller.vignette.touchUp(); return@awaitEachGesture }
                         if (ck) { controller.checker.touchUp(); return@awaitEachGesture }
                         if (rt) {
                             val ds = currentFit * zoom
@@ -864,6 +895,10 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
             if (perspOn) drawPerspective(psu, left, top, imgW, imgH, guideLook)
             // brief P6g: graduated density's filter line with its two ends (moving under the finger while dragged)
             if (gradOn) (glu.live ?: glu.line)?.let { l -> drawGradLine(l, left, top, imgW, imgH, cropLook) }
+            // brief X7: vignetting's inner and outer ellipses with their five handles
+            if (vigOn && vgu.grab >= 0) controller.vignette.shown(s)?.let { p ->
+                drawVignette(p, controller.vignette.pictureW, controller.vignette.pictureH, left, top, imgW, imgH, maskLook)
+            }
             // brief P6h: the colour checker's frame, corners and patch squares
             if (checkerOn) drawChecker(cku, left, top, imgW, imgH, cropLook)
             // brief P6i: liquify's nodes (with the handle a finger holds where it is)
@@ -1247,4 +1282,18 @@ fun Filmstrip(controller: DarkroomController, s: DarkroomState, height: Dp, thum
             }
         }
     }
+}
+
+/**
+ * Brief X7: vignetting's ellipses (fall-off start and end) and handles (centre, inner right and top, outer right and top)
+ * as desktop's gui_post_expose, over the picture drawn at [left], [top], [w] x [h]; [pw] x [ph] the picture's pixels.
+ */
+fun DrawScope.drawVignette(p: app.dtandroid.darkroom.VignetteParams, pw: Double, ph: Double, left: Float, top: Float, w: Float, h: Float, look: MaskLook) {
+    if (pw <= 0 || ph <= 0) return
+    val v = app.dtandroid.darkroom.VignetteMath.shape(p, pw, ph)
+    fun scr(f: Pair<Double, Double>) = Offset(left + f.first.toFloat() * w, top + f.second.toFloat() * h)
+    line(app.dtandroid.darkroom.VignetteMath.ring(v.cx, v.cy, v.w, v.h, pw, ph).map(::scr), true, look)
+    line(app.dtandroid.darkroom.VignetteMath.ring(v.cx, v.cy, v.fx, v.fy, pw, ph).map(::scr), true, look)
+    for ((x, y) in listOf(v.cx to v.cy, v.cx + v.w to v.cy, v.cx to v.cy - v.h, v.cx + v.fx to v.cy, v.cx to v.cy - v.fy))
+        handle(scr(x / pw to y / ph), look)
 }
