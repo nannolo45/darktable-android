@@ -117,6 +117,7 @@ add_library(dtbridge SHARED
   src/memory.c      # memory held and given back (P4a, 10)
   src/speed.c       # resources, OpenCL opt-in (P4b, 11)
   src/library.c     # image metadata without a session, for the lighttable (P8a)
+  src/x5_styles.c   # style export and edit, preset edit (X5)
   src/lighttable.c  # rotation, load sidecar, monochrome, image details, metadata preferences (X2)
   src/tags.c        # the tag dictionary's category, private and synonyms in data.tags (X4)
   src/p10a_ai.c     # darktable's AI features (USE_AI), feasibility (P10a)

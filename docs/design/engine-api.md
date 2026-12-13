@@ -1027,3 +1027,15 @@ the same picks.
 Internal: `dtb__module_input(m, fn, user)` (pickers.c) renders the bridge's preview pipe at scale 1 with the module
 forced to run and calls `fn` on the module's input buffer, as desktop's `process()` sees it on the preview pipe;
 `dtb__area_to_input` maps an area's two corners back to the pipe's input as desktop's region tools keep them.
+
+## X5: styles and presets as desktop's dialogs change them (13 Dec 2026)
+
+Three calls, declared in `engine/include/dtbridge.h` (sections 5.2 and 5.3), implemented in `engine/src/x5_styles.c`, tested by C74 and C75 (`engine/tests/dtb_test_x5.c`). None needs a session.
+
+| C | Kotlin (`DarktableEngine`) | What |
+|---|---|---|
+| `dtb_styles_export(names_json, dir, overwrite, &json)` | `stylesExport(names, dir, overwrite)` | desktop's styles module "export...": `<dir>/<name>.dtstyle` per style, darktable's writer (`dt_styles_save_to_file`); `{written: [{name, path}], refused: [{name, reason: not_found / exists / io}]}` |
+| `dtb_style_update(name, changes_json)` | `styleUpdate(name, StyleChanges)` | desktop's style edit dialog: `{name, description, items: [nums kept], module_order, duplicate}`, every member optional; `duplicate` = a new style (`dt_styles_create_from_style`) |
+| `dtb_preset_update(op, name, changes_json)` | `presetUpdate(op, name, PresetChanges)` | desktop's edit preset dialog on a user preset: `{description, autoapply, filter, match: {model, maker, lens, iso, exposure, aperture, focal_length, format}}` as `dtb_presets_list` gives them |
+
+Auto-apply needs nothing more from the bridge: darktable's own `_dev_auto_apply_presets` (develop/develop.c, `dt_presets_stage_auto_apply` in common/presets.c) applies user presets with `autoapply = 1` whose match fits when a photo without an edit is opened; C75 checks it on a RAW copy.
