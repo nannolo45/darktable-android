@@ -11,3 +11,5 @@ Simplified mode (13 Dec 2026) added three group icons in the group circle style:
 `groupPresence.svg` (zigzag: texture, clarity, dehaze, vibrance, saturation) and `groupDetail.svg` (sharp triangle:
 sharpening, noise reduction). Light, colour mixer, colour grading and effects reuse `groupTone`, `groupColor`,
 `groupGrading` and `groupEffect`.
+Brief X9 added `play.svg` and `pause.svg` (slideshow start / stop), `stepForward.svg` and `stepBack.svg` (slideshow steps),
+`mapPin.svg` (the map view, a place) and `print.svg` (a printer: the print view).

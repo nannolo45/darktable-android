@@ -8,6 +8,7 @@ import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.TourAnchor
 import app.dtandroid.darkroom.ProvideAppText
 import app.dtandroid.darkroom.R
+import app.dtandroid.darkroom.Slideshow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -140,6 +141,8 @@ enum class LeftModule(val label: String) {
 enum class RightModule(val label: String) {
     SELECTED("selected image[s]"), ACTIONS("actions on selection"), HISTORY("history stack"), STYLES("styles"),
     METADATA("metadata editor"), TAGGING("tagging"),
+    /** brief X9: desktop's geotagging module (libs/geotagging.c) */
+    GEOTAGGING("geotagging"),
     /** brief P10b: desktop's neural restore (libs/neural_restore.c, position 400: after tagging, before export); shown while AI is on */
     NEURAL("neural restore"),
     EXPORT("export"),
@@ -260,6 +263,8 @@ data class LighttableUi(
     /** brief X2: image information the engine adds for the photo [detailsKey] (label key to value, see [infoRows]) */
     val details: Map<String, String?> = emptyMap(),
     val detailsKey: String? = null,
+    /** brief X9: geotagging, slideshow, map and print */
+    val x9: X9Ui = X9Ui(),
 ) {
     /** brief X2: the metadata editor's fields shown (desktop's "visible" preference) */
     val visibleFields: List<String> get() = METADATA_FIELDS.filter { metadataPrefs[it]?.visible != false }
@@ -512,6 +517,8 @@ class LighttableActions(
     val onMetadataPref: (String, MetaFieldPref) -> Unit = { _, _ -> },
     /** brief X2: image information shows this photo: the app reads its details from the engine ([LighttableUi.details]) */
     val onDetails: (LibraryImage) -> Unit = {},
+    /** brief X9: geotagging, slideshow, map and print */
+    val x9: X9Actions = X9Actions(),
 )
 
 private sealed interface LtSheet {
@@ -560,6 +567,9 @@ private sealed interface LtSheet {
     data class CopyConfirm(val keys: Set<String>) : LtSheet
     data class ClearMetaConfirm(val keys: Set<String>) : LtSheet
     data object MetadataPrefs : LtSheet
+    /** brief X9: the geotagging module's sheets; the view switch's "other" menu */
+    data class Geo(val sheet: GeoSheet) : LtSheet
+    data object OtherViews : LtSheet
 }
 
 /**
@@ -729,7 +739,8 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, drawer
             if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) }, Modifier.tourAnchor(TourAnchor.LT_LEFT))
             // brief P8d item 10: the current view in the accent (the shared tab mark)
             // owner, 10 Dec 2026: the words stay put when switching: the darkroom's header has the same widths around them
-            DtViewSwitch(darkroom = false, onLighttable = {}, onDarkroom = a.onDarkroom, Modifier.weight(1f).tourAnchor(TourAnchor.LT_SWITCH), darkroomEnabled = ui.canDarkroom)
+            DtViewSwitch(darkroom = false, onLighttable = {}, onDarkroom = a.onDarkroom, Modifier.weight(1f).tourAnchor(TourAnchor.LT_SWITCH), darkroomEnabled = ui.canDarkroom,
+                onOther = { openSheet(LtSheet.OtherViews) })
             DtIconButton(DtIcon.Settings, "settings", c.text, a.onSettings, Modifier.tourAnchor(TourAnchor.LT_SETTINGS))
         }
         if (!wide) DtIconButton(DtIcon.ImageInfo, "right panel", if (ui.rightOpen) c.accent else c.text, { a.onRight(!ui.rightOpen) }, Modifier.tourAnchor(TourAnchor.LT_RIGHT))
@@ -1730,7 +1741,7 @@ private fun PanelHelp(text: String) {
 
 /** P10i: a setting row of a panel module: the name left, the value right with ▾ (opens a list or sheet). */
 @Composable
-private fun PanelChoice(label: String, value: String, enabled: Boolean = true, description: String? = null, onClick: () -> Unit) {
+internal fun PanelChoice(label: String, value: String, enabled: Boolean = true, description: String? = null, onClick: () -> Unit) {
     val c = DtTheme.colors
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.panelRow).clickable(enabled = enabled, role = Role.DropdownList, onClick = onClick)
         .then(if (description != null) Modifier.semantics(mergeDescendants = true) { contentDescription = description } else Modifier),
@@ -1743,7 +1754,7 @@ private fun PanelChoice(label: String, value: String, enabled: Boolean = true, d
 
 /** P10i: an on/off row of a panel module: the name left, darktable's check box right; the row's height as [PanelChoice]. */
 @Composable
-private fun PanelToggle(label: String, on: Boolean, onToggle: () -> Unit) {
+internal fun PanelToggle(label: String, on: Boolean, onToggle: () -> Unit) {
     val c = DtTheme.colors
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.panelRow).clickable(role = Role.Checkbox, onClick = onToggle)
         .semantics { stateDescription = if (on) "on" else "off" }, verticalAlignment = Alignment.CenterVertically) {
@@ -2215,6 +2226,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                         NeuralRestorePanel(n, act.size, { a.onRawDenoise(act) }, { a.onDenoise(act) })
                         AiJobsPanel(ui.aiJobs, a.onAiCancel, a.onAiClear)
                     }
+                    RightModule.GEOTAGGING -> GeotaggingPanel(ui, a, GEO_EDIT) { open(LtSheet.Geo(it)) }
                     RightModule.EXPORT -> ButtonGrid(2, listOf(GridButton(stringResource(R.string.lt_export_dots), act.isNotEmpty()) { a.onExport(act) }))
                 }
             }
@@ -2223,12 +2235,12 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
 }
 
 /** Brief P8g item 3: a button of a module's grid. */
-private class GridButton(val label: String, val enabled: Boolean = true, val destructive: Boolean = false, val description: String? = null,
+internal class GridButton(val label: String, val enabled: Boolean = true, val destructive: Boolean = false, val description: String? = null,
                          val onClick: () -> Unit)
 
 /** Brief P8g item 3: buttons in [columns] equal columns, as desktop's lighttable modules lay them out. */
 @Composable
-private fun ButtonGrid(columns: Int, buttons: List<GridButton>) {
+internal fun ButtonGrid(columns: Int, buttons: List<GridButton>) {
     Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
         verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         for (row in buttons.chunked(columns)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
@@ -2551,6 +2563,11 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             // P9g: from a photo selected by a tap: multi-select, keeping it (the "n selected" tab is gone while photos are selected)
             // P12b: the full-screen preview of the selection (one photo: of the collection, from that photo)
             SheetItem(stringResource(R.string.preview_full_screen), chosen.isNotEmpty()) { close(); ui.previewFrom()?.let(a.onPreview) }
+            // brief X9: desktop's slideshow (of the selection) and print view
+            SheetItem(Dt10n.tr("slideshow"), chosen.isNotEmpty(), icon = DtIcon.Play) {
+                close(); Slideshow.start(ui.rows.map { it.key }, ui.selection, null, ui.x9.slideshowDelay)?.let(a.x9.onSlideshow)
+            }
+            SheetItem(stringResource(R.string.x9_print_dots), chosen.isNotEmpty(), icon = DtIcon.Print) { close(); a.x9.onPrint(chosen) }
             if (!ui.sel.multiActive) SheetItem(stringResource(R.string.lt_select_more), true) { ui.sel.enterMulti().let { a.onSelect(it.keys, it.multi) }; close() }
             SheetItem(Dt10n.tr("select all"), ui.selection.size < all.size) { ui.sel.selectAll(all).let { a.onSelect(it.keys, it.multi) }; close() }
             // none: multi-select ends with the last photo, the tab bar comes back
@@ -2702,6 +2719,8 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             }
         }
         // brief X2: desktop's metadata editor ☰ › preferences: per field visible and private (private: left out of exports)
+        is LtSheet.Geo -> GeoSheets(s.sheet, ui, a, GEO_EDIT, close)
+        LtSheet.OtherViews -> OtherViewsSheet({ v -> v == OtherView.MAP || ui.rows.isNotEmpty() }, a.x9.onOtherView, close)
         LtSheet.MetadataPrefs -> Sheet(stringResource(R.string.x2_metadata_prefs), close, maxW) {
             Note(stringResource(R.string.x2_metadata_prefs_note))
             for (k in LighttableUi.METADATA_FIELDS) {
@@ -2993,7 +3012,7 @@ private fun Buttons(fill: Boolean = false, content: @Composable RowScope.() -> U
 private fun Note(text: String) = DtNote(text, Modifier.padding(horizontal = DtTheme.space.page), maxLines = 6) // brief P8k: the shared help note
 
 @Composable
-private fun Line(text: String, modifier: Modifier = Modifier, muted: Boolean = false) {
+internal fun Line(text: String, modifier: Modifier = Modifier, muted: Boolean = false) {
     DtText(text, DtTheme.type.label, if (muted) DtTheme.colors.textMuted else DtTheme.colors.text,
         modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair), maxLines = 3)
 }
@@ -3020,7 +3039,7 @@ private fun PanelNote(text: String) =
 
 /** P10h: a section label inside a panel module (desktop's section labels): small muted text over a hairline. */
 @Composable
-private fun PanelSection(text: String) {
+internal fun PanelSection(text: String) {
     Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.page, end = DtTheme.space.page, top = DtTheme.space.s3)) {
         DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(bottom = DtTheme.space.hair), maxLines = 1)
         Divider()

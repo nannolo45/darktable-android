@@ -97,6 +97,8 @@ class MercatorProjection(val camera: MapCamera, val width: Double, val height: D
 
     companion object {
         const val MAX_LAT = 85.05112878
+        /** web map tiles are 256 px squares (OpenStreetMap's slippy map), scaled by the screen's density on the phone */
+        const val TILE_PX = 256.0
 
         /** the camera that shows every point of [points] (lat, lon) in a [width] x [height] view, [marginPx] kept free at the edges */
         fun fit(points: List<Pair<Double, Double>>, width: Double, height: Double, tilePx: Double = 256.0, marginPx: Double = 48.0): MapCamera {

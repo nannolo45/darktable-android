@@ -121,6 +121,10 @@ fun BoxScope.FullPreview(
                         Modifier.semantics { contentDescription = "preview name" }, middle = true)
                     DtText("${page + 1} / ${photos.size}", DtTheme.type.small, c.textMuted, Modifier.semantics { contentDescription = "preview position" })
                 }
+                // brief X9: desktop's slideshow over the photos of the preview, from the one shown
+                DtIconButton(DtIcon.Play, "slideshow", c.textStrong, {
+                    a.x9.onSlideshow(app.dtandroid.darkroom.Slideshow(photos.map { it.key }, page, delay = ui.x9.slideshowDelay))
+                })
                 DtIconButton(DtIcon.Info, "image information of ${shown.fileName}", c.textStrong, { onInfo(shown.key) })
             }
             Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(c.thumbOverlay).padding(horizontal = DtTheme.space.s1),
