@@ -34,6 +34,7 @@ import java.io.File
 @Config(sdk = [35], qualifiers = "it-w360dp-h740dp-port-xhdpi")
 class P13aSetupItalianTest {
     @get:Rule val compose = createComposeRule()
+    @get:Rule val tmp = org.junit.rules.TemporaryFolder()
     private val outDir = File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots").apply { mkdirs() }
 
     @After fun english() { Dt10n.use("en"); AppText.clear() }
@@ -41,10 +42,12 @@ class P13aSetupItalianTest {
     private fun flow(skin: Skin) {
         Dt10n.use("it")
         var ui by mutableStateOf(setupSample(skin))
-        compose.setContent { DtTheme(DtTokens.load(skin)) { SetupScreen(ui, SetupActions()) } }
+        // brief P13b-2: with the pictures (their texts are pictures, not checked; the captions and sentences are)
+        val dr = TestSetup.controller(tmp.root).first
+        compose.setContent { DtTheme(DtTokens.load(skin)) { StillSetup(ui, SetupActions(), dr) } }
         for ((i, s) in SetupStep.list().withIndex()) {
             ui = ui.copy(step = s)
-            compose.waitForIdle()
+            compose.settleSetup(dr)
             compose.onNodeWithContentDescription("setup step ${s.key}").assertExists()
             val name = "phone-it-${skin.key}-p13a-setup-${i + 1}-${s.key}"
             compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)

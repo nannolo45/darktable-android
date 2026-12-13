@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.darkroom
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import app.dtandroid.darkroom.ui.ANSWER_AT
+import app.dtandroid.darkroom.ui.cuePath
+import app.dtandroid.darkroom.ui.fingerFrame
+import app.dtandroid.darkroom.ui.holdStage
+import app.dtandroid.darkroom.ui.toneSampleKey
+import app.dtandroid.engine.api.PixelWorkflow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Brief P13b-2: the tours' cues and the setup's pictures, without a screen. */
+class P13bCueTest {
+    /** default gestures, and gestures changed so that every stop's sentence names another one (or none) */
+    private val gestureSets = listOf(
+        Gestures(),
+        Gestures().set(NavView.LIGHTTABLE, NavGesture.EDGE_LEFT, NavAction.NONE).set(NavView.LIGHTTABLE, NavGesture.TOP_RIGHT, NavAction.NONE)
+            .set(NavView.LIGHTTABLE, NavGesture.BOTTOM_RIGHT, NavAction.NONE).set(NavView.LIGHTTABLE, NavGesture.TWO_DOWN, NavAction.LEFT_PANEL)
+            .set(NavView.DARKROOM, NavGesture.SWIPE_LEFT, NavAction.NONE).set(NavView.DARKROOM, NavGesture.TWO_TAP, NavAction.NONE)
+            .set(NavView.DARKROOM, NavGesture.TWO_RIGHT, NavAction.NONE).set(NavView.DARKROOM, NavGesture.TOP_RIGHT, NavAction.NONE),
+        // nothing at all set: every sentence names its button
+        NavView.entries.fold(Gestures()) { g, v -> NavGesture.of(v).fold(g) { h, x -> h.set(v, x, NavAction.NONE) } },
+        // undo by a two-finger swipe up, next photo by none: the photo's cue is the undo swipe its sentence names
+        Gestures().set(NavView.DARKROOM, NavGesture.SWIPE_LEFT, NavAction.NONE).set(NavView.DARKROOM, NavGesture.TWO_UP, NavAction.UNDO),
+    )
+
+    private val contexts = buildList {
+        for (g in gestureSets) for (l1 in listOf(false, true)) for (s in listOf(false, true)) for (v in L1ModulesView.entries) for (t in listOf(false, true))
+            for (sort in listOf(false, true)) add(TourContext(l1Layout = l1, simplified = s, modulesView = v, tablet = t, gestures = g, customSort = sort))
+    }
+
+    @Test fun theCueIsTheGestureItsSentenceNames() {
+        var checked = 0
+        for (ctx in contexts) for (view in TourView.entries) for (stop in tourStops(view, ctx)) {
+            val cue = stop.cue(ctx) ?: continue
+            val named = stop.body(ctx).gestures
+            if (named.isNotEmpty()) {
+                // the sentence names a gesture: the cue shows that one (the first it names), not a tap
+                assertEquals("${stop.id} in $ctx", named.first(), cue.gesture)
+                assertEquals("${stop.id}: the cue moves as the gesture does", named.first().cue(), cue)
+                checked++
+            } else {
+                // no gesture named: the cue is a tap, a double tap, a hold or a drag of the element, never a navigation swipe
+                assertEquals("${stop.id} in $ctx shows a gesture its sentence does not name", null, cue.gesture)
+                assertFalse("${stop.id}: a two-finger cue without its sentence", cue.kind.fingers == 2)
+            }
+        }
+        assertTrue("stops with a gesture cue were checked", checked > 50)
+    }
+
+    @Test fun gestureStopsHaveCues() {
+        val ctx = TourContext()
+        val lt = tourStops(TourView.LIGHTTABLE, ctx).associateBy { it.id }
+        assertEquals(TourCue(CueKind.SWIPE, SwipeDir.RIGHT, NavGesture.EDGE_LEFT), lt.getValue("lt.left").cue(ctx))
+        assertEquals(TourCue(CueKind.SWIPE, SwipeDir.LEFT, NavGesture.EDGE_RIGHT), lt.getValue("lt.right").cue(ctx))
+        assertEquals(CueKind.DOUBLE_TAP, lt.getValue("lt.photos").cue(ctx)?.kind)
+        assertEquals(CueKind.HOLD_DRAG, lt.getValue("lt.photos").cue(ctx.copy(customSort = true))?.kind)
+        assertEquals(CueKind.TAP, lt.getValue("lt.views").cue(ctx)?.kind)
+        val dr = tourStops(TourView.DARKROOM, ctx).associateBy { it.id }
+        assertEquals(TourCue(CueKind.SWIPE, SwipeDir.LEFT, NavGesture.SWIPE_LEFT), dr.getValue("dr.photo").cue(ctx))
+        assertEquals(CueKind.DRAG, dr.getValue("dr.split").cue(ctx)?.kind)
+        assertEquals(CueKind.HOLD_DRAG, dr.getValue("dr.module").cue(ctx)?.kind)
+        // a pinned panel on a wide screen: nothing to swipe
+        assertEquals(null, tourStops(TourView.LIGHTTABLE, ctx.copy(tablet = true)).first { it.id == "lt.left" }.cue(ctx.copy(tablet = true)))
+    }
+
+    @Test fun theFingerRestsAtTheEndOfItsPathLiftedInTheResultFrame() {
+        val from = Offset(10f, 20f)
+        val to = Offset(110f, 20f)
+        for (k in CueKind.entries) {
+            val end = fingerFrame(k, 1f, from, to)
+            assertEquals("$k rests at the end", to, end.at)
+            assertEquals("$k is lifted", 0f, end.press)
+            assertEquals("$k shows", 1f, end.alpha)
+            assertEquals("$k: no hold ring at rest", 0f, end.ring)
+            val start = fingerFrame(k, 0f, from, to)
+            assertEquals("$k is not shown before it starts", 0f, start.alpha)
+            if (k.moves) assertEquals("$k starts at the start", from, start.at)
+        }
+        // half way, a swipe is on its way and pressed
+        val mid = fingerFrame(CueKind.SWIPE, 0.44f, from, to)
+        assertTrue(mid.at.x > from.x && mid.at.x < to.x)
+        assertEquals(1f, mid.press)
+    }
+
+    @Test fun aCueNeverHidesTheCentreOfItsElement() {
+        val area = Size(1000f, 2000f)
+        val target = Rect(400f, 900f, 600f, 1000f)
+        val finger = 88f
+        for (cue in listOf(TourCue(CueKind.TAP), TourCue(CueKind.DOUBLE_TAP), TourCue(CueKind.HOLD), TourCue(CueKind.TWO_TAP, gesture = NavGesture.TWO_TAP),
+            TourCue(CueKind.DRAG, SwipeDir.DOWN), TourCue(CueKind.HOLD_DRAG, SwipeDir.DOWN), TourCue(CueKind.HOLD_DRAG, SwipeDir.RIGHT),
+            NavGesture.SWIPE_LEFT.cue(), NavGesture.TOP_RIGHT.cue(), NavGesture.TWO_LEFT.cue(), NavGesture.TWO_UP.cue())) {
+            val (_, rest) = cuePath(cue, target, area, finger, 200f, 48f, 96f)
+            val dx = rest.x - target.center.x
+            val dy = rest.y - target.center.y
+            assertTrue("$cue rests beside the centre ($dx, $dy)", dx * dx + dy * dy > (finger / 2f) * (finger / 2f))
+        }
+        // edge swipes start at the screen's edge and go inwards
+        val (from, to) = cuePath(NavGesture.EDGE_LEFT.cue(), target, area, finger, 200f, 48f, 96f)
+        assertTrue(from.x < to.x && from.x <= 48f + 1f)
+        val (fromR, toR) = cuePath(NavGesture.EDGE_RIGHT.cue(), target, area, finger, 200f, 48f, 96f)
+        assertTrue(fromR.x > toR.x && fromR.x >= area.width - 48f - 1f)
+        // across the bottom bar: at the bottom
+        val (b, _) = cuePath(NavGesture.BOTTOM_LEFT.cue(), target, area, finger, 200f, 48f, 96f)
+        assertTrue(b.y > area.height - 96f)
+    }
+
+    @Test fun holdPicturesAnswerAsTheLongPressDoes() {
+        assertEquals(0, holdStage(LongPressAction.SELECT, 0f))
+        assertEquals(3, holdStage(LongPressAction.SELECT, 1f))
+        for (lp in LongPressAction.entries) {
+            assertEquals(0, holdStage(lp, 0f))
+            assertTrue(holdStage(lp, 1f) > 0)
+            assertTrue(holdStage(lp, ANSWER_AT) > 0)
+        }
+    }
+
+    @Test fun everyWorkflowHasASampleName() {
+        for (w in PixelWorkflow.values) assertNotNull(w, toneSampleKey(w))
+        assertEquals(PixelWorkflow.values.size, PixelWorkflow.values.mapNotNull { toneSampleKey(it) }.toSet().size)
+    }
+}

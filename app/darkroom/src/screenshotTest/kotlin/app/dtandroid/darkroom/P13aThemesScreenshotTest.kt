@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
@@ -36,14 +38,23 @@ private fun tag(skin: Skin, v: Variant) = "${skin.key}-${v.name.lowercase()}"
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
 class P13aThemesSetupTest {
     @get:Rule val compose = createComposeRule()
+    @get:Rule val tmp = org.junit.rules.TemporaryFolder()
     private val outDir = File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots").apply { mkdirs() }
 
+    /** the layout step and (brief P13b-2) the two touch steps, with their pictures, in each theme and variant */
     private fun step(skin: Skin, v: Variant) {
-        val ui = setupSample(skin).let { it.copy(prefs = it.prefs.copy(theme = mode(v)), step = SetupStep.LAYOUT) }
-        compose.setContent { DtTheme(DtTokens.load(skin, v)) { SetupScreen(ui, app.dtandroid.darkroom.ui.SetupActions()) } }
-        compose.waitForIdle()
+        var ui by androidx.compose.runtime.mutableStateOf(setupSample(skin).let { it.copy(prefs = it.prefs.copy(theme = mode(v)), step = SetupStep.LAYOUT) })
+        val dr = TestSetup.controller(tmp.root).first
+        compose.setContent { DtTheme(DtTokens.load(skin, v)) { StillSetup(ui, app.dtandroid.darkroom.ui.SetupActions(), dr) } }
+        compose.settleSetup(dr)
         compose.onNodeWithContentDescription("setup step ${SetupStep.LAYOUT.key}").assertExists()
         compose.onRoot().captureRoboImage(File(outDir, "phone-${tag(skin, v)}-p13a-themes-setup-layout.png").path)
+        for (s in listOf(SetupStep.HOLD, SetupStep.SWIPES)) {
+            ui = ui.copy(step = s)
+            compose.settleSetup(dr)
+            compose.onNodeWithContentDescription("setup step ${s.key}").assertExists()
+            compose.onRoot().captureRoboImage(File(outDir, "phone-${tag(skin, v)}-p13b-themes-setup-${s.key}.png").path)
+        }
     }
 
     @Test fun darktableDark() = step(Skin.DARKTABLE, Variant.DARK)
