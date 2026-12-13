@@ -77,9 +77,34 @@ data class TourText(val lines: List<TourLine>) {
 /**
  * One stop of a tour. [anchor]: the id of the element it explains; while that element is not on screen the stop is left
  * out, except a [floating] stop, which is then shown as a card without a highlight (the selection bar while nothing is
- * selected). [title] is a string resource.
+ * selected). [title] is a string resource. Brief P13b-2: [cue] is the gesture shown on the real screen over the element
+ * (a finger mark that taps, holds, swipes or drags), built from the same context as the text; null: none.
  */
-data class TourStop(val id: String, val anchor: String, val title: Int, val floating: Boolean = false, val body: (TourContext) -> TourText)
+data class TourStop(val id: String, val anchor: String, val title: Int, val floating: Boolean = false,
+                    val cue: (TourContext) -> TourCue? = { null }, val body: (TourContext) -> TourText)
+
+/** Brief P13b-2: what a finger does in a picture or a tour cue. */
+enum class CueKind {
+    TAP, DOUBLE_TAP, HOLD,
+    /** a long press, then a drag (select several, move a module) */
+    HOLD_DRAG,
+    /** one finger across (a swipe), or a drag of a handle */
+    SWIPE, DRAG,
+    TWO_SWIPE, TWO_TAP;
+
+    val moves: Boolean get() = this == HOLD_DRAG || this == SWIPE || this == DRAG || this == TWO_SWIPE
+    val fingers: Int get() = if (this == TWO_SWIPE || this == TWO_TAP) 2 else 1
+}
+
+/** Brief P13b-2: a gesture to show: its kind, the direction it moves, and the navigation gesture it is (null: a tap, a hold, a drag). */
+data class TourCue(val kind: CueKind, val dir: SwipeDir = SwipeDir.NONE, val gesture: NavGesture? = null)
+
+/** The cue that shows [this] gesture as settings › gestures names it. */
+fun NavGesture.cue(): TourCue = when (this) {
+    NavGesture.TWO_TAP -> TourCue(CueKind.TWO_TAP, SwipeDir.NONE, this)
+    NavGesture.TWO_LEFT, NavGesture.TWO_RIGHT, NavGesture.TWO_UP, NavGesture.TWO_DOWN -> TourCue(CueKind.TWO_SWIPE, dir, this)
+    else -> TourCue(CueKind.SWIPE, dir, this)
+}
 
 /** The ids of the elements the tours point at; the screens attach them with `Modifier.tourAnchor`. */
 object TourAnchor {
@@ -148,8 +173,11 @@ fun tourStops(view: TourView, ctx: TourContext): List<TourStop> = when (view) {
     }
 }
 
-private fun stop(id: String, anchor: String, title: Int, floating: Boolean = false, body: (TourContext) -> TourText) =
-    TourStop(id, anchor, title, floating, body)
+private fun stop(id: String, anchor: String, title: Int, floating: Boolean = false, cue: (TourContext) -> TourCue? = { null },
+                 body: (TourContext) -> TourText) = TourStop(id, anchor, title, floating, cue, body)
+
+private val tap: (TourContext) -> TourCue? = { TourCue(CueKind.TAP) }
+private val dragUpDown: (TourContext) -> TourCue? = { TourCue(CueKind.DRAG, SwipeDir.DOWN) }
 
 private fun line(res: Int, vararg args: TourArg) = TourLine(res, args.toList())
 private fun part(res: Int, vararg args: TourArg): TourArg = TourArg.Line(TourLine(res, args.toList()))
@@ -164,11 +192,19 @@ private fun panelOpens(ctx: TourContext, action: NavAction): TourLine = when {
         ?: line(R.string.tour_open_button)
 }
 
+/** Brief P13b-2: the cue of a side panel's stop: the gesture its sentence names, else a tap on the button (pinned: none). */
+private fun panelCue(ctx: TourContext, action: NavAction): TourCue? = when {
+    ctx.tablet -> null
+    else -> ctx.gestureFor(NavView.LIGHTTABLE, action)?.cue() ?: TourCue(CueKind.TAP)
+}
+
 private fun lighttableStops(ctx: TourContext): List<TourStop> = buildList {
-    add(stop("lt.views", TourAnchor.LT_SWITCH, R.string.tour_lt_views_title) {
+    add(stop("lt.views", TourAnchor.LT_SWITCH, R.string.tour_lt_views_title, cue = tap) {
         TourText(line(R.string.tour_lt_views_1), line(R.string.tour_lt_views_2))
     })
-    if (ctx.hasPhotos) add(stop("lt.photos", TourAnchor.LT_PHOTO, R.string.tour_lt_photos_title) { c ->
+    // the cue: a double tap opens the photo; with the custom sort the long press that picks it up
+    if (ctx.hasPhotos) add(stop("lt.photos", TourAnchor.LT_PHOTO, R.string.tour_lt_photos_title,
+        cue = { c -> if (c.customSort) TourCue(CueKind.HOLD_DRAG, SwipeDir.RIGHT) else TourCue(CueKind.DOUBLE_TAP) }) { c ->
         TourText(
             line(R.string.tour_lt_photos_1),
             // with the custom sort a long press picks the photo up; else it does what settings say
@@ -176,22 +212,22 @@ private fun lighttableStops(ctx: TourContext): List<TourStop> = buildList {
         )
     })
     // no photo in the library: the way to add some, at the left panel
-    else add(stop("lt.empty", TourAnchor.LT_LEFT, R.string.tour_lt_empty_title) { TourText(line(R.string.tour_lt_empty_1)) })
-    add(stop("lt.left", TourAnchor.LT_LEFT, R.string.tour_lt_left_title) { c ->
+    else add(stop("lt.empty", TourAnchor.LT_LEFT, R.string.tour_lt_empty_title, cue = tap) { TourText(line(R.string.tour_lt_empty_1)) })
+    add(stop("lt.left", TourAnchor.LT_LEFT, R.string.tour_lt_left_title, cue = { c -> panelCue(c, NavAction.LEFT_PANEL) }) { c ->
         TourText(line(if (c.lplBridge) R.string.tour_lt_left_1_lpl else R.string.tour_lt_left_1), panelOpens(c, NavAction.LEFT_PANEL))
     })
-    add(stop("lt.right", TourAnchor.LT_RIGHT, R.string.tour_lt_right_title) { c ->
+    add(stop("lt.right", TourAnchor.LT_RIGHT, R.string.tour_lt_right_title, cue = { c -> panelCue(c, NavAction.RIGHT_PANEL) }) { c ->
         TourText(line(R.string.tour_lt_right_1), panelOpens(c, NavAction.RIGHT_PANEL))
     })
     if (ctx.hasPhotos) {
-        add(stop("lt.bar", TourAnchor.LT_BAR, R.string.tour_lt_bar_title) {
+        add(stop("lt.bar", TourAnchor.LT_BAR, R.string.tour_lt_bar_title, cue = tap) {
             TourText(line(R.string.tour_lt_bar_1), line(R.string.tour_lt_bar_2))
         })
         add(stop("lt.selection", TourAnchor.LT_SELECTION, R.string.tour_lt_selection_title, floating = true) {
             TourText(line(R.string.tour_lt_selection_1), line(R.string.tour_lt_selection_2, settings(SettingsCategory.LOOK)))
         })
     }
-    add(stop("lt.settings", TourAnchor.LT_SETTINGS, R.string.tour_lt_settings_title) {
+    add(stop("lt.settings", TourAnchor.LT_SETTINGS, R.string.tour_lt_settings_title, cue = tap) {
         TourText(line(R.string.tour_lt_settings_1), line(R.string.tour_lt_settings_2, settings(SettingsCategory.ABOUT)))
     })
 }
@@ -202,8 +238,14 @@ private fun lighttableStops(ctx: TourContext): List<TourStop> = buildList {
 private fun darkroomGesture(ctx: TourContext, action: NavAction): NavGesture? =
     if (ctx.tablet) null else ctx.gestureFor(NavView.DARKROOM, action)
 
+/** Brief P13b-2: leaving the darkroom: the gesture the text names, else a tap on the view switch or the arrow. */
+private fun leaveCue(ctx: TourContext): TourCue = darkroomGesture(ctx, NavAction.SWITCH_VIEW)?.cue() ?: TourCue(CueKind.TAP)
+
 /** The photo: zoom, and how to reach the next photo and undo (the gestures as set, else the buttons of this layout). */
-private fun photoStop(ctx: TourContext) = stop("dr.photo", TourAnchor.DR_PHOTO, R.string.tour_dr_photo_title) { c ->
+private fun photoStop(ctx: TourContext) = stop("dr.photo", TourAnchor.DR_PHOTO, R.string.tour_dr_photo_title, cue = { c ->
+    // the first gesture the text names (next photo, else undo); without one, the double tap of the first line
+    (darkroomGesture(c, NavAction.NEXT_PHOTO) ?: darkroomGesture(c, NavAction.UNDO))?.cue() ?: TourCue(CueKind.DOUBLE_TAP)
+}) { c ->
     val next = darkroomGesture(c, NavAction.NEXT_PHOTO)?.let { part(R.string.tour_g_next, TourArg.Gesture(it)) }
         ?: part(when { c.tablet -> R.string.tour_b_next_tablet; c.l1Layout -> R.string.tour_b_next_l1; else -> R.string.tour_b_next_panels })
     val undo = darkroomGesture(c, NavAction.UNDO)?.let { part(R.string.tour_g_undo, TourArg.Gesture(it)) }
@@ -213,38 +255,39 @@ private fun photoStop(ctx: TourContext) = stop("dr.photo", TourAnchor.DR_PHOTO, 
 
 /** Simplified mode's stops (either layout): the slider groups, "simplified ▾", the sliders, reset, and where styles are made (the ⋮ menu or styles tab, as in the full modules). */
 private fun simplifiedStops(): List<TourStop> = listOf(
-    stop("dr.simple.groups", TourAnchor.DR_SIMPLE_GROUPS, R.string.tour_dr_simple_groups_title) { TourText(line(R.string.tour_dr_simple_groups_1)) },
+    stop("dr.simple.groups", TourAnchor.DR_SIMPLE_GROUPS, R.string.tour_dr_simple_groups_title, cue = tap) { TourText(line(R.string.tour_dr_simple_groups_1)) },
     stop("dr.layouts", TourAnchor.DR_LAYOUTS, R.string.tour_dr_layouts_title) { TourText(line(R.string.tour_dr_layouts_simplified)) },
     stop("dr.simple", TourAnchor.DR_SLIDERS, R.string.tour_dr_simple_title) {
         TourText(line(R.string.tour_dr_simple_1), line(R.string.tour_dr_simple_2))
     },
-    stop("dr.simple.more", TourAnchor.DR_SLIDERS, R.string.tour_dr_simple_more_title) {
+    stop("dr.simple.more", TourAnchor.DR_SLIDERS, R.string.tour_dr_simple_more_title, cue = { TourCue(CueKind.DOUBLE_TAP) }) {
         TourText(line(R.string.tour_dr_simple_more_1), line(R.string.tour_dr_simple_more_2))
     },
 )
 
-private fun layoutsStop() = stop("dr.layouts", TourAnchor.DR_LAYOUTS, R.string.tour_dr_layouts_title) { TourText(line(R.string.tour_dr_layouts_1)) }
-private fun searchStop() = stop("dr.search", TourAnchor.DR_SEARCH, R.string.tour_dr_search_title) { TourText(line(R.string.tour_dr_search_1)) }
+private fun layoutsStop() = stop("dr.layouts", TourAnchor.DR_LAYOUTS, R.string.tour_dr_layouts_title, cue = tap) { TourText(line(R.string.tour_dr_layouts_1)) }
+private fun searchStop() = stop("dr.search", TourAnchor.DR_SEARCH, R.string.tour_dr_search_title, cue = tap) { TourText(line(R.string.tour_dr_search_1)) }
 
 /** A module in a list (the panels layout, the tablet, the phone darkroom's list). */
-private fun moduleListStop() = stop("dr.module", TourAnchor.DR_MODULE, R.string.tour_dr_module_title) {
+// the cue: a long press on the header and a drag down, the reordering its second line tells
+private fun moduleListStop() = stop("dr.module", TourAnchor.DR_MODULE, R.string.tour_dr_module_title, cue = { TourCue(CueKind.HOLD_DRAG, SwipeDir.DOWN) }) {
     TourText(line(R.string.tour_dr_module_1), line(R.string.tour_dr_module_2))
 }
 
 /** The darktable and sumi themes on a phone: the desktop's panels. */
 private fun panelsDarkroomStops(ctx: TourContext): List<TourStop> = buildList {
     add(photoStop(ctx))
-    add(stop("dr.menu", TourAnchor.DR_MENU, R.string.tour_dr_menu_title) { TourText(line(R.string.tour_dr_menu_1), line(R.string.tour_dr_menu_2)) })
-    add(stop("dr.leave", TourAnchor.DR_LEAVE, R.string.tour_dr_leave_title) { c ->
+    add(stop("dr.menu", TourAnchor.DR_MENU, R.string.tour_dr_menu_title, cue = tap) { TourText(line(R.string.tour_dr_menu_1), line(R.string.tour_dr_menu_2)) })
+    add(stop("dr.leave", TourAnchor.DR_LEAVE, R.string.tour_dr_leave_title, cue = { c -> leaveCue(c) }) { c ->
         TourText(
             darkroomGesture(c, NavAction.SWITCH_VIEW)?.let { line(R.string.tour_dr_leave_switch_g, TourArg.Gesture(it)) } ?: line(R.string.tour_dr_leave_switch),
             line(R.string.tour_dr_leave_saved),
         )
     })
-    add(stop("dr.tabs", TourAnchor.DR_TABS, R.string.tour_dr_tabs_title) { TourText(line(R.string.tour_dr_tabs_1), line(R.string.tour_dr_tabs_2)) })
+    add(stop("dr.tabs", TourAnchor.DR_TABS, R.string.tour_dr_tabs_title, cue = tap) { TourText(line(R.string.tour_dr_tabs_1), line(R.string.tour_dr_tabs_2)) })
     if (ctx.simplified) addAll(simplifiedStops())
     else {
-        add(stop("dr.groups", TourAnchor.DR_GROUPS, R.string.tour_dr_groups_title) { c ->
+        add(stop("dr.groups", TourAnchor.DR_GROUPS, R.string.tour_dr_groups_title, cue = tap) { c ->
             TourText(
                 line(if (c.groups == GroupsPlacement.STRIP) R.string.tour_dr_groups_strip else R.string.tour_dr_groups_tabs),
                 line(R.string.tour_dr_groups_setting, settings(SettingsCategory.LOOK)),
@@ -254,7 +297,7 @@ private fun panelsDarkroomStops(ctx: TourContext): List<TourStop> = buildList {
         add(searchStop())
         add(moduleListStop())
     }
-    add(stop("dr.split", TourAnchor.DR_SPLIT, R.string.tour_dr_split_title) { c ->
+    add(stop("dr.split", TourAnchor.DR_SPLIT, R.string.tour_dr_split_title, cue = dragUpDown) { c ->
         TourText(
             line(R.string.tour_dr_split_1),
             // the layout's name always takes the drag too; the group tabs while they are tabs
@@ -266,26 +309,26 @@ private fun panelsDarkroomStops(ctx: TourContext): List<TourStop> = buildList {
 /** The modern and soft themes on a phone: the phone darkroom (bottom bar, handle, list / grid / rail). */
 private fun l1DarkroomStops(ctx: TourContext): List<TourStop> = buildList {
     add(photoStop(ctx))
-    add(stop("dr.compare", TourAnchor.DR_COMPARE, R.string.tour_dr_compare_title) { TourText(line(R.string.tour_dr_compare_1), line(R.string.tour_dr_compare_2)) })
-    add(stop("dr.menu", TourAnchor.DR_MENU, R.string.tour_dr_menu_title) { TourText(line(R.string.tour_dr_filemenu_1)) })
-    add(stop("dr.export", TourAnchor.DR_EXPORT, R.string.tour_dr_export_title) { TourText(line(R.string.tour_dr_export_1)) })
-    add(stop("dr.leave", TourAnchor.DR_LEAVE, R.string.tour_dr_leave_title) { c ->
+    add(stop("dr.compare", TourAnchor.DR_COMPARE, R.string.tour_dr_compare_title, cue = tap) { TourText(line(R.string.tour_dr_compare_1), line(R.string.tour_dr_compare_2)) })
+    add(stop("dr.menu", TourAnchor.DR_MENU, R.string.tour_dr_menu_title, cue = tap) { TourText(line(R.string.tour_dr_filemenu_1)) })
+    add(stop("dr.export", TourAnchor.DR_EXPORT, R.string.tour_dr_export_title, cue = tap) { TourText(line(R.string.tour_dr_export_1)) })
+    add(stop("dr.leave", TourAnchor.DR_LEAVE, R.string.tour_dr_leave_title, cue = { c -> leaveCue(c) }) { c ->
         TourText(
             darkroomGesture(c, NavAction.SWITCH_VIEW)?.let { line(R.string.tour_dr_leave_back_g, TourArg.Gesture(it)) } ?: line(R.string.tour_dr_leave_back),
             line(R.string.tour_dr_leave_saved),
         )
     })
-    add(stop("dr.bar", TourAnchor.DR_TABS, R.string.tour_dr_bar_title) { c ->
+    add(stop("dr.bar", TourAnchor.DR_TABS, R.string.tour_dr_bar_title, cue = tap) { c ->
         TourText(line(R.string.tour_dr_bar_1, TourArg.Tabs(c.bar.filter { it != L1Tab.MORE })), line(R.string.tour_dr_bar_2, settings(SettingsCategory.LOOK)))
     })
-    add(stop("dr.handle", TourAnchor.DR_SPLIT, R.string.tour_dr_handle_title) { TourText(line(R.string.tour_dr_handle_1), line(R.string.tour_dr_handle_2)) })
+    add(stop("dr.handle", TourAnchor.DR_SPLIT, R.string.tour_dr_handle_title, cue = dragUpDown) { TourText(line(R.string.tour_dr_handle_1), line(R.string.tour_dr_handle_2)) })
     if (ctx.simplified) addAll(simplifiedStops())
     else {
         add(stop("dr.sections", when (ctx.modulesView) {
             L1ModulesView.LIST -> TourAnchor.DR_SECTIONS
             L1ModulesView.GRID -> TourAnchor.DR_CHIPS
             L1ModulesView.RAIL -> TourAnchor.DR_RAIL
-        }, R.string.tour_dr_groups_title) { c ->
+        }, R.string.tour_dr_groups_title, cue = tap) { c ->
             TourText(
                 line(when (c.modulesView) {
                     L1ModulesView.LIST -> R.string.tour_dr_sections_list
@@ -297,13 +340,13 @@ private fun l1DarkroomStops(ctx: TourContext): List<TourStop> = buildList {
         })
         add(layoutsStop())
         add(searchStop())
-        add(if (ctx.modulesView == L1ModulesView.LIST) moduleListStop() else stop("dr.module", TourAnchor.DR_MODULE, R.string.tour_dr_module_title) { c ->
+        add(if (ctx.modulesView == L1ModulesView.LIST) moduleListStop() else stop("dr.module", TourAnchor.DR_MODULE, R.string.tour_dr_module_title, cue = tap) { c ->
             TourText(line(if (c.modulesView == L1ModulesView.GRID) R.string.tour_dr_module_tile else R.string.tour_dr_module_row), line(R.string.tour_dr_module_alone))
         })
     }
     // the styles and history tabs, while they are on the bar
-    if (L1Tab.STYLES in ctx.bar) add(stop("dr.styles", TourAnchor.tab(L1Tab.STYLES), R.string.tour_dr_styles_title) { TourText(line(R.string.tour_dr_styles_1)) })
-    if (L1Tab.HISTORY in ctx.bar) add(stop("dr.history", TourAnchor.tab(L1Tab.HISTORY), R.string.tour_dr_history_title) {
+    if (L1Tab.STYLES in ctx.bar) add(stop("dr.styles", TourAnchor.tab(L1Tab.STYLES), R.string.tour_dr_styles_title, cue = tap) { TourText(line(R.string.tour_dr_styles_1)) })
+    if (L1Tab.HISTORY in ctx.bar) add(stop("dr.history", TourAnchor.tab(L1Tab.HISTORY), R.string.tour_dr_history_title, cue = tap) {
         TourText(line(R.string.tour_dr_history_1), line(R.string.tour_dr_history_2))
     })
 }
@@ -311,14 +354,14 @@ private fun l1DarkroomStops(ctx: TourContext): List<TourStop> = buildList {
 /** The tablet layout (every theme): history and masks at the left, the photo, the modules at the right. */
 private fun tabletDarkroomStops(ctx: TourContext): List<TourStop> = buildList {
     add(photoStop(ctx))
-    add(stop("dr.menu", TourAnchor.DR_MENU, R.string.tour_dr_menu_title) { TourText(line(R.string.tour_dr_menu_1), line(R.string.tour_dr_menu_2)) })
-    add(stop("dr.leave", TourAnchor.DR_LEAVE, R.string.tour_dr_leave_title) { TourText(line(R.string.tour_dr_leave_switch), line(R.string.tour_dr_leave_saved)) })
-    add(stop("dr.tablet.left", TourAnchor.DR_TABLET_LEFT, R.string.tour_dr_tablet_left_title) {
+    add(stop("dr.menu", TourAnchor.DR_MENU, R.string.tour_dr_menu_title, cue = tap) { TourText(line(R.string.tour_dr_menu_1), line(R.string.tour_dr_menu_2)) })
+    add(stop("dr.leave", TourAnchor.DR_LEAVE, R.string.tour_dr_leave_title, cue = tap) { TourText(line(R.string.tour_dr_leave_switch), line(R.string.tour_dr_leave_saved)) })
+    add(stop("dr.tablet.left", TourAnchor.DR_TABLET_LEFT, R.string.tour_dr_tablet_left_title, cue = tap) {
         TourText(line(R.string.tour_dr_tablet_left_1), line(R.string.tour_dr_tablet_left_2))
     })
     if (ctx.simplified) addAll(simplifiedStops())
     else {
-        add(stop("dr.groups", TourAnchor.DR_GROUPS, R.string.tour_dr_groups_title) {
+        add(stop("dr.groups", TourAnchor.DR_GROUPS, R.string.tour_dr_groups_title, cue = tap) {
             TourText(line(R.string.tour_dr_groups_tabs), line(R.string.tour_dr_groups_tablet))
         })
         add(searchStop())
