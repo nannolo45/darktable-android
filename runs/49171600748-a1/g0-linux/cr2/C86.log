@@ -1,0 +1,450 @@
+RESULT engine 04477d3-dirty
+RESULT read back 5/5
+[dt_dlopencl_init] found specified opencl runtime library '/lib/x86_64-linux-gnu/libOpenCL.so.1'
+[opencl_init] opencl library '/lib/x86_64-linux-gnu/libOpenCL.so.1' found on your system and loaded, preference '/lib/x86_64-linux-gnu/libOpenCL.so.1'
+[opencl_init] found 1 platform
+[opencl_init] found 1 device
+[opencl_write_device_config] writing data 'events:on asyncmode:off device:on unifraction: 0.250' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc'
+[opencl_write_device_config] writing data '' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_nocl'
+[opencl_write_device_config] writing data 'headroom: 600' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_id0'
+
+   DEVICE:                   0: 'cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C', NEW
+   CONF KEY:                 cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc
+   PLATFORM, VENDOR & ID:    Portable Computing Language, The pocl project, ID=32902
+   CANONICAL NAME:           portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc
+   DRIVER VERSION:           5.0+debian
+   DEVICE VERSION:           OpenCL 3.0 PoCL HSTR: cpu-x86_64-pc-linux-gnu-skylake-avx512 API=300
+   DEVICE_TYPE:              CPU, unified mem
+   GLOBAL MEM SIZE:          13653 MB
+   MAX IMAGE ALLOC:          4096 MB
+   MAX IMAGE SIZE:           16384 x 16384
+   MAX CONSTANT BUFFER:      2048 KB
+   LOCAL MEM SIZE:           2048 KB
+   COMPUTE UNITS:            4
+   MAX WORK GROUP SIZE:      4096 (8)
+   MAX WORK ITEM DIMENSIONS: 3 [ 4096 4096 4096 ]
+   ASYNC PIXELPIPE:          NO
+   SUPPORTED ATOMICS:        INT32 INT64 FLOAT32 
+   SUPPORTED DOUBLE:         YES
+   FLOAT32 FMA:              YES
+   EXACT FLOAT32 DIV&SQRT:   YES
+   ROUNDUP WIDTH & HEIGHT    32x32
+   EVENTS HANDLED:           YES
+   OPENCL FAST MODE:         YES
+   DEFAULT DEVICE:           NO
+   AVOIDED MODULES:          none
+   KERNEL BUILD DIRECTORY:   /home/runner/dt-linux/share/darktable/kernels
+   KERNEL DIRECTORY:         /home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian
+   CL COMPILER COMMAND:      -w -cl-fast-relaxed-math -DINTEL=1 -I"/home/runner/dt-linux/share/darktable/kernels"
+[opencl_write_device_config] writing data 'events:on asyncmode:off device:on unifraction: 0.250' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc'
+[opencl_write_device_config] writing data '' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_nocl'
+[opencl_write_device_config] writing data 'headroom: 600' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_id0'
+[dt_opencl_device_init] testing program `demosaic_ppg.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_ppg.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_ppg.cl' MD5: 'bf9dc74834f4a7172cf8143389def364'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `atrous.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/atrous.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/atrous.cl' MD5: '9fa0b39728c11b400e2e7fc69f044096'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `basic.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/basic.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/basic.cl' MD5: 'b2344a3d09632d31a423a308083546c6'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `blendop.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/blendop.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/blendop.cl' MD5: '0f6d56ef89740b496b59a8187c336c65'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `highpass.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/highpass.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/highpass.cl' MD5: '612c3857f7ae3067b12e9e767afbaa9d'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `nlmeans.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/nlmeans.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/nlmeans.cl' MD5: 'f6bcff44b3ed9e45cfcb01cabf629e80'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `gaussian.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/gaussian.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/gaussian.cl' MD5: '1842eff439ce92c99a4f203e6501ccf7'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `sharpen.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/sharpen.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/sharpen.cl' MD5: '0ba4c41210b94ee80e4b294816469e70'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `extended.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/extended.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/extended.cl' MD5: '1ef8212d1c060079d2f579d106760ce8'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `soften.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/soften.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/soften.cl' MD5: 'ccc7cd834e01bd7f2ed0507bf2c1bba9'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `bilateral.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/bilateral.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/bilateral.cl' MD5: '711e8260ff543b243b593323bd403844'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `denoiseprofile.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/denoiseprofile.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/denoiseprofile.cl' MD5: '82792ec69c9bc711abb435bf4482ea34'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `bloom.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/bloom.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/bloom.cl' MD5: 'a35f7e544fe810d38149199654d3c587'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `colorreconstruction.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/colorreconstruction.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/colorreconstruction.cl' MD5: '17a8057174166eea1919bcbdb2b17808'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_other.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_other.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_other.cl' MD5: '5cbec00acc02ff7a568e481d46812a21'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_vng.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_vng.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_vng.cl' MD5: '0ce23c27929b018705238fe84a38868b'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_markesteijn.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_markesteijn.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_markesteijn.cl' MD5: '0600cee0d3c6edde80f0c7e11670a365'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `liquify.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/liquify.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/liquify.cl' MD5: '9a97162b10f3c4d26c5f631c023d9b95'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `basecurve.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/basecurve.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/basecurve.cl' MD5: '4d52be32501fcf8949c6b75356f64cc4'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `locallaplacian.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/locallaplacian.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/locallaplacian.cl' MD5: 'dc4c2e2ec829fefc348620e25f4d69f4'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `dwt.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/dwt.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/dwt.cl' MD5: '34824d77663b2072ec8adcd5ec0c420b'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `retouch.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/retouch.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/retouch.cl' MD5: '96ffdea015ca24afeb979e66b7c84cd7'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `filmic.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/filmic.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/filmic.cl' MD5: 'c4662fee2e82bcd5fee6392faa1a3f6f'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `colorspaces.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/colorspaces.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/colorspaces.cl' MD5: '51e5e02d1ab03c974d2e818c3fb5a3d5'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `basicadj.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/basicadj.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/basicadj.cl' MD5: 'c8f18a712fff9249ce4aad6ba985efa5'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `rgbcurve.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/rgbcurve.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/rgbcurve.cl' MD5: '00c7c73e17a9b79e9d2b24f4d34fc457'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `guided_filter.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/guided_filter.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/guided_filter.cl' MD5: '192c9236bbd31efbf8b037eca2960b5d'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `hazeremoval.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/hazeremoval.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/hazeremoval.cl' MD5: 'ac727cb3f65f517fd6ac723c28cb7c46'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `lut3d.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/lut3d.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/lut3d.cl' MD5: '47e69b1825af03dd6f6290a2d08dd576'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `rgblevels.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/rgblevels.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/rgblevels.cl' MD5: 'b1ebde5f1503982ee3daab289355cff5'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `negadoctor.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/negadoctor.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/negadoctor.cl' MD5: '3fe800962a07adbb94ce541ef52ffa58'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_rcd.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_rcd.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_rcd.cl' MD5: '2f078a373bd75348bc1bc31827fd1506'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `channelmixer.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/channelmixer.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/channelmixer.cl' MD5: 'c3d80075aad350e2a33cea5a3d23ac92'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `diffuse.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/diffuse.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/diffuse.cl' MD5: 'ea8993c7c1bed3b525cc8fef6fe79617'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `blurs.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/blurs.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/blurs.cl' MD5: '3a8b063423fcb6ed2f298c55d3dec32d'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `bspline.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/bspline.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/bspline.cl' MD5: 'e945fc104d6f24550e7da710c6d34a68'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `sigmoid.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/sigmoid.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/sigmoid.cl' MD5: '7bcce954b240c5b9fa971c1027213f5e'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `colorequal.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/colorequal.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/colorequal.cl' MD5: '4a9fe8c7d7cdc57c816b08c2286a2469'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `capture.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/capture.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/capture.cl' MD5: '40a230a152dc2c33880480d72fc56e26'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `agx.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/agx.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/agx.cl' MD5: '14643fe2402b02b645cc0774d48bc8dd'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `colorharmonizer.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/colorharmonizer.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/colorharmonizer.cl' MD5: '0f3b5c7b1b6cb0ce5a3dd8df6fc30084'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `overlay.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/overlay.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/overlay.cl' MD5: '1b8b8eec5e412ef1e1f359cb7c81cdf3'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `bilinear.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/bilinear.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/bilinear.cl' MD5: 'f31f723679fa86a06d752e14fc6fbbe5'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `spektrafilm.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/spektrafilm.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/spektrafilm.cl' MD5: '4bf2997e094d48681b4a590f4835e9eb'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `satcurve.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/satcurve.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/satcurve.cl' MD5: 'dd563831d0ac73d316538cefe0dc55c0'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `toneequal.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/toneequal.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/toneequal.cl' MD5: '004aa12bad64d12caec43c76d461bd2f'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `contrastntexture.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/contrastntexture.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/contrastntexture.cl' MD5: 'd1f61fc55b1b2c23efe73cc53320a178'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `cacorrectrgb.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/cacorrectrgb.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/cacorrectrgb.cl' MD5: '9dc7fe37a60cf0df318fa568eee72801'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `grain.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/grain.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/grain.cl' MD5: 'fdb5f0f8fe336dfc47809cc99cf73733'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `cacorrect.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/cacorrect.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/cacorrect.cl' MD5: '96343563570a298d678ce122a8347051'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `permutohedral.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/permutohedral.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/permutohedral.cl' MD5: '10397baa9c791f7e9dfe44ac8ac8f1e0'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_amaze.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_amaze.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_amaze.cl' MD5: '11b8e6399a489580ac8ca8c6be1cda8d'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_lmmse.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_lmmse.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/demosaic_lmmse.cl' MD5: 'ef96a1d1c000e6de2c6df022ddad0b93'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `dng_opcode.cl'
+[opencl_fopen_stat] could not open file `/home/runner/bridge-tests/cr2/work/kernels/cached_v8_fastkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/dng_opcode.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/dt-linux/share/darktable/kernels/dng_opcode.cl' MD5: '13b81b58aae9ffa9dc7913a61dfafb89'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+   KERNEL LOADING TIME:      63.6341 sec
+[opencl_write_device_config] writing data 'events:on asyncmode:off device:on unifraction: 0.250' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc'
+[opencl_write_device_config] writing data '' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_nocl'
+[opencl_write_device_config] writing data 'headroom: 600' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_id0'
+[opencl_init] OpenCL successfully initialized. internal numbers and names of available devices:
+[opencl_init]		0	'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C'
+[opencl_init] FINALLY: opencl PREFERENCE=YES is AVAILABLE and ENABLED
+[opencl_init] opencl_scheduling_profile: 'very fast GPU'
+[opencl_init] opencl_device_priority: '*/!0,*/*/*/!0,*'
+[opencl_init] opencl_mandatory_timeout: 1000
+[opencl_init] set scheduling profile to default, setup has changed
+[opencl_update_priorities] these are your device priorities:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		0	-1	0	0	-1
+[opencl_update_priorities] show if opencl use is mandatory for a given pixelpipe:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		NO	NO	NO	NO	NO
+[opencl_synchronization_timeout] synchronization timeout set to 200
+[opencl_update_priorities] these are your device priorities:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		0	-1	0	0	-1
+[opencl_update_priorities] show if opencl use is mandatory for a given pixelpipe:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		NO	NO	NO	NO	NO
+[opencl_synchronization_timeout] synchronization timeout set to 200
+    63.9536 [opencl_update_settings] scheduling profile set to default
+   AVAILABLE MEM SIZE:       3925 MB
+   UNIFIED MEM SIZE:         3925 MB
+RESULT after start: running 1, profile very fast GPU, fast mode 1
+RESULT applied while running 4/4
+RESULT exit 0
