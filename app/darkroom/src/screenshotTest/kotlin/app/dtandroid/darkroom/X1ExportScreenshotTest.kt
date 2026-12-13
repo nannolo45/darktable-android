@@ -6,8 +6,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.engine.api.ExportFormat
 import app.dtandroid.engine.api.ExportIntent
@@ -35,6 +36,9 @@ class PhoneX1ExportScreenshots : ScreenshotBase() {
         exports.open()
     }
 
+    /** the row's own click (the screen's rows may sit under the export button at the bottom edge) */
+    private fun SemanticsNodeInteraction.tap() = performSemanticsAction(SemanticsActions.OnClick)
+
     /** [t] is shown (once at least); else the screen's tree in the message */
     private fun exists(t: String) {
         if (compose.onAllNodesWithText(t).fetchSemanticsNodes().isEmpty())
@@ -54,14 +58,14 @@ class PhoneX1ExportScreenshots : ScreenshotBase() {
 
     @Test fun sizeListHasQuickChoicesAndModes() {
         val c = open { it }
-        compose.onNodeWithText("original size").performScrollTo().performClick()
+        compose.onNodeWithText("original size").tap()
         compose.waitForIdle()
         for (t in listOf("long edge 2048 px", "long edge 3840 px", "in pixels…", "in percent…", "in print size, cm…", "in print size, inch…"))
             compose.onNodeWithText(t).assertExists()
-        compose.onNodeWithText("in percent…").performClick()
+        compose.onNodeWithText("in percent…").tap()
         compose.waitForIdle()
         capture("phone-x1-export-size-percent-modern")
-        compose.onNodeWithText("done").performClick()
+        compose.onNodeWithText("done").tap()
         compose.waitForIdle()
         assertEquals(ExportSizeMode.PERCENT, c.exports.settings.value.sizeMode)
         assertEquals(1.0, c.exports.settings.value.options().scale!!, 1e-9)
@@ -69,11 +73,11 @@ class PhoneX1ExportScreenshots : ScreenshotBase() {
 
     @Test fun metadataSheetTogglesDesktopsFlags() {
         val c = open { it }
-        compose.onNodeWithText("metadata").performScrollTo().performClick()
+        compose.onNodeWithText("metadata").tap()
         compose.waitForIdle()
         for (t in listOf("EXIF data", "geo tags", "tags", "private tags", "synonyms", "omit hierarchy", "hierarchical tags", "develop history"))
             exists(t)
-        compose.onNodeWithText("develop history").performClick()
+        compose.onNodeWithText("develop history").tap()
         compose.waitForIdle()
         capture("phone-x1-export-metadata-modern")
         assertEquals(ExportMetadata.DEFAULT and ExportMetadata.DT_HISTORY.inv(), c.exports.settings.value.metadataFlags)
@@ -81,9 +85,9 @@ class PhoneX1ExportScreenshots : ScreenshotBase() {
 
     @Test fun variablesSheetInsertsOnTap() {
         val c = open { it }
-        compose.onNodeWithText("file name").performScrollTo().performClick()
+        compose.onNodeWithText("file name").tap()
         compose.waitForIdle()
-        compose.onNodeWithText("\$(EXIF.ISO)").performScrollTo().performClick()
+        compose.onNodeWithText("\$(EXIF.ISO)").tap()
         compose.waitForIdle()
         capture("phone-x1-export-variables-modern")
         assertTrue(c.exports.settings.value.namePattern, c.exports.settings.value.namePattern.endsWith("\$(EXIF.ISO)"))
