@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Brief P13b-3: sample photos for the tone mapper step of the setup. Reads
+# tools/tone-samples/request.json:
+#   "stage": "thumbs"  a first look at CC0 entries of raw.pixls.us (the JPEG the camera embedded, contact sheets)
+#   "stage": "render"  the "picks" (URLs of CC0 entries) rendered through the Linux bridge with each of
+#                      "workflows" (PixelWorkflow values) at "long_edge" px, sRGB JPEG of "quality"
+# Results are release files of tone-samples-<commit 12> (a prerelease). No raw and no render is committed here.
+name: tone-samples
+
+on:
+  push:
+    branches: [p13b-3-tone-samples]
+    paths: ["tools/tone-samples/**", ".github/workflows/tone-samples.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tone-samples-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      stage: ${{ steps.p.outputs.stage }}
+      tag: ${{ steps.p.outputs.tag }}
+      dt_commit: ${{ steps.p.outputs.DT_COMMIT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: p
+        run: |
+          set -o pipefail
+          echo "stage=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["stage"])' tools/tone-samples/request.json)" | tee -a "$GITHUB_OUTPUT"
+          echo "tag=tone-samples-$(git rev-parse HEAD | cut -c1-12)" | tee -a "$GITHUB_OUTPUT"
+          tools/ci/tags.sh | grep '^DT_COMMIT=' | tee -a "$GITHUB_OUTPUT"
+
+  thumbs:
+    needs: plan
+    if: needs.plan.outputs.stage == 'thumbs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write   # the release files
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libimage-exiftool-perl python3-pil >/dev/null
+      - name: Embedded previews of CC0 entries
+        run: |
+          max=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["thumbs_max"])' tools/tone-samples/request.json)
+          python3 -I tools/tone-samples/samples.py thumbs /home/runner/out "$max" 2>&1 | tee /home/runner/thumbs.log
+      - name: Publish
+        if: always()
+        run: |
+          cd /home/runner/out
+          cp /home/runner/thumbs.log . 2>/dev/null || true
+          gzip -9 -k listing.json || true
+          gh release view -R "$GITHUB_REPOSITORY" "$TAG" >/dev/null 2>&1 || \
+            gh release create -R "$GITHUB_REPOSITORY" "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
+              --notes "Brief P13b-3, a first look at candidate sample photos: contact sheets of the JPEG previews embedded in raw files that raw.pixls.us lists as CC0 (public domain). For the reviewer; nothing here is part of the app. Made from commit $GITHUB_SHA." || true
+          files=$(ls sheet-*.jpg thumbs.json cc0.json listing-summary.txt listing.json.gz thumbs.log 2>/dev/null)
+          gh release upload -R "$GITHUB_REPOSITORY" "$TAG" $files --clobber
+
+  render:
+    # the Linux build of the pinned darktable with the bridge, as g0-app's linux job makes it
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: write   # the release files
+    env:
+      DTA_WORK: /home/runner/dta-work
+      TAG: ${{ needs.plan.outputs.tag }}
+      STAGE: ${{ needs.plan.outputs.stage }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Restore Linux build
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/dt-linux
+          key: tone-samples-dt-linux-${{ needs.plan.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh', 'engine/CMakeLists.txt', 'engine/include/**', 'engine/src/**', 'engine/tests/**') }}
+
+      - name: Build darktable and the bridge for Linux
+        run: |
+          if [ "${{ steps.cache.outputs.cache-hit }}" = true ]; then
+            tools/build-engine-linux.sh --deps-only
+            echo "cached build"
+          else
+            tools/fetch-darktable.sh /home/runner/darktable
+            tools/build-engine-linux.sh /home/runner/darktable /home/runner/dt-linux 2>&1 | tail -n 60
+          fi
+          /home/runner/dt-linux/bin/darktable-cli --version | head -2
+          ls -l /home/runner/dt-linux/bridge-build/libdtbridge.so
+
+      - name: Save Linux build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/dt-linux
+          key: tone-samples-dt-linux-${{ needs.plan.outputs.dt_commit }}-${{ hashFiles('tools/build-engine-linux.sh', 'tools/fetch-onnxruntime.sh', 'patches/**', 'tools/fetch-darktable.sh', 'tools/apply-patches.sh', 'engine/CMakeLists.txt', 'engine/include/**', 'engine/src/**', 'engine/tests/**') }}
+
+      - name: The render tool on darktable's test chart (a check of the tool; nothing is published)
+        if: env.STAGE != 'render'
+        run: |
+          tools/engine-test/fetch-paths.sh /home/runner/dtt images/mire1.cr2
+          for w in "scene-referred (sigmoid)" "scene-referred (filmic)" "none"; do
+            tools/tone-samples/render.sh /home/runner/dt-linux /home/runner/dtt/images/mire1.cr2 "$w" 720 "/home/runner/check-${w//[^a-zA-Z]/}.jpg" 85
+          done
+          python3 -I -c '
+          import sys
+          from PIL import Image, ImageStat
+          for p in sys.argv[1:]:
+              im = Image.open(p)
+              print(p, im.size, im.mode, "icc" if im.info.get("icc_profile") else "no icc", "exif" if im.getexif() else "no exif", [round(x, 1) for x in ImageStat.Stat(im).mean])
+          ' /home/runner/check-*.jpg
+          grep -h -o '"operation":"[a-z0-9]*"[^}]*' /home/runner/check-*.log | head -60 || true
+          head -c 3000 /home/runner/check-none.jpg.log
+
+      - name: Fetch the picks (CC0 checked again)
+        if: env.STAGE == 'render'
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends libimage-exiftool-perl >/dev/null
+          python3 -I tools/tone-samples/samples.py fetch /home/runner/out tools/tone-samples/request.json
+
+      - name: Render every pick with every workflow asked for
+        if: env.STAGE == 'render'
+        run: |
+          for i in 1 2 3; do python3 -I schema/extractor/fetch_spektrafilm_pack.py /home/runner/sfxdg b15cfe18fb35ec15084f78c986b0ebc730338e6e > /tmp/sf-pack.log 2>&1 && break; sleep 10; done
+          [ -d /home/runner/sfxdg/darktable/spektrafilm ] && export XDG_DATA_HOME=/home/runner/sfxdg
+          python3 -I tools/tone-samples/render_all.py /home/runner/dt-linux /home/runner/out tools/tone-samples/request.json
+
+      - name: Publish
+        if: always() && env.STAGE == 'render'
+        run: |
+          cd /home/runner/out
+          gh release view -R "$GITHUB_REPOSITORY" "$TAG" >/dev/null 2>&1 || \
+            gh release create -R "$GITHUB_REPOSITORY" "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
+              --notes "Brief P13b-3, candidate sample photos for the tone mapper step: raw files that raw.pixls.us lists as CC0 (public domain), rendered by the Linux build of the engine as a new photo starts with each pixel workflow. index.md lists source, SHA-256, camera and licence of each. For the reviewer; not yet part of the app. Made from commit $GITHUB_SHA." || true
+          files=$(ls c*.jpg index.json index.md picks.json listing-summary.txt render.log 2>/dev/null)
+          gh release upload -R "$GITHUB_REPOSITORY" "$TAG" $files --clobber
