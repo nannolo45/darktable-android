@@ -404,6 +404,10 @@ int dtb__blend_cst(dt_iop_module_t *m);
 const char *dtb__blend_cst_name(int csp);
 const char *dtb__blendif_name(int csp, int index);
 float dtb__boost_min(int csp, int index);
+/* X7: the raster masks other instances offer m (blend.c; desktop's
+ * _raster_sources_collect): 0 = usable (before m in the pipe and advertised),
+ * DTB_E_ARG otherwise with the reason set */
+int dtb__raster_source_check(dt_iop_module_t *m, const char *op, int priority, int id, dt_iop_module_t **src);
 
 /* history.c: the open history group (dtb_history_group_begin), if any, is
  * closed and kept; undo, redo, history_goto and compress call it first */
