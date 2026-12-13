@@ -78,7 +78,7 @@ class P9bPlainScreenshotTest : P8a2LighttableBase() {
         compose.setContent {
             DtTheme(DtTokens.load()) { SetupScreen(SetupUi(step = SetupStep.PHOTOS, lplIncluded = false), SetupActions()) }
         }
-        // brief P13a: the setup's step 2 (where the photos are) without the server's section
+        // brief P13a: the setup's photos step (where the photos are) without the server's section
         compose.onNodeWithText("where are your photos?").assertExists()
         compose.onNodeWithText("I also use LightPhotoLibrary…").assertDoesNotExist()
         compose.onNodeWithText("LightPhotoLibrary").assertDoesNotExist()
