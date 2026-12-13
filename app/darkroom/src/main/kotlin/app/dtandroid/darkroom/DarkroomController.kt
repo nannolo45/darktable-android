@@ -2800,7 +2800,7 @@ class DarkroomController(
     fun simpleDrag(slider: app.dtandroid.darkroom.simple.SimpleSlider, value: Double) {
         val base = simpleBase ?: simpleInput(_state.value).also { simpleBase = it }
         _live.update { it + ((SIMPLE_KEY to slider.id) to value) }
-        drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, value, false, end = false, run = { applySimple(slider.write(base, value)) }))
+        drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, value, false, end = false, run = { applySimpleGrouped(slider.write(base, value), end = false) }))
     }
 
     /** The finger lifts: the last value is written and the history item sealed. */
@@ -2808,13 +2808,37 @@ class DarkroomController(
         val v = _live.value[SIMPLE_KEY to slider.id] ?: return
         val base = simpleBase ?: simpleInput(_state.value)
         simpleBase = null
-        drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, v, false, end = true, run = { applySimple(slider.write(base, v)) }))
+        drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, v, false, end = true, run = { applySimpleGrouped(slider.write(base, v), end = true) }))
     }
 
-    /** A simplified slider set at once (a double tap resets it to its neutral value): one history step per module. */
+    /** A simplified slider set at once (a double tap resets it to its neutral value): one undo step. */
     suspend fun simpleSet(slider: app.dtandroid.darkroom.simple.SimpleSlider, value: Double) = change {
-        applySimple(slider.write(simpleInput(_state.value), value))
+        applySimpleGrouped(slider.write(simpleInput(_state.value), value), end = true)
         engine.historySeal()
+    }
+
+    /** A history group is open for the slider being moved (engine thread only). */
+    private var simpleGroupOpen = false
+
+    /** Instances a slider made during the open group ((op, label) to priority): the drag's base does not hold them yet. */
+    private val simpleMade = HashMap<Pair<String, String>, Int>()
+
+    /**
+     * One move of a slider is one undo step however many modules it changes (owner, 13 Dec 2026): a history group
+     * opens at its first write and closes when the finger lifts ([end]); each module still gets its own history item,
+     * as desktop's history shows them.
+     */
+    private suspend fun applySimpleGrouped(writes: List<app.dtandroid.darkroom.simple.SimpleWrite>, end: Boolean) {
+        if (!simpleGroupOpen) simpleGroupOpen = runCatching { engine.historyGroupBegin() }.isSuccess
+        try {
+            applySimple(writes)
+        } finally {
+            if (end) {
+                if (simpleGroupOpen) runCatching { engine.historyGroupEnd(true) }
+                simpleGroupOpen = false
+                simpleMade.clear()
+            }
+        }
     }
 
     private suspend fun applySimple(writes: List<app.dtandroid.darkroom.simple.SimpleWrite>) {
@@ -2822,6 +2846,19 @@ class DarkroomController(
             is app.dtandroid.darkroom.simple.SimpleWrite.Params -> if (w.values.isNotEmpty()) engine.paramsSet(w.op, w.priority, w.values)
             is app.dtandroid.darkroom.simple.SimpleWrite.Action -> engine.moduleAction(w.op, w.priority, w.action, w.args)
             is app.dtandroid.darkroom.simple.SimpleWrite.Enable -> engine.setEnabled(w.op, w.priority, w.on)
+            is app.dtandroid.darkroom.simple.SimpleWrite.Instance -> {
+                val made = simpleMade[w.op to w.name]
+                when {
+                    made != null && !w.on -> engine.setEnabled(w.op, made, false)
+                    made != null -> engine.paramsSet(w.op, made, w.values)
+                    w.on -> {
+                        val p = engine.instanceNew(w.op, w.priority)
+                        simpleMade[w.op to w.name] = p
+                        engine.instanceRename(w.op, p, w.name)
+                        engine.paramsSet(w.op, p, w.values)
+                    }
+                }
+            }
         }
     }
 

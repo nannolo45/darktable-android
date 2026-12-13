@@ -47,6 +47,13 @@ sealed interface SimpleWrite {
     data class Params(override val op: String, override val priority: Int, val values: Map<String, JsonPrimitive>) : SimpleWrite
     data class Action(override val op: String, override val priority: Int, val action: String, val args: JsonObject) : SimpleWrite
     data class Enable(override val op: String, override val priority: Int, val on: Boolean) : SimpleWrite
+
+    /**
+     * An instance of its own for a slider (texture, colour noise): made after instance [priority] and labelled [name]
+     * the first time, then [values] written to it. [on] false switches it off when it exists (nothing is made then).
+     */
+    data class Instance(override val op: String, override val priority: Int, val name: String,
+                        val values: Map<String, JsonPrimitive>, val on: Boolean) : SimpleWrite
 }
 
 /** The colour equalizer's eight nodes (colorequal.c), with an approximate display colour for the swatches (0..1 RGB). */
@@ -68,8 +75,18 @@ class SimpleInput(
     val colour: MixerColour = MixerColour.RED,
     val range: GradingRange = GradingRange.SHADOWS,
 ) {
-    /** The module's first instance (the one desktop makes), or null when the pipe has none. */
-    fun first(op: String): ModuleInstance? = modules.filter { it.op == op }.minByOrNull { it.priority }
+    /**
+     * The module's first instance (the one desktop makes), or null when the pipe has none. The instances simplified
+     * mode makes for itself ([SimpleSliders.OWN_INSTANCES]) are left out: they belong to their own sliders.
+     */
+    fun first(op: String): ModuleInstance? =
+        modules.filter { it.op == op && it.instanceName !in SimpleSliders.OWN_INSTANCES }.minByOrNull { it.priority }
+
+    /** The instance of [op] labelled [name] (an instance made by a simplified slider), or null. */
+    fun named(op: String, name: String): ModuleInstance? = modules.filter { it.op == op && it.instanceName == name }.minByOrNull { it.priority }
+
+    /** Any instance of [op], to make a new one after. */
+    fun any(op: String): ModuleInstance? = modules.filter { it.op == op }.minByOrNull { it.priority }
 
     fun masked(m: ModuleInstance): Boolean = maskModes[m.key].let { it != null && it != "off" }
 }
@@ -99,6 +116,11 @@ object SimpleSliders {
     const val NOTE_MISSING = "not available for this photo"
     const val NOTE_TUNED = "other settings changed in full mode"
 
+    /** Labels of the instances simplified mode makes for its own sliders (kept in the XMP as desktop's instance names). */
+    const val TEXTURE_INSTANCE = "texture"
+    const val COLOR_NOISE_INSTANCE = "color noise"
+    val OWN_INSTANCES = setOf(TEXTURE_INSTANCE, COLOR_NOISE_INSTANCE)
+
     private fun num(m: ModuleInstance, name: String): Double? = (m.params.paramAt(name) as? JsonPrimitive)?.doubleOrNull
 
     private fun word(m: ModuleInstance, name: String): String? = (m.params.paramAt(name) as? JsonPrimitive)?.content
@@ -106,6 +128,19 @@ object SimpleSliders {
     private fun locked(note: String) = SimpleValue(0.0, SimpleState.LOCKED, note)
 
     private fun p(v: Double) = JsonPrimitive(v)
+
+    /** texture's local contrast coarseness (sigma_s, desktop's default 50): fine features */
+    private const val TEXTURE_COARSENESS = 10.0
+
+    /** denoise (profiled)'s "wavelets: chroma only" preset fields (luma bands y[4][*] at 0) */
+    private val CHROMA_ONLY: Map<String, JsonPrimitive> = buildMap {
+        put("mode", JsonPrimitive("MODE_WAVELETS"))
+        put("wavelet_color_mode", JsonPrimitive("MODE_Y0U0V0"))
+        put("shadows", JsonPrimitive(0.0))
+        put("bias", JsonPrimitive(0.0))
+        put("compensate_hilite_pres", JsonPrimitive(false))
+        for (b in 0 until 7) put("y[4][$b]", JsonPrimitive(0.0))
+    }
 
     // ------------------------------------------------------------------ building blocks
 
@@ -153,6 +188,41 @@ object SimpleSliders {
         digits: Int = 0, unit: String = "",
         read: (SimpleInput) -> SimpleValue, write: (SimpleInput, Double) -> List<SimpleWrite>,
     ): (Int) -> SimpleSlider = { id -> SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit, read, write) }
+
+    /**
+     * A slider with an instance of its own, labelled [name]: local contrast as texture, denoise as colour noise. It
+     * reads the neutral value while the instance is missing or off; the first move away from neutral makes it (after
+     * the module's first instance) with [setup] and the slider's field; a move back to neutral switches it off.
+     */
+    private fun ownInstance(
+        key: String, group: SimpleGroup, label: String, op: String, name: String, path: String,
+        softMin: Double, softMax: Double, neutral: Double, hard: ClosedFloatingPointRange<Double>,
+        toSlider: (Double) -> Double, fromSlider: (Double) -> Double, setup: Map<String, JsonPrimitive>,
+    ): (Int) -> SimpleSlider = { id ->
+        SimpleSlider(id, key, group, label, softMin, softMax, neutral,
+            read = read@{ inp ->
+                val m = inp.named(op, name) ?: return@read if (inp.any(op) == null) locked(NOTE_MISSING) else SimpleValue(neutral)
+                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                if (!m.enabled) return@read SimpleValue(neutral)
+                val f = num(m, path) ?: return@read locked(NOTE_MISSING)
+                rangeChecked(toSlider(f), softMin, softMax)
+            },
+            write = write@{ inp, value ->
+                val off = abs(value - neutral) < 1e-9
+                val values = mapOf(path to p(fromSlider(value).coerceIn(hard)))
+                val m = inp.named(op, name)
+                if (m != null) {
+                    if (inp.masked(m)) return@write emptyList()
+                    return@write when {
+                        off -> if (m.enabled) listOf(SimpleWrite.Enable(op, m.priority, false)) else emptyList()
+                        else -> listOf(SimpleWrite.Params(op, m.priority, values))
+                    }
+                }
+                val base = inp.first(op) ?: inp.any(op) ?: return@write emptyList()
+                listOf(SimpleWrite.Instance(op, base.priority, name, setup + values, on = !off))
+            },
+        )
+    }
 
     // ------------------------------------------------------------------ contrast: the tone mapper that is on
 
@@ -467,6 +537,11 @@ object SimpleSliders {
         tone("midtones", "midtones", 2),
         field("clarity", SimpleGroup.PRESENCE, "clarity", "bilat", "detail", -100.0, 100.0, 0.0, -1.0..4.0,
             { it * 100.0 }, { it / 100.0 }, amount = true),
+        // texture (owner, 13 Dec 2026): a second local contrast instance in bilateral grid mode with a fine
+        // coarseness, so it works on medium detail and leaves clarity's local laplacian instance alone
+        ownInstance("texture", SimpleGroup.PRESENCE, "texture", "bilat", TEXTURE_INSTANCE, "detail", -100.0, 100.0, 0.0,
+            -1.0..4.0, { it * 100.0 }, { it / 100.0 },
+            mapOf("mode" to JsonPrimitive("s_mode_bilateral"), "sigma_s" to p(TEXTURE_COARSENESS), "sigma_r" to p(20.0), "midtone" to p(0.5))),
         field("dehaze", SimpleGroup.PRESENCE, "dehaze", "hazeremoval", "strength", -100.0, 100.0, 0.0, -1.0..1.0,
             { it * 100.0 }, { it / 100.0 }, amount = true),
         field("vibrance", SimpleGroup.PRESENCE, "vibrance", "colorbalancergb", "vibrance", -100.0, 100.0, 0.0, -1.0..1.0,
@@ -487,6 +562,10 @@ object SimpleSliders {
             { it }, { it }, digits = 1, unit = " px"),
         field("noise", SimpleGroup.DETAIL, "noise reduction", "denoiseprofile", "strength", 0.0, 100.0, 0.0, 0.001..4.0,
             { it * 50.0 }, { it / 50.0 }, amount = true),
+        // colour noise (owner, 13 Dec 2026): a second denoise (profiled) instance set as darktable's built-in preset
+        // "wavelets: chroma only" (denoiseprofile.c init_presets): wavelets in Y0U0V0 with the luma bands at 0
+        ownInstance("color_noise", SimpleGroup.DETAIL, "color noise", "denoiseprofile", COLOR_NOISE_INSTANCE, "strength",
+            0.0, 100.0, 0.0, 0.001..4.0, { it * 50.0 }, { it / 50.0 }, CHROMA_ONLY),
         field("vignette", SimpleGroup.EFFECTS, "vignette", "vignette", "brightness", -100.0, 100.0, 0.0, -1.0..1.0,
             { it * 100.0 }, { it / 100.0 }, amount = true,
             tuned = { m -> val b = num(m, "brightness") ?: 0.0; abs((num(m, "saturation") ?: 0.0) - b / 2) > 0.01 },

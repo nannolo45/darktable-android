@@ -10,6 +10,7 @@ import app.dtandroid.darkroom.simple.SimpleState
 import app.dtandroid.darkroom.simple.SimpleWrite
 import app.dtandroid.engine.api.EnginePaths
 import app.dtandroid.engine.api.ModuleInstance
+import app.dtandroid.engine.api.paramAt
 import app.dtandroid.engine.fake.FakeEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +51,7 @@ class SimpleSlidersTest {
             is SimpleWrite.Params -> { p = JsonObject(p + w.values); on = true }
             is SimpleWrite.Enable -> on = w.on
             is SimpleWrite.Action -> {}
+            is SimpleWrite.Instance -> {}
         }
         return m.copy(params = p, enabled = on)
     }
@@ -217,6 +219,65 @@ class SimpleSlidersTest {
         c.undo()
         near(0.0, hl.read(c.simpleInput(c.state.value)).value, 1e-4)
         near(1.25, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
+    }
+
+    private fun named(c: DarkroomController, op: String, name: String) =
+        c.state.value.modules.filter { it.op == op && it.instanceName == name }
+
+    @Test fun textureMakesItsOwnInstanceAsOneUndoStep() = runBlocking<Unit> {
+        val c = controller()
+        val tx = SimpleSliders.byKey("texture")
+        val cl = SimpleSliders.byKey("clarity")
+        near(0.0, tx.read(c.simpleInput(c.state.value)).value)
+        c.simpleSet(tx, 40.0)
+        val made = named(c, "bilat", SimpleSliders.TEXTURE_INSTANCE)
+        assertEquals(1, made.size)
+        assertEquals("s_mode_bilateral", (made[0].params["mode"] as JsonPrimitive).content)
+        assertTrue(made[0].enabled)
+        near(40.0, tx.read(c.simpleInput(c.state.value)).value, 1e-4)
+        // clarity stays on the first instance, untouched
+        near(0.0, cl.read(c.simpleInput(c.state.value)).value, 1e-6)
+        // a second move writes the same instance
+        c.simpleSet(tx, -20.0)
+        assertEquals(1, named(c, "bilat", SimpleSliders.TEXTURE_INSTANCE).size)
+        near(-20.0, tx.read(c.simpleInput(c.state.value)).value, 1e-4)
+        // back to 0 switches it off
+        c.simpleSet(tx, 0.0)
+        assertTrue(!named(c, "bilat", SimpleSliders.TEXTURE_INSTANCE)[0].enabled)
+        // undo three times: the instance (made, labelled and written in one move) is gone with one step
+        c.undo(); c.undo()
+        assertEquals(1, named(c, "bilat", SimpleSliders.TEXTURE_INSTANCE).size)
+        c.undo()
+        assertEquals(0, named(c, "bilat", SimpleSliders.TEXTURE_INSTANCE).size)
+    }
+
+    @Test fun colorNoiseIsAChromaOnlyDenoiseInstance() = runBlocking<Unit> {
+        val c = controller()
+        val cn = SimpleSliders.byKey("color_noise")
+        val nr = SimpleSliders.byKey("noise")
+        c.simpleSet(cn, 60.0)
+        val m = named(c, "denoiseprofile", SimpleSliders.COLOR_NOISE_INSTANCE).single()
+        assertEquals("MODE_WAVELETS", (m.params["mode"] as JsonPrimitive).content)
+        assertEquals("MODE_Y0U0V0", (m.params["wavelet_color_mode"] as JsonPrimitive).content)
+        for (b in 0 until 7) near(0.0, (m.params.paramAt("y[4][$b]") as JsonPrimitive).doubleOrNull!!)
+        near(60.0, cn.read(c.simpleInput(c.state.value)).value, 1e-4)
+        near(0.0, nr.read(c.simpleInput(c.state.value)).value, 1e-6)
+    }
+
+    @Test fun aDragIsOneUndoStepAndMakesOneInstance() = runBlocking<Unit> {
+        val c = controller()
+        val tx = SimpleSliders.byKey("texture")
+        val undo0 = c.state.value.undo
+        for (v in listOf(10.0, 20.0, 35.0, 50.0)) { c.simpleDrag(tx, v); kotlinx.coroutines.delay(30) }
+        c.simpleEndDrag(tx)
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline &&
+            abs(tx.read(c.simpleInput(c.state.value)).value - 50.0) > 1e-4) kotlinx.coroutines.delay(20)
+        near(50.0, tx.read(c.simpleInput(c.state.value)).value, 1e-4)
+        assertEquals(1, named(c, "bilat", SimpleSliders.TEXTURE_INSTANCE).size)
+        c.undo()
+        assertEquals(0, named(c, "bilat", SimpleSliders.TEXTURE_INSTANCE).size)
+        assertEquals(undo0.canUndo, c.state.value.undo.canUndo)
     }
 
     @Test fun simplifiedIsChosenInTheLayoutsMenuAndLeftByAModuleLayout() = runBlocking<Unit> {
