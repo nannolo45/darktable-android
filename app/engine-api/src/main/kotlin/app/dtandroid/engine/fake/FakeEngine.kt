@@ -2,6 +2,7 @@
 package app.dtandroid.engine.fake
 
 import app.dtandroid.engine.api.DarktableEngine
+import app.dtandroid.engine.api.DisplayAids
 import app.dtandroid.engine.api.EngineError
 import app.dtandroid.engine.api.EngineMemory
 import app.dtandroid.engine.api.RetouchShape
@@ -1214,8 +1215,45 @@ class FakeEngine(
             val (fw, fh) = r.processedSize(o, 1.0)
             val scale = min(1.0, maxSize.toDouble() / max(fw, fh))
             val (w, h) = r.processedSize(o, scale)
-            render(s, r, 0, 0, w, h, scale, o, timing.previewFixedMs, "preview", bypass).let { if (options.showMask != null || options.moduleView != null) grey(it) else it }
+            render(s, r, 0, 0, w, h, scale, o, timing.previewFixedMs, "preview", bypass).let { if (options.showMask != null || options.moduleView != null) grey(it) else it }.let { aids(it, options.display) }
         }
+    }
+
+    /**
+     * Brief X6: the stand-in's viewing aids. Clipping: a channel at or above the upper threshold paints the pixel in the
+     * scheme's upper colour, all channels at or below the lower one in its lower colour; raw overexposed (threshold over
+     * the white point of 255): the pixel in the chosen colour; focus peaking: a pixel that differs from its right-hand
+     * neighbour by more than 48 in green turns yellow. Simple stand-ins for screens and tests, not darktable's maths.
+     */
+    private fun aids(img: RenderedImage, d: DisplayAids?): RenderedImage {
+        if (d == null || d.isNone) return img
+        val px = img.rgba.copyOf()
+        val n = img.width * img.height
+        fun put(i: Int, r: Int, g: Int, b: Int) { px[4 * i] = r.toByte(); px[4 * i + 1] = g.toByte(); px[4 * i + 2] = b.toByte() }
+        for (i in 0 until n) {
+            val r = img.rgba[4 * i].toInt() and 0xff
+            val g = img.rgba[4 * i + 1].toInt() and 0xff
+            val b = img.rgba[4 * i + 2].toInt() and 0xff
+            d.rawOverexposed?.let { q ->
+                if (max(r, max(g, b)) >= q.threshold * 255.0) {
+                    when (q.color) { "red" -> put(i, 255, 0, 0); "green" -> put(i, 0, 255, 0); "blue" -> put(i, 0, 0, 255); else -> put(i, 0, 0, 0) }
+                }
+            }
+            d.clipping?.let { c ->
+                val (up, lo) = when (c.scheme) {
+                    "black_white" -> intArrayOf(0, 0, 0) to intArrayOf(255, 255, 255)
+                    "purple_green" -> intArrayOf(95, 111, 239) to intArrayOf(131, 239, 95)
+                    else -> intArrayOf(255, 0, 0) to intArrayOf(0, 0, 255)
+                }
+                if (max(r, max(g, b)) >= c.upper / 100.0 * 255.0) put(i, up[0], up[1], up[2])
+                else if (max(r, max(g, b)) <= Math.pow(2.0, c.lower) * 255.0) put(i, lo[0], lo[1], lo[2])
+            }
+        }
+        if (d.focusPeaking) for (y in 0 until img.height) for (x in 0 until img.width - 1) {
+            val i = y * img.width + x
+            if (abs((img.rgba[4 * i + 1].toInt() and 0xff) - (img.rgba[4 * i + 5].toInt() and 0xff)) > 48) put(i, 255, 255, 0)
+        }
+        return RenderedImage(img.width, img.height, px)
     }
 
     /** the stand-in's "show mask": the picture in grey (no mask drawn) */
@@ -1243,7 +1281,7 @@ class FakeEngine(
             if (w <= 0 || h <= 0 || x < 0 || y < 0 || x + w > fw || y + h > fh)
                 fail(EngineError.ARG, "region $x,$y ${w}x$h outside ${fw}x$fh")
             if (w.toLong() * h > 64L * 1024 * 1024) fail(EngineError.ARG, "region too large")
-            render(s, r, x, y, w, h, scale, o, timing.regionFixedMs, "full", bypass).let { if (options.showMask != null || options.moduleView != null) grey(it) else it }
+            render(s, r, x, y, w, h, scale, o, timing.regionFixedMs, "full", bypass).let { if (options.showMask != null || options.moduleView != null) grey(it) else it }.let { aids(it, options.display) }
         }
     }
 

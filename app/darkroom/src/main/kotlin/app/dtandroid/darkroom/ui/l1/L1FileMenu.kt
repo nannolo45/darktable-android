@@ -79,6 +79,11 @@ internal fun BoxScope.L1FileMenu(controller: DarkroomController, s: DarkroomStat
             hostRow(HostKind.JPEG_FILE, DtIcon.SaveFile, AppText.t("JPEG to a file…")),
             hostRow(HostKind.SAVE_XMP, DtIcon.Sidecar, AppText.t("save XMP…")),
         ) + actions.filter { (it.kind == HostKind.OTHER || it.kind == HostKind.TAGGING) && it.shown() }.map { a -> FileRow(hostIcon(a.kind), a.label, a.value(), a.enabled) { onClose(); a.run() } },
+        // brief X6: the view sheet and the global colour picker
+        AppText.t("view") to listOf(
+            FileRow(DtIcon.Eye, AppText.t("view…"), null, photo) { controller.setOverlay(Overlay.ViewAids) },
+            FileRow(DtIcon.ColorPicker, AppText.t("colour picker…"), null, photo) { controller.setOverlay(Overlay.ColorPicker) },
+        ),
         AppText.t("this file") to listOf(
             FileRow(DtIcon.Versions, "versions", s.versionRows.size.takeIf { it > 0 }?.toString(), photo && s.versionsAvailable) {
                 controller.launch { openVersions() }

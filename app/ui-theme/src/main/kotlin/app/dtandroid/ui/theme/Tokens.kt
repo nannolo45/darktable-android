@@ -82,6 +82,21 @@ class DtColors(t: TokenSource) {
     val guideHorizontalOutlier = t.color("color.guideHorizontalOutlier")
     val guideOther = t.color("color.guideOther")
     val guideArea = t.color("color.guideArea")
+    /** brief X6: desktop's guide overlay colours at full strength (dt_guides_set_overlay_colors; drawn at the contrast's
+     *  bright and dark amounts), colour assessment's white frame and mid grey surround (ISO 12646), the scope box's ground */
+    val overlayGray = t.color("color.overlayGray")
+    val overlayRed = t.color("color.overlayRed")
+    val overlayGreen = t.color("color.overlayGreen")
+    val overlayYellow = t.color("color.overlayYellow")
+    val overlayCyan = t.color("color.overlayCyan")
+    val overlayMagenta = t.color("color.overlayMagenta")
+    val assessmentWhite = t.color("color.assessmentWhite")
+    val assessmentGrey = t.color("color.assessmentGrey")
+    val scopeBg = t.color("color.scopeBg")
+    /** brief X6: the scopes' channel colours (desktop draws red, green and blue added over its ground) */
+    val scopeRed = t.color("color.scopeRed")
+    val scopeGreen = t.color("color.scopeGreen")
+    val scopeBlue = t.color("color.scopeBlue")
     /** brief P3h, snapshot split view: the divider line and its round handle (light over a dark edge) */
     val splitLine = t.color("color.splitLine")
     val splitShadow = t.color("color.splitShadow")
@@ -222,6 +237,18 @@ class DtSizes(t: TokenSource) {
     val pickerPoint = t.dp("size.pickerPoint")
     /** brief P3h: the split view's divider line and its drawn handle (the touch target is `touch`) */
     val splitLine = t.dp("size.splitLine")
+    /** brief X6: a guide overlay's line and its dashes (desktop: 1 and 5 px), the scope box (histogram / waveform; vectorscope
+     *  square), a saved sample's swatch */
+    val overlayLine = t.dp("size.overlayLine")
+    val guideDash = t.dp("size.guideDash")
+    val scopeWidth = t.dp("size.scopeWidth")
+    val scopeHeight = t.dp("size.scopeHeight")
+    val scopeVector = t.dp("size.scopeVector")
+    val sampleSwatch = t.dp("size.sampleSwatch")
+    /** brief X6: colour assessment's grey margin around the picture and the white frame in it (desktop: preference
+     *  "border around image in darkroom", the frame a part of it) */
+    val assessmentBorder = t.dp("size.assessmentBorder")
+    val assessmentFrame = t.dp("size.assessmentFrame")
     val splitHandle = t.dp("size.splitHandle")
     /** brief P3d: a shape's outline on the photo, its point handles, the mask indicator in a module header, an add-shape button */
     val maskLine = t.dp("size.maskLine")
