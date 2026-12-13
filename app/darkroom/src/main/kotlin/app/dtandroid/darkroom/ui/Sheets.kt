@@ -280,6 +280,9 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
                 }
             }
         }
+        // brief X6: the view sheet and the global colour picker (ViewAidsSheets.kt)
+        Overlay.ViewAids -> ViewAidsSheet(controller, close, maxW)
+        Overlay.ColorPicker -> ColorPickerSheet(controller, close, maxW)
         Overlay.Layouts -> Sheet(AppText.t("module layouts"), close, maxW) {
             // owner, 13 Dec 2026: simplified mode first (Lightroom-style sliders over the modules), then desktop's presets
             // menu next to the module groups: built-in layouts first, then the user's
@@ -306,6 +309,10 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
                     controller.setOverlay(null); controller.launch { setBefore(!s.before) }
                 }
             }
+            // brief X6: desktop's bottom toolbar (indicators, guides, focus peaking), scopes and navigation zoom; and the
+            // global colour picker of desktop's left panel
+            SheetItem(AppText.t("view…"), enabled = s.info != null, icon = DtIcon.Eye) { controller.setOverlay(Overlay.ViewAids) }
+            SheetItem(AppText.t("colour picker…"), enabled = s.info != null, icon = DtIcon.ColorPicker) { controller.setOverlay(Overlay.ColorPicker) }
             // brief P3f: the l1 skin has no versions chip: its "more" opens the same sheet as "duplicate"
             if (!tablet && DtTheme.l1.layout && s.versionsAvailable) {
                 SheetItem(AppText.t("duplicate…"), enabled = s.info != null, icon = DtIcon.Duplicate) { controller.launch { openVersions() } }

@@ -178,6 +178,8 @@ object AppHost {
             c.framing.recentFile = File(app.filesDir, "settings/recent-colours.txt")
             // brief P8b: the modern darkroom's divider stop, bottom bar and views
             c.l1.file = File(app.filesDir, "settings/l1-darkroom.json")
+            // brief X6: the view sheet's choices (guides, indicators, scopes, colour assessment)
+            c.viewAids.file = File(app.filesDir, "settings/view-aids.json")
             // brief P4a: engine (bridge) errors the darkroom shows go into the crash log as well
             AppEngine.scope.launch {
                 c.state.map { it.message }.distinctUntilChanged().collect { m ->

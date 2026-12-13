@@ -76,14 +76,17 @@ data class RenderOptions(
     val historyEnd: Int? = null,
     /** P12d: a module's own view ([ModuleViewRef]); not with [showMask]. */
     val moduleView: ModuleViewRef? = null,
+    /** brief X6: the darkroom's viewing aids ([DisplayAids]); render calls only, null: none. */
+    val display: DisplayAids? = null,
 ) {
-    val isNone: Boolean get() = bypass.isEmpty() && showMask == null && historyEnd == null && moduleView == null
+    val isNone: Boolean get() = bypass.isEmpty() && showMask == null && historyEnd == null && moduleView == null && (display == null || display.isNone)
 
     fun toJson(): JsonObject = buildJsonObject {
         if (bypass.isNotEmpty()) put("bypass", JsonArray(bypass.map { it.toJson() }))
         showMask?.let { put("show_mask", it.toJson()) }
         historyEnd?.let { put("history_end", it) }
         moduleView?.let { put("module_view", it.toJson()) }
+        display?.takeIf { !it.isNone }?.let { put("display", it.toJson()) }
     }
 
     companion object {
