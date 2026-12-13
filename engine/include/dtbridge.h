@@ -243,6 +243,25 @@ int dtb_metadata_fields(char **json);
  * name; DTB_E_ARG: an internal field (image id). */
 int dtb_metadata_field_set(const char *tagname, int visible, int priv);
 
+/* Brief X4: the tag dictionary's properties, as desktop's tagging module
+ * keeps them in darktable's data.tags (data.db in configdir, kept across
+ * starts). json is the whole set of the user's tags that have properties:
+ *   [ { "name": "a|b|c", "category": bool, "private": bool,
+ *       "synonyms": "x, y" }, ... ]   (category, private, synonyms optional)
+ * Each listed tag is made when missing and gets exactly these flags and
+ * synonyms; every other user tag loses its category and private flags and
+ * its synonyms (darktable's own "darktable|..." tags are never touched).
+ * darktable's export honours them (common/tags.c dt_tag_get_list_export):
+ * categories are not exported, private tags only with the export's
+ * DT_META_PRIVATE_TAG, synonyms with DT_META_SYNONYMS_TAG. Refused, with
+ * nothing changed: not an array, an entry without a name or with a name
+ * that is not a tag (empty step, "darktable|..."): DTB_E_ARG; a flag that is
+ * not a boolean or synonyms that are not a text: DTB_E_TYPE. */
+int dtb_tag_properties_set(const char *json);
+/* Brief X4: what data.tags holds for the user's tags -> [ { "name",
+ * "category", "private", "synonyms" } ] (every user tag, by name). */
+int dtb_tag_properties(char **json);
+
 /* ---------------------------------------------------------------------- */
 /* 2.4 modules and parameters                                              */
 
