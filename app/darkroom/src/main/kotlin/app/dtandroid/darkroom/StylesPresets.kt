@@ -433,7 +433,7 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
     suspend fun editStyle(name: String, changes: StyleChanges): Boolean {
         val newName = (changes.name ?: name).trim()
         if (newName.isEmpty()) { _state.update { it.copy(note = AppText.or(R.string.x5_style_name_needed, "please give style a name")) }; return false }
-        if (changes.items != null && changes.items.isEmpty()) { _state.update { it.copy(note = AppText.or(R.string.x5_style_item_needed, "a style needs at least one module")) }; return false }
+        if (changes.items?.isEmpty() == true) { _state.update { it.copy(note = AppText.or(R.string.x5_style_item_needed, "a style needs at least one module")) }; return false }
         if (changes.duplicate && newName == name) { _state.update { it.copy(note = AppText.or(R.string.x5_style_new_name, "a duplicate needs a new name")) }; return false }
         if (newName != name && _state.value.styles?.any { it.name == newName } == true) {
             _state.update { it.copy(note = AppText.or(R.string.x5_style_exists, "style `%1\$s' already exists", DtNames.display(newName))) }
