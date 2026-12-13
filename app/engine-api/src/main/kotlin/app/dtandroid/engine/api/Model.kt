@@ -413,7 +413,30 @@ class RenderedImage(val width: Int, val height: Int, val rgba: ByteArray) {
 
 enum class ExportFormat(val json: String) { JPEG("jpeg"), PNG("png"), TIFF("tiff"), WEBP("webp") }
 
-enum class ExportProfile(val json: String) { SRGB("srgb"), ADOBERGB("adobergb"), DISPLAYP3("displayp3"), IMAGE("image") }
+enum class ExportProfile(val json: String) {
+    SRGB("srgb"), ADOBERGB("adobergb"), DISPLAYP3("displayp3"), IMAGE("image"),
+    // X1: the rest of darktable's built-in export profiles (common/colorspaces.c), desktop's order
+    LIN_REC709("linrec709"), REC709("rec709"), LIN_REC2020("linrec2020"), PQ_REC2020("pqrec2020"), HLG_REC2020("hlgrec2020"),
+    PQ_P3("pqp3"), HLG_P3("hlgp3"), LIN_PROPHOTO("linprophoto"),
+}
+
+/** X1: desktop's export "intent"; IMAGE = "image settings" (the history's own). */
+enum class ExportIntent(val json: String) { IMAGE("image"), PERCEPTUAL("perceptual"), RELATIVE("relative"), SATURATION("saturation"), ABSOLUTE("absolute") }
+
+/** X1: darktable's metadata export flags (common/metadata_export.h, DT_META_*). */
+object ExportMetadata {
+    const val EXIF = 1 shl 0
+    const val METADATA = 1 shl 1
+    const val GEOTAG = 1 shl 2
+    const val TAG = 1 shl 3
+    const val HIERARCHICAL_TAG = 1 shl 4
+    const val DT_HISTORY = 1 shl 5
+    const val PRIVATE_TAG = 1 shl 16
+    const val SYNONYMS_TAG = 1 shl 17
+    const val OMIT_HIERARCHY = 1 shl 18
+    /** dt_lib_export_metadata_default_flags() */
+    const val DEFAULT = EXIF or METADATA or GEOTAG or TAG or DT_HISTORY
+}
 
 /** P3g (engine-api.md section 7): the steps of one export, in order. */
 enum class ExportStep { PREPARING, PROCESSING, WRITING, DONE }
@@ -421,7 +444,7 @@ enum class ExportStep { PREPARING, PROCESSING, WRITING, DONE }
 /** P3g: one progress event of an export: [module] of [modules] while PROCESSING; [fraction] 0..1, never back. */
 data class ExportProgress(val step: ExportStep, val module: Int, val modules: Int, val fraction: Double)
 
-/** export() options (engine-api.md 2.8). */
+/** export() options (engine-api.md 2.8). X1: the nullable options are sent only when set (absent = the engine's default). */
 data class ExportOptions(
     val format: ExportFormat = ExportFormat.JPEG,
     val quality: Int = 95,
@@ -431,6 +454,26 @@ data class ExportOptions(
     val upscale: Boolean = false,
     val highQuality: Boolean = true,
     val profile: ExportProfile = ExportProfile.SRGB,
+    val intent: ExportIntent = ExportIntent.IMAGE,
+    /** desktop's "set size: by scale": a factor; null = by size */
+    val scale: Double? = null,
+    /** the resolution written into the file (print size) */
+    val dpi: Int? = null,
+    /** a style applied at export (its full name) and whether it is appended to the history (else it replaces it) */
+    val style: String? = null,
+    val styleAppend: Boolean = false,
+    /** [ExportMetadata] bits */
+    val metadataFlags: Int? = null,
+    /** 0 auto, 1 4:4:4, 2 4:4:0, 3 4:2:2, 4 4:2:0 */
+    val jpegSubsample: Int? = null,
+    val pngCompression: Int? = null,
+    /** 0 uncompressed, 1 deflate, 2 deflate with predictor */
+    val tiffCompression: Int? = null,
+    val tiffCompressionLevel: Int? = null,
+    val tiffGrayscale: Boolean? = null,
+    val webpLossless: Boolean? = null,
+    /** 0 default, 1 picture, 2 photo, 3 graphic */
+    val webpHint: Int? = null,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("format", format.json)
@@ -441,11 +484,24 @@ data class ExportOptions(
         put("upscale", upscale)
         put("high_quality", highQuality)
         put("profile", profile.json)
+        if (intent != ExportIntent.IMAGE) put("intent", intent.json)
+        scale?.let { put("scale", it) }
+        dpi?.let { put("dpi", it) }
+        style?.takeIf { it.isNotEmpty() }?.let { put("style", it); put("style_append", styleAppend) }
+        metadataFlags?.let { put("metadata_flags", it) }
+        jpegSubsample?.let { put("jpeg_subsample", it) }
+        pngCompression?.let { put("png_compression", it) }
+        tiffCompression?.let { put("tiff_compression", it) }
+        tiffCompressionLevel?.let { put("tiff_compression_level", it) }
+        tiffGrayscale?.let { put("tiff_grayscale", it) }
+        webpLossless?.let { put("webp_lossless", it) }
+        webpHint?.let { put("webp_hint", it) }
     }
 
     companion object {
         fun fromJson(e: JsonElement): ExportOptions {
             val o = e.obj("export options")
+            fun bool(k: String) = (o[k] as? JsonPrimitive)?.booleanOrNull
             return ExportOptions(
                 format = ExportFormat.entries.firstOrNull { it.json == o.strOrNull("format") }
                     ?: throw EngineException(EngineError.ARG, "unknown export format ${o["format"]}"),
@@ -453,10 +509,24 @@ data class ExportOptions(
                 bitDepth = o.intOrNull("bit_depth") ?: 8,
                 maxWidth = o.intOrNull("max_width") ?: 0,
                 maxHeight = o.intOrNull("max_height") ?: 0,
-                upscale = (o["upscale"] as? JsonPrimitive)?.booleanOrNull ?: false,
-                highQuality = (o["high_quality"] as? JsonPrimitive)?.booleanOrNull ?: true,
+                upscale = bool("upscale") ?: false,
+                highQuality = bool("high_quality") ?: true,
                 profile = ExportProfile.entries.firstOrNull { it.json == (o.strOrNull("profile") ?: "srgb") }
                     ?: throw EngineException(EngineError.ARG, "unknown export profile ${o["profile"]}"),
+                intent = ExportIntent.entries.firstOrNull { it.json == (o.strOrNull("intent") ?: "image") }
+                    ?: throw EngineException(EngineError.ARG, "unknown export intent ${o["intent"]}"),
+                scale = o.dbl("scale"),
+                dpi = o.intOrNull("dpi"),
+                style = o.strOrNull("style"),
+                styleAppend = bool("style_append") ?: false,
+                metadataFlags = o.intOrNull("metadata_flags"),
+                jpegSubsample = o.intOrNull("jpeg_subsample"),
+                pngCompression = o.intOrNull("png_compression"),
+                tiffCompression = o.intOrNull("tiff_compression"),
+                tiffCompressionLevel = o.intOrNull("tiff_compression_level"),
+                tiffGrayscale = bool("tiff_grayscale"),
+                webpLossless = bool("webp_lossless"),
+                webpHint = o.intOrNull("webp_hint"),
             )
         }
     }

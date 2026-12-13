@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.darkroom
+
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import app.dtandroid.darkroom.ui.DarkroomLayout
+import app.dtandroid.engine.api.ExportFormat
+import app.dtandroid.engine.api.ExportIntent
+import app.dtandroid.engine.api.ExportMetadata
+import app.dtandroid.ui.theme.DtTokens
+import app.dtandroid.ui.theme.Skin
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * X1 (export parity), phone, stand-in engine: the export screen's new rows (on conflict, set size by print size, allow
+ * upscaling, intent, style and mode, metadata, TIFF's compression, level and grayscale), the size choices, the metadata
+ * sheet and the variables sheet with tap-to-insert. One screen per test.
+ */
+@Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class PhoneX1ExportScreenshots : ScreenshotBase() {
+    override val layout = DarkroomLayout.PHONE
+
+    private fun open(change: (ExportSettings) -> ExportSettings): DarkroomController = show(tokens = DtTokens.load(Skin.MODERN)) {
+        exports.set(change)
+        exports.open()
+    }
+
+    @Test fun rowsOfTiffInPrintSize() {
+        val c = open { it.withFormat(ExportFormat.TIFF).copy(sizeMode = ExportSizeMode.CM, printWidth = 20.0, printHeight = 30.0, dpi = 300,
+            intent = ExportIntent.PERCEPTUAL, style = "folder|warm", styleAppend = true, tiffCompression = 1, upscale = true) }
+        settle(c)
+        capture("phone-x1-export-tiff-print-modern")
+        for (t in listOf("on conflict", "create unique filename", "compression", "deflate", "compression level", "B&W as grayscale",
+                "20 × 30 cm · 300 dpi", "allow upscaling", "intent", "perceptual", "style", "warm", "mode", "append history", "metadata"))
+            compose.onNodeWithText(t).performScrollTo().assertExists()
+        assertEquals(2363, c.exports.settings.value.options().maxWidth)
+    }
+
+    @Test fun sizeListHasQuickChoicesAndModes() {
+        val c = open { it }
+        compose.onNodeWithText("original size").performScrollTo().performClick()
+        compose.waitForIdle()
+        for (t in listOf("long edge 2048 px", "long edge 3840 px", "in pixels…", "in percent…", "in print size, cm…", "in print size, inch…"))
+            compose.onNodeWithText(t).assertExists()
+        compose.onNodeWithText("in percent…").performClick()
+        compose.waitForIdle()
+        capture("phone-x1-export-size-percent-modern")
+        compose.onNodeWithText("done").performClick()
+        compose.waitForIdle()
+        assertEquals(ExportSizeMode.PERCENT, c.exports.settings.value.sizeMode)
+        assertEquals(1.0, c.exports.settings.value.options().scale!!, 1e-9)
+    }
+
+    @Test fun metadataSheetTogglesDesktopsFlags() {
+        val c = open { it }
+        compose.onNodeWithText("metadata").performScrollTo().performClick()
+        compose.waitForIdle()
+        for (t in listOf("EXIF data", "geo tags", "tags", "private tags", "synonyms", "omit hierarchy", "hierarchical tags", "develop history"))
+            compose.onNodeWithText(t).assertExists()
+        compose.onNodeWithText("develop history").performClick()
+        compose.waitForIdle()
+        capture("phone-x1-export-metadata-modern")
+        assertEquals(ExportMetadata.DEFAULT and ExportMetadata.DT_HISTORY.inv(), c.exports.settings.value.metadataFlags)
+    }
+
+    @Test fun variablesSheetInsertsOnTap() {
+        val c = open { it }
+        compose.onNodeWithText("file name").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("\$(EXIF.ISO)").performScrollTo().performClick()
+        compose.waitForIdle()
+        capture("phone-x1-export-variables-modern")
+        assertTrue(c.exports.settings.value.namePattern, c.exports.settings.value.namePattern.endsWith("\$(EXIF.ISO)"))
+        compose.onNodeWithContentDescription("file name example").assertExists()
+    }
+}

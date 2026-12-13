@@ -48,7 +48,7 @@ class P3gExportTest {
         val d = FolderExportDelivery(scratch, out)
         c.exports.delivery = d
         // the stand-in engine writes PNG only; a smaller picture keeps the tests quick
-        c.exports.set { it.withFormat(ExportFormat.PNG).copy(size = ExportSize.E2048) }
+        c.exports.set { it.withFormat(ExportFormat.PNG).withSize(ExportSize.E2048) }
         return Setup(c, engine, out, scratch, d)
     }
 
@@ -171,7 +171,7 @@ class P3gExportTest {
         assertEquals(ExportSize.ORIGINAL, d.size) // max size 0 x 0: no limit
         assertFalse(d.highQuality) // darktableconfig: high_quality_processing false
         assertEquals(ExportProfile.IMAGE, d.profile) // icctype -1: image settings
-        val o = d.copy(size = ExportSize.E2048).options()
+        val o = d.withSize(ExportSize.E2048).options()
         assertEquals(2048, o.maxWidth)
         assertEquals(2048, o.maxHeight)
         assertFalse(o.upscale)

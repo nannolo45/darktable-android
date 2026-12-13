@@ -30,7 +30,7 @@ abstract class P3gExportScreens : ScreenshotBase() {
         show(tokens = DtTokens.load(skin)) {
             exports.delivery = object : ExportDelivery {
                 override val scratch = java.io.File("scratch")
-                override suspend fun deliver(file: java.io.File, name: String, mime: String, target: ExportTarget, item: SeriesItem, progress: (Float) -> Unit) = Delivered("x")
+                override suspend fun deliver(file: java.io.File, name: String, mime: String, target: ExportTarget, item: SeriesItem, replace: Boolean, progress: (Float) -> Unit) = Delivered("x")
                 override fun lplOffer(item: SeriesItem?) = offer
             }
             exports.set { it.copy(target = ExportTarget.LPL, quality = 80) }

@@ -3000,6 +3000,14 @@ class DarkroomController(
     /** What [withExportSessions] gives its block: an export of one photo of the series on a session of its own. */
     interface ExportSession {
         suspend fun export(item: SeriesItem, path: String, options: app.dtandroid.engine.api.ExportOptions, onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit)
+
+        /**
+         * X1: open [item], give its image info (null when it cannot be read) to [path], which returns where to write, or
+         * null to leave the photo out ("on conflict"); then export there. False when the photo was left out.
+         */
+        suspend fun exportAs(item: SeriesItem, options: app.dtandroid.engine.api.ExportOptions,
+                             path: suspend (app.dtandroid.engine.api.ImageInfo?) -> String?,
+                             onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit): Boolean
     }
 
     /**
@@ -3013,6 +3021,10 @@ class DarkroomController(
     suspend fun <T> withExportSessions(block: suspend (ExportSession) -> T): T = withPhotoClosed("exporting the series…") {
         block(object : ExportSession {
             override suspend fun export(item: SeriesItem, path: String, options: app.dtandroid.engine.api.ExportOptions, onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit) =
+                exportSessionLocked(item, { path }, options, onProgress).let { }
+            override suspend fun exportAs(item: SeriesItem, options: app.dtandroid.engine.api.ExportOptions,
+                                          path: suspend (app.dtandroid.engine.api.ImageInfo?) -> String?,
+                                          onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit): Boolean =
                 exportSessionLocked(item, path, options, onProgress)
         })
     }
@@ -3052,15 +3064,17 @@ class DarkroomController(
     }
 
     private suspend fun exportSessionLocked(
-        item: SeriesItem, path: String, options: app.dtandroid.engine.api.ExportOptions,
+        item: SeriesItem, path: suspend (app.dtandroid.engine.api.ImageInfo?) -> String?, options: app.dtandroid.engine.api.ExportOptions,
         onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit,
-    ) {
+    ): Boolean {
         val xmp = item.xmpPath.takeIf { File(it).isFile }
         val stamp = stampOf(item.rawPath)
         openOrRemember(engine, item.rawPath, xmp, stamp)
         try {
             if (pictureOrClose(engine, item.rawPath, stamp) == null) noPicture()
-            engine.export(path, options, onProgress)
+            val to = path(runCatching { engine.imageInfo() }.getOrNull()) ?: return false
+            engine.export(to, options, onProgress)
+            return true
         } finally {
             runCatching { engine.close() }
         }

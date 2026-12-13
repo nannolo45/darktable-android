@@ -47,7 +47,10 @@ private class FileRow(val icon: DtIcon, val label: String, val value: String?, v
 
 /** Brief P8b section 5: the export screen's settings in a few words ("JPEG · 2048", "PNG · original"). */
 internal fun exportSummary(e: ExportSettings): String =
-    e.format.json.uppercase() + " · " + if (e.size.longEdge > 0) "${e.size.longEdge}" else AppText.t("original")
+    e.format.json.uppercase() + " · " + when (val q = e.size) {
+        null -> e.sizeLabel  // X1: pixels, percent or print size
+        else -> if (q.longEdge > 0) "${q.longEdge}" else AppText.t("original")
+    }
 
 /**
  * Brief P8b section 5, mockup "B · split by meaning": in l1 the top bar's ⋮ is the **file** menu (what is done with

@@ -1373,6 +1373,8 @@ class FakeEngine(
             var scale = 1.0
             if (options.maxWidth > 0) scale = min(scale, options.maxWidth.toDouble() / fw)
             if (options.maxHeight > 0) scale = min(scale, options.maxHeight.toDouble() / fh)
+            // X1: "by scale" replaces the size limits (imageio.c); above 1 only with upscaling
+            options.scale?.let { f -> scale = if (options.upscale) f else min(f, 1.0) }
             val (w, h) = r.processedSize(o, scale)
             val img = render(s, r, 0, 0, w, h, scale, o, 0)
             onProgress(ExportProgress(ExportStep.WRITING, modules, modules, 0.9))
