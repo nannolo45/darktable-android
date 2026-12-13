@@ -240,6 +240,43 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Brief X5: exported .dtstyle and .dtpreset files: one file through Android's save dialog, several into a folder
+     * picked with Android's folder picker (desktop asks for a folder too). No storage permission is needed.
+     */
+    private var pendingExport: List<Pair<String, ByteArray>> = emptyList()
+
+    private val saveOneExport = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val f = pendingExport.firstOrNull()
+        pendingExport = emptyList()
+        if (uri == null || f == null) return@registerForActivityResult
+        val ok = runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(f.second) } }.isSuccess
+        vm.controller.stylesPresets.setNote(if (ok) AppText.get(R.string.act_exported, displayName(uri)) else AppText.t("the file could not be written"))
+    }
+
+    private val saveExportsToFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val files = pendingExport
+        pendingExport = emptyList()
+        if (uri == null || files.isEmpty()) return@registerForActivityResult
+        val written = runCatching {
+            val dir = android.provider.DocumentsContract.buildDocumentUriUsingTree(uri, android.provider.DocumentsContract.getTreeDocumentId(uri))
+            files.count { (name, bytes) ->
+                runCatching {
+                    val doc = android.provider.DocumentsContract.createDocument(contentResolver, dir, "application/octet-stream", name)!!
+                    contentResolver.openOutputStream(doc, "wt")!!.use { it.write(bytes) }
+                }.isSuccess
+            }
+        }.getOrDefault(0)
+        vm.controller.stylesPresets.setNote(AppText.get(app.dtandroid.darkroom.R.string.x5_files_written, written, files.size))
+    }
+
+    private val exportSaver = object : app.dtandroid.darkroom.FileSaver {
+        override fun save(files: List<Pair<String, ByteArray>>) = runOnUiThread {
+            pendingExport = files
+            if (files.size == 1) saveOneExport.launch(files[0].first) else saveExportsToFolder.launch(null)
+        }
+    }
+
     /** A picked file's name and bytes; null when it cannot be read (or is larger than any style or preset file). */
     private fun readPicked(uri: Uri, max: Int = MAX_IMPORT_BYTES): Pair<String, ByteArray>? = runCatching {
         val out = java.io.ByteArrayOutputStream()
@@ -272,6 +309,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         AppHost.askNotifications = null
         AppHost.pickLuts = null
+        if (vm.controller.stylesPresets.saver === exportSaver) vm.controller.stylesPresets.saver = null
         super.onDestroy()
     }
 
@@ -305,6 +343,9 @@ class MainActivity : ComponentActivity() {
         AppHost.askNotifications = { runOnUiThread { askNotificationsOnce() } }
         // brief P6b: "Add from phone…" in lut 3D's chooser and in Settings › LUT files
         AppHost.pickLuts = { sub -> runOnUiThread { lutSubfolder = sub; importLuts.launch(arrayOf("*/*")) } }
+        // brief X5: exported styles and presets go through Android's save dialog / folder picker
+        vm.controller.stylesPresets.workDir = cacheDir
+        vm.controller.stylesPresets.saver = exportSaver
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = back()
         })

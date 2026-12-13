@@ -188,6 +188,14 @@ data class LighttableUi(
     /** brief P8a-2: darktable's styles (stored names, `a|b` shown as groups), the mode they are applied in */
     val styles: List<String> = emptyList(),
     val styleMode: String = "append",
+    /** brief X5: the styles with their content (a style's page, edit and export), desktop's "create duplicate" and "hide preview" */
+    val styleDetails: List<app.dtandroid.engine.api.Style> = emptyList(),
+    val styleDuplicate: Boolean = false,
+    val stylePreviewOn: Boolean = true,
+    /** brief X5: the style preview being made or made for a style's page */
+    val stylePreview: app.dtandroid.darkroom.StylePreview? = null,
+    /** brief X5: the answer of the last style action (saved, exported, refused) */
+    val styleNote: String? = null,
     /** a job over several photos is running (its line is [busy]): stop is offered */
     val stoppable: Boolean = false,
     /** brief P8d item 3: the photos as a list (one row each) instead of the grid */
@@ -433,6 +441,15 @@ class LighttableActions(
     /** name, and whether the style carries the photo's module order (desktop's dialog's first row, on by default) */
     val onCreateStyle: (LibraryImage, String, Boolean) -> Unit = { _, _, _ -> },
     val onImportStyles: () -> Unit = {},
+    /** brief X5: desktop's "create duplicate" and "hide preview" toggles of the styles module */
+    val onStyleDuplicate: () -> Unit = {},
+    val onStylePreviewToggle: () -> Unit = {},
+    /** brief X5: render the preview of a style on a photo (a style's page asks; nothing is changed) */
+    val onStylePreview: (String, LibraryImage) -> Unit = { _, _ -> },
+    /** brief X5: desktop's style edit dialog, export and remove */
+    val onEditStyle: (String, app.dtandroid.engine.api.StyleChanges) -> Unit = { _, _ -> },
+    val onExportStyles: (List<String>) -> Unit = {},
+    val onDeleteStyle: (String) -> Unit = {},
     val onStop: () -> Unit = {},
     val onAttachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
     val onDetachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
@@ -518,6 +535,11 @@ private sealed interface LtSheet {
     /** a new tag for [keys] (the long-press sheet's photos), else for what the right panel acts on */
     data class NewTag(val keys: Set<String>? = null) : LtSheet
     data object NewStyle : LtSheet
+    /** brief X5: a style's page (long press in the styles module), its edit dialog, export of several, remove */
+    data class StyleInfo(val name: String) : LtSheet
+    data class StyleEdit(val name: String, val duplicate: Boolean = false) : LtSheet
+    data object StyleExport : LtSheet
+    data class StyleRemove(val name: String) : LtSheet
     data object Discard : LtSheet
     data class Field(val name: String) : LtSheet
     /** brief P9h: the long-press sheet of a folder of the collections tree, its "remove?" question and its new name */
@@ -2123,12 +2145,16 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                     RightModule.STYLES -> {
                         Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
                             PanelChoice(stringResource(R.string.p10i_style_mode), Dt10n.tr(ui.styleMode), description = "style mode", onClick = a.onStyleMode)
+                            // brief X5: desktop's "create duplicate": the style goes on a new version of each photo
+                            PanelToggle(stringResource(R.string.x5_create_duplicate), ui.styleDuplicate, a.onStyleDuplicate)
                         }
                         ButtonGrid(2, listOf(
                             GridButton(stringResource(R.string.lt_create_dots), act.size == 1) { open(LtSheet.NewStyle) },
                             GridButton(stringResource(R.string.lt_import_dots)) { a.onImportStyles() },
+                            GridButton(stringResource(R.string.x5_export_dots), ui.styles.isNotEmpty()) { open(LtSheet.StyleExport) },
                         ))
-                        StyleTree(ui.styles, act.isNotEmpty()) { a.onApplyStyle(act, it) }
+                        ui.styleNote?.let { Line(it, muted = true) }
+                        StyleTree(ui.styles, act.isNotEmpty(), onInfo = { open(LtSheet.StyleInfo(it)) }) { a.onApplyStyle(act, it) }
                     }
                     // brief P8d item 4: the fields inside the panel's inset, as every other row
                     RightModule.METADATA -> Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
@@ -2238,7 +2264,7 @@ internal object StylePanelState {
  * of its own with its count, then the styles that are in no folder. A search opens every folder that has a match.
  */
 @Composable
-private fun StyleTree(names: List<String>, enabled: Boolean, onApply: (String) -> Unit) {
+private fun StyleTree(names: List<String>, enabled: Boolean, onInfo: (String) -> Unit = {}, onApply: (String) -> Unit) {
     val c = DtTheme.colors
     val st = StylePanelState
     var query by rememberSaveable { mutableStateOf("") }
@@ -2302,7 +2328,7 @@ private fun StyleTree(names: List<String>, enabled: Boolean, onApply: (String) -
                     if (g.open && inside.isNotEmpty()) {
                         Divider()
                         Column(Modifier.fillMaxWidth().background(c.panel).padding(vertical = DtTheme.space.s1)) {
-                            StyleRows(inside, enabled, st.grid, onApply, toggle)
+                            StyleRows(inside, enabled, st.grid, onApply, onInfo, toggle)
                         }
                     }
                 }
@@ -2311,13 +2337,13 @@ private fun StyleTree(names: List<String>, enabled: Boolean, onApply: (String) -
     }
     if (loose.isNotEmpty()) {
         PanelSection(stringResource(R.string.p12_loose_styles, loose.size))
-        Column(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) { StyleRows(loose, enabled, st.grid, onApply, toggle) }
+        Column(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1)) { StyleRows(loose, enabled, st.grid, onApply, onInfo, toggle) }
     }
 }
 
 /** P12: rows inside a folder card or the loose styles: sub-folders as folding rows, styles as rows or as tiles in two columns. */
 @Composable
-private fun StyleRows(rows: List<TreeRow>, enabled: Boolean, grid: Boolean, onApply: (String) -> Unit, toggle: (TreeRow.Group) -> Unit) {
+private fun StyleRows(rows: List<TreeRow>, enabled: Boolean, grid: Boolean, onApply: (String) -> Unit, onInfo: (String) -> Unit, toggle: (TreeRow.Group) -> Unit) {
     val c = DtTheme.colors
     var i = 0
     while (i < rows.size) {
@@ -2339,7 +2365,9 @@ private fun StyleRows(rows: List<TreeRow>, enabled: Boolean, grid: Boolean, onAp
                 i++
             }
             is TreeRow.Leaf -> if (!grid) {
-                Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(enabled = enabled, role = Role.Button) { onApply(r.name) }
+                // brief X5: a long press opens the style's page (content, preview, edit, export), desktop's hover
+                Row(Modifier.fillMaxWidth().height(DtTheme.sizes.row)
+                    .combinedClickable(role = Role.Button, onLongClickLabel = "style page", onLongClick = { onInfo(r.name) }) { if (enabled) onApply(r.name) }
                     .semantics { contentDescription = "apply style ${r.name}" }
                     .padding(start = inset + DtTheme.sizes.icon + DtTheme.space.s1, end = DtTheme.space.s2), verticalAlignment = Alignment.CenterVertically) {
                     DtText(r.label, DtTheme.type.label, if (enabled) c.text else c.textDisabled, middle = true)
@@ -2356,7 +2384,7 @@ private fun StyleRows(rows: List<TreeRow>, enabled: Boolean, grid: Boolean, onAp
                             val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
                             Box(Modifier.weight(1f).height(DtTheme.sizes.touch + DtTheme.space.s3).clip(shape).background(c.sliderTrack)
                                 .border(DtTheme.sizes.border, c.border, shape)
-                                .clickable(enabled = enabled, role = Role.Button) { onApply(l.name) }
+                                .combinedClickable(role = Role.Button, onLongClickLabel = "style page", onLongClick = { onInfo(l.name) }) { if (enabled) onApply(l.name) }
                                 .semantics { contentDescription = "apply style ${l.name}" }
                                 .padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
                                 DtText(l.label, DtTheme.type.small, if (enabled) c.text else c.textDisabled, maxLines = 2)
@@ -2539,6 +2567,18 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
                 }
             }
         }
+        is LtSheet.StyleInfo -> LtStyleInfoSheet(s.name, ui, a, open, close)
+        is LtSheet.StyleEdit -> ui.styleDetails.firstOrNull { it.name == s.name }?.let { st ->
+            StyleEditSheet(st, s.duplicate, ui.styleNote, maxW, { op -> app.dtandroid.schema.Dt10n.tr(op) }, onClose = { open(LtSheet.StyleInfo(s.name)) }) { ch ->
+                a.onEditStyle(s.name, ch); open(LtSheet.StyleInfo(ch.name ?: s.name))
+            }
+        }
+        LtSheet.StyleExport -> StyleExportSheet(ui.styleDetails, emptySet(), ui.styleNote, maxW, close) { names -> a.onExportStyles(names); close() }
+        is LtSheet.StyleRemove -> Sheet(stringResource(R.string.x5_remove_style_q), close, maxW) {
+            Note(stringResource(R.string.x5_remove_style_note, app.dtandroid.darkroom.DtNames.display(s.name)))
+            SheetItem(Dt10n.tr("remove"), true, destructive = true) { a.onDeleteStyle(s.name); close() }
+            SheetItem(stringResource(R.string.lt_cancel), true) { close() }
+        }
         is LtSheet.NewTag -> TextEntrySheet(stringResource(R.string.lt_new_tag), "a|b|c", "", number = false, onClose = close) { t ->
             val name = t.trim()
             val targets = s.keys?.let { k -> ui.rows.filter { it.key in k } } ?: ui.actOn
@@ -2628,6 +2668,48 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
         }
         is LtSheet.Field -> TextEntrySheet(fieldLabel(s.name), if (ui.metadata.containsKey(s.name) && ui.metadata[s.name] == null) "<leave unchanged>" else s.name,
             ui.metadata[s.name].orEmpty(), number = false, onClose = close) { t -> a.onMetadata(ui.actOn, s.name, t); close(); null }
+    }
+}
+
+/**
+ * Brief X5: a style's page in the lighttable (desktop shows the content and a preview on hover): name, description, its
+ * modules, the preview on the first photo acted on (made when the page opens, if "preview" is on), apply, edit, duplicate,
+ * export, remove.
+ */
+@Composable
+private fun BoxScope.LtStyleInfoSheet(name: String, ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, close: () -> Unit) {
+    val st = ui.styleDetails.firstOrNull { it.name == name }
+    val photo = ui.actOn.firstOrNull()
+    if (ui.stylePreviewOn && photo != null && st != null) androidx.compose.runtime.LaunchedEffect(name, photo.key) { a.onStylePreview(name, photo) }
+    Sheet(app.dtandroid.darkroom.DtNames.leaf(name), close, DtTheme.sizes.formMaxWidth) {
+        if (st == null) Note(stringResource(R.string.sty_no_longer)) else LtStyleInfoBody(st, name, ui, a, open, photo)
+    }
+}
+
+@Composable
+private fun LtStyleInfoBody(st: app.dtandroid.engine.api.Style, name: String, ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit,
+                            photo: LibraryImage?) {
+    val c = DtTheme.colors
+    run {
+        DtText(app.dtandroid.darkroom.DtNames.display(st.name), DtTheme.type.label, c.textMuted, maxLines = 3)
+        if (st.description.isNotEmpty()) DtText(st.description, DtTheme.type.body, c.text, Modifier.padding(top = DtTheme.space.s1), maxLines = 6)
+        SheetSection(stringResource(R.string.sty_modules_n, st.items.size))
+        for (it in st.items.sortedBy { i -> i.num }) {
+            val l = instanceLabel(it.instanceName)
+            DtText((Dt10n.tr(it.op) + if (l.isEmpty()) "" else " $l") + if (it.enabled) "" else " " + stringResource(R.string.x5_off_mark),
+                DtTheme.type.body, if (it.problem == null) c.textStrong else c.textDisabled, Modifier.padding(vertical = DtTheme.space.hair))
+        }
+        val pv = ui.stylePreview?.takeIf { it.style == name && photo != null && it.photo == photo.xmpPath }
+        if (photo != null) {
+            StylePreviewBox(pv?.image?.let { remember(it) { it.toImageBitmap() } }, ui.stylePreviewOn, busy = pv?.busy == true, note = pv?.note,
+                onToggle = a.onStylePreviewToggle)
+        } else Note(stringResource(R.string.x5_preview_no_photo))
+        ui.styleNote?.let { Note(it) }
+        SheetItem(stringResource(R.string.x5_apply_n, ui.actOn.size), ui.actOn.isNotEmpty() && st.usable) { a.onApplyStyle(ui.actOn, name) }
+        SheetItem(stringResource(R.string.x5_edit_dots), st.usable) { open(LtSheet.StyleEdit(name)) }
+        SheetItem(stringResource(R.string.x5_duplicate_dots), st.usable) { open(LtSheet.StyleEdit(name, duplicate = true)) }
+        SheetItem(stringResource(R.string.x5_export_dots), true) { a.onExportStyles(listOf(name)) }
+        if (!app.dtandroid.darkroom.DtNames.shipped(name)) SheetItem(Dt10n.tr("remove"), true, destructive = true) { open(LtSheet.StyleRemove(name)) }
     }
 }
 

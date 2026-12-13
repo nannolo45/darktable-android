@@ -192,6 +192,11 @@ object NativeBridge {
     // INSTANCE_MOVE_TARGETS (s1 op, n1 priority)
     const val INSTANCE_MOVE_TO = 21
     const val INSTANCE_MOVE_TARGETS = 22
+    // brief X5: STYLES_EXPORT (s1 JSON array of names, s2 dir, n2 overwrite); STYLE_UPDATE (s1 name, s2 changes JSON);
+    // PRESET_UPDATE (s1 op, s2 name, s3 changes JSON)
+    const val STYLES_EXPORT = 23
+    const val STYLE_UPDATE = 24
+    const val PRESET_UPDATE = 25
     @JvmStatic external fun p1b(what: Int, s1: String?, s2: String?, s3: String?, n1: Int, n2: Int, status: IntArray): String?
 
     // P1b part 2 (engine-api.md section 6): renders with options (JSON, null = none)

@@ -751,6 +751,19 @@ int dtb_preset_delete(const char *op, const char *name);
 int dtb_preset_import(const char *path, int overwrite, char **json);
 /* Write <dir>/<name>.dtpreset as desktop does -> { "path" }. */
 int dtb_preset_export(const char *op, const char *name, const char *dir, char **json);
+/* Brief X5: desktop's "edit preset" dialog (gui/presets.c
+ * _edit_preset_response) on every version of a user preset; members as
+ * dtb_presets_list gives them, each optional: { "description", "autoapply",
+ * "filter", "match": { "model", "maker", "lens" (SQL LIKE patterns, "%" any;
+ * "" = "%"), "iso", "exposure", "aperture", "focal_length": [min, max |
+ * null = no limit], "format": [ "raw", "ldr", "hdr", "monochrome", "color" ]
+ * (the dialog's five buttons; "matrix" is kept as stored) } }. darktable
+ * itself honours them: "autoapply" presets whose match fits are applied when
+ * a photo without an edit is opened (develop.c _dev_auto_apply_presets);
+ * "filter" decides "fits" in dtb_presets_list. Built-in preset: DTB_E_ARG;
+ * none of that name: DTB_E_NOT_FOUND; a bad value: DTB_E_ARG, nothing
+ * changed. */
+int dtb_preset_update(const char *op, const char *name, const char *changes_json);
 
 /* ---------------------------------------------------------------------- */
 /* 5.3 styles (P1b)                                                        */
@@ -777,6 +790,30 @@ int dtb_style_delete(const char *name);
  * change the edit. */
 int dtb_style_create(const char *name, const char *description, const char *items_json, int overwrite,
                      int module_order);
+
+/* Brief X5: desktop's styles module "export...": each style of names_json (a
+ * JSON array of style names) written as <dir>/<name>.dtstyle by darktable's
+ * own writer (dt_styles_save_to_file; / < > : " \ | * ? [ ] in the name
+ * become _). No session needed. ->
+ * { "written": [ { "name", "path" } ],
+ *   "refused": [ { "name", "reason": "not_found" | "exists" | "io" } ] }
+ * "exists": that file is in dir and overwrite == 0 (it is left as it is). */
+int dtb_styles_export(const char *names_json, const char *dir, int overwrite, char **json);
+/* Brief X5: desktop's style edit dialog (gui/styles_dialog.c). changes_json,
+ * every member optional:
+ * { "name": new name, "description",
+ *   "items": [ style item nums to keep ] (absent = all; dtb_styles_list's
+ *     "num"),
+ *   "module_order": bool: the style carries a module order (its own when it
+ *     has one, else the open image's, else darktable's default); absent =
+ *     unchanged,
+ *   "duplicate": bool: desktop's "create duplicate" box: a new style "name"
+ *     is made of the kept items (dt_styles_create_from_style) and the style
+ *     itself is not changed }
+ * No session needed. Refused, nothing changed: DTB_E_NOT_FOUND (no style),
+ * DTB_E_ARG (no item kept, a num the style lacks, a new name that exists,
+ * a duplicate without a new name, a value of the wrong type). */
+int dtb_style_update(const char *name, const char *changes_json);
 
 /* ---------------------------------------------------------------------- */
 /* R11 styles and presets shared through LightPhotoLibrary (P3l, PLAN.md  */

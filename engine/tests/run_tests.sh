@@ -610,6 +610,9 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
   if want C70; then drv C70 x2lighttable "X2 lighttable actions: flip items and size, load sidecar, monochrome through the XMP tag, geo, version name, details, metadata preferences, RAW unchanged"; fi
   # brief X4: the tag dictionary's category, private and synonyms in data.tags, honoured by darktable's export
   if want C72; then drv C72 x4tags "X4 tag properties: refusals, set and read back, export honours category / private / synonyms with the metadata flags, cleared, RAW unchanged"; fi
+  # brief X5: styles and presets as desktop's dialogs change them
+  if want C74; then drv C74 x5styles "X5 styles: export to .dtstyle (desktop's file, refusals, overwrite, import round trip), edit (rename keeps the module order, description, items, order off/on), duplicate, refusals change nothing"; fi
+  if want C75; then drv C75 x5presets "X5 presets: edit preset fields read back, fits follows the filter, refusals, auto-apply on a photo without an edit (on, off, other camera)"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops

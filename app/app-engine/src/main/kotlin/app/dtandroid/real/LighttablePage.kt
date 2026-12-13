@@ -176,6 +176,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         stoppable = false,
         jobs = jobs,
         styles = sp.styles.orEmpty().map { it.name }, styleMode = sp.prefs.mode.json,
+        // brief X5: styles with their content, create duplicate, preview
+        styleDetails = sp.styles.orEmpty(), styleDuplicate = sp.prefs.duplicate, stylePreviewOn = sp.prefs.preview,
+        stylePreview = sp.preview, styleNote = sp.note,
         attachedTags = tags, tagSuggestions = recentTags, metadata = metadata,
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
         listView = st.listView, lpl = lplLine, selectHint = !st.hintSeen,
@@ -331,7 +334,21 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onSelectivePaste = { list -> scope.launch { vm.controller.copyPaste.openPasteSheetFor(list.map { AppLibrary.item(it) }) } },
         onDiscardHistory = { list -> vm.controller.lighttableBatch.discard(list.map { AppLibrary.item(it) }) { AppLibrary.afterBatch(list) } },
         onCompressHistory = { list -> vm.controller.lighttableBatch.compress(list.map { AppLibrary.item(it) }) { AppLibrary.afterBatch(list) } },
-        onApplyStyle = { list, name -> vm.controller.lighttableBatch.applyStyle(list.map { AppLibrary.item(it) }, name, sp.prefs.mode) { AppLibrary.afterBatch(list) } },
+        onApplyStyle = { list, name ->
+            // brief X5: desktop's "create duplicate": the style goes on a new version of each photo, the photo stays as it is
+            if (sp.prefs.duplicate) scope.launch {
+                message = AppText.get(app.dtandroid.darkroom.R.string.x5_duplicating)
+                val (made, problem) = AppLibrary.duplicateVersions(list)
+                message = problem
+                if (made.isNotEmpty()) vm.controller.lighttableBatch.applyStyle(made, name, sp.prefs.mode) { AppLibrary.afterBatch(list) }
+            } else vm.controller.lighttableBatch.applyStyle(list.map { AppLibrary.item(it) }, name, sp.prefs.mode) { AppLibrary.afterBatch(list) }
+        },
+        onStyleDuplicate = { vm.controller.stylesPresets.setDuplicate(!sp.prefs.duplicate) },
+        onStylePreviewToggle = { vm.controller.stylesPresets.setPreview(!sp.prefs.preview) },
+        onStylePreview = { name, r -> scope.launch { vm.controller.stylesPresets.previewOn(AppLibrary.item(r), name) } },
+        onEditStyle = { name, changes -> scope.launch { vm.controller.stylesPresets.editStyle(name, changes) } },
+        onExportStyles = { names -> scope.launch { vm.controller.stylesPresets.exportStyles(names) } },
+        onDeleteStyle = { name -> scope.launch { vm.controller.stylesPresets.deleteStyle(name) } },
         onStyleMode = { vm.controller.stylesPresets.setMode(if (sp.prefs.mode == app.dtandroid.engine.api.StyleMode.APPEND) app.dtandroid.engine.api.StyleMode.OVERWRITE else app.dtandroid.engine.api.StyleMode.APPEND) },
         onCreateStyle = { r, name, order -> run("create style") { AppLibrary.createStyle(r, name, order) } },
         onImportStyles = onImportStyles,
