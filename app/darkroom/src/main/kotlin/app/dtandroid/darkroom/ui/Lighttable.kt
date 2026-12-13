@@ -5,6 +5,7 @@ import app.dtandroid.schema.Dt10n
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.dtandroid.darkroom.AppText
+import app.dtandroid.darkroom.TourAnchor
 import app.dtandroid.darkroom.ProvideAppText
 import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
@@ -634,7 +635,7 @@ fun LighttableScreen(
             else ui.lplStrip?.let { ActivityStrip(it, a) }
             ui.arrivedBanner?.let { ArrivedBanner(it, a) }
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
+                if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel).tourAnchor(TourAnchor.LT_LEFT)) {
                     LeftPanel(ui, a, fromPanel)
                 }
                 // brief P8j item 1: drag to select on the box (it stays while the grid or the list is made again), before
@@ -648,7 +649,7 @@ fun LighttableScreen(
                     if (ui.listView) PhotoRows(ui, a, listState, thumbnail, quick, reorder.value) else Grid(ui, a, gridState, thumbnail, quick, reorder.value)
                     if (perRow && !ui.listView) PerRowPopup(ui, a) { perRow = false }
                 }
-                if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
+                if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel).tourAnchor(TourAnchor.LT_RIGHT)) {
                     RightPanel(ui, a, { sheet = it }) { pendingDelete = it; sheet = LtSheet.Confirm }
                 }
             }
@@ -700,13 +701,13 @@ private fun Header(ui: LighttableUi, a: LighttableActions, wide: Boolean, drawer
         // P9g (owner, as LightPhotoLibrary): every selection command is in the bottom bar (ActionBar: ✕, the count and the
         // actions); the header stays as it is while photos are selected
         run {
-            if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) })
+            if (!wide) DtIconButton(DtIcon.Collections, "left panel", if (ui.leftOpen) c.accent else c.text, { a.onLeft(!ui.leftOpen) }, Modifier.tourAnchor(TourAnchor.LT_LEFT))
             // brief P8d item 10: the current view in the accent (the shared tab mark)
             // owner, 10 Dec 2026: the words stay put when switching: the darkroom's header has the same widths around them
-            DtViewSwitch(darkroom = false, onLighttable = {}, onDarkroom = a.onDarkroom, Modifier.weight(1f), darkroomEnabled = ui.canDarkroom)
-            DtIconButton(DtIcon.Settings, "settings", c.text, a.onSettings)
+            DtViewSwitch(darkroom = false, onLighttable = {}, onDarkroom = a.onDarkroom, Modifier.weight(1f).tourAnchor(TourAnchor.LT_SWITCH), darkroomEnabled = ui.canDarkroom)
+            DtIconButton(DtIcon.Settings, "settings", c.text, a.onSettings, Modifier.tourAnchor(TourAnchor.LT_SETTINGS))
         }
-        if (!wide) DtIconButton(DtIcon.ImageInfo, "right panel", if (ui.rightOpen) c.accent else c.text, { a.onRight(!ui.rightOpen) })
+        if (!wide) DtIconButton(DtIcon.ImageInfo, "right panel", if (ui.rightOpen) c.accent else c.text, { a.onRight(!ui.rightOpen) }, Modifier.tourAnchor(TourAnchor.LT_RIGHT))
     }
 }
 
@@ -942,7 +943,7 @@ private fun BottomBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
     // P9g: a photo selected by a single tap shows the actions at once (not only in multi-select)
     if (ui.selection.isNotEmpty()) { ActionBar(ui, a, open, confirmDelete); return }
     val c = DtTheme.colors
-    Column(Modifier.fillMaxWidth().semantics { contentDescription = "lighttable bottom bar" }) {
+    Column(Modifier.fillMaxWidth().tourAnchor(TourAnchor.LT_BAR).semantics { contentDescription = "lighttable bottom bar" }) {
         Divider()
         WordFitText(lighttableSummary(ui.rows.size, ui.inCollection, ui.selection.size, ui.filters, ui.sort), DtTheme.type.small, c.textMuted,
             Modifier.fillMaxWidth().padding(start = DtTheme.space.page, end = DtTheme.space.page, top = DtTheme.space.s1)
@@ -971,7 +972,7 @@ private fun ActionBar(ui: LighttableUi, a: LighttableActions, open: (LtSheet) ->
     val chosen = ui.rows.filter { it.key in ui.selection }
     val c = DtTheme.colors
     val n = ui.selection.size
-    Column(Modifier.fillMaxWidth().semantics { contentDescription = "selection action bar" }) {
+    Column(Modifier.fillMaxWidth().tourAnchor(TourAnchor.LT_SELECTION).semantics { contentDescription = "selection action bar" }) {
         Divider()
         // P9g: the count where the summary line is (the header no longer changes while photos are selected)
         DtText(pluralStringResource(R.plurals.lt_n_selected, n, n), DtTheme.type.small, c.textStrong,
@@ -1044,8 +1045,9 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
         horizontalArrangement = Arrangement.spacedBy(DtTheme.sizes.thumbGap),
         verticalArrangement = Arrangement.spacedBy(DtTheme.sizes.thumbGap),
     ) {
-        itemsIndexed(ui.rows, key = { _, r -> r.key }) { _, r ->
-            ReorderMark(r.key, reorder) { Cell(r, ui, a, thumbnail, quick) }
+        itemsIndexed(ui.rows, key = { _, r -> r.key }) { i, r ->
+            // brief P13a: the tour's "photos" stop points at the first tile
+            ReorderMark(r.key, reorder) { Cell(r, ui, a, thumbnail, quick, first = i == 0) }
         }
         // brief P8h item 2: photos still arriving from LightPhotoLibrary
         itemsIndexed(ui.arriving, key = { i, t -> "arriving#$i#${t.label}" }) { _, t -> ArrivingCell(t) }
@@ -1265,11 +1267,11 @@ private fun Badge(text: String, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun Cell(r: LibraryImage, ui: LighttableUi, a: LighttableActions, thumbnail: @Composable (LibraryImage, Modifier) -> Unit,
-                 quick: (LibraryImage) -> Unit) {
+                 quick: (LibraryImage) -> Unit, first: Boolean = false) {
     val c = DtTheme.colors
     val selected = r.key in ui.selection
     Column(
-        Modifier.fillMaxWidth().aspectRatio(1f).background(groundOf(r, ui, c.thumbCell))
+        (if (first) Modifier.tourAnchor(TourAnchor.LT_PHOTO) else Modifier).fillMaxWidth().aspectRatio(1f).background(groundOf(r, ui, c.thumbCell))
             .photoClicks(r, ui, a, quick).selectionRim(selected).padding(DtTheme.sizes.thumbGap),
     ) {
         if (ui.showOverlays) Badges(r, ui, Modifier.fillMaxWidth().height(DtTheme.sizes.cellOverlay))
@@ -1335,7 +1337,8 @@ private fun PhotoRows(ui: LighttableUi, a: LighttableActions, state: LazyListSta
         items(ui.rows, key = { it.key }) { r -> ReorderMark(r.key, reorder) { Column {
             val selected = r.key in ui.selection
             Row(
-                Modifier.fillMaxWidth().height(DtTheme.sizes.listRow).background(groundOf(r, ui, c.bg))
+                (if (r.key == ui.rows.firstOrNull()?.key) Modifier.tourAnchor(TourAnchor.LT_PHOTO) else Modifier)
+                    .fillMaxWidth().height(DtTheme.sizes.listRow).background(groundOf(r, ui, c.bg))
                     .photoClicks(r, ui, a, quick).selectionRim(selected).padding(horizontal = DtTheme.space.page),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
             ) {

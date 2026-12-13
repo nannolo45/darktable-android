@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import app.dtandroid.darkroom.TourAnchor
 import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.BottomView
 import app.dtandroid.darkroom.DarkroomController
@@ -127,8 +128,8 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
         }, Orientation.Vertical)
         Column(Modifier.fillMaxSize()) {
             PhoneTopBar(controller, s, onBack, onDone, menu)
-            PhotoView(controller, s, DtTheme.space.s2, twoFingerUndo = true, Modifier.fillMaxWidth().height(shown.coerceIn(minH, maxH)))
-            Box(split.semantics { contentDescription = "drag up or down to resize the photo" }) { InfoLine(s, controller.showPickedValues) }
+            PhotoView(controller, s, DtTheme.space.s2, twoFingerUndo = true, Modifier.fillMaxWidth().height(shown.coerceIn(minH, maxH)).tourAnchor(TourAnchor.DR_PHOTO))
+            Box(split.tourAnchor(TourAnchor.DR_SPLIT).semantics { contentDescription = "drag up or down to resize the photo" }) { InfoLine(s, controller.showPickedValues) }
             // brief P3a deliverable 4: rotation and straighten while the crop tool is open
             CropRotationRow(controller, s)
             LastEditLine(s)
@@ -180,7 +181,7 @@ private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack
             // owner, 10 Dec 2026: the switch's words must not move between the views: the same widths around it as the
             // lighttable's header (left panel icon | switch | settings, right panel icons)
             Spacer(Modifier.width(DtTheme.sizes.button))
-            ViewSwitch(onDone, Modifier.weight(1f))
+            ViewSwitch(onDone, Modifier.weight(1f).tourAnchor(TourAnchor.DR_LEAVE))
             Spacer(Modifier.width(DtTheme.sizes.button))
             if (menu) MoreButton(controller) else Spacer(Modifier.width(DtTheme.sizes.button))
         }
@@ -217,7 +218,7 @@ private fun ViewSwitch(onLighttable: () -> Unit, modifier: Modifier = Modifier) 
 /** Brief P2f: the photo menu behind an icon, so the title keeps its room. */
 @Composable
 private fun MoreButton(controller: DarkroomController) {
-    DtIconButton(DtIcon.More, "more", DtTheme.colors.text, { controller.setOverlay(Overlay.HostMenu) }, iconSize = DtTheme.sizes.iconLarge)
+    DtIconButton(DtIcon.More, "more", DtTheme.colors.text, { controller.setOverlay(Overlay.HostMenu) }, Modifier.tourAnchor(TourAnchor.DR_MENU), iconSize = DtTheme.sizes.iconLarge)
 }
 
 private const val HALF_TURN = 180f
@@ -236,7 +237,7 @@ private fun OriginalShown(controller: DarkroomController, s: DarkroomState, comp
 
 @Composable
 private fun BottomTabs(controller: DarkroomController, s: DarkroomState) {
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().tourAnchor(TourAnchor.DR_TABS)) {
         Divider()
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.bottomTabs)) {
             for ((v, label) in listOf(BottomView.MODULES to "modules", BottomView.MASKS to "masks", BottomView.HISTORY to "history · ${s.history.end}")) {
@@ -311,7 +312,7 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
             // brief P3d: the left panel holds the history and, in a second tab, the masks; the tool panel while drawing
             val ms by controller.masks.state.collectAsState()
             val draw = ms.draw
-            Column(Modifier.width(DtTheme.sizes.tabletLeftPanel).fillMaxHeight()) {
+            Column(Modifier.width(DtTheme.sizes.tabletLeftPanel).fillMaxHeight().tourAnchor(TourAnchor.DR_TABLET_LEFT)) {
                 if (draw != null) DrawPanel(controller, s, draw, Modifier.weight(1f))
                 else {
                     val masksShown = s.view == BottomView.MASKS
@@ -334,7 +335,7 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
             VerticalDivider(Modifier.fillMaxHeight())
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Notices(s)
-                PhotoView(controller, s, DtTheme.space.s4, twoFingerUndo = false, Modifier.weight(1f).fillMaxWidth())
+                PhotoView(controller, s, DtTheme.space.s4, twoFingerUndo = false, Modifier.weight(1f).fillMaxWidth().tourAnchor(TourAnchor.DR_PHOTO))
                 CropRotationRow(controller, s) // brief P3a deliverable 4
                 if (pickerLine(s, controller.showPickedValues)) InfoLine(s, controller.showPickedValues) // brief P3c deliverable 4: the picked values under the photo
                 if (s.filmstrip) Filmstrip(controller, s, DtTheme.sizes.filmstripTablet, DtTheme.sizes.thumbTabletWidth, DtTheme.sizes.thumbTabletHeight, centered = true)
@@ -366,7 +367,7 @@ private fun TabletTopBar(controller: DarkroomController, s: DarkroomState, onBac
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
     ) {
-        ViewSwitch(onDone) // owner, 9 Dec 2026: the view switch replaces the back arrow and "done"
+        ViewSwitch(onDone, Modifier.tourAnchor(TourAnchor.DR_LEAVE)) // owner, 9 Dec 2026: the view switch replaces the back arrow and "done"
         Row(
             Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,

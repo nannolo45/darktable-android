@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import app.dtandroid.schema.Dt10n
+import app.dtandroid.darkroom.TourAnchor
+import app.dtandroid.darkroom.ui.tourAnchor
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.GroupTab
@@ -106,7 +108,7 @@ internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live
 @Composable
 private fun ModulesHeader(controller: DarkroomController, s: DarkroomState, view: L1ModulesView) {
     val c = DtTheme.colors
-    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.button).padding(start = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(DtTheme.sizes.button).tourAnchor(TourAnchor.DR_LAYOUTS).padding(start = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button) { controller.setOverlay(Overlay.Layouts) }
                 .semantics { contentDescription = "module layout ${s.layoutName}" },
@@ -125,7 +127,7 @@ private fun ModulesHeader(controller: DarkroomController, s: DarkroomState, view
 private fun GroupChips(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+        Modifier.fillMaxWidth().tourAnchor(TourAnchor.DR_CHIPS).padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
         verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
     ) {
@@ -209,7 +211,8 @@ private fun ModuleTiles(controller: DarkroomController, s: DarkroomState, modifi
         verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         if (mods.isEmpty()) DtText("No module in this group.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(DtTheme.space.s3))
         for (row in mods.chunked(cols)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-            for (m in row) ModuleTile(controller, s, m, Modifier.weight(1f))
+            // brief P13a: the tour's "a module" stop points at the first tile
+            for (m in row) ModuleTile(controller, s, m, if (m === mods.first()) Modifier.weight(1f).tourAnchor(TourAnchor.DR_MODULE) else Modifier.weight(1f))
             repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
         }
         Spacer(Modifier.height(DtTheme.space.s3))
@@ -242,7 +245,7 @@ private fun ModuleTile(controller: DarkroomController, s: DarkroomState, m: Modu
 @Composable
 private fun GroupRail(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
-    Column(Modifier.width(DtTheme.l1.rail).fillMaxHeight().background(DtTheme.l1.tile).verticalScroll(rememberScrollState())) {
+    Column(Modifier.width(DtTheme.l1.rail).fillMaxHeight().tourAnchor(TourAnchor.DR_RAIL).background(DtTheme.l1.tile).verticalScroll(rememberScrollState())) {
         for (sec in L1Model.chips(s)) {
             val sel = sec.tab == s.group
             Column(
@@ -269,7 +272,8 @@ private fun ModuleRows(controller: DarkroomController, s: DarkroomState, modifie
         for (m in mods) {
             val on = m.enabled
             Row(
-                Modifier.fillMaxWidth().height(DtTheme.sizes.touchLarge).moduleTouch(controller, s, m).padding(end = DtTheme.space.s2),
+                (if (m === mods.first()) Modifier.tourAnchor(TourAnchor.DR_MODULE) else Modifier)
+                    .fillMaxWidth().height(DtTheme.sizes.touchLarge).moduleTouch(controller, s, m).padding(end = DtTheme.space.s2),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
             ) {

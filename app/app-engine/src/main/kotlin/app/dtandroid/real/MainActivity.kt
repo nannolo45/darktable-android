@@ -407,6 +407,8 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f).fillMaxWidth()
                     .then(if (jobsLine) androidx.compose.ui.Modifier.consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.statusBars)
                         else androidx.compose.ui.Modifier)) {
+                // brief P13a part B: the guided tours, over the lighttable and the darkroom
+                TourLayer(vm, screen, ready != null) {
                 when {
                     screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { if (ready == null) vm.show(Screen.GRID) else vm.show(Screen.SETTINGS) })
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
@@ -432,11 +434,14 @@ class MainActivity : ComponentActivity() {
                     TagDictionaryHostPage(onImport = { pickTagFile.launch(arrayOf("text/*", "*/*")) }, onExport = { saveTagFile.launch(AppTags.exportName()) })
                 }
                 }
+                }
             }
         }
     }
 
     private fun back() {
+        // brief P13a part B: while a tour shows, back is one stop back (on the first stop: the tour is skipped)
+        if (vm.tour.back()) return
         // brief X4: the tag dictionary page closes first
         if (AppTags.isOpen && (vm.screen.value == Screen.GRID || vm.screen.value == Screen.DARKROOM)) { AppTags.close(); return }
         when (vm.screen.value) {

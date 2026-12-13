@@ -4,6 +4,7 @@ package app.dtandroid.real
 import app.dtandroid.darkroom.ui.SettingsCategory
 import app.dtandroid.darkroom.ui.SettingsNav
 import app.dtandroid.darkroom.ui.SetupStep
+import app.dtandroid.darkroom.ui.TourState
 import androidx.compose.ui.res.stringResource
 import app.dtandroid.darkroom.AppText
 import android.app.Application
@@ -481,4 +482,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Finished or skipped (the tutorial's store was written by the setup's actions): the lighttable opens. */
     fun endFirstRun() = openGrid()
+
+    /** Brief P13a part B: the guided tour that runs over the lighttable or the darkroom, if any ([TourLayer]). */
+    val tour = TourState()
 }
