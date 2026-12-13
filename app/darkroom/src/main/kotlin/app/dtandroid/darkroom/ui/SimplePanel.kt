@@ -39,6 +39,7 @@ import app.dtandroid.darkroom.InstanceKey
 import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.SIMPLE_KEY
 import app.dtandroid.darkroom.key
+import app.dtandroid.darkroom.ShapeType
 import app.dtandroid.darkroom.simple.GradingRange
 import app.dtandroid.darkroom.simple.MixerColour
 import app.dtandroid.darkroom.simple.SimpleGroup
@@ -73,6 +74,7 @@ fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<
     val shown = SimpleLayouts.shown(layout, inp)
     val sel = s.simpleGroup.takeIf { it in shown } ?: shown.firstOrNull() ?: 0
     Column(modifier) {
+        SimpleMaskRow(controller, s, inp, split)
         if (!strip) SimpleTabRow(controller, layout, shown, sel, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
         SimpleNameRow(controller, s, layout, split)
         val group = layout.groups.getOrNull(sel)
@@ -125,6 +127,44 @@ private fun GroupWithDot(g: SimpleLayoutGroup, inp: SimpleInput, col: Color) {
     }
 }
 
+/**
+ * Owner, 13 Dec 2026 (mockup M2): where the sliders work: chips for the whole photo and each mask, "+ mask" with its
+ * kinds, and for a mask "edit mask" (the masks tab on the shapes) and "delete".
+ */
+@Composable
+private fun SimpleMaskRow(controller: DarkroomController, s: DarkroomState, inp: SimpleInput, split: Modifier) {
+    val c = DtTheme.colors
+    val names = controller.simpleMasks(s)
+    Column(split.fillMaxWidth().background(c.header)) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.s2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DtTab(AppText.t("whole photo"), inp.scope == null, { controller.selectSimpleScope(null) })
+            for (n in names) DtTab(n, inp.scope == n, { controller.selectSimpleScope(n) })
+            DtTab("+ " + AppText.t("mask"), s.simpleNewMask, { controller.toggleSimpleNewMask() }, enabled = !s.readOnly)
+        }
+        if (s.simpleNewMask) Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1),
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+        ) {
+            DtTextButton(AppText.t("brush"), { controller.launch { simpleNewMask(ShapeType.BRUSH) } }, compact = true)
+            DtTextButton(AppText.t("linear gradient"), { controller.launch { simpleNewMask(ShapeType.GRADIENT) } }, compact = true)
+            DtTextButton(AppText.t("radial gradient"), { controller.launch { simpleNewMask(ShapeType.ELLIPSE) } }, compact = true)
+            if (controller.masks.objectAvailable()) DtTextButton(AppText.t("object"), { controller.launch { simpleNewMask(null) } }, compact = true)
+        }
+        val scope = inp.scope
+        if (scope != null) Row(
+            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DtText(AppText.t("only inside the mask") + " · " + scope, DtTheme.type.small, c.textMuted, Modifier.weight(1f), maxLines = 1)
+            DtTextButton(AppText.t("edit mask"), { controller.launch { simpleEditMask() } }, compact = true)
+            DtTextButton(AppText.t("delete"), { controller.launch { simpleDeleteMask() } }, compact = true, enabled = !s.readOnly, destructive = true)
+        }
+    }
+}
+
 /** "simplified ▾": the module layouts menu, where the module layout's name is in the workspace. */
 @Composable
 private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, layout: SimpleLayout, split: Modifier) {
@@ -173,11 +213,12 @@ private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, g
 @Composable
 private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, inp: SimpleInput, live: Map<Pair<InstanceKey, Int>, Double>) {
     val c = DtTheme.colors
-    val v = sl.read(inp)
+    // inside a mask a module not made yet reads its defaults switched off: that is the mask's neutral, not "off"
+    val v = sl.read(inp).let { if (inp.scope != null && it.state == SimpleState.OFF) it.copy(state = SimpleState.EXACT, note = null) else it }
     val shown = live[SIMPLE_KEY to sl.id] ?: v.value
     SliderControl(
         label = AppText.t(sl.label),
-        slider = controlOf(sl),
+        slider = controlOf(sl, sl.neutralIn(inp)),
         value = shown,
         enabled = v.state != SimpleState.LOCKED,
         onDrag = { controller.simpleDrag(sl, it) },
@@ -201,9 +242,9 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
 }
 
 /** The simplified slider as a darktable slider description, so it is drawn and formatted as every other slider. */
-private fun controlOf(sl: SimpleSlider): Control.Slider = Control.Slider(
+private fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.Slider = Control.Slider(
     id = sl.id, label = sl.label, tooltip = null, hiddenByDefault = false, binding = Binding.None,
-    softMin = sl.softMin, softMax = sl.softMax, hardMin = sl.softMin, hardMax = sl.softMax, default = sl.neutral,
+    softMin = sl.softMin, softMax = sl.softMax, hardMin = sl.softMin, hardMax = sl.softMax, default = neutral,
     step = if (sl.digits == 0) 1.0 else Math.pow(10.0, -sl.digits.toDouble()), digits = sl.digits, factor = 1.0, offset = 0.0,
     format = sl.unit, textDefault = null, integer = false,
 )

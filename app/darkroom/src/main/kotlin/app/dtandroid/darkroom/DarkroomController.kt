@@ -15,6 +15,7 @@ import app.dtandroid.engine.api.XmpProblemReason
 import app.dtandroid.darkroom.ui.graph.ToneEqMath
 import app.dtandroid.schema.AspectSpec
 import app.dtandroid.schema.Binding
+import app.dtandroid.darkroom.simple.SimpleMasks
 import app.dtandroid.schema.CropAspect
 import app.dtandroid.schema.CropTool
 import app.dtandroid.schema.Computed
@@ -443,7 +444,7 @@ class DarkroomController(
         _state.update {
             it.copy(index = index, loading = true, toneEqCursor = null, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(),
                 expanded = null, alsoOpen = emptySet(), overlay = null, message = null, readOnlyReason = null, info = null, syncStep = null, syncProgress = null, lastEdit = null,
-                cropTool = null, picker = null, showMask = null, moduleView = null, maskModes = emptyMap())
+                cropTool = null, picker = null, showMask = null, moduleView = null, maskModes = emptyMap(), simpleScope = null, simpleNewMask = false)
         }
         masksOrNull?.reset() // brief P3d: another photo: no drawing, no sheet, no module chosen
         retouchOrNull?.reset() // brief P3m: the same for retouch's tools
@@ -508,7 +509,7 @@ class DarkroomController(
             _state.update {
                 it.copy(info = null, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(), modules = emptyList(),
                     expanded = null, alsoOpen = emptySet(), overlay = null, readOnlyReason = null, loading = false, placeholder = null, working = null, workingProgress = null,
-                    cropTool = null, picker = null, showMask = null, moduleView = null, maskModes = emptyMap())
+                    cropTool = null, picker = null, showMask = null, moduleView = null, maskModes = emptyMap(), simpleScope = null, simpleNewMask = false)
             }
             masksOrNull?.reset()
             retouchOrNull?.reset()
@@ -2802,8 +2803,72 @@ class DarkroomController(
     // ------------------------------------------------------------------ simplified mode (owner, 13 Dec 2026)
 
     /** The state the simplified sliders read, from [s]. */
-    fun simpleInput(s: DarkroomState): app.dtandroid.darkroom.simple.SimpleInput =
-        app.dtandroid.darkroom.simple.SimpleInput(s.modules, s.actionValues, s.maskModes, s.simpleColour, s.simpleRange)
+    fun simpleInput(s: DarkroomState): app.dtandroid.darkroom.simple.SimpleInput {
+        val scope = s.simpleScope?.takeIf { it in SimpleMasks.names(s.modules, s.maskModes) }
+            ?: return app.dtandroid.darkroom.simple.SimpleInput(s.modules, s.actionValues, s.maskModes, s.simpleColour, s.simpleRange)
+        return app.dtandroid.darkroom.simple.SimpleInput(SimpleMasks.scoped(s.modules, scope, ::defaultParams), s.actionValues, s.maskModes,
+            s.simpleColour, s.simpleRange, scope = scope)
+    }
+
+    /** A module's parameters at darktable's introspection defaults (a stand-in instance inside a simplified mask). */
+    private fun defaultParams(op: String): JsonObject =
+        JsonObject(schema.modules[op]?.params?.mapNotNull { (n, f) -> f.default?.let { n to it } }?.toMap() ?: emptyMap())
+
+    // ------------------------------------------------------------------ simplified masks (owner, 13 Dec 2026; mockup M2)
+
+    /** The masks of the edit, as the chips above the sliders show them. */
+    fun simpleMasks(s: DarkroomState): List<String> = SimpleMasks.names(s.modules, s.maskModes)
+
+    /** A chip tapped: the sliders work in mask [name] (null = the whole photo). */
+    fun selectSimpleScope(name: String?) = _state.update { it.copy(simpleScope = name, simpleNewMask = false, overlay = null) }
+
+    fun toggleSimpleNewMask() = _state.update { it.copy(simpleNewMask = !it.simpleNewMask) }
+
+    /**
+     * "+ mask" and a kind chosen: an exposure instance at 0 EV labelled "mask N" is made (it holds the shapes), the
+     * sliders move into it, and the shape is drawn as in the masks tab ([shape]; null = darktable's object shape).
+     */
+    suspend fun simpleNewMask(shape: ShapeType?) {
+        if (_state.value.readOnly) return
+        val name = SimpleMasks.nextName(_state.value.modules)
+        val base = _state.value.modules.filter { it.op == SimpleMasks.CARRIER_OP }.minByOrNull { it.priority } ?: return
+        var made: Int? = null
+        change {
+            val p = engine.instanceNew(base.op, base.priority)
+            made = p
+            engine.instanceRename(base.op, p, name)
+            engine.paramsSet(base.op, p, mapOf("exposure" to JsonPrimitive(0.0)) + SimpleMasks.creationExtras(base.op))
+            engine.historySeal()
+        }
+        val p = made ?: return
+        _state.update { it.copy(simpleScope = name, simpleNewMask = false) }
+        val key = InstanceKey(base.op, p)
+        if (shape == null) masks.newObjectMask(key) else masks.newMask(key, shape)
+    }
+
+    /** "edit mask": the masks tab on the instance that holds the mask's shapes. */
+    suspend fun simpleEditMask() {
+        val s = _state.value
+        val name = s.simpleScope ?: return
+        val c = SimpleMasks.carrier(s.modules, s.maskModes, name) ?: return
+        setView(BottomView.MASKS)
+        masks.select(c.key)
+    }
+
+    /** "delete mask": every instance of the mask goes, one undo step; the sliders are back on the whole photo. */
+    suspend fun simpleDeleteMask() {
+        val s = _state.value
+        val name = s.simpleScope ?: return
+        if (s.readOnly) return
+        val gone = SimpleMasks.members(s.modules, name).sortedByDescending { it.priority }
+        _state.update { it.copy(simpleScope = null) }
+        if (gone.isEmpty()) return
+        change {
+            val open = runCatching { engine.historyGroupBegin() }.isSuccess
+            try { for (m in gone) engine.instanceDelete(m.op, m.priority) } finally { if (open) runCatching { engine.historyGroupEnd(true) } }
+            engine.historySeal()
+        }
+    }
 
     /** "simplified" in the module layouts menu: the sliders in place of the module list (kept in the l1 settings file). */
     fun chooseSimplified() {
@@ -2858,9 +2923,11 @@ class DarkroomController(
 
     /** A double tap: the slider's own reset (white balance: as shot), else its neutral value; one undo step. */
     suspend fun simpleReset(slider: app.dtandroid.darkroom.simple.SimpleSlider) {
-        val r = slider.reset ?: return simpleSet(slider, slider.neutral)
+        val inp = simpleInput(_state.value)
+        // inside a mask a double tap goes back to the mask's neutral value (white balance is not offered there)
+        val r = slider.reset?.takeIf { inp.scope == null } ?: return simpleSet(slider, slider.neutralIn(inp))
         change {
-            applySimpleGrouped(r(simpleInput(_state.value)), end = true)
+            applySimpleGrouped(r(inp), end = true)
             engine.historySeal()
         }
     }
@@ -2896,7 +2963,10 @@ class DarkroomController(
     }
 
     private suspend fun applySimple(writes: List<app.dtandroid.darkroom.simple.SimpleWrite>) {
-        for (w in writes) when (w) {
+        for (w0 in writes) {
+        // inside a mask, a write to a stand-in makes the mask's instance of that module (simplified masks)
+        val w = if (w0.priority == SimpleMasks.PHANTOM) phantomWrite(w0) ?: continue else w0
+        when (w) {
             is app.dtandroid.darkroom.simple.SimpleWrite.Params -> if (w.values.isNotEmpty()) engine.paramsSet(w.op, w.priority, w.values)
             is app.dtandroid.darkroom.simple.SimpleWrite.Action -> engine.moduleAction(w.op, w.priority, w.action, w.args)
             is app.dtandroid.darkroom.simple.SimpleWrite.Enable -> engine.setEnabled(w.op, w.priority, w.on)
@@ -2909,11 +2979,34 @@ class DarkroomController(
                         val p = engine.instanceNew(w.op, w.priority)
                         simpleMade[w.op to w.name] = p
                         engine.instanceRename(w.op, p, w.name)
-                        engine.paramsSet(w.op, p, w.values)
+                        if (w.values.isNotEmpty()) engine.paramsSet(w.op, p, w.values)
+                        if (w0.priority == SimpleMasks.PHANTOM) shareMask(w.op, p, w.name)
                     }
                 }
             }
         }
+        }
+    }
+
+    /** A stand-in's write as the making of the mask's instance of its module (nothing for a switch-off). */
+    private fun phantomWrite(w: app.dtandroid.darkroom.simple.SimpleWrite): app.dtandroid.darkroom.simple.SimpleWrite? {
+        val scope = _state.value.simpleScope ?: return null
+        val base = _state.value.modules.filter { it.op == w.op }.minByOrNull { it.priority } ?: return null
+        return when (w) {
+            is app.dtandroid.darkroom.simple.SimpleWrite.Params ->
+                app.dtandroid.darkroom.simple.SimpleWrite.Instance(w.op, base.priority, scope, SimpleMasks.creationExtras(w.op) + w.values, on = true)
+            is app.dtandroid.darkroom.simple.SimpleWrite.Enable ->
+                app.dtandroid.darkroom.simple.SimpleWrite.Instance(w.op, base.priority, scope, SimpleMasks.creationExtras(w.op), on = w.on)
+            else -> null
+        }
+    }
+
+    /** A new instance of mask [name] gets the carrier's mask group in its own mask: one set of shapes for the mask. */
+    private suspend fun shareMask(op: String, priority: Int, name: String) {
+        val s = _state.value
+        val carrier = SimpleMasks.carrier(s.modules, s.maskModes, name) ?: return
+        val root = engine.masks().firstOrNull { f -> f.usedBy.any { it.root && it.op == carrier.op && it.priority == carrier.priority } } ?: return
+        engine.maskAttach(op, priority, root.id)
     }
 
     // ------------------------------------------------------------------ module layouts

@@ -81,6 +81,7 @@ object SchemaLoader {
                     vo.str("name")!! to (vo.int("value") ?: 0)
                 } ?: emptyMap(),
                 min = f.dbl("min"), max = f.dbl("max"),
+                default = (f["default"] as? JsonPrimitive)?.takeIf { it !is JsonNull },
             )
         }
         val controls = (o["controls"] as? JsonArray)?.map { parseControl(it.jsonObject, params) } ?: emptyList()

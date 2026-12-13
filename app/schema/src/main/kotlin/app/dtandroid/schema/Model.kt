@@ -20,6 +20,8 @@ data class ParamField(
     /** the field's limits from darktable's introspection (`$MIN`, `$MAX`), null for enums and switches */
     val min: Double? = null,
     val max: Double? = null,
+    /** the field's default from darktable's introspection (`$DEFAULT`), null when the schema has none */
+    val default: kotlinx.serialization.json.JsonPrimitive? = null,
 )
 
 data class ModuleSchema(
