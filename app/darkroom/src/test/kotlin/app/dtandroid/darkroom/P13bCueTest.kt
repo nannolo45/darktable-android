@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import app.dtandroid.darkroom.ui.ANSWER_AT
+import app.dtandroid.darkroom.ui.clearOfCard
 import app.dtandroid.darkroom.ui.cuePath
 import app.dtandroid.darkroom.ui.fingerFrame
 import app.dtandroid.darkroom.ui.holdStage
@@ -125,5 +126,18 @@ class P13bCueTest {
     @Test fun everyWorkflowHasASampleName() {
         for (w in PixelWorkflow.values) assertNotNull(w, toneSampleKey(w))
         assertEquals(PixelWorkflow.values.size, PixelWorkflow.values.mapNotNull { toneSampleKey(it) }.toSet().size)
+    }
+
+    /** a drag that would end under the tour's card is drawn the other way along its line; taps and clear moves stay */
+    @Test fun aMoveNeverEndsUnderTheCard() {
+        val card = Rect(0f, 500f, 400f, 900f)
+        val down = Offset(200f, 400f) to Offset(200f, 600f)
+        assertEquals(Offset(200f, 400f) to Offset(200f, 200f), clearOfCard(down, card))
+        assertFalse(card.contains(clearOfCard(down, card).second))
+        val clear = Offset(200f, 100f) to Offset(200f, 300f)
+        assertEquals(clear, clearOfCard(clear, card))
+        val tap = Offset(200f, 600f) to Offset(200f, 600f)
+        assertEquals(tap, clearOfCard(tap, card))
+        assertEquals(down, clearOfCard(down, null))
     }
 }

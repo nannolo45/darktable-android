@@ -242,7 +242,9 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
             .border(z.selectRim, c.accent, RoundedCornerShape(z.radiusControl))
             .semantics { contentDescription = "tour highlight ${stop.anchor}" },
     )
-    // brief P13b-2: the stop's gesture shown on the real screen over its element (the same context as its sentence)
+    // brief P13b-2: the stop's gesture shown on the real screen over its element (the same context as its sentence),
+    // never ending under the card
+    var cardRect by remember { mutableStateOf<Rect?>(null) }
     val cue = remember(stop, ctx) { stop.cue(ctx) }
     if (cue != null && target != null) {
         val progress = pictureProgress(null, true)
@@ -250,7 +252,10 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
         val distance = with(density) { (z.gestureSwipe * CUE_SWIPE).toPx() }
         val inset = with(density) { z.edgeSwipeInset.toPx() }
         val bar = with(density) { z.bottomTabs.toPx() }
-        FingerMark(cue, { if (area == Size.Zero) null else cuePath(cue, target, area, finger, distance, inset, bar) }, progress, z.touch,
+        FingerMark(cue, {
+            if (area == Size.Zero) null
+            else clearOfCard(cuePath(cue, target, area, finger, distance, inset, bar), cardRect?.translate(-origin.x, -origin.y))
+        }, progress, z.touch,
             description = "tour cue ${cue.kind.name.lowercase()} ${cue.dir.name.lowercase()}")
     }
     // the card, inside the system bars: below or above the element, else beside it
@@ -260,7 +265,7 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
     val gap = with(density) { DtTheme.space.s2.roundToPx() }
     val widest = with(density) { z.drawerWidth.roundToPx() }
     Layout(
-        content = { TourCard(stop, ctx, i + 1, shown.size, state) },
+        content = { Box(Modifier.onGloballyPositioned { cardRect = it.boundsInRoot() }) { TourCard(stop, ctx, i + 1, shown.size, state) } },
         modifier = Modifier.matchParentSize().windowInsetsPadding(WindowInsets.safeDrawing).onGloballyPositioned { cardOrigin = it.positionInRoot() },
     ) { measurables, constraints ->
         val w = constraints.maxWidth

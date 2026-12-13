@@ -210,6 +210,17 @@ internal fun cuePath(cue: TourCue, target: Rect, area: Size, finger: Float, dist
     return from to to
 }
 
+/**
+ * A tour's move kept clear of its card: when the move would end under [card] (the finger hidden behind the text), the
+ * same move is drawn the other way along its line (a split line or a module is dragged up as well as down; the sentence
+ * says both). A tap or a move that ends outside the card is left as it is.
+ */
+internal fun clearOfCard(path: Pair<Offset, Offset>, card: Rect?): Pair<Offset, Offset> {
+    val (from, to) = path
+    if (card == null || from == to || !card.contains(to)) return path
+    return from to (from - (to - from))
+}
+
 /** how far beside an element's centre the finger rests, in finger sizes */
 private const val BESIDE = 0.8f
 private const val BESIDE_TWO = 1.5f
@@ -287,11 +298,13 @@ class MiniAnchors internal constructor(private val anchors: TourAnchors, private
  */
 @Composable
 internal fun Miniature(width: Dp, description: String, modifier: Modifier = Modifier, highlight: () -> Boolean = { false },
+                       heightShare: Float = 1f,
                        overlay: @Composable BoxScope.(MiniAnchors) -> Unit = {}, content: @Composable () -> Unit) {
     val c = DtTheme.colors
     val z = DtTheme.sizes
     val scale = width / z.miniPhoneWidth
-    val height = width * (z.miniPhoneHeight / z.miniPhoneWidth)
+    // the top [heightShare] of the phone's screen (a listing of a few lines needs no whole phone)
+    val height = width * (z.miniPhoneHeight / z.miniPhoneWidth) * heightShare
     val outer = LocalDensity.current
     val shape = RoundedCornerShape(z.radiusSheet)
     val anchors = remember { TourAnchors() }

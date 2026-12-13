@@ -316,7 +316,6 @@ private fun WelcomeStep(ui: SetupUi, a: SetupActions, p: Pics) {
             Miniature(w, "picture darkroom", highlight = { answered }) { MiniDarkroom(p.darkroom, ui.l1) }
         }
     }
-    Text(stringResource(R.string.p13b_welcome_pictures))
     Text(stringResource(R.string.firstrun_t0_b))
     DtSection(stringResource(R.string.settings_language)) {
         DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
@@ -394,7 +393,7 @@ private fun StorageStep(ui: SetupUi, a: SetupActions, p: Pics, choose: (SetupLis
     val w = DtTheme.sizes.pictureMain
     PictureRow {
         Captioned(w, stringResource(if (written) R.string.p13b_pic_xmp else R.string.p13b_pic_xmp_never)) {
-            LoopPicture(w, "picture sidecar", p.fixed, highlight = { written && it >= ANSWER_AT }) { progress ->
+            LoopPicture(w, "picture sidecar", p.fixed, highlight = { written && it >= ANSWER_AT }, heightShare = LISTING_SHARE) { progress ->
                 val shown by remember { derivedStateOf { written && progress.value >= ANSWER_AT } }
                 FolderListing("DCIM/Holiday", listOf(SAMPLE_RAW to false) + (if (shown) listOf("$SAMPLE_RAW.xmp" to true) else emptyList()))
             }
@@ -551,7 +550,6 @@ private fun WorkflowStep(ui: SetupUi, a: SetupActions) {
     Title(stringResource(R.string.setup_workflow_title))
     // brief P13b-2: what a tone mapper is for, in plain words
     Text(stringResource(R.string.p13b_workflow_plain))
-    Text(stringResource(R.string.setup_workflow_intro))
     // brief P13b-3: the same photo as "none" and as the chosen workflow start it, when the app carries the real renders
     val none = rememberToneSample(PixelWorkflow.NONE)
     val chosen = rememberToneSample(ui.prefs.workflow)
@@ -865,10 +863,11 @@ private fun PictureOption(label: String, sub: String?, chosen: Boolean, descript
 
 /** A miniature whose content answers at a point of its loop, without a finger (photos come in, a file appears). */
 @Composable
-private fun LoopPicture(width: Dp, description: String, fixed: Float?, highlight: (Float) -> Boolean, content: @Composable (State<Float>) -> Unit) {
+private fun LoopPicture(width: Dp, description: String, fixed: Float?, highlight: (Float) -> Boolean, heightShare: Float = 1f,
+                        content: @Composable (State<Float>) -> Unit) {
     var visible by remember { mutableStateOf(true) }
     val progress = pictureProgress(fixed, visible)
-    Miniature(width, description, Modifier.trackVisible { visible = it }, highlight = { highlight(progress.value) }) { content(progress) }
+    Miniature(width, description, Modifier.trackVisible { visible = it }, highlight = { highlight(progress.value) }, heightShare = heightShare) { content(progress) }
 }
 
 /** a picture of a pair: its share of the main picture's width */
@@ -884,6 +883,8 @@ private const val HOLD_THIRD = 0.76f
 /** the files the folder picture lists */
 private const val LISTED_FILES = 6
 private const val SAMPLE_RAW = "IMG_0001.RAF"
+/** the sidecar's folder: the top of the phone's screen, enough for the folder and its two files */
+private const val LISTING_SHARE = 0.32f
 /** the swipes that already work: pictures to a row */
 private const val GRID_COLUMNS = 3
 /** a sample photo's thumbnail: its height to its width */
