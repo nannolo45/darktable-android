@@ -81,6 +81,10 @@ fun DarkroomScreen(
         LayoutEditorScreen(controller, layoutFiles, modifier)
         return
     }
+    if (s.simpleLayoutEditor) {
+        SimpleLayoutEditorScreen(controller, layoutFiles, modifier)
+        return
+    }
     BoxWithConstraints(modifier.fillMaxSize().background(DtTheme.colors.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         val tablet = when (layout) {
             null -> maxWidth >= DtTheme.sizes.tabletMinWidth && maxHeight >= DtTheme.sizes.tabletMinHeight

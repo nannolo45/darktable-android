@@ -134,6 +134,9 @@ data class L1Prefs(
     val groupsPlacement: GroupsPlacement = GroupsPlacement.TABS,
     /** owner, 13 Dec 2026: "simplified" chosen in the module layouts menu (sliders in place of the module list) */
     val simplified: Boolean = false,
+    /** owner, 13 Dec 2026: the user's simplified layouts (the built-in one is not stored) and the one shown */
+    val simpleLayouts: List<app.dtandroid.darkroom.simple.SimpleLayout> = emptyList(),
+    val simpleLayout: String = app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
 ) {
     /** The stop [tab] opens at. */
     fun stopFor(tab: String): L1Stop = if (stopPerTab) stops[tab] ?: stop else stop
@@ -165,6 +168,9 @@ data class L1Prefs(
                 stylesView = L1StylesView.fromKey(str("styles_view")),
                 groupsPlacement = GroupsPlacement.fromKey(str("groups_placement")),
                 simplified = bool("simplified", false),
+                simpleLayouts = (o["simple_layouts"] as? JsonArray)?.mapNotNull { app.dtandroid.darkroom.simple.SimpleLayouts.fromJson(it) }
+                    ?.filter { it.name != app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME }?.distinctBy { it.name }.orEmpty(),
+                simpleLayout = str("simple_layout") ?: app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
             )
         }
     }
@@ -180,6 +186,8 @@ data class L1Prefs(
         put("styles_view", stylesView.key)
         put("groups_placement", groupsPlacement.key)
         put("simplified", simplified)
+        put("simple_layouts", JsonArray(simpleLayouts.map { app.dtandroid.darkroom.simple.SimpleLayouts.toJson(it) }))
+        put("simple_layout", simpleLayout)
     }.toString()
 }
 

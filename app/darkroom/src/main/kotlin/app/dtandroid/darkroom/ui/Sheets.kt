@@ -286,11 +286,17 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
         Overlay.Layouts -> Sheet(AppText.t("module layouts"), close, maxW) {
             // owner, 13 Dec 2026: simplified mode first (Lightroom-style sliders over the modules), then desktop's presets
             // menu next to the module groups: built-in layouts first, then the user's
-            val simplified = controller.l1.prefs.collectAsState().value.simplified
-            SheetItem(AppText.t("simplified"), enabled = true, selected = simplified) { controller.chooseSimplified() }
+            val prefs = controller.l1.prefs.collectAsState().value
+            val simplified = prefs.simplified
+            // owner, 13 Dec 2026: the simplified layouts (the built-in one reads "simplified"), then the module layouts
+            for (l in controller.simpleLayouts.layouts()) {
+                val label = if (l.name == app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME) AppText.t("simplified") else l.name
+                SheetItem(label, enabled = true, selected = simplified && l.name == controller.simpleLayouts.current().name) { controller.chooseSimpleLayout(l.name) }
+            }
             for (l in s.layoutList) {
                 SheetItem(l.name, enabled = true, selected = !simplified && l.name == s.layoutName) { controller.launch { chooseLayout(l.name) } }
             }
+            SheetItem(AppText.t("manage simplified layouts…"), enabled = true) { controller.openSimpleLayoutEditor() }
             SheetItem(AppText.t("manage module layouts…"), enabled = true) { controller.launch { openLayoutEditor() } }
         }
         // brief P8b section 5: the l1 phone layout's ⋮ is the file menu, dropping from the top bar

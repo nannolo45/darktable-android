@@ -288,4 +288,64 @@ class SimpleSlidersTest {
         assertTrue(!c.l1.prefs.value.simplified)
         assertTrue(L1Prefs.fromJson(L1Prefs(simplified = true).toJson()).simplified)
     }
+
+    // ------------------------------------------------------------------ simplified layouts (owner, 13 Dec 2026)
+
+    @Test fun builtinLayoutHasEverySliderOnce() {
+        val keys = app.dtandroid.darkroom.simple.SimpleLayouts.builtin.groups.flatMap { it.sliders }
+        assertEquals(SimpleSliders.all.map { it.key }.sorted(), keys.sorted())
+    }
+
+    @Test fun layoutsAreEditedSavedRenamedAndRemoved() {
+        val store = L1Store()
+        val ed = app.dtandroid.darkroom.simple.SimpleLayoutEditor(store)
+        ed.open()
+        assertTrue(ed.state.value.readOnly)
+        ed.removeGroup(0) // the built-in layout does not change
+        assertEquals(7, ed.state.value.layout.groups.size)
+        assertEquals(null, ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine"))
+        assertTrue(ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine") != null) // taken
+        ed.removeGroup(0)
+        ed.moveSlider(0, "contrast", up = true)
+        ed.addSlider(0, "vibrance")
+        ed.save()
+        val saved = store.prefs.value.simpleLayouts.single()
+        assertEquals("mine", saved.name)
+        assertEquals(listOf("contrast", "exposure"), saved.groups[0].sliders.take(2))
+        assertEquals("vibrance", saved.groups[0].sliders.last())
+        // shown, renamed (the choice follows), then removed (back to the built-in layout)
+        ed.setCurrent("mine")
+        assertEquals(null, ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.RENAME, "ours"))
+        assertEquals("ours", store.prefs.value.simpleLayout)
+        assertEquals("ours", ed.current().name)
+        ed.delete()
+        assertEquals(app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME, store.prefs.value.simpleLayout)
+        assertTrue(store.prefs.value.simpleLayouts.isEmpty())
+        // the last group cannot be removed
+        ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "one")
+        repeat(10) { ed.removeGroup(0) }
+        assertEquals(1, ed.state.value.layout.groups.size)
+    }
+
+    @Test fun layoutsSurviveTheSettingsFileAndExportImport() = runBlocking<Unit> {
+        val l = app.dtandroid.darkroom.simple.SimpleLayout("travel", listOf(
+            app.dtandroid.darkroom.simple.SimpleLayoutGroup("look", "groupTone", listOf("exposure", "texture", "future_slider"))))
+        val p = L1Prefs.fromJson(L1Prefs(simpleLayouts = listOf(l), simpleLayout = "travel").toJson())
+        assertEquals(listOf(l), p.simpleLayouts)
+        assertEquals("travel", p.simpleLayout)
+        // export and import through the module layout editor's import (the app shell's one picker)
+        val c = controller()
+        val bytes = app.dtandroid.darkroom.simple.SimpleLayouts.writeFile(l)
+        assertTrue(app.dtandroid.darkroom.simple.SimpleLayouts.isFile(bytes))
+        val out = c.layoutEditor.import(listOf("travel.simplified.json" to bytes, "junk.dtpreset" to "nothing".toByteArray()))
+        assertTrue(out.toString(), out.any { it.contains("imported \"travel\"") })
+        assertEquals(listOf(l), c.l1.prefs.value.simpleLayouts)
+        // the built-in name is refused
+        val builtin = app.dtandroid.darkroom.simple.SimpleLayouts.writeFile(l.copy(name = app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME))
+        assertTrue(c.simpleLayouts.import(listOf("b.simplified.json" to builtin)).single().contains("built-in"))
+        // chosen in the menu: simplified mode on that layout; an unknown slider key is skipped when shown
+        c.chooseSimpleLayout("travel")
+        assertTrue(c.l1.prefs.value.simplified)
+        assertEquals(listOf("exposure", "texture"), app.dtandroid.darkroom.simple.SimpleLayouts.sliders(c.simpleLayouts.current().groups[0]).map { it.key })
+    }
 }

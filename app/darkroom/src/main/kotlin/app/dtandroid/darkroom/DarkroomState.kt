@@ -232,7 +232,10 @@ data class DarkroomState(
     /** Strip versions: the series index whose versions are shown in the filmstrip; null = none expanded */
     val stripExpanded: Int? = null,
     /** simplified mode (owner, 13 Dec 2026): the group shown, the colour mixer's colour and colour grading's range */
-    val simpleGroup: app.dtandroid.darkroom.simple.SimpleGroup = app.dtandroid.darkroom.simple.SimpleGroup.LIGHT,
+    /** the shown group of the simplified layout, by its place (light in the built-in layout) */
+    val simpleGroup: Int = 1,
+    /** owner, 13 Dec 2026: "manage simplified layouts" is open */
+    val simpleLayoutEditor: Boolean = false,
     val simpleColour: app.dtandroid.darkroom.simple.MixerColour = app.dtandroid.darkroom.simple.MixerColour.RED,
     val simpleRange: app.dtandroid.darkroom.simple.GradingRange = app.dtandroid.darkroom.simple.GradingRange.SHADOWS,
 ) {
