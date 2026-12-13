@@ -59,8 +59,17 @@ CI: `engine.yml`, then `g0-app.yml` with `tests=C74 C75`, then `p2a-app.yml` and
   - auto-apply: exposure 1.2340 with the preset on, 0.7000 off, 0.7000 for another camera.
 - engine-api `FakeX5Test`: 3 tests pass.
 - darkroom `X5StylesPresetsTest`: 7 tests pass.
-- Screenshot tests: `X5LighttableStylesScreenshotTest` (2 tests), and `PhoneX5Screenshots` / `TabletX5Screenshots` (2 each), one setContent per test. Results are in the final CI section.
+- Screenshot tests: `X5LighttableStylesScreenshotTest` (2 tests), and `PhoneX5Screenshots` / `TabletX5Screenshots` (2 each), one setContent per test: all pass (p2a-app run 49088595120: 1109 JVM tests, 0 failed).
 - check-strings: 0 problems. check-screen-rules: 0 violations. check_test_ids: 83 ids agree.
+
+### CI runs (branch head 0a4cbc1 unless noted)
+
+- engine.yml 49078966702: success. The x86_64 job got HTTP 429 the first time and was rerun once.
+- g0-app 49082030123 (tests C74 C75, at 9346c32): linux C74/C75 PASS on cr2, raf and arw; apk success; emulator success.
+- p2a-app 49088595120: success, 1109 tests, 0 failed.
+- apk-only 49088596779: success.
+- Earlier failed runs were HTTP 429 or apt 403 on the runners, or my own test and compile mistakes. All of those are fixed in later commits.
+- Main had not moved at the last fetch (e177ddd), so no rebase was needed.
 
 ## 4. Upstream surprises
 
