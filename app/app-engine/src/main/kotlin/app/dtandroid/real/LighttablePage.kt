@@ -42,7 +42,11 @@ import kotlinx.serialization.json.buildJsonObject
  */
 @Composable
 fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Unit, onUpdateFolderPath: (String) -> Unit = {}, onImportStyles: () -> Unit = {},
-                   onOpenInLpl: (String) -> Unit = {}) {
+                   onOpenInLpl: (String) -> Unit = {},
+                   /** brief X2: copy… (false) / move… (true): Android's folder picker, then [AppLibrary.transfer] */
+                   onCopyMove: (List<LibraryImage>, Boolean) -> Unit = { _, _ -> },
+                   /** brief X2: load sidecar file…: Android's file picker, then [AppLibrary.loadSidecar] */
+                   onLoadSidecar: (List<LibraryImage>) -> Unit = {}) {
     val lib by AppLibrary.state.collectAsState()
     val host = AppHost.lighttable
     val st by host.state.collectAsState()
@@ -79,9 +83,15 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     val values = remember(all) { valuesOf(all) }
     val tags = remember(act) { act.flatMap { it.tags }.groupingBy { it }.eachCount().toList().sortedBy { it.first } }
     val recentTags = remember(all) { all.sortedByDescending { it.xmpMtime }.flatMap { it.tags }.distinct().take(TAG_SUGGESTIONS) }
-    // the metadata editor: a value shared by every acted-on photo, null (`<leave unchanged>`) when they differ
-    val metadata = remember(act) {
-        if (act.isEmpty()) emptyMap() else mapOf(
+    // the metadata editor: a value shared by every acted-on photo, null (`<leave unchanged>`) when they differ; brief X2:
+    // every field read from darktable (creator, version name… are not in the index), the index's two meanwhile
+    val x2 by X2State.state.collectAsState()
+    val actKey = act.map { it.key to it.xmpMtime }
+    var engineFields by remember { mutableStateOf<Pair<List<Pair<String, Long>>, Map<String, String?>>?>(null) }
+    LaunchedEffect(actKey) { engineFields = AppLibrary.sharedFields(act)?.let { actKey to it } }
+    LaunchedEffect(Unit) { val p = AppLibrary.metadataPrefs(); X2State.update { it.copy(prefs = p) } }
+    val metadata = remember(act, engineFields) {
+        if (act.isEmpty()) emptyMap() else engineFields?.takeIf { it.first == actKey }?.second ?: mapOf(
             "title" to act.map { it.title.orEmpty() }.distinct().singleOrNull(),
             "description" to act.map { it.description.orEmpty() }.distinct().singleOrNull(),
         )
@@ -179,7 +189,10 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         neural = remember(act, prefs.aiEnabled, aiModels) { AiJobs.neuralUi(act) },
         aiJobs = remember(aiItems) { AiJobs.lines() },
         preview = st.preview,
+        metaWhat = x2.what, metaMode = x2.mode, canPasteMeta = x2.clip != null, metadataPrefs = x2.prefs,
+        details = x2.details, detailsKey = x2.detailsKey,
     )
+    fun visible() = app.dtandroid.library.MetadataCopy.FIELDS.filter { x2.prefs[it]?.visible != false }.toSet()
     // brief P8f item 4: the selection and multi-select; the hint (shown the first time multi-select is on) counts as seen
     // once the mode ends
     fun select(s: Set<String>, multi: Boolean) {
@@ -195,6 +208,33 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onLplSettings = { vm.openSettings(lpl = true) },
         onRevealed = { vm.darkroomRevealed() },
         onPreview = { p -> host.update(store = false) { it.copy(preview = p) } },
+        // brief X2: actions on selection, history stack, metadata editor preferences, image information
+        onRotate = { list, cw -> run(if (cw == 2) "reset rotation" else "rotate") { AppLibrary.rotate(list, cw) } },
+        onGroup = { list -> run("group") { AppLibrary.group(list, join = true) } },
+        onUngroup = { list -> run("ungroup") { AppLibrary.group(list, join = false) } },
+        onCopyFiles = { list -> onCopyMove(list, false) },
+        onMoveFiles = { list -> onCopyMove(list, true) },
+        onCopyMeta = { r -> run("copy") {
+            val m = AppLibrary.metaOf(r)
+            if (m == null) AppText.get(R.string.lib_engine_not_started)
+            else { X2State.update { it.copy(clip = m) }; AppText.get(R.string.x2_meta_copied, r.fileName) }
+        } },
+        onPasteMeta = { list -> x2.clip?.let { src -> run("paste") { AppLibrary.pasteMeta(list, src, x2.what, x2.mode, visible()) } } },
+        onClearMeta = { list -> run("clear") { AppLibrary.clearMeta(list, x2.what, visible()) } },
+        onMetaWhat = { w -> X2State.update { it.copy(what = w) } },
+        onMetaMode = { m -> X2State.update { it.copy(mode = m) } },
+        onRefreshExif = { list -> run("refresh EXIF") { AppLibrary.refreshExif(list) } },
+        onMonochrome = { list, on -> run(if (on) "monochrome" else "color") { AppLibrary.monochrome(list, on) } },
+        onLoadSidecar = { list -> onLoadSidecar(list) },
+        onWriteSidecars = { list -> run("write sidecar files") { AppLibrary.writeSidecars(list) } },
+        onMetadataPref = { k, p -> scope.launch {
+            val err = AppLibrary.setMetadataPref(k, p)
+            if (err != null) message = err else X2State.update { it.copy(prefs = it.prefs + (k to p)) }
+        } },
+        onDetails = { r -> scope.launch {
+            val d = AppLibrary.details(r)
+            X2State.update { it.copy(details = d, detailsKey = r.key) }
+        } },
         onOpen = { r -> vm.openLibraryPhoto(rows, rows.indexOf(r)) },
         onTap = { r -> host.update(store = false) { it.copy(tapped = r.key) } },
         onSelection = { s -> select(s, false) },
@@ -335,6 +375,27 @@ private const val FULL_MIN_PX = 1024
 private const val FULL_MAX_PX = 2560
 
 private fun json(k: String, v: kotlinx.serialization.json.JsonElement) = buildJsonObject { put(k, v) }
+
+/**
+ * Brief X2: the lighttable's metadata tab and editor state while the app runs: the copied source metadata, "what to copy"
+ * and mode (desktop's defaults: everything, merge), the editor's field preferences, the image information details of
+ * the photo last shown.
+ */
+object X2State {
+    data class State(
+        val clip: app.dtandroid.library.PhotoMeta? = null,
+        val what: app.dtandroid.library.MetaWhat = app.dtandroid.library.MetaWhat(),
+        val mode: app.dtandroid.library.MetaMode = app.dtandroid.library.MetaMode.MERGE,
+        val prefs: Map<String, app.dtandroid.darkroom.ui.MetaFieldPref> = emptyMap(),
+        val details: Map<String, String?> = emptyMap(),
+        val detailsKey: String? = null,
+    )
+
+    private val _state = kotlinx.coroutines.flow.MutableStateFlow(State())
+    val state: kotlinx.coroutines.flow.StateFlow<State> = _state
+
+    fun update(f: (State) -> State) { _state.value = f(_state.value) }
+}
 
 /**
  * The values a collection rule can take, with counts (photos, not versions), per property (brief P8f item 2: every

@@ -229,6 +229,15 @@ class LibraryIndex(private val db: Sql) {
     /** Brief P10b: the photos grouped with [path]. */
     fun groupMembers(path: String): List<String> = db.query("SELECT path FROM image_groups WHERE group_of = ? ORDER BY path", listOf(path)) { it.string(0)!! }
 
+    /** Brief X2: every group: a member's path to its leader's ([Grouping]'s map). */
+    fun groups(): Map<String, String> = db.query("SELECT path, group_of FROM image_groups", emptyList()) { it.string(0)!! to it.string(1)!! }.toMap()
+
+    /** Brief X2: the groups become [groups] (desktop's group / ungroup worked out by [Grouping]). */
+    fun setGroups(groups: Map<String, String>) = db.transaction {
+        db.exec("DELETE FROM image_groups")
+        for ((p, g) in groups) if (p != g) db.exec("INSERT INTO image_groups (path, group_of) VALUES (?, ?)", listOf(p, g))
+    }
+
     private fun image(r: SqlRow) = LibraryImage(
         id = r.long(0)!!, path = r.string(1)!!, version = r.long(2)!!.toInt(), xmpPath = r.string(3)!!, folder = r.string(4)!!,
         fileName = r.string(5)!!, format = r.string(6)!!, size = r.long(7)!!, fileMtime = r.long(8)!!, xmpMtime = r.long(9)!!,

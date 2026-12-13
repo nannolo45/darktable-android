@@ -21,6 +21,14 @@ import app.dtandroid.library.LibraryScanner
 import app.dtandroid.library.PhotoSourceKind
 import app.dtandroid.library.ThumbCachePolicy
 import app.dtandroid.library.XmpReader
+import app.dtandroid.library.FileTransfer
+import app.dtandroid.library.Grouping
+import app.dtandroid.library.MetaMode
+import app.dtandroid.library.MetaWhat
+import app.dtandroid.library.MetadataCopy
+import app.dtandroid.library.PhotoMeta
+import app.dtandroid.darkroom.ui.MetaFieldPref
+import app.dtandroid.engine.api.DarktableEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -532,6 +540,209 @@ object AppLibrary {
         } catch (e: EngineException) {
             e.message ?: AppText.get(R.string.lib_style_not_created)
         }
+    }
+
+    // ------------------------------------------------------------------ brief X2: actions on selection
+
+    /** the darkroom's photo is closed (its edit saved) when it is among [list]: the bridge acts on closed photos only */
+    private suspend fun closeIfOpen(list: List<LibraryImage>) {
+        val open = AppHost.controller.openRawPath()
+        if (open != null && list.any { it.path == open }) runCatching { AppHost.controller.closePhoto() }
+    }
+
+    /** a bridge refusal in plain words */
+    private fun problem(e: Exception): String = when {
+        e is EngineException && e.error == EngineError.READ_ONLY -> AppText.get(R.string.lib_newer_darktable)
+        else -> e.message ?: AppText.get(R.string.lib_change_not_written)
+    }
+
+    /**
+     * Run [f] (an engine write of a photo's sidecar) on each photo, then read the changed folders again; LightPhotoLibrary
+     * photos whose sidecar changed sync like an edit. The first problem, or "done" with the count.
+     */
+    private suspend fun eachWrite(list: List<LibraryImage>, f: suspend (DarktableEngine, LibraryImage) -> Unit): String? {
+        if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
+        closeIfOpen(list)
+        var error: String? = null
+        val done = ArrayList<LibraryImage>()
+        for (r in list) {
+            try {
+                withContext(Dispatchers.IO) { File(r.xmpPath).parentFile?.mkdirs() }
+                AppHost.controller.withEngine { e -> f(e, r) }
+                done += r
+            } catch (e: Exception) {
+                error = "${r.fileName}: ${problem(e)}"
+                break
+            }
+        }
+        for (d in done.map { File(it.folder) to it.source }.distinct())
+            scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(d.first, d.second) } } }
+        for (r in done) Lpl.host.edited(item(r))
+        val note = error ?: if (list.size > 1) AppText.get(R.string.lib_done_images, list.size) else null
+        publish(note)
+        return note
+    }
+
+    /** desktop's rotate CCW (0), CW (1) and reset rotation (2): a flip item in each photo's history (dtb_image_flip) */
+    suspend fun rotate(list: List<LibraryImage>, cw: Int): String? = eachWrite(list) { e, r -> e.imageFlip(r.path, r.xmpPath, cw) }
+
+    /** desktop's monochrome / color of the metadata tab (dtb_metadata_set "monochrome") */
+    suspend fun monochrome(list: List<LibraryImage>, on: Boolean): String? =
+        eachWrite(list) { e, r -> e.metadataSet(r.path, r.xmpPath, kotlinx.serialization.json.buildJsonObject { put("monochrome", kotlinx.serialization.json.JsonPrimitive(on)) }) }
+
+    /** desktop's "write sidecar files": each photo's sidecar written again by darktable's writer (one is made where there is none) */
+    suspend fun writeSidecars(list: List<LibraryImage>): String? =
+        eachWrite(list) { e, r -> e.metadataSet(r.path, r.xmpPath, kotlinx.serialization.json.buildJsonObject { }) }
+
+    /** desktop's "load sidecar file…": [source]'s history replaces each photo's (dtb_sidecar_load) */
+    suspend fun loadSidecar(list: List<LibraryImage>, source: File): String? = eachWrite(list) { e, r -> e.sidecarLoad(r.path, r.xmpPath, source.path) }
+
+    /** what darktable holds of [r]'s metadata (dtb_metadata_get) */
+    suspend fun metaOf(r: LibraryImage): PhotoMeta? {
+        if (AppHost.engineReady() == null) return null
+        val o = runCatching { AppHost.controller.bg("lighttable information") { e -> e.metadataGet(r.path, r.xmpPath) } }.getOrNull() ?: return null
+        return X2Json.meta(o)
+    }
+
+    /** desktop's metadata "paste" of [src] onto each photo of [list] */
+    suspend fun pasteMeta(list: List<LibraryImage>, src: PhotoMeta, what: MetaWhat,
+                          mode: MetaMode, visible: Set<String>): String? =
+        eachWrite(list) { e, r ->
+            val target = X2Json.meta(e.metadataGet(r.path, r.xmpPath))
+            val change = MetadataCopy.paste(src, target, what, mode, visible)
+            if (!change.isEmpty) e.metadataSet(r.path, r.xmpPath, X2Json.change(change))
+        }
+
+    /** desktop's metadata "clear" */
+    suspend fun clearMeta(list: List<LibraryImage>, what: MetaWhat, visible: Set<String>): String? {
+        val change = MetadataCopy.clear(what, visible)
+        if (change.isEmpty) return null
+        return eachWrite(list) { e, r -> e.metadataSet(r.path, r.xmpPath, X2Json.change(change)) }
+    }
+
+    /** the metadata editor's fields shared by [list] (null: the photos differ), read from darktable (up to [max] photos) */
+    suspend fun sharedFields(list: List<LibraryImage>, max: Int = 50): Map<String, String?>? {
+        if (list.isEmpty() || list.size > max || AppHost.engineReady() == null) return null
+        val metas = list.map { metaOf(it) ?: return null }
+        return MetadataCopy.FIELDS.associateWith { k -> metas.map { it.fields[k].orEmpty() }.distinct().singleOrNull() }
+    }
+
+    /** desktop's "refresh EXIF": each photo's EXIF read again from its file into the library */
+    suspend fun refreshExif(list: List<LibraryImage>): String? {
+        withContext(Dispatchers.IO) {
+            scanLock.withLock {
+                for (path in list.map { it.path }.distinct()) {
+                    val e = runCatching { AndroidExif.read(File(path)) }.getOrNull()
+                    for (row in index.all().filter { it.path == path }) index.put(row.copy(
+                        dateTaken = e?.dateTaken ?: row.dateTaken, camera = e?.camera ?: row.camera, lens = e?.lens ?: row.lens,
+                        focalLength = e?.focalLength ?: row.focalLength, aperture = e?.aperture ?: row.aperture,
+                        exposureTime = e?.exposureTime ?: row.exposureTime, iso = e?.iso ?: row.iso,
+                        width = e?.width ?: row.width, height = e?.height ?: row.height, exifRead = e != null || row.exifRead))
+                }
+            }
+        }
+        val note = AppText.get(R.string.x2_exif_refreshed, list.size)
+        publish(note)
+        return note
+    }
+
+    /** desktop's "group" (the first photo's group takes the others) and "ungroup" */
+    suspend fun group(list: List<LibraryImage>, join: Boolean): String? {
+        withContext(Dispatchers.IO) {
+            scanLock.withLock {
+                val paths = list.map { it.path }.distinct()
+                val now = index.groups()
+                index.setGroups(if (join) Grouping.group(paths, now) else Grouping.ungroup(paths, now))
+            }
+        }
+        val note = AppText.get(if (join) R.string.x2_grouped else R.string.x2_ungrouped, list.map { it.path }.distinct().size)
+        publish(note)
+        return note
+    }
+
+    /** the group's leader of every grouped photo (for image information's group id) */
+    fun groups(): Map<String, String> = runCatching { index.groups() }.getOrDefault(emptyMap())
+
+    /**
+     * Desktop's "copy…" and "move…": each photo's file and its versions' sidecars to [dest] ([FileTransfer]); a file there
+     * is never overwritten. Move removes the originals once their copies are complete (same sizes), and their rows leave
+     * the library. The destination is read (and added to the library when it is outside every library folder). Only
+     * reads the RAW (CLAUDE.md rule 4): its bytes are copied to a new file.
+     */
+    suspend fun transfer(list: List<LibraryImage>, dest: File, move: Boolean): String? {
+        if (!allFilesAccess()) return AppText.get(R.string.lib_needs_access)
+        if (move) closeIfOpen(list)
+        val paths = list.map { it.path }.toSet()
+        val result = withContext(Dispatchers.IO) {
+            scanLock.withLock {
+                val rows = index.all().filter { it.path in paths }
+                val plan = FileTransfer.plan(rows, dest, sidecarFolder(dest), move)
+                var done = 0
+                val left = ArrayList<String>()
+                for (item in plan) {
+                    val why = item.problem
+                    if (why != null) { left += "${File(item.path).name} (${problemWords(why)})"; continue }
+                    val ok = runCatching {
+                        for (st in item.steps) { st.to.parentFile?.mkdirs(); st.from.copyTo(st.to, overwrite = false) }
+                        item.steps.all { st -> st.to.length() == st.from.length() }
+                    }.getOrDefault(false)
+                    if (!ok) { left += "${File(item.path).name} (${AppText.get(R.string.x2_copy_failed)})"; continue }
+                    if (move) {
+                        for (st in item.steps) runCatching { st.from.delete() }
+                        index.deletePhoto(item.path)
+                    }
+                    done++
+                }
+                if (index.folders().none { dest.path == it || dest.path.startsWith("$it/") }) index.addFolder(dest.path)
+                runCatching { scanner.scan(dest, PhotoSourceKind.Folder) }
+                done to left
+            }
+        }
+        val (done, left) = result
+        val note = AppText.get(if (move) R.string.x2_moved else R.string.x2_copied, done, dest.name) +
+            if (left.isEmpty()) "" else " " + AppText.get(R.string.x2_left_out, left.joinToString(", "))
+        publish(note)
+        return note
+    }
+
+    private fun problemWords(p: FileTransfer.Problem): String = when (p) {
+        FileTransfer.Problem.EXISTS -> AppText.get(R.string.x2_exists)
+        FileTransfer.Problem.SAME_FOLDER -> AppText.get(R.string.x2_same_folder)
+        FileTransfer.Problem.MISSING -> AppText.get(R.string.x2_missing)
+        FileTransfer.Problem.NOT_MOVABLE -> AppText.get(R.string.x2_not_movable)
+    }
+
+    /** image information from the engine for [r] ([DETAIL_KEYS] keys, values as shown) */
+    suspend fun details(r: LibraryImage): Map<String, String?> {
+        val out = LinkedHashMap<String, String?>()
+        out["image id"] = r.id.toString()
+        val groups = groups()
+        val leader = groups[r.path]
+        out["group id"] = if (leader == null && r.path !in groups.values) r.id.toString()
+            else (index.get(leader ?: r.path, 0)?.id ?: r.id).toString()
+        if (AppHost.engineReady() == null) return out
+        val d = runCatching { AppHost.controller.bg("lighttable information") { e -> e.imageDetails(r.path, r.xmpPath) } }.getOrNull()
+        val m = runCatching { AppHost.controller.bg("lighttable information") { e -> e.metadataGet(r.path, r.xmpPath) } }.getOrNull()
+        if (d != null) out.putAll(X2Json.details(d))
+        if (m != null) {
+            val meta = X2Json.meta(m)
+            for (k in listOf("creator", "publisher", "rights", "notes", "version_name", "preserved_filename"))
+                out[k.replace('_', ' ')] = meta.fields[k]?.ifBlank { null }
+        }
+        return out
+    }
+
+    /** the metadata editor's preferences (dtb_metadata_fields), by field key */
+    suspend fun metadataPrefs(): Map<String, MetaFieldPref> {
+        if (AppHost.engineReady() == null) return emptyMap()
+        val a = runCatching { AppHost.controller.bg("lighttable information") { e -> e.metadataFields() } }.getOrNull() ?: return emptyMap()
+        return X2Json.prefs(a)
+    }
+
+    suspend fun setMetadataPref(key: String, p: MetaFieldPref): String? {
+        val tag = MetadataCopy.TAGNAMES[key] ?: return null
+        if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
+        return try { AppHost.controller.withEngine { e -> e.metadataFieldSet(tag, p.visible, p.private) }; null } catch (e: Exception) { problem(e) }
     }
 
     // ------------------------------------------------------------------ thumbnails

@@ -182,8 +182,14 @@ int dtb_metadata_reload(const char *xmp_path);
  *     "tags": [ "a|b|c", ... ]               the full set of the user's tags
  *                                            (darktable's own "darktable|…"
  *                                            tags are kept and cannot be set),
- *     "title", "description", "creator", "publisher", "rights", "notes":
- *        string, or null / "" to clear }
+ *     "title", "description", "creator", "publisher", "rights", "notes",
+ *     "version_name", "preserved_filename" (brief X2):
+ *        string, or null / "" to clear,
+ *     "geo": null (clear) | { "latitude": -90..90, "longitude": -180..180,
+ *        "elevation": metres | null }  (brief X2; latitude and longitude
+ *        both or neither),
+ *     "monochrome": bool (brief X2: desktop's "monochrome" / "color" of
+ *        the lighttable: the user's flag; a monochrome sensor stays) }
  * Every value is checked before anything changes (DTB_E_ARG). Refused with
  * DTB_E_READ_ONLY when an existing xmp_path fails the version guard (it is
  * never rewritten) or the open session of this image is read-only. The RAW
@@ -194,8 +200,48 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
  * open session's, for its image), as dtb_metadata_set takes them; every
  * field of the metadata editor is present (null when empty):
  *   { "rating", "color_labels", "tags", "title", "description", "creator",
- *     "publisher", "rights", "notes" } */
+ *     "publisher", "rights", "notes", "version_name", "preserved_filename",
+ *     "geo", "monochrome" }   (the last four: brief X2)
+ * The answer can be given to dtb_metadata_set as it is. */
 int dtb_metadata_get(const char *raw_path, const char *xmp_path, char **json);
+
+/* Brief X2: desktop's lighttable "rotate selected images 90 degrees CCW / CW"
+ * and "reset rotation" (common/image.c dt_image_flip) on a photo that is not
+ * open: a flip history item with the new orientation is added (cw 0 = CCW,
+ * 1 = CW, 2 = reset: orientation "auto"), and xmp_path written. Refused:
+ * DTB_E_STATE when the open session holds the photo, DTB_E_READ_ONLY when
+ * xmp_path fails the version guard. The RAW is only read. */
+int dtb_image_flip(const char *raw_path, const char *xmp_path, int cw);
+
+/* Brief X2: desktop's "load sidecar file..." of the history stack
+ * (common/history.c dt_history_load_and_apply, history only): the history
+ * of source_xmp replaces the photo's; rating, labels, tags and metadata
+ * stay; xmp_path is written. Refused: source_xmp unreadable or not a
+ * sidecar (DTB_E_IO), source_xmp with modules or versions this engine does
+ * not know (DTB_E_READ_ONLY: they would be lost), xmp_path failing the
+ * version guard (DTB_E_READ_ONLY), the photo open in the session
+ * (DTB_E_STATE). */
+int dtb_sidecar_load(const char *raw_path, const char *xmp_path, const char *source_xmp);
+
+/* Brief X2: image information darktable reads on import that the app's own
+ * index does not hold -> { "exposure_bias", "exposure_program",
+ * "white_balance", "flash", "metering_mode", "focus_distance",
+ * "crop_factor", "latitude", "longitude", "elevation", "import_timestamp",
+ * "change_timestamp", "export_timestamp", "print_timestamp" (UTC,
+ * "YYYY-MM-DDTHH:MM:SSZ"), "monochrome", "orientation" (the file's, as
+ * image_info), "flip" (what the history's flip item applies) }; missing
+ * values are null. Nothing is written. */
+int dtb_image_details(const char *raw_path, const char *xmp_path, char **json);
+
+/* Brief X2: the metadata editor's fields and their preferences (desktop's
+ * metadata editor menu > preferences; data.meta_data in configdir's data.db,
+ * kept across starts) -> [ { "tagname", "name", "internal", "visible",
+ * "private", "display_order" } ]. Export leaves out fields that are hidden
+ * or private (common/exif.cc). */
+int dtb_metadata_fields(char **json);
+/* Set a field's visible and private flags. DTB_E_NOT_FOUND: no such tag
+ * name; DTB_E_ARG: an internal field (image id). */
+int dtb_metadata_field_set(const char *tagname, int visible, int priv);
 
 /* ---------------------------------------------------------------------- */
 /* 2.4 modules and parameters                                              */

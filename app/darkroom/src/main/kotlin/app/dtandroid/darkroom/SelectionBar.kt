@@ -9,7 +9,10 @@ package app.dtandroid.darkroom
 enum class SelectionAction(val key: String) {
     CLEAR("clear"), RATING_TAGS("rating_tags"), DELETE("delete"), OPEN("open"),
     SELECT_MORE("select_more"), SELECT_ALL("select_all"), SELECT_NONE("select_none"), INVERT("invert"),
-    INFO("info"), ACTIONS("actions"), DUPLICATE("duplicate"), PASTE("paste"), EXPORT("export");
+    INFO("info"), ACTIONS("actions"), DUPLICATE("duplicate"), PASTE("paste"), EXPORT("export"),
+    /** brief X2: actions on selection's rotation, copy / move of files, group, paste of copied metadata */
+    ROTATE_CCW("rotate_ccw"), ROTATE_CW("rotate_cw"), COPY_FILES("copy_files"), MOVE_FILES("move_files"), GROUP("group"),
+    PASTE_META("paste_metadata");
 
     companion object {
         fun fromKey(k: String?): SelectionAction? = entries.firstOrNull { it.key == k }

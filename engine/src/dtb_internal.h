@@ -136,6 +136,12 @@ char *dtb__xmp_check(const char *xmp_path, int *n_problems);
 gboolean dtb__on_engine_thread(void);
 /* brief P10b: raw_path's image in the library with xmp_path's edit and metadata (library.c _load) */
 int dtb__library_load(const char *raw_path, const char *xmp_path, dt_imgid_t *out);
+/* brief X2 (lighttable.c): the user's monochrome flag (preview + workflow) of an image in the library,
+ * set as desktop's lighttable sets it, and made to follow the XMP's darktable|mode|monochrome tag after an
+ * XMP was read (the bridge's library does not outlive the process) */
+gboolean dtb__monochrome_get(const dt_imgid_t imgid);
+void dtb__monochrome_set(const dt_imgid_t imgid, const gboolean monochrome);
+void dtb__monochrome_from_tag(const dt_imgid_t imgid);
 /* brief P10b: stop the AI thread (p10b_ai.c), at dtb_shutdown */
 void dtb__ai_jobs_shutdown(void);
 
