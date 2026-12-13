@@ -87,6 +87,17 @@ class P8a2FirstRunScreenshotTest {
     // step 3 differs by the theme's layout: the panels' module groups (darktable, sumi), the phone darkroom's views (modern, soft)
     @Test fun layoutSumi() = step(Skin.SUMI, SetupStep.LAYOUT)
     @Test fun layoutSoft() = step(Skin.SOFT, SetupStep.LAYOUT)
+    // owner, 13 Dec 2026: the gestures step rewritten to say what it does (seen in sumi on the phone), and the colour space on "extras"
+    @Test fun gesturesSumi() {
+        step(Skin.SUMI, SetupStep.GESTURES)
+        compose.onNodeWithText("holding a finger on a photo").assertExists()
+        compose.onNodeWithText("closing a side panel").performScrollTo().assertExists()
+        compose.onNodeWithText("swipes that already work").performScrollTo().assertExists()
+    }
+    @Test fun extrasSumi() {
+        step(Skin.SUMI, SetupStep.EXTRAS)
+        compose.onNodeWithContentDescription("export colour profile").performScrollTo().assertExists()
+    }
 
     @Test fun layoutFollowsTheTheme() {
         var ui by mutableStateOf(setupSample().copy(step = SetupStep.LAYOUT))

@@ -173,6 +173,7 @@ class P13aTutorialTest {
 
         a.exportFormat(ExportFormat.TIFF); assertEquals(ExportFormat.TIFF, export.format)
         a.exportSize(ExportSize.E2048); assertEquals(ExportSize.E2048, export.size)
+        a.exportProfile(app.dtandroid.engine.api.ExportProfile.DISPLAYP3); assertEquals(app.dtandroid.engine.api.ExportProfile.DISPLAYP3, export.profile)
 
         // nothing of this finished the setup
         assertTrue(tutorial.state.value.setupDue)
