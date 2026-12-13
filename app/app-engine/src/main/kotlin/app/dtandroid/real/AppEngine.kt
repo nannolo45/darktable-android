@@ -161,7 +161,8 @@ object AppEngine {
                     engine.init(EnginePaths(p.paths.configDir, p.paths.cacheDir, p.paths.dataDir, p.paths.moduleDir, p.paths.tmpDir, ":memory:"), 0,
                         Processing.startOptions(app))
                 // brief P6b: darktable's LUT folder (the same folder as LplLocal.agent.luts: lpl/luts beside the work folder)
-                runCatching { engine.lutFolderSet(java.io.File(app.filesDir, "lpl/luts").also { it.mkdirs() }.path) }
+                // owner, 13 Dec 2026: or the LUT 3D root folder chosen in settings › LUT files
+                runCatching { engine.lutFolderSet(AppLutFolder.current().also { it.mkdirs() }.path) }
                 // brief P10b: desktop's "enable AI features" follows settings › AI (the engine starts with it on)
                 runCatching { engine.aiEnable(AppHost.settings.values.value.aiEnabled) }
                 // brief P11e: settings › darkroom & processing › "auto-apply pixel workflow defaults"
