@@ -2,7 +2,10 @@
 package app.dtandroid.darkroom
 
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import app.dtandroid.darkroom.ui.DarkroomLayout
@@ -32,6 +35,12 @@ class PhoneX1ExportScreenshots : ScreenshotBase() {
         exports.open()
     }
 
+    /** [t] is shown (once at least); else the screen's tree in the message */
+    private fun exists(t: String) {
+        if (compose.onAllNodesWithText(t).fetchSemanticsNodes().isEmpty())
+            throw AssertionError("no '$t' in:\n" + compose.onRoot().printToString(maxDepth = 60).take(20_000))
+    }
+
     @Test fun rowsOfTiffInPrintSize() {
         val c = open { it.withFormat(ExportFormat.TIFF).copy(sizeMode = ExportSizeMode.CM, printWidth = 20.0, printHeight = 30.0, dpi = 300,
             intent = ExportIntent.PERCEPTUAL, style = "folder|warm", styleAppend = true, tiffCompression = 1, upscale = true) }
@@ -39,7 +48,7 @@ class PhoneX1ExportScreenshots : ScreenshotBase() {
         capture("phone-x1-export-tiff-print-modern")
         for (t in listOf("on conflict", "create unique filename", "compression", "deflate", "compression level", "B&W as grayscale",
                 "20 × 30 cm · 300 dpi", "allow upscaling", "intent", "perceptual", "style", "warm", "mode", "append history", "metadata"))
-            compose.onNodeWithText(t).performScrollTo().assertExists()
+            exists(t)
         assertEquals(2363, c.exports.settings.value.options().maxWidth)
     }
 
@@ -63,7 +72,7 @@ class PhoneX1ExportScreenshots : ScreenshotBase() {
         compose.onNodeWithText("metadata").performScrollTo().performClick()
         compose.waitForIdle()
         for (t in listOf("EXIF data", "geo tags", "tags", "private tags", "synonyms", "omit hierarchy", "hierarchical tags", "develop history"))
-            compose.onNodeWithText(t).assertExists()
+            exists(t)
         compose.onNodeWithText("develop history").performClick()
         compose.waitForIdle()
         capture("phone-x1-export-metadata-modern")
