@@ -59,6 +59,11 @@ A missing key means "never gone through".
 
 ## 2. Part A: the setup (P13a-1)
 
+> **Superseded in part by brief P13b (`P13b-tutorial-visuals.md`, work package P13b-2).** The step list is now nine
+> steps and "ready": welcome, theme, darkroom layout, photos, storage, tone mapper, touch: holding a photo, touch: side
+> panels and swipes, extras. Every picture is the real app drawn small (`ui/SetupPictures.kt`); the drawings of 2.5
+> (`LayoutDiagram`) are gone. The tours' gesture stops show the gesture on the real screen (`TourStop.cue`).
+
 A full-screen flow in place of the present four steps. Header: "step n of N", "skip setup" (one tap, then a short
 line on the lighttable: "setup skipped · settings › about › tutorial runs it again"). Footer: back, next (last step:
 see 2.9). System back = back one step; on the first step it leaves the app as today. Every choice is **saved the

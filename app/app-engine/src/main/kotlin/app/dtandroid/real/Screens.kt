@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.dtandroid.darkroom.SeriesItem
@@ -259,6 +260,16 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
             onAi = { on -> runCatching { AiModels.setEnabled(on) } },
         ))
     }
+    // brief P13b-2: the darkroom of the setup's pictures, on the stand-in engine (never the real one), made once in the
+    // background while the setup shows; its pictures show an empty phone until it is ready
+    val pictureScope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { pictureScope.cancel() } }
+    val pictures by androidx.compose.runtime.produceState<app.dtandroid.darkroom.DarkroomController?>(null) {
+        value = runCatching {
+            app.dtandroid.darkroom.SetupDarkroom.create(java.io.File(context.cacheDir, "setup-pictures"), pictureScope, vm.controller.schema, vm.controller.builtins)
+        }.getOrNull()
+    }
+    androidx.compose.runtime.CompositionLocalProvider(app.dtandroid.darkroom.ui.LocalTutorialMotion provides app.dtandroid.darkroom.ui.rememberSystemMotion()) {
     app.dtandroid.darkroom.ui.SetupScreen(
         app.dtandroid.darkroom.ui.SetupUi(
             step = step,
@@ -276,7 +287,9 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
             copyFolder = vm.work.dir.path,
         ),
         actions,
+        darkroom = pictures,
     )
+    }
 }
 
 /** Brief P4a: Settings › About › crash log, read from [AppHost.crashLog] each time the page opens or is cleared. */
