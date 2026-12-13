@@ -28,8 +28,12 @@ class P8a2LighttableTest {
             exposure = 0.01, focal = 50.0, iso = 100, w = 3, h = 2, tags = listOf("z"), added = 3, xmp = 30)
         val b = img("B.cr2", rating = 3, labels = 0b001, date = "2023:05:06 10:00:00", camera = "Fuji", lens = "23", aperture = 2.8,
             exposure = 0.5, focal = 23.0, iso = 400, w = 2, h = 3, tags = listOf("a"), added = 1, xmp = 10)
+            // brief X3: the new keys' values
+            .copy(id = 1, folder = "/p/x/r3", title = "alpha", description = "y", creator = "k", publisher = "q", rights = "r1", exportTime = 7, printTime = 4, position = 10)
         val c = img("c.cr2", rating = 2, added = 2, xmp = 20, labels = 0b010)   // no EXIF, no tags: last both ways for those keys
-        val rows = listOf(c, b, a)
+            .copy(id = 3, folder = "/p/y/r2", position = 20)
+        val rows = listOf(c, b, a.copy(id = 2, folder = "/p/z/r1", title = "Zed", description = "x", creator = "m", publisher = "p", rights = "r2",
+            exportTime = 5, printTime = 9, position = 30))
         val expect = mapOf(
             SortKey.FILENAME to listOf("a.cr2", "B.cr2", "c.cr2"),
             SortKey.CAPTURE_TIME to listOf("B.cr2", "a.cr2", "c.cr2"),
@@ -46,10 +50,24 @@ class P8a2LighttableTest {
             SortKey.ASPECT_RATIO to listOf("B.cr2", "a.cr2", "c.cr2"),
             SortKey.GROUP to listOf("B.cr2", "a.cr2", "c.cr2"),
             SortKey.TAG to listOf("B.cr2", "a.cr2", "c.cr2"),
+            // brief X3
+            SortKey.ID to listOf("B.cr2", "a.cr2", "c.cr2"),
+            SortKey.PATH to listOf("B.cr2", "c.cr2", "a.cr2"),
+            SortKey.FILM_ROLL to listOf("a.cr2", "c.cr2", "B.cr2"),
+            SortKey.EXPORT_TIME to listOf("a.cr2", "B.cr2", "c.cr2"),
+            SortKey.PRINT_TIME to listOf("B.cr2", "a.cr2", "c.cr2"),
+            SortKey.TITLE to listOf("B.cr2", "a.cr2", "c.cr2"),
+            SortKey.DESCRIPTION to listOf("a.cr2", "B.cr2", "c.cr2"),
+            SortKey.CREATOR to listOf("B.cr2", "a.cr2", "c.cr2"),
+            SortKey.PUBLISHER to listOf("a.cr2", "B.cr2", "c.cr2"),
+            SortKey.RIGHTS to listOf("B.cr2", "a.cr2", "c.cr2"),
+            SortKey.CUSTOM to listOf("B.cr2", "c.cr2", "a.cr2"),
         )
-        assertEquals("every key is tested", SortKey.entries.toSet(), expect.keys)
+        // brief X3: version and shuffle do not fit this table (versions change the names; shuffle has no direction): X3SortTest
+        assertEquals("every key is tested", SortKey.entries.toSet() - setOf(SortKey.VERSION, SortKey.SHUFFLE), expect.keys)
         val noValue = setOf(SortKey.CAPTURE_TIME, SortKey.CAMERA, SortKey.LENS, SortKey.APERTURE, SortKey.EXPOSURE, SortKey.FOCAL_LENGTH,
-            SortKey.ISO, SortKey.ASPECT_RATIO, SortKey.TAG)
+            SortKey.ISO, SortKey.ASPECT_RATIO, SortKey.TAG, SortKey.EXPORT_TIME, SortKey.PRINT_TIME, SortKey.TITLE, SortKey.DESCRIPTION,
+            SortKey.CREATOR, SortKey.PUBLISHER, SortKey.RIGHTS)
         for ((k, up) in expect) {
             assertEquals("$k ascending", up, names(Sort(listOf(SortLevel(k))).apply(rows)))
             val down = names(Sort(listOf(SortLevel(k, descending = true))).apply(rows))

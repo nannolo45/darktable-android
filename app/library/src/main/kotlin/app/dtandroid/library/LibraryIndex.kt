@@ -76,7 +76,39 @@ data class LibraryImage(
      * as the lighttable shows its folder and film roll; null = not known (yet) or not an LPL photo: [folder] is shown then.
      */
     val nasFolder: String? = null,
+    // brief X3: what desktop's collections module and sort also use. From EXIF (the scan's ExifReader):
+    val exposureBias: Double? = null,
+    /** exiv2's words, as desktop stores them ([ExifWords]); null = not set */
+    val flash: String? = null,
+    val whiteBalance: String? = null,
+    val exposureProgram: String? = null,
+    val meteringMode: String? = null,
+    /** degrees; null = not geotagged (EXIF GPS, or the sidecar's `exif:GPSLatitude` desktop's geotagging writes) */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    // from the sidecar:
+    val creator: String? = null,
+    val publisher: String? = null,
+    val rights: String? = null,
+    val notes: String? = null,
+    val versionName: String? = null,
+    /** the operations of the enabled history items up to history_end (`exposure`, `colorbalancergb`…) */
+    val modules: List<String> = emptyList(),
+    /** desktop's history state: [CollectionKind.HISTORY_BASIC], [CollectionKind.HISTORY_AUTO] or [CollectionKind.HISTORY_ALTERED] */
+    val historyState: String? = null,
+    /** `darktable:iop_order_version` (0 custom .. 5 v5.0 JPEG); null = none */
+    val moduleOrder: Int? = null,
+    /** ms since 1970; 0 = never */
+    val exportTime: Long = 0,
+    val printTime: Long = 0,
+    /**
+     * brief X3: desktop's `position` (custom sort): set by drag and drop in the grid; 0 = never moved, then the photo's
+     * place is its id (desktop's default position is `id << 32`)
+     */
+    val position: Long = 0,
 ) {
+    /** brief X3: the position the custom sort uses */
+    val sortPosition: Long get() = if (position != 0L) position else id shl 32
     /** What the lighttable shows and collects as the photo's folder; its last part is the film roll's name (brief P9d). */
     val rollFolder: String get() = nasFolder ?: folder
 }
@@ -98,7 +130,13 @@ class LibraryIndex(private val db: Sql) {
             source TEXT NOT NULL, added INTEGER NOT NULL, exif_read INTEGER NOT NULL DEFAULT 0,
             UNIQUE(path, version))""")
         // brief P9d: a column added to indexes made before it
-        if (db.query("PRAGMA table_info(images)") { it.string(1) }.none { it == "nas_folder" }) db.exec("ALTER TABLE images ADD COLUMN nas_folder TEXT")
+        val cols = db.query("PRAGMA table_info(images)") { it.string(1) }
+        if (cols.none { it == "nas_folder" }) db.exec("ALTER TABLE images ADD COLUMN nas_folder TEXT")
+        // brief X3: the columns of the new collection properties and sort keys; rows made before them are read again once
+        // (their files and sidecars), by the next scan
+        var added = false
+        for ((c, type) in X3_COLUMNS) if (cols.none { it == c }) { db.exec("ALTER TABLE images ADD COLUMN $c $type"); added = true }
+        if (added && cols.isNotEmpty()) db.exec("UPDATE images SET exif_read = 0, xmp_mtime = -1")
         db.exec("CREATE INDEX IF NOT EXISTS images_folder ON images(folder)")
         db.exec("CREATE TABLE IF NOT EXISTS folders (path TEXT PRIMARY KEY, added INTEGER NOT NULL)")
         // brief P9h: folders below an added folder that were removed from the library: the scan leaves them out
@@ -207,7 +245,10 @@ class LibraryIndex(private val db: Sql) {
         val values = listOf(img.xmpPath, img.folder, img.fileName, img.format, img.size, img.fileMtime, img.xmpMtime,
             img.dateTaken, img.camera, img.lens, img.focalLength, img.aperture, img.exposureTime, img.iso, img.width, img.height,
             img.rating, img.colorLabels, img.tags.joinToString(TAG_SEPARATOR), img.title, img.description, if (img.edited) 1 else 0,
-            img.source.key, added, if (img.exifRead) 1 else 0, img.nasFolder)
+            img.source.key, added, if (img.exifRead) 1 else 0, img.nasFolder,
+            img.exposureBias, img.flash, img.whiteBalance, img.exposureProgram, img.meteringMode, img.latitude, img.longitude,
+            img.creator, img.publisher, img.rights, img.notes, img.versionName, img.modules.joinToString(TAG_SEPARATOR), img.historyState,
+            img.moduleOrder, img.exportTime, img.printTime)
         if (old != null) db.exec("UPDATE images SET ${SET_COLUMNS.joinToString(", ") { "$it = ?" }} WHERE id = ?", values + old.id)
         else db.exec("INSERT INTO images (path, version, ${SET_COLUMNS.joinToString(", ")}) VALUES (?, ?${", ?".repeat(SET_COLUMNS.size)})",
             listOf(img.path, img.version) + values)
@@ -219,6 +260,11 @@ class LibraryIndex(private val db: Sql) {
     fun deletePhoto(path: String) = db.exec("DELETE FROM images WHERE path = ?", listOf(path))
 
     fun <T> transaction(block: () -> T): T = db.transaction(block)
+
+    /** Brief X3: desktop's custom sort positions (drag and drop in the grid), by row id. */
+    fun setPositions(positions: Map<Long, Long>) = db.transaction {
+        for ((id, pos) in positions) db.exec("UPDATE images SET position = ? WHERE id = ?", listOf(pos, id))
+    }
 
     /** Brief P10b: [path] is grouped with the photo [groupOf] (its group's photo, as desktop's group id). */
     fun setGroup(path: String, groupOf: String) = db.exec("INSERT OR REPLACE INTO image_groups (path, group_of) VALUES (?, ?)", listOf(path, groupOf))
@@ -237,6 +283,11 @@ class LibraryIndex(private val db: Sql) {
         rating = r.long(19)!!.toInt(), colorLabels = r.long(20)!!.toInt(),
         tags = r.string(21)!!.split(TAG_SEPARATOR).filter { it.isNotEmpty() }, title = r.string(22), description = r.string(23),
         edited = r.long(24) == 1L, source = PhotoSourceKind.of(r.string(25)!!), added = r.long(26)!!, exifRead = r.long(27) == 1L, nasFolder = r.string(28),
+        exposureBias = r.double(29), flash = r.string(30), whiteBalance = r.string(31), exposureProgram = r.string(32), meteringMode = r.string(33),
+        latitude = r.double(34), longitude = r.double(35), creator = r.string(36), publisher = r.string(37), rights = r.string(38),
+        notes = r.string(39), versionName = r.string(40), modules = r.string(41).orEmpty().split(TAG_SEPARATOR).filter { it.isNotEmpty() },
+        historyState = r.string(42), moduleOrder = r.long(43)?.toInt(), exportTime = r.long(44) ?: 0, printTime = r.long(45) ?: 0,
+        position = r.long(46) ?: 0,
     )
 
     companion object {
@@ -244,10 +295,18 @@ class LibraryIndex(private val db: Sql) {
         private const val TAG_SEPARATOR = "\n"
         private val SET_COLUMNS = listOf("xmp_path", "folder", "file_name", "format", "size", "file_mtime", "xmp_mtime", "date_taken",
             "camera", "lens", "focal_length", "aperture", "exposure_time", "iso", "width", "height", "rating", "color_labels", "tags",
-            "title", "description", "edited", "source", "added", "exif_read", "nas_folder")
+            "title", "description", "edited", "source", "added", "exif_read", "nas_folder",
+            "exposure_bias", "flash", "white_balance", "exposure_program", "metering_mode", "latitude", "longitude",
+            "creator", "publisher", "rights", "notes", "version_name", "modules", "history_state", "module_order", "export_time", "print_time")
+        /** brief X3: columns added to indexes made before them (position is written by [setPositions] only, never by [put]) */
+        private val X3_COLUMNS = listOf("exposure_bias" to "REAL", "flash" to "TEXT", "white_balance" to "TEXT", "exposure_program" to "TEXT",
+            "metering_mode" to "TEXT", "latitude" to "REAL", "longitude" to "REAL", "creator" to "TEXT", "publisher" to "TEXT", "rights" to "TEXT",
+            "notes" to "TEXT", "version_name" to "TEXT", "modules" to "TEXT", "history_state" to "TEXT", "module_order" to "INTEGER",
+            "export_time" to "INTEGER", "print_time" to "INTEGER", "position" to "INTEGER")
         private const val COLUMNS = "id, path, version, xmp_path, folder, file_name, format, size, file_mtime, xmp_mtime, date_taken, " +
             "camera, lens, focal_length, aperture, exposure_time, iso, width, height, rating, color_labels, tags, title, description, " +
-            "edited, source, added, exif_read, nas_folder"
+            "edited, source, added, exif_read, nas_folder, exposure_bias, flash, white_balance, exposure_program, metering_mode, " +
+            "latitude, longitude, creator, publisher, rights, notes, version_name, modules, history_state, module_order, export_time, print_time, position"
 
         private fun like(s: String) = s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     }
