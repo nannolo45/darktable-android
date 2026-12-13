@@ -110,6 +110,8 @@ class LibraryIndex(private val db: Sql) {
         // brief P10b: a photo grouped with another (desktop's grouping: a neural restore output with its source)
         db.exec("CREATE TABLE IF NOT EXISTS image_groups (path TEXT PRIMARY KEY, group_of TEXT NOT NULL)")
         db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
+        // brief X4: the tag dictionary (darktable's data.tags): tags kept without photos, and every tag's flags and synonyms
+        db.exec("CREATE TABLE IF NOT EXISTS tag_dict (name TEXT PRIMARY KEY, flags INTEGER NOT NULL DEFAULT 0, synonyms TEXT NOT NULL DEFAULT '')")
         db.exec("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema', '$SCHEMA')")
     }
 
@@ -237,6 +239,37 @@ class LibraryIndex(private val db: Sql) {
         db.exec("DELETE FROM image_groups")
         for ((p, g) in groups) if (p != g) db.exec("INSERT INTO image_groups (path, group_of) VALUES (?, ?)", listOf(p, g))
     }
+
+    // ------------------------------------------------------------------ brief X4: the tag dictionary
+
+    /** The dictionary's own tags (created, imported, attached once) with their properties, by name. */
+    fun tagDictionary(): Map<String, TagProps> =
+        db.query("SELECT name, flags, synonyms FROM tag_dict") { it.string(0)!! to TagProps.of(it.long(1)!!.toInt(), it.string(2)) }.toMap()
+
+    /** Keep [names] in the dictionary (their properties stay when they are there already). */
+    fun addTags(names: kotlin.collections.Collection<String>) = db.transaction {
+        for (n in names) db.exec("INSERT OR IGNORE INTO tag_dict (name, flags, synonyms) VALUES (?, 0, '')", listOf(n))
+    }
+
+    fun setTagProps(name: String, p: TagProps) =
+        db.exec("INSERT OR REPLACE INTO tag_dict (name, flags, synonyms) VALUES (?, ?, ?)", listOf(name, p.flags, p.synonymText))
+
+    /** The dictionary becomes [all] (an import, a rename): every name of [all] with its properties, nothing else. */
+    fun replaceTagDictionary(all: Map<String, TagProps>) = db.transaction {
+        db.exec("DELETE FROM tag_dict")
+        for ((n, p) in all) db.exec("INSERT INTO tag_dict (name, flags, synonyms) VALUES (?, ?, ?)", listOf(n, p.flags, p.synonymText))
+    }
+
+    fun removeTags(names: kotlin.collections.Collection<String>) = db.transaction {
+        for (n in names) db.exec("DELETE FROM tag_dict WHERE name = ?", listOf(n))
+    }
+
+    /** A value of the index's own settings (brief X4: the dictionary page's toggles). */
+    fun setting(key: String): String? = db.query("SELECT value FROM meta WHERE key = ?", listOf(key)) { it.string(0) }.firstOrNull()
+
+    fun setSetting(key: String, value: String?) =
+        if (value == null) db.exec("DELETE FROM meta WHERE key = ?", listOf(key))
+        else db.exec("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", listOf(key, value))
 
     private fun image(r: SqlRow) = LibraryImage(
         id = r.long(0)!!, path = r.string(1)!!, version = r.long(2)!!.toInt(), xmpPath = r.string(3)!!, folder = r.string(4)!!,
