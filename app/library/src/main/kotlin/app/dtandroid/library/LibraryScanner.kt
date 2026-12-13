@@ -79,14 +79,19 @@ class LibraryScanner(
         companion object { val NONE = Result(0, 0, 0, 0, 0, 0) }
     }
 
-    /** Scan every folder the user added (source `folder`). */
-    fun scanAll(): Result = index.folders().fold(Result.NONE) { acc, f -> acc + scan(File(f), PhotoSourceKind.Folder) }
+    /** Scan every folder the user added (source `folder`); [sidecars] and [addNew] as [scan]. */
+    fun scanAll(sidecars: Boolean = true, addNew: Boolean = true): Result =
+        index.folders().fold(Result.NONE) { acc, f -> acc + scan(File(f), PhotoSourceKind.Folder, sidecars, addNew) }
 
     /**
      * Scan [root] and every folder below it (hidden ones left out). Rows of [source] under [root] whose file is gone are
      * removed; other sources' rows are never touched.
+     *
+     * Brief X8b: [sidecars] false leaves a row alone whose photo did not change while its sidecar did (desktop's "look for
+     * updated XMP files on startup" off: the library keeps what it had; the darkroom still reads the sidecar itself). [addNew]
+     * false only brings rows already in the index up to date (no photo is added; gone files still leave).
      */
-    fun scan(root: File, source: PhotoSourceKind): Result {
+    fun scan(root: File, source: PhotoSourceKind, sidecars: Boolean = true, addNew: Boolean = true): Result {
         val t0 = System.nanoTime()
         val known = HashMap<Pair<String, Int>, LibraryImage>()
         for (r in index.under(root.path)) if (r.source == source) known[r.path to r.version] = r
@@ -132,6 +137,8 @@ class LibraryScanner(
                         seen += key
                         val old = known[key]
                         if (old != null && old.size == size && old.fileMtime == mtime && old.xmpMtime == xmpMtime && (nasFolder == null || old.nasFolder == nasFolder)) { unchanged++; continue }
+                        if (old == null && !addNew) continue
+                        if (!sidecars && old != null && old.size == size && old.fileMtime == mtime && (nasFolder == null || old.nasFolder == nasFolder)) { unchanged++; continue }
                         // EXIF: from the row when the file itself did not change, else read once per file
                         val sameBytes = old != null && old.size == size && old.fileMtime == mtime
                         val sameFile = sameBytes && old!!.exifRead
