@@ -3,6 +3,7 @@ package app.dtandroid.real
 
 import app.dtandroid.darkroom.ui.SettingsCategory
 import app.dtandroid.darkroom.ui.SettingsNav
+import app.dtandroid.darkroom.ui.SetupStep
 import androidx.compose.ui.res.stringResource
 import app.dtandroid.darkroom.AppText
 import android.app.Application
@@ -457,16 +458,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ------------------------------------------------------------------ brief P8a-2: the first run
 
-    private val _firstRunStep = MutableStateFlow(0)
-    val firstRunStep: StateFlow<Int> = _firstRunStep.asStateFlow()
+    // brief P13a: the setup (eight steps and "ready") in place of the four steps; the tutorial's store says when it is due
+    private val _setupStep = MutableStateFlow(SetupStep.WELCOME)
+    val setupStep: StateFlow<SetupStep> = _setupStep.asStateFlow()
 
-    fun firstRunStep(n: Int) { _firstRunStep.value = n.coerceIn(0, app.dtandroid.darkroom.ui.FirstRunUi.STEPS - 1) }
+    fun setupStep(s: SetupStep) { _setupStep.value = s }
 
-    fun startFirstRun() { _firstRunStep.value = 0; _screen.value = Screen.FIRST_RUN }
-
-    /** Finished or skipped: not shown again (settings › library can show it again); the lighttable opens. */
-    fun endFirstRun() {
-        FirstRun.markDone(AppHost.app)
-        openGrid()
+    /** System back: one step back; false on the first step (the app is left, the setup stays due). */
+    fun setupBack(): Boolean {
+        val steps = SetupStep.list()
+        if (_setupStep.value == steps.first()) return false
+        _setupStep.value = SetupStep.previous(steps, _setupStep.value)
+        return true
     }
+
+    /** The setup from its first step (a fresh install, or settings › about › tutorial); the present values are filled in. */
+    fun startFirstRun() {
+        _setupStep.value = SetupStep.WELCOME
+        Processing.show()
+        _screen.value = Screen.FIRST_RUN
+    }
+
+    /** Finished or skipped (the tutorial's store was written by the setup's actions): the lighttable opens. */
+    fun endFirstRun() = openGrid()
 }

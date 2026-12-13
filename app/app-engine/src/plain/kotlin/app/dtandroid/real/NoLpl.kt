@@ -117,6 +117,7 @@ class LplVm(vm: AppViewModel) {
     fun refreshBattery() {}
     fun showServerForm() {}
     fun openServerFromSettings(key: String?) {}
+    fun openServerFromSetup() {}
     fun setAutoSync(on: Boolean) {}
 }
 

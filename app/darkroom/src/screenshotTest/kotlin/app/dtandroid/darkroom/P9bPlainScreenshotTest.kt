@@ -8,9 +8,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import app.dtandroid.darkroom.ui.FirstRunActions
-import app.dtandroid.darkroom.ui.FirstRunScreen
-import app.dtandroid.darkroom.ui.FirstRunUi
+import app.dtandroid.darkroom.ui.SetupActions
+import app.dtandroid.darkroom.ui.SetupScreen
+import app.dtandroid.darkroom.ui.SetupStep
+import app.dtandroid.darkroom.ui.SetupUi
 import app.dtandroid.darkroom.ui.LighttableActions
 import app.dtandroid.darkroom.ui.LighttableScreen
 import app.dtandroid.darkroom.ui.ServerLine
@@ -75,9 +76,12 @@ class P9bPlainScreenshotTest : P8a2LighttableBase() {
     @Test
     fun firstRunWithoutLpl() {
         compose.setContent {
-            DtTheme(DtTokens.load()) { FirstRunScreen(FirstRunUi(step = 1, lplIncluded = false), FirstRunActions()) }
+            DtTheme(DtTokens.load()) { SetupScreen(SetupUi(step = SetupStep.PHOTOS, lplIncluded = false), SetupActions()) }
         }
+        // brief P13a: the setup's step 2 (where the photos are) without the server's section
+        compose.onNodeWithText("where are your photos?").assertExists()
         compose.onNodeWithText("I also use LightPhotoLibrary…").assertDoesNotExist()
+        compose.onNodeWithText("LightPhotoLibrary").assertDoesNotExist()
         shot("phone-darktable-p9b-04-plain-first-run")
     }
 }

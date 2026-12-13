@@ -92,8 +92,11 @@ class SettingsActions(
     val onRemoveFolder: ((String) -> Unit)? = null,
     val onRescan: (() -> Unit)? = null,
     val onAllFilesAccess: (() -> Unit)? = null,
-    /** brief P8a-2: settings › library › "show the first run again" */
-    val onFirstRun: (() -> Unit)? = null,
+    /** brief P13a: settings › about › tutorial: "run the setup again" (null: the row is not shown) */
+    val onSetupAgain: (() -> Unit)? = null,
+    /** brief P13a: "show the lighttable tour" and "show the darkroom tour" (null: not shown) */
+    val onLighttableTour: (() -> Unit)? = null,
+    val onDarkroomTour: (() -> Unit)? = null,
     val onServer: (String) -> Unit = {},
     val onAddServer: () -> Unit = {},
     val onAutoSync: (Boolean) -> Unit = {},
@@ -120,17 +123,24 @@ class SettingsActions(
     val ai: AiActions = AiActions(),
     /** brief P11e: darkroom & processing › "auto-apply pixel workflow defaults" chosen (the app stores it and tells darktable) */
     val onWorkflow: (String) -> Unit = {},
-)
+) {
+    /** brief P13a: whether settings › about has the tutorial section */
+    val hasTutorial: Boolean get() = onSetupAgain != null || onLighttableTour != null || onDarkroomTour != null
+}
 
 /** The groups of the settings page, in order (brief P8a). */
 enum class SettingsGroup(val label: String) {
     INTERFACE("interface"), GESTURES("gestures"), LIBRARY("library"), LPL("LightPhotoLibrary"), PROCESSING("darkroom & processing"),
-    EXPORT("export"), STYLES("styles, presets & LUTs"), STORAGE("storage"), ADDONS("add-ons"), AI("AI"), ABOUT("about");
+    EXPORT("export"), STYLES("styles, presets & LUTs"),
+    /** brief P13a: the setup and the guided tours again; first on the page "storage & about" */
+    TUTORIAL("tutorial"),
+    STORAGE("storage"), ADDONS("add-ons"), AI("AI"), ABOUT("about");
 
     /** the group's name in the language in use (the English [label] stays what the tests and descriptions use) */
     fun text(): String = AppText.get(when (this) {
         INTERFACE -> R.string.group_interface; GESTURES -> R.string.group_gestures; LIBRARY -> R.string.group_library; LPL -> R.string.group_lpl
         PROCESSING -> R.string.group_processing; EXPORT -> R.string.group_export; STYLES -> R.string.group_styles
+        TUTORIAL -> R.string.settings_tutorial
         STORAGE -> R.string.group_storage; ADDONS -> R.string.group_addons; AI -> R.string.group_ai; ABOUT -> R.string.group_about
     })
 }
@@ -149,7 +159,7 @@ enum class SettingsCategory(val key: String, val icon: DtIcon, val groups: List<
     EXPORT("export", DtIcon.Export, listOf(SettingsGroup.EXPORT)),
     CONNECT("connect", DtIcon.Sync, listOf(SettingsGroup.ADDONS, SettingsGroup.LPL)),
     AI("ai", DtIcon.Wand, listOf(SettingsGroup.AI)),
-    ABOUT("about", DtIcon.Info, listOf(SettingsGroup.STORAGE, SettingsGroup.ABOUT));
+    ABOUT("about", DtIcon.Info, listOf(SettingsGroup.TUTORIAL, SettingsGroup.STORAGE, SettingsGroup.ABOUT));
 
     fun text(): String = AppText.get(when (this) {
         LOOK -> R.string.cat_look; TOUCH -> R.string.cat_touch; LIBRARY -> R.string.cat_library; EDITING -> R.string.cat_editing
@@ -204,7 +214,9 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     var list by remember { mutableStateOf<SettingsList?>(null) }
     val bridge = ui.lplIncluded && ui.prefs.lplBridgeOn(ui.servers.isNotEmpty())
     // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on; brief P10b: AI where offered
-    fun shown(g: SettingsGroup) = !(g == SettingsGroup.LPL && !bridge) && !(g == SettingsGroup.AI && ui.ai == null)
+    // brief P13a: the tutorial's section where the app offers it
+    fun shown(g: SettingsGroup) = !(g == SettingsGroup.LPL && !bridge) && !(g == SettingsGroup.AI && ui.ai == null) &&
+        !(g == SettingsGroup.TUTORIAL && !actions.hasTutorial)
     val page = if (initiallyOpen == null) nav.page?.takeIf { p -> p.groups.any { shown(it) } } else null
     androidx.compose.runtime.CompositionLocalProvider(LocalSettingsNav provides nav) {
     Box(modifier.fillMaxSize().background(c.bg)) {
@@ -266,6 +278,7 @@ private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions
             }
             SettingsGroup.EXPORT -> ExportGroup(ui.export, actions, choose)
             SettingsGroup.STYLES -> StylesGroup(actions)
+            SettingsGroup.TUTORIAL -> TutorialGroup(actions)
             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
             SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge, openLpl)
             SettingsGroup.AI -> ui.ai?.let { ai -> DtSection(null) { DtSectionBody { AiSettingsGroup(ai, actions.ai) } } }
@@ -438,11 +451,10 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
         ChoiceRow(stringResource(R.string.settings_thumb_cache), mb(p.thumbnailCacheMb), choices.map { mb(it) }, choices.indexOf(p.thumbnailCacheMb), choose) { i ->
             a.onPrefs { it.copy(thumbnailCacheMb = choices[i]) }
         }
-        a.onFirstRun?.let { DtSettingRow(stringResource(R.string.settings_first_run), onClick = it) }
     }
 }
 
-private fun mb(v: Int) = if (v >= 1024) "${v / 1024} GB" else "$v MB"
+internal fun mb(v: Int) = if (v >= 1024) "${v / 1024} GB" else "$v MB"
 
 @Composable
 private fun LplGroup(ui: SettingsUi, a: SettingsActions) {
@@ -533,6 +545,19 @@ private fun StorageGroup(ui: SettingsUi, a: SettingsActions) {
 private fun bytes(b: Long) = when {
     b >= 1L shl 30 -> String.format(Locale.ROOT, "%.1f GB", b / 1073741824.0)
     else -> String.format(Locale.ROOT, "%.1f MB", b / 1048576.0)
+}
+
+/**
+ * Brief P13a 2.10: settings › about › tutorial: the setup again (with the present values filled in) and each guided
+ * tour again.
+ */
+@Composable
+private fun TutorialGroup(a: SettingsActions) {
+    DtSection(stringResource(R.string.settings_tutorial)) {
+        a.onSetupAgain?.let { DtSettingRow(stringResource(R.string.settings_tutorial_setup), onClick = it, sub = stringResource(R.string.settings_tutorial_setup_note)) }
+        a.onLighttableTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_lighttable), onClick = it, sub = stringResource(R.string.settings_tutorial_lighttable_note)) }
+        a.onDarkroomTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_darkroom), onClick = it, sub = stringResource(R.string.settings_tutorial_darkroom_note)) }
+    }
 }
 
 @Composable
@@ -697,7 +722,6 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     add(s(R.string.settings_write_xmp), l, lib, keywords = "xmp sidecar")
     add(s(R.string.settings_check_folders), l, lib)
     add(s(R.string.settings_thumb_cache), l, lib)
-    add(s(R.string.settings_first_run), l, lib)
 
     val ed = SettingsCategory.EDITING
     add(s(R.string.lay_workflow_title), s(R.string.settings_new_edits), ed, keywords = s(R.string.settings_workflow_keywords))
@@ -726,6 +750,14 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     if (shown(SettingsGroup.AI)) add(s(R.string.ai_enable), null, SettingsCategory.AI)
 
     val ab = SettingsCategory.ABOUT
+    // brief P13a: the tutorial's rows, found by "tutorial", "guide", "help", "onboarding", "first run"
+    if (shown(SettingsGroup.TUTORIAL)) {
+        val tut = s(R.string.settings_tutorial)
+        val words = s(R.string.settings_tutorial_keywords)
+        add(s(R.string.settings_tutorial_setup), tut, ab, keywords = words)
+        add(s(R.string.settings_tutorial_lighttable), tut, ab, keywords = words)
+        add(s(R.string.settings_tutorial_darkroom), tut, ab, keywords = words)
+    }
     val sto = s(R.string.group_storage)
     add(s(R.string.settings_cache_row), sto, ab); add(s(R.string.settings_copied_row), sto, ab)
     add(s(R.string.settings_problem_report), null, ab, keywords = "log"); add(s(R.string.settings_crash_log), null, ab, keywords = "log")
