@@ -39,6 +39,12 @@ class X4TagDictionaryTest {
         assertFalse(withDt.any { it.path == "nope" })
     }
 
+    @Test fun `the sidecar reader gives darktable's own tags apart for "darktable tags"`() {
+        val x = XmpReader.read(javaClass.getResourceAsStream("/xmp/desktop-5x-metadata.xmp")!!.readBytes())!!
+        assertEquals(listOf("darktable|format|cr2", "darktable|changed"), x.darktableTags)
+        assertFalse(x.tags.any { TagDictionary.isDarktable(it) })
+    }
+
     @Test fun `path order puts sub-tags right after their parent as darktable does`() {
         // plain string order would put "a b" (space, 0x20) between "a" and "a|b"; darktable's '|' -> '\1' does not
         val names = listOf("a b", "a|b", "a", "a|b|c", "B", "a|a")

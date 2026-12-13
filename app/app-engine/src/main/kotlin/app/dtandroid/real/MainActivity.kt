@@ -159,6 +159,29 @@ class MainActivity : ComponentActivity() {
         pickSidecar.launch(arrayOf("*/*"))
     }
 
+    /** Brief X4: the tag dictionary's "import…": a tag file (darktable's / Lightroom's keyword text) through Android's picker. */
+    private val pickTagFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        AppEngine.scope.launch {
+            val text = withContext(Dispatchers.IO) { readPicked(uri)?.second?.decodeToString() }
+            if (text == null) AppTags.note(getString(R.string.x4_import_unreadable)) else AppTags.importText(text)
+        }
+    }
+
+    /** Brief X4: the tag dictionary's "export…": Android's "save as" for the tag file. */
+    private val saveTagFile = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val (text, n) = AppTags.exportText()
+        val ok = runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) } }.isSuccess
+        AppTags.note(if (ok) getString(R.string.x4_exported, n, displayName(uri)) else getString(R.string.x4_export_failed))
+    }
+
+    /** Brief X4: the darkroom's "tagging…": the tag dictionary page for the open photo (when it is in the library). */
+    private fun tagCurrent() {
+        val item = vm.controller.state.value.current
+        AppTags.open(listOfNotNull(item?.let { AppLibrary.index.get(it.rawPath, it.version) }))
+    }
+
     fun addFolder() {
         if (!AppLibrary.allFilesAccess()) { askAllFilesAccess(); return }
         pickFolder.launch(null)
@@ -276,6 +299,8 @@ class MainActivity : ComponentActivity() {
         AppText.use(resources)
         AppLanguages.useFor(this)
         AppEngine.start(this)
+        // brief X4: the tag dictionary (its properties go to the engine whenever it is ready)
+        AppTags.start()
         // brief P3i: AppHost asks, from its own watch of the export job, when the first export starts
         AppHost.askNotifications = { runOnUiThread { askNotificationsOnce() } }
         // brief P6b: "Add from phone…" in lut 3D's chooser and in Settings › LUT files
@@ -291,6 +316,8 @@ class MainActivity : ComponentActivity() {
             // brief P3g: "export…" (the export screen) is the darkroom's own menu entry; the JPEG to a chosen file stays
             HostAction(AppText.t("export JPEG to a file…"), kind = HostKind.JPEG_FILE) { exportJpeg.launch(vm.exportName()) },
             HostAction(AppText.t("save XMP…"), kind = HostKind.SAVE_XMP) { saveXmp.launch(vm.xmpName()) },
+            // brief X4: desktop's tagging module is in the darkroom's panel too; here it is the tag dictionary page
+            HostAction(getString(R.string.x4_menu_tagging), kind = HostKind.TAGGING) { tagCurrent() },
             // brief P10b: neural restore on the open photo (desktop's module is in the darkroom's panel too)
             HostAction(getString(R.string.aij_menu_raw), shown = { aiOffered(AiJobs.Kind.RAW_DENOISE) }) { neuralCurrent(AiJobs.Kind.RAW_DENOISE) },
             HostAction(getString(R.string.aij_menu_denoise), shown = { aiOffered(AiJobs.Kind.DENOISE) }) { neuralCurrent(AiJobs.Kind.DENOISE) },
@@ -357,6 +384,10 @@ class MainActivity : ComponentActivity() {
                     screen == Screen.LAYOUTS -> LayoutsPage(vm, layoutFiles)
                     screen == Screen.LUTS -> LutFilesPage(vm)
                 }
+                // brief X4: the tag dictionary page, over the lighttable or the darkroom
+                val tags by AppTags.state.collectAsState()
+                if (tags.open && ready != null && (screen == Screen.GRID || screen == Screen.DARKROOM))
+                    TagDictionaryHostPage(onImport = { pickTagFile.launch(arrayOf("text/*", "*/*")) }, onExport = { saveTagFile.launch(AppTags.exportName()) })
                 }
                 }
             }
@@ -364,6 +395,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun back() {
+        // brief X4: the tag dictionary page closes first
+        if (AppTags.isOpen && (vm.screen.value == Screen.GRID || vm.screen.value == Screen.DARKROOM)) { AppTags.close(); return }
         when (vm.screen.value) {
             Screen.FIRST_RUN -> vm.firstRunStep.value.let { if (it > 0) vm.firstRunStep(it - 1) else finish() }
             // brief P8a-2: system back closes an open panel first
