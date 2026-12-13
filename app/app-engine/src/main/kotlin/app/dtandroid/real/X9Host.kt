@@ -38,8 +38,8 @@ import java.time.Duration
 
 /**
  * Brief X9: the app's slideshow, map, geotagging and print: which of those views is open, their preferences (kept in the
- * library index's settings, as desktop keeps them in darktablerc: slideshow_delay, plugins/map/*, the geotagging time
- * zone, plugins/print/*), the GPX file chosen, the location copied, and the writes (through [AppLibrary.metadataEach]:
+ * library index's settings, as desktop keeps them in darktablerc: slideshow_delay, plugins/map/…, the geotagging time
+ * zone, plugins/print/…), the GPX file chosen, the location copied, and the writes (through [AppLibrary.metadataEach]:
  * darktable's XMP writer, never the RAW).
  */
 object X9Host {
