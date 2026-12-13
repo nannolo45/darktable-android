@@ -417,6 +417,12 @@ int dtb_workflow_set(const char *workflow);
  *   omit_tag_hierarchy                                  bool
  *   opencl_scheduling_profile                           default | multiple GPUs | very fast GPU
  *   opencl_fast                                         bool
+ *   plugins/ai/models/active/<task>  (task: mask, denoise, rawdenoise, upscale)
+ *                                    a model id, or "" for none (desktop's
+ *                                    per-model "enabled": one model per task)
+ *   plugins/ai/provider                                 auto | CPU
+ * (brief ai-tab-parity: the AI keys; a model id with "/", "\\", ",", a
+ * control character, "." or ".." is refused.)
  * (brief X8b: the profile is applied at once while OpenCL runs, and again by
  * dtb_opencl_set; fast mode counts from the next start of OpenCL, as
  * desktop's "restart required".)
@@ -1175,7 +1181,13 @@ int dtb_ashift(const char *op, int priority, const char *request_json, char **js
 
 /* {"built", "download_built", "enabled", "darktable_version", "ort_library",
  * "ort_version", "ort_providers", "models_dir", "models": [{"id", "task",
- * "default", "installed"}]} */
+ * "default", "installed", "name", "version" (null when not on disk),
+ * "min_version", "status": "not_downloaded" | "downloaded" |
+ * "update_available" | "update_required", "from_catalog", "origin": "file" |
+ * "owner/repo" | null, "active"}], "active": {"mask", "denoise",
+ * "rawdenoise", "upscale": the model darktable uses for the task, "" none},
+ * "repository": desktop's official repository (plugins/ai/repository),
+ * "provider"} (brief ai-tab-parity added everything after "installed") */
 int dtb_ai_info(char **json);
 /* install a .dtmodel archive (a zip with <id>/config.json and the .onnx
  * files) with darktable's installer; {"install_ms"} */
