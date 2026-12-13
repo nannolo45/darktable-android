@@ -1,0 +1,249 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+ * Tests of brief X7 (masks and module gaps), part of the test driver:
+ * dtb_test.c includes this file after dtb_test_p3d.c (it uses the driver's
+ * helpers and p3d_add / p3d_root / p3d_members).
+ *
+ *   x7raster <raw> <xmp> <outdir>  C78: blend_get "raster_sources" (a mask
+ *        that is off offers nothing; switched on it is offered to the
+ *        instances after it, not usable for those before it); dtb_mask_add
+ *        of a "raster" element (desktop's "add raster mask"): one history
+ *        item, read back by dtb_masks with its source; the render follows the
+ *        source's mask (inside the source's circle as with no mask, outside
+ *        as with the instance off), inverted through the member's inverse;
+ *        refusals (itself, a later instance, an id not offered, an unknown
+ *        instance or field) change nothing; undo / redo; the bridge's XMP
+ *        opened again lists and renders the same. Blend fulcrum:
+ *        "parameter_used" for the modes desktop shows the slider for, the
+ *        fulcrum set back to 0 EV by a mode without it
+ */
+
+/* the mean of the RGB channels over a square patch (centre cx, cy as
+ * fractions; half side r pixels) */
+static double x7_patch(const uint8_t *buf, const int w, const int h, const double cx, const double cy, const int r)
+{
+  const int x0 = (int)(cx * w), y0 = (int)(cy * h);
+  double sum = 0.0;
+  long n = 0;
+  for(int y = MAX(0, y0 - r); y <= MIN(h - 1, y0 + r); y++)
+    for(int x = MAX(0, x0 - r); x <= MIN(w - 1, x0 + r); x++)
+      for(int c = 0; c < 3; c++)
+      {
+        sum += buf[4 * ((size_t)y * w + x) + c];
+        n++;
+      }
+  return n ? sum / n : 0.0;
+}
+
+/* the raster source entry op/prio of blend_get(target) "raster_sources": -1
+ * absent, 0 listed but not usable, 1 usable */
+static int x7_offered(const char *target, const int tprio, const char *op, const int prio)
+{
+  JsonNode *k = NULL;
+  JsonObject *b = blend_of(&k, target, tprio);
+  int r = -1;
+  JsonArray *a = json_object_has_member(b, "raster_sources") ? json_object_get_array_member(b, "raster_sources") : NULL;
+  for(guint i = 0; a && i < json_array_get_length(a); i++)
+  {
+    JsonObject *e = json_array_get_object_element(a, i);
+    if(!strcmp(json_object_get_string_member(e, "op"), op) && json_object_get_int_member(e, "priority") == prio)
+      r = json_object_get_boolean_member(e, "usable") ? 1 : 0;
+  }
+  json_node_unref(k);
+  return r;
+}
+
+static int cmd_x7raster(const char *raw, const char *xmp, const char *outdir)
+{
+  MUST(dtb_open(raw, xmp));
+  int end = 0;
+  char *s = NULL;
+  MUST(dtb_param_set("exposure", 0, "exposure", "0.5"));
+  MUST(dtb_history_seal());
+  int np = 0;
+  MUST(dtb_instance_new("exposure", 0, &np));
+  MUST(dtb_param_set("exposure", np, "exposure", "-2.5"));
+  MUST(dtb_history_seal());
+
+  // 1. a mask that is off is offered to nobody
+  const int off0 = x7_offered("exposure", np, "exposure", 0);
+  fprintf(stdout, "RESULT exposure 0 with its mask off, offered to exposure %d: %d\n", np, off0);
+  CHECK(off0 == -1, "a module whose mask is off is offered as a raster source (%d)", off0);
+  EXPECT(dtb_mask_add("exposure", np, "{\"type\":\"raster\",\"geometry\":{\"source\":\"exposure\",\"priority\":0}}", &s),
+         DTB_E_ARG);
+
+  // 2. exposure 0 gets a circle: its mask is offered to the instance after it,
+  // the instance's own mask (off) is not offered back
+  const int circle = p3d_add("exposure", 0, "{\"type\":\"circle\",\"geometry\":{\"center\":[0.5,0.5],\"radius\":0.15,\"border\":0.02}}");
+  const int on0 = x7_offered("exposure", np, "exposure", 0);
+  const int back = x7_offered("exposure", 0, "exposure", np);
+  fprintf(stdout, "RESULT circle %d in exposure 0: offered to exposure %d: %d; exposure %d offered to exposure 0: %d\n",
+          circle, np, on0, np, back);
+  // which instance comes first in the pipe decides who may read whom
+  const char *first_note = on0 == 1 ? "exposure 0 first" : "the new instance first";
+  fprintf(stdout, "RESULT pipe order: %s\n", first_note);
+  CHECK(on0 == 1, "the base instance's mask is not usable by the new instance after it (%d)", on0);
+  CHECK(back == -1, "an instance whose mask is off is listed (%d)", back);
+
+  int w, h;
+  // A: np with no mask (everywhere -2.5 EV); C: np switched off
+  uint8_t *ra = render_full(&w, &h, NULL);
+  MUST(dtb_set_enabled("exposure", np, 0));
+  MUST(dtb_history_seal());
+  int wc, hc;
+  uint8_t *rc = render_full(&wc, &hc, NULL);
+  MUST(dtb_set_enabled("exposure", np, 1));
+  MUST(dtb_history_seal());
+
+  // 3. the raster element: one history item, read back with its source
+  const int h0 = history_count(&end);
+  const int rid = p3d_add("exposure", np, "{\"type\":\"raster\",\"geometry\":{\"source\":\"exposure\",\"priority\":0}}");
+  const int h1 = history_count(&end);
+  CHECK(h1 == h0 + 1, "a raster element is one history item (%d -> %d)", h0, h1);
+  MUST(dtb_masks(&s));
+  JsonNode *all = jparse_owned(s);
+  JsonObject *ro = mask_find(all, rid);
+  JsonObject *rg = ro ? json_object_get_object_member(ro, "geometry") : NULL;
+  fprintf(stdout, "RESULT raster element %d: type %s, name %s, source %s %d id %d, found %d\n", rid,
+          ro ? json_object_get_string_member(ro, "type") : "?", ro ? json_object_get_string_member(ro, "name") : "?",
+          rg && json_object_has_member(rg, "source") ? json_object_get_string_member(rg, "source") : "?",
+          rg && json_object_has_member(rg, "priority") ? (int)json_object_get_int_member(rg, "priority") : -1,
+          rg && json_object_has_member(rg, "id") ? (int)json_object_get_int_member(rg, "id") : -1,
+          rg && json_object_has_member(rg, "source_found") ? json_object_get_boolean_member(rg, "source_found") : -1);
+  CHECK(ro && !strcmp(json_object_get_string_member(ro, "type"), "raster") && rg
+          && json_object_has_member(rg, "source") && !strcmp(json_object_get_string_member(rg, "source"), "exposure")
+          && json_object_get_int_member(rg, "priority") == 0 && json_object_get_int_member(rg, "id") == 0
+          && json_object_get_boolean_member(rg, "source_found"),
+        "raster element read back");
+  json_node_unref(all);
+  const int root = p3d_root("exposure", np);
+  int ids[16];
+  const int nm = p3d_members(root, ids);
+  CHECK(nm >= 1 && ids[nm - 1] == rid, "the raster element is in the instance's own group");
+  {
+    JsonNode *k = NULL;
+    JsonObject *b = blend_of(&k, "exposure", np);
+    fprintf(stdout, "RESULT exposure %d mask after the raster element: %s\n", np, json_object_get_string_member(b, "masks"));
+    json_node_unref(k);
+  }
+
+  // B: the render follows the source's mask
+  int wb, hb;
+  uint8_t *rb = render_full(&wb, &hb, NULL);
+  const gboolean same = w == wb && h == hb && w == wc && h == hc;
+  const int r = MAX(2, MIN(w, h) / 100);
+  const double a_in = x7_patch(ra, w, h, 0.5, 0.5, r), a_out = x7_patch(ra, w, h, 0.06, 0.06, r);
+  const double b_in = x7_patch(rb, w, h, 0.5, 0.5, r), b_out = x7_patch(rb, w, h, 0.06, 0.06, r);
+  const double c_in = x7_patch(rc, w, h, 0.5, 0.5, r), c_out = x7_patch(rc, w, h, 0.06, 0.06, r);
+  fprintf(stdout, "RESULT patch means (centre / corner): no mask %.1f / %.1f, raster %.1f / %.1f, instance off %.1f / %.1f\n",
+          a_in, a_out, b_in, b_out, c_in, c_out);
+  CHECK(same, "render sizes differ");
+  CHECK(fabs(b_in - a_in) < 3.0, "inside the source's circle the raster mask is not fully on (%.1f vs %.1f)", b_in, a_in);
+  CHECK(fabs(b_out - c_out) < 3.0, "outside the source's circle the raster mask is not off (%.1f vs %.1f)", b_out, c_out);
+  CHECK(fabs(c_in - a_in) > 10.0, "the instance makes too small a difference to test (%.1f vs %.1f)", c_in, a_in);
+  save_render(outdir, "x7_raster");
+
+  // 4. inverted through the member's inverse
+  MUST(dtb_mask_member_update(root, rid, "{\"inverse\":true}"));
+  int wd, hd;
+  uint8_t *rd = render_full(&wd, &hd, NULL);
+  const double d_in = x7_patch(rd, wd, hd, 0.5, 0.5, r), d_out = x7_patch(rd, wd, hd, 0.06, 0.06, r);
+  fprintf(stdout, "RESULT inverted raster mask: centre %.1f (instance off %.1f), corner %.1f (no mask %.1f)\n", d_in, c_in, d_out, a_out);
+  CHECK(fabs(d_in - c_in) < 3.0 && fabs(d_out - a_out) < 3.0, "the inverted raster mask is not the other way round");
+  save_render(outdir, "x7_raster_inverted");
+  free(rd);
+
+  // 5. refusals change nothing
+  const int h2 = history_count(&end);
+  gchar *self = g_strdup_printf("{\"type\":\"raster\",\"geometry\":{\"source\":\"exposure\",\"priority\":%d}}", np);
+  EXPECT(dtb_mask_add("exposure", np, self, &s), DTB_E_ARG);
+  g_free(self);
+  // np's mask is on now, so it is advertised; exposure 0 comes before it and may not read it
+  gchar *later = g_strdup_printf("{\"type\":\"raster\",\"geometry\":{\"source\":\"exposure\",\"priority\":%d}}", np);
+  const int lat = x7_offered("exposure", 0, "exposure", np);
+  fprintf(stdout, "RESULT exposure %d (mask on) offered to exposure 0: %d\n", np, lat);
+  CHECK(lat == 0, "a later instance's mask is listed as usable or not listed (%d)", lat);
+  EXPECT(dtb_mask_add("exposure", 0, later, &s), DTB_E_ARG);
+  g_free(later);
+  EXPECT(dtb_mask_add("exposure", np, "{\"type\":\"raster\",\"geometry\":{\"source\":\"exposure\",\"priority\":0,\"id\":7}}", &s), DTB_E_ARG);
+  EXPECT(dtb_mask_add("exposure", np, "{\"type\":\"raster\",\"geometry\":{\"source\":\"nosuchop\",\"priority\":0}}", &s), DTB_E_NOT_FOUND);
+  EXPECT(dtb_mask_add("exposure", np, "{\"type\":\"raster\",\"geometry\":{\"source\":\"exposure\",\"colour\":1}}", &s), DTB_E_NOT_FOUND);
+  EXPECT(dtb_mask_add("exposure", np, "{\"type\":\"raster\",\"geometry\":{\"source\":3}}", &s), DTB_E_TYPE);
+  EXPECT(dtb_mask_add("exposure", np, "{\"type\":\"raster\",\"geometry\":{}}", &s), DTB_E_ARG);
+  CHECK(history_count(&end) == h2, "a refused raster element changed the history");
+
+  // 6. undo / redo
+  MUST(dtb_undo());  // the inverse
+  MUST(dtb_undo());  // the element
+  MUST(dtb_masks(&s));
+  all = jparse_owned(s);
+  CHECK(mask_find(all, rid) == NULL || p3d_members(root, ids) < nm, "undo leaves the raster element in the mask");
+  json_node_unref(all);
+  MUST(dtb_redo());
+  MUST(dtb_redo());
+  CHECK(p3d_members(root, ids) == nm, "redo does not bring the raster element back");
+
+  // 7. the bridge's XMP opened again lists and renders the same
+  MUST(dtb_masks(&s));
+  gchar *listed = g_strdup(s);
+  dtb_free(s);
+  int w0, hh0;
+  uint8_t *r0 = render_full(&w0, &hh0, NULL);
+  char *xp = path_join(outdir, "x7_raster_reopen.xmp");
+  MUST(dtb_xmp_write(xp));
+  MUST(dtb_close());
+  MUST(dtb_open(raw, xp));
+  s = NULL;
+  MUST(dtb_masks(&s));
+  CHECK(!strcmp(s, listed), "the masks after reopening the bridge's XMP differ");
+  fprintf(stdout, "RESULT reopened from the bridge's XMP: masks %s\n", strcmp(s, listed) ? "DIFFER" : "equal");
+  dtb_free(s);
+  int w1, hh1;
+  uint8_t *r1 = render_full(&w1, &hh1, NULL);
+  double mean = 0.0;
+  const int mr = (w1 == w0 && hh1 == hh0) ? max_diff(r0, r1, (size_t)4 * w0 * hh0, &mean) : 999;
+  fprintf(stdout, "RESULT reopened render vs before: max %d\n", mr);
+  CHECK(mr == 0, "render after reopening differs (max %d)", mr);
+  free(r0);
+  free(r1);
+  free(xp);
+  g_free(listed);
+
+  // 8. blend fulcrum (desktop's _blendif_blend_parameter_enabled)
+  {
+    JsonNode *k = NULL;
+    MUST(dtb_blend_set("exposure", np, "{\"colorspace\":\"rgb_scene\",\"mode\":\"multiply\",\"parameter\":1.5}"));
+    JsonObject *b = blend_of(&k, "exposure", np);
+    const gboolean used = json_object_get_boolean_member(b, "parameter_used");
+    const double p1 = json_object_get_double_member(b, "parameter");
+    json_node_unref(k);
+    MUST(dtb_blend_set("exposure", np, "{\"mode\":\"normal\"}"));
+    b = blend_of(&k, "exposure", np);
+    const gboolean used2 = json_object_get_boolean_member(b, "parameter_used");
+    const double p2 = json_object_get_double_member(b, "parameter");
+    json_node_unref(k);
+    MUST(dtb_blend_set("exposure", np, "{\"mode\":\"rgb_red\",\"parameter\":-2}"));
+    b = blend_of(&k, "exposure", np);
+    const gboolean used3 = json_object_get_boolean_member(b, "parameter_used");
+    json_node_unref(k);
+    MUST(dtb_blend_set("exposure", np, "{\"colorspace\":\"lab\",\"mode\":\"multiply\",\"parameter\":1.0}"));
+    b = blend_of(&k, "exposure", np);
+    const gboolean used4 = json_object_get_boolean_member(b, "parameter_used");
+    const double p4 = json_object_get_double_member(b, "parameter");
+    json_node_unref(k);
+    MUST(dtb_history_seal());
+    fprintf(stdout, "RESULT fulcrum: multiply (scene) used %d value %.2f; normal used %d value %.2f; rgb red used %d; "
+            "multiply (Lab) used %d value %.2f\n", used, p1, used2, p2, used3, used4, p4);
+    CHECK(used && fabs(p1 - 1.5) < 1e-6, "multiply in RGB scene takes the fulcrum");
+    CHECK(!used2 && p2 == 0.0, "normal keeps a fulcrum");
+    CHECK(used3, "RGB red channel takes no fulcrum");
+    CHECK(!used4 && p4 == 0.0, "multiply in Lab takes a fulcrum");
+    EXPECT(dtb_blend_set("exposure", np, "{\"parameter\":19}"), DTB_E_RANGE);
+  }
+
+  free(ra);
+  free(rb);
+  free(rc);
+  MUST(dtb_close());
+  return g_fail;
+}
