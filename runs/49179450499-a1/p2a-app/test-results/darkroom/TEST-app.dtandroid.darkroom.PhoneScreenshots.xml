@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.dtandroid.darkroom.PhoneScreenshots" tests="29" skipped="0" failures="1" errors="0" timestamp="2026-12-13T23:45:00.849Z" hostname="ip-10-0-132-130" time="27.695">
+  <properties/>
+  <testcase name="modernSheet" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.621"/>
+  <testcase name="collapsedList" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.432"/>
+  <testcase name="instancesMenu" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.605"/>
+  <testcase name="modernHistory" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.849"/>
+  <testcase name="listSheet" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.607"/>
+  <testcase name="editorAddModule" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.414"/>
+  <testcase name="expandedModule" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.609"/>
+  <testcase name="expandToggles" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.369"/>
+  <testcase name="editorAddWidget" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.406"/>
+  <testcase name="searchLine" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.435"/>
+  <testcase name="editorBuiltin" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.41"/>
+  <testcase name="foldUnderPhoto" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.996"/>
+  <testcase name="tabsModule" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.609"/>
+  <testcase name="filmstripOpen" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.442"/>
+  <testcase name="modernModuleList" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.62"/>
+  <testcase name="exactEntryStepButtons" classname="app.dtandroid.darkroom.PhoneScreenshots" time="11.261">
+    <failure message="java.lang.AssertionError: two steps up and one down expected:&lt;0.7499999850988388&gt; but was:&lt;0.699999988079071&gt;" type="java.lang.AssertionError">java.lang.AssertionError: two steps up and one down expected:&lt;0.7499999850988388&gt; but was:&lt;0.699999988079071&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:555)
+	at app.dtandroid.darkroom.PhoneScreenshots.exactEntryStepButtons(DarkroomScreenshotTest.kt:381)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:306)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:318)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:569)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:566)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:549)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:318)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+	at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+	at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+	at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</failure>
+  </testcase>
+  <testcase name="sliderDragChangesTheValueAndSealsOneStep" classname="app.dtandroid.darkroom.PhoneScreenshots" time="1.248"/>
+  <testcase name="quickPanelFurtherDown" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.434"/>
+  <testcase name="readOnlyBanner" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.46"/>
+  <testcase name="defaultLayout" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.429"/>
+  <testcase name="orientationButtons" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.801"/>
+  <testcase name="history" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.847"/>
+  <testcase name="editorUserLayout" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.462"/>
+  <testcase name="sliderColours" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.81"/>
+  <testcase name="importedLayout" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.43"/>
+  <testcase name="alternativePalette" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.619"/>
+  <testcase name="quickPanel" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.429"/>
+  <testcase name="layoutsMenu" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.429"/>
+  <testcase name="exactEntry" classname="app.dtandroid.darkroom.PhoneScreenshots" time="0.61"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
