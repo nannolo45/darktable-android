@@ -48,6 +48,9 @@ class MainActivity : ComponentActivity() {
     /** public for the instrumented tests (brief P2e), which drive the app through it */
     val vm: AppViewModel by viewModels()
 
+    /** every folder picker: PFM's chooser when it is installed and wanted, else Android's (see [PickFolder]) */
+    private val folderPicker = PickFolder { runCatching { AppHost.settings.values.value.pickWithPfm }.getOrDefault(true) }
+
     /** one or several photos, optionally with their .xmp files */
     private val openPhotos = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> vm.import(uris) }
 
@@ -63,7 +66,7 @@ class MainActivity : ComponentActivity() {
      * Brief P8a: "add folder…": Android's folder picker; with all files access the folder is read in place (its tree
      * address becomes a path: `primary:DCIM/Camera` is `/storage/emulated/0/DCIM/Camera`, another volume `/storage/<id>/…`).
      */
-    private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val pickFolder = registerForActivityResult(folderPicker) { uri ->
         if (uri == null) return@registerForActivityResult
         val path = treePath(uri)
         if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote(AppText.t("this folder cannot be read in place: pick a folder of the phone's storage or a memory card")); return@registerForActivityResult }
@@ -74,7 +77,7 @@ class MainActivity : ComponentActivity() {
      * P10h: the export's folder ("this device"): Android's folder picker; the app keeps its permission to write there, and the
      * export settings keep the folder's address.
      */
-    private val pickExportFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val pickExportFolder = registerForActivityResult(folderPicker) { uri ->
         if (uri == null) return@registerForActivityResult
         val kept = runCatching {
             contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
@@ -82,13 +85,7 @@ class MainActivity : ComponentActivity() {
         if (kept) vm.controller.exports.setFolder(uri.toString())
     }
 
-    private fun treePath(uri: Uri): String? = runCatching {
-        val id = android.provider.DocumentsContract.getTreeDocumentId(uri)
-        val volume = id.substringBefore(':')
-        val rel = id.substringAfter(':', "")
-        val base = if (volume == "primary") android.os.Environment.getExternalStorageDirectory().path else "/storage/$volume"
-        if (rel.isEmpty()) base else "$base/$rel"
-    }.getOrNull()
+    private fun treePath(uri: Uri): String? = PickFolder.treePath(uri)
 
     /** Brief P8a: Android's page for "all files access" (the app is not on Google Play, PLAN.md 1). */
     fun askAllFilesAccess() {
@@ -99,7 +96,7 @@ class MainActivity : ComponentActivity() {
 
     /** Brief P9k: desktop's "update path to files…": the folder picker, for the library folder in [updatingPath]. */
     private var updatingPath: String? = null
-    private val pickNewPath = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val pickNewPath = registerForActivityResult(folderPicker) { uri ->
         val old = updatingPath ?: return@registerForActivityResult
         updatingPath = null
         if (uri == null) return@registerForActivityResult
@@ -119,7 +116,7 @@ class MainActivity : ComponentActivity() {
      * written in place, so all files access is needed), then [AppLibrary.transfer].
      */
     private var transferring: Pair<List<app.dtandroid.library.LibraryImage>, Boolean>? = null
-    private val pickTransferFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val pickTransferFolder = registerForActivityResult(folderPicker) { uri ->
         val (list, move) = transferring ?: return@registerForActivityResult
         transferring = null
         if (uri == null) return@registerForActivityResult
@@ -254,7 +251,7 @@ class MainActivity : ComponentActivity() {
         vm.controller.stylesPresets.setNote(if (ok) AppText.get(R.string.act_exported, displayName(uri)) else AppText.t("the file could not be written"))
     }
 
-    private val saveExportsToFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val saveExportsToFolder = registerForActivityResult(folderPicker) { uri ->
         val files = pendingExport
         pendingExport = emptyList()
         if (uri == null || files.isEmpty()) return@registerForActivityResult
