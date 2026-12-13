@@ -183,6 +183,12 @@ object AppTags {
         words(w, R.string.x4_deleted) ?: AppText.get(R.string.x4_deleted_dictionary, path)
     }
 
+    /** a tag attached elsewhere (the tagging module, the quick sheet) joins the dictionary */
+    suspend fun keep(name: String) {
+        if (TagDictionary.isDarktable(name)) return
+        withContext(Dispatchers.IO) { runCatching { index.addTags(listOf(name)) }; reload() }
+    }
+
     fun setProps(path: String, p: TagProps) = job {
         withContext(Dispatchers.IO) { index.setTagProps(path, p) }
         null
