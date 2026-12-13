@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import app.dtandroid.darkroom.AppLanguage
 import app.dtandroid.darkroom.AppPrefs
 import app.dtandroid.darkroom.AppSettings
+import app.dtandroid.darkroom.ExportChoices
 import app.dtandroid.darkroom.ExportSettings
 import app.dtandroid.darkroom.ExportSize
 import app.dtandroid.darkroom.ExportNames
@@ -162,6 +163,7 @@ class SetupActions(
     fun panelClose(c: PanelClose) = onPrefs { it.copy(gestures = it.gestures.copy(close = c)) }
     fun exportFormat(f: ExportFormat) = onExport { it.withFormat(f) }
     fun exportSize(s: ExportSize) = onExport { it.withSize(s) }
+    fun exportProfile(p: app.dtandroid.engine.api.ExportProfile) = onExport { it.copy(profile = p) }
 }
 
 /**
@@ -280,7 +282,7 @@ private fun PhotosStep(ui: SetupUi, a: SetupActions) {
     DtSection(stringResource(R.string.settings_folders),
         stringResource(if (ui.allFilesAccess) R.string.setup_folders_note else R.string.setup_folder_first_access)) {
         if (ui.folders.isEmpty()) DtSettingRow(stringResource(R.string.settings_no_folders))
-        for (f in ui.folders) DtSettingRow(f.path, pluralStringResource(R.plurals.photos, f.photos, f.photos), icon = DtIcon.Folder,
+        for (f in ui.folders) DtSettingRow(f.label ?: f.path, pluralStringResource(R.plurals.photos, f.photos, f.photos), icon = DtIcon.Folder,
             trailing = { DtTextButton(stringResource(R.string.settings_remove), { a.onRemoveFolder(f.path) }, compact = true) })
         DtSettingRow(stringResource(R.string.settings_add_folder), onClick = a.onAddFolder, enabled = ui.allFilesAccess)
     }
@@ -391,29 +393,34 @@ private fun workflowNote(w: String): Int = when (w) {
 private fun GesturesStep(ui: SetupUi, a: SetupActions) {
     val g = ui.prefs.gestures
     Title(stringResource(R.string.setup_gestures_title))
-    DtSection(stringResource(R.string.setup_long_press)) {
-        for (lp in LongPressAction.entries) Option(lp.text(), null, ui.prefs.longPress == lp, "long press ${lp.key}") { a.longPress(lp) }
+    // owner, 13 Dec 2026 ("this screen isn't clear at all in what it does"): what the page is for, each choice with a
+    // line on what it does and a small drawing, and the swipes that already work as a list that says it is one
+    Text(stringResource(R.string.setup_gestures_intro))
+    DtSection(stringResource(R.string.setup_hold_title), stringResource(R.string.setup_hold_note)) {
+        for (lp in LongPressAction.entries) Option(stringResource(when (lp) {
+            LongPressAction.SELECT -> R.string.setup_hold_select; LongPressAction.QUICK -> R.string.setup_hold_quick
+            LongPressAction.ACTIONS -> R.string.setup_hold_actions; LongPressAction.PREVIEW -> R.string.setup_hold_preview
+        }), stringResource(when (lp) {
+            LongPressAction.SELECT -> R.string.setup_hold_select_sub; LongPressAction.QUICK -> R.string.setup_hold_quick_sub
+            LongPressAction.ACTIONS -> R.string.setup_hold_actions_sub; LongPressAction.PREVIEW -> R.string.setup_hold_preview_sub
+        }), ui.prefs.longPress == lp, "long press ${lp.key}", when (lp) {
+            LongPressAction.SELECT -> Diagram.HOLD_SELECT; LongPressAction.QUICK -> Diagram.HOLD_SHEET
+            LongPressAction.ACTIONS -> Diagram.HOLD_PANEL; LongPressAction.PREVIEW -> Diagram.HOLD_PREVIEW
+        }) { a.longPress(lp) }
     }
-    DtSection(stringResource(R.string.setup_panel_close)) {
-        for (m in PanelClose.entries) Option(m.text(), null, g.close == m, "panel close ${m.key}") { a.panelClose(m) }
+    DtSection(stringResource(R.string.setup_close_title), stringResource(R.string.setup_close_note)) {
+        for (m in PanelClose.entries) Option(m.text(), stringResource(when (m) {
+            PanelClose.OPPOSITE -> R.string.setup_close_opposite_sub; PanelClose.SAME -> R.string.setup_close_same_sub
+            PanelClose.EITHER -> R.string.setup_close_either_sub
+        }), g.close == m, "panel close ${m.key}") { a.panelClose(m) }
     }
-    DtSection(stringResource(R.string.setup_gestures_now)) {
-        for (line in gestureSummary(g)) {
-            val shown = line.gestures.take(GESTURES_SHOWN).joinToString(", ") { it.text() }
-            val more = line.gestures.size - GESTURES_SHOWN
-            DtSettingRow("${line.view.text()} · ${line.action.text(line.view)}", when {
-                line.gestures.isEmpty() -> stringResource(R.string.setup_no_gesture)
-                more > 0 -> stringResource(R.string.setup_more_gestures, shown, more)
-                else -> shown
-            })
-        }
-        // a sentence, not a way out of the setup
-        DtSettingRow(stringResource(R.string.setup_all_gestures), sub = stringResource(R.string.setup_all_gestures_note, SettingsCategory.TOUCH.text()))
+    // nothing to choose here: what the app does now, every gesture of an action named (no "and 1 more")
+    DtSection(stringResource(R.string.setup_swipes_title), stringResource(R.string.setup_swipes_note, SettingsCategory.TOUCH.text())) {
+        val or = stringResource(R.string.setup_or)
+        for (line in gestureSummary(g)) DtSettingRow("${line.view.text()}: ${line.action.text(line.view)}",
+            sub = if (line.gestures.isEmpty()) stringResource(R.string.setup_no_gesture) else line.gestures.joinToString(or) { it.text() })
     }
 }
-
-/** how many gestures one line of "your gestures now" names before "(and n more)" */
-private const val GESTURES_SHOWN = 2
 
 /** 2.8: the AI switch (where settings show the AI group), the export's format and size, the GPU's state. */
 @Composable
@@ -435,6 +442,14 @@ private fun ExtrasStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Unit
         DtSettingRow(sizeTitle, set.size?.text() ?: set.sizeLabel, {
             choose(SetupList(sizeTitle, sizes.map { it.text() }, set.size?.let { sizes.indexOf(it) } ?: -1) { i -> a.exportSize(sizes[i]) })
         })
+    }
+    // owner, 13 Dec 2026: the colour space of exported pictures (the export's "profile", desktop's list)
+    DtSection(stringResource(R.string.setup_colour_title), stringResource(R.string.setup_colour_note)) {
+        val profiles = ExportChoices.PROFILES
+        val title = stringResource(R.string.setup_colour_row)
+        DtSettingRow(title, ExportChoices.profileLabel(ui.export.profile), {
+            choose(SetupList(title, profiles.map { ExportChoices.profileLabel(it) }, profiles.indexOf(ui.export.profile)) { i -> a.exportProfile(profiles[i]) })
+        }, description = "export colour profile")
     }
     DtSection(stringResource(R.string.setup_gpu), stringResource(R.string.setup_gpu_note, SettingsCategory.EDITING.text())) {
         DtSettingRow(stringResource(R.string.setup_gpu), stringResource(when (ui.gpu) {
@@ -519,7 +534,9 @@ private fun Option(label: String, sub: String?, chosen: Boolean, description: St
 }
 
 /** What a diagram of step 2.5 shows: where the photo, the module groups and the modules (or the bar) sit. */
-private enum class Diagram { TABS, STRIP, LIST, GRID, RAIL, MODULES, SLIDERS }
+/** Step "touch and gestures": what holding a finger on a photo does: photos selected, a sheet from below, the panel at the side, one photo filling the screen. */
+private enum class Diagram { TABS, STRIP, LIST, GRID, RAIL, MODULES, SLIDERS, HOLD_SELECT, HOLD_SHEET, HOLD_PANEL, HOLD_PREVIEW;
+    val hold: Boolean get() = name.startsWith("HOLD") }
 
 /**
  * Brief P13a 2.5: a small drawing of a darkroom layout, from theme tokens only: the photo (the disabled text's grey, seen in every theme), the
@@ -538,7 +555,7 @@ private fun LayoutDiagram(d: Diagram, chosen: Boolean) {
             .background(c.bg).padding(DtTheme.space.s1),
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
-        if (d != Diagram.MODULES && d != Diagram.SLIDERS) Box(Modifier.fillMaxWidth().weight(PHOTO_SHARE).clip(shape).background(c.textDisabled))
+        if (d != Diagram.MODULES && d != Diagram.SLIDERS && !d.hold) Box(Modifier.fillMaxWidth().weight(PHOTO_SHARE).clip(shape).background(c.textDisabled))
         when (d) {
             Diagram.TABS -> {
                 Row(Modifier.fillMaxWidth().height(DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -553,6 +570,17 @@ private fun LayoutDiagram(d: Diagram, chosen: Boolean) {
                 Rows(Modifier.weight(1f).fillMaxHeight())
             }
             Diagram.LIST, Diagram.MODULES -> Rows(Modifier.fillMaxWidth().weight(1f))
+            // the lighttable's photos; the selected ones, the sheet and the panel in the accent
+            Diagram.HOLD_SELECT -> Photos(Modifier.fillMaxWidth().weight(1f), selected = HOLD_SELECTED)
+            Diagram.HOLD_SHEET -> {
+                Photos(Modifier.fillMaxWidth().weight(1f), selected = 1)
+                block(Modifier.fillMaxWidth().weight(PHOTO_SHARE), accent = true)
+            }
+            Diagram.HOLD_PANEL -> Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                Photos(Modifier.weight(1f).fillMaxHeight(), selected = 1, columns = 1)
+                block(Modifier.weight(1f).fillMaxHeight(), accent = true)
+            }
+            Diagram.HOLD_PREVIEW -> Box(Modifier.fillMaxWidth().weight(1f).clip(shape).background(c.textDisabled))
             Diagram.GRID -> Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(gap)) {
                 repeat(2) {
                     Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -572,6 +600,22 @@ private fun LayoutDiagram(d: Diagram, chosen: Boolean) {
     }
 }
 
+/** the lighttable's photos in a diagram: rows of [columns], the first [selected] in the accent */
+@Composable
+private fun Photos(modifier: Modifier, selected: Int, columns: Int = 2) {
+    val c = DtTheme.colors
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+        repeat(GROUPS) { row ->
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+                repeat(columns) { col ->
+                    Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(DtTheme.sizes.radiusMark))
+                        .background(if (row * columns + col < selected) c.accent else c.textDisabled))
+                }
+            }
+        }
+    }
+}
+
 /** the module rows of a diagram */
 @Composable
 private fun Rows(modifier: Modifier) {
@@ -584,4 +628,6 @@ private fun Rows(modifier: Modifier) {
 /** the photo's share of a diagram's height, against 1 for the modules */
 private const val PHOTO_SHARE = 0.9f
 private const val GROUPS = 3
+/** how many photos the "select" drawing shows selected (a drag selected more than the one held) */
+private const val HOLD_SELECTED = 3
 private val SLIDER_FILLS = listOf(0.6f, 0.35f, 0.8f, 0.5f)

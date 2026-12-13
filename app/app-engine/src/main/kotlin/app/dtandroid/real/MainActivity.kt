@@ -68,6 +68,16 @@ class MainActivity : ComponentActivity() {
      */
     private val pickFolder = registerForActivityResult(folderPicker) { uri ->
         if (uri == null) return@registerForActivityResult
+        // a folder without a phone path (a network folder from PFM): read in place through its provider (NetFolders)
+        if (treePath(uri) == null) {
+            vm.libraryNote(AppText.get(R.string.net_folder_reading))
+            AppEngine.scope.launch(Dispatchers.IO) {
+                val shadow = runCatching { NetFolders.add(uri) }.getOrNull()
+                if (shadow == null) vm.libraryNote(AppText.t("this folder cannot be read in place: pick a folder of the phone's storage or a memory card"))
+                else AppLibrary.addFolder(shadow)
+            }
+            return@registerForActivityResult
+        }
         val path = treePath(uri)
         if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote(AppText.t("this folder cannot be read in place: pick a folder of the phone's storage or a memory card")); return@registerForActivityResult }
         AppLibrary.addFolder(path)

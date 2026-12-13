@@ -48,7 +48,7 @@ import app.dtandroid.ui.theme.DtTheme
 import java.util.Locale
 
 /** Brief P8a: a library folder as the settings list it: its path and how many photos the index has from it. */
-data class FolderLine(val path: String, val photos: Int)
+data class FolderLine(val path: String, val photos: Int, /** a network folder's name ("823_FUJI · network"), shown instead of its path */ val label: String? = null)
 
 /** Brief P8a: a LightPhotoLibrary server as the settings list it ([key] identifies it for the callbacks). */
 data class ServerLine(val key: String, val title: String, val line: String)
@@ -449,7 +449,7 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
             if (ui.folders.isEmpty()) DtSettingRow(stringResource(R.string.settings_no_folders))
             for (f in ui.folders) {
                 val remove: (@Composable () -> Unit)? = a.onRemoveFolder?.let { r -> { DtTextButton(stringResource(R.string.settings_remove), { r(f.path) }, compact = true) } }
-                DtSettingRow(f.path, "${f.photos}", icon = DtIcon.Folder, trailing = remove)
+                DtSettingRow(f.label ?: f.path, "${f.photos}", icon = DtIcon.Folder, trailing = remove)
             }
             a.onAddFolder?.let { DtSettingRow(stringResource(R.string.settings_add_folder), onClick = it) }
             DtSwitchRow(stringResource(R.string.pfm_pick_folders), p.pickWithPfm, { a.onPrefs { it.copy(pickWithPfm = !it.pickWithPfm) } }, sub = stringResource(R.string.pfm_pick_folders_note))
