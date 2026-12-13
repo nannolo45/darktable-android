@@ -100,7 +100,7 @@ class P8aSettingsScreenshotTest {
         assertEquals("http://192.0.2.10:8080", server)
         compose.onNodeWithText("on").performScrollTo().performClick()
         assertEquals(true, gpu)
-        compose.onNodeWithText("more").performScrollTo().performClick()
+        compose.onNodeWithText("large").performScrollTo().performClick()
         assertEquals(ProcessingResources.Choice.MORE, memory)
         compose.onNodeWithText("file format").performScrollTo().performClick()
         compose.onNodeWithText("PNG").performClick()

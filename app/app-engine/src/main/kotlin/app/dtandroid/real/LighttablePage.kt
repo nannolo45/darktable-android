@@ -196,6 +196,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) lpl.arriving else emptyList(),
         deleteResult = deleteLeft, snackbar = snack, longPress = prefs.longPress, gestures = prefs.gestures, selectionBar = prefs.selectionBar,
         ask = prefs.desktop.ask, ratingKeep = prefs.desktop.ratingOneDoubleTap, // brief X8
+        utilityScroll = prefs.desktop.utilityScroll, // brief X8b
         neural = remember(act, prefs.aiEnabled, aiModels) { AiJobs.neuralUi(act) },
         aiJobs = remember(aiItems) { AiJobs.lines() },
         preview = st.preview,
@@ -259,8 +260,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onColumns = { n -> host.update { it.copy(columns = n) } },
         onLeft = { o -> host.update(store = false) { it.copy(leftOpen = o, rightOpen = false) } },
         onRight = { o -> host.update(store = false) { it.copy(rightOpen = o, leftOpen = false) } },
-        onLeftModule = { m -> host.update { it.copy(leftModules = if (m in it.leftModules) it.leftModules - m else it.leftModules + m) } },
-        onRightModule = { m -> host.update { it.copy(rightModules = if (m in it.rightModules) it.rightModules - m else it.rightModules + m) } },
+        // brief X8b: desktop's "expand a single utility module at a time" (off by default)
+        onLeftModule = { m -> host.update { it.copy(leftModules = app.dtandroid.darkroom.ModuleExpand.toggleUtility(it.leftModules, m, AppHost.settings.values.value.desktop.utilitySingle)) } },
+        onRightModule = { m -> host.update { it.copy(rightModules = app.dtandroid.darkroom.ModuleExpand.toggleUtility(it.rightModules, m, AppHost.settings.values.value.desktop.utilitySingle)) } },
         onFilters = { f -> host.update { it.copy(filters = f) } },
         onSort = { s -> host.update { it.copy(sort = s) } },
         // brief X3: drag and drop in custom sort (desktop's dt_collection_move_before)
