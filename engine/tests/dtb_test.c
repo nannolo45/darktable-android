@@ -3484,6 +3484,7 @@ int main(int argc, char **argv)
       { "x5styles", cmd_x5styles }, { "x5presets", cmd_x5presets }, { "x6display", cmd_x6display },
       { "x7raster", cmd_x7raster },
       { "x7curve", cmd_x7curve },
+      { "x7icc", cmd_x7icc },
     };
     for(size_t i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++)
       if(!strcmp(cmd, cmds[i].name)) r = cmds[i].f(argv[3], argv[4], argv[5]);
