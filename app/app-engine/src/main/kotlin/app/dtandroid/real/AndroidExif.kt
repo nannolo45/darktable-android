@@ -19,6 +19,8 @@ object AndroidExif : ExifReader {
         fun s(tag: String) = e.getAttribute(tag)?.trim()?.ifEmpty { null }
         fun d(tag: String) = e.getAttributeDouble(tag, Double.NaN).takeIf { !it.isNaN() && it > 0 }
         fun i(tag: String) = e.getAttributeInt(tag, 0).takeIf { it > 0 }
+        fun n(tag: String) = if (s(tag) == null) null else e.getAttributeInt(tag, -1).takeIf { it >= 0 }
+        val gps = runCatching { e.latLong }.getOrNull()
         val make = s(ExifInterface.TAG_MAKE)
         val model = s(ExifInterface.TAG_MODEL)
         val camera = listOfNotNull(make, model?.removePrefix(make ?: "\u0000")?.trim()).joinToString(" ").ifEmpty { null }
@@ -32,6 +34,14 @@ object AndroidExif : ExifReader {
             iso = i(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY),
             width = i(ExifInterface.TAG_IMAGE_WIDTH) ?: i(ExifInterface.TAG_PIXEL_X_DIMENSION),
             height = i(ExifInterface.TAG_IMAGE_LENGTH) ?: i(ExifInterface.TAG_PIXEL_Y_DIMENSION),
+            // brief X3: what desktop's collections module also lists (exiv2's words are made by the library's ExifWords)
+            exposureBias = e.getAttributeDouble(ExifInterface.TAG_EXPOSURE_BIAS_VALUE, Double.NaN).takeIf { !it.isNaN() && s(ExifInterface.TAG_EXPOSURE_BIAS_VALUE) != null },
+            flash = n(ExifInterface.TAG_FLASH),
+            whiteBalance = n(ExifInterface.TAG_WHITE_BALANCE),
+            exposureProgram = n(ExifInterface.TAG_EXPOSURE_PROGRAM),
+            meteringMode = n(ExifInterface.TAG_METERING_MODE),
+            latitude = gps?.getOrNull(0),
+            longitude = gps?.getOrNull(1),
         )
         return data.takeIf { it != ExifData() }
     }
