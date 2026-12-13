@@ -146,7 +146,7 @@ abstract class X5DarkroomScreens : ScreenshotBase() {
         compose.onNodeWithText("only show this preset for matching images").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("model").assertExists()
-        compose.onNode(hasText("format") and hasAnyAncestor(hasScrollAction())).performScrollTo()
+        compose.onNode(hasText("format") and hasAnyAncestor(hasScrollAction()), useUnmergedTree = true).performScrollTo()
         compose.waitForIdle()
         capture("$name-x5-02-edit-preset-format")
     }
