@@ -57,6 +57,22 @@ object AppEngine {
         runCatching { AppHost.crashLog.append("error in background work", app.dtandroid.darkroom.robust.CrashLog.stackOf(e)) }
     })
 
+    private val followingConf = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** Brief X8: a changed desktop preference that darktable reads goes to the engine (dtb_conf_set) at once. */
+    private fun followDesktopConf() {
+        if (!followingConf.compareAndSet(false, true)) return
+        scope.launch {
+            var last: Map<String, String>? = null
+            AppHost.settings.values.collect { prefs ->
+                val now = prefs.desktop.engineConf().toMap()
+                val before = last
+                if (before != null) for ((k, v) in now) if (before[k] != v) runCatching { engine.confSet(k, v) }
+                last = now
+            }
+        }
+    }
+
     /** The packed engine's id (first 16 hex digits of its SHA-256), for the timings page. */
     @Volatile var engineId: String = "?"
         private set
@@ -150,6 +166,9 @@ object AppEngine {
                 runCatching { engine.aiEnable(AppHost.settings.values.value.aiEnabled) }
                 // brief P11e: settings › darkroom & processing › "auto-apply pixel workflow defaults"
                 runCatching { engine.workflowSet(AppHost.settings.values.value.workflow) }
+                // brief X8: desktop's preferences darktable reads (settings), now and at every change
+                for ((k, v) in AppHost.settings.values.value.desktop.engineConf()) runCatching { engine.confSet(k, v) }
+                followDesktopConf()
                 AiModels.refresh()
                 val initMs = (System.nanoTime() - t0) / 1_000_000
                 val cores = runCatching { FastCores.detect() }.getOrElse { FastCores(emptyList(), emptyMap(), emptyList()) }

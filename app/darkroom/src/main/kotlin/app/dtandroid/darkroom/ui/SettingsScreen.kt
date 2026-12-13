@@ -145,7 +145,10 @@ enum class SettingsGroup(val label: String) {
     })
 }
 
-private class SettingsList(val title: String, val entries: List<String>, val chosen: Int, val choose: (Int) -> Unit)
+internal class SettingsList(val title: String, val entries: List<String>, val chosen: Int, val choose: (Int) -> Unit)
+
+/** brief X8: a setting typed in (desktop's text entries: the image information line's pattern) */
+internal class SettingsText(val title: String, val initial: String, val set: (String) -> Unit)
 
 /**
  * Brief P11b: the settings' home page lists these few categories (icon, name, what is in it); each opens a short page
@@ -212,6 +215,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     ProvideAppText()
     val c = DtTheme.colors
     var list by remember { mutableStateOf<SettingsList?>(null) }
+    var typed by remember { mutableStateOf<SettingsText?>(null) }
     val bridge = ui.lplIncluded && ui.prefs.lplBridgeOn(ui.servers.isNotEmpty())
     // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on; brief P10b: AI where offered
     // brief P13a: the tutorial's section where the app offers it
@@ -237,7 +241,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                             if (!shown(g)) continue
                             val isOpen = g.name in open
                             GroupHeader(g.text(), g.label, isOpen) { open = if (isOpen) open - g.name else open + g.name }
-                            if (isOpen) GroupBody(g, ui, actions, bridge, { list = it }) { nav.page = SettingsCategory.CONNECT; open = open + SettingsGroup.LPL.name }
+                            if (isOpen) GroupBody(g, ui, actions, bridge, { list = it }, { typed = it }) { nav.page = SettingsCategory.CONNECT; open = open + SettingsGroup.LPL.name }
                         }
                     }
                     page == null && nav.query.isNotBlank() -> SearchResults(nav, settingsIndex(ui, ::shown))
@@ -249,7 +253,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                     }
                     else -> {
                         // brief P11c: each group is one or more titled sections, so a page needs no band of its own
-                        for (g in page.groups.filter { shown(it) }) GroupBody(g, ui, actions, bridge, { list = it }) { nav.page = SettingsCategory.CONNECT }
+                        for (g in page.groups.filter { shown(it) }) GroupBody(g, ui, actions, bridge, { list = it }, { typed = it }) { nav.page = SettingsCategory.CONNECT }
                     }
                 }
             }
@@ -259,22 +263,30 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                 for ((i, e) in l.entries.withIndex()) SheetItem(e, enabled = true, selected = i == l.chosen) { l.choose(i); list = null }
             }
         }
+        typed?.let { t ->
+            TextEntrySheet(t.title, "", t.initial, number = false, onClose = { typed = null }) { v -> t.set(v); typed = null; null }
+        }
     }
     }
 }
 
 /** One group's settings. [openLpl]: add-ons' "bridge settings…" (LightPhotoLibrary's settings). */
 @Composable
-private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions, bridge: Boolean, choose: (SettingsList) -> Unit, openLpl: () -> Unit) {
+private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions, bridge: Boolean, choose: (SettingsList) -> Unit,
+                      type: (SettingsText) -> Unit, openLpl: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s1, bottom = DtTheme.space.s2)) {
         when (g) {
             SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions, choose)
             SettingsGroup.GESTURES -> GesturesGroup(ui, actions, choose)
-            SettingsGroup.LIBRARY -> LibraryGroup(ui, actions, choose)
+            SettingsGroup.LIBRARY -> {
+                LibraryGroup(ui, actions, choose)
+                DesktopLibrarySections(ui, actions, choose) // brief X8
+            }
             SettingsGroup.LPL -> LplGroup(ui, actions)
             SettingsGroup.PROCESSING -> {
                 WorkflowSection(ui, actions, choose)
                 ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
+                DesktopEditingSections(ui, actions, choose, type) // brief X8
             }
             SettingsGroup.EXPORT -> ExportGroup(ui.export, actions, choose)
             SettingsGroup.STYLES -> StylesGroup(actions)
@@ -299,7 +311,7 @@ private fun GroupHeader(text: String, label: String, open: Boolean, onToggle: ()
 
 /** Brief P11c: a setting chosen from a list: a row with the value under the name; a tap opens the list. */
 @Composable
-private fun ChoiceRow(title: String, value: String, entries: List<String>, chosen: Int, choose: (SettingsList) -> Unit, inline: Boolean = false,
+internal fun ChoiceRow(title: String, value: String, entries: List<String>, chosen: Int, choose: (SettingsList) -> Unit, inline: Boolean = false,
                       pick: (Int) -> Unit) =
     DtSettingRow(title, value, { choose(SettingsList(title, entries, chosen, pick)) }, inline = inline)
 
@@ -724,10 +736,12 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     add(s(R.string.settings_write_xmp), l, lib, keywords = "xmp sidecar")
     add(s(R.string.settings_check_folders), l, lib)
     add(s(R.string.settings_thumb_cache), l, lib)
+    desktopLibraryIndex(::add)
 
     val ed = SettingsCategory.EDITING
     add(s(R.string.lay_workflow_title), s(R.string.settings_new_edits), ed, keywords = s(R.string.settings_workflow_keywords))
     add(s(R.string.settings_picker_values), s(R.string.settings_picker), ed, keywords = "rgb lab")
+    desktopEditingIndex(::add)
     add(s(R.string.proc_gpu), s(R.string.proc_gpu), ed, keywords = "gpu opencl")
     add(s(R.string.proc_memory), s(R.string.proc_memory), ed, keywords = "ram")
     val st = s(R.string.group_styles)

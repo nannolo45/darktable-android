@@ -190,6 +190,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         arrivedBanner = if (bridge) LplArrivals.bannerText(arrivedOutside.count { p -> all.any { it.path == p && !st.collection.matches(it) } }) else null,
         arriving = if (bridge && st.collection.rule.kind == CollectionKind.LPL) lpl.arriving else emptyList(),
         deleteResult = deleteLeft, snackbar = snack, longPress = prefs.longPress, gestures = prefs.gestures, selectionBar = prefs.selectionBar,
+        ask = prefs.desktop.ask, ratingKeep = prefs.desktop.ratingOneDoubleTap, // brief X8
         neural = remember(act, prefs.aiEnabled, aiModels) { AiJobs.neuralUi(act) },
         aiJobs = remember(aiItems) { AiJobs.lines() },
         preview = st.preview,

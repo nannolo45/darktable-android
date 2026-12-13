@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Brief X8: desktop's preferences on the phone (labels as darktable's preferences dialog writes them) -->
+<resources>
+    <string name="x8_sec_processing">image processing</string>
+    <string name="x8_processing_note">darktable\'s own preferences (desktop: preferences › processing). The interpolators change what you see and what you export; the others apply to the next photo opened.</string>
+    <string name="x8_warp">pixel interpolator (warp)</string>
+    <string name="x8_scaling">pixel interpolator (scaling)</string>
+    <string name="x8_lcms2">always use LittleCMS 2 to apply output color profile</string>
+    <string name="x8_basecurve">auto-apply per camera basecurve presets</string>
+    <string name="x8_mono">detect monochrome previews</string>
+    <string name="x8_sec_modules">modules</string>
+    <string name="x8_modules_note">desktop: preferences › darkroom and miscellaneous</string>
+    <string name="x8_mask_indicator">show mask indicator in module headers</string>
+    <string name="x8_hide_builtin">hide built-in presets for processing modules</string>
+    <string name="x8_builtin_first">sort built-in presets first</string>
+    <string name="x8_module_name">automatically update module name</string>
+    <string name="x8_builtin_presets">built-in presets</string>
+    <string name="x8_sec_info_line">image information line</string>
+    <string name="x8_info_note">The line under the photo. Variables as on desktop: $(EXIF.EXPOSURE), $(EXIF.APERTURE), $(EXIF.FOCAL.LENGTH), $(EXIF.ISO), $(EXIF.MAKER), $(EXIF.MODEL), $(EXIF.LENS), $(FILE_NAME), $(FILE_EXTENSION), $(STARS).</string>
+    <string name="x8_info_pattern">pattern for the image information line</string>
+    <string name="x8_info_position">position of the image information line</string>
+    <string name="x8_pos_bottom">bottom</string>
+    <string name="x8_pos_hidden">hidden</string>
+    <string name="x8_info_reset">back to darktable\'s pattern</string>
+    <string name="x8_sec_xmp">XMP sidecar files</string>
+    <string name="x8_xmp_note">On import: every photo that comes into the library gets its sidecar at once. Desktop\'s \"never\" is \"write the XMP next to the photo\" off: the edits are then kept in the app\'s own folder.</string>
+    <string name="x8_create_xmp">create XMP files</string>
+    <string name="x8_xmp_after_edit">after edit</string>
+    <string name="x8_xmp_on_import">on import</string>
+    <string name="x8_compress">store XMP tags in compressed format</string>
+    <string name="x8_compress_never">never</string>
+    <string name="x8_compress_always">always</string>
+    <string name="x8_compress_large">only large entries</string>
+    <string name="x8_omit">omit hierarchy in simple tag lists</string>
+    <string name="x8_sec_lighttable">lighttable</string>
+    <string name="x8_rating_keep">rating an image one star twice will not zero out the rating</string>
+    <string name="x8_rating_note">On the phone, tapping the stars a photo already has clears its rating; with this on the rating stays.</string>
+    <string name="x8_sec_security">security</string>
+    <string name="x8_security_note">desktop: preferences › security</string>
+    <string name="x8_ask_remove">ask before removing images from the library</string>
+    <string name="x8_ask_delete">ask before deleting images from disk</string>
+    <string name="x8_ask_discard">ask before discarding history stack</string>
+    <string name="x8_ask_move">ask before moving images from film roll folder</string>
+    <string name="x8_ask_copy">ask before copying images to new film roll folder</string>
+    <string name="x8_ask_tag">ask before deleting a tag</string>
+    <string name="x8_ask_style">ask before deleting a style</string>
+    <string name="x8_ask_preset">ask before deleting a preset</string>
+    <string name="x8_ask_export">ask before exporting in overwrite mode</string>
+    <string name="x8_remove_note">The files and their sidecars stay on the phone; only the library forgets the photos.</string>
+    <string name="x8_copy_note">The photos and their sidecars are copied to the folder you choose next.</string>
+    <string name="x8_export_overwrite_q">export in overwrite mode?</string>
+    <string name="x8_export_overwrite_note">Files of the same name in the export folder are replaced.</string>
+    <string name="x8_keywords_processing">interpolation lanczos bicubic bilinear lcms basecurve monochrome</string>
+    <string name="x8_keywords_security">confirm question delete remove</string>
+    <plurals name="x8_remove_q">
+        <item quantity="one">remove %d photo from the library?</item>
+        <item quantity="other">remove %d photos from the library?</item>
+    </plurals>
+    <plurals name="x8_copy_q">
+        <item quantity="one">copy %d photo to another folder?</item>
+        <item quantity="other">copy %d photos to another folder?</item>
+    </plurals>
+</resources>
