@@ -27,6 +27,8 @@ data class XmpInfo(
     val historyItems: Int = 0,
     val historyEnd: Int? = null,
     val dateTaken: String? = null,
+    /** brief X4: darktable's own tags of the sidecar (`darktable|format|cr2`…), for the dictionary's "darktable tags" */
+    val darktableTags: List<String> = emptyList(),
 ) {
     /** darktable's "altered": the history is not empty (and not reset to nothing by history_end = 0) */
     val edited: Boolean get() = historyItems > 0 && (historyEnd ?: historyItems) > 0
@@ -178,6 +180,7 @@ object XmpReader {
                 title = alt["title"], description = alt["description"], creator = alt["creator"], publisher = alt["publisher"],
                 rights = alt["rights"], notes = alt["notes"],
                 historyItems = historyItems, historyEnd = historyEnd, dateTaken = dateTaken,
+                darktableTags = hierarchical.filter { isDarktableTag(it) }.distinct(),
             )
         }
     }

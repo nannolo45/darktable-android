@@ -328,6 +328,10 @@ class JniEngine private constructor() : DarktableEngine {
         requireInit(); check(NativeBridge.metadataFieldSet(tagname, visible, private))
     }
 
+    override suspend fun tagPropertiesSet(properties: kotlinx.serialization.json.JsonArray) = onEngine {
+        requireInit(); check(NativeBridge.tagPropertiesSet(properties.toString()))
+    }
+
     // ------------------------------------------------------------------ 2.4 modules and parameters
 
     override suspend fun modules(): List<ModuleInstance> = onEngine {

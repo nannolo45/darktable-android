@@ -120,7 +120,8 @@ data class HostAction(
 )
 
 /** Brief P8b section 5: the host's photo menu entries the l1 file menu knows. */
-enum class HostKind { SYNC, OPEN_IN_LPL, SHARE, JPEG_FILE, SAVE_XMP, OTHER }
+/** brief X4: TAGGING, the tag dictionary page for the open photo */
+enum class HostKind { SYNC, OPEN_IN_LPL, SHARE, JPEG_FILE, SAVE_XMP, TAGGING, OTHER }
 
 /** A rendered picture and where it sits in the processed image at its scale. */
 class PhotoLayer(val image: RenderedImage, val x: Int, val y: Int, val scale: Double)

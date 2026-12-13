@@ -133,6 +133,8 @@ object NativeBridge {
     @JvmStatic external fun imageDetails(raw: String, xmp: String, status: IntArray): String?
     @JvmStatic external fun metadataFields(status: IntArray): String?
     @JvmStatic external fun metadataFieldSet(tagname: String, visible: Boolean, priv: Boolean): Int
+    /** brief X4: dtb_tag_properties_set */
+    @JvmStatic external fun tagPropertiesSet(json: String): Int
     @JvmStatic external fun paramSet(op: String, prio: Int, path: String, valueJson: String): Int
     @JvmStatic external fun paramsSet(op: String, prio: Int, valuesJson: String): Int
     @JvmStatic external fun moduleReset(op: String, prio: Int): Int

@@ -35,6 +35,7 @@ import app.dtandroid.darkroom.HostAction
 import app.dtandroid.darkroom.HostKind
 import app.dtandroid.darkroom.L1Page
 import app.dtandroid.darkroom.Overlay
+import app.dtandroid.darkroom.ui.hostIcon
 import app.dtandroid.darkroom.ui.DtText
 import app.dtandroid.darkroom.ui.SheetSection
 import app.dtandroid.darkroom.ui.SheetHeader
@@ -77,7 +78,7 @@ internal fun BoxScope.L1FileMenu(controller: DarkroomController, s: DarkroomStat
             hostRow(HostKind.SHARE, DtIcon.Share, AppText.t("share…")),
             hostRow(HostKind.JPEG_FILE, DtIcon.SaveFile, AppText.t("JPEG to a file…")),
             hostRow(HostKind.SAVE_XMP, DtIcon.Sidecar, AppText.t("save XMP…")),
-        ) + actions.filter { it.kind == HostKind.OTHER && it.shown() }.map { a -> FileRow(DtIcon.More, a.label, a.value(), a.enabled) { onClose(); a.run() } },
+        ) + actions.filter { (it.kind == HostKind.OTHER || it.kind == HostKind.TAGGING) && it.shown() }.map { a -> FileRow(hostIcon(a.kind), a.label, a.value(), a.enabled) { onClose(); a.run() } },
         AppText.t("this file") to listOf(
             FileRow(DtIcon.Versions, "versions", s.versionRows.size.takeIf { it > 0 }?.toString(), photo && s.versionsAvailable) {
                 controller.launch { openVersions() }

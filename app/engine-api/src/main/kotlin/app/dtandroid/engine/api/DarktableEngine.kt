@@ -89,6 +89,13 @@ interface DarktableEngine {
     suspend fun metadataFieldSet(tagname: String, visible: Boolean, private: Boolean): Unit =
         throw EngineException(EngineError.STATE, "this engine has no metadata preferences")
 
+    /**
+     * Brief X4 (dtb_tag_properties_set): the whole set of the user's tag properties, `[{ "name", "category", "private",
+     * "synonyms" }]`, into darktable's tag table (export honours them); tags not listed lose theirs.
+     */
+    suspend fun tagPropertiesSet(properties: kotlinx.serialization.json.JsonArray): Unit =
+        throw EngineException(EngineError.STATE, "this engine has no tag properties")
+
     // 2.4 modules and parameters
 
     /** Every module instance in pipeline order. */
