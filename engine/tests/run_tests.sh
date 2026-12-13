@@ -608,6 +608,8 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
   if want C59; then export DTB_TIMING=1; drv C59 p8ameta "P8a metadata without a session: rating, labels, tags, six fields written and read back, history kept, refusals, guard, time per photo"; unset DTB_TIMING; fi
   # brief X2: the lighttable's actions on closed photos (rotation, load sidecar, monochrome, geo, details, metadata preferences)
   if want C70; then drv C70 x2lighttable "X2 lighttable actions: flip items and size, load sidecar, monochrome through the XMP tag, geo, version name, details, metadata preferences, RAW unchanged"; fi
+  # brief X4: the tag dictionary's category, private and synonyms in data.tags, honoured by darktable's export
+  if want C72; then drv C72 x4tags "X4 tag properties: refusals, set and read back, export honours category / private / synonyms with the metadata flags, cleared, RAW unchanged"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops
