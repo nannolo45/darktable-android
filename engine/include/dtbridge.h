@@ -398,6 +398,27 @@ int dtb_lut_name_usable(const char *name);
  * make them again, as desktop does when its preferences change. */
 int dtb_workflow_set(const char *workflow);
 
+/* Brief X8: darktable's own preferences (darktablerc keys of desktop's
+ * preferences dialog) that change what the engine computes or writes. Only
+ * these keys are taken; any other key: DTB_E_ARG. Values as darktable spells
+ * them; booleans "true" / "false" (any case).
+ *   plugins/lighttable/export/pixel_interpolator_warp   bilinear | bicubic | lanczos2
+ *   plugins/lighttable/export/pixel_interpolator        bilinear | bicubic | lanczos2 | lanczos3
+ *   plugins/lighttable/export/force_lcms2               bool
+ *   plugins/darkroom/basecurve/auto_apply_percamera_presets  bool
+ *   ui/detect_mono_exif                                 bool
+ *   darkroom/ui/auto_module_name_update                 bool
+ *   compress_xmp_tags                                   never | always | only large entries
+ *   omit_tag_hierarchy                                  bool
+ * A value darktable does not offer: DTB_E_ARG, nothing changed. The two
+ * interpolators and force_lcms2 have an open image's pipes made again (its
+ * history is not touched); the others apply the next time darktable reads
+ * them (the next photo opened, the next XMP written). */
+int dtb_conf_set(const char *key, const char *value);
+/* The value of one of the keys above (booleans "true" / "false"); *value is
+ * freed with dtb_free(). */
+int dtb_conf_get(const char *key, char **value);
+
 /* ---------------------------------------------------------------------- */
 /* 2.5 instances                                                           */
 
