@@ -98,6 +98,9 @@ class X2LighttableActionsTest : P8a2LighttableBase() {
         shot("phone-x2-01-images-tab")
         tap("rotate ccw"); tap("rotate cw"); tapText("reset rotation")
         tapText("group"); tapText("ungroup"); tapText("copy...")
+        // brief X8: copy asks first too (desktop's "ask before copying images to new film roll folder", on by default)
+        compose.onNodeWithText("copy 2 photos to another folder?").assertExists()
+        compose.onAllNodesWithText("copy...").onLast().performClick(); compose.waitForIdle()
         assertEquals(listOf("rotate 0 2", "rotate 1 2", "rotate 2 2", "group 2", "ungroup 2", "copy 2"), calls)
         // move asks first, as delete does
         tapText("move...")
