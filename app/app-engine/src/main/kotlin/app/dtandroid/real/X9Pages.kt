@@ -133,11 +133,11 @@ fun OsmTiles(t: MapTiles, modifier: Modifier) {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-            isTilesScaledToDpi = true
-            minZoomLevel = MapCamera.MIN_ZOOM
-            maxZoomLevel = MapCamera.MAX_ZOOM
-            isHorizontalMapRepetitionEnabled = true
-            isVerticalMapRepetitionEnabled = false
+            setTilesScaledToDpi(true)
+            setMinZoomLevel(MapCamera.MIN_ZOOM)
+            setMaxZoomLevel(MapCamera.MAX_ZOOM)
+            setHorizontalMapRepetitionEnabled(true)
+            setVerticalMapRepetitionEnabled(false)
             controller.setZoom(t.start.zoom)
             controller.setCenter(GeoPoint(t.start.latitude, t.start.longitude))
         }
