@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/runner/work/darktable-android/darktable-android/tools/layouts/extract-builtin-layouts.py", line 339, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/darktable-android/darktable-android/tools/layouts/extract-builtin-layouts.py", line 292, in main
+    exe = build(parts, work)
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/darktable-android/darktable-android/tools/layouts/extract-builtin-layouts.py", line 232, in build
+    flags = subprocess.run(["pkg-config", "--cflags", "--libs", "glib-2.0"], check=True,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['pkg-config', '--cflags', '--libs', 'glib-2.0']' returned non-zero exit status 1.
