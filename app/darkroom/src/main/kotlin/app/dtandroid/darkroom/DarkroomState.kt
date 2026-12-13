@@ -169,6 +169,8 @@ data class DarkroomState(
     /** "manage module layouts" is open */
     val layoutEditor: Boolean = false,
     val expanded: InstanceKey? = null,
+    /** brief X8b: modules open besides [expanded] (desktop's "expand a single processing module at a time" off, or kept in other groups) */
+    val alsoOpen: Set<InstanceKey> = emptySet(),
     val view: BottomView = BottomView.MODULES,
     val overlay: Overlay? = null,
     /** last engine error, shown until the next action */

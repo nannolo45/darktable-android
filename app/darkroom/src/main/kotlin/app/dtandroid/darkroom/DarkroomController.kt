@@ -442,7 +442,7 @@ class DarkroomController(
         fetching = fetch
         _state.update {
             it.copy(index = index, loading = true, toneEqCursor = null, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(),
-                expanded = null, overlay = null, message = null, readOnlyReason = null, info = null, syncStep = null, syncProgress = null, lastEdit = null,
+                expanded = null, alsoOpen = emptySet(), overlay = null, message = null, readOnlyReason = null, info = null, syncStep = null, syncProgress = null, lastEdit = null,
                 cropTool = null, picker = null, showMask = null, moduleView = null, maskModes = emptyMap())
         }
         masksOrNull?.reset() // brief P3d: another photo: no drawing, no sheet, no module chosen
@@ -507,7 +507,7 @@ class DarkroomController(
             runCatching { engine.close() }
             _state.update {
                 it.copy(info = null, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(), modules = emptyList(),
-                    expanded = null, overlay = null, readOnlyReason = null, loading = false, placeholder = null, working = null, workingProgress = null,
+                    expanded = null, alsoOpen = emptySet(), overlay = null, readOnlyReason = null, loading = false, placeholder = null, working = null, workingProgress = null,
                     cropTool = null, picker = null, showMask = null, moduleView = null, maskModes = emptyMap())
             }
             masksOrNull?.reset()
@@ -827,6 +827,7 @@ class DarkroomController(
             // brief P3h: a snapshot is a history position: it goes when the history below it changed
             val snaps = SnapshotRules.prune(s.snapshots, s.history, history, compressedNow, navigationNow)
             s.copy(modules = modules, history = history, undo = undo, actionValues = actions, info = info, expanded = expanded, actionLists = lists,
+                alsoOpen = s.alsoOpen.filterTo(HashSet()) { k -> modules.any { it.key == k } },
                 maskModes = maskModes, showMask = shown, moduleView = view, snapshots = snaps)
         }
     }
@@ -868,6 +869,18 @@ class DarkroomController(
     // ------------------------------------------------------------------ edits
 
     suspend fun setEnabled(key: InstanceKey, enabled: Boolean) = change { engine.setEnabled(key.op, key.priority, enabled) }
+
+    /**
+     * Brief X8b: the power button of a module's header. With desktop's "expand the module when it is activated, and collapse
+     * it when disabled" on (off by default), switching on opens the module and switching off closes it.
+     */
+    suspend fun setEnabledFromHeader(key: InstanceKey, enabled: Boolean) {
+        setEnabled(key, enabled)
+        if (!desktopPrefs.activateExpand) return
+        val s = _state.value
+        val open = s.expanded == key || key in s.alsoOpen
+        if (open != enabled) toggleExpanded(key)
+    }
 
     suspend fun reset(key: InstanceKey) = change {
         engine.moduleReset(key.op, key.priority)
@@ -2965,7 +2978,13 @@ class DarkroomController(
     }
 
     fun toggleExpanded(key: InstanceKey) {
-        _state.update { it.copy(expanded = if (it.expanded == key) null else key, overlay = null) }
+        // brief X8b: desktop's "expand a single processing module at a time" and "only collapse modules in current group"
+        val d = desktopPrefs
+        _state.update { s ->
+            val inGroup = visibleModules(s).mapTo(HashSet()) { it.key }
+            val next = ModuleExpand.toggle(ModuleExpand.Open(s.expanded, s.alsoOpen), key, d.singleModule, d.singleModuleGroupOnly) { it in inGroup }
+            s.copy(expanded = next.focused, alsoOpen = next.also, overlay = null)
+        }
         viewOutOfFocus() // P12d: a collapsed module's own view goes
         pickerCheck() // brief P3c: leaving the picker's module disarms it
         retouchFocus()
@@ -3101,6 +3120,9 @@ class DarkroomController(
     suspend fun lutFolderChanged(dir: String?) {
         if (_state.value.info != null) change { engine.lutFolderSet(dir) } else fg { engine.lutFolderSet(dir) }
     }
+
+    /** Brief X8b: desktop's preferences › presets, every module's presets in one list (PresetsManager.kt). */
+    val presetsManager: PresetsManager by lazy { PresetsManager(this) }
 
     /** Brief X7: the user's ICC files (IccProfiles.kt); the app attaches Android's picker. */
     val icc: IccProfiles by lazy { IccProfiles(this) }

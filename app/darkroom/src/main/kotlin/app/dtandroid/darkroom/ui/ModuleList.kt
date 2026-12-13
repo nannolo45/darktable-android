@@ -208,7 +208,9 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
     val mods = controller.visibleModules(s)
     val listState = rememberLazyListState()
     // bring a module that was just expanded to the top of the list
+    // (brief X8b: desktop's "scroll processing modules to the top when expanded", on by default)
     LaunchedEffect(s.expanded, s.group) {
+        if (!controller.desktopPrefs.scrollToModule) return@LaunchedEffect
         val i = mods.indexOfFirst { it.key == s.expanded }
         if (i >= 0) listState.animateScrollToItem(i + 1)
     }
@@ -248,7 +250,7 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
 private fun ModuleBlock(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, m: ModuleInstance, tablet: Boolean,
                         l1: Boolean = false, first: Boolean = false) {
     val schema = controller.schema.modules[m.op] ?: return
-    val open = s.expanded == m.key
+    val open = s.expanded == m.key || m.key in s.alsoOpen
     // brief PUI3a: in the l1 layout the headers fade while a slider is dragged
     val fade = dragFade() ?: 1f
     val faded = if (l1) Modifier.alpha(fade) else Modifier
@@ -290,7 +292,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
                 if (m.enabled) c.accentPower else c.textDisabled,
                 enabled = !s.readOnly,
                 keepTint = true,
-                onClick = { controller.launch { setEnabled(m.key, !m.enabled) } },
+                onClick = { controller.launch { setEnabledFromHeader(m.key, !m.enabled) } },
                 // brief P8d item 6: a generous target, so power and the header's other taps are not confused
                 modifier = Modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (m.enabled) "on" else "off" },
             )
@@ -432,7 +434,7 @@ private fun QuickHeader(controller: DarkroomController, s: DarkroomState, b: Dar
                 DtIcon.Power, (if (m.enabled) "Turn off " else "Turn on ") + b.moduleName,
                 if (m.enabled) c.accentPower else c.textDisabled,
                 enabled = !s.readOnly && !b.severalInstances, keepTint = true,
-                onClick = { controller.launch { setEnabled(m.key, !m.enabled) } },
+                onClick = { controller.launch { setEnabledFromHeader(m.key, !m.enabled) } },
                 // brief P8d item 6: a generous target, so power and the header's other taps are not confused
                 modifier = Modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (m.enabled) "on" else "off" },
             )

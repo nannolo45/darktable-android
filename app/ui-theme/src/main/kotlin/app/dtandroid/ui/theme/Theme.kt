@@ -60,10 +60,16 @@ class DtTextStyles(t: DtTokens) {
 private val LocalDtTokens = staticCompositionLocalOf<DtTokens> { error("DtTheme is not set up") }
 private val LocalDtTextStyles = staticCompositionLocalOf<DtTextStyles> { error("DtTheme is not set up") }
 
-/** Provides the tokens to everything inside. */
+/**
+ * Provides the tokens to everything inside. Brief X8b: [fontScale], when given, replaces the system's font scale for the
+ * text inside (desktop's "use system font size" off and its "font size in points"); null keeps the system's.
+ */
 @Composable
-fun DtTheme(tokens: DtTokens, content: @Composable () -> Unit) {
+fun DtTheme(tokens: DtTokens, fontScale: Float? = null, content: @Composable () -> Unit) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
     CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides
+            (if (fontScale == null) density else androidx.compose.ui.unit.Density(density.density, fontScale)),
         LocalDtTokens provides tokens,
         // brief P12a: the skin's icon weight for every DtIconImage inside
         app.dtandroid.ui.icons.LocalDtIconWeight provides app.dtandroid.ui.icons.IconWeight.fromKey(tokens.shapes.iconWeight),

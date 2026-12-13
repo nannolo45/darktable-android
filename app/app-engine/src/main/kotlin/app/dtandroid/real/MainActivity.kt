@@ -242,6 +242,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** brief X8b: .dtpreset files for settings › presets' "import…" */
+    private val importPresets = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@registerForActivityResult
+        val work = cacheDir
+        AppEngine.scope.launch {
+            val files = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> readPicked(uri) } }
+            vm.controller.presetsManager.import(files, work)
+        }
+    }
+
     private val importFiles = object : ImportFiles {
         override fun pickImport() = importStyles.launch(arrayOf("*/*"))
     }
@@ -427,7 +437,9 @@ class MainActivity : ComponentActivity() {
             // brief P11a: the darkroom's photo reads settings › gestures from its controller
             androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures; vm.controller.showPickedValues = prefs.pickerValues; vm.controller.desktopPrefs = prefs.desktop }
             val tokens = remember(skin, variant) { DtTokens.load(skin, variant) }
-            DtTheme(tokens) {
+            // brief X8b: desktop's "use system font size" / "font size in points"
+            val fontScale = if (prefs.desktop.useSystemFont) null else app.dtandroid.darkroom.FontPoints.scale(false, prefs.desktop.fontSize, 1f)
+            DtTheme(tokens, fontScale) {
                 val status by AppEngine.status.collectAsState()
                 val screen by vm.screen.collectAsState()
                 val ready = status as? AppEngine.Status.Ready
@@ -466,6 +478,7 @@ class MainActivity : ComponentActivity() {
                         onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.LAYOUTS -> LayoutsPage(vm, layoutFiles)
                     screen == Screen.LUTS -> LutFilesPage(vm)
+                    screen == Screen.PRESETS -> PresetsPage(vm, onImport = { importPresets.launch(arrayOf("*/*")) })
                 }
                 // brief X4: the tag dictionary page, over the lighttable or the darkroom
                 val tags by AppTags.state.collectAsState()
@@ -514,6 +527,13 @@ class MainActivity : ComponentActivity() {
             Screen.SERVER -> vm.show(vm.lpl.serverReturn)
             Screen.HANDOFF -> vm.lpl.cancelHandOff()
             Screen.LUTS -> vm.show(Screen.SETTINGS)
+            Screen.PRESETS -> vm.controller.presetsManager.let { pm ->
+                when {
+                    pm.state.value.deleting != null -> pm.askDelete(null)
+                    pm.state.value.editing != null -> pm.edit(null)
+                    else -> vm.show(Screen.SETTINGS)
+                }
+            }
         }
     }
 
