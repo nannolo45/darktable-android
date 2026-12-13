@@ -287,6 +287,9 @@ def cmd_fetch(out, request):
             "sha256": sha, "bytes": os.path.getsize(raw), "listed_checksum": r["listed_checksum"],
             "make": r["make"], "model": r["model"], "mode": r["mode"],
             "exif_make_model": " ".join(x.strip() for x in exif if x.strip()),
+            # what the file itself says about its author (the listing's licence is the uploader's declaration)
+            "exif_artist_copyright": subprocess.run(["exiftool", "-s", "-Artist", "-Copyright", "-Rights", "-Creator", raw],
+                                                    capture_output=True, text=True).stdout.strip().replace("\n", "; "),
             "licence_as_stated": r["licence_as_stated"], "licence_link": r["licence_link"],
             "date_added_to_site": r["date_added"], "licence_read": read,
         })

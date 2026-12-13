@@ -47,10 +47,10 @@ def main():
         f.write("# Tone mapper sample candidates (brief P13b-3)\n\n")
         f.write(f'Licence read from {picks["source"]} on {picks["read"]}. Renders: sRGB JPEG, long edge '
                 f'{request["long_edge"]} px, quality {request["quality"]}, new photo without an edit.\n\n')
-        f.write("| name | shows | camera | raw (direct URL) | SHA-256 | licence as stated | EXIF page | renders |\n|---|---|---|---|---|---|---|---|\n")
+        f.write("| name | shows | camera | raw (direct URL) | SHA-256 | licence as stated | author fields in the file | EXIF page | renders |\n|---|---|---|---|---|---|---|---|---|\n")
         for e in picks["entries"]:
             f.write(f'| {e["name"]} | {e["shows"]} | {e["make"]} {e["model"]} ({e["mode"]}) | {e["url"]} | `{e["sha256"]}` | '
-                    f'{e["licence_as_stated"]} ({e["licence_link"]}) | {e["exif_page"]} | '
+                    f'{e["licence_as_stated"]} ({e["licence_link"]}) | {e.get("exif_artist_copyright") or "none"} | {e["exif_page"]} | '
                     f'{", ".join(r["file"] for r in e["renders"])} |\n')
     sys.exit(1 if failed else 0)
 
