@@ -493,6 +493,12 @@ class JniEngine private constructor() : DarktableEngine {
         check(NativeBridge.workflowSet(workflow))
     }
 
+    // brief X8
+    override suspend fun confSet(key: String, value: String) = onEngine {
+        requireInit()
+        check(NativeBridge.confSet(key, value))
+    }
+
     override suspend fun openclLibraries(names: List<String>) = onEngine {
         requireInit()
         check(NativeBridge.openclLibrary(names.joinToString(":").ifEmpty { null }))

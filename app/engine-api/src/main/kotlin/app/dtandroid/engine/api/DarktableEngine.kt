@@ -134,6 +134,14 @@ interface DarktableEngine {
      */
     suspend fun workflowSet(workflow: String?) {}
 
+    /**
+     * Brief X8: one of darktable's own preferences that change what the engine computes or writes (dtb_conf_set: the
+     * pixel interpolators, LittleCMS 2, per-camera base curves, monochrome detection, automatic module names, XMP tag
+     * compression, the simple tag list); [key] and [value] as darktablerc spells them, booleans "true" / "false". Another
+     * key or a value darktable does not offer: [EngineError.ARG].
+     */
+    suspend fun confSet(key: String, value: String) {}
+
     // 2.5 instances
 
     /** New instance with default parameters; returns its priority. */
