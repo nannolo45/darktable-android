@@ -1,0 +1,87 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :checkLplBoundary
+LightPhotoLibrary boundary: passed
+
+> Task :checkLplBoundarySelfTest
+check-lpl-boundary self-test passed
+
+> Task :checkScreenRules UP-TO-DATE
+> Task :app-engine:preBuild
+> Task :app-engine:preArm64LplDebugBuild
+> Task :app-engine:mergeArm64LplDebugNativeDebugMetadata NO-SOURCE
+> Task :library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sidecars:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sidecars:compileKotlin UP-TO-DATE
+> Task :sidecars:compileJava NO-SOURCE
+> Task :sidecars:processResources NO-SOURCE
+> Task :sidecars:classes UP-TO-DATE
+> Task :sidecars:jar UP-TO-DATE
+> Task :library:compileKotlin UP-TO-DATE
+> Task :library:compileJava NO-SOURCE
+> Task :library:processResources NO-SOURCE
+> Task :library:classes UP-TO-DATE
+> Task :library:jar UP-TO-DATE
+> Task :lpl:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lpl:compileKotlin UP-TO-DATE
+> Task :lpl:compileJava NO-SOURCE
+> Task :lpl:packShared UP-TO-DATE
+> Task :lpl:processResources UP-TO-DATE
+> Task :lpl:classes UP-TO-DATE
+> Task :lpl:jar UP-TO-DATE
+> Task :engine-api:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-api:compileKotlin UP-TO-DATE
+> Task :engine-api:compileJava NO-SOURCE
+> Task :engine-api:processResources NO-SOURCE
+> Task :engine-api:classes UP-TO-DATE
+> Task :engine-api:jar UP-TO-DATE
+> Task :schema:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :schema:compileKotlin UP-TO-DATE
+> Task :schema:compileJava NO-SOURCE
+> Task :schema:packSchema UP-TO-DATE
+> Task :schema:processResources UP-TO-DATE
+> Task :schema:classes UP-TO-DATE
+> Task :schema:jar UP-TO-DATE
+> Task :app-engine:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app-engine:generateArm64LplDebugBuildConfig
+> Task :darkroom:preBuild UP-TO-DATE
+> Task :darkroom:preDebugBuild UP-TO-DATE
+> Task :darkroom:writeDebugAarMetadata UP-TO-DATE
+> Task :engine-jni:preBuild UP-TO-DATE
+> Task :engine-jni:preDebugBuild UP-TO-DATE
+> Task :lpl-ui:preBuild UP-TO-DATE
+> Task :lpl-ui:preDebugBuild UP-TO-DATE
+> Task :lpl-ui:writeDebugAarMetadata UP-TO-DATE
+> Task :ui-icons:preBuild UP-TO-DATE
+> Task :ui-icons:preDebugBuild UP-TO-DATE
+> Task :ui-icons:writeDebugAarMetadata UP-TO-DATE
+> Task :ui-theme:preBuild UP-TO-DATE
+> Task :ui-theme:preDebugBuild UP-TO-DATE
+> Task :ui-theme:writeDebugAarMetadata UP-TO-DATE
+> Task :darkroom:processDebugNavigationResources UP-TO-DATE
+> Task :engine-jni:processDebugNavigationResources
+> Task :engine-jni:writeDebugAarMetadata
+> Task :lpl-ui:processDebugNavigationResources UP-TO-DATE
+> Task :app-engine:checkArm64LplDebugAarMetadata FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app-engine:checkArm64LplDebugAarMetadata'.
+> Could not resolve all files for configuration ':app-engine:arm64LplDebugRuntimeClasspath'.
+   > Could not resolve org.osmdroid:osmdroid-android:6.1.20.
+     Required by:
+         project :app-engine
+      > Could not resolve org.osmdroid:osmdroid-android:6.1.20.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/osmdroid/osmdroid-android/6.1.20/osmdroid-android-6.1.20.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/osmdroid/osmdroid-android/6.1.20/osmdroid-android-6.1.20.pom'. Received status code 429 from server: Too Many Requests
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 30s
+27 actionable tasks: 6 executed, 21 up-to-date
