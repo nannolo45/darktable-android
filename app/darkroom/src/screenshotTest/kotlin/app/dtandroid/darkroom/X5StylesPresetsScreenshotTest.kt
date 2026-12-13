@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -143,7 +146,7 @@ abstract class X5DarkroomScreens : ScreenshotBase() {
         compose.onNodeWithText("only show this preset for matching images").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("model").assertExists()
-        compose.onNodeWithText("format").performScrollTo()
+        compose.onNode(hasText("format") and hasAnyAncestor(hasScrollAction())).performScrollTo()
         compose.waitForIdle()
         capture("$name-x5-02-edit-preset-format")
     }
