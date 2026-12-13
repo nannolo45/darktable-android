@@ -1,6 +1,7 @@
 # X8b: desktop preferences rechecked with the strict rule (pull request description)
 
-Branch `x8b-preferences-recheck`. No pull request was opened (brief: the reviewer merges).
+Branch `x8b-preferences-recheck`, rebased on main a053efa (#107). It still contains the unmerged `xmp-write-choice`
+commit c58b8e5 underneath. No pull request was opened (brief: the reviewer merges).
 
 **Read first.** These rows still fall short of desktop and are marked **—** in the mapping:
 - interface language;
@@ -59,7 +60,8 @@ All CI numbers come from GitHub's x86_64 runners, not from a phone.
     - each profile set while OpenCL runs is applied at once: 4/4.
   - **C82 PASS** on cr2, raf and arw. The X8 keys still work.
   - Jobs apk and linux: success.
-- **p2a-app run 49155821425** (head c27adfb): 1153 tests, **2 failed**.
+- **p2a-app run 49159774841** (head 1b4e948, after the rebase on main): 1155 tests, **2 failed**. The run before the
+  rebase (49155821425, head c27adfb) had the same result: 1153 tests, the same 2 failed.
   - Failing: `P8f360ScreenshotTest.longPressSheet` and `P8f411ScreenshotTest.longPressSheet`. Both expect "★3 tapped
     again on a 3-star photo clears it".
   - The base branch `xmp-write-choice` (2c22f7a) changed `RatingTap.next` so that only one star clears, as desktop.
@@ -74,7 +76,8 @@ All CI numbers come from GitHub's x86_64 runners, not from a phone.
 - **Library module tests.** p2a-app does not run `:library:test`; only p2b-real-engine does. So I ran them on the build
   workspace (x86_64) with a Gradle build of just `:library` and `:sidecars`: **102 tests, 0 failures**. This includes
   X8bScannerOptionsTest 2/2, P9lImportParametersTest 14/14 and P8aLibraryIndexTest 6/6.
-- **apk-only**: see the final note at the end of this file.
+- **apk-only run 49159777096** (head 1b4e948): **success**.
+- The engine sources did not change in the rebase; main #105 to #107 touch only the app.
 
 Tests changed rather than deleted:
 - **X8PreferencesTest**: the engine conf list has 10 keys now, not 8. "top left" is a valid position now, so the
