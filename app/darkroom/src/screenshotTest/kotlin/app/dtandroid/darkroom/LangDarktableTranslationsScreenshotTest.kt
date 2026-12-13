@@ -21,6 +21,10 @@ abstract class LangModuleListBase(private val code: String) : ScreenshotBase() {
     @After fun english() { Dt10n.use("en"); AppText.clear() }
 
     protected fun moduleList(expectExposure: String) {
+        // the shared test schema (TestSetup.schema, built once for every test of this JVM) is built in English first:
+        // the other tests find controls by their English labels. The list's module and group names are translated
+        // where they are shown, so this screen is in German / French all the same.
+        check(TestSetup.schema.modules.isNotEmpty())
         Dt10n.use(code)
         assertEquals(code, Dt10n.language)
         assertEquals(expectExposure, Dt10n.module("exposure"))
