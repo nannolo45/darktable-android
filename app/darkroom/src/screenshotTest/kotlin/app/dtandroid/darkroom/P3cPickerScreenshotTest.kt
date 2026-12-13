@@ -33,10 +33,10 @@ abstract class P3cPickerScreens : ScreenshotBase() {
         return Offset(insetX + x, insetY + y)
     }
 
-    private fun waitUntil(what: String, cond: () -> Boolean) {
+    private fun waitUntil(what: String, detail: () -> String = { "" }, cond: () -> Boolean) {
         val end = System.currentTimeMillis() + 10_000
         while (!cond() && System.currentTimeMillis() < end) { compose.waitForIdle(); Thread.sleep(10) }
-        assertTrue("timed out: $what", cond())
+        assertTrue("timed out: $what ${detail()}", cond())
     }
 
     protected fun armedPoint(name: String) {
@@ -74,7 +74,7 @@ abstract class P3cPickerScreens : ScreenshotBase() {
             for (i in 1..8) moveTo(from + (to - from) * (i / 8f))
             up()
         }
-        waitUntil("new area") {
+        waitUntil("new area 0.3,0.3..0.6,0.55", { "(now ${c.state.value.picker?.selection}, from $from to $to)" }) {
             c.state.value.picker?.selection?.area?.let {
                 kotlin.math.abs(it[0] - 0.3) < 0.02 && kotlin.math.abs(it[1] - 0.3) < 0.02 &&
                     kotlin.math.abs(it[2] - 0.6) < 0.02 && kotlin.math.abs(it[3] - 0.55) < 0.02
