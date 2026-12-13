@@ -2812,7 +2812,27 @@ class DarkroomController(
         pickerOutOfSight()
     }
 
-    fun selectSimpleGroup(g: app.dtandroid.darkroom.simple.SimpleGroup) = _state.update { it.copy(simpleGroup = g, overlay = null) }
+    fun selectSimpleGroup(index: Int) = _state.update { it.copy(simpleGroup = index, overlay = null) }
+
+    /** Simplified layouts (owner, 13 Dec 2026): kept with the l1 choices, edited as module layouts are. */
+    val simpleLayouts: app.dtandroid.darkroom.simple.SimpleLayoutEditor by lazy { app.dtandroid.darkroom.simple.SimpleLayoutEditor(l1) }
+
+    /** A simplified layout chosen in the layouts menu: simplified mode with that layout, its first group shown. */
+    fun chooseSimpleLayout(name: String) {
+        simpleLayouts.setCurrent(name)
+        _state.update { it.copy(simpleGroup = 0) }
+        chooseSimplified()
+    }
+
+    fun openSimpleLayoutEditor() {
+        simpleLayouts.open()
+        _state.update { it.copy(simpleLayoutEditor = true, overlay = null) }
+    }
+
+    fun closeSimpleLayoutEditor() {
+        simpleLayouts.save()
+        _state.update { it.copy(simpleLayoutEditor = false) }
+    }
 
     fun selectSimpleColour(c: app.dtandroid.darkroom.simple.MixerColour) = _state.update { it.copy(simpleColour = c) }
 
@@ -2933,7 +2953,10 @@ class DarkroomController(
     }
 
     /** "manage module layouts" (`manage_presets`), working on [layouts]. */
-    val layoutEditor = LayoutEditor(layouts, builtins, schema)
+    val layoutEditor = LayoutEditor(layouts, builtins, schema).also { ed ->
+        ed.simple = { simpleLayouts }
+        ed.simpleActive = { _state.value.simpleLayoutEditor }
+    }
 
     /** Open "manage module layouts" on the current layout. */
     suspend fun openLayoutEditor() {

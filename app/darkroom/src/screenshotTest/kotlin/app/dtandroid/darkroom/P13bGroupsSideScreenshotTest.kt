@@ -97,7 +97,7 @@ class PhoneP13bStripSideScreenshots : ScreenshotBase() {
         assertSide("simplified mode's strip", item.fetchSemanticsNode().boundsInRoot, root(), right = true)
         item.performClick()
         compose.waitForIdle()
-        assertEquals(SimpleGroup.MIXER, c.state.value.simpleGroup)
+        assertEquals(SimpleGroup.MIXER.ordinal, c.state.value.simpleGroup)
         settle(c)
         capture("phone-${skin.key}-p13b-simplified-strip-right")
         compose.runOnIdle { c.l1.update { it.copy(groupsSide = GroupsSide.LEFT) } }

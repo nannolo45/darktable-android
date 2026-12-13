@@ -587,7 +587,10 @@ object SimpleSliders {
     fun byKey(key: String): SimpleSlider = all.first { it.key == key }
 
     /** Whether any slider of [group] is away from its neutral value (the group's edit dot; temperature has no neutral value). */
-    fun edited(group: SimpleGroup, inp: SimpleInput): Boolean = of(group).filter { it.key != "temperature" }.any { sl ->
+    fun edited(group: SimpleGroup, inp: SimpleInput): Boolean = edited(of(group), inp)
+
+    /** Whether any of [sliders] is away from its neutral value (a simplified layout group's edit dot). */
+    fun edited(sliders: List<SimpleSlider>, inp: SimpleInput): Boolean = sliders.filter { it.key != "temperature" }.any { sl ->
         val v = sl.read(inp)
         v.state != SimpleState.LOCKED && v.state != SimpleState.OFF && abs(v.value - sl.neutral) > 0.5 * 10.0.pow(-sl.digits)
     }

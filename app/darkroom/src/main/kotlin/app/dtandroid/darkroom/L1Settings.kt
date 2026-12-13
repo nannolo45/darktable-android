@@ -149,6 +149,9 @@ data class L1Prefs(
     val groupsSide: GroupsSide = GroupsSide.LEFT,
     /** owner, 13 Dec 2026: "simplified" chosen in the module layouts menu (sliders in place of the module list) */
     val simplified: Boolean = false,
+    /** owner, 13 Dec 2026: the user's simplified layouts (the built-in one is not stored) and the one shown */
+    val simpleLayouts: List<app.dtandroid.darkroom.simple.SimpleLayout> = emptyList(),
+    val simpleLayout: String = app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
 ) {
     /**
      * Brief P13b-1: whether the module groups sit beside the list, so that [groupsSide] shows: in the panels layout
@@ -190,6 +193,9 @@ data class L1Prefs(
                 groupsPlacement = GroupsPlacement.fromKey(str("groups_placement")),
                 groupsSide = GroupsSide.fromKey(str("groups_side")),
                 simplified = bool("simplified", false),
+                simpleLayouts = (o["simple_layouts"] as? JsonArray)?.mapNotNull { app.dtandroid.darkroom.simple.SimpleLayouts.fromJson(it) }
+                    ?.filter { it.name != app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME }?.distinctBy { it.name }.orEmpty(),
+                simpleLayout = str("simple_layout") ?: app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
             )
         }
     }
@@ -206,6 +212,8 @@ data class L1Prefs(
         put("groups_placement", groupsPlacement.key)
         put("groups_side", groupsSide.key)
         put("simplified", simplified)
+        put("simple_layouts", JsonArray(simpleLayouts.map { app.dtandroid.darkroom.simple.SimpleLayouts.toJson(it) }))
+        put("simple_layout", simpleLayout)
     }.toString()
 }
 

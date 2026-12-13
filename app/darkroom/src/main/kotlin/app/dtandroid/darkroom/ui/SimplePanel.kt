@@ -20,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +42,9 @@ import app.dtandroid.darkroom.simple.GradingRange
 import app.dtandroid.darkroom.simple.MixerColour
 import app.dtandroid.darkroom.simple.SimpleGroup
 import app.dtandroid.darkroom.simple.SimpleInput
+import app.dtandroid.darkroom.simple.SimpleLayout
+import app.dtandroid.darkroom.simple.SimpleLayoutGroup
+import app.dtandroid.darkroom.simple.SimpleLayouts
 import app.dtandroid.darkroom.simple.SimpleSlider
 import app.dtandroid.darkroom.simple.SimpleSliders
 import app.dtandroid.darkroom.simple.SimpleState
@@ -59,50 +64,55 @@ import app.dtandroid.ui.theme.DtTheme
 fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, strip: Boolean,
                     split: Modifier, modifier: Modifier = Modifier, side: GroupsSide = GroupsSide.LEFT) {
     val inp = controller.simpleInput(s)
+    // owner, 13 Dec 2026: the groups and sliders come from the chosen simplified layout
+    val prefs by controller.l1.prefs.collectAsState()
+    val layout = SimpleLayouts.current(prefs.simpleLayouts, prefs.simpleLayout)
+    val sel = s.simpleGroup.coerceIn(0, (layout.groups.size - 1).coerceAtLeast(0))
     Column(modifier) {
-        if (!strip) SimpleTabRow(controller, s, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
-        SimpleNameRow(controller, s, split)
+        if (!strip) SimpleTabRow(controller, layout, sel, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
+        SimpleNameRow(controller, s, layout, split)
+        val group = layout.groups.getOrNull(sel)
         if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
             // brief P13b-1: the strip on the side chosen (left as before)
             val right = side == GroupsSide.RIGHT
-            if (!right) SimpleStrip(controller, s, inp, right)
-            SimpleSliderList(controller, s, inp, live, Modifier.weight(1f))
-            if (right) SimpleStrip(controller, s, inp, right)
-        } else SimpleSliderList(controller, s, inp, live, Modifier.weight(1f))
+            if (!right) SimpleStrip(controller, layout, sel, inp, right)
+            SimpleSliderList(controller, s, group, inp, live, Modifier.weight(1f))
+            if (right) SimpleStrip(controller, layout, sel, inp, right)
+        } else SimpleSliderList(controller, s, group, inp, live, Modifier.weight(1f))
     }
 }
 
 /** The groups as tabs (as the module group tabs: [DtTabRow] and [TabFace]). */
 @Composable
-private fun SimpleTabRow(controller: DarkroomController, s: DarkroomState, inp: SimpleInput, modifier: Modifier) {
-    DtTabRow(SimpleGroup.entries.toList(), s.simpleGroup, { controller.selectSimpleGroup(it) }, DtTheme.sizes.groupTabs, modifier) { g, sel ->
-        GroupWithDot(g, inp, if (sel) DtTheme.colors.textBright else DtTheme.colors.textDim)
+private fun SimpleTabRow(controller: DarkroomController, layout: SimpleLayout, sel: Int, inp: SimpleInput, modifier: Modifier) {
+    DtTabRow(layout.groups.indices.toList(), sel, { controller.selectSimpleGroup(it) }, DtTheme.sizes.groupTabs, modifier) { i, on ->
+        GroupWithDot(layout.groups[i], inp, if (on) DtTheme.colors.textBright else DtTheme.colors.textDim)
     }
 }
 
 /** The groups as a narrow strip at the side (as the module groups' strip; [right]: it is on the right). */
 @Composable
-private fun SimpleStrip(controller: DarkroomController, s: DarkroomState, inp: SimpleInput, right: Boolean) {
+private fun SimpleStrip(controller: DarkroomController, layout: SimpleLayout, sel: Int, inp: SimpleInput, right: Boolean) {
     val c = DtTheme.colors
     Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS).background(c.header).verticalScroll(rememberScrollState())) {
-        for (g in SimpleGroup.entries) {
-            val sel = g == s.simpleGroup
+        layout.groups.forEachIndexed { i, g ->
+            val on = i == sel
             Box(
                 Modifier.fillMaxWidth().height(DtTheme.sizes.groupStripItem)
-                    .background(if (sel) c.bg else c.header)
-                    .activeTab(sel, vertical = true, atEnd = right)
-                    .clickable(role = Role.Tab) { controller.selectSimpleGroup(g) },
+                    .background(if (on) c.bg else c.header)
+                    .activeTab(on, vertical = true, atEnd = right)
+                    .clickable(role = Role.Tab) { controller.selectSimpleGroup(i) },
                 contentAlignment = Alignment.Center,
-            ) { GroupWithDot(g, inp, if (sel) c.textBright else c.textDim) }
+            ) { GroupWithDot(g, inp, if (on) c.textBright else c.textDim) }
         }
     }
 }
 
 @Composable
-private fun GroupWithDot(g: SimpleGroup, inp: SimpleInput, col: Color) {
-    val edited = SimpleSliders.edited(g, inp)
+private fun GroupWithDot(g: SimpleLayoutGroup, inp: SimpleInput, col: Color) {
+    val edited = SimpleSliders.edited(SimpleLayouts.sliders(g), inp)
     Box {
-        TabFace(DtIcon.byKey(g.icon) ?: DtIcon.GroupBasic, AppText.t(g.short), "group ${g.label}" + if (edited) ", has edits" else "", col)
+        TabFace(DtIcon.byKey(g.icon) ?: DtIcon.GroupBasic, AppText.t(SimpleLayouts.tabLabel(g)), "group ${g.name}" + if (edited) ", has edits" else "", col)
         if (edited) Box(
             Modifier.align(Alignment.TopEnd).offset(x = DtTheme.space.s1).size(DtTheme.sizes.labelDot)
                 .background(DtTheme.colors.textStrong, CircleShape),
@@ -112,31 +122,41 @@ private fun GroupWithDot(g: SimpleGroup, inp: SimpleInput, col: Color) {
 
 /** "simplified ▾": the module layouts menu, where the module layout's name is in the workspace. */
 @Composable
-private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, split: Modifier) {
+private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, layout: SimpleLayout, split: Modifier) {
     val c = DtTheme.colors
     Row(
         split.fillMaxWidth().height(DtTheme.sizes.touch).tourAnchor(TourAnchor.DR_LAYOUTS).background(c.bg)
             .clickable(role = Role.Button) { controller.setOverlay(if (s.overlay == Overlay.Layouts) null else Overlay.Layouts) }
-            .semantics { contentDescription = "module layouts: simplified" }
+            .semantics { contentDescription = "module layouts: " + if (layout.name == SimpleLayouts.BUILTIN_NAME) "simplified" else layout.name }
             .padding(start = DtTheme.space.page, end = DtTheme.space.s2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DtText(AppText.t("simplified"), DtTheme.type.label, c.textStrong)
+        // the built-in layout reads "simplified" as before; a user layout shows its own name
+        DtText(if (layout.name == SimpleLayouts.BUILTIN_NAME) AppText.t("simplified") else layout.name, DtTheme.type.label, c.textStrong,
+            Modifier.weight(1f, fill = false), maxLines = 1)
         DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
     }
 }
 
 @Composable
-private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, inp: SimpleInput,
+private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, g: SimpleLayoutGroup?, inp: SimpleInput,
                              live: Map<Pair<InstanceKey, Int>, Double>, modifier: Modifier) {
     val c = DtTheme.colors
-    val g = s.simpleGroup
     Column(modifier.fillMaxHeight().tourAnchor(TourAnchor.DR_SLIDERS).background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
-        DtText(AppText.t(g.label), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s1))
-        if (g == SimpleGroup.MIXER) ColourChoice(controller, s)
-        if (g == SimpleGroup.GRADING) RangeChoice(controller, s)
-        for (sl in SimpleSliders.of(g)) SimpleSliderRow(controller, sl, inp, live)
-        DtText(AppText.t("darktable") + ": " + g.modules, DtTheme.type.small, c.textMuted,
+        if (g == null) return@Column
+        DtText(AppText.t(g.name), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s1))
+        var colours = false
+        var ranges = false
+        for (sl in SimpleLayouts.sliders(g)) {
+            // the colour mixer's colours and colour grading's ranges, above the first slider that needs them
+            if (sl.group == SimpleGroup.MIXER && !colours) { colours = true; ColourChoice(controller, s) }
+            if (sl.group == SimpleGroup.GRADING && sl.key != "grading_balance" && sl.key != "grading_blending" && !ranges) { ranges = true; RangeChoice(controller, s) }
+            SimpleSliderRow(controller, sl, inp, live)
+        }
+        if (g.sliders.isEmpty()) DtText(AppText.t("no sliders in this group: add them in manage simplified layouts"), DtTheme.type.small, c.textMuted,
+            Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
+        val mods = SimpleLayouts.modules(g)
+        if (mods.isNotEmpty()) DtText(AppText.t("darktable") + ": " + mods, DtTheme.type.small, c.textMuted,
             Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s4), maxLines = 3)
     }
 }
