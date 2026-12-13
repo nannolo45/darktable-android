@@ -129,6 +129,9 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     val aiModels by AiModels.changes.collectAsState() // brief P10b
     LaunchedEffect(Unit) { AiModels.refresh() }
     val lplStatus by Lpl.host.status.collectAsState()
+    // brief X8b: desktop's "show welcome screen on next run" is the setup's tutorial mark
+    val tutorial = remember { FirstRun.store(AppHost.app) }
+    val tutorialState by tutorial.state.collectAsState()
     var message by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableStateOf(0) }
     var storage by remember { mutableStateOf<Pair<Long, Long>?>(null) }
@@ -148,6 +151,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             l1 = l1,
             aiBench = aiBench.text, aiBenchBusy = aiBench.busy,
             ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) },
+            showWelcome = tutorialState.setupDue,
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
             onBack = { vm.closeSettings() },
@@ -182,6 +186,14 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onExport = { change -> tryStore { vm.controller.exports.setDefaults(change) } },
             onImportStyles = onImportStyles,
             onLuts = { vm.show(Screen.LUTS) },
+            // brief X8b: desktop's preferences › presets tab
+            onPresets = { vm.show(Screen.PRESETS) },
+            onShowWelcome = { on ->
+                tryStore {
+                    if (on) tutorial.clear(app.dtandroid.darkroom.TutorialPart.SETUP)
+                    else tutorial.set(app.dtandroid.darkroom.TutorialPart.SETUP, app.dtandroid.darkroom.TutorialMark.SKIPPED)
+                }
+            },
             onClearCache = { scope.launch { withContext(Dispatchers.IO) { vm.clearCache() }; message = AppText.t("cache cleared"); tick++ } },
             onProblemReport = { scope.launch { onShare(withContext(Dispatchers.IO) { vm.problemReport(appVersion) }) } },
             onCrashLog = { vm.show(Screen.CRASH_LOG) },
@@ -204,6 +216,31 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
         ),
         // brief P11b: the home page of categories (or the page "settings…" asked for); the app keeps which page shows
         nav = vm.settingsNav,
+    )
+}
+
+/**
+ * Brief X8b: desktop's preferences › presets tab: every module's presets on one page; import… uses Android's picker
+ * ([onImport]), export… and a preset's own export go to the save dialog the presets sheet uses.
+ */
+@Composable
+fun PresetsPage(vm: AppViewModel, onImport: () -> Unit) = Page {
+    val pm = vm.controller.presetsManager
+    val st by pm.state.collectAsState()
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { pm.load() }
+    app.dtandroid.darkroom.ui.PresetsManagerScreen(
+        st,
+        app.dtandroid.darkroom.ui.PresetsManagerActions(
+            onBack = { vm.show(Screen.SETTINGS) },
+            onImport = onImport,
+            onExportAll = { vm.controller.launch { pm.exportAll(context.cacheDir) } },
+            onEdit = { pm.edit(it) },
+            onSave = { e, name, changes -> vm.controller.launch { pm.save(e, name, changes) } },
+            onExport = { e -> vm.controller.launch { pm.export(e) } },
+            onAskDelete = { pm.askDelete(it) },
+            onDelete = { e -> vm.controller.launch { pm.delete(e) } },
+        ),
     )
 }
 

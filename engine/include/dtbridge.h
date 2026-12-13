@@ -415,6 +415,11 @@ int dtb_workflow_set(const char *workflow);
  *   darkroom/ui/auto_module_name_update                 bool
  *   compress_xmp_tags                                   never | always | only large entries
  *   omit_tag_hierarchy                                  bool
+ *   opencl_scheduling_profile                           default | multiple GPUs | very fast GPU
+ *   opencl_fast                                         bool
+ * (brief X8b: the profile is applied at once while OpenCL runs, and again by
+ * dtb_opencl_set; fast mode counts from the next start of OpenCL, as
+ * desktop's "restart required".)
  * A value darktable does not offer: DTB_E_ARG, nothing changed. The two
  * interpolators and force_lcms2 have an open image's pipes made again (its
  * history is not touched); the others apply the next time darktable reads
@@ -637,7 +642,10 @@ int dtb_resources_info(char **json);
  * errors), "stopped": bool, "error_count": n, "devices": [ { "name",
  * "platform", "version", "memory": bytes, "unified": bool, "disabled": bool } ],
  * "renders": n, "renders_gpu": n, "renders_fallback": n,
- * "last_render": "none" | "cpu" | "gpu" | "fallback" }
+ * "last_render": "none" | "cpu" | "gpu" | "fallback",
+ * "scheduling_profile": "default" | "multiple GPUs" | "very fast GPU" | null
+ * (the profile darktable applies; null before OpenCL started; brief X8b),
+ * "fast_mode": bool (OpenCL fast mode in the kernels built) }
  * Exports count as renders too. A render counts as "gpu" when OpenCL was running when it started and
  * darktable reported no OpenCL error during it; "fallback" when darktable
  * reported one (it then ran the pipe again on the CPU, develop/pixelpipe_hb.c

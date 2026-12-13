@@ -167,7 +167,7 @@ class P9lImportTest {
         f.writeText("""{"import_initial_rating":9,"import_apply_metadata":"x"}""")
         assertEquals("out of range is held; a wrong type is the default", ImportParams(initialRating = 5), AppSettings(f).values.value.import)
         assertEquals(1, ImportParams().initialRating)
-        assertTrue(ImportParams().keepOriginalName)
+        assertFalse("desktop's session/use_filename default (X8b)", ImportParams().keepOriginalName)
         assertFalse(ImportParams().applyMetadata)
         assertEquals("\$(YEAR)\$(MONTH)\$(DAY)_\$(JOBCODE)", ImportParams().filmRollPattern)
     }
@@ -180,7 +180,7 @@ class P9lImportTest {
     @Test fun `copies land in a film roll folder named by the pattern, under their own names`() {
         val w = WorkFolder(File(tmp.root, "work"))
         val r = w.import(listOf(incoming("A.RAF", "raw a"), incoming("A.RAF.xmp", "xmp a"), incoming("B.CR2", "raw b")),
-            WorkFolder.Naming(ImportParams(jobName = "wedding"), noon))
+            WorkFolder.Naming(ImportParams(jobName = "wedding", keepOriginalName = true), noon))
         val roll = File(w.dir, "20261206_wedding")
         assertEquals("raw a", File(roll, "A.RAF").readText())
         assertEquals("raw b", File(roll, "B.CR2").readText())
@@ -195,7 +195,7 @@ class P9lImportTest {
         val w = WorkFolder(File(tmp.root, "work"))
         w.import(listOf(incoming("A.RAF", "raw a")))
         assertEquals("raw a", File(w.dir, "A.RAF").readText())
-        w.import(listOf(incoming("B.RAF", "raw b")), WorkFolder.Naming(ImportParams(), noon))
+        w.import(listOf(incoming("B.RAF", "raw b")), WorkFolder.Naming(ImportParams(keepOriginalName = true), noon))
         assertEquals("raw a", File(w.dir, "A.RAF").readText())
         assertEquals(listOf("A.RAF"), w.items().map { it.fileName })
         assertEquals("raw b", File(w.dir, "20261206_no_name/B.RAF").readText())
@@ -214,17 +214,17 @@ class P9lImportTest {
 
     @Test fun `a photo is read for its own EXIF date, and the override date stands for today`() {
         val w = WorkFolder(File(tmp.root, "work"))
-        val naming = WorkFolder.Naming(ImportParams(filmRollPattern = "\$(EXIF.YEAR)\$(EXIF.MONTH)\$(EXIF.DAY)_\$(YEAR)"), noon) { ExifData(dateTaken = "2025:03:08 07:30:01") }
+        val naming = WorkFolder.Naming(ImportParams(filmRollPattern = "\$(EXIF.YEAR)\$(EXIF.MONTH)\$(EXIF.DAY)_\$(YEAR)", keepOriginalName = true), noon) { ExifData(dateTaken = "2025:03:08 07:30:01") }
         w.import(listOf(incoming("A.RAF", "a")), naming)
         assertTrue(File(w.dir, "20250308_2026/A.RAF").isFile)
-        val over = WorkFolder.Naming(ImportParams(overrideDate = true, overrideDateText = "2019-07-04 10:00:00", jobName = "x"), noon)
+        val over = WorkFolder.Naming(ImportParams(overrideDate = true, overrideDateText = "2019-07-04 10:00:00", jobName = "x", keepOriginalName = true), noon)
         w.import(listOf(incoming("B.RAF", "b")), over)
         assertTrue(File(w.dir, "20190704_x/B.RAF").isFile)
     }
 
     @Test fun `a name that is taken, the same photo is kept with its edit, another one gets a new name`() {
         val w = WorkFolder(File(tmp.root, "work"))
-        val n = WorkFolder.Naming(ImportParams(jobName = "j"), noon)
+        val n = WorkFolder.Naming(ImportParams(jobName = "j", keepOriginalName = true), noon)
         w.import(listOf(incoming("A.RAF", "raw a"), incoming("A.RAF.xmp", "edit 1")), n)
         val again = w.import(listOf(incoming("A.RAF", "raw a")), n)
         assertTrue(again.messages.single().contains("already in 20261206_j"))
@@ -242,7 +242,7 @@ class P9lImportTest {
 
     @Test fun `a film roll pattern cannot take a copy out of the copy folder`() {
         val w = WorkFolder(File(tmp.root, "work"))
-        w.import(listOf(incoming("A.RAF", "a")), WorkFolder.Naming(ImportParams(filmRollPattern = "../../outside"), noon))
+        w.import(listOf(incoming("A.RAF", "a")), WorkFolder.Naming(ImportParams(filmRollPattern = "../../outside", keepOriginalName = true), noon))
         assertFalse(File(tmp.root, "outside").exists())
         assertTrue(File(w.dir, "outside/A.RAF").isFile)
     }

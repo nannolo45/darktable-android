@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.draw.clipToBounds
@@ -160,6 +161,8 @@ data class LighttableUi(
     val ask: app.dtandroid.darkroom.AskBefore = app.dtandroid.darkroom.AskBefore(),
     /** brief X8: desktop's "rating an image one star twice will not zero out the rating" */
     val ratingKeep: Boolean = false,
+    /** brief X8b: desktop's "scroll utility modules to the top when expanded" (off by default) */
+    val utilityScroll: Boolean = false,
     /** brief P10b: neural restore (null: AI off or not built: the module is not shown) and the AI jobs */
     val neural: NeuralRestoreUi? = null,
     val aiJobs: List<AiJobLine> = emptyList(),
@@ -1713,13 +1716,22 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
  * (`size.moduleSpacing`, `color.moduleGap`) before the next band. [help]: the module's explanation, shown only when the
  * header's ⓘ is on (no paragraphs in the panel otherwise).
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun DrawerModule(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null, chip: String? = null,
                          help: String? = null, onAdd: Pair<String, () -> Unit>? = null, onSettings: (() -> Unit)? = null,
-                         onDictionary: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+                         onDictionary: (() -> Unit)? = null, scrollToTop: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val c = DtTheme.colors
     var helpOn by rememberSaveable(label) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().background(c.panel)) {
+    // brief X8b: desktop's "scroll utility modules to the top when expanded": a module that opens is brought into the
+    // panel's view (one taller than the panel is shown from its top)
+    val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    var wasOpen by remember { mutableStateOf(open) }
+    LaunchedEffect(open) {
+        if (open && !wasOpen && scrollToTop) { withFrameNanos { }; bring.bringIntoView() }
+        wasOpen = open
+    }
+    Column(Modifier.fillMaxWidth().background(c.panel).bringIntoViewRequester(bring)) {
         ModuleHeader(label, open, onToggle, onReset, chip = chip,
             onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn, onAdd = onAdd, onSettings = onSettings,
             onDictionary = onDictionary)
@@ -1798,7 +1810,7 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
             // owner (9 Dec): "add rule" in the collections header (opens the module too, so the new rule shows)
             val add = if (m == LeftModule.COLLECTIONS && ui.collection.narrow.size < Collection.MAX_NARROW)
                 ("add rule" to { if (m !in ui.leftModules) a.onLeftModule(m); open(LtSheet.RuleKind(ui.collection.rules.size)) }) else null
-            DrawerModule(Dt10n.tr(m.label), m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) stringResource(R.string.lt_addon_chip) else null, help = help, onAdd = add) {
+            DrawerModule(Dt10n.tr(m.label), m in ui.leftModules, { a.onLeftModule(m) }, reset, chip = if (m == LeftModule.LPL) stringResource(R.string.lt_addon_chip) else null, help = help, onAdd = add, scrollToTop = ui.utilityScroll) {
                 when (m) {
                     LeftModule.IMPORT -> {
                         Buttons(fill = true) {
@@ -2111,7 +2123,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
             DrawerModule(Dt10n.tr(m.label), m in ui.rightModules, { a.onRightModule(m) },
                 help = if (m == RightModule.ACTIONS) stringResource(R.string.lt_actions_note) else null,
                 onSettings = if (m == RightModule.METADATA) ({ open(LtSheet.MetadataPrefs) }) else null,
-                onDictionary = if (m == RightModule.TAGGING) ({ a.onTagDictionary(act) }) else null) {
+                onDictionary = if (m == RightModule.TAGGING) ({ a.onTagDictionary(act) }) else null, scrollToTop = ui.utilityScroll) {
                 when (m) {
                     RightModule.SELECTED -> {
                         val all = ui.rows.map { it.key }

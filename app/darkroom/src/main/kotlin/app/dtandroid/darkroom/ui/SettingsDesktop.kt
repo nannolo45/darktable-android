@@ -6,6 +6,8 @@ import androidx.compose.ui.res.stringResource
 import app.dtandroid.darkroom.AskBefore
 import app.dtandroid.darkroom.CreateXmp
 import app.dtandroid.darkroom.DesktopPrefs
+import app.dtandroid.darkroom.FontPoints
+import app.dtandroid.darkroom.OpenclProfile
 import app.dtandroid.darkroom.InfoLinePosition
 import app.dtandroid.darkroom.R
 
@@ -33,7 +35,51 @@ internal fun createXmpText(v: CreateXmp): String = stringResource(when (v) {
 })
 
 @Composable
-private fun positionText(v: InfoLinePosition): String = stringResource(if (v == InfoLinePosition.HIDDEN) R.string.x8_pos_hidden else R.string.x8_pos_bottom)
+private fun positionText(v: InfoLinePosition): String = stringResource(when (v) {
+    InfoLinePosition.TOP_LEFT -> R.string.x8b_pos_top_left
+    InfoLinePosition.TOP_RIGHT -> R.string.x8b_pos_top_right
+    InfoLinePosition.TOP_CENTER -> R.string.x8b_pos_top_center
+    InfoLinePosition.BOTTOM -> R.string.x8_pos_bottom
+    InfoLinePosition.HIDDEN -> R.string.x8_pos_hidden
+})
+
+@Composable
+private fun profileText(v: String): String = stringResource(when (v) {
+    "multiple GPUs" -> R.string.x8b_cl_multiple
+    "very fast GPU" -> R.string.x8b_cl_very_fast
+    else -> R.string.x8b_cl_default
+})
+
+/** brief X8b: desktop's font size in points as its entry shows it (one decimal) */
+internal fun pointsText(v: Float): String = String.format(java.util.Locale.ROOT, "%.1f", v)
+
+/** settings › look: desktop's "use system font size" and "font size in points" (preferences › general) */
+@Composable
+internal fun DesktopLookSections(ui: SettingsUi, a: SettingsActions, type: (SettingsText) -> Unit) {
+    val d = ui.prefs.desktop
+    DtSection(stringResource(R.string.x8b_sec_font), stringResource(R.string.x8b_font_note)) {
+        DtSwitchRow(stringResource(R.string.x8b_use_system_font), d.useSystemFont, { a.desktop { it.copy(useSystemFont = !it.useSystemFont) } })
+        val title = stringResource(R.string.x8b_font_size)
+        // desktop greys the entry out while the system's size is used
+        DtSettingRow(title, pointsText(d.fontSize), { type(SettingsText(title, pointsText(d.fontSize)) { v ->
+            FontPoints.parse(v)?.let { p -> a.desktop { it.copy(fontSize = p) } }
+        }) }, enabled = !d.useSystemFont)
+    }
+}
+
+/** settings › editing: desktop's OpenCL scheduling profile and fast mode (preferences › processing) */
+@Composable
+internal fun DesktopOpenclSection(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
+    val d = ui.prefs.desktop
+    DtSection(stringResource(R.string.x8b_sec_opencl), stringResource(R.string.x8b_opencl_note)) {
+        val all = OpenclProfile.CHOICES
+        val names = all.map { profileText(it) }
+        ChoiceRow(stringResource(R.string.x8b_cl_profile), profileText(d.openclProfile), names, all.indexOf(d.openclProfile), choose) { i ->
+            a.desktop { it.copy(openclProfile = all[i]) }
+        }
+        DtSwitchRow(stringResource(R.string.x8b_cl_fast), d.openclFast, { a.desktop { it.copy(openclFast = !it.openclFast) } })
+    }
+}
 
 /** settings › editing: desktop's "image processing", the modules' options and the image information line */
 @Composable
@@ -57,6 +103,13 @@ internal fun DesktopEditingSections(ui: SettingsUi, a: SettingsActions, choose: 
         DtSwitchRow(stringResource(R.string.x8_hide_builtin), d.hideBuiltinPresets, { a.desktop { it.copy(hideBuiltinPresets = !it.hideBuiltinPresets) } })
         DtSwitchRow(stringResource(R.string.x8_builtin_first), d.builtinPresetsFirst, { a.desktop { it.copy(builtinPresetsFirst = !it.builtinPresetsFirst) } })
         DtSwitchRow(stringResource(R.string.x8_module_name), d.autoModuleName, { a.desktop { it.copy(autoModuleName = !it.autoModuleName) } })
+        // brief X8b
+        DtSwitchRow(stringResource(R.string.x8b_single), d.singleModule, { a.desktop { it.copy(singleModule = !it.singleModule) } })
+        DtSwitchRow(stringResource(R.string.x8b_single_group), d.singleModuleGroupOnly, { a.desktop { it.copy(singleModuleGroupOnly = !it.singleModuleGroupOnly) } },
+            enabled = d.singleModule)
+        DtSwitchRow(stringResource(R.string.x8b_activate_expand), d.activateExpand, { a.desktop { it.copy(activateExpand = !it.activateExpand) } })
+        DtSwitchRow(stringResource(R.string.x8b_scroll), d.scrollToModule, { a.desktop { it.copy(scrollToModule = !it.scrollToModule) } })
+        DtSwitchRow(stringResource(R.string.x8b_loading), d.loadingScreen, { a.desktop { it.copy(loadingScreen = !it.loadingScreen) } })
     }
     DtSection(stringResource(R.string.x8_sec_info_line), stringResource(R.string.x8_info_note)) {
         val title = stringResource(R.string.x8_info_pattern)
@@ -87,9 +140,17 @@ internal fun DesktopLibrarySections(ui: SettingsUi, a: SettingsActions, choose: 
             a.desktop { it.copy(compressXmp = all[i]) }
         }
         DtSwitchRow(stringResource(R.string.x8_omit), d.omitTagHierarchy, { a.desktop { it.copy(omitTagHierarchy = !it.omitTagHierarchy) } })
+        // brief X8b: no longer merged into "check folders for new photos when the app opens"
+        DtSwitchRow(stringResource(R.string.x8b_crawler), d.runCrawlerOnStart, { a.desktop { it.copy(runCrawlerOnStart = !it.runCrawlerOnStart) } })
     }
     DtSection(stringResource(R.string.x8_sec_lighttable), stringResource(R.string.x8_rating_note)) {
         DtSwitchRow(stringResource(R.string.x8_rating_keep), d.ratingOneDoubleTap, { a.desktop { it.copy(ratingOneDoubleTap = !it.ratingOneDoubleTap) } })
+        DtSwitchRow(stringResource(R.string.x8b_utility_single), d.utilitySingle, { a.desktop { it.copy(utilitySingle = !it.utilitySingle) } })
+        DtSwitchRow(stringResource(R.string.x8b_utility_scroll), d.utilityScroll, { a.desktop { it.copy(utilityScroll = !it.utilityScroll) } })
+    }
+    DtSection(stringResource(R.string.x8b_sec_thumbs), stringResource(R.string.x8b_thumbs_note)) {
+        DtSwitchRow(stringResource(R.string.x8b_disk), d.diskBackend, { a.desktop { it.copy(diskBackend = !it.diskBackend) } })
+        DtSwitchRow(stringResource(R.string.x8b_disk_full), d.diskBackendFull, { a.desktop { it.copy(diskBackendFull = !it.diskBackendFull) } })
     }
     val k = d.ask
     DtSection(stringResource(R.string.x8_sec_security), stringResource(R.string.x8_security_note)) {
@@ -105,6 +166,13 @@ internal fun DesktopLibrarySections(ui: SettingsUi, a: SettingsActions, choose: 
     }
 }
 
+/** the search's entries of [DesktopLookSections] */
+@Composable
+internal fun desktopLookIndex(add: (String, String?, SettingsCategory, Int?, String) -> Unit) {
+    val font = stringResource(R.string.x8b_sec_font)
+    for (id in listOf(R.string.x8b_use_system_font, R.string.x8b_font_size)) add(stringResource(id), font, SettingsCategory.LOOK, null, "font text")
+}
+
 /** the search's entries of [DesktopEditingSections] */
 @Composable
 internal fun desktopEditingIndex(add: (String, String?, SettingsCategory, Int?, String) -> Unit) {
@@ -116,6 +184,10 @@ internal fun desktopEditingIndex(add: (String, String?, SettingsCategory, Int?, 
     val mod = stringResource(R.string.x8_sec_modules)
     for (id in listOf(R.string.x8_mask_indicator, R.string.x8_hide_builtin, R.string.x8_builtin_first, R.string.x8_module_name))
         add(stringResource(id), mod, ed, null, "preset")
+    for (id in listOf(R.string.x8b_single, R.string.x8b_single_group, R.string.x8b_activate_expand, R.string.x8b_scroll, R.string.x8b_loading))
+        add(stringResource(id), mod, ed, null, "module")
+    val cl = stringResource(R.string.x8b_sec_opencl)
+    for (id in listOf(R.string.x8b_cl_profile, R.string.x8b_cl_fast)) add(stringResource(id), cl, ed, null, "gpu opencl")
     val info = stringResource(R.string.x8_sec_info_line)
     add(stringResource(R.string.x8_info_pattern), info, ed, null, "exif")
     add(stringResource(R.string.x8_info_position), info, ed, null, "exif")
@@ -127,7 +199,10 @@ internal fun desktopLibraryIndex(add: (String, String?, SettingsCategory, Int?, 
     val lib = SettingsCategory.LIBRARY
     val xmp = stringResource(R.string.x8_sec_xmp)
     for (id in listOf(R.string.x8_create_xmp, R.string.x8_compress, R.string.x8_omit)) add(stringResource(id), xmp, lib, null, "xmp sidecar")
+    add(stringResource(R.string.x8b_crawler), xmp, lib, null, "xmp sidecar")
     add(stringResource(R.string.x8_rating_keep), stringResource(R.string.x8_sec_lighttable), lib, null, "star")
+    for (id in listOf(R.string.x8b_utility_single, R.string.x8b_utility_scroll)) add(stringResource(id), stringResource(R.string.x8_sec_lighttable), lib, null, "module")
+    for (id in listOf(R.string.x8b_disk, R.string.x8b_disk_full)) add(stringResource(id), stringResource(R.string.x8b_sec_thumbs), lib, null, "cache")
     val sec = stringResource(R.string.x8_sec_security)
     val words = stringResource(R.string.x8_keywords_security)
     for (id in listOf(R.string.x8_ask_remove, R.string.x8_ask_delete, R.string.x8_ask_discard, R.string.x8_ask_move, R.string.x8_ask_copy,
