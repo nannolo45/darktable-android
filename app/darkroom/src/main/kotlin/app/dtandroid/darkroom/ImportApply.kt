@@ -23,10 +23,14 @@ object ImportApply {
      */
     const val ENGINE_DEFAULT_RATING = 1
 
-    /** the `dtb_metadata_set` values for one new photo of [rating] (its index row's), or null when there is nothing to write */
-    fun values(p: ImportParams, rating: Int): JsonObject? {
+    /**
+     * the `dtb_metadata_set` values for one new photo of [rating] (its index row's), or null when there is nothing to write;
+     * brief X8: [always] (desktop's "create XMP files: on import") writes the rating whatever it is, so every new photo
+     * gets its sidecar
+     */
+    fun values(p: ImportParams, rating: Int, always: Boolean = false): JsonObject? {
         val o = buildJsonObject {
-            if (rating != ENGINE_DEFAULT_RATING) put("rating", rating)
+            if (always || rating != ENGINE_DEFAULT_RATING) put("rating", rating)
             if (p.applyMetadata) {
                 for ((k, v) in listOf("title" to p.title, "description" to p.description, "creator" to p.creator, "publisher" to p.publisher, "rights" to p.rights))
                     if (v.isNotBlank()) put(k, v.trim())
@@ -38,8 +42,9 @@ object ImportApply {
     }
 
     /** the photos of a scan's new rows that get something written: they have no sidecar (yet) and [values] has something for them */
-    fun pending(p: ImportParams, rows: List<LibraryImage>, hasSidecar: (LibraryImage) -> Boolean = { java.io.File(it.xmpPath).isFile }): List<LibraryImage> =
-        rows.filter { it.version == 0 && !hasSidecar(it) && values(p, it.rating) != null }
+    fun pending(p: ImportParams, rows: List<LibraryImage>, hasSidecar: (LibraryImage) -> Boolean = { java.io.File(it.xmpPath).isFile },
+                always: Boolean = false): List<LibraryImage> =
+        rows.filter { it.version == 0 && !hasSidecar(it) && values(p, it.rating, always) != null }
 
     /** the rows that were to get the rating but did not (stopped, failed): what the engine holds for them, so row and sidecar agree */
     fun unwritten(pending: List<LibraryImage>, written: Set<String>): List<LibraryImage> =

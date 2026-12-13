@@ -119,6 +119,8 @@ internal fun MaskSlider(slider: Control.Slider, value: Double, enabled: Boolean,
  */
 @Composable
 fun MaskIndicator(controller: DarkroomController, s: DarkroomState, m: ModuleInstance, name: String) {
+    // brief X8: desktop's "show mask indicator in module headers" (darkroom/ui/show_mask_indicator)
+    if (!controller.desktopPrefs.maskIndicator) return
     val mode = s.maskModes[m.key]
     if (!m.supportsBlending || !Masks.indicated(mode)) return
     val label = MaskMode.of(mode)?.label ?: (mode ?: "")

@@ -1245,6 +1245,11 @@ fun ProgressLine(progress: Float, modifier: Modifier = Modifier) {
     }
 }
 
+/** Brief X8: desktop's image information line for the open photo ([app.dtandroid.darkroom.InfoPattern]). */
+fun infoLineText(s: DarkroomState, desktop: app.dtandroid.darkroom.DesktopPrefs): String =
+    if (desktop.infoPosition == app.dtandroid.darkroom.InfoLinePosition.HIDDEN) ""
+    else app.dtandroid.darkroom.InfoPattern.expand(desktop.infoPattern, s.info, s.current?.rawPath)
+
 /** One line: exposure time, aperture, focal length, ISO, camera. */
 fun exifLine(e: Exif, withCamera: Boolean = true): String {
     val parts = ArrayList<String>()
@@ -1266,7 +1271,7 @@ fun cameraName(e: Exif) = listOf(e.maker, e.model).filter { it.isNotBlank() }.jo
 fun pickerLine(s: DarkroomState, showValues: Boolean): Boolean = s.picker?.let { showValues || it.outside } == true
 
 @Composable
-fun InfoLine(s: DarkroomState, showValues: Boolean) {
+fun InfoLine(s: DarkroomState, showValues: Boolean, desktop: app.dtandroid.darkroom.DesktopPrefs = app.dtandroid.darkroom.DesktopPrefs()) {
     // brief P3c deliverable 4: with a picker armed, the picked values (one line, or mean, min and max for an area)
     s.picker?.takeIf { pickerLine(s, showValues) }?.let { p ->
         androidx.compose.foundation.layout.Column(
@@ -1280,7 +1285,8 @@ fun InfoLine(s: DarkroomState, showValues: Boolean) {
     }
     Box(Modifier.fillMaxWidth().height(DtTheme.sizes.infoLine), contentAlignment = Alignment.Center) {
         // brief P3a: with the crop tool open, the size the cropped picture will have
-        val text = s.cropTool?.let { cropNote(it) } ?: s.info?.exif?.let { exifLine(it) } ?: ""
+        // brief X8: else desktop's image information line (its pattern; empty when its position is "hidden")
+        val text = s.cropTool?.let { cropNote(it) } ?: infoLineText(s, desktop)
         DtText(text, DtTheme.type.small, if (s.cropTool != null) DtTheme.colors.text else DtTheme.colors.textMuted)
     }
 }

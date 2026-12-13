@@ -153,6 +153,10 @@ enum class RightModule(val label: String) {
  * not synced yet, [lplSynced] those synced (the cell's sync dot).
  */
 data class LighttableUi(
+    /** brief X8: desktop's preferences › security "ask before …" */
+    val ask: app.dtandroid.darkroom.AskBefore = app.dtandroid.darkroom.AskBefore(),
+    /** brief X8: desktop's "rating an image one star twice will not zero out the rating" */
+    val ratingKeep: Boolean = false,
     /** brief P10b: neural restore (null: AI off or not built: the module is not shown) and the AI jobs */
     val neural: NeuralRestoreUi? = null,
     val aiJobs: List<AiJobLine> = emptyList(),
@@ -551,8 +555,29 @@ private sealed interface LtSheet {
     data object ImportParameters : LtSheet
     /** brief X2: "move…" and "clear" of metadata ask first, as delete does; the metadata editor's preferences */
     data class MoveConfirm(val keys: Set<String>) : LtSheet
+    /** brief X8: "remove" from the library and "copy…" ask first, as desktop's "ask before removing / copying" */
+    data class RemoveConfirm(val keys: Set<String>) : LtSheet
+    data class CopyConfirm(val keys: Set<String>) : LtSheet
     data class ClearMetaConfirm(val keys: Set<String>) : LtSheet
     data object MetadataPrefs : LtSheet
+}
+
+/**
+ * Brief X8: the question [s] would ask when desktop's matching "ask before …" preference is off: the action to run at once
+ * instead (null: ask, or not a question).
+ */
+private fun unasked(s: LtSheet, ui: LighttableUi, pendingDelete: List<LibraryImage>): ((LighttableActions) -> Unit)? {
+    fun rows(keys: Set<String>) = ui.rows.filter { it.key in keys }
+    val k = ui.ask
+    return when (s) {
+        LtSheet.Confirm -> if (k.delete) null else { a: LighttableActions -> a.onDelete(pendingDelete) }
+        LtSheet.Discard -> if (k.discard) null else { a: LighttableActions -> a.onDiscardHistory(ui.actOn) }
+        is LtSheet.MoveConfirm -> if (k.move) null else { a: LighttableActions -> a.onMoveFiles(rows(s.keys)) }
+        is LtSheet.CopyConfirm -> if (k.copy) null else { a: LighttableActions -> a.onCopyFiles(rows(s.keys)) }
+        is LtSheet.RemoveConfirm -> if (k.remove) null else { a: LighttableActions -> a.onRemove(rows(s.keys)) }
+        is LtSheet.StyleRemove -> if (k.deleteStyle) null else { a: LighttableActions -> a.onDeleteStyle(s.name) }
+        else -> null
+    }
 }
 
 /** brief P9h: a folder of the tree by its path */
@@ -2096,7 +2121,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                         if (!metadataTab) {
                             val keys = act.map { it.key }.toSet()
                             ButtonGrid(3, listOf(
-                                GridButton(Dt10n.tr("remove"), act.isNotEmpty()) { a.onRemove(act) },
+                                GridButton(Dt10n.tr("remove"), act.isNotEmpty()) { open(LtSheet.RemoveConfirm(keys)) },
                                 GridButton(stringResource(R.string.lt_delete_dots), act.isNotEmpty(), destructive = true) { confirmDelete(act) },
                                 GridButton(Dt10n.tr("duplicate"), act.isNotEmpty()) { a.onDuplicate(act) },
                             ))
@@ -2106,7 +2131,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                                 GridButton(stringResource(R.string.x2_rotate_ccw), act.isNotEmpty(), description = "rotate ccw") { a.onRotate(act, 0) },
                                 GridButton(stringResource(R.string.x2_rotate_cw), act.isNotEmpty(), description = "rotate cw") { a.onRotate(act, 1) },
                                 GridButton(Dt10n.tr("reset rotation"), act.isNotEmpty()) { a.onRotate(act, 2) },
-                                GridButton(Dt10n.tr("copy..."), act.isNotEmpty()) { a.onCopyFiles(act) },
+                                GridButton(Dt10n.tr("copy..."), act.isNotEmpty()) { open(LtSheet.CopyConfirm(keys)) },
                                 GridButton(Dt10n.tr("move..."), act.isNotEmpty()) { open(LtSheet.MoveConfirm(keys)) },
                                 GridButton(Dt10n.tr("group"), act.size > 1) { a.onGroup(act) },
                                 GridButton(Dt10n.tr("ungroup"), act.isNotEmpty()) { a.onUngroup(act) },
@@ -2412,6 +2437,8 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
     // the filter rules' own sheets go back to the filter sheet (from the drawer's module: they just close)
     val back = { if (filterInDrawer) close() else open(LtSheet.Filter) }
     val f = ui.filters
+    // brief X8: with desktop's "ask before …" off, the action runs without its question
+    unasked(s, ui, pendingDelete)?.let { run -> LaunchedEffect(s) { run(a); close() }; return }
     when (s) {
         LtSheet.Filter -> FilterSheet(ui, a, open, close)
         LtSheet.FilterAdd -> Sheet(stringResource(R.string.lt_add_filter_rule), back, maxW) {
@@ -2541,7 +2568,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             // brief X2: the new actions on selection, as the selection bar can hold them
             SheetItem(stringResource(R.string.x2_rotate_ccw), chosen.isNotEmpty()) { a.onRotate(chosen, 0); close() }
             SheetItem(stringResource(R.string.x2_rotate_cw), chosen.isNotEmpty()) { a.onRotate(chosen, 1); close() }
-            SheetItem(Dt10n.tr("copy..."), chosen.isNotEmpty()) { a.onCopyFiles(chosen); close() }
+            SheetItem(Dt10n.tr("copy..."), chosen.isNotEmpty()) { open(LtSheet.CopyConfirm(chosen.map { it.key }.toSet())) }
             SheetItem(Dt10n.tr("move..."), chosen.isNotEmpty()) { open(LtSheet.MoveConfirm(chosen.map { it.key }.toSet())) }
             SheetItem(Dt10n.tr("group"), chosen.size > 1) { a.onGroup(chosen); close() }
             SheetItem(stringResource(R.string.x2_paste_metadata), ui.canPasteMeta && ui.metaWhat.any && chosen.isNotEmpty()) { a.onPasteMeta(chosen); close() }
@@ -2646,6 +2673,23 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             Sheet(pluralStringResource(R.plurals.x2_move_q, list.size, list.size), close, maxW) {
                 Note(stringResource(R.string.x2_move_note))
                 SheetItem(Dt10n.tr("move..."), list.isNotEmpty(), destructive = true) { a.onMoveFiles(list); close() }
+                SheetItem(stringResource(R.string.lt_cancel), true) { close() }
+            }
+        }
+        // brief X8: desktop's "ask before removing images from the library" / "… copying images to new film roll folder"
+        is LtSheet.RemoveConfirm -> {
+            val list = ui.rows.filter { it.key in s.keys }
+            Sheet(pluralStringResource(R.plurals.x8_remove_q, list.size, list.size), close, maxW) {
+                Note(stringResource(R.string.x8_remove_note))
+                SheetItem(Dt10n.tr("remove"), list.isNotEmpty(), destructive = true) { a.onRemove(list); close() }
+                SheetItem(stringResource(R.string.lt_cancel), true) { close() }
+            }
+        }
+        is LtSheet.CopyConfirm -> {
+            val list = ui.rows.filter { it.key in s.keys }
+            Sheet(pluralStringResource(R.plurals.x8_copy_q, list.size, list.size), close, maxW) {
+                Note(stringResource(R.string.x8_copy_note))
+                SheetItem(Dt10n.tr("copy..."), list.isNotEmpty()) { a.onCopyFiles(list); close() }
                 SheetItem(stringResource(R.string.lt_cancel), true) { close() }
             }
         }
@@ -2867,7 +2911,7 @@ private fun BoxScope.QuickSheet(photo: LibraryImage, ui: LighttableUi, a: Lightt
             horizontalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
             DtChoice("✕", choiceOf(targets) { it.rating < 0 }, { a.onRate(targets, if (targets.all { it.rating < 0 }) 0 else -1) },
                 Modifier.weight(1f), description = "reject")
-            for (n in 1..5) DtChoice("$n★", choiceOf(targets) { it.rating == n }, { a.onRate(targets, if (targets.all { it.rating == n }) 0 else n) },
+            for (n in 1..5) DtChoice("$n★", choiceOf(targets) { it.rating == n }, { a.onRate(targets, app.dtandroid.darkroom.RatingTap.next(targets.map { it.rating }, n, ui.ratingKeep)) },
                 Modifier.weight(1f), description = "rate $n")
         }
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
@@ -3102,7 +3146,7 @@ private fun runSelection(act: app.dtandroid.darkroom.SelectionAction, ui: Lightt
         app.dtandroid.darkroom.SelectionAction.EXPORT -> a.onExport(chosen)
         app.dtandroid.darkroom.SelectionAction.ROTATE_CCW -> a.onRotate(chosen, 0)
         app.dtandroid.darkroom.SelectionAction.ROTATE_CW -> a.onRotate(chosen, 1)
-        app.dtandroid.darkroom.SelectionAction.COPY_FILES -> a.onCopyFiles(chosen)
+        app.dtandroid.darkroom.SelectionAction.COPY_FILES -> open(LtSheet.CopyConfirm(chosen.map { it.key }.toSet()))
         app.dtandroid.darkroom.SelectionAction.MOVE_FILES -> open(LtSheet.MoveConfirm(chosen.map { it.key }.toSet()))
         app.dtandroid.darkroom.SelectionAction.GROUP -> a.onGroup(chosen)
         app.dtandroid.darkroom.SelectionAction.PASTE_META -> a.onPasteMeta(chosen)

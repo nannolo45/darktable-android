@@ -248,7 +248,8 @@ fun TagDictionaryHostPage(onImport: () -> Unit, onExport: () -> Unit) {
     val attached = remember(targets) { targets.flatMap { it.tags.distinct() }.groupingBy { it }.eachCount() }
     TagDictionaryPage(
         TagDictionaryUi(tags = tags, targets = targets.size, attached = attached, tree = st.tree, byCount = st.byCount,
-            showDarktable = st.showDarktable, hidePath = st.hidePath, message = st.message, busy = st.busy),
+            showDarktable = st.showDarktable, hidePath = st.hidePath, message = st.message, busy = st.busy,
+            askDelete = AppHost.settings.values.collectAsState().value.desktop.ask.deleteTag),
         TagDictionaryActions(
             onClose = { AppTags.close() },
             onTree = { AppTags.setTree(it) }, onByCount = { AppTags.setByCount(it) },
