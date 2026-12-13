@@ -315,6 +315,7 @@ int dtb_open(const char *raw_path, const char *xmp_path)
       g_free(sidecar);
       return DTB_E_IO;
     }
+    dtb__monochrome_from_tag(imgid); // brief X2: the monochrome flag follows the XMP's tag (lighttable.c)
   }
   else
     dtb__reset_to_default_edit(imgid);

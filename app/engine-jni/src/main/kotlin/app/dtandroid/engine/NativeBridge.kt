@@ -127,6 +127,12 @@ object NativeBridge {
     /** brief P8a: dtb_metadata_set / dtb_metadata_get (the lighttable; no session needed) */
     @JvmStatic external fun metadataSet(raw: String, xmp: String, valuesJson: String): Int
     @JvmStatic external fun metadataGet(raw: String, xmp: String, status: IntArray): String?
+    /** brief X2: dtb_image_flip, dtb_sidecar_load, dtb_image_details, dtb_metadata_fields, dtb_metadata_field_set */
+    @JvmStatic external fun imageFlip(raw: String, xmp: String, cw: Int): Int
+    @JvmStatic external fun sidecarLoad(raw: String, xmp: String, source: String): Int
+    @JvmStatic external fun imageDetails(raw: String, xmp: String, status: IntArray): String?
+    @JvmStatic external fun metadataFields(status: IntArray): String?
+    @JvmStatic external fun metadataFieldSet(tagname: String, visible: Boolean, priv: Boolean): Int
     @JvmStatic external fun paramSet(op: String, prio: Int, path: String, valueJson: String): Int
     @JvmStatic external fun paramsSet(op: String, prio: Int, valuesJson: String): Int
     @JvmStatic external fun moduleReset(op: String, prio: Int): Int
