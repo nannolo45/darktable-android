@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import app.dtandroid.darkroom.TourAnchor
 import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,7 +62,7 @@ import app.dtandroid.ui.theme.DtTheme
  */
 @Composable
 fun GroupTabs(controller: DarkroomController, s: DarkroomState) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().tourAnchor(TourAnchor.DR_GROUPS), verticalAlignment = Alignment.CenterVertically) {
         GroupTabRow(controller, s, Modifier.weight(1f))
         DtIconButton(DtIcon.Presets, "module layouts: ${s.layoutName}", DtTheme.colors.text, onClick = {
             controller.setOverlay(if (s.overlay == Overlay.Layouts) null else Overlay.Layouts)
@@ -111,7 +112,7 @@ fun PhoneWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<P
                    split: Modifier, modifier: Modifier = Modifier) {
     Column(modifier) {
         val name: @Composable (Modifier) -> Unit = { m -> WorkspaceName(controller, s, split.then(m)) }
-        if (!strip) GroupTabRow(controller, s, split.fillMaxWidth())
+        if (!strip) GroupTabRow(controller, s, split.fillMaxWidth().tourAnchor(TourAnchor.DR_GROUPS))
         if (s.layout.showSearch) SearchLine(controller, s, leading = name)
         else Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(DtTheme.colors.bg), verticalAlignment = Alignment.CenterVertically) { name(Modifier) }
         if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
@@ -126,7 +127,7 @@ fun PhoneWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<P
 private fun WorkspaceName(controller: DarkroomController, s: DarkroomState, split: Modifier) {
     val c = DtTheme.colors
     Row(
-        split.fillMaxHeight()
+        split.fillMaxHeight().tourAnchor(TourAnchor.DR_LAYOUTS)
             .clickable(role = Role.Button) { controller.setOverlay(if (s.overlay == Overlay.Layouts) null else Overlay.Layouts) }
             .semantics { contentDescription = "module layouts: ${s.layoutName}" }
             .padding(start = DtTheme.space.page, end = DtTheme.space.s2),
@@ -141,7 +142,7 @@ private fun WorkspaceName(controller: DarkroomController, s: DarkroomState, spli
 @Composable
 private fun GroupStrip(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
-    Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().background(c.header).verticalScroll(rememberScrollState())) {
+    Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().tourAnchor(TourAnchor.DR_GROUPS).background(c.header).verticalScroll(rememberScrollState())) {
         for (tab in groupEntries(s)) {
             val sel = tab == s.group
             val shown = groupShown(s, tab, sel)
@@ -179,7 +180,7 @@ internal fun SearchLine(controller: DarkroomController, s: DarkroomState, leadin
         // owner, 10 Dec 2026: the module layout's name may take up to two thirds of the line, the search the rest
         leading?.invoke(Modifier.weight(2f, fill = false))
         DtIconImage(DtIcon.Search, null, c.textMuted, DtTheme.sizes.icon)
-        Box(Modifier.weight(1f).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.weight(1f).tourAnchor(TourAnchor.DR_SEARCH).padding(horizontal = DtTheme.space.s2), contentAlignment = Alignment.CenterStart) {
             if (s.search.isEmpty()) DtText(AppText.t(if (leading == null) "search modules by name or tag" else "search"), DtTheme.type.label, c.textMuted)
             BasicTextField(
                 value = s.search,
@@ -233,7 +234,8 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
                 )
             }
             items(mods, key = { "${it.op}/${it.priority}" }) { m ->
-                Box(Modifier.draggedDim(drag, m.key)) { ModuleBlock(controller, s, live, m, tablet, l1) }
+                // brief P13a: the tour's "a module" stop points at the first header
+                Box(Modifier.draggedDim(drag, m.key)) { ModuleBlock(controller, s, live, m, tablet, l1, first = m.key == mods.firstOrNull()?.key) }
             }
         }
         item { Spacer(Modifier.height(DtTheme.space.s4)) }
@@ -244,7 +246,7 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
 
 @Composable
 private fun ModuleBlock(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, m: ModuleInstance, tablet: Boolean,
-                        l1: Boolean = false) {
+                        l1: Boolean = false, first: Boolean = false) {
     val schema = controller.schema.modules[m.op] ?: return
     val open = s.expanded == m.key
     // brief PUI3a: in the l1 layout the headers fade while a slider is dragged
@@ -257,7 +259,7 @@ private fun ModuleBlock(controller: DarkroomController, s: DarkroomState, live: 
         val inActive = l1 && s.group == GroupTab.Active && s.forceShow == null
         ModuleHeader(controller, s, m, open, showIcons = tablet || open, chevron = l1,
             onOpen = if (inActive) ({ controller.goToModule(m.key) }) else null,
-            modifier = faded)
+            modifier = if (first) faded.tourAnchor(TourAnchor.DR_MODULE) else faded)
         val menu = s.overlay
         if (tablet && menu is Overlay.Instances && menu.key == m.key) InstancesMenuInline(controller, s, m)
         if (open) ModulePanel(PanelContext(controller, s, live, schema, m, s.readOnly))

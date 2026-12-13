@@ -28,6 +28,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import app.dtandroid.darkroom.TourAnchor
+import app.dtandroid.darkroom.ui.tourAnchor
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.HostAction
@@ -181,6 +183,7 @@ private fun UprightL1(controller: DarkroomController, s: DarkroomState, chrome: 
                     controller.setPanelDrag(false)
                 },
                 onStop = { controller.l1.setStop(tab, it) },
+                modifier = Modifier.tourAnchor(TourAnchor.DR_SPLIT),
             )
             if (panelPx > 0f) panel(Modifier.fillMaxWidth().height(with(density) { panelPx.toDp() }))
             if (chrome.rows) {
@@ -209,7 +212,7 @@ private fun UnderPhoto(controller: DarkroomController, s: DarkroomState, strip: 
 @Composable
 private fun L1PhotoArea(controller: DarkroomController, s: DarkroomState, chrome: L1Chrome, fade: Float, onBack: () -> Unit, export: HostAction?,
                         modifier: Modifier) {
-    Box(modifier) {
+    Box(modifier.tourAnchor(TourAnchor.DR_PHOTO)) {
         PhotoView(controller, s, DtTheme.space.none, twoFingerUndo = true, Modifier.fillMaxSize(), surround = DtTheme.colors.photoBackground)
         L1TopBar(controller, s, fade, onBack, export, Modifier.align(Alignment.TopCenter).darkroomTopSwipe(controller))
         chrome.pill?.let { L1Pill(it, Modifier.align(Alignment.TopCenter)) }

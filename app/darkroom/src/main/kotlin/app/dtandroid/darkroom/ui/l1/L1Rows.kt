@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import app.dtandroid.darkroom.TourAnchor
+import app.dtandroid.darkroom.ui.tourAnchor
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.GroupTab
@@ -52,7 +54,7 @@ internal fun L1TopBar(controller: DarkroomController, s: DarkroomState, fade: Fl
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.hair),
     ) {
-        DtIconButton(DtIcon.Back, "Back", c.textBright, onBack, iconSize = DtTheme.sizes.iconLarge)
+        DtIconButton(DtIcon.Back, "Back", c.textBright, onBack, Modifier.tourAnchor(TourAnchor.DR_LEAVE), iconSize = DtTheme.sizes.iconLarge)
         val pill = L1Model.seriesPill(s)
         if (pill.isNotEmpty()) {
             Box(
@@ -76,11 +78,12 @@ internal fun L1TopBar(controller: DarkroomController, s: DarkroomState, fade: Fl
         // brief P3h: with snapshots taken, the split view with the newest one; without, "before" as until now
         val comparing = s.before || s.snapshots.selected != null
         DtIconButton(DtIcon.Compare, "compare", if (comparing) c.accent else c.textBright, onClick = { controller.launch { compare() } },
-            keepTint = true, modifier = Modifier.semantics { stateDescription = if (comparing) "on" else "off" })
+            keepTint = true, modifier = Modifier.tourAnchor(TourAnchor.DR_COMPARE).semantics { stateDescription = if (comparing) "on" else "off" })
         app.dtandroid.darkroom.ui.ExportIndicator(controller, s, compact = true) // brief P3g
         // brief P3g: the export button opens the darkroom's export screen (the host's own export action, if any, stays in "more")
-        DtIconButton(DtIcon.Export, export?.label ?: "export…", c.textBright, enabled = s.info != null, onClick = { controller.exports.open() })
-        DtIconButton(DtIcon.More, "more", c.textBright, { controller.setOverlay(Overlay.HostMenu) }, iconSize = DtTheme.sizes.iconLarge)
+        DtIconButton(DtIcon.Export, export?.label ?: "export…", c.textBright, enabled = s.info != null, onClick = { controller.exports.open() },
+            modifier = Modifier.tourAnchor(TourAnchor.DR_EXPORT))
+        DtIconButton(DtIcon.More, "more", c.textBright, { controller.setOverlay(Overlay.HostMenu) }, Modifier.tourAnchor(TourAnchor.DR_MENU), iconSize = DtTheme.sizes.iconLarge)
     }
 }
 
@@ -110,11 +113,11 @@ internal fun L1Sections(controller: DarkroomController, s: DarkroomState, vertic
     }
     val bg = DtTheme.colors.panel.let { it.copy(alpha = it.alpha * DtTheme.l1.panelAlpha) }
     if (vertical) {
-        Column(Modifier.width(DtTheme.l1.sideColumn).fillMaxHeight().alpha(fade).background(bg)) {
+        Column(Modifier.width(DtTheme.l1.sideColumn).fillMaxHeight().tourAnchor(TourAnchor.DR_SECTIONS).alpha(fade).background(bg)) {
             for (sec in sections) cell(sec, Modifier.weight(1f).fillMaxWidth())
         }
     } else {
-        Row(Modifier.fillMaxWidth().height(DtTheme.l1.sectionsRow).alpha(fade).background(bg)) {
+        Row(Modifier.fillMaxWidth().height(DtTheme.l1.sectionsRow).tourAnchor(TourAnchor.DR_SECTIONS).alpha(fade).background(bg)) {
             for (sec in sections) cell(sec, Modifier.weight(1f).fillMaxHeight())
         }
     }
@@ -167,14 +170,14 @@ internal fun L1Tabs(controller: DarkroomController, s: DarkroomState, prefs: L1P
         L1Labels.NEVER -> false
     }
     if (vertical) {
-        Column(Modifier.width(DtTheme.l1.sideColumn).fillMaxHeight().alpha(fade).background(bg).padding(DtTheme.space.s1),
+        Column(Modifier.width(DtTheme.l1.sideColumn).fillMaxHeight().tourAnchor(TourAnchor.DR_TABS).alpha(fade).background(bg).padding(DtTheme.space.s1),
             verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1, Alignment.CenterVertically)) {
-            for (t in prefs.bar) TabCell(t, t == chosen, label(t), tabEnabled(s, t), Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow)) { tap(t) }
+            for (t in prefs.bar) TabCell(t, t == chosen, label(t), tabEnabled(s, t), Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow).tourAnchor(TourAnchor.tab(t))) { tap(t) }
         }
     } else {
-        Row(Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow).alpha(fade).background(bg).padding(DtTheme.space.s1),
+        Row(Modifier.fillMaxWidth().height(DtTheme.l1.toolsRow).tourAnchor(TourAnchor.DR_TABS).alpha(fade).background(bg).padding(DtTheme.space.s1),
             horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-            for (t in prefs.bar) TabCell(t, t == chosen, label(t), tabEnabled(s, t), Modifier.weight(1f).fillMaxHeight()) { tap(t) }
+            for (t in prefs.bar) TabCell(t, t == chosen, label(t), tabEnabled(s, t), Modifier.weight(1f).fillMaxHeight().tourAnchor(TourAnchor.tab(t))) { tap(t) }
         }
     }
 }

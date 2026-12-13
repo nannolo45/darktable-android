@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import app.dtandroid.darkroom.TourAnchor
 import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
@@ -62,7 +63,7 @@ fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<
                     split: Modifier, modifier: Modifier = Modifier) {
     val inp = controller.simpleInput(s)
     Column(modifier) {
-        if (!strip) SimpleTabRow(controller, s, inp, split.fillMaxWidth())
+        if (!strip) SimpleTabRow(controller, s, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
         SimpleNameRow(controller, s, split)
         if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
             SimpleStrip(controller, s, inp)
@@ -83,7 +84,7 @@ private fun SimpleTabRow(controller: DarkroomController, s: DarkroomState, inp: 
 @Composable
 private fun SimpleStrip(controller: DarkroomController, s: DarkroomState, inp: SimpleInput) {
     val c = DtTheme.colors
-    Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().background(c.header).verticalScroll(rememberScrollState())) {
+    Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS).background(c.header).verticalScroll(rememberScrollState())) {
         for (g in SimpleGroup.entries) {
             val sel = g == s.simpleGroup
             Box(
@@ -114,7 +115,7 @@ private fun GroupWithDot(g: SimpleGroup, inp: SimpleInput, col: Color) {
 private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, split: Modifier) {
     val c = DtTheme.colors
     Row(
-        split.fillMaxWidth().height(DtTheme.sizes.touch).background(c.bg)
+        split.fillMaxWidth().height(DtTheme.sizes.touch).tourAnchor(TourAnchor.DR_LAYOUTS).background(c.bg)
             .clickable(role = Role.Button) { controller.setOverlay(if (s.overlay == Overlay.Layouts) null else Overlay.Layouts) }
             .semantics { contentDescription = "module layouts: simplified" }
             .padding(start = DtTheme.space.page, end = DtTheme.space.s2),
@@ -130,7 +131,7 @@ private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, i
                              live: Map<Pair<InstanceKey, Int>, Double>, modifier: Modifier) {
     val c = DtTheme.colors
     val g = s.simpleGroup
-    Column(modifier.fillMaxHeight().background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
+    Column(modifier.fillMaxHeight().tourAnchor(TourAnchor.DR_SLIDERS).background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
         DtText(AppText.t(g.label), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s1))
         if (g == SimpleGroup.MIXER) ColourChoice(controller, s)
         if (g == SimpleGroup.GRADING) RangeChoice(controller, s)
