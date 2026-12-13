@@ -162,7 +162,7 @@ static int cmd_x5styles(const char *raw, const char *xmp, const char *outdir)
     MUST(dtb_styles_import(paths, 0, &s));
     dtb_free(s);
     gchar *items1 = x5_items("x5 base", NULL, NULL, NULL, NULL);
-    CHECK(items1 && !strcmp(items0, items1), "imported again: items %s, before %s", items1, items0);
+    CHECK(items1 && !strcmp(items0, items1), "imported again: items %s, before %s", items1 ? items1 : "(none)", items0 ? items0 : "(none)");
     fprintf(stdout, "RESULT export/import round trip: %s\n", items1 && !strcmp(items0, items1) ? "same items" : "differs");
     g_free(items1); g_free(paths); free(expect); free(nodir);
   }
