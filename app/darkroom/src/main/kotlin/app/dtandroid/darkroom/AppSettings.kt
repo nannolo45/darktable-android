@@ -64,6 +64,8 @@ data class AppPrefs(
      * module's colour picker is on. Off by default: desktop shows them only in its separate global colour picker module.
      */
     val pickerValues: Boolean = false,
+    /** brief X8: desktop's preferences the phone carries (stored under their darktablerc keys, [DesktopPrefs]) */
+    val desktop: DesktopPrefs = DesktopPrefs(),
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -157,6 +159,7 @@ class AppSettings(private val file: File?) {
             aiEnabled = bool("ai_enabled", false),
             aiMobileData = bool("ai_mobile_data", false),
             pickerValues = bool("picker_values", false),
+            desktop = DesktopPrefs.fromJson(o["desktop_prefs"] as? JsonObject),
             language = AppLanguage.fromKey(str("language")),
             selectionBar = SelectionBar.fromStored((o["selection_bar"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }),
             workflow = str("pixel_workflow")?.takeIf { it in app.dtandroid.engine.api.PixelWorkflow.values } ?: app.dtandroid.engine.api.PixelWorkflow.DEFAULT,
@@ -203,6 +206,7 @@ class AppSettings(private val file: File?) {
                 put("picker_values", v.pickerValues)
                 put("language", v.language.key)
                 put("pixel_workflow", v.workflow)
+                put("desktop_prefs", v.desktop.toJson())
                 put("selection_bar", kotlinx.serialization.json.JsonArray(v.selectionBar.stored().map { JsonPrimitive(it) }))
                 put("gestures", buildJsonObject { for ((k, a) in v.gestures.stored()) put(k, a) })
             }.toString())

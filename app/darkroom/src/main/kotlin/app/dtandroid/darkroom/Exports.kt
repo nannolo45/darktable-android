@@ -825,7 +825,10 @@ object ExportNames {
     }
 
     /** darktable's exposure time words (common/utility.c dt_util_format_exposure), "/" as "_" in a file name */
-    fun exposure(t: Double): String {
+    fun exposure(t: Double): String = exposureText(t).replace("/", "_")
+
+    /** X8: darktable's exposure time words as its image information line shows them ("1/250", "2″") */
+    fun exposureText(t: Double): String {
         val f = t.toFloat()
         val r = when {
             f >= 1f -> if (Math.rint(f.toDouble()).toFloat() == f) "%.0f″".format(java.util.Locale.ROOT, t) else "%.1f″".format(java.util.Locale.ROOT, t)
@@ -834,7 +837,7 @@ object ExportNames {
             10 * Math.rint(10.0 / f).toFloat() == Math.rint(100.0 / f).toFloat() -> "1/%.1f".format(java.util.Locale.ROOT, 1.0 / t)
             else -> "%.1f″".format(java.util.Locale.ROOT, t)
         }
-        return r.replace("/", "_")
+        return r
     }
 
     fun name(pattern: String, item: SeriesItem, sequence: Int, extension: String,

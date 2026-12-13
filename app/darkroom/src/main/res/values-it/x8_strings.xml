@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Brief X8: le preferenze di darktable desktop sul telefono -->
+<resources>
+    <string name="x8_sec_processing">elaborazione immagine</string>
+    <string name="x8_processing_note">Preferenze di darktable stesso (desktop: preferenze › elaborazione). Gli interpolatori cambiano ciò che vedi e ciò che esporti; le altre valgono dalla prossima foto aperta.</string>
+    <string name="x8_warp">interpolatore pixel (deformazione)</string>
+    <string name="x8_scaling">interpolatore pixel (ridimensionamento)</string>
+    <string name="x8_lcms2">usa sempre LittleCMS 2 per applicare il profilo colore di uscita</string>
+    <string name="x8_basecurve">applica automaticamente i preset di curva base per fotocamera</string>
+    <string name="x8_mono">rileva anteprime monocromatiche</string>
+    <string name="x8_sec_modules">moduli</string>
+    <string name="x8_modules_note">desktop: preferenze › camera oscura e varie</string>
+    <string name="x8_mask_indicator">mostra l\'indicatore maschera nelle intestazioni dei moduli</string>
+    <string name="x8_hide_builtin">nascondi i preset predefiniti dei moduli di elaborazione</string>
+    <string name="x8_builtin_first">ordina prima i preset predefiniti</string>
+    <string name="x8_module_name">aggiorna automaticamente il nome del modulo</string>
+    <string name="x8_builtin_presets">preset predefiniti</string>
+    <string name="x8_sec_info_line">riga informazioni immagine</string>
+    <string name="x8_info_note">La riga sotto la foto. Variabili come sul desktop: $(EXIF.EXPOSURE), $(EXIF.APERTURE), $(EXIF.FOCAL.LENGTH), $(EXIF.ISO), $(EXIF.MAKER), $(EXIF.MODEL), $(EXIF.LENS), $(FILE_NAME), $(FILE_EXTENSION), $(STARS).</string>
+    <string name="x8_info_pattern">modello della riga informazioni immagine</string>
+    <string name="x8_info_position">posizione della riga informazioni immagine</string>
+    <string name="x8_pos_bottom">in basso</string>
+    <string name="x8_pos_hidden">nascosta</string>
+    <string name="x8_info_reset">torna al modello di darktable</string>
+    <string name="x8_sec_xmp">file XMP collaterali</string>
+    <string name="x8_xmp_note">All\'importazione: ogni foto che entra nella libreria riceve subito il suo file collaterale. Il \"mai\" del desktop corrisponde a \"scrivi l\'XMP accanto alla foto\" spento: le modifiche restano allora nella cartella dell\'app.</string>
+    <string name="x8_create_xmp">crea file XMP</string>
+    <string name="x8_xmp_after_edit">dopo la modifica</string>
+    <string name="x8_xmp_on_import">all\'importazione</string>
+    <string name="x8_compress">memorizza i tag XMP in formato compresso</string>
+    <string name="x8_compress_never">mai</string>
+    <string name="x8_compress_always">sempre</string>
+    <string name="x8_compress_large">solo le voci grandi</string>
+    <string name="x8_omit">ometti la gerarchia negli elenchi semplici dei tag</string>
+    <string name="x8_sec_lighttable">tavolo luminoso</string>
+    <string name="x8_rating_keep">valutare due volte un\'immagine con una stella non azzera la valutazione</string>
+    <string name="x8_rating_note">Sul telefono, toccare le stelle che una foto ha già ne azzera la valutazione; con questa opzione la valutazione resta.</string>
+    <string name="x8_sec_security">sicurezza</string>
+    <string name="x8_security_note">desktop: preferenze › sicurezza</string>
+    <string name="x8_ask_remove">chiedi prima di rimuovere immagini dalla libreria</string>
+    <string name="x8_ask_delete">chiedi prima di eliminare immagini dal disco</string>
+    <string name="x8_ask_discard">chiedi prima di scartare la cronologia</string>
+    <string name="x8_ask_move">chiedi prima di spostare immagini dalla cartella del rullino</string>
+    <string name="x8_ask_copy">chiedi prima di copiare immagini in una nuova cartella del rullino</string>
+    <string name="x8_ask_tag">chiedi prima di eliminare un tag</string>
+    <string name="x8_ask_style">chiedi prima di eliminare uno stile</string>
+    <string name="x8_ask_preset">chiedi prima di eliminare un preset</string>
+    <string name="x8_ask_export">chiedi prima di esportare in modalità sovrascrittura</string>
+    <string name="x8_remove_note">I file e i loro collaterali restano sul telefono; solo la libreria dimentica le foto.</string>
+    <string name="x8_copy_note">Le foto e i loro collaterali vengono copiati nella cartella che sceglierai.</string>
+    <string name="x8_export_overwrite_q">esportare in modalità sovrascrittura?</string>
+    <string name="x8_export_overwrite_note">I file con lo stesso nome nella cartella di esportazione vengono sostituiti.</string>
+    <string name="x8_keywords_processing">interpolazione lanczos bicubico bilineare lcms curva base monocromatico</string>
+    <string name="x8_keywords_security">conferma domanda elimina rimuovi</string>
+    <plurals name="x8_remove_q">
+        <item quantity="one">rimuovere %d foto dalla libreria?</item>
+        <item quantity="many">rimuovere %d foto dalla libreria?</item>
+        <item quantity="other">rimuovere %d foto dalla libreria?</item>
+    </plurals>
+    <plurals name="x8_copy_q">
+        <item quantity="one">copiare %d foto in un\'altra cartella?</item>
+        <item quantity="many">copiare %d foto in un\'altra cartella?</item>
+        <item quantity="other">copiare %d foto in un\'altra cartella?</item>
+    </plurals>
+</resources>

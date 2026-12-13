@@ -3004,6 +3004,15 @@ class DarkroomController(
         get() = showPickedValuesState.value
         set(v) { showPickedValuesState.value = v }
 
+    /**
+     * Brief X8: desktop's preferences the darkroom honours (mask indicator, image information line, presets list, the
+     * "ask before" questions of presets, styles and export); the app keeps it in step with settings.
+     */
+    private val desktopPrefsState = androidx.compose.runtime.mutableStateOf(DesktopPrefs())
+    var desktopPrefs: DesktopPrefs
+        get() = desktopPrefsState.value
+        set(v) { desktopPrefsState.value = v }
+
     /** What the navigation gestures do on the photo (the app keeps it in step with settings › gestures). */
     @Volatile var gestures: Gestures = Gestures()
 

@@ -76,14 +76,16 @@ object AppLibrary {
      */
     fun applyToNew(rows: List<LibraryImage>) {
         val p = AppHost.settings.values.value.import
-        val todo = ImportApply.pending(p, rows)
+        // brief X8: desktop's "create XMP files: on import" gives every new photo its sidecar
+        val always = AppHost.settings.values.value.desktop.createXmp == app.dtandroid.darkroom.CreateXmp.ON_IMPORT
+        val todo = ImportApply.pending(p, rows, always = always)
         if (todo.isEmpty()) return
         val byKey = todo.associateBy { "${it.path}#${it.version}" }
         AppEngine.scope.launch {
             val ready = AppHost.engineReady() != null
             if (!ready) { settle(todo, emptySet()); return@launch }
             val items = todo.map { item(it) }
-            AppHost.controller.importJob.submit(items, { i -> byKey["${i.rawPath}#${i.version}"]?.let { ImportApply.values(p, it.rating) } }) { written, _ ->
+            AppHost.controller.importJob.submit(items, { i -> byKey["${i.rawPath}#${i.version}"]?.let { ImportApply.values(p, it.rating, always) } }) { written, _ ->
                 val keys = written.map { "${it.rawPath}#${it.version}" }.toSet()
                 AppEngine.scope.launch { settle(todo, keys) }
             }

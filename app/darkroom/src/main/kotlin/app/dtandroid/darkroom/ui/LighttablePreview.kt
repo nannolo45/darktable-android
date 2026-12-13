@@ -127,7 +127,7 @@ fun BoxScope.FullPreview(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
                 Row(Modifier.weight(1f).semantics { contentDescription = "preview rating ${shown.rating}" }) {
                     for (n in 1..5) DtText(if (shown.rating >= n) "★" else "☆", DtTheme.type.title, c.star,
-                        Modifier.clickable { a.onRate(listOf(shown), if (shown.rating == n) 0 else n) }
+                        Modifier.clickable { a.onRate(listOf(shown), app.dtandroid.darkroom.RatingTap.next(listOf(shown.rating), n, ui.ratingKeep)) }
                             .padding(DtTheme.space.s1).semantics { contentDescription = "preview rate $n" })
                 }
                 DtTextButton(stringResource(R.string.preview_edit), {
