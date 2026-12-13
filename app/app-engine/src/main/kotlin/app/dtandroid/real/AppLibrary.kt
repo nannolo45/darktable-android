@@ -21,6 +21,14 @@ import app.dtandroid.library.LibraryScanner
 import app.dtandroid.library.PhotoSourceKind
 import app.dtandroid.library.ThumbCachePolicy
 import app.dtandroid.library.XmpReader
+import app.dtandroid.library.FileTransfer
+import app.dtandroid.library.Grouping
+import app.dtandroid.library.MetaMode
+import app.dtandroid.library.MetaWhat
+import app.dtandroid.library.MetadataCopy
+import app.dtandroid.library.PhotoMeta
+import app.dtandroid.darkroom.ui.MetaFieldPref
+import app.dtandroid.engine.api.DarktableEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -552,7 +560,7 @@ object AppLibrary {
      * Run [f] (an engine write of a photo's sidecar) on each photo, then read the changed folders again; LightPhotoLibrary
      * photos whose sidecar changed sync like an edit. The first problem, or "done" with the count.
      */
-    private suspend fun eachWrite(list: List<LibraryImage>, f: suspend (app.dtandroid.engine.api.DarktableEngine, LibraryImage) -> Unit): String? {
+    private suspend fun eachWrite(list: List<LibraryImage>, f: suspend (DarktableEngine, LibraryImage) -> Unit): String? {
         if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
         closeIfOpen(list)
         var error: String? = null
@@ -590,24 +598,24 @@ object AppLibrary {
     suspend fun loadSidecar(list: List<LibraryImage>, source: File): String? = eachWrite(list) { e, r -> e.sidecarLoad(r.path, r.xmpPath, source.path) }
 
     /** what darktable holds of [r]'s metadata (dtb_metadata_get) */
-    suspend fun metaOf(r: LibraryImage): app.dtandroid.library.PhotoMeta? {
+    suspend fun metaOf(r: LibraryImage): PhotoMeta? {
         if (AppHost.engineReady() == null) return null
         val o = runCatching { AppHost.controller.bg("lighttable information") { e -> e.metadataGet(r.path, r.xmpPath) } }.getOrNull() ?: return null
         return X2Json.meta(o)
     }
 
     /** desktop's metadata "paste" of [src] onto each photo of [list] */
-    suspend fun pasteMeta(list: List<LibraryImage>, src: app.dtandroid.library.PhotoMeta, what: app.dtandroid.library.MetaWhat,
-                          mode: app.dtandroid.library.MetaMode, visible: Set<String>): String? =
+    suspend fun pasteMeta(list: List<LibraryImage>, src: PhotoMeta, what: MetaWhat,
+                          mode: MetaMode, visible: Set<String>): String? =
         eachWrite(list) { e, r ->
             val target = X2Json.meta(e.metadataGet(r.path, r.xmpPath))
-            val change = app.dtandroid.library.MetadataCopy.paste(src, target, what, mode, visible)
+            val change = MetadataCopy.paste(src, target, what, mode, visible)
             if (!change.isEmpty) e.metadataSet(r.path, r.xmpPath, X2Json.change(change))
         }
 
     /** desktop's metadata "clear" */
-    suspend fun clearMeta(list: List<LibraryImage>, what: app.dtandroid.library.MetaWhat, visible: Set<String>): String? {
-        val change = app.dtandroid.library.MetadataCopy.clear(what, visible)
+    suspend fun clearMeta(list: List<LibraryImage>, what: MetaWhat, visible: Set<String>): String? {
+        val change = MetadataCopy.clear(what, visible)
         if (change.isEmpty) return null
         return eachWrite(list) { e, r -> e.metadataSet(r.path, r.xmpPath, X2Json.change(change)) }
     }
@@ -616,7 +624,7 @@ object AppLibrary {
     suspend fun sharedFields(list: List<LibraryImage>, max: Int = 50): Map<String, String?>? {
         if (list.isEmpty() || list.size > max || AppHost.engineReady() == null) return null
         val metas = list.map { metaOf(it) ?: return null }
-        return app.dtandroid.library.MetadataCopy.FIELDS.associateWith { k -> metas.map { it.fields[k].orEmpty() }.distinct().singleOrNull() }
+        return MetadataCopy.FIELDS.associateWith { k -> metas.map { it.fields[k].orEmpty() }.distinct().singleOrNull() }
     }
 
     /** desktop's "refresh EXIF": each photo's EXIF read again from its file into the library */
@@ -644,7 +652,7 @@ object AppLibrary {
             scanLock.withLock {
                 val paths = list.map { it.path }.distinct()
                 val now = index.groups()
-                index.setGroups(if (join) app.dtandroid.library.Grouping.group(paths, now) else app.dtandroid.library.Grouping.ungroup(paths, now))
+                index.setGroups(if (join) Grouping.group(paths, now) else Grouping.ungroup(paths, now))
             }
         }
         val note = AppText.get(if (join) R.string.x2_grouped else R.string.x2_ungrouped, list.map { it.path }.distinct().size)
@@ -668,19 +676,20 @@ object AppLibrary {
         val result = withContext(Dispatchers.IO) {
             scanLock.withLock {
                 val rows = index.all().filter { it.path in paths }
-                val plan = app.dtandroid.library.FileTransfer.plan(rows, dest, sidecarFolder(dest), move)
+                val plan = FileTransfer.plan(rows, dest, sidecarFolder(dest), move)
                 var done = 0
                 val left = ArrayList<String>()
-                for (it in plan) {
-                    if (it.problem != null) { left += "${File(it.path).name} (${problemWords(it.problem)})"; continue }
+                for (item in plan) {
+                    val why = item.problem
+                    if (why != null) { left += "${File(item.path).name} (${problemWords(why)})"; continue }
                     val ok = runCatching {
-                        for (st in it.steps) { st.to.parentFile?.mkdirs(); st.from.copyTo(st.to, overwrite = false) }
-                        it.steps.all { st -> st.to.length() == st.from.length() }
+                        for (st in item.steps) { st.to.parentFile?.mkdirs(); st.from.copyTo(st.to, overwrite = false) }
+                        item.steps.all { st -> st.to.length() == st.from.length() }
                     }.getOrDefault(false)
-                    if (!ok) { left += "${File(it.path).name} (${AppText.get(R.string.x2_copy_failed)})"; continue }
+                    if (!ok) { left += "${File(item.path).name} (${AppText.get(R.string.x2_copy_failed)})"; continue }
                     if (move) {
-                        for (st in it.steps) runCatching { st.from.delete() }
-                        index.deletePhoto(it.path)
+                        for (st in item.steps) runCatching { st.from.delete() }
+                        index.deletePhoto(item.path)
                     }
                     done++
                 }
@@ -696,14 +705,14 @@ object AppLibrary {
         return note
     }
 
-    private fun problemWords(p: app.dtandroid.library.FileTransfer.Problem): String = when (p) {
-        app.dtandroid.library.FileTransfer.Problem.EXISTS -> AppText.get(R.string.x2_exists)
-        app.dtandroid.library.FileTransfer.Problem.SAME_FOLDER -> AppText.get(R.string.x2_same_folder)
-        app.dtandroid.library.FileTransfer.Problem.MISSING -> AppText.get(R.string.x2_missing)
-        app.dtandroid.library.FileTransfer.Problem.NOT_MOVABLE -> AppText.get(R.string.x2_not_movable)
+    private fun problemWords(p: FileTransfer.Problem): String = when (p) {
+        FileTransfer.Problem.EXISTS -> AppText.get(R.string.x2_exists)
+        FileTransfer.Problem.SAME_FOLDER -> AppText.get(R.string.x2_same_folder)
+        FileTransfer.Problem.MISSING -> AppText.get(R.string.x2_missing)
+        FileTransfer.Problem.NOT_MOVABLE -> AppText.get(R.string.x2_not_movable)
     }
 
-    /** image information from the engine for [r] ([app.dtandroid.darkroom.ui.DETAIL_KEYS] keys, values as shown) */
+    /** image information from the engine for [r] ([DETAIL_KEYS] keys, values as shown) */
     suspend fun details(r: LibraryImage): Map<String, String?> {
         val out = LinkedHashMap<String, String?>()
         out["image id"] = r.id.toString()
@@ -724,14 +733,14 @@ object AppLibrary {
     }
 
     /** the metadata editor's preferences (dtb_metadata_fields), by field key */
-    suspend fun metadataPrefs(): Map<String, app.dtandroid.darkroom.ui.MetaFieldPref> {
+    suspend fun metadataPrefs(): Map<String, MetaFieldPref> {
         if (AppHost.engineReady() == null) return emptyMap()
         val a = runCatching { AppHost.controller.bg("lighttable information") { e -> e.metadataFields() } }.getOrNull() ?: return emptyMap()
         return X2Json.prefs(a)
     }
 
-    suspend fun setMetadataPref(key: String, p: app.dtandroid.darkroom.ui.MetaFieldPref): String? {
-        val tag = app.dtandroid.library.MetadataCopy.TAGNAMES[key] ?: return null
+    suspend fun setMetadataPref(key: String, p: MetaFieldPref): String? {
+        val tag = MetadataCopy.TAGNAMES[key] ?: return null
         if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
         return try { AppHost.controller.withEngine { e -> e.metadataFieldSet(tag, p.visible, p.private) }; null } catch (e: Exception) { problem(e) }
     }

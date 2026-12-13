@@ -89,7 +89,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     val actKey = act.map { it.key to it.xmpMtime }
     var engineFields by remember { mutableStateOf<Pair<List<Pair<String, Long>>, Map<String, String?>>?>(null) }
     LaunchedEffect(actKey) { engineFields = AppLibrary.sharedFields(act)?.let { actKey to it } }
-    LaunchedEffect(Unit) { X2State.update { it.copy(prefs = AppLibrary.metadataPrefs()) } }
+    LaunchedEffect(Unit) { val p = AppLibrary.metadataPrefs(); X2State.update { it.copy(prefs = p) } }
     val metadata = remember(act, engineFields) {
         if (act.isEmpty()) emptyMap() else engineFields?.takeIf { it.first == actKey }?.second ?: mapOf(
             "title" to act.map { it.title.orEmpty() }.distinct().singleOrNull(),
