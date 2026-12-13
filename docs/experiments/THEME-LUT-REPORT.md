@@ -2,10 +2,10 @@
 
 Branch `theme-original-lut-folder`. The owner approved both changes (X8b report, questions 2 and 3).
 
-**Read this first.** Every test of this work passes. The p2a-app run 49172325245 had 1215 tests and **1 failure**:
-`P3aCropToolTest.theToolOpensOnTheUncroppedPictureWithoutChangingTheEdit` (expected 1, was 2). This work does not touch
-the crop tool, the darkroom controller or the fake engine. Other branches' p2a runs from the same hour pass that test.
-The final run is listed in section 3.
+**Read this first.** Every test of this work passes. The final p2a-app run **49174875621** (head 9eca880, after the last
+rebase on main) ran **1386 tests with 0 failures**. Only its Publish step failed. The run before it (49172325245, same
+code) had 1 failure: `P3aCropToolTest.theToolOpensOnTheUncroppedPictureWithoutChangingTheEdit` (expected 1, was 2).
+That test passed in the final run; it is timing-dependent and unrelated (this work does not touch the crop tool).
 
 The LightPhotoLibrary (LPL) sync tests (`:lpl:test`, `:sidecars:test`) are not part of p2a-app. They were run on the
 build workspace instead (section 2).
@@ -82,7 +82,10 @@ These are CI numbers from GitHub's x86_64 runners, not from a phone.
   Tokens.kt: Kotlin nests comments, so the rest of the file was commented out. Fixed in 6c2f06d.
 - **Build workspace** (x86_64, 2 cores): `:lpl:test` and `:sidecars:test` ran 238 tests, 0 failed. This includes
   TlLutFolderSyncTest 4/4 and P6bLutsTest 21/21 (`docs/experiments/THEME-LUT-results/jvm-lpl-sidecars-tests.txt`).
-- The final run after the last rebase is filled in below by the commit that adds it.
+- **p2a-app run 49174875621** (head 9eca880, final, rebased on main e68a6e6): the unit and screenshot tests report
+  "BUILD SUCCESSFUL". The per-class lines add up to 1386 tests, 0 failed or errors. Only "Publish the APK and the
+  screenshots as release files" failed. The p2a screenshots (`phone-original-<theme>-theme-{lighttable,darkroom,settings}.png`
+  and `phone-darktable-tl-lut-folder-0[1-3]-*.png`) are in that run's output.
 
 ### Where the phone differs from desktop's colours
 
