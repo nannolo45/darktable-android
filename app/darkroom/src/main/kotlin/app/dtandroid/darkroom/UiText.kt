@@ -56,6 +56,7 @@ fun NavAction.text(view: NavView): String = AppText.get(when (this) {
     NavAction.NEXT_PHOTO -> R.string.gaction_next_photo; NavAction.PREVIOUS_PHOTO -> R.string.gaction_previous_photo
     NavAction.UNDO -> R.string.gaction_undo; NavAction.REDO -> R.string.gaction_redo
     NavAction.FILMSTRIP -> R.string.gaction_filmstrip
+    NavAction.VIEW_AIDS -> R.string.gaction_view_aids; NavAction.SCOPE -> R.string.gaction_scope
 })
 
 fun PanelClose.text(): String = AppText.get(when (this) {

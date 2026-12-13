@@ -94,7 +94,10 @@ enum class NavAction(val key: String, val views: Set<NavView>) {
     UNDO("undo", setOf(NavView.DARKROOM)),
     REDO("redo", setOf(NavView.DARKROOM)),
     /** darkroom: show or hide the filmstrip */
-    FILMSTRIP("filmstrip", setOf(NavView.DARKROOM));
+    FILMSTRIP("filmstrip", setOf(NavView.DARKROOM)),
+    /** brief X6: darkroom: the view sheet; the scope over the photo on or off */
+    VIEW_AIDS("view_aids", setOf(NavView.DARKROOM)),
+    SCOPE("scope", setOf(NavView.DARKROOM));
 
     companion object {
         fun of(view: NavView): List<NavAction> = entries.filter { view in it.views }

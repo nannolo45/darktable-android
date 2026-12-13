@@ -613,6 +613,8 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
   # brief X5: styles and presets as desktop's dialogs change them
   if want C74; then drv C74 x5styles "X5 styles: export to .dtstyle (desktop's file, refusals, overwrite, import round trip), edit (rename keeps the module order, description, items, order off/on), duplicate, refusals change nothing"; fi
   if want C75; then drv C75 x5presets "X5 presets: edit preset fields read back, fits follows the filter, refusals, auto-apply on a photo without an edit (on, off, other camera)"; fi
+  # brief X6: the darkroom's viewing aids (clipping and raw overexposed indicators, focus peaking) for one render
+  if want C76; then drv C76 x6display "X6 display option: refusals, clipping indicator, raw overexposed indicator (preview and region), focus peaking; plain renders and the session unchanged after each"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops

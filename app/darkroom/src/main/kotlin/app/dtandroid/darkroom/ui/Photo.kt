@@ -74,6 +74,7 @@ import app.dtandroid.darkroom.CropToolState
 import app.dtandroid.darkroom.PhotoArea
 import app.dtandroid.schema.CropTool
 import app.dtandroid.schema.PickSelection
+import app.dtandroid.darkroom.ViewZoom
 import app.dtandroid.schema.PickerTool
 import app.dtandroid.darkroom.PickerState
 import app.dtandroid.darkroom.PhotoGeometry
@@ -221,6 +222,19 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     val eqText = androidx.compose.ui.text.rememberTextMeasurer()
     val eqStyle = DtTheme.type.small.copy(color = c.pickerFrame)
     val pickerLook = PickerLook(c.pickerFrame, c.pickerShadow, DtTheme.sizes.pickerLine, DtTheme.sizes.pickerHandle, DtTheme.sizes.pickerPoint)
+    // brief X6: the viewing aids (ViewAidsSheets.kt): guides, colour assessment, the global colour picker's samples, the
+    // zoom chips; not over "before" nor the crop tool's picture
+    val va by controller.viewAids.prefs.collectAsState()
+    val gpk by controller.viewAids.picker.collectAsState()
+    val zoomReq by controller.viewAids.zoom.collectAsState()
+    val aidsOn = !s.before && tool == null
+    // the global picker takes one finger only when no module tool does
+    val globalPick = gpk.armed && aidsOn && s.picker == null && !drawOn && !retouchOn && !perspOn && !gradOn && !checkerOn && !liqOn &&
+        eqKey == null && !lutPick
+    val currentGlobal by rememberUpdatedState(globalPick)
+    val guideOverlay = guideOverlayLook(va.overlayColor)
+    val assess = va.assessment && tool == null
+    val assessFrame = DtTheme.sizes.assessmentFrame
     val touch = DtTheme.sizes.touch
     // brief P11a: navigation swipes on the photo
     val swipeMin = DtTheme.sizes.gestureSwipe
@@ -241,11 +255,21 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     LaunchedEffect(size, zoom, cx, cy, s.index, iw, ih) {
         if (size.width > 0) controller.setViewport(Viewport(size.width, size.height, zoom, cx, cy))
     }
+    // brief X6: the view sheet's zoom chips (fit, fill, 50 / 100 / 200 % of the photo's pixels), centred
+    LaunchedEffect(zoomReq, size) {
+        val z = zoomReq ?: return@LaunchedEffect
+        if (size.width <= 0) return@LaunchedEffect
+        zoom = ViewZoom.factor(z, size.width, size.height, iw, ih, MAX_ZOOM_OVER_100)
+        cx = 0.5f; cy = 0.5f
+        clampCenter()
+        controller.viewAids.requestZoom(null)
+    }
 
     val slop = LocalViewConfiguration.current.touchSlop
     val longPress = LocalViewConfiguration.current.longPressTimeoutMillis
     Box(
-        modifier.background(surround ?: c.surround).padding(inset)
+        modifier.background(if (assess) c.assessmentGrey else surround ?: c.surround).padding(inset)
+            .then(if (assess) Modifier.padding(DtTheme.sizes.assessmentBorder) else Modifier)
             .semantics { contentDescription = "photo" },
         contentAlignment = Alignment.Center,
     ) {
@@ -260,7 +284,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                 // restarted the detector while it waited for a possible second tap, and the tap was lost on the phone)
                 .pointerInput(s.index, twoFingerUndo, drawOn, rtTool, psTake, tapOn) {
                     if (drawOn || rtTool || psTake) return@pointerInput // brief P3d, P3m, P3n: taps place shapes, select lines
-                    detectTapGestures(onTap = if (tapOn) ({ _: Offset -> currentOnTap?.invoke() }) else null, onDoubleTap = { p ->
+                    detectTapGestures(onTap = if (tapOn) ({ _: Offset -> if (!currentGlobal) currentOnTap?.invoke() }) else null, onDoubleTap = { p ->
                         if (zoom > 1.01f) { zoom = 1f; cx = 0.5f; cy = 0.5f } else {
                             // centre 100 % on the tapped point
                             val ds = currentFit * zoom
@@ -273,7 +297,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         clampCenter()
                     })
                 }
-                .pointerInput(s.index, twoFingerUndo, toolOpen, pickerOn, drawOn) {
+                .pointerInput(s.index, twoFingerUndo, toolOpen, pickerOn, drawOn, globalPick) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         // brief P3h: a finger on the split view's divider (within half a touch target) moves it
@@ -415,6 +439,15 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 down.consume()
                                 pick = true
                             } else pickPending = true
+                        }
+                        // brief X6: the global colour picker: a tap a point, a drag an area (a second finger pinches)
+                        var gpPending = currentGlobal && currentTool == null && !draw && !pick && !pickPending
+                        var gpArea = false
+                        val gpFrom = picturePoint(down.position)
+                        fun gpSet(to: Pair<Float, Float>) {
+                            val a = listOf(minOf(gpFrom.first, to.first), minOf(gpFrom.second, to.second), maxOf(gpFrom.first, to.first), maxOf(gpFrom.second, to.second))
+                                .map { it.coerceIn(0f, 1f).toDouble() }
+                            controller.updateGlobalPicker { it.copy(live = PickSelection(area = a)) }
                         }
                         // brief P6h item 2: two fingers that turn (more than ShapeRotate.START_DEGREES before they
                         // pinch) turn the selected shape that has a rotation; 0 not yet seen, 1 watching, 2 turning,
@@ -591,6 +624,30 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                     continue
                                 }
                             }
+                            if (gpArea) {
+                                if (pressed >= 2) {
+                                    gpArea = false
+                                    maxPointers = max(maxPointers, pressed)
+                                } else {
+                                    val ch = ev.changes.firstOrNull { it.id == down.id }
+                                    if (ch != null && ch.pressed && ch.positionChanged()) gpSet(picturePoint(ch.position))
+                                    ev.changes.forEach { it.consume() }
+                                    continue
+                                }
+                            }
+                            if (gpPending) {
+                                if (pressed >= 2) gpPending = false
+                                else {
+                                    val ch = ev.changes.firstOrNull { it.id == down.id }
+                                    if (ch != null && ch.pressed && (ch.position - down.position).getDistance() > slop) {
+                                        gpPending = false
+                                        gpArea = true
+                                        gpSet(picturePoint(ch.position))
+                                    }
+                                    ev.changes.forEach { it.consume() }
+                                    continue
+                                }
+                            }
                             if (pick) {
                                 if (pressed >= 2 && pickMoved < slop) {
                                     controller.pickerDragCancel()
@@ -749,6 +806,12 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                             controller.pickerTap(pickFrom.first, pickFrom.second, touch.toPx() / (iw * ds), touch.toPx() / (ih * ds))
                             return@awaitEachGesture
                         }
+                        if (gpArea) return@awaitEachGesture
+                        if (gpPending) {
+                            if (gpFrom.first in 0f..1f && gpFrom.second in 0f..1f)
+                                controller.updateGlobalPicker { it.copy(live = PickSelection(point = listOf(gpFrom.first.toDouble(), gpFrom.second.toDouble()))) }
+                            return@awaitEachGesture
+                        }
                         if (line) {
                             val ds = currentFit * zoom
                             val w = iw * ds
@@ -766,7 +829,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                         // brief P11a: swipes on the photo while it fits the view and no tool takes the finger: one finger
                         // across, or two fingers that kept their distance (a pinch is not a swipe); phone layouts only
                         val plain = currentTool == null && currentDraw == null && currentPicker == null && currentEq == null && !currentGrad &&
-                            !currentRetouch && !currentPersp && !currentChecker && !currentLiq
+                            !currentGlobal && !currentRetouch && !currentPersp && !currentChecker && !currentLiq
                         if (twoFingerUndo && plain && zoomAtStart <= 1.001f) {
                             val min = swipeMin.toPx()
                             val g = when (maxPointers) {
@@ -787,6 +850,8 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
             val top = size.height / 2f - cy * ih * ds
             val imgW = iw * ds
             val imgH = ih * ds
+            // brief X6: colour assessment's white frame in the grey surround
+            if (assess) drawAssessmentFrame(left, top, imgW, imgH, assessFrame.toPx(), c.assessmentWhite)
             drawRect(c.photoBackground, Offset(left, top), Size(imgW, imgH))
             val base = (if (tool != null) toolPicture else if (s.before) before else preview)?.bitmap ?: placeholder
             // brief P3a deliverable 4: while the rotation slider moves, the picture turns by the change (a positive
@@ -848,6 +913,10 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                     else drawRect(col, Offset(0f, cut - t / 2), Size(w, t))
                 }
             }
+            // brief X6: the guides (inside the picture), the global picker's saved samples and its live one
+            if (va.guidesOn && aidsOn) clipRect(left, top, left + imgW, top + imgH) { drawGuides(va, left, top, imgW, imgH, guideOverlay) }
+            if (aidsOn && va.showSamples) gpk.samples.forEach { drawPickerSelection(it, left, top, imgW, imgH, pickerLook) }
+            if (globalPick) gpk.live?.let { drawPickerSelection(it, left, top, imgW, imgH, pickerLook) }
             if (tool != null) drawCropFrame(tool.clip, left, top, imgW, imgH, cropLook)
             // brief P3c: the armed picker's area or point
             picker?.selection?.let { sel -> drawPickerSelection(sel, left, top, imgW, imgH, pickerLook) }
@@ -907,6 +976,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
         }
         // brief P10b: the object tool (an AI selection) over the photo; its taps, its mask and its bar
         ObjectMaskOverlay(ms.obj?.takeIf { !s.before && tool == null }, fit * zoom, cx, cy, iw, ih, remember(controller) { ObjectToolActions.of(controller) })
+        // brief X6: the scope box and, while it is armed, the global colour picker's values
+        if (tool == null) ScopeOverlay(controller)
+        if (aidsOn) GlobalPickerBar(controller)
     }
 }
 

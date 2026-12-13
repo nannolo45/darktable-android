@@ -2361,6 +2361,18 @@ class DarkroomController(
         val info = _state.value.info ?: return
         _state.update { it.copy(preview = PhotoLayer(img, 0, 0, img.width.toDouble() / info.width), region = null, placeholder = null, working = null, workingProgress = null) }
         Timeline.mark("darkroom: preview shown")
+        // brief X6: the picture without the engine's viewing aids, for the scopes and the colour picker (rendered again
+        // only while one of them is on; the pipe's cache keeps everything before the aids)
+        val aids = maskRenderOptions().display != null
+        if (_state.value.showMask == null && _state.value.moduleView == null) {
+            _clean.value = if (!aids) img else if (cleanWanted()) try {
+                fg {
+                    val size = lastPreviewAsk ?: previewSize()
+                    wanted { engine.renderPreview(size, maskRenderOptions().copy(display = null).let { if (it.isNone) RenderOptions.NONE else it }) }
+                }
+            } catch (e: EngineException) { null } else null
+        }
+        if (aids) return // nor is a picture with clipping or focus marks
         if (_state.value.showMask != null || _state.value.moduleView != null) return // brief P3d, P12d: a mask display is no picture for the filmstrip
         if (uncroppedView()) return // brief P4c: nor is the uncropped picture of a focused module
         // the filmstrip keeps a small copy, not the preview itself (a 1024 px preview is about 3 MB)
@@ -3027,6 +3039,9 @@ class DarkroomController(
             NavAction.UNDO -> launch { undo() }
             NavAction.REDO -> launch { redo() }
             NavAction.FILMSTRIP -> toggleFilmstrip()
+            // brief X6: the view sheet, and the scope on the photo
+            NavAction.VIEW_AIDS -> setOverlay(Overlay.ViewAids)
+            NavAction.SCOPE -> updateViewAids { it.copy(scopeOn = !it.scopeOn) }
             NavAction.SWITCH_VIEW, NavAction.SETTINGS -> (onNavAction ?: return false).invoke(a)
             else -> return false
         }
@@ -3229,11 +3244,44 @@ class DarkroomController(
      * off shapes" leaves retouch out of the render (the edit untouched).
      */
     private fun maskRenderOptions(): RenderOptions {
-        val base = _state.value.showMask?.let { RenderOptions(showMask = app.dtandroid.engine.api.InstanceRef(it.op, it.priority)) }
+        val shown = _state.value.showMask?.let { RenderOptions(showMask = app.dtandroid.engine.api.InstanceRef(it.op, it.priority)) }
             ?: _state.value.moduleView?.let { RenderOptions(moduleView = app.dtandroid.engine.api.ModuleViewRef(it.key.op, it.key.priority, it.view)) }
-            ?: RenderOptions.NONE
+        // brief X6: the viewing aids the engine draws (clipping, raw overexposed, focus peaking); not over a mask display
+        val base = shown ?: viewAids.prefs.value.display()?.let { RenderOptions(display = it) } ?: RenderOptions.NONE
         val off = retouchOrNull?.suppressed() ?: return base
         return base.copy(bypass = base.bypass + app.dtandroid.engine.api.InstanceRef(off.op, off.priority))
+    }
+
+    // ------------------------------------------------------------------ brief X6: the darkroom's viewing aids
+
+    /** The view sheet's choices (ViewAids.kt); the app gives it its file. */
+    val viewAids: ViewAidsStore by lazy { ViewAidsStore() }
+
+    private val _clean = MutableStateFlow<app.dtandroid.engine.api.RenderedImage?>(null)
+
+    /** The last preview without the engine's viewing aids: the scopes and the colour picker read it (desktop: the preview pipe). */
+    val cleanPreview: StateFlow<app.dtandroid.engine.api.RenderedImage?> = _clean.asStateFlow()
+
+    /** Change the view aids; the photo is rendered again when what the engine draws changed. */
+    fun updateViewAids(change: (ViewAidsPrefs) -> ViewAidsPrefs) {
+        val before = viewAids.prefs.value.display()
+        viewAids.update(change)
+        if (viewAids.prefs.value.display() != before || (cleanWanted() && _clean.value == null)) requestRender()
+    }
+
+    /** Change the global colour picker (its live sample, its saved samples). */
+    fun updateGlobalPicker(change: (GlobalPicker) -> GlobalPicker) {
+        viewAids.updatePicker(change)
+        if (cleanWanted() && _clean.value == null) requestRender()
+    }
+
+    /** The view sheet's zoom chips: the photo view applies it ([ViewAidsStore.zoom]). */
+    fun zoomTo(z: ZoomPreset) = viewAids.requestZoom(z)
+
+    /** Whether something reads [cleanPreview] (the scope, the colour picker's samples). */
+    private fun cleanWanted(): Boolean {
+        val p = viewAids.picker.value
+        return viewAids.prefs.value.scopeOn || p.armed || p.live != null || p.samples.isNotEmpty() || _state.value.overlay == Overlay.ColorPicker
     }
 
     // ------------------------------------------------------------------ brief P3m: retouch and the colour look up table
