@@ -27,6 +27,8 @@ enum class SimpleGroup(val key: String, val label: String, val short: String, va
     GRADING("grading", "color grading", "grading", "groupGrading", "color balance rgb"),
     DETAIL("detail", "detail", "detail", "groupDetail", "sharpen · denoise (profiled)"),
     EFFECTS("effects", "effects", "effects", "groupEffect", "vignetting · grain"),
+    /** owner, 13 Dec 2026: shown only while spektrafilm is on ([SimpleSliders.filmShown]) */
+    FILM("film", "film", "film", "groupFilm", "spektrafilm"),
 }
 
 /**
@@ -123,6 +125,7 @@ object SimpleSliders {
     const val NOTE_RANGE = "past the slider's range"
     const val NOTE_MISSING = "not available for this photo"
     const val NOTE_TUNED = "other settings changed in full mode"
+    const val NOTE_FILM_GRAIN = "spektrafilm is on: its grain follows the film stock"
 
     /** Labels of the instances simplified mode makes for its own sliders (kept in the XMP as desktop's instance names). */
     const val TEXTURE_INSTANCE = "texture"
@@ -561,6 +564,47 @@ object SimpleSliders {
 
     fun grainScale(size: Double): Double = GRAIN_MIN * (GRAIN_MAX / GRAIN_MIN).pow(size / 100.0)
 
+    // ------------------------------------------------------------------ film: spektrafilm's own controls
+
+    /**
+     * Owner, 13 Dec 2026: a spektrafilm effect with its own switch ([onPath]) and strength ([amountPath], darktable's
+     * default 1): 0 switches the effect off, 50 is the default strength, 100 twice it.
+     */
+    private fun filmAmount(key: String, label: String, onPath: String, amountPath: String): (Int) -> SimpleSlider =
+        custom(key, SimpleGroup.FILM, label, 0.0, 100.0, 50.0,
+            read = read@{ inp ->
+                val m = inp.first(SPEKTRAFILM.op) ?: return@read locked(NOTE_MISSING)
+                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                val on = word(m, onPath)?.let { it == "true" || it == "1" } ?: true
+                val v = if (!on) 0.0 else 50.0 * (num(m, amountPath) ?: 1.0)
+                if (!m.enabled) SimpleValue(v, SimpleState.OFF, NOTE_OFF) else rangeChecked(v, 0.0, 100.0)
+            },
+            write = write@{ inp, value ->
+                val m = inp.first(SPEKTRAFILM.op) ?: return@write emptyList()
+                if (inp.masked(m)) return@write emptyList()
+                val values = if (value < 1e-9) mapOf(onPath to JsonPrimitive(false))
+                else mapOf(onPath to JsonPrimitive(true), amountPath to p((value / 50.0).coerceIn(0.0, 8.0)))
+                listOf(SimpleWrite.Params(m.op, m.priority, values))
+            })
+
+    private val filmGrain = filmAmount("film_grain", "film grain", "grain_on", "grain_amount")
+
+    /** Whether the film group is shown: spektrafilm is on. */
+    fun filmShown(inp: SimpleInput): Boolean = spektrafilmOn(inp) != null
+
+    /**
+     * Owner, 13 Dec 2026: while spektrafilm is on, the effects group's grain is spektrafilm's film grain (two grains
+     * would stack) and grain size is locked (spektrafilm's grain follows the film).
+     */
+    private fun onFilm(base: (Int) -> SimpleSlider, film: ((Int) -> SimpleSlider)?): (Int) -> SimpleSlider = { id ->
+        val b = base(id)
+        val f = film?.invoke(id)
+        SimpleSlider(id, b.key, b.group, b.label, b.softMin, b.softMax, b.neutral, b.digits, b.unit,
+            read = { inp -> if (spektrafilmOn(inp) == null) b.read(inp) else f?.read(inp) ?: locked(NOTE_FILM_GRAIN) },
+            write = { inp, v -> if (spektrafilmOn(inp) == null) b.write(inp, v) else f?.write(inp, v) ?: emptyList() },
+            reset = b.reset)
+    }
+
     // ------------------------------------------------------------------ the sliders, group by group
 
     private val builders: List<(Int) -> SimpleSlider> = listOf(
@@ -615,10 +659,16 @@ object SimpleSliders {
             { it / 1.6 }, { it * 1.6 }),
         field("vignette_feather", SimpleGroup.EFFECTS, "feather", "vignette", "falloff_scale", 0.0, 100.0, 50.0, 0.0..200.0,
             { it }, { it }),
-        field("grain", SimpleGroup.EFFECTS, "grain", "grain", "strength", 0.0, 100.0, 0.0, 0.0..100.0,
-            { it }, { it }, amount = true),
-        field("grain_size", SimpleGroup.EFFECTS, "grain size", "grain", "scale", 0.0, 100.0, grainSize(1600.0 / GRAIN_SCALE_FACTOR),
-            GRAIN_MIN..GRAIN_MAX, { grainSize(it) }, { grainScale(it) }),
+        onFilm(field("grain", SimpleGroup.EFFECTS, "grain", "grain", "strength", 0.0, 100.0, 0.0, 0.0..100.0,
+            { it }, { it }, amount = true), filmGrain),
+        onFilm(field("grain_size", SimpleGroup.EFFECTS, "grain size", "grain", "scale", 0.0, 100.0, grainSize(1600.0 / GRAIN_SCALE_FACTOR),
+            GRAIN_MIN..GRAIN_MAX, { grainSize(it) }, { grainScale(it) }), null),
+        // film (owner, 13 Dec 2026): spektrafilm's print exposure, halation and grain; the film stock is a list
+        // above them (SimplePanel), spektrafilm's own computed list
+        field("film_print_exposure", SimpleGroup.FILM, "print exposure", "spektrafilm", "print_exposure_ev", -3.0, 3.0, 0.0, -3.0..3.0,
+            { it }, { it }, digits = 2, unit = " EV"),
+        filmAmount("film_halation", "halation", "halation_on", "halation_amount"),
+        filmGrain,
     )
 
     val all: List<SimpleSlider> = builders.mapIndexed { i, b -> b(i) }

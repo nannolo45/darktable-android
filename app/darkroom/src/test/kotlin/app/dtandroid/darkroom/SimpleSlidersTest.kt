@@ -119,6 +119,32 @@ class SimpleSlidersTest {
         assertEquals("sigmoid", (ct.write(SimpleInput(listOf(sg, sf.copy(enabled = false))), 50.0).single() as SimpleWrite.Params).op)
     }
 
+    @Test fun filmGroupShowsWhileSpektrafilmIsOnAndDrivesItsControls() {
+        val sf = module("spektrafilm", true, "print_exposure_ev" to 0.5, "halation_on" to true, "halation_amount" to 1.0,
+            "grain_on" to true, "grain_amount" to 2.0)
+        val gr = module("grain", false, "strength" to 0.0, "scale" to 7.5)
+        val on = SimpleInput(listOf(sf, gr))
+        val off = SimpleInput(listOf(sf.copy(enabled = false), gr))
+        val layout = app.dtandroid.darkroom.simple.SimpleLayouts.builtin
+        val film = layout.groups.indexOfFirst { it.name == "film" }
+        assertTrue(film in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, on))
+        assertTrue(film !in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, off))
+        near(0.5, SimpleSliders.byKey("film_print_exposure").read(on).value)
+        near(50.0, SimpleSliders.byKey("film_halation").read(on).value)
+        near(100.0, SimpleSliders.byKey("film_grain").read(on).value)
+        // 0 switches halation off; 25 is half darktable's strength
+        assertEquals(JsonPrimitive(false), (SimpleSliders.byKey("film_halation").write(on, 0.0).single() as SimpleWrite.Params).values["halation_on"])
+        val h = SimpleSliders.byKey("film_halation").write(on, 25.0).single() as SimpleWrite.Params
+        near(0.5, (h.values["halation_amount"] as JsonPrimitive).doubleOrNull!!)
+        // the effects group's grain is spektrafilm's grain while it is on, grain size is locked
+        val g = SimpleSliders.byKey("grain")
+        near(100.0, g.read(on).value)
+        assertEquals("spektrafilm", (g.write(on, 40.0).single() as SimpleWrite.Params).op)
+        assertEquals(SimpleState.LOCKED, SimpleSliders.byKey("grain_size").read(on).state)
+        // spektrafilm off: the grain module again
+        assertEquals("grain", (g.write(off, 40.0).single() as SimpleWrite.Params).op)
+    }
+
     @Test fun amountModulesReadZeroWhenOffAndSwitchOffAtZero() {
         val cl = SimpleSliders.byKey("clarity")
         val off = module("bilat", false, "detail" to 0.25)
@@ -273,6 +299,23 @@ class SimpleSlidersTest {
         near(1.25, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
     }
 
+    @Test fun filmStockAndPrintExposureWriteSpektrafilm() = runBlocking<Unit> {
+        val c = controller()
+        assertTrue(!SimpleSliders.filmShown(c.simpleInput(c.state.value)))
+        c.simpleSet(SimpleSliders.byKey("film_print_exposure"), 1.0)
+        val inp = c.simpleInput(c.state.value)
+        assertTrue(SimpleSliders.filmShown(inp))
+        near(1.0, SimpleSliders.byKey("film_print_exposure").read(inp).value, 1e-6)
+        // the film stock list simplified mode shows is spektrafilm's own computed list
+        val m = inp.first("spektrafilm")!!
+        val film = c.schema.modules["spektrafilm"]!!.computed.values.filterIsInstance<app.dtandroid.schema.SpektrafilmStocks.Film>().single()
+        val entries = film.entries(m.params)
+        val pick = entries.indexOfLast { it.enabled && !it.section }
+        c.chooseComputed(m.key, film.controlId, pick)
+        val m2 = c.simpleInput(c.state.value).first("spektrafilm")!!
+        assertEquals(pick, film.current(m2.params))
+    }
+
     private fun named(c: DarkroomController, op: String, name: String) =
         c.state.value.modules.filter { it.op == op && it.instanceName == name }
 
@@ -354,7 +397,7 @@ class SimpleSlidersTest {
         ed.open()
         assertTrue(ed.state.value.readOnly)
         ed.removeGroup(0) // the built-in layout does not change
-        assertEquals(7, ed.state.value.layout.groups.size)
+        assertEquals(8, ed.state.value.layout.groups.size)
         assertEquals(null, ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine"))
         assertTrue(ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine") != null) // taken
         ed.removeGroup(0)

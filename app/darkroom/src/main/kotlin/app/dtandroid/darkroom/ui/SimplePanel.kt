@@ -50,6 +50,7 @@ import app.dtandroid.darkroom.simple.SimpleSliders
 import app.dtandroid.darkroom.simple.SimpleState
 import app.dtandroid.schema.Binding
 import app.dtandroid.schema.Control
+import app.dtandroid.schema.SpektrafilmStocks
 import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
@@ -67,35 +68,38 @@ fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<
     // owner, 13 Dec 2026: the groups and sliders come from the chosen simplified layout
     val prefs by controller.l1.prefs.collectAsState()
     val layout = SimpleLayouts.current(prefs.simpleLayouts, prefs.simpleLayout)
-    val sel = s.simpleGroup.coerceIn(0, (layout.groups.size - 1).coerceAtLeast(0))
+    // the film group only while spektrafilm is on: a hidden group's tab goes, and its selection falls on the first group
+    val shown = SimpleLayouts.shown(layout, inp)
+    val sel = s.simpleGroup.takeIf { it in shown } ?: shown.firstOrNull() ?: 0
     Column(modifier) {
-        if (!strip) SimpleTabRow(controller, layout, sel, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
+        if (!strip) SimpleTabRow(controller, layout, shown, sel, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
         SimpleNameRow(controller, s, layout, split)
         val group = layout.groups.getOrNull(sel)
         if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
             // brief P13b-1: the strip on the side chosen (left as before)
             val right = side == GroupsSide.RIGHT
-            if (!right) SimpleStrip(controller, layout, sel, inp, right)
+            if (!right) SimpleStrip(controller, layout, shown, sel, inp, right)
             SimpleSliderList(controller, s, group, inp, live, Modifier.weight(1f))
-            if (right) SimpleStrip(controller, layout, sel, inp, right)
+            if (right) SimpleStrip(controller, layout, shown, sel, inp, right)
         } else SimpleSliderList(controller, s, group, inp, live, Modifier.weight(1f))
     }
 }
 
 /** The groups as tabs (as the module group tabs: [DtTabRow] and [TabFace]). */
 @Composable
-private fun SimpleTabRow(controller: DarkroomController, layout: SimpleLayout, sel: Int, inp: SimpleInput, modifier: Modifier) {
-    DtTabRow(layout.groups.indices.toList(), sel, { controller.selectSimpleGroup(it) }, DtTheme.sizes.groupTabs, modifier) { i, on ->
+private fun SimpleTabRow(controller: DarkroomController, layout: SimpleLayout, shown: List<Int>, sel: Int, inp: SimpleInput, modifier: Modifier) {
+    DtTabRow(shown, sel, { controller.selectSimpleGroup(it) }, DtTheme.sizes.groupTabs, modifier) { i, on ->
         GroupWithDot(layout.groups[i], inp, if (on) DtTheme.colors.textBright else DtTheme.colors.textDim)
     }
 }
 
 /** The groups as a narrow strip at the side (as the module groups' strip; [right]: it is on the right). */
 @Composable
-private fun SimpleStrip(controller: DarkroomController, layout: SimpleLayout, sel: Int, inp: SimpleInput, right: Boolean) {
+private fun SimpleStrip(controller: DarkroomController, layout: SimpleLayout, shown: List<Int>, sel: Int, inp: SimpleInput, right: Boolean) {
     val c = DtTheme.colors
     Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS).background(c.header).verticalScroll(rememberScrollState())) {
-        layout.groups.forEachIndexed { i, g ->
+        for (i in shown) {
+            val g = layout.groups[i]
             val on = i == sel
             Box(
                 Modifier.fillMaxWidth().height(DtTheme.sizes.groupStripItem)
@@ -147,7 +151,10 @@ private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, g
         DtText(AppText.t(g.name), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s1))
         var colours = false
         var ranges = false
+        var film = false
         for (sl in SimpleLayouts.sliders(g)) {
+            // spektrafilm's film stock list above the first film slider
+            if (sl.group == SimpleGroup.FILM && !film) { film = true; FilmStockChoice(controller, s, inp) }
             // the colour mixer's colours and colour grading's ranges, above the first slider that needs them
             if (sl.group == SimpleGroup.MIXER && !colours) { colours = true; ColourChoice(controller, s) }
             if (sl.group == SimpleGroup.GRADING && sl.key != "grading_balance" && sl.key != "grading_blending" && !ranges) { ranges = true; RangeChoice(controller, s) }
@@ -199,6 +206,21 @@ private fun controlOf(sl: SimpleSlider): Control.Slider = Control.Slider(
     step = if (sl.digits == 0) 1.0 else Math.pow(10.0, -sl.digits.toDouble()), digits = sl.digits, factor = 1.0, offset = 0.0,
     format = sl.unit, textDefault = null, integer = false,
 )
+
+/**
+ * Owner, 13 Dec 2026: spektrafilm's film stock, as its module shows it (the list computed from the parameters and the
+ * data pack the app carries); choosing one writes what desktop's _film_changed writes, one history step.
+ */
+@Composable
+private fun FilmStockChoice(controller: DarkroomController, s: DarkroomState, inp: SimpleInput) {
+    val m = inp.first("spektrafilm") ?: return
+    val film = controller.schema.modules[m.op]?.computed?.values?.filterIsInstance<SpektrafilmStocks.Film>()?.firstOrNull() ?: return
+    val p = m.params
+    val text = film.current(p)?.let { film.entries(p).getOrNull(it)?.label } ?: ""
+    ListControl(AppText.t("film stock"), text, !s.readOnly && m.enabled && !inp.masked(m)) {
+        controller.setOverlay(Overlay.ListEntries(m.key, film.controlId))
+    }
+}
 
 /** The colour mixer's eight colours (the colour equalizer's nodes). */
 @Composable
