@@ -211,7 +211,7 @@ private fun photoStop(ctx: TourContext) = stop("dr.photo", TourAnchor.DR_PHOTO, 
     TourText(line(R.string.tour_dr_photo_1), line(R.string.tour_dr_photo_2, next, undo))
 }
 
-/** Simplified mode's stops (either layout): the slider groups, "simplified ▾", the sliders, reset and "save as style…". */
+/** Simplified mode's stops (either layout): the slider groups, "simplified ▾", the sliders, reset, and where styles are made (the ⋮ menu or styles tab, as in the full modules). */
 private fun simplifiedStops(): List<TourStop> = listOf(
     stop("dr.simple.groups", TourAnchor.DR_SIMPLE_GROUPS, R.string.tour_dr_simple_groups_title) { TourText(line(R.string.tour_dr_simple_groups_1)) },
     stop("dr.layouts", TourAnchor.DR_LAYOUTS, R.string.tour_dr_layouts_title) { TourText(line(R.string.tour_dr_layouts_simplified)) },
