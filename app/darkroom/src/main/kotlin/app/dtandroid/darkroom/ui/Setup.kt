@@ -70,9 +70,12 @@ import app.dtandroid.ui.theme.ThemeMode
  * The model ([SetupStep], [SetupUi], [SetupActions], [gestureSummary]) is plain Kotlin; [SetupScreen] draws it.
  */
 
-/** The setup's pages, in order. [READY] closes the setup and is not counted in "step n of N". */
+/**
+ * The setup's pages, in order (owner, 13 Dec 2026: the theme early, so step 2, and the layout that follows from it step 3).
+ * [READY] closes the setup and is not counted in "step n of N".
+ */
 enum class SetupStep(val key: String) {
-    WELCOME("welcome"), PHOTOS("photos"), STORAGE("storage"), THEME("theme"), LAYOUT("layout"), WORKFLOW("workflow"),
+    WELCOME("welcome"), THEME("theme"), LAYOUT("layout"), PHOTOS("photos"), STORAGE("storage"), WORKFLOW("workflow"),
     GESTURES("gestures"), EXTRAS("extras"), READY("ready");
 
     companion object {
@@ -85,7 +88,7 @@ enum class SetupStep(val key: String) {
     }
 }
 
-/** The parts of a step that depend on the build: LightPhotoLibrary's server (step 2), the AI switch (step 8). */
+/** The parts of a step that depend on the build: LightPhotoLibrary's server (the photos step), the AI switch (step 8). */
 enum class SetupPart { LPL_SERVER, AI }
 
 /** Step 8's line on the GPU: its state only (the switch stays in settings › darkroom & processing). */
@@ -110,7 +113,7 @@ data class SetupUi(
     /** where photos copied into the app are kept (shown, not chosen) */
     val copyFolder: String? = null,
 ) {
-    /** this build's pages; step 2's LightPhotoLibrary part and step 8's AI switch are [parts], not pages */
+    /** this build's pages; the photos step's LightPhotoLibrary part and step 8's AI switch are [parts], not pages */
     val steps: List<SetupStep> get() = SetupStep.list()
 
     /** N of "step n of N": the pages with choices (the closing page is not counted) */

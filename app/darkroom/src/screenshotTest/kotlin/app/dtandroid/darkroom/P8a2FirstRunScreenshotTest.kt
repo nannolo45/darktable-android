@@ -42,7 +42,7 @@ internal fun setupSample(skin: Skin = Skin.DARKTABLE) = SetupUi(
 )
 
 /**
- * Brief P8a-2's first run, replaced by brief P13a's setup: every step in darktable-dark and modern-dark, step 5 (the
+ * Brief P8a-2's first run, replaced by brief P13a's setup: every step in darktable-dark and modern-dark, step 3 (the
  * darkroom's layout) in all four themes, and its buttons: next and back through every step to "show me around",
  * "skip setup", and a choice on each kind of step reaching the settings.
  */
@@ -84,7 +84,7 @@ class P8a2FirstRunScreenshotTest {
     @Test fun gesturesModern() = step(Skin.MODERN, SetupStep.GESTURES)
     @Test fun extrasModern() = step(Skin.MODERN, SetupStep.EXTRAS)
     @Test fun readyModern() = step(Skin.MODERN, SetupStep.READY)
-    // step 5 differs by the theme's layout: the panels' module groups (darktable, sumi), the phone darkroom's views (modern, soft)
+    // step 3 differs by the theme's layout: the panels' module groups (darktable, sumi), the phone darkroom's views (modern, soft)
     @Test fun layoutSumi() = step(Skin.SUMI, SetupStep.LAYOUT)
     @Test fun layoutSoft() = step(Skin.SOFT, SetupStep.LAYOUT)
 
@@ -108,7 +108,7 @@ class P8a2FirstRunScreenshotTest {
         onAllNodes(androidx.compose.ui.test.hasContentDescription(d)).fetchSemanticsNodes().size
 
     @Test fun withoutAllFilesAccess() {
-        shot(DtTokens.load(), "phone-darktable-p13a-setup-2-photos-no-access", SetupUi(step = SetupStep.PHOTOS))
+        shot(DtTokens.load(), "phone-darktable-p13a-setup-4-photos-no-access", SetupUi(step = SetupStep.PHOTOS))
         compose.onNodeWithText("allow all files access…").assertExists()
         compose.onNodeWithText("add folder…").assertExists()
         compose.onNodeWithText("I also use LightPhotoLibrary…").performScrollTo().assertExists()
@@ -117,7 +117,7 @@ class P8a2FirstRunScreenshotTest {
     @Test fun storageWithAChosenExportFolder() {
         val ui = setupSample().copy(step = SetupStep.STORAGE, prefs = AppPrefs(writeXmpNextToPhoto = false),
             export = ExportSettings(folder = "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FExports"))
-        shot(DtTokens.load(), "phone-darktable-p13a-setup-3-storage-chosen", ui)
+        shot(DtTokens.load(), "phone-darktable-p13a-setup-5-storage-chosen", ui)
         compose.onNodeWithText("DCIM/Exports").assertExists()
         compose.onNodeWithText("inside the app only").assertExists()
         compose.onNodeWithText("use Pictures/darktable").assertExists()
@@ -197,7 +197,7 @@ class P8a2FirstRunScreenshotTest {
         val a = setupActionsOn(settings, l1, TutorialStore(null), SetupActions(onStep = { step = it }, onWorkflow = { told = it }))
         compose.setContent { DtTheme(DtTokens.load()) { SetupScreen(ui.copy(prefs = settings.values.value, l1 = l1.prefs.value), a) } }
         compose.onNodeWithText("next").performClick(); assertEquals(SetupStep.LAYOUT, step)
-        compose.onNodeWithText("back").performClick(); assertEquals(SetupStep.STORAGE, step)
+        compose.onNodeWithText("back").performClick(); assertEquals(SetupStep.WELCOME, step)
         compose.onNodeWithText("modern").performClick(); assertEquals(Skin.MODERN, settings.values.value.skin)
         compose.onNodeWithContentDescription("theme light").performScrollTo().performClick()
         assertEquals(app.dtandroid.ui.theme.ThemeMode.LIGHT, settings.values.value.theme)

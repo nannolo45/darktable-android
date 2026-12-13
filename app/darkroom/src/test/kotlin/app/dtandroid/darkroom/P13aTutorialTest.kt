@@ -124,18 +124,18 @@ class P13aTutorialTest {
 
     @Test
     fun eightNumberedStepsAndReadyWithAndWithoutTheAddOns() {
-        val expected = listOf(SetupStep.WELCOME, SetupStep.PHOTOS, SetupStep.STORAGE, SetupStep.THEME, SetupStep.LAYOUT, SetupStep.WORKFLOW,
+        val expected = listOf(SetupStep.WELCOME, SetupStep.THEME, SetupStep.LAYOUT, SetupStep.PHOTOS, SetupStep.STORAGE, SetupStep.WORKFLOW,
             SetupStep.GESTURES, SetupStep.EXTRAS, SetupStep.READY)
         for (lpl in listOf(true, false)) for (ai in listOf(true, false)) {
             val ui = SetupUi(lplIncluded = lpl, aiOffered = ai)
-            // the build changes parts of steps 2 and 8, never the list
+            // the build changes parts of steps 4 and 8, never the list
             assertEquals(expected, ui.steps)
             assertEquals(8, ui.count)
             assertEquals(setOfNotNull(SetupPart.LPL_SERVER.takeIf { lpl }, SetupPart.AI.takeIf { ai }), ui.parts)
         }
         assertEquals(1, SetupUi().number)
         assertEquals(8, SetupUi(step = SetupStep.EXTRAS).number)
-        assertEquals(SetupStep.PHOTOS, SetupStep.next(expected, SetupStep.WELCOME))
+        assertEquals(SetupStep.THEME, SetupStep.next(expected, SetupStep.WELCOME))
         assertEquals(SetupStep.READY, SetupStep.next(expected, SetupStep.READY))
         assertEquals(SetupStep.EXTRAS, SetupStep.previous(expected, SetupStep.READY))
         assertEquals(SetupStep.WELCOME, SetupStep.previous(expected, SetupStep.WELCOME))

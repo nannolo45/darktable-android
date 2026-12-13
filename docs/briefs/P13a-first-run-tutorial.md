@@ -66,6 +66,9 @@ moment it is made** through the normal settings paths (`AppSettings.update`, `L1
 the setup is only another face of the settings and nothing has to be "applied" at the end. Each step shows, in one
 muted line at the bottom, where the same choice lives in settings ("later: settings › look").
 
+**Order changed by the owner, 13 Dec 2026 (theme early):** welcome and language, theme (2.4), darkroom layout (2.5),
+photos (2.2), storage (2.3), tone mapper, gestures, extras. The sections below keep their first numbering.
+
 Steps (N = 8; step 2's LPL part and nothing else depends on the build):
 
 ### 2.1 Welcome and language

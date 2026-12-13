@@ -82,10 +82,10 @@ class P8a2ScenarioTest {
         waitFor("first run shown") { var s: Screen? = null; scenario!!.onActivity { s = it.vm.screen.value }; s == Screen.FIRST_RUN }
         compose.waitForIdle()
         compose.onAllNodesWithText("next")[0].performClick()
-        // step 2: "add folder…" opens Android's picker, which a test cannot drive: the folder goes in through the index
+        // the photos step's "add folder…" opens Android's picker, which a test cannot drive: the folder goes in through the index
         AppLibrary.index.addFolder(folder.path)
         AppLibrary.scanner.scanAll()
-        // brief P13a: the setup's steps 2 to 8 (storage, theme, layout, new edits, gestures, extras), then "ready"
+        // brief P13a: the setup's steps 2 to 8 (theme, layout, photos, storage, new edits, gestures, extras), then "ready"
         repeat(7) { compose.onAllNodesWithText("next")[0].performClick(); compose.waitForIdle() }
         assertTrue("the setup is still due before its last button", FirstRun.due(ctx))
         compose.onAllNodesWithText("skip the tour")[0].performClick()
