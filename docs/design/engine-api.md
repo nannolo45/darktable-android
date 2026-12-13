@@ -1021,6 +1021,7 @@ the same picks.
 | `colorharmonizer` | `pick_hue {which: "anchor" \| 0..3}` | `color_picker_apply`, `_picked_color_to_hue` (UCS hue in the pipe's working profile) |
 | `agx` | `pick {which: black \| white \| range \| pivot_x \| pivot_xy}` | `color_picker_apply`, `_apply_auto_*`, `_update_pivot_x` (the gamma desktop shows is not written) |
 | `agx` | `read_exposure` | `_read_exposure_params_callback` (the exposure module's effective exposure: the enabled instance as `dt_iop_get_module_enabled_preferring_unmasked_first_instance` picks it; 0 in deflicker mode, where desktop takes its panel's value) |
+| `agx` | `curve` | brief X7, read-only: `_agx_draw_curve`'s curve (201 points `[x, y]` of `_apply_curve` over the normalised log input; SDR pipe, so `_rendered_curve` = `_apply_curve`), `black_relative_ev`, `white_relative_ev`, `curve_gamma`, `pivot`, `toe_warning_end` / `shoulder_warning_start` (null when desktop draws no warning) |
 | `agx` | `reset_primaries {preset: blender \| smooth \| unmodified}` | `_apply_primaries_from_menu_callback` |
 | `agx` | `primaries_from_above` | `_set_post_curve_primaries_from_pre_callback` |
 
