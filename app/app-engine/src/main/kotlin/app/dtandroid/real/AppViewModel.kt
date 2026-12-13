@@ -36,7 +36,7 @@ import java.io.File
 
 /** Which screen the app shows. */
 /** Brief P8a: the product's screens; every one is reachable from the normal interface (listed in the P8a pull request). */
-enum class Screen { GRID, FIRST_RUN, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS }
+enum class Screen { GRID, FIRST_RUN, DARKROOM, SETTINGS, LAYOUTS, SERVER, HANDOFF, CRASH_LOG, LUTS, PRESETS }
 
 /** The working folder's photos as the library screen lists them. */
 data class LibraryState(

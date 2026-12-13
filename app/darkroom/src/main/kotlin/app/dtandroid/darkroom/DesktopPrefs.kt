@@ -25,14 +25,86 @@ enum class CreateXmp(val key: String) {
 }
 
 /**
- * Brief X8: desktop's "position of the image information line" (`plugins/darkroom/image_infos_position`). On the phone the
- * line sits under the photo (it is also the handle that resizes the photo), so it is shown there or left empty; desktop's
- * top positions are where the phone's top bar is.
+ * Desktop's "position of the image information line" (`plugins/darkroom/image_infos_position`): its five choices in its
+ * order, default bottom. Bottom is the line under the photo (also the handle that resizes the photo); the top positions
+ * put the line over the top of the photo's area, at its left, right or centre, as desktop draws it over the centre view.
  */
 enum class InfoLinePosition(val key: String) {
-    BOTTOM("bottom"), HIDDEN("hidden");
+    TOP_LEFT("top left"), TOP_RIGHT("top right"), TOP_CENTER("top center"), BOTTOM("bottom"), HIDDEN("hidden");
+
+    val top: Boolean get() = this == TOP_LEFT || this == TOP_RIGHT || this == TOP_CENTER
 
     companion object { fun fromKey(k: String?) = entries.firstOrNull { it.key == k } ?: BOTTOM }
+}
+
+/**
+ * Desktop's "OpenCL scheduling profile" (`opencl_scheduling_profile`, common/opencl.c _opencl_apply_scheduling_profile):
+ * its three choices in its order, default "default". The engine applies it (dtb_conf_set, then dt_opencl_update_settings).
+ */
+object OpenclProfile {
+    val CHOICES = listOf("default", "multiple GPUs", "very fast GPU")
+    const val DEFAULT = "default"
+}
+
+/**
+ * Desktop's "use system font size" and "font size in points" (preferences › general; gui/gtk.c dt_gui_load_theme,
+ * gui/preferences.c): with the switch on the text follows the system's size (Android's font size setting); off, the
+ * points set the size, 12 points being the skin's own sizes. Desktop's entry takes 5 to 30 points in steps of 0.2 and
+ * reads a stored value outside 5 to 20 as 12.
+ */
+object FontPoints {
+    const val DEFAULT = 12f
+    const val MIN = 5f
+    const val MAX = 30f
+    const val STEP = 0.2f
+
+    /** the text scale for the app: Android's own ([system]) with the switch on, else points / 12 */
+    fun scale(useSystem: Boolean, points: Float, system: Float): Float = if (useSystem) system else points / DEFAULT
+
+    /** a stored value as desktop reads it (gui/preferences.c: below 5 or above 20 becomes 12) */
+    fun read(v: Float?): Float = v?.takeIf { it in MIN..20f } ?: DEFAULT
+
+    /** a typed value: in desktop's range, on its 0.2 steps; null when it is not a number in range */
+    fun parse(text: String): Float? {
+        val v = text.trim().replace(',', '.').toFloatOrNull() ?: return null
+        if (v < MIN || v > MAX) return null
+        return Math.round(v / STEP) * STEP
+    }
+}
+
+/**
+ * Desktop's "expand a single processing module at a time" and "only collapse modules in current group" (darkroom
+ * preferences; libs/lib.c / develop/imageop.c dt_iop_request_focus, _gui_set_single_expanded): which modules stay open
+ * when one is opened. [focused] is the module whose panel has the focus (its tools on the photo), [also] the other open
+ * ones. Desktop's shift-click (the other behaviour for one click) has no counterpart on a touch screen.
+ */
+object ModuleExpand {
+    data class Open(val focused: InstanceKey?, val also: Set<InstanceKey>)
+
+    /**
+     * A tap on [key]'s header. Open: it closes (and loses the focus). Closed: it opens with the focus; the others close
+     * with [single] on, except, with [groupOnly] on, those not in the group shown ([inGroup]).
+     */
+    fun toggle(now: Open, key: InstanceKey, single: Boolean, groupOnly: Boolean, inGroup: (InstanceKey) -> Boolean): Open {
+        val open = setOfNotNull(now.focused) + now.also
+        if (key in open) {
+            val focused = now.focused?.takeIf { it != key }
+            return Open(focused, open - key - setOfNotNull(focused))
+        }
+        val kept = when {
+            !single -> open
+            groupOnly -> open.filterNot(inGroup).toSet()
+            else -> emptySet()
+        }
+        return Open(key, kept - key)
+    }
+
+    /** the lighttable's utility modules (`lighttable/ui/single_module`): a tap on [m] with [single] on leaves it alone open */
+    fun <T> toggleUtility(open: Set<T>, m: T, single: Boolean): Set<T> = when {
+        m in open -> open - m
+        single -> setOf(m)
+        else -> open + m
+    }
 }
 
 /** Brief X8: desktop's preferences › security, "ask before …" (each on by default, as desktop, except none). */
@@ -75,6 +147,30 @@ data class DesktopPrefs(
     val builtinPresetsFirst: Boolean = true,
     val infoPattern: String = DEFAULT_INFO_PATTERN,
     val infoPosition: InfoLinePosition = InfoLinePosition.BOTTOM,
+    // brief X8b: desktop's choices the phone had fixed or merged
+    /** general: "use system font size" (gui/gtk.c: on when never set) and "font size in points" */
+    val useSystemFont: Boolean = true,
+    val fontSize: Float = FontPoints.DEFAULT,
+    /** lighttable: "enable disk backend for thumbnail cache" (on) and "… for full preview cache" (off) */
+    val diskBackend: Boolean = true,
+    val diskBackendFull: Boolean = false,
+    /** lighttable: "expand a single utility module at a time" (off), "scroll utility modules to the top when expanded" (off) */
+    val utilitySingle: Boolean = false,
+    val utilityScroll: Boolean = false,
+    /** darkroom: "expand a single processing module at a time" (on), "only collapse modules in current group" (on) */
+    val singleModule: Boolean = true,
+    val singleModuleGroupOnly: Boolean = true,
+    /** darkroom: "expand the module when it is activated, and collapse it when disabled" (off) */
+    val activateExpand: Boolean = false,
+    /** darkroom: "scroll processing modules to the top when expanded" (on) */
+    val scrollToModule: Boolean = true,
+    /** darkroom: "show loading screen between images" (on) */
+    val loadingScreen: Boolean = true,
+    /** processing (engine): "OpenCL scheduling profile" (default) and "OpenCL fast mode" (off, used when OpenCL starts) */
+    val openclProfile: String = OpenclProfile.DEFAULT,
+    val openclFast: Boolean = false,
+    /** storage: "look for updated XMP files on startup" (off) */
+    val runCrawlerOnStart: Boolean = false,
 ) {
     /** the darktablerc keys and values the engine reads (each through dtb_conf_set) */
     fun engineConf(): List<Pair<String, String>> = listOf(
@@ -86,6 +182,8 @@ data class DesktopPrefs(
         MODULE_NAME to autoModuleName.toString(),
         COMPRESS to compressXmp,
         OMIT to omitTagHierarchy.toString(),
+        OPENCL_PROFILE to openclProfile,
+        OPENCL_FAST to openclFast.toString(),
     )
 
     fun toJson(): JsonObject = buildJsonObject {
@@ -106,6 +204,18 @@ data class DesktopPrefs(
         put("modules/default_presets_first", builtinPresetsFirst)
         put("plugins/darkroom/image_infos_pattern", infoPattern)
         put("plugins/darkroom/image_infos_position", infoPosition.key)
+        put(USE_SYSTEM_FONT, useSystemFont)
+        put(FONT_SIZE, fontSize)
+        put(DISK, diskBackend)
+        put(DISK_FULL, diskBackendFull)
+        put(UTILITY_SINGLE, utilitySingle)
+        put(UTILITY_SCROLL, utilityScroll)
+        put(SINGLE, singleModule)
+        put(SINGLE_GROUP, singleModuleGroupOnly)
+        put(ACTIVATE_EXPAND, activateExpand)
+        put(SCROLL, scrollToModule)
+        put(LOADING, loadingScreen)
+        put(CRAWLER, runCrawlerOnStart)
     }
 
     companion object {
@@ -117,6 +227,20 @@ data class DesktopPrefs(
         const val MODULE_NAME = "darkroom/ui/auto_module_name_update"
         const val COMPRESS = "compress_xmp_tags"
         const val OMIT = "omit_tag_hierarchy"
+        const val OPENCL_PROFILE = "opencl_scheduling_profile"
+        const val OPENCL_FAST = "opencl_fast"
+        const val USE_SYSTEM_FONT = "use_system_font"
+        const val FONT_SIZE = "font_size"
+        const val DISK = "cache_disk_backend"
+        const val DISK_FULL = "cache_disk_backend_full"
+        const val UTILITY_SINGLE = "lighttable/ui/single_module"
+        const val UTILITY_SCROLL = "lighttable/ui/scroll_to_module"
+        const val SINGLE = "darkroom/ui/single_module"
+        const val SINGLE_GROUP = "darkroom/ui/single_module_group_only"
+        const val ACTIVATE_EXPAND = "darkroom/ui/activate_expand"
+        const val SCROLL = "darkroom/ui/scroll_to_module"
+        const val LOADING = "darkroom/ui/loading_screen"
+        const val CRAWLER = "run_crawler_on_start"
 
         /** darktableconfig.xml.in's choices */
         val WARP_CHOICES = listOf("bilinear", "bicubic", "lanczos2")
@@ -160,6 +284,20 @@ data class DesktopPrefs(
                 builtinPresetsFirst = bool("modules/default_presets_first", d.builtinPresetsFirst),
                 infoPattern = str("plugins/darkroom/image_infos_pattern") ?: d.infoPattern,
                 infoPosition = InfoLinePosition.fromKey(str("plugins/darkroom/image_infos_position")),
+                useSystemFont = bool(USE_SYSTEM_FONT, d.useSystemFont),
+                fontSize = FontPoints.read((o[FONT_SIZE] as? JsonPrimitive)?.contentOrNull?.toFloatOrNull()),
+                diskBackend = bool(DISK, d.diskBackend),
+                diskBackendFull = bool(DISK_FULL, d.diskBackendFull),
+                utilitySingle = bool(UTILITY_SINGLE, d.utilitySingle),
+                utilityScroll = bool(UTILITY_SCROLL, d.utilityScroll),
+                singleModule = bool(SINGLE, d.singleModule),
+                singleModuleGroupOnly = bool(SINGLE_GROUP, d.singleModuleGroupOnly),
+                activateExpand = bool(ACTIVATE_EXPAND, d.activateExpand),
+                scrollToModule = bool(SCROLL, d.scrollToModule),
+                loadingScreen = bool(LOADING, d.loadingScreen),
+                openclProfile = choice(OPENCL_PROFILE, OpenclProfile.CHOICES, d.openclProfile),
+                openclFast = bool(OPENCL_FAST, d.openclFast),
+                runCrawlerOnStart = bool(CRAWLER, d.runCrawlerOnStart),
             )
         }
     }
