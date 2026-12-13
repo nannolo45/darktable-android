@@ -235,7 +235,19 @@ data class LighttableUi(
     val jobs: List<BgJob> = emptyList(),
     /** P12b: the full-screen preview, null while it is closed */
     val preview: LtPreview? = null,
+    /** brief X2: the metadata tab's "what to copy" toggles and mode; a source photo was copied ([LighttableActions.onCopyMeta]) */
+    val metaWhat: app.dtandroid.library.MetaWhat = app.dtandroid.library.MetaWhat(),
+    val metaMode: app.dtandroid.library.MetaMode = app.dtandroid.library.MetaMode.MERGE,
+    val canPasteMeta: Boolean = false,
+    /** brief X2: the metadata editor's preferences per field ([LighttableUi.METADATA_FIELDS] keys); none listed: visible, not private */
+    val metadataPrefs: Map<String, MetaFieldPref> = emptyMap(),
+    /** brief X2: image information the engine adds for the photo [detailsKey] (label key to value, see [infoRows]) */
+    val details: Map<String, String?> = emptyMap(),
+    val detailsKey: String? = null,
 ) {
+    /** brief X2: the metadata editor's fields shown (desktop's "visible" preference) */
+    val visibleFields: List<String> get() = METADATA_FIELDS.filter { metadataPrefs[it]?.visible != false }
+
     /** brief P8f item 4: the selection and its mode */
     val sel: LtSelection get() = LtSelection(selection, multiSelect)
 
@@ -246,7 +258,8 @@ data class LighttableUi(
         const val DEFAULT_COLUMNS = 4
         const val MIN_COLUMNS = 1
         const val MAX_COLUMNS = 8
-        val METADATA_FIELDS = listOf("title", "description", "creator", "publisher", "rights", "notes")
+        /** brief X2: version name and preserved filename added (desktop's metadata editor shows them; image id is internal) */
+        val METADATA_FIELDS = app.dtandroid.library.MetadataCopy.FIELDS
         /** brief P8g: the modules open on first start */
         val DEFAULT_LEFT = setOf(LeftModule.IMPORT, LeftModule.LPL, LeftModule.COLLECTIONS)
         val DEFAULT_RIGHT = setOf(RightModule.SELECTED, RightModule.ACTIONS)
@@ -312,6 +325,18 @@ data class DeleteResult(val deleted: Int, val left: List<DeleteLeft>, val synced
 
 /** Brief P8i item 4: one photo a delete left, and why ("edits not synced yet", "open in the darkroom", ...). */
 data class DeleteLeft(val photo: LibraryImage, val reason: String, val unsynced: Boolean = false)
+
+/** Brief X2: a metadata editor field's preferences (desktop's metadata editor ☰ › preferences). */
+data class MetaFieldPref(val visible: Boolean = true, val private: Boolean = false)
+
+/** Brief X2: a metadata field's name as desktop shows it ("version_name" is "version name"). */
+fun fieldLabel(key: String): String = Dt10n.tr(key.replace('_', ' '))
+
+/** Brief X2: "ratings, tags, geo tags": what the metadata tab copies, pastes or clears. */
+fun metaWhatWords(w: app.dtandroid.library.MetaWhat): String = listOfNotNull(
+    Dt10n.tr("ratings").takeIf { w.ratings }, Dt10n.tr("colors").takeIf { w.colors }, Dt10n.tr("tags").takeIf { w.tags },
+    Dt10n.tr("geo tags").takeIf { w.geo }, Dt10n.tr("metadata").takeIf { w.metadata },
+).joinToString(", ")
 
 /** "1 photo", "5 photos" */
 fun photos(n: Int): String = AppText.pluralOr(R.plurals.photos, n, "%d photo", "%d photos")
@@ -437,6 +462,27 @@ class LighttableActions(
     val onSnackbarDone: () -> Unit = {},
     /** P12b: open the full-screen preview, or close it (null) */
     val onPreview: (LtPreview?) -> Unit = {},
+    /** brief X2: images tab: rotate (0 = 90° CCW, 1 = 90° CW, 2 = reset), group, ungroup, copy… and move… (folder picker) */
+    val onRotate: (List<LibraryImage>, Int) -> Unit = { _, _ -> },
+    val onGroup: (List<LibraryImage>) -> Unit = {},
+    val onUngroup: (List<LibraryImage>) -> Unit = {},
+    val onCopyFiles: (List<LibraryImage>) -> Unit = {},
+    val onMoveFiles: (List<LibraryImage>) -> Unit = {},
+    /** brief X2: metadata tab: copy (one photo), paste, clear, "what" and mode; refresh EXIF; monochrome (true) / colour */
+    val onCopyMeta: (LibraryImage) -> Unit = {},
+    val onPasteMeta: (List<LibraryImage>) -> Unit = {},
+    val onClearMeta: (List<LibraryImage>) -> Unit = {},
+    val onMetaWhat: (app.dtandroid.library.MetaWhat) -> Unit = {},
+    val onMetaMode: (app.dtandroid.library.MetaMode) -> Unit = {},
+    val onRefreshExif: (List<LibraryImage>) -> Unit = {},
+    val onMonochrome: (List<LibraryImage>, Boolean) -> Unit = { _, _ -> },
+    /** brief X2: history stack: load sidecar file… (Android's file picker), write sidecar files */
+    val onLoadSidecar: (List<LibraryImage>) -> Unit = {},
+    val onWriteSidecars: (List<LibraryImage>) -> Unit = {},
+    /** brief X2: a metadata editor field's preferences changed */
+    val onMetadataPref: (String, MetaFieldPref) -> Unit = { _, _ -> },
+    /** brief X2: image information shows this photo: the app reads its details from the engine ([LighttableUi.details]) */
+    val onDetails: (LibraryImage) -> Unit = {},
 )
 
 private sealed interface LtSheet {
@@ -470,6 +516,10 @@ private sealed interface LtSheet {
     data class FolderRename(val path: String) : LtSheet
     /** brief P9l: import's "parameters…" */
     data object ImportParameters : LtSheet
+    /** brief X2: "move…" and "clear" of metadata ask first, as delete does; the metadata editor's preferences */
+    data class MoveConfirm(val keys: Set<String>) : LtSheet
+    data class ClearMetaConfirm(val keys: Set<String>) : LtSheet
+    data object MetadataPrefs : LtSheet
 }
 
 /** brief P9h: a folder of the tree by its path */
@@ -1545,7 +1595,7 @@ private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, w
 @Composable
 private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null,
                          onPresets: (() -> Unit)? = null, chip: String? = null, onHelp: (() -> Unit)? = null, helpOn: Boolean = false,
-                         onAdd: Pair<String, () -> Unit>? = null) {
+                         onAdd: Pair<String, () -> Unit>? = null, onSettings: (() -> Unit)? = null) {
     val c = DtTheme.colors
     // P10i (owner: "no visual distinction"): the header is a band of its own colour (`color.moduleHeader`), open or folded;
     // an open module has the accent bar at the left edge; the name stays the strongest text of the panel
@@ -1567,6 +1617,8 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
         onAdd?.let { (desc, run) -> DtIconButton(DtIcon.Add, desc, c.textMuted, run) }
         onReset?.let { DtIconButton(DtIcon.Reset, "reset $label", c.textMuted, it) }
         onPresets?.let { DtIconButton(DtIcon.More, "presets $label", c.textMuted, it) }
+        // brief X2: desktop's ☰ › preferences of a module (the metadata editor's fields)
+        onSettings?.let { DtIconButton(DtIcon.Settings, "preferences $label", c.textMuted, it) }
         onHelp?.let { DtIconButton(DtIcon.Info, "help $label", if (helpOn) c.textStrong else c.textMuted, it) }
         DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
     }
@@ -1580,12 +1632,13 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
  */
 @Composable
 private fun DrawerModule(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null, chip: String? = null,
-                         help: String? = null, onAdd: Pair<String, () -> Unit>? = null, content: @Composable ColumnScope.() -> Unit) {
+                         help: String? = null, onAdd: Pair<String, () -> Unit>? = null, onSettings: (() -> Unit)? = null,
+                         content: @Composable ColumnScope.() -> Unit) {
     val c = DtTheme.colors
     var helpOn by rememberSaveable(label) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().background(c.panel)) {
         ModuleHeader(label, open, onToggle, onReset, chip = chip,
-            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn, onAdd = onAdd)
+            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn, onAdd = onAdd, onSettings = onSettings)
         if (open) Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.moduleIndent, top = DtTheme.space.s1, bottom = DtTheme.space.s2)
             .semantics { contentDescription = "module $label content" }) {
             if (helpOn && help != null) PanelHelp(help)
@@ -1697,7 +1750,7 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
                             }
                         }
                     }
-                    LeftModule.INFO -> InfoModule(ui.info)
+                    LeftModule.INFO -> InfoModule(ui.info, ui, a)
                 }
             }
         }
@@ -1871,9 +1924,11 @@ private fun FolderRow(n: FolderNode, depth: Int, chosen: String, onMenu: (String
 }
 
 @Composable
-private fun InfoModule(img: LibraryImage?) {
+private fun InfoModule(img: LibraryImage?, ui: LighttableUi = LighttableUi(), a: LighttableActions = LighttableActions()) {
     if (img == null) { Line(stringResource(R.string.lt_tap_a_photo)); return }
-    for ((k, v) in infoRows(img)) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair)) {
+    // brief X2: the engine's fields of this photo (GPS, flash, exposure bias, timestamps…) are asked for once it is shown
+    LaunchedEffect(img.key, img.xmpMtime) { a.onDetails(img) }
+    for ((k, v) in infoRows(img, if (ui.detailsKey == img.key) ui.details else emptyMap())) Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.hair)) {
         DtText(k, DtTheme.type.label, DtTheme.colors.textMuted, Modifier.weight(0.4f))
         DtText(v ?: "-", DtTheme.type.label, DtTheme.colors.text, Modifier.weight(0.6f), maxLines = 6)
     }
@@ -1885,7 +1940,7 @@ object LplSendInfo {
 }
 
 /** P9f: desktop's image information fields of a photo: film roll, folders (the LPL place or NAS folder for LPL photos), paths, EXIF, dates, rating, labels, tags. */
-internal fun infoRows(img: LibraryImage): List<Pair<String, String?>> {
+internal fun infoRows(img: LibraryImage, details: Map<String, String?> = emptyMap()): List<Pair<String, String?>> {
     fun f(v: Double?, fmt: String) = v?.let { String.format(Locale.ROOT, fmt, it) }
     val exposure = img.exposureTime?.let { if (it < 1.0) "1/${Math.round(1.0 / it)}" else String.format(Locale.ROOT, "%.1f″", it) }
     val lpl = img.source is app.dtandroid.library.PhotoSourceKind.Lpl
@@ -1903,8 +1958,35 @@ internal fun infoRows(img: LibraryImage): List<Pair<String, String?>> {
         Dt10n.tr("exposure") to exposure, Dt10n.tr("focal length") to f(img.focalLength, "%.0f mm"), "ISO" to img.iso?.toString(),
         Dt10n.tr("width") to img.width?.toString(), Dt10n.tr("height") to img.height?.toString(), Dt10n.tr("rating") to rating, AppText.or(R.string.lt_info_labels, "color labels") to labels,
         Dt10n.tr("title") to img.title, Dt10n.tr("description") to img.description, Dt10n.tr("tags") to img.tags.joinToString(", ").ifEmpty { null },
-    ).filterNot { it.first == "LPL send" && it.second == null }
+    ).filterNot { it.first == "LPL send" && it.second == null }.let { withDetails(it, details) }
 }
+
+/**
+ * Brief X2: desktop's image information fields the engine gives ([DETAIL_KEYS], darktable's names as keys), each placed
+ * after the row desktop shows it after; without details (not read yet) the list is as before.
+ */
+private fun withDetails(rows: List<Pair<String, String?>>, details: Map<String, String?>): List<Pair<String, String?>> {
+    if (details.isEmpty()) return rows
+    val out = rows.toMutableList()
+    fun after(anchor: String, keys: List<String>) {
+        val add = keys.filter { details.containsKey(it) }.map { Dt10n.tr(it) to details[it] }
+        if (add.isEmpty()) return
+        val i = out.indexOfFirst { it.first == Dt10n.tr(anchor) }
+        if (i < 0) out.addAll(add) else out.addAll(i + 1, add)
+    }
+    after("filmroll", listOf("image id", "group id"))
+    after("full path", listOf("import timestamp", "change timestamp", "export timestamp", "print timestamp", "flags"))
+    after("exposure", listOf("exposure bias", "exposure program", "white balance", "flash", "metering mode"))
+    after("focal length", listOf("crop factor", "focus distance"))
+    after("height", listOf("latitude", "longitude", "elevation"))
+    after("description", listOf("creator", "publisher", "rights", "notes", "version name", "preserved filename"))
+    return out
+}
+
+/** Brief X2: the keys of [LighttableUi.details], darktable's names of the image information fields. */
+val DETAIL_KEYS = listOf("image id", "group id", "import timestamp", "change timestamp", "export timestamp", "print timestamp", "flags",
+    "exposure bias", "exposure program", "white balance", "flash", "metering mode", "crop factor", "focus distance",
+    "latitude", "longitude", "elevation", "creator", "publisher", "rights", "notes", "version name", "preserved filename")
 
 /**
  * Brief P8g item 3: the right panel in desktop's order: selected images, actions on selection (images | metadata), history
@@ -1927,7 +2009,8 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
             // brief P10b: neural restore only while AI is on
             if (m == RightModule.NEURAL && ui.neural == null) continue
             DrawerModule(Dt10n.tr(m.label), m in ui.rightModules, { a.onRightModule(m) },
-                help = if (m == RightModule.ACTIONS) stringResource(R.string.lt_actions_note) else null) {
+                help = if (m == RightModule.ACTIONS) stringResource(R.string.lt_actions_note) else null,
+                onSettings = if (m == RightModule.METADATA) ({ open(LtSheet.MetadataPrefs) }) else null) {
                 when (m) {
                     RightModule.SELECTED -> {
                         val all = ui.rows.map { it.key }
@@ -1948,10 +2031,19 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             DtTab(Dt10n.tr("metadata"), metadataTab, { metadataTab = true }, Modifier.weight(1f))
                         }
                         if (!metadataTab) {
+                            val keys = act.map { it.key }.toSet()
                             ButtonGrid(3, listOf(
                                 GridButton(Dt10n.tr("remove"), act.isNotEmpty()) { a.onRemove(act) },
                                 GridButton(stringResource(R.string.lt_delete_dots), act.isNotEmpty(), destructive = true) { confirmDelete(act) },
                                 GridButton(Dt10n.tr("duplicate"), act.isNotEmpty()) { a.onDuplicate(act) },
+                                // brief X2: desktop's rotation row (↺ ↻ and reset rotation) as a flip item in each photo's history
+                                GridButton(stringResource(R.string.x2_rotate_ccw), act.isNotEmpty(), description = "rotate ccw") { a.onRotate(act, 0) },
+                                GridButton(stringResource(R.string.x2_rotate_cw), act.isNotEmpty(), description = "rotate cw") { a.onRotate(act, 1) },
+                                GridButton(Dt10n.tr("reset rotation"), act.isNotEmpty()) { a.onRotate(act, 2) },
+                                GridButton(Dt10n.tr("copy..."), act.isNotEmpty()) { a.onCopyFiles(act) },
+                                GridButton(Dt10n.tr("move..."), act.isNotEmpty()) { open(LtSheet.MoveConfirm(keys)) },
+                                GridButton(Dt10n.tr("group"), act.size > 1) { a.onGroup(act) },
+                                GridButton(Dt10n.tr("ungroup"), act.isNotEmpty()) { a.onUngroup(act) },
                             ))
                         } else {
                             // brief P8d item 4: the acted-on photos' current values in the accent (mixed: outline), spread over the row
@@ -1967,6 +2059,7 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                                     Box(Modifier.size(DtTheme.sizes.icon).clip(CircleShape).background(c.label(n)))
                                 }
                             }
+                            MetadataActions(ui, a, act, open)
                         }
                     }
                     RightModule.HISTORY -> {
@@ -1977,6 +2070,9 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                             GridButton(stringResource(R.string.lt_selective_paste), ui.canPaste && act.isNotEmpty()) { a.onSelectivePaste(act) },
                             GridButton(AppText.t("compress history"), act.isNotEmpty()) { a.onCompressHistory(act) },
                             GridButton(stringResource(R.string.lt_discard_dots), act.isNotEmpty()) { open(LtSheet.Discard) },
+                            // brief X2: desktop's last two buttons of the module
+                            GridButton(Dt10n.tr("load sidecar file..."), act.isNotEmpty()) { a.onLoadSidecar(act) },
+                            GridButton(Dt10n.tr("write sidecar files"), act.isNotEmpty()) { a.onWriteSidecars(act) },
                         ))
                         // P10i: the paste mode is a setting: a row, not a button among the actions
                         Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
@@ -1995,10 +2091,11 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                     }
                     // brief P8d item 4: the fields inside the panel's inset, as every other row
                     RightModule.METADATA -> Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
-                        for (k in LighttableUi.METADATA_FIELDS) {
+                        // brief X2: only the fields the preferences show (header ⚙), version name and preserved filename included
+                        for (k in ui.visibleFields) {
                             val v = ui.metadata[k]
                             val shown = if (ui.metadata.containsKey(k) && v == null) "<leave unchanged>" else v.orEmpty()
-                            PanelChoice(Dt10n.tr(k), shown, act.isNotEmpty()) { open(LtSheet.Field(k)) }
+                            PanelChoice(fieldLabel(k), shown, act.isNotEmpty(), description = "field $k") { open(LtSheet.Field(k)) }
                         }
                     }
                     RightModule.TAGGING -> {
@@ -2027,7 +2124,8 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
 }
 
 /** Brief P8g item 3: a button of a module's grid. */
-private class GridButton(val label: String, val enabled: Boolean = true, val destructive: Boolean = false, val onClick: () -> Unit)
+private class GridButton(val label: String, val enabled: Boolean = true, val destructive: Boolean = false, val description: String? = null,
+                         val onClick: () -> Unit)
 
 /** Brief P8g item 3: buttons in [columns] equal columns, as desktop's lighttable modules lay them out. */
 @Composable
@@ -2035,7 +2133,8 @@ private fun ButtonGrid(columns: Int, buttons: List<GridButton>) {
     Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
         verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         for (row in buttons.chunked(columns)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-            for (b in row) DtTextButton(b.label, b.onClick, Modifier.weight(1f), enabled = b.enabled, compact = true, destructive = b.destructive)
+            for (b in row) DtTextButton(b.label, b.onClick, Modifier.weight(1f).then(b.description?.let { d -> Modifier.semantics { contentDescription = d } } ?: Modifier),
+                enabled = b.enabled, compact = true, destructive = b.destructive)
             repeat(columns - row.size) { Box(Modifier.weight(1f)) }
         }
     }
@@ -2045,6 +2144,37 @@ private fun ButtonGrid(columns: Int, buttons: List<GridButton>) {
 fun choiceOf(act: List<LibraryImage>, has: (LibraryImage) -> Boolean): ChoiceState {
     val n = act.count(has)
     return when { act.isEmpty() || n == 0 -> ChoiceState.OFF; n == act.size -> ChoiceState.ON; else -> ChoiceState.MIXED }
+}
+
+/**
+ * Brief X2: the rest of desktop's metadata tab under the rating and label rows: copy / paste / clear, the "what to copy"
+ * toggles (ratings, colors, tags, geo tags, metadata), the mode (merge / overwrite), refresh EXIF, monochrome / color.
+ * Clear asks first, as delete does.
+ */
+@Composable
+private fun MetadataActions(ui: LighttableUi, a: LighttableActions, act: List<LibraryImage>, open: (LtSheet) -> Unit) {
+    val w = ui.metaWhat
+    ButtonGrid(3, listOf(
+        GridButton(Dt10n.tr("copy"), act.size == 1, description = "copy metadata") { act.singleOrNull()?.let(a.onCopyMeta) },
+        GridButton(Dt10n.tr("paste"), ui.canPasteMeta && act.isNotEmpty() && w.any, description = "paste metadata") { a.onPasteMeta(act) },
+        GridButton(Dt10n.tr("clear"), act.isNotEmpty() && w.any, destructive = true, description = "clear metadata") {
+            open(LtSheet.ClearMetaConfirm(act.map { it.key }.toSet()))
+        },
+    ))
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) {
+        PanelToggle(Dt10n.tr("ratings"), w.ratings) { a.onMetaWhat(w.copy(ratings = !w.ratings)) }
+        PanelToggle(Dt10n.tr("colors"), w.colors) { a.onMetaWhat(w.copy(colors = !w.colors)) }
+        PanelToggle(Dt10n.tr("tags"), w.tags) { a.onMetaWhat(w.copy(tags = !w.tags)) }
+        PanelToggle(Dt10n.tr("geo tags"), w.geo) { a.onMetaWhat(w.copy(geo = !w.geo)) }
+        PanelToggle(Dt10n.tr("metadata"), w.metadata) { a.onMetaWhat(w.copy(metadata = !w.metadata)) }
+        val next = if (ui.metaMode == app.dtandroid.library.MetaMode.MERGE) app.dtandroid.library.MetaMode.OVERWRITE else app.dtandroid.library.MetaMode.MERGE
+        PanelChoice(Dt10n.tr("mode"), Dt10n.tr(ui.metaMode.key), description = "metadata mode") { a.onMetaMode(next) }
+    }
+    ButtonGrid(3, listOf(
+        GridButton(Dt10n.tr("refresh EXIF"), act.isNotEmpty()) { a.onRefreshExif(act) },
+        GridButton(Dt10n.tr("monochrome"), act.isNotEmpty()) { a.onMonochrome(act, true) },
+        GridButton(Dt10n.tr("color"), act.isNotEmpty()) { a.onMonochrome(act, false) },
+    ))
 }
 
 /** P12: the styles panel's view (list or grid) and the folders that are open, kept while the app runs. */
@@ -2280,7 +2410,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
         }
         is LtSheet.Quick -> ui.rows.firstOrNull { it.key == s.key }?.let { QuickSheet(it, ui, a, open, close) }
         is LtSheet.Info -> Sheet(Dt10n.tr("image information"), close, maxW) {
-            Column(Modifier.fillMaxWidth().semantics { contentDescription = "image information" }) { InfoModule(ui.rows.firstOrNull { it.key == s.key }) }
+            Column(Modifier.fillMaxWidth().semantics { contentDescription = "image information" }) { InfoModule(ui.rows.firstOrNull { it.key == s.key }, ui, a) }
         }
         // brief P8i item 2: the ⋮ of the "n selected" header while a long press selects
         // brief P8j item 4: the action bar's "more"
@@ -2304,6 +2434,13 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             SheetItem(Dt10n.tr("duplicate"), chosen.isNotEmpty()) { a.onDuplicate(chosen); close() }
             SheetItem(Dt10n.tr("paste history"), ui.canPaste && chosen.isNotEmpty()) { a.onPaste(chosen); close() }
             SheetItem(stringResource(R.string.lt_export_dots), chosen.isNotEmpty()) { a.onExport(chosen); close() }
+            // brief X2: the new actions on selection, as the selection bar can hold them
+            SheetItem(stringResource(R.string.x2_rotate_ccw), chosen.isNotEmpty()) { a.onRotate(chosen, 0); close() }
+            SheetItem(stringResource(R.string.x2_rotate_cw), chosen.isNotEmpty()) { a.onRotate(chosen, 1); close() }
+            SheetItem(Dt10n.tr("copy..."), chosen.isNotEmpty()) { a.onCopyFiles(chosen); close() }
+            SheetItem(Dt10n.tr("move..."), chosen.isNotEmpty()) { open(LtSheet.MoveConfirm(chosen.map { it.key }.toSet())) }
+            SheetItem(Dt10n.tr("group"), chosen.size > 1) { a.onGroup(chosen); close() }
+            SheetItem(stringResource(R.string.x2_paste_metadata), ui.canPasteMeta && ui.metaWhat.any && chosen.isNotEmpty()) { a.onPasteMeta(chosen); close() }
         }
         LtSheet.Confirm -> Sheet(stringResource(R.string.lt_delete_n_q, pendingDelete.size), close, maxW) {
             // brief P8i item 4: the folders' files are deleted (File.delete: no MediaStore entry, so no Android trash), no undo
@@ -2387,7 +2524,36 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
                 }
             }
         }
-        is LtSheet.Field -> TextEntrySheet(s.name, if (ui.metadata.containsKey(s.name) && ui.metadata[s.name] == null) "<leave unchanged>" else s.name,
+        // brief X2: move takes the files away from where they are (a copy, then the originals removed): asked first
+        is LtSheet.MoveConfirm -> {
+            val list = ui.rows.filter { it.key in s.keys }
+            Sheet(pluralStringResource(R.plurals.x2_move_q, list.size, list.size), close, maxW) {
+                Note(stringResource(R.string.x2_move_note))
+                SheetItem(Dt10n.tr("move..."), list.isNotEmpty(), destructive = true) { a.onMoveFiles(list); close() }
+                SheetItem(stringResource(R.string.lt_cancel), true) { close() }
+            }
+        }
+        is LtSheet.ClearMetaConfirm -> {
+            val list = ui.rows.filter { it.key in s.keys }
+            Sheet(pluralStringResource(R.plurals.x2_clear_meta_q, list.size, list.size), close, maxW) {
+                Note(stringResource(R.string.x2_clear_meta_note, metaWhatWords(ui.metaWhat)))
+                SheetItem(Dt10n.tr("clear"), list.isNotEmpty(), destructive = true) { a.onClearMeta(list); close() }
+                SheetItem(stringResource(R.string.lt_cancel), true) { close() }
+            }
+        }
+        // brief X2: desktop's metadata editor ☰ › preferences: per field visible and private (private: left out of exports)
+        LtSheet.MetadataPrefs -> Sheet(stringResource(R.string.x2_metadata_prefs), close, maxW) {
+            Note(stringResource(R.string.x2_metadata_prefs_note))
+            for (k in LighttableUi.METADATA_FIELDS) {
+                val p = ui.metadataPrefs[k] ?: MetaFieldPref()
+                SheetSection(fieldLabel(k))
+                Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page).semantics { contentDescription = "preferences $k" }) {
+                    PanelToggle(Dt10n.tr("visible"), p.visible) { a.onMetadataPref(k, p.copy(visible = !p.visible)) }
+                    PanelToggle(Dt10n.tr("private"), p.private) { a.onMetadataPref(k, p.copy(private = !p.private)) }
+                }
+            }
+        }
+        is LtSheet.Field -> TextEntrySheet(fieldLabel(s.name), if (ui.metadata.containsKey(s.name) && ui.metadata[s.name] == null) "<leave unchanged>" else s.name,
             ui.metadata[s.name].orEmpty(), number = false, onClose = close) { t -> a.onMetadata(ui.actOn, s.name, t); close(); null }
     }
 }
@@ -2683,6 +2849,12 @@ internal fun app.dtandroid.darkroom.SelectionAction.icon(): DtIcon = when (this)
     app.dtandroid.darkroom.SelectionAction.DUPLICATE -> DtIcon.Duplicate
     app.dtandroid.darkroom.SelectionAction.PASTE -> DtIcon.Paste
     app.dtandroid.darkroom.SelectionAction.EXPORT -> DtIcon.Export
+    app.dtandroid.darkroom.SelectionAction.ROTATE_CCW -> DtIcon.RotateLeft
+    app.dtandroid.darkroom.SelectionAction.ROTATE_CW -> DtIcon.RotateRight
+    app.dtandroid.darkroom.SelectionAction.COPY_FILES -> DtIcon.Copy
+    app.dtandroid.darkroom.SelectionAction.MOVE_FILES -> DtIcon.Folder
+    app.dtandroid.darkroom.SelectionAction.GROUP -> DtIcon.Link
+    app.dtandroid.darkroom.SelectionAction.PASTE_META -> DtIcon.Tag
 }
 
 /** the action's name, as the "more" sheet says it */
@@ -2701,6 +2873,12 @@ internal fun app.dtandroid.darkroom.SelectionAction.text(): String = when (this)
     app.dtandroid.darkroom.SelectionAction.DUPLICATE -> Dt10n.tr("duplicate")
     app.dtandroid.darkroom.SelectionAction.PASTE -> Dt10n.tr("paste history")
     app.dtandroid.darkroom.SelectionAction.EXPORT -> stringResource(R.string.lt_export_dots)
+    app.dtandroid.darkroom.SelectionAction.ROTATE_CCW -> stringResource(R.string.x2_rotate_ccw)
+    app.dtandroid.darkroom.SelectionAction.ROTATE_CW -> stringResource(R.string.x2_rotate_cw)
+    app.dtandroid.darkroom.SelectionAction.COPY_FILES -> Dt10n.tr("copy...")
+    app.dtandroid.darkroom.SelectionAction.MOVE_FILES -> Dt10n.tr("move...")
+    app.dtandroid.darkroom.SelectionAction.GROUP -> Dt10n.tr("group")
+    app.dtandroid.darkroom.SelectionAction.PASTE_META -> stringResource(R.string.x2_paste_metadata)
 }
 
 /** the bar button's description (the ones from before P11g kept, the tests and talkback know them) */
@@ -2722,6 +2900,8 @@ private fun selectionEnabled(act: app.dtandroid.darkroom.SelectionAction, ui: Li
         app.dtandroid.darkroom.SelectionAction.INVERT -> ui.rows.isNotEmpty()
         app.dtandroid.darkroom.SelectionAction.INFO, app.dtandroid.darkroom.SelectionAction.OPEN -> n == 1
         app.dtandroid.darkroom.SelectionAction.PASTE -> ui.canPaste && n > 0
+        app.dtandroid.darkroom.SelectionAction.GROUP -> n > 1
+        app.dtandroid.darkroom.SelectionAction.PASTE_META -> ui.canPasteMeta && ui.metaWhat.any && n > 0
         else -> n > 0
     }
 }
@@ -2748,5 +2928,11 @@ private fun runSelection(act: app.dtandroid.darkroom.SelectionAction, ui: Lightt
         app.dtandroid.darkroom.SelectionAction.DUPLICATE -> a.onDuplicate(chosen)
         app.dtandroid.darkroom.SelectionAction.PASTE -> a.onPaste(chosen)
         app.dtandroid.darkroom.SelectionAction.EXPORT -> a.onExport(chosen)
+        app.dtandroid.darkroom.SelectionAction.ROTATE_CCW -> a.onRotate(chosen, 0)
+        app.dtandroid.darkroom.SelectionAction.ROTATE_CW -> a.onRotate(chosen, 1)
+        app.dtandroid.darkroom.SelectionAction.COPY_FILES -> a.onCopyFiles(chosen)
+        app.dtandroid.darkroom.SelectionAction.MOVE_FILES -> open(LtSheet.MoveConfirm(chosen.map { it.key }.toSet()))
+        app.dtandroid.darkroom.SelectionAction.GROUP -> a.onGroup(chosen)
+        app.dtandroid.darkroom.SelectionAction.PASTE_META -> a.onPasteMeta(chosen)
     }
 }

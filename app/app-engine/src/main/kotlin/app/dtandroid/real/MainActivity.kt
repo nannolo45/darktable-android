@@ -114,6 +114,51 @@ class MainActivity : ComponentActivity() {
         pickNewPath.launch(null)
     }
 
+    /**
+     * Brief X2: desktop's "copy…" and "move…" of the lighttable: Android's folder picker for the destination (read and
+     * written in place, so all files access is needed), then [AppLibrary.transfer].
+     */
+    private var transferring: Pair<List<app.dtandroid.library.LibraryImage>, Boolean>? = null
+    private val pickTransferFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val (list, move) = transferring ?: return@registerForActivityResult
+        transferring = null
+        if (uri == null) return@registerForActivityResult
+        val path = treePath(uri)
+        if (path == null || !java.io.File(path).isDirectory) { vm.libraryNote(AppText.get(R.string.x2_pick_folder_unreadable)); return@registerForActivityResult }
+        AppEngine.scope.launch { AppLibrary.transfer(list, java.io.File(path), move) }
+    }
+
+    fun copyMove(list: List<app.dtandroid.library.LibraryImage>, move: Boolean) {
+        if (list.isEmpty()) return
+        if (!AppLibrary.allFilesAccess()) { askAllFilesAccess(); return }
+        transferring = list to move
+        pickTransferFolder.launch(null)
+    }
+
+    /**
+     * Brief X2: desktop's "load sidecar file…": Android's file picker for the .xmp (copied into the app's cache first),
+     * then [AppLibrary.loadSidecar] on the photos.
+     */
+    private var loadingSidecar: List<app.dtandroid.library.LibraryImage>? = null
+    private val pickSidecar = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val list = loadingSidecar ?: return@registerForActivityResult
+        loadingSidecar = null
+        if (uri == null) return@registerForActivityResult
+        AppEngine.scope.launch {
+            val file = withContext(Dispatchers.IO) {
+                readPicked(uri)?.let { (_, bytes) -> java.io.File(cacheDir, "picked-sidecar.xmp").apply { writeBytes(bytes) } }
+            }
+            if (file == null) vm.libraryNote(AppText.get(R.string.x2_sidecar_unreadable))
+            else AppLibrary.loadSidecar(list, file)
+        }
+    }
+
+    fun loadSidecar(list: List<app.dtandroid.library.LibraryImage>) {
+        if (list.isEmpty()) return
+        loadingSidecar = list
+        pickSidecar.launch(arrayOf("*/*"))
+    }
+
     fun addFolder() {
         if (!AppLibrary.allFilesAccess()) { askAllFilesAccess(); return }
         pickFolder.launch(null)
@@ -298,7 +343,8 @@ class MainActivity : ComponentActivity() {
                     ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
                     // brief P8a-2: the lighttable (direction B)
                     screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) }, onUpdateFolderPath = { updateFolderPath(it) },
-                        onImportStyles = { importStyles.launch(arrayOf("*/*")) }, onOpenInLpl = { address -> openInLpl(address) })
+                        onImportStyles = { importStyles.launch(arrayOf("*/*")) }, onOpenInLpl = { address -> openInLpl(address) },
+                        onCopyMove = { list, move -> copyMove(list, move) }, onLoadSidecar = { list -> loadSidecar(list) })
                     screen == Screen.FIRST_RUN -> FirstRunPage(vm, onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
