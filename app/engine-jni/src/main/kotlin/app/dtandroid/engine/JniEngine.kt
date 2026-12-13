@@ -2,6 +2,9 @@
 package app.dtandroid.engine
 
 import app.dtandroid.engine.api.DarktableEngine
+import app.dtandroid.engine.api.PresetChanges
+import app.dtandroid.engine.api.StyleChanges
+import app.dtandroid.engine.api.StyleExport
 import app.dtandroid.engine.api.EngineError
 import app.dtandroid.engine.api.EngineException
 import app.dtandroid.engine.api.EngineMemory
@@ -590,6 +593,18 @@ class JniEngine private constructor() : DarktableEngine {
 
     override suspend fun styleCreate(name: String, description: String, items: List<Int>?, overwrite: Boolean, moduleOrder: Boolean) = onEngine {
         p1b(NativeBridge.STYLE_CREATE, name, description, items?.let { jsonArrayOf(it) }, n1 = if (moduleOrder) 1 else 0, n2 = if (overwrite) 1 else 0); Unit
+    }
+
+    override suspend fun stylesExport(names: List<String>, dir: String, overwrite: Boolean): StyleExport = onEngine {
+        StyleExport.fromJson(p1b(NativeBridge.STYLES_EXPORT, jsonArrayOf(names), dir, n2 = if (overwrite) 1 else 0))
+    }
+
+    override suspend fun styleUpdate(name: String, changes: StyleChanges) = onEngine {
+        p1b(NativeBridge.STYLE_UPDATE, name, changes.toJson().toString()); Unit
+    }
+
+    override suspend fun presetUpdate(op: String, name: String, changes: PresetChanges) = onEngine {
+        p1b(NativeBridge.PRESET_UPDATE, op, name, changes.toJson().toString()); Unit
     }
 
     override suspend fun instanceMoveTo(op: String, priority: Int, destOp: String, destPriority: Int) = onEngine {

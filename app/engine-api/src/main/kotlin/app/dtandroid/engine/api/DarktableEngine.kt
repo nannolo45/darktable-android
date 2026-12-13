@@ -288,6 +288,9 @@ interface DarktableEngine {
     /** Write <dir>/<name>.dtpreset; returns its path. */
     suspend fun presetExport(op: String, name: String, dir: String): String
 
+    /** Brief X5: desktop's edit preset dialog on every version of a user preset (built-in: ARG; none: NOT_FOUND). */
+    suspend fun presetUpdate(op: String, name: String, changes: PresetChanges)
+
     suspend fun styles(): List<Style>
 
     /** Apply a style to the open image ([mode] null = desktop's preference). A style with an item the engine cannot use: ARG, nothing changes. */
@@ -303,6 +306,12 @@ interface DarktableEngine {
      */
     suspend fun styleCreate(name: String, description: String = "", items: List<Int>? = null, overwrite: Boolean = false,
                             moduleOrder: Boolean = true)
+
+    /** Brief X5: write <dir>/<name>.dtstyle per style with darktable's writer; an existing file is kept unless [overwrite]. */
+    suspend fun stylesExport(names: List<String>, dir: String, overwrite: Boolean = true): StyleExport
+
+    /** Brief X5: desktop's style edit dialog (rename, description, items kept, module order, duplicate). */
+    suspend fun styleUpdate(name: String, changes: StyleChanges)
 
     // R11 (brief P3l, PLAN.md 4.5): styles and presets shared through LightPhotoLibrary. Bodies as 4.5 defines them.
 

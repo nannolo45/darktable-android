@@ -921,6 +921,9 @@ Java_app_dtandroid_engine_NativeBridge_historySealCode(JNIEnv *env, jclass cls)
 #define DTJ_SHARED_DELETE 20
 #define DTJ_INSTANCE_MOVE_TO 21      /* desktop's drag and drop of modules */
 #define DTJ_INSTANCE_MOVE_TARGETS 22
+#define DTJ_STYLES_EXPORT 23         /* brief X5 */
+#define DTJ_STYLE_UPDATE 24
+#define DTJ_PRESET_UPDATE 25
 
 JNIEXPORT jstring JNICALL
 Java_app_dtandroid_engine_NativeBridge_p1b(JNIEnv *env, jclass cls, jint what, jstring js1, jstring js2,
@@ -954,6 +957,9 @@ Java_app_dtandroid_engine_NativeBridge_p1b(JNIEnv *env, jclass cls, jint what, j
     case DTJ_SHARED_DELETE: r = dtb_shared_delete(a.s, b.s, n1, c.s); break;
     case DTJ_INSTANCE_MOVE_TO: r = dtb_instance_move_to(a.s, n1, b.s, n2); break;
     case DTJ_INSTANCE_MOVE_TARGETS: r = dtb_instance_move_targets(a.s, n1, &s); break;
+    case DTJ_STYLES_EXPORT: r = dtb_styles_export(a.s, b.s, n2, &s); break;
+    case DTJ_STYLE_UPDATE: r = dtb_style_update(a.s, b.s); break;
+    case DTJ_PRESET_UPDATE: r = dtb_preset_update(a.s, b.s, c.s); break;
     default: break;
   }
   _str_free(&a); _str_free(&b); _str_free(&c);
