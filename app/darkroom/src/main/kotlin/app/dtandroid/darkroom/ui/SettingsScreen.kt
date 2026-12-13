@@ -34,6 +34,7 @@ import app.dtandroid.darkroom.AppLanguage
 import app.dtandroid.darkroom.AppPrefs
 import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.ExportSettings
+import app.dtandroid.darkroom.ExportChoices
 import app.dtandroid.darkroom.ExportSize
 import app.dtandroid.darkroom.ProvideAppText
 import app.dtandroid.darkroom.text
@@ -490,13 +491,23 @@ private fun ExportGroup(set: ExportSettings, a: SettingsActions, choose: (Settin
         if (set.lossy) DtSectionBody {
             Box(Modifier.padding(horizontal = DtTheme.space.s3)) { QualitySlider(set.quality, true) { q -> a.onExport { it.withQuality(q) } } }
         }
+        // X1: the quick sizes here; pixels, percent and print size are set on the export screen (shown here as they are)
         val sizes = ExportSize.entries
-        ChoiceRow(stringResource(R.string.settings_set_size), set.size.text(), sizes.map { it.text() }, sizes.indexOf(set.size), choose) { i ->
-            a.onExport { it.copy(size = sizes[i]) }
+        ChoiceRow(stringResource(R.string.settings_set_size), set.size?.text() ?: set.sizeLabel, sizes.map { it.text() }, set.size?.let { sizes.indexOf(it) } ?: -1, choose) { i ->
+            a.onExport { it.withSize(sizes[i]) }
         }
-        val profiles = listOf(ExportProfile.IMAGE, ExportProfile.SRGB, ExportProfile.ADOBERGB, ExportProfile.DISPLAYP3)
+        DtSwitchRow(stringResource(R.string.x1_allow_upscaling), set.upscale, { a.onExport { it.copy(upscale = !it.upscale) } })
+        val profiles = ExportChoices.PROFILES
         ChoiceRow(stringResource(R.string.settings_profile), profileText(set.profile), profiles.map { profileText(it) }, profiles.indexOf(set.profile), choose) { i ->
             a.onExport { it.copy(profile = profiles[i]) }
+        }
+        val intents = app.dtandroid.engine.api.ExportIntent.entries
+        ChoiceRow(stringResource(R.string.x1_intent), ExportChoices.intentLabel(set.intent), intents.map { ExportChoices.intentLabel(it) }, intents.indexOf(set.intent), choose) { i ->
+            a.onExport { it.copy(intent = intents[i]) }
+        }
+        val conflicts = app.dtandroid.darkroom.ExportConflict.entries
+        ChoiceRow(stringResource(R.string.x1_on_conflict), set.onConflict.label, conflicts.map { it.label }, conflicts.indexOf(set.onConflict), choose) { i ->
+            a.onExport { it.copy(onConflict = conflicts[i]) }
         }
     }
 }
@@ -570,10 +581,7 @@ fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandr
 }
 
 /** the export profile's words (brief P9m; darktable's own "image settings" is translated, the colour spaces are names) */
-private fun profileText(p: ExportProfile): String = when (p) {
-    ExportProfile.IMAGE -> AppText.get(R.string.profile_image)
-    else -> ExportSettings.profileLabel(p)
-}
+private fun profileText(p: ExportProfile): String = ExportChoices.profileLabel(p)
 
 /** Brief P9m: the phone's language, English or Italiano, the chosen one in the accent (as the theme's choice). */
 @Composable
@@ -703,7 +711,8 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     val ex = SettingsCategory.EXPORT
     val e = s(R.string.group_export)
     for (id in listOf(R.string.settings_target_storage, R.string.settings_file_format, R.string.settings_bit_depth,
-                      R.string.settings_set_size, R.string.settings_profile)) add(s(id), e, ex)
+                      R.string.settings_set_size, R.string.settings_profile, R.string.x1_allow_upscaling, R.string.x1_intent,
+                      R.string.x1_on_conflict)) add(s(id), e, ex)
     add(s(R.string.settings_quality), e, ex, keywords = "jpeg")
 
     val con = SettingsCategory.CONNECT

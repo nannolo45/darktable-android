@@ -55,7 +55,7 @@ class P8aSettingsTest {
     fun exportDefaultsRoundTrip() {
         val f = File(tmp.root, "settings/export-defaults.json")
         assertNull(ExportDefaults.load(f))
-        val s = ExportSettings().withFormat(ExportFormat.TIFF).copy(bitDepth = 16, size = ExportSize.E2048, profile = ExportProfile.ADOBERGB,
+        val s = ExportSettings().withFormat(ExportFormat.TIFF).withSize(ExportSize.E2048).copy(bitDepth = 16, profile = ExportProfile.ADOBERGB,
             target = ExportTarget.SHARE, highQuality = true).withQuality(80)
         ExportDefaults.store(f, s)
         assertEquals(s, ExportDefaults.load(f))

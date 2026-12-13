@@ -6,6 +6,7 @@
 
 #include "common/colorspaces.h"
 #include "common/exif.h"
+#include "common/styles.h"
 #include "control/conf.h"
 #include "imageio/imageio_common.h"
 #include "imageio/imageio_module.h"
@@ -87,6 +88,16 @@ static void _conf_set_int(GList **saved, const char *key, const int v)
   dt_conf_set_int(key, v);
 }
 
+/* a bool key: darktable reads "TRUE"/"FALSE" (dt_conf_get_bool), not numbers */
+static void _conf_set_bool(GList **saved, const char *key, const gboolean v)
+{
+  _conf_saved_t *s = g_new0(_conf_saved_t, 1);
+  s->key = g_strdup(key);
+  s->value = dt_conf_key_exists(key) ? dt_conf_get_string(key) : NULL;
+  *saved = g_list_prepend(*saved, s);
+  dt_conf_set_bool(key, v);
+}
+
 static void _conf_restore(GList *saved)
 {
   for(GList *l = saved; l; l = g_list_next(l))
@@ -125,6 +136,21 @@ static int _opt_int(JsonObject *o, const char *k, const int def, int *err)
     return def;
   }
   return (int)json_node_get_int(n);
+}
+
+/* X1: a number (integer or not), e.g. the scale factor */
+static double _opt_double(JsonObject *o, const char *k, const double def, int *err)
+{
+  if(!o || !json_object_has_member(o, k)) return def;
+  JsonNode *n = json_object_get_member(o, k);
+  if(JSON_NODE_TYPE(n) == JSON_NODE_VALUE && json_node_get_value_type(n) == G_TYPE_INT64)
+    return (double)json_node_get_int(n);
+  if(JSON_NODE_TYPE(n) != JSON_NODE_VALUE || json_node_get_value_type(n) != G_TYPE_DOUBLE)
+  {
+    *err = dtb__err(DTB_E_TYPE, "export option %s must be a number", k);
+    return def;
+  }
+  return json_node_get_double(n);
 }
 
 static const char *_opt_str(JsonObject *o, const char *k, const char *def, int *err)
@@ -251,7 +277,12 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
     }
     o = json_node_get_object(root);
     static const char *known[] = { "format", "quality", "bit_depth", "max_width", "max_height",
-                                   "upscale", "high_quality", "profile", NULL };
+                                   "upscale", "high_quality", "profile",
+                                   // X1 (export parity)
+                                   "scale", "dpi", "intent", "style", "style_append", "metadata_flags",
+                                   "jpeg_subsample", "png_compression", "tiff_compression",
+                                   "tiff_compression_level", "tiff_grayscale", "webp_lossless", "webp_hint",
+                                   NULL };
     GList *members = json_object_get_members(o);
     for(GList *k = members; k; k = g_list_next(k))
     {
@@ -277,7 +308,43 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
   const gboolean upscale = _opt_bool(o, "upscale", FALSE, &err);
   const gboolean hq = _opt_bool(o, "high_quality", TRUE, &err);
   const char *profile = _opt_str(o, "profile", "image", &err);
+  // X1: the rest of desktop's export module (libs/export.c, imageio/format/<name>.c); -1 = not given
+  const gboolean is_scaling = o && json_object_has_member(o, "scale");
+  const double scale = _opt_double(o, "scale", 1.0, &err);
+  const int dpi = _opt_int(o, "dpi", -1, &err);
+  const char *intent_s = _opt_str(o, "intent", "image", &err);
+  const char *style = _opt_str(o, "style", "", &err);
+  const gboolean style_append = _opt_bool(o, "style_append", FALSE, &err);
+  const int meta_flags = _opt_int(o, "metadata_flags", -1, &err);
+  const int jpeg_sub = _opt_int(o, "jpeg_subsample", -1, &err);
+  const int png_comp = _opt_int(o, "png_compression", -1, &err);
+  const int tiff_comp = _opt_int(o, "tiff_compression", -1, &err);
+  const int tiff_level = _opt_int(o, "tiff_compression_level", -1, &err);
+  const int tiff_gray = o && json_object_has_member(o, "tiff_grayscale") ? _opt_bool(o, "tiff_grayscale", FALSE, &err) : -1;
+  const int webp_lossless = o && json_object_has_member(o, "webp_lossless") ? _opt_bool(o, "webp_lossless", FALSE, &err) : -1;
+  const int webp_hint = _opt_int(o, "webp_hint", -1, &err);
   if(!err && (max_w < 0 || max_h < 0)) err = dtb__err(DTB_E_RANGE, "max_width and max_height must be >= 0");
+  if(!err && is_scaling && !(scale > 0.0 && scale <= 100.0)) err = dtb__err(DTB_E_RANGE, "scale %g outside (0, 100]", scale);
+  if(!err && dpi != -1 && (dpi < 1 || dpi > 9600)) err = dtb__err(DTB_E_RANGE, "dpi %d outside 1..9600", dpi);
+  if(!err && jpeg_sub != -1 && (jpeg_sub < 0 || jpeg_sub > 4)) err = dtb__err(DTB_E_RANGE, "jpeg_subsample %d outside 0..4", jpeg_sub);
+  if(!err && png_comp != -1 && (png_comp < 0 || png_comp > 9)) err = dtb__err(DTB_E_RANGE, "png_compression %d outside 0..9", png_comp);
+  if(!err && tiff_comp != -1 && (tiff_comp < 0 || tiff_comp > 2)) err = dtb__err(DTB_E_RANGE, "tiff_compression %d outside 0..2", tiff_comp);
+  if(!err && tiff_level != -1 && (tiff_level < 1 || tiff_level > 9)) err = dtb__err(DTB_E_RANGE, "tiff_compression_level %d outside 1..9", tiff_level);
+  if(!err && webp_hint != -1 && (webp_hint < 0 || webp_hint > 3)) err = dtb__err(DTB_E_RANGE, "webp_hint %d outside 0..3", webp_hint);
+  if(!err && meta_flags != -1 && meta_flags < 0) err = dtb__err(DTB_E_RANGE, "metadata_flags must be >= 0");
+  if(!err && style[0] && strlen(style) >= sizeof(((dt_imageio_module_data_t *)0)->style))
+    err = dtb__err(DTB_E_RANGE, "style name too long");
+  if(!err && style[0] && !dt_styles_exists(style)) err = dtb__err(DTB_E_ARG, "no style named '%s'", style);
+  dt_iop_color_intent_t intent = DT_INTENT_LAST;  // the history's own intent (desktop's "image settings")
+  if(!err)
+  {
+    if(!strcmp(intent_s, "image")) intent = DT_INTENT_LAST;
+    else if(!strcmp(intent_s, "perceptual")) intent = DT_INTENT_PERCEPTUAL;
+    else if(!strcmp(intent_s, "relative")) intent = DT_INTENT_RELATIVE_COLORIMETRIC;
+    else if(!strcmp(intent_s, "saturation")) intent = DT_INTENT_SATURATION;
+    else if(!strcmp(intent_s, "absolute")) intent = DT_INTENT_ABSOLUTE_COLORIMETRIC;
+    else err = dtb__err(DTB_E_ARG, "unknown intent '%s'", intent_s);
+  }
 
   // the format module and what it accepts (imageio/format/<name>.c)
   const char *fmt_name = NULL;
@@ -302,6 +369,15 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
     else if(!strcmp(profile, "srgb")) icc = DT_COLORSPACE_SRGB;
     else if(!strcmp(profile, "adobergb")) icc = DT_COLORSPACE_ADOBERGB;
     else if(!strcmp(profile, "displayp3")) icc = DT_COLORSPACE_DISPLAY_P3;
+    // X1: the rest of desktop's built-in export profiles (common/colorspaces.c, out_pos > -1); BRG is for testing only
+    else if(!strcmp(profile, "linrec709")) icc = DT_COLORSPACE_LIN_REC709;
+    else if(!strcmp(profile, "rec709")) icc = DT_COLORSPACE_REC709;
+    else if(!strcmp(profile, "linrec2020")) icc = DT_COLORSPACE_LIN_REC2020;
+    else if(!strcmp(profile, "pqrec2020")) icc = DT_COLORSPACE_PQ_REC2020;
+    else if(!strcmp(profile, "hlgrec2020")) icc = DT_COLORSPACE_HLG_REC2020;
+    else if(!strcmp(profile, "pqp3")) icc = DT_COLORSPACE_PQ_P3;
+    else if(!strcmp(profile, "hlgp3")) icc = DT_COLORSPACE_HLG_P3;
+    else if(!strcmp(profile, "linprophoto")) icc = DT_COLORSPACE_PROPHOTO_RGB;
     else err = dtb__err(DTB_E_ARG, "unknown profile '%s'", profile);
   }
   dt_imageio_module_format_t *format = err ? NULL : dt_imageio_get_format_by_name(fmt_name);
@@ -313,30 +389,55 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
     return err;
   }
 
+  // the strings of the options belong to root, which goes before the export
+  gchar *style_copy = g_strdup(style);
   GList *saved = NULL;
   if(!strcmp(fmt_name, "jpeg"))
+  {
     _conf_set_int(&saved, "plugins/imageio/format/jpeg/quality", quality);
+    // read by write_image itself (jpeg.c), so it stays set until the export is done; 0 = auto
+    _conf_set_int(&saved, "plugins/imageio/format/jpeg/subsample", jpeg_sub != -1 ? jpeg_sub : 0);
+  }
   else if(!strcmp(fmt_name, "webp"))
   {
     _conf_set_int(&saved, "plugins/imageio/format/webp/quality", quality);
-    _conf_set_int(&saved, "plugins/imageio/format/webp/comp_type", 0);  // lossy, as quality implies
+    _conf_set_int(&saved, "plugins/imageio/format/webp/comp_type", webp_lossless == 1 ? 1 : 0);
+    _conf_set_int(&saved, "plugins/imageio/format/webp/hint", webp_hint != -1 ? webp_hint : 0);
   }
   else if(!strcmp(fmt_name, "png"))
+  {
     _conf_set_int(&saved, "plugins/imageio/format/png/bpp", bpp);
+    _conf_set_int(&saved, "plugins/imageio/format/png/compression", png_comp != -1 ? png_comp : 5);
+  }
   else if(!strcmp(fmt_name, "tiff"))
+  {
     _conf_set_int(&saved, "plugins/imageio/format/tiff/bpp", bpp);
+    // darktableconfig.xml.in defaults: deflate with predictor, level 6, B&W as grayscale off
+    _conf_set_int(&saved, "plugins/imageio/format/tiff/compress", tiff_comp != -1 ? tiff_comp : 2);
+    _conf_set_int(&saved, "plugins/imageio/format/tiff/compresslevel", tiff_level != -1 ? tiff_level : 6);
+    _conf_set_bool(&saved, "plugins/imageio/format/tiff/shortfile", tiff_gray == 1);
+  }
+  // desktop's "set size: in cm / in inch" sets the file's resolution to its dpi (libs/export.c); the
+  // jpeg and tiff writers read it while writing
+  if(dpi != -1) _conf_set_int(&saved, "metadata/resolution", dpi);
   dt_imageio_module_data_t *fdata = format->get_params(format);
-  _conf_restore(saved);
   if(root) json_node_unref(root);
-  if(!fdata) return dtb__err(DTB_E_ENGINE, "%s get_params failed", fmt_name);
+  if(!fdata)
+  {
+    _conf_restore(saved);
+    g_free(style_copy);
+    return dtb__err(DTB_E_ENGINE, "%s get_params failed", fmt_name);
+  }
   fdata->max_width = max_w;
   fdata->max_height = max_h;
-  fdata->style[0] = '\0';
-  fdata->style_append = 1;
+  g_strlcpy(fdata->style, style_copy, sizeof(fdata->style));
+  fdata->style_append = style_append;
 
   // the export reads the history from the library, as darktable-cli's does
   dt_dev_write_history(&dtb_S.dev);
-  dt_export_metadata_t metadata = { .flags = dt_lib_export_metadata_default_flags(),
+  g_free(style_copy);
+  dt_export_metadata_t metadata = { .flags = meta_flags != -1 ? (uint32_t)meta_flags
+                                                              : dt_lib_export_metadata_default_flags(),
                                     .list = NULL };
   // a temporary name next to path, keeping its extension last
   gchar *dir = g_path_get_dirname(path), *base = g_path_get_basename(path);
@@ -358,11 +459,12 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
   _ex_emit(DTB_EXPORT_PREPARING, 0.0);
   dtb__speed_render_begin();  // brief P4b: exports count as renders (GPU, fallback)
   const gboolean failed = dt_imageio_export(dtb_S.imgid, tmp, &wrapped, fdata,
-                                            hq, upscale, FALSE, 1.0, TRUE, FALSE,
-                                            icc, NULL, DT_INTENT_LAST,
+                                            hq, upscale, is_scaling, is_scaling ? scale : 1.0, TRUE, FALSE,
+                                            icc, NULL, intent,
                                             NULL, NULL, 1, 1, &metadata);
   dtb__speed_render_end();
   format->free_params(format, fdata);
+  _conf_restore(saved);  // after the export: some writers read their keys while writing
   const gboolean cancelled = g_atomic_int_get(&g_ex_cancel) != 0;
   g_ex.active = FALSE;
   g_atomic_int_set(&g_ex_cancel, 0);

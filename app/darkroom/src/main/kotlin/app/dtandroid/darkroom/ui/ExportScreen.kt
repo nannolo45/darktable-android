@@ -42,6 +42,14 @@ import app.dtandroid.darkroom.ExportNames
 import app.dtandroid.darkroom.ExportScope
 import app.dtandroid.darkroom.ExportSettings
 import app.dtandroid.darkroom.ExportSize
+import app.dtandroid.darkroom.ExportSizeMode
+import app.dtandroid.darkroom.ExportConflict
+import app.dtandroid.darkroom.ExportChoices
+import app.dtandroid.darkroom.DtNames
+import app.dtandroid.darkroom.NameTree
+import app.dtandroid.darkroom.TreeRow
+import app.dtandroid.engine.api.ExportIntent
+import app.dtandroid.engine.api.ExportMetadata
 import app.dtandroid.darkroom.ExportTarget
 import app.dtandroid.darkroom.LplOffer
 import app.dtandroid.darkroom.Overlay
@@ -70,6 +78,10 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
     val job by ex.job.collectAsState()
     var list by remember { mutableStateOf<ExportList?>(null) }
     var naming by remember { mutableStateOf(false) }
+    // X1: the sheets of the new rows
+    var sizing by remember { mutableStateOf<ExportSizeMode?>(null) }
+    var styling by remember { mutableStateOf(false) }
+    var meta by remember { mutableStateOf(false) }
     val c = DtTheme.colors
     val running = job?.running == true
     val seriesSize = s.series.items.size
@@ -128,6 +140,13 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                             }
                         }
                         ListControl(stringResource(R.string.p10h_file_name), set.namePattern, !running) { naming = true }
+                        // X1: desktop's "on conflict" (storage "file on disk")
+                        val conflicts = ExportConflict.entries
+                        ListControl(stringResource(R.string.x1_on_conflict), set.onConflict.label, !running) {
+                            list = ExportList(AppText.or(R.string.x1_on_conflict, "on conflict"), conflicts.map { it.label }, conflicts.indexOf(set.onConflict)) { i ->
+                                ex.setKept { it.copy(onConflict = conflicts[i]) }
+                            }
+                        }
                         ControlNote(stringResource(R.string.p10h_saved_in, where))
                     } else ControlNote(set.target.note)
                     if (set.scope == ExportScope.SERIES && seriesSize > 1 && s.info != null)
@@ -144,19 +163,37 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                     if (depths.size > 1) ListControl(Dt10n.tr("bit depth"), "${set.bitDepth} bit", !running) {
                         list = ExportList(Dt10n.tr("bit depth"), depths.map { "$it bit" }, depths.indexOf(set.bitDepth)) { i -> ex.set { it.copy(bitDepth = depths[i]) } }
                     }
-                    if (set.lossy) QualitySlider(set.quality, !running) { q -> ex.set { it.withQuality(q) } }
+                    FormatOptions(set, !running, { list = it }) { f -> ex.set(f) }
                 }
                 PanelHeading(Dt10n.tr("global options"))
                 Column(Modifier.padding(horizontal = DtTheme.space.page)) {
-                    val sizes = ExportSize.entries
-                    ListControl(Dt10n.tr("set size"), set.size.label, !running) {
-                        list = ExportList(Dt10n.tr("set size"), sizes.map { it.label }, sizes.indexOf(set.size)) { i -> ex.set { it.copy(size = sizes[i]) } }
+                    // X1: desktop's "set size" (pixels, scale, print size) with the quick long-edge choices first
+                    val quick = ExportSize.entries
+                    val modes = listOf(ExportSizeMode.PIXELS, ExportSizeMode.PERCENT, ExportSizeMode.CM, ExportSizeMode.INCH)
+                    ListControl(Dt10n.tr("set size"), set.sizeLabel, !running) {
+                        val chosen = set.size?.let { quick.indexOf(it) } ?: (quick.size + modes.indexOf(set.sizeMode))
+                        list = ExportList(Dt10n.tr("set size"), quick.map { it.label } + modes.map { sizeModeLabel(it) }, chosen) { i ->
+                            if (i < quick.size) ex.set { it.withSize(quick[i]) } else sizing = modes[i - quick.size]
+                        }
                     }
+                    ToggleControl(stringResource(R.string.x1_allow_upscaling), set.upscale, !running) { ex.set { it.copy(upscale = !it.upscale) } }
                     ToggleControl(Dt10n.tr("high quality resampling"), set.highQuality, !running) { ex.set { it.copy(highQuality = !it.highQuality) } }
-                    val profiles = listOf(ExportProfile.IMAGE, ExportProfile.SRGB, ExportProfile.ADOBERGB, ExportProfile.DISPLAYP3)
-                    ListControl("profile", ExportSettings.profileLabel(set.profile), !running) {
-                        list = ExportList("profile", profiles.map { ExportSettings.profileLabel(it) }, profiles.indexOf(set.profile)) { i -> ex.set { it.copy(profile = profiles[i]) } }
+                    val profiles = ExportChoices.PROFILES
+                    ListControl(stringResource(R.string.x1_profile), ExportSettings.profileLabel(set.profile), !running) {
+                        list = ExportList(AppText.or(R.string.x1_profile, "profile"), profiles.map { ExportSettings.profileLabel(it) }, profiles.indexOf(set.profile)) { i -> ex.set { it.copy(profile = profiles[i]) } }
                     }
+                    val intents = ExportIntent.entries
+                    ListControl(stringResource(R.string.x1_intent), ExportChoices.intentLabel(set.intent), !running) {
+                        list = ExportList(AppText.or(R.string.x1_intent, "intent"), intents.map { ExportChoices.intentLabel(it) }, intents.indexOf(set.intent)) { i -> ex.set { it.copy(intent = intents[i]) } }
+                    }
+                    ListControl(stringResource(R.string.x1_style), set.style?.let { DtNames.leaf(it) } ?: stringResource(R.string.x1_none), !running) { styling = true }
+                    if (set.style != null) {
+                        val modesS = ExportChoices.styleModeLabels()
+                        ListControl(stringResource(R.string.x1_mode), modesS[if (set.styleAppend) 1 else 0], !running) {
+                            list = ExportList(AppText.or(R.string.x1_mode, "mode"), modesS, if (set.styleAppend) 1 else 0) { i -> ex.set { it.copy(styleAppend = i == 1) } }
+                        }
+                    }
+                    ListControl(stringResource(R.string.x1_metadata), metadataSummary(set.metadataFlags), !running) { meta = true }
                 }
             }
             job?.let { j -> ExportProgressLines(j, onCancel = { ex.cancel() }) }
@@ -175,6 +212,9 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
         }
     }
     if (naming) NameSheet(set.namePattern, s.current, maxW, { p -> ex.setNamePattern(p) }) { naming = false }
+    sizing?.let { m -> SizeSheet(set, m, maxW, { v -> ex.set { v } }) { sizing = null } }
+    if (styling) StyleSheet(controller, set.style, maxW, { name -> ex.set { it.copy(style = name) } }) { styling = false }
+    if (meta) MetadataSheet(set.metadataFlags, maxW, { f -> ex.setKept { it.copy(metadataFlags = f) } }) { meta = false }
     list?.let { l ->
         Sheet(l.title, { list = null }, maxW) {
             for ((i, e) in l.entries.withIndex()) SheetItem(e, enabled = i !in l.disabled, selected = i == l.chosen) { l.choose(i); list = null }
@@ -256,13 +296,204 @@ private fun BoxScope.NameSheet(pattern: String, current: app.dtandroid.darkroom.
         DtText(stringResource(R.string.p10h_variables), DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s1))
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1),
             horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-            for (v in ExportNames.VARIABLES) DtTextButton("\$($v)", { set(text + "\$($v)") }, compact = true)
             DtTextButton("/", { set("$text/") }, compact = true)
+        }
+        // X1: desktop's variables, by group, a tap adds one
+        for ((title, vars) in ExportNames.GROUPS) {
+            DtText(stringResource(title), DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s1))
+            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1),
+                horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                for (v in vars) DtTextButton("\$($v)", { set(text + "\$($v)") }, compact = true)
+            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton(stringResource(R.string.p10h_reset_name), { set(ExportNames.DEFAULT_PATTERN) }, Modifier.weight(1f), compact = true)
             DtTextButton(stringResource(R.string.p10h_done), onClose, Modifier.weight(1f), compact = true, selected = true)
         }
         DtText(stringResource(R.string.p10h_name_note), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 4)
+    }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- */
+/* X1: export parity                                                                                                */
+
+private val pngSlider = intSlider("compression", 0, 9, ExportSettings.PNG_COMPRESSION_DEFAULT)
+private val tiffLevelSlider = intSlider("compression level", 1, 9, ExportSettings.TIFF_LEVEL_DEFAULT)
+
+private fun intSlider(label: String, min: Int, max: Int, default: Int) = Control.Slider(
+    id = -3, label = label, tooltip = null, hiddenByDefault = false, binding = Binding.None,
+    softMin = min.toDouble(), softMax = max.toDouble(), hardMin = min.toDouble(), hardMax = max.toDouble(),
+    default = default.toDouble(), step = 1.0, digits = 0, factor = 1.0, offset = 0.0, format = "", textDefault = null, integer = true,
+)
+
+/** a whole-number slider of the format options: one value per lifted finger, double tap resets */
+@Composable
+private fun IntSlider(label: String, slider: Control.Slider, value: Int, enabled: Boolean, onSet: (Int) -> Unit) {
+    var moving by remember { mutableStateOf<Double?>(null) }
+    SliderControl(label, slider, moving ?: value.toDouble(), enabled,
+        onDrag = { moving = it },
+        onDragEnd = { moving?.let { onSet(it.roundToInt()) }; moving = null },
+        onReset = { onSet(slider.default.roundToInt()) }, onExact = {})
+}
+
+internal fun sizeModeLabel(m: ExportSizeMode): String = when (m) {
+    ExportSizeMode.PIXELS -> AppText.or(R.string.x1_size_pixels, "in pixels…")
+    ExportSizeMode.PERCENT -> AppText.or(R.string.x1_size_percent, "in percent…")
+    ExportSizeMode.CM -> AppText.or(R.string.x1_size_cm, "in print size, cm…")
+    ExportSizeMode.INCH -> AppText.or(R.string.x1_size_inch, "in print size, inch…")
+}
+
+/** the metadata row's value: how many of desktop's flags are on */
+internal fun metadataSummary(flags: Int): String = when (flags) {
+    ExportMetadata.DEFAULT -> AppText.or(R.string.x1_meta_default, "darktable's default")
+    0 -> AppText.or(R.string.x1_none, "none")
+    else -> ExportChoices.METADATA.filter { flags and it != 0 }.joinToString(", ") { ExportChoices.metadataLabel(it) }
+}
+
+/** X1: the format's own options (imageio/format/<name>.c), desktop's labels and defaults */
+@Composable
+private fun FormatOptions(set: ExportSettings, enabled: Boolean, open: (ExportList) -> Unit, change: ((ExportSettings) -> ExportSettings) -> Unit) {
+    when (set.format) {
+        ExportFormat.JPEG -> {
+            QualitySlider(set.quality, enabled) { q -> change { it.withQuality(q) } }
+            val subs = ExportChoices.subsampleLabels()
+            ListControl(stringResource(R.string.x1_chroma), subs[set.jpegSubsample.coerceIn(0, 4)], enabled) {
+                open(ExportList(AppText.or(R.string.x1_chroma, "chroma subsampling"), subs, set.jpegSubsample) { i -> change { it.copy(jpegSubsample = i) } })
+            }
+        }
+        ExportFormat.PNG -> IntSlider(stringResource(R.string.x1_compression), pngSlider, set.pngCompression, enabled) { v -> change { it.copy(pngCompression = v) } }
+        ExportFormat.TIFF -> {
+            val comps = ExportChoices.tiffCompressionLabels()
+            ListControl(stringResource(R.string.x1_compression), comps[set.tiffCompression.coerceIn(0, 2)], enabled) {
+                open(ExportList(AppText.or(R.string.x1_compression, "compression"), comps, set.tiffCompression) { i -> change { it.copy(tiffCompression = i) } })
+            }
+            if (set.tiffCompression != 0) IntSlider(stringResource(R.string.x1_compression_level), tiffLevelSlider, set.tiffCompressionLevel, enabled) { v ->
+                change { it.copy(tiffCompressionLevel = v) }
+            }
+            ToggleControl(stringResource(R.string.x1_grayscale), set.tiffGrayscale, enabled) { change { it.copy(tiffGrayscale = !it.tiffGrayscale) } }
+        }
+        ExportFormat.WEBP -> {
+            val comps = listOf(AppText.or(R.string.x1_lossy, "lossy"), AppText.or(R.string.x1_lossless, "lossless"))
+            ListControl(stringResource(R.string.x1_compression), comps[if (set.webpLossless) 1 else 0], enabled) {
+                open(ExportList(AppText.or(R.string.x1_compression, "compression"), comps, if (set.webpLossless) 1 else 0) { i -> change { it.copy(webpLossless = i == 1) } })
+            }
+            if (!set.webpLossless) QualitySlider(set.quality, enabled) { q -> change { it.withQuality(q) } }
+            val hints = ExportChoices.webpHintLabels()
+            ListControl(stringResource(R.string.x1_image_hint), hints[set.webpHint.coerceIn(0, 3)], enabled) {
+                open(ExportList(AppText.or(R.string.x1_image_hint, "image hint"), hints, set.webpHint) { i -> change { it.copy(webpHint = i) } })
+            }
+        }
+    }
+}
+
+/** one number field of a sheet: its label and text */
+@Composable
+private fun NumberField(label: String, text: String, decimals: Boolean, onChange: (String) -> Unit) {
+    val c = DtTheme.colors
+    Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.hair), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        DtText(label, DtTheme.type.label, c.text, Modifier.weight(1f))
+        Box(Modifier.weight(1f).height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3)
+            .semantics { contentDescription = label }, contentAlignment = Alignment.CenterStart) {
+            androidx.compose.foundation.text.BasicTextField(
+                value = text, onValueChange = { v -> onChange(v.filter { it.isDigit() || (decimals && (it == '.' || it == ',')) }) }, singleLine = true,
+                textStyle = DtTheme.type.body.copy(color = c.textBright),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.textBright),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = if (decimals) androidx.compose.ui.text.input.KeyboardType.Decimal else androidx.compose.ui.text.input.KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+/**
+ * X1: desktop's "set size" fields for [mode]: width × height in pixels (0 = no limit), the scale in percent, or the print
+ * size in cm / inch with its dpi; the pixels it makes are shown as desktop does next to the print size.
+ */
+@Composable
+private fun BoxScope.SizeSheet(set: ExportSettings, mode: ExportSizeMode, maxW: androidx.compose.ui.unit.Dp?,
+                               onSet: (ExportSettings) -> Unit, onClose: () -> Unit) {
+    val c = DtTheme.colors
+    fun num(v: Double) = if (v == 0.0) "0" else if (v == Math.floor(v)) v.toLong().toString() else v.toString()
+    val samePrint = set.sizeMode == mode
+    var a by remember { mutableStateOf(when (mode) {
+        ExportSizeMode.PIXELS -> set.width.toString(); ExportSizeMode.PERCENT -> set.percent.toString()
+        else -> if (samePrint) num(set.printWidth) else "0" }) }
+    var b by remember { mutableStateOf(when (mode) {
+        ExportSizeMode.PIXELS -> set.height.toString(); else -> if (samePrint) num(set.printHeight) else "0" }) }
+    var dpi by remember { mutableStateOf(set.dpi.toString()) }
+    fun d(t: String) = t.replace(',', '.').toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0
+    val result = when (mode) {
+        ExportSizeMode.PIXELS -> set.copy(sizeMode = mode, width = a.toIntOrNull()?.coerceAtLeast(0) ?: 0, height = b.toIntOrNull()?.coerceAtLeast(0) ?: 0)
+        ExportSizeMode.PERCENT -> set.copy(sizeMode = mode, percent = (a.toIntOrNull() ?: 100).coerceIn(ExportSettings.PERCENT_MIN, ExportSettings.PERCENT_MAX))
+        else -> set.copy(sizeMode = mode, printWidth = d(a), printHeight = d(b), dpi = (dpi.toIntOrNull() ?: ExportSettings.DPI_DEFAULT).coerceIn(1, 9600))
+    }
+    Sheet(sizeModeLabel(mode).trimEnd('…'), onClose, maxW) {
+        when (mode) {
+            ExportSizeMode.PIXELS -> {
+                NumberField(Dt10n.tr("width"), a, false) { a = it }
+                NumberField(Dt10n.tr("height"), b, false) { b = it }
+                DtText(stringResource(R.string.x1_no_limit_note), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 2)
+            }
+            ExportSizeMode.PERCENT -> {
+                NumberField(stringResource(R.string.x1_scale_percent), a, false) { a = it }
+                DtText(stringResource(R.string.x1_scale_note), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 3)
+            }
+            else -> {
+                val unit = if (mode == ExportSizeMode.CM) "cm" else "in"
+                NumberField("${Dt10n.tr("width")} ($unit)", a, true) { a = it }
+                NumberField("${Dt10n.tr("height")} ($unit)", b, true) { b = it }
+                NumberField(stringResource(R.string.x1_dpi), dpi, false) { dpi = it }
+                val (pw, ph) = result.maxPixels
+                DtText(stringResource(R.string.x1_print_pixels, pw, ph), DtTheme.type.small, c.textMuted,
+                    Modifier.padding(vertical = DtTheme.space.s1).semantics { contentDescription = "print size in pixels" }, maxLines = 2)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            DtTextButton(stringResource(R.string.x1_cancel), onClose, Modifier.weight(1f), compact = true)
+            DtTextButton(stringResource(R.string.p10h_done), { onSet(result); onClose() }, Modifier.weight(1f), compact = true, selected = true)
+        }
+    }
+}
+
+/** X1: the style applied at export: "none" or one of the styles, in the styles' folding tree (NameTree, as the styles sheets) */
+@Composable
+private fun BoxScope.StyleSheet(controller: DarkroomController, chosen: String?, maxW: androidx.compose.ui.unit.Dp?,
+                                onChoose: (String?) -> Unit, onClose: () -> Unit) {
+    val sp = controller.stylesPresets
+    val st by sp.state.collectAsState()
+    LaunchedEffect(Unit) { sp.loadStyles() }
+    var open by remember { mutableStateOf(chosen?.split('|')?.dropLast(1)?.runningReduce { x, y -> "$x|$y" }?.toSet() ?: emptySet()) }
+    Sheet(AppText.or(R.string.x1_style, "style"), onClose, maxW) {
+        SheetItem(AppText.or(R.string.x1_none, "none"), enabled = true, selected = chosen == null) { onChoose(null); onClose() }
+        val names = st.styles?.map { it.name }
+        if (names == null) ControlNote(AppText.or(R.string.x1_styles_loading, "reading the styles…"))
+        else if (names.isEmpty()) ControlNote(stringResource(R.string.lt_no_styles))
+        else for (r in NameTree.rows(names, open)) {
+            val indent = "   ".repeat(r.depth)
+            when (r) {
+                is TreeRow.Group -> SheetItem("$indent${r.label} (${r.count})", enabled = true, icon = if (r.open) null else app.dtandroid.ui.icons.DtIcon.Folder) {
+                    open = if (r.open) open - r.path else open + r.path
+                }
+                is TreeRow.Leaf -> SheetItem("$indent${r.label}", enabled = true, selected = r.name == chosen) { onChoose(r.name); onClose() }
+            }
+        }
+    }
+}
+
+/** X1: desktop's metadata export dialog (libs/export_metadata.c) as toggles; private tags, synonyms and omit hierarchy need tags */
+@Composable
+private fun BoxScope.MetadataSheet(flags: Int, maxW: androidx.compose.ui.unit.Dp?, onSet: (Int) -> Unit, onClose: () -> Unit) {
+    Sheet(AppText.or(R.string.x1_metadata, "metadata"), onClose, maxW) {
+        for (f in ExportChoices.METADATA) {
+            val enabled = !ExportChoices.needsTags(f) || flags and ExportMetadata.TAG != 0
+            ToggleControl(ExportChoices.metadataLabel(f), flags and f != 0, enabled) { onSet(flags xor f) }
+        }
+        DtText(stringResource(R.string.x1_meta_note), DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 4)
+        Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            DtTextButton(stringResource(R.string.p10h_reset_name), { onSet(ExportMetadata.DEFAULT) }, Modifier.weight(1f), compact = true)
+            DtTextButton(stringResource(R.string.p10h_done), onClose, Modifier.weight(1f), compact = true, selected = true)
+        }
     }
 }

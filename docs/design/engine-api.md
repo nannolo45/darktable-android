@@ -89,7 +89,7 @@ The pipelines keep their caches between calls. `cache_drop()` exists for measure
 | Function | Meaning |
 |---|---|
 | `xmp_write(path)` | Refused when the session is read-only or when an existing file at `path` fails the guard. Written atomically (temporary file, then rename). |
-| `export(path, options JSON)` | `{ "format": "jpeg" | "png" | "tiff" | "webp", "quality", "bit_depth", "max_width", "max_height", "upscale": false, "high_quality": true, "profile": "srgb" | "adobergb" | "displayp3" | "image" }` through darktable's own export path. Formats whose library is not built report `ARG` with a clear message. |
+| `export(path, options JSON)` | `{ "format": "jpeg" | "png" | "tiff" | "webp", "quality", "bit_depth", "max_width", "max_height", "upscale": false, "high_quality": true, "profile": "srgb" | "adobergb" | "displayp3" | "image" }` through darktable's own export path. Formats whose library is not built report `ARG` with a clear message. X1 adds optional keys (absent = as before): `"profile"` also `"linrec709" | "rec709" | "linrec2020" | "pqrec2020" | "hlgrec2020" | "pqp3" | "hlgp3" | "linprophoto"`, `"intent"`, `"scale"`, `"dpi"`, `"style"`, `"style_append"`, `"metadata_flags"`, `"jpeg_subsample"`, `"png_compression"`, `"tiff_compression"`, `"tiff_compression_level"`, `"tiff_grayscale"`, `"webp_lossless"`, `"webp_hint"`; see `dtbridge.h`. |
 
 ## 3. Extended (work package P1b; needed for Phase 3)
 
