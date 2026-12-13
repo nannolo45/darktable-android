@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- brief ai-tab-parity: settings › AI as desktop's preferences › AI. values/ is English, values-it/ Italian. -->
+<resources>
+    <string name="ait_general">generale</string>
+    <string name="ait_auto_check">controlla automaticamente gli aggiornamenti dei modelli</string>
+    <string name="ait_auto_check_sub">contatta i repository dei modelli per cercare versioni più recenti dei modelli installati (a ogni avvio dell\'app). Se spento, gli aggiornamenti si cercano solo quando premi \"verifica aggiornamenti\".</string>
+    <string name="ait_mobile_data_sub">Spento: download, controllo degli aggiornamenti ed elenchi dei repository solo in Wi-Fi o su un\'altra rete non a consumo.</string>
+    <string name="ait_provider">accelerazione IA</string>
+    <string name="ait_provider_auto">auto</string>
+    <string name="ait_provider_cpu">CPU</string>
+    <string name="ait_provider_note">Sul telefono darktable esegue i modelli sul processore, quindi auto e CPU funzionano allo stesso modo. CUDA, MIGraphX, OpenVINO, CoreML e DirectML del desktop non esistono su Android. L\'ONNX Runtime del motore ha anche XNNPACK e NNAPI, ma l\'elenco dei provider di darktable non li comprende (P10a: XNNPACK era più lento della CPU su ogni modello, NNAPI falliva su ogni modello).</string>
+    <string name="ait_ort">libreria ONNX Runtime</string>
+    <string name="ait_ort_value">inclusa (solo CPU)</string>
+    <string name="ait_ort_note">Non applicabile sul telefono: il desktop può caricare un\'altra libreria ONNX Runtime con supporto GPU e scegliere la GPU; l\'app porta la sua libreria e Android non ha nessuna di quelle librerie GPU.</string>
+    <string name="ait_status_downloaded">scaricato</string>
+    <string name="ait_status_update_available">aggiornamento disponibile</string>
+    <string name="ait_status_update_required">aggiornamento necessario</string>
+    <string name="ait_status_not_downloaded">non scaricato</string>
+    <string name="ait_version">versione %1$s</string>
+    <string name="ait_source">origine: %1$s</string>
+    <string name="ait_default">modello predefinito per il suo compito</string>
+    <string name="ait_enabled">abilitato</string>
+    <string name="ait_update">aggiorna</string>
+    <string name="ait_download_default">scarica / aggiorna predefiniti</string>
+    <string name="ait_download_default_sub">scarica o aggiorna tutti i modelli predefiniti</string>
+    <string name="ait_check">verifica aggiornamenti</string>
+    <string name="ait_check_sub">cerca versioni più recenti dei modelli installati</string>
+    <string name="ait_checking">verifica in corso…</string>
+    <string name="ait_import">importa da file…</string>
+    <string name="ait_import_sub">installa un modello da un file .dtmodel</string>
+    <string name="ait_from_repo">installa da repository…</string>
+    <string name="ait_from_repo_sub">mostra tutti i modelli che il repository offre per questa versione di darktable</string>
+    <string name="ait_later">più tardi</string>
+    <string name="ait_cancel">annulla</string>
+    <string name="ait_repo_section">installa modelli da repository</string>
+    <string name="ait_repository">repository</string>
+    <string name="ait_retrieving">recupero dell\'elenco dei modelli…</string>
+    <string name="ait_nothing">niente da installare da qui</string>
+    <string name="ait_install">installa</string>
+    <string name="ait_close">chiudi</string>
+    <string name="ait_repos">repository</string>
+    <string name="ait_repos_note">Aggiungi o rimuovi i repository da cui si possono installare modelli. I repository aggiuntivi non sono mantenuti né controllati dal progetto darktable; un modello installato da uno di essi sostituisce un modello installato con lo stesso nome.</string>
+    <string name="ait_official">il repository ufficiale</string>
+    <string name="ait_add_repo">aggiungi…</string>
+    <string name="ait_add_repo_title">repository (proprietario/repo)</string>
+    <string name="ait_remove">rimuovi</string>
+</resources>

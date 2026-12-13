@@ -2,6 +2,7 @@
 package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,9 @@ import java.util.Locale
 /**
  * Brief P10b: one of darktable's AI models in settings › AI. [progress]: 0..1 while it downloads (null: not
  * downloading); [installing]: darktable's installer runs; [offered] false: listed with [note], no download.
+ * Brief ai-tab-parity adds the columns of desktop's model list: [status] (null: from [installed]), [version] (on disk),
+ * [source] (a repository other than the official one, "imported from file" or "local"; null: official), [isDefault],
+ * [enabled] (desktop's "enabled": the model darktable uses for its task) and [taskKey] (darktable's task id).
  */
 data class AiModelLine(
     val id: String,
@@ -31,7 +35,33 @@ data class AiModelLine(
     val note: String? = null,
     val progress: Float? = null,
     val installing: Boolean = false,
-)
+    val status: AiModelStatus? = null,
+    val version: String? = null,
+    val source: String? = null,
+    val isDefault: Boolean = false,
+    val enabled: Boolean = false,
+    val taskKey: String = "",
+) {
+    val state: AiModelStatus get() = status ?: if (installed) AiModelStatus.DOWNLOADED else AiModelStatus.NOT_DOWNLOADED
+    /** desktop: the "enabled" box can be ticked only for a model on disk that this darktable can use */
+    val usable: Boolean get() = state == AiModelStatus.DOWNLOADED || state == AiModelStatus.UPDATE_AVAILABLE
+}
+
+/** Desktop's model statuses (common/ai_models.h dt_ai_model_status_t; downloading and error are shown by the app). */
+enum class AiModelStatus { NOT_DOWNLOADED, DOWNLOADED, UPDATE_AVAILABLE, UPDATE_REQUIRED }
+
+/** Brief ai-tab-parity: a repository models can be installed from; the official one cannot be removed (desktop). */
+data class AiRepoLine(val name: String, val official: Boolean)
+
+/** Brief ai-tab-parity: one model a repository offers (desktop's "install models from repository" list). */
+data class AiOfferedLine(val id: String, val name: String, val version: String?, val task: String, val bytes: Long,
+                         val licence: String?, val status: AiModelStatus, val progress: Float? = null, val installing: Boolean = false)
+
+/** Brief ai-tab-parity: desktop's "install models from repository" dialog: [repository]'s list ([loading], [error]). */
+data class AiBrowseUi(val repository: String, val loading: Boolean = false, val error: String? = null, val models: List<AiOfferedLine> = emptyList())
+
+/** Brief ai-tab-parity: a question desktop asks in a dialog, here a card with two buttons ([yes] is the second). */
+data class AiQuestion(val key: String, val title: String, val text: String, val yes: String)
 
 /** Brief P10b: settings › AI. [built] false: the engine of this build has no AI features. */
 data class AiUi(
@@ -40,6 +70,13 @@ data class AiUi(
     val mobileData: Boolean = false,
     val models: List<AiModelLine> = emptyList(),
     val message: String? = null,
+    /** brief ai-tab-parity: desktop's other rows of preferences › AI */
+    val autoCheck: Boolean = true,
+    val provider: String = "auto",
+    val checking: Boolean = false,
+    val repositories: List<AiRepoLine> = listOf(AiRepoLine("darktable-org/darktable-ai", true)),
+    val browse: AiBrowseUi? = null,
+    val question: AiQuestion? = null,
 )
 
 /** Brief P10b: what settings › AI's controls do. */
@@ -49,34 +86,114 @@ class AiActions(
     val onDownload: (String) -> Unit = {},
     val onCancel: (String) -> Unit = {},
     val onDelete: (String) -> Unit = {},
+    /** brief ai-tab-parity */
+    val onAutoCheck: (Boolean) -> Unit = {},
+    val onProvider: (String) -> Unit = {},
+    val onModelEnabled: (String, Boolean) -> Unit = { _, _ -> },
+    val onCheckUpdates: () -> Unit = {},
+    val onDownloadDefault: () -> Unit = {},
+    val onImport: () -> Unit = {},
+    val onBrowse: (String) -> Unit = {},
+    val onCloseBrowse: () -> Unit = {},
+    val onInstallOffered: (String) -> Unit = {},
+    val onAddRepository: (String) -> Unit = {},
+    val onRemoveRepository: (String) -> Unit = {},
+    /** the answer to [AiUi.question] */
+    val onAnswer: (String, Boolean) -> Unit = { _, _ -> },
 )
 
 private fun size(b: Long) = String.format(Locale.ROOT, "%.0f MB", b / 1e6)
 
+@Composable
+private fun statusText(s: AiModelStatus) = stringResource(when (s) {
+    AiModelStatus.DOWNLOADED -> R.string.ait_status_downloaded; AiModelStatus.UPDATE_AVAILABLE -> R.string.ait_status_update_available
+    AiModelStatus.UPDATE_REQUIRED -> R.string.ait_status_update_required; AiModelStatus.NOT_DOWNLOADED -> R.string.ait_status_not_downloaded
+})
+
 /**
  * Brief P10b: settings › AI, as desktop's preferences › AI: "enable AI features" (off by default, as desktop), then the
  * models with their task, size and licence, installed or not; download (Wi-Fi unless mobile data is allowed), cancel,
- * delete.
+ * delete. Brief ai-tab-parity: desktop's general rows (automatic update check, AI acceleration, the ONNX Runtime library
+ * as not applicable), the model list's status, version, source, default and enabled, "download / update default",
+ * "check for updates", "import from file…", "install from repository…" and the repositories.
  */
 @Composable
-fun AiSettingsGroup(ui: AiUi, a: AiActions) {
+internal fun AiSettingsGroup(ui: AiUi, a: AiActions, choose: (SettingsList) -> Unit = {}, type: (SettingsText) -> Unit = {}) {
     val c = DtTheme.colors
     val pad = Modifier.padding(horizontal = DtTheme.space.page)
     if (!ui.built) {
         DtText(stringResource(R.string.ai_not_built), DtTheme.type.small, c.text, pad.padding(vertical = DtTheme.space.hair))
         return
     }
+    DtSubHeading(stringResource(R.string.ait_general), pad)
     Column(pad) {
         ToggleControl(stringResource(R.string.ai_enable), ui.enabled, true) { a.onEnabled(!ui.enabled) }
     }
     DtNote(stringResource(R.string.ai_enable_note), pad)
     if (!ui.enabled) return
     Column(pad) {
+        ToggleControl(stringResource(R.string.ait_auto_check), ui.autoCheck, true) { a.onAutoCheck(!ui.autoCheck) }
+    }
+    DtNote(stringResource(R.string.ait_auto_check_sub), pad)
+    Column(pad) {
         ToggleControl(stringResource(R.string.ai_mobile_data), ui.mobileData, true) { a.onMobileData(!ui.mobileData) }
     }
+    DtNote(stringResource(R.string.ait_mobile_data_sub), pad)
+    val providerTitle = stringResource(R.string.ait_provider)
+    val providers = listOf("auto", "CPU")
+    val providerLabels = listOf(stringResource(R.string.ait_provider_auto), stringResource(R.string.ait_provider_cpu))
+    DtSettingRow(providerTitle, providerLabels.getOrElse(providers.indexOf(ui.provider)) { ui.provider }, {
+        choose(SettingsList(providerTitle, providerLabels, providers.indexOf(ui.provider)) { i -> a.onProvider(providers[i]) })
+    }, description = "AI acceleration")
+    DtNote(stringResource(R.string.ait_provider_note), pad)
+    DtSettingRow(stringResource(R.string.ait_ort), stringResource(R.string.ait_ort_value), description = "ONNX Runtime library")
+    DtNote(stringResource(R.string.ait_ort_note), pad)
     ui.message?.let { DtText(it, DtTheme.type.small, c.textStrong, pad.padding(vertical = DtTheme.space.hair).semantics { contentDescription = "AI message" }, maxLines = 3) }
+    ui.question?.let { q -> QuestionCard(q, a) }
     DtSubHeading(stringResource(R.string.ai_models), pad)
-    for (m in ui.models) Column(
+    for (m in ui.models) ModelLine(m, a)
+    DtSettingRow(stringResource(R.string.ait_download_default), onClick = a.onDownloadDefault, sub = stringResource(R.string.ait_download_default_sub),
+        description = "AI download default")
+    DtSettingRow(stringResource(R.string.ait_check), if (ui.checking) stringResource(R.string.ait_checking) else null, a.onCheckUpdates,
+        sub = stringResource(R.string.ait_check_sub), enabled = !ui.checking, description = "AI check for updates")
+    DtSettingRow(stringResource(R.string.ait_import), onClick = a.onImport, sub = stringResource(R.string.ait_import_sub), description = "AI import from file")
+    DtSettingRow(stringResource(R.string.ait_from_repo), onClick = { a.onBrowse(ui.browse?.repository ?: ui.repositories.first().name) },
+        sub = stringResource(R.string.ait_from_repo_sub), description = "AI install from repository")
+    DtNote(stringResource(R.string.ai_models_note), pad)
+    ui.browse?.let { b -> BrowseSection(b, ui.repositories, a, choose) }
+    DtSubHeading(stringResource(R.string.ait_repos), pad)
+    for (r in ui.repositories) {
+        val remove: (@Composable () -> Unit)? = if (r.official) null else {
+            { DtTextButton(stringResource(R.string.ait_remove), { a.onRemoveRepository(r.name) }, compact = true) }
+        }
+        DtSettingRow(r.name, sub = if (r.official) stringResource(R.string.ait_official) else null, description = "repository ${r.name}", trailing = remove)
+    }
+    val addTitle = stringResource(R.string.ait_add_repo_title)
+    DtSettingRow(stringResource(R.string.ait_add_repo), onClick = { type(SettingsText(addTitle, "") { a.onAddRepository(it.trim()) }) },
+        description = "AI add repository")
+    DtNote(stringResource(R.string.ait_repos_note), pad)
+}
+
+@Composable
+private fun QuestionCard(q: AiQuestion, a: AiActions) {
+    val c = DtTheme.colors
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1).semantics { contentDescription = "AI question ${q.key}" }) {
+        DtText(q.title, DtTheme.type.label, c.textStrong)
+        DtText(q.text, DtTheme.type.small, c.text, maxLines = 10)
+        Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            DtTextButton(stringResource(noLabel(q.key)), { a.onAnswer(q.key, false) }, compact = true)
+            DtTextButton(q.yes, { a.onAnswer(q.key, true) }, compact = true)
+        }
+    }
+}
+
+/** desktop's update question says "later"; its other questions "cancel" */
+private fun noLabel(key: String) = if (key == "update") R.string.ait_later else R.string.ait_cancel
+
+@Composable
+private fun ModelLine(m: AiModelLine, a: AiActions) {
+    val c = DtTheme.colors
+    Column(
         Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)
             .semantics { contentDescription = "model ${m.id}" },
     ) {
@@ -86,24 +203,76 @@ fun AiSettingsGroup(ui: AiUi, a: AiActions) {
                 val state = when {
                     m.installing -> stringResource(R.string.ai_installing)
                     m.progress != null -> stringResource(R.string.ai_downloading, (m.progress * 100f).toInt())
-                    m.installed -> stringResource(R.string.ai_installed)
-                    else -> stringResource(R.string.ai_not_installed)
+                    else -> statusText(m.state)
                 }
-                DtText("${size(m.bytes)} · $state", DtTheme.type.small, c.text)
-                DtText(stringResource(R.string.ai_licence, m.licence), DtTheme.type.small, c.textMuted, maxLines = 2)
+                val parts = listOfNotNull(if (m.bytes > 0) size(m.bytes) else null, state,
+                    m.version?.takeIf { m.state != AiModelStatus.NOT_DOWNLOADED }?.let { stringResource(R.string.ait_version, it) })
+                DtText(parts.joinToString(" · "), DtTheme.type.small, c.text)
+                m.source?.let { DtText(stringResource(R.string.ait_source, it), DtTheme.type.small, c.accent, maxLines = 2) }
+                if (m.isDefault) DtText(stringResource(R.string.ait_default), DtTheme.type.small, c.textMuted)
+                if (m.licence.isNotEmpty()) DtText(stringResource(R.string.ai_licence, m.licence), DtTheme.type.small, c.textMuted, maxLines = 2)
             }
             when {
                 m.installing -> {}
                 m.progress != null -> DtTextButton(stringResource(R.string.ai_cancel), { a.onCancel(m.id) }, compact = true)
-                m.installed -> DtTextButton(stringResource(R.string.ai_delete), { a.onDelete(m.id) }, compact = true)
+                m.offered && (m.state == AiModelStatus.UPDATE_AVAILABLE || m.state == AiModelStatus.UPDATE_REQUIRED) ->
+                    DtTextButton(stringResource(R.string.ait_update), { a.onDownload(m.id) }, compact = true)
+                m.installed || m.state == AiModelStatus.UPDATE_REQUIRED -> DtTextButton(stringResource(R.string.ai_delete), { a.onDelete(m.id) }, compact = true)
                 m.offered -> DtTextButton(stringResource(R.string.ai_download), { a.onDownload(m.id) }, compact = true)
             }
         }
         m.progress?.let { ProgressLine(it, Modifier.padding(top = DtTheme.space.hair)) }
-        if (!m.offered) DtText(stringResource(R.string.ai_upscale_note), DtTheme.type.small, c.textMuted, maxLines = 3)
+        if (m.offered && m.state != AiModelStatus.NOT_DOWNLOADED && m.progress == null && !m.installing &&
+            (m.state == AiModelStatus.UPDATE_AVAILABLE || m.state == AiModelStatus.UPDATE_REQUIRED))
+            Row(Modifier.padding(top = DtTheme.space.hair)) { DtTextButton(stringResource(R.string.ai_delete), { a.onDelete(m.id) }, compact = true) }
+        if (m.taskKey.isNotEmpty() && m.state != AiModelStatus.NOT_DOWNLOADED)
+            Box(Modifier.semantics { contentDescription = "enabled ${m.id}" }) {
+                ToggleControl(stringResource(R.string.ait_enabled), m.enabled, m.usable) { a.onModelEnabled(m.id, !m.enabled) }
+            }
+        // not offered: upscale (not built on phones); a model imported from a file has no repository to download from
+        if (!m.offered && (m.taskKey.isEmpty() || m.taskKey == "upscale")) DtText(stringResource(R.string.ai_upscale_note), DtTheme.type.small, c.textMuted, maxLines = 3)
         else m.note?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 3) }
     }
-    DtNote(stringResource(R.string.ai_models_note), pad)
+}
+
+@Composable
+private fun BrowseSection(b: AiBrowseUi, repos: List<AiRepoLine>, a: AiActions, choose: (SettingsList) -> Unit) {
+    val c = DtTheme.colors
+    val pad = Modifier.padding(horizontal = DtTheme.space.page)
+    DtSubHeading(stringResource(R.string.ait_repo_section), pad)
+    val title = stringResource(R.string.ait_repository)
+    DtSettingRow(title, b.repository, {
+        choose(SettingsList(title, repos.map { it.name }, repos.indexOfFirst { it.name == b.repository }) { i -> a.onBrowse(repos[i].name) })
+    }, description = "AI browse repository")
+    when {
+        b.loading -> DtNote(stringResource(R.string.ait_retrieving), pad)
+        b.error != null -> DtText(b.error, DtTheme.type.small, c.textStrong, pad, maxLines = 4)
+        b.models.isEmpty() -> DtNote(stringResource(R.string.ait_nothing), pad)
+    }
+    for (m in b.models) Row(
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1).semantics { contentDescription = "offered ${m.id}" },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
+    ) {
+        Column(Modifier.weight(1f)) {
+            DtText("${m.name} · ${m.task}", DtTheme.type.label, c.textStrong, maxLines = 2)
+            val state = when {
+                m.installing -> stringResource(R.string.ai_installing)
+                m.progress != null -> stringResource(R.string.ai_downloading, (m.progress * 100f).toInt())
+                else -> statusText(m.status)
+            }
+            DtText(listOfNotNull(m.version?.let { stringResource(R.string.ait_version, it) }, if (m.bytes > 0) size(m.bytes) else null, state)
+                .joinToString(" · "), DtTheme.type.small, c.text)
+            m.licence?.let { DtText(stringResource(R.string.ai_licence, it), DtTheme.type.small, c.textMuted, maxLines = 2) }
+            m.progress?.let { ProgressLine(it, Modifier.padding(top = DtTheme.space.hair)) }
+        }
+        when {
+            m.installing -> {}
+            m.progress != null -> DtTextButton(stringResource(R.string.ai_cancel), { a.onCancel(m.id) }, compact = true)
+            m.status != AiModelStatus.DOWNLOADED -> DtTextButton(stringResource(if (m.status == AiModelStatus.NOT_DOWNLOADED) R.string.ait_install else R.string.ait_update),
+                { a.onInstallOffered(m.id) }, compact = true)
+        }
+    }
+    Row(pad) { DtTextButton(stringResource(R.string.ait_close), a.onCloseBrowse, compact = true) }
 }
 
 /** Brief P10b: one AI job as the lighttable and the darkroom list it. */

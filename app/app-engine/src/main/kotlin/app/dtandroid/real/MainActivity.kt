@@ -166,6 +166,11 @@ class MainActivity : ComponentActivity() {
         pickSidecar.launch(arrayOf("*/*"))
     }
 
+    /** Brief ai-tab-parity: settings › AI › "import from file…": a .dtmodel through Android's picker (desktop's file chooser). */
+    private val pickModel = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) AiModels.importFile(uri)
+    }
+
     /** Brief X9: geotagging's "apply GPX track file…": a GPX file through Android's picker. */
     private val pickGpx = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -475,7 +480,8 @@ class MainActivity : ComponentActivity() {
                     // brief P8a: one settings page; module layouts open darktable's "manage module layouts" from it
                     screen == Screen.SETTINGS -> SettingsPage(vm, ready, appVersion(), onCopy = { copyText(it, "dt-android GPU details") },
                         onShare = { share(it) }, onImportStyles = { importStyles.launch(arrayOf("*/*")) },
-                        onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
+                        onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() },
+                        onImportModel = { pickModel.launch(arrayOf("*/*")) })
                     screen == Screen.LAYOUTS -> LayoutsPage(vm, layoutFiles)
                     screen == Screen.LUTS -> LutFilesPage(vm)
                     screen == Screen.PRESETS -> PresetsPage(vm, onImport = { importPresets.launch(arrayOf("*/*")) })
