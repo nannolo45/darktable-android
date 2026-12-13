@@ -267,11 +267,22 @@ fun DtTab(label: String, active: Boolean, onClick: () -> Unit, modifier: Modifie
  */
 @Composable
 fun DtViewSwitch(darkroom: Boolean, onLighttable: () -> Unit, onDarkroom: () -> Unit, modifier: Modifier = Modifier,
-                 darkroomEnabled: Boolean = true) {
+                 darkroomEnabled: Boolean = true,
+                 /** brief X9: the open view when it is one of desktop's other views ("map"): shown third, active */
+                 other: String? = null,
+                 /** brief X9: desktop's "other ▾" (map, print, slideshow): a chevron after the words; null: none */
+                 onOther: (() -> Unit)? = null) {
     Row(modifier, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        DtTab(AppText.t("lighttable"), active = !darkroom, onClick = onLighttable, style = DtTheme.type.title)
+        DtTab(AppText.t("lighttable"), active = !darkroom && other == null, onClick = onLighttable, style = DtTheme.type.title)
         DtText("|", DtTheme.type.title, DtTheme.colors.textMuted)
         DtTab(AppText.t("darkroom"), active = darkroom, onClick = onDarkroom, enabled = darkroomEnabled, style = DtTheme.type.title)
+        if (other != null) {
+            DtText("|", DtTheme.type.title, DtTheme.colors.textMuted)
+            DtTab(other, active = true, onClick = {}, style = DtTheme.type.title)
+        }
+        // the chevron's room is kept where there is none, so the words stay at the same place in every header
+        if (onOther != null) DtIconButton(app.dtandroid.ui.icons.DtIcon.ChevronDown, "other views", DtTheme.colors.textMuted, onOther)
+        else Box(Modifier.size(DtTheme.sizes.button))
     }
 }
 
