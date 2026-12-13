@@ -101,6 +101,12 @@ class GeoEdit {
     }
 }
 
+/**
+ * The geotagging module's state for the whole session (desktop keeps it in the module while darktable runs): the
+ * right panel and its sheets share it.
+ */
+internal val GEO_EDIT = GeoEdit()
+
 /** the date/time shown for a photo: darktable's form, or a dash */
 internal fun shownDate(s: String?): String = GeoTime.parse(s)?.let { GeoTime.format(it) } ?: "—"
 

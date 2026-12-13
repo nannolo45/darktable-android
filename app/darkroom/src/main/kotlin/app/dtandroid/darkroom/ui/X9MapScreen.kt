@@ -78,7 +78,8 @@ data class MapUi(
 class MapActions(
     val onLighttable: () -> Unit = {},
     val onDarkroom: () -> Unit = {},
-    val onOther: () -> Unit = {},
+    /** desktop's other views from the map's view switch: print, slideshow (map: stays) */
+    val onOther: (OtherView) -> Unit = {},
     val onSettings: (MapSettings) -> Unit = {},
     val onCamera: (MapCamera) -> Unit = {},
     val onSelect: (Set<String>) -> Unit = {},
@@ -132,6 +133,7 @@ fun MapScreen(
     val c = DtTheme.colors
     val density = LocalDensity.current
     var settings by remember { mutableStateOf(settingsOpen) }
+    var others by remember { mutableStateOf(false) }
     var placeAt by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var view by remember { mutableStateOf<Pair<MapCamera, MapProjection>?>(null) }
     var handle by remember { mutableStateOf<MapHandle?>(null) }
@@ -145,7 +147,7 @@ fun MapScreen(
             Row(Modifier.fillMaxWidth().height(DtTheme.sizes.lighttableHeader).padding(horizontal = DtTheme.space.s1),
                 verticalAlignment = Alignment.CenterVertically) {
                 DtViewSwitch(darkroom = false, onLighttable = a.onLighttable, onDarkroom = a.onDarkroom, Modifier.weight(1f),
-                    other = Dt10n.tr("map"), onOther = a.onOther)
+                    other = Dt10n.tr("map"), onOther = { others = true })
                 DtIconButton(DtIcon.Settings, Dt10n.tr("map settings"), c.text, { settings = true })
             }
             Divider()
@@ -162,7 +164,7 @@ fun MapScreen(
                 if (proj != null) {
                     val s = ui.settings.clamped()
                     val groups = remember(geo, proj, s, w, h) {
-                        MapGroups.group(geo, proj, w, h, MapGroups.epsilonPx(markerPx, s.groupFactor), s.minPerGroup, s.maxImages, markerPx)
+                        MapGroups.group(geo, proj, w, h, MapGroups.epsilonPx(markerPx.toDouble(), s.groupFactor), s.minPerGroup, s.maxImages, markerPx.toDouble())
                     }
                     for (g in groups) Marker(g, proj, markerPx, ui, s.thumbs, byKey, thumbnail,
                         onTap = {
@@ -212,6 +214,7 @@ fun MapScreen(
             }
         }
         if (settings) MapSettingsSheet(ui.settings, a.onSettings) { settings = false }
+        if (others) OtherViewsSheet({ it != OtherView.MAP && ui.filmstrip.isNotEmpty() }, a.onOther) { others = false }
     }
 }
 
