@@ -23,6 +23,14 @@
          into its own folder as before. The app is not published on Google Play (PLAN.md 1). -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
+    <!-- folder picking with PFM (the owner's file manager): Android 11 and later show an app another app may open only
+         when it is named here (see PickFolder) -->
+    <queries>
+        <intent>
+            <action android:name="dev.litefiles.action.PICK_FOLDER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".RealApp"
         android:label="@string/app_name"

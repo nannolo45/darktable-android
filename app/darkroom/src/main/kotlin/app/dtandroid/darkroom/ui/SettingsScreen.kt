@@ -440,6 +440,7 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
                 DtSettingRow(f.path, "${f.photos}", icon = DtIcon.Folder, trailing = remove)
             }
             a.onAddFolder?.let { DtSettingRow(stringResource(R.string.settings_add_folder), onClick = it) }
+            DtSwitchRow(stringResource(R.string.pfm_pick_folders), p.pickWithPfm, { a.onPrefs { it.copy(pickWithPfm = !it.pickWithPfm) } }, sub = stringResource(R.string.pfm_pick_folders_note))
             a.onRescan?.let { DtSettingRow(stringResource(R.string.settings_rescan), onClick = it, enabled = ui.folders.isNotEmpty()) }
             if (!ui.allFilesAccess) a.onAllFilesAccess?.let { DtSettingRow(stringResource(R.string.settings_allow_all_files), onClick = it) }
         }
@@ -717,6 +718,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
         val f = s(R.string.settings_folders)
         add(f, f, lib); add(s(R.string.settings_add_folder), f, lib); add(s(R.string.settings_rescan), f, lib)
         add(s(R.string.settings_allow_all_files), f, lib)
+        add(s(R.string.pfm_pick_folders), f, lib, keywords = "PFM lite files file manager picker")
     }
     val l = s(R.string.group_library)
     add(s(R.string.settings_write_xmp), l, lib, keywords = "xmp sidecar")

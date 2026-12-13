@@ -64,6 +64,11 @@ data class AppPrefs(
      * module's colour picker is on. Off by default: desktop shows them only in its separate global colour picker module.
      */
     val pickerValues: Boolean = false,
+    /**
+     * Settings › library › folders: choose folders with PFM (the owner's file manager, package dev.litefiles) when it is
+     * installed, instead of Android's folder picker; default on. Without PFM, Android's picker is used either way.
+     */
+    val pickWithPfm: Boolean = true,
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -157,6 +162,7 @@ class AppSettings(private val file: File?) {
             aiEnabled = bool("ai_enabled", false),
             aiMobileData = bool("ai_mobile_data", false),
             pickerValues = bool("picker_values", false),
+            pickWithPfm = bool("pick_folders_with_pfm", true),
             language = AppLanguage.fromKey(str("language")),
             selectionBar = SelectionBar.fromStored((o["selection_bar"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }),
             workflow = str("pixel_workflow")?.takeIf { it in app.dtandroid.engine.api.PixelWorkflow.values } ?: app.dtandroid.engine.api.PixelWorkflow.DEFAULT,
@@ -201,6 +207,7 @@ class AppSettings(private val file: File?) {
                 put("ai_enabled", v.aiEnabled)
                 put("ai_mobile_data", v.aiMobileData)
                 put("picker_values", v.pickerValues)
+                put("pick_folders_with_pfm", v.pickWithPfm)
                 put("language", v.language.key)
                 put("pixel_workflow", v.workflow)
                 put("selection_bar", kotlinx.serialization.json.JsonArray(v.selectionBar.stored().map { JsonPrimitive(it) }))
