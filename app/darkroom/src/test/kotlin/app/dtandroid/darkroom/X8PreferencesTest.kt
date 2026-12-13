@@ -40,7 +40,10 @@ class X8PreferencesTest {
         assertEquals("true", conf["darkroom/ui/auto_module_name_update"])
         assertEquals("only large entries", conf["compress_xmp_tags"])
         assertEquals("false", conf["omit_tag_hierarchy"])
-        assertEquals(8, conf.size)
+        // brief X8b: the OpenCL scheduling profile and fast mode, desktop's defaults
+        assertEquals("default", conf["opencl_scheduling_profile"])
+        assertEquals("false", conf["opencl_fast"])
+        assertEquals(10, conf.size)
         // every "ask before" on, as desktop; the rest
         assertEquals(AskBefore(true, true, true, true, true, true, true, true, true), d.ask)
         assertFalse(d.ratingOneDoubleTap)
@@ -71,7 +74,8 @@ class X8PreferencesTest {
             DesktopPrefs.COMPRESS to JsonPrimitive("sometimes"),
             "write_sidecar_files" to JsonPrimitive("always"), // not one of desktop's choices
             "ask_before_delete" to JsonPrimitive("FALSE"),
-            "plugins/darkroom/image_infos_position" to JsonPrimitive("top left"),
+            // brief X8b: "top left" is one of desktop's five positions now; a value desktop does not have falls back
+            "plugins/darkroom/image_infos_position" to JsonPrimitive("middle"),
         ))
         val d = DesktopPrefs.fromJson(o)
         assertEquals("bicubic", d.pixelInterpolatorWarp)

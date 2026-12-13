@@ -12,6 +12,14 @@
  * setting the key is all desktop's dialog does too. Keys that change a render
  * have the open image's pipes made again (as dtb_lut_folder_set does): their
  * cached outputs were computed with the old value.
+ *
+ * Brief X8b adds desktop's OpenCL scheduling profile and OpenCL fast mode.
+ * The profile is applied as desktop's preferences dialog applies it
+ * (gui/preferences.c: dt_conf_set_string, then dt_opencl_update_settings,
+ * which runs common/opencl.c _opencl_apply_scheduling_profile when OpenCL
+ * is up). Fast mode is read by dt_opencl_init when it builds the kernels
+ * (common/opencl.c dt_opencl_init: cl->fastcl picks the compile options), so, as on
+ * desktop ("restart required"), it counts from the next start of OpenCL.
  */
 #include "dtb_internal.h"
 
@@ -19,6 +27,10 @@
 #include "develop/pixelpipe_cache.h"
 
 #include <string.h>
+
+#ifdef HAVE_OPENCL
+#include "common/opencl.h"
+#endif
 
 typedef enum x8_type_t { X8_BOOL, X8_ENUM } x8_type_t;
 
@@ -28,11 +40,13 @@ typedef struct x8_key_t
   x8_type_t type;
   const char *const *values; /* X8_ENUM: the choices of darktableconfig.xml.in, NULL-terminated */
   int render;                /* 1: an open image's pipes are made again */
+  int opencl;                /* 1: dt_opencl_update_settings afterwards */
 } x8_key_t;
 
 static const char *const x8_warp[] = { "bilinear", "bicubic", "lanczos2", NULL };
 static const char *const x8_scaling[] = { "bilinear", "bicubic", "lanczos2", "lanczos3", NULL };
 static const char *const x8_compress[] = { "never", "always", "only large entries", NULL };
+static const char *const x8_cl_profile[] = { "default", "multiple GPUs", "very fast GPU", NULL };
 
 static const x8_key_t x8_keys[] = {
   { "plugins/lighttable/export/pixel_interpolator_warp", X8_ENUM, x8_warp, 1 },
@@ -43,6 +57,8 @@ static const x8_key_t x8_keys[] = {
   { "darkroom/ui/auto_module_name_update", X8_BOOL, NULL, 0 },
   { "compress_xmp_tags", X8_ENUM, x8_compress, 0 },
   { "omit_tag_hierarchy", X8_BOOL, NULL, 0 },
+  { "opencl_scheduling_profile", X8_ENUM, x8_cl_profile, 0, 1 },
+  { "opencl_fast", X8_BOOL, NULL, 0 },
 };
 
 static const x8_key_t *x8_find(const char *key)
@@ -74,6 +90,9 @@ int dtb_conf_set(const char *key, const char *value)
     if(!found) return dtb__err(DTB_E_ARG, "\"%s\" is not one of darktable's choices for %s", value, key);
     dt_conf_set_string(key, value);
   }
+#ifdef HAVE_OPENCL
+  if(k->opencl) dt_opencl_update_settings();
+#endif
   if(k->render && dtb_S.open)
   {
     dtb_pipe_t *ps[2] = { &dtb_S.full, &dtb_S.preview };

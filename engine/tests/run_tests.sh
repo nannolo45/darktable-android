@@ -668,6 +668,16 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
     fi
     cp -f "$D/p4d_opencl.txt" "$D/C4d.log" "$OUT/" 2>/dev/null || true
   fi
+  # brief X8b: OpenCL scheduling profile and fast mode applied by darktable's OpenCL (the runner's library, as C4d); one camera
+  if want C86 && [ "$C" = cr2 ]; then
+    ocl=$(ldconfig -p 2>/dev/null | awk '/libOpenCL\.so\.1 .*x86-64/ {print $NF; exit}')
+    if DTB_TEST_OCL_LIB="$ocl" DTB_TEST_CLASS="$CLASS" timeout 2400 "$DTB" "$W" x8bopencl "$RAW" "$XMP" "$D" > "$D/C86.log" 2>&1; then
+      pass C86 "$C" "OpenCL scheduling profile and fast mode: $(grep '^RESULT' "$D/C86.log" | grep -v 'RESULT engine\|RESULT exit' | cut -d' ' -f2- | tr '\n' ';')"
+    else
+      fail C86 "$C" "OpenCL scheduling profile and fast mode: $(grep '^FAIL' "$D/C86.log" | head -5 | tr '\n' ';') see $D/C86.log"
+    fi
+    cp -f "$D/x8b_opencl.txt" "$D/C86.log" "$OUT/" 2>/dev/null || true
+  fi
   if want C32; then
     drv C32 retouch "retouch shapes: each algorithm and shape, source, settings, remove, reopen, wavelet kept; colour look up table"
     for f in p3m_shapes p3m_source p3m_settings p3m_removed p3m_wavelet p3m_lut_changed p3m_lut_added p3m_lut_reset p3m_lut_deleted; do parity C32 $f; done
