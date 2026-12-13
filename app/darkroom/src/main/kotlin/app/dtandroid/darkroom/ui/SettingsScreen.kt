@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.dtandroid.darkroom.AppLanguage
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.darkroom.AppPrefs
 import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.ExportSettings
@@ -341,7 +342,7 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     }
     // brief P9m: the language of the app and of darktable's own text
     DtSection(stringResource(R.string.settings_language), stringResource(R.string.settings_language_note)) {
-        DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
+        LanguageChooser(ui.prefs.language, a.onLanguage) { title, entries, now, pick -> choose(SettingsList(title, entries, now, pick)) }
     }
     // brief P8b: the modern darkroom's bottom bar
     if (DtTheme.l1.layout && ui.l1 != null) {
@@ -675,17 +676,17 @@ fun DesktopThemeChooser(chosen: app.dtandroid.ui.theme.DesktopTheme, onChoose: (
 /** the export profile's words (brief P9m; darktable's own "image settings" is translated, the colour spaces are names) */
 private fun profileText(p: ExportProfile): String = ExportChoices.profileLabel(p)
 
-/** Brief P9m: the phone's language, English or Italiano, the chosen one in the accent (as the theme's choice). */
+/**
+ * Briefs P9m, LANG: desktop's "interface language" (preferences › general): the phone's language, then every language
+ * desktop darktable has (English and its translations, desktop's names and order). One row; a tap opens the list
+ * through [open] (title, entries, chosen index, pick), as the other list settings do.
+ */
 @Composable
-fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit) {
-    // brief P11c: two a line, as the theme's choice (three side by side cut "phone's language" inside a settings card)
-    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        for (row in AppLanguage.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            for (l in row) DtChoice(l.text(), if (l == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(l) },
-                Modifier.weight(1f), description = "language ${l.key}")
-            if (row.size == 1) Box(Modifier.weight(1f))
-        }
-    }
+fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit, open: (String, List<String>, Int, (Int) -> Unit) -> Unit) {
+    val all = AppLanguage.entries
+    val title = Dt10n.tr("interface language")
+    DtSettingRow(title, chosen.text(), { open(title, all.map { it.text() }, all.indexOf(chosen)) { i -> onChoose(all[i]) } },
+        description = "language ${chosen.key}")
 }
 
 /**
