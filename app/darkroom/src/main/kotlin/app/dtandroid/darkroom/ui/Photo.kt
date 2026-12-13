@@ -74,6 +74,7 @@ import app.dtandroid.darkroom.CropToolState
 import app.dtandroid.darkroom.PhotoArea
 import app.dtandroid.schema.CropTool
 import app.dtandroid.schema.PickSelection
+import app.dtandroid.darkroom.ViewZoom
 import app.dtandroid.schema.PickerTool
 import app.dtandroid.darkroom.PickerState
 import app.dtandroid.darkroom.PhotoGeometry
