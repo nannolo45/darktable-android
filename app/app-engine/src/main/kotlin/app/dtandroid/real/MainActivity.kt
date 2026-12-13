@@ -399,7 +399,7 @@ class MainActivity : ComponentActivity() {
             // brief P12a: or mid grey
             val variant = prefs.theme.variant(systemDark = androidx.compose.foundation.isSystemInDarkTheme())
             // brief P11a: the darkroom's photo reads settings › gestures from its controller
-            androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures; vm.controller.showPickedValues = prefs.pickerValues }
+            androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures; vm.controller.showPickedValues = prefs.pickerValues; vm.controller.desktopPrefs = prefs.desktop }
             val tokens = remember(skin, variant) { DtTokens.load(skin, variant) }
             DtTheme(tokens) {
                 val status by AppEngine.status.collectAsState()

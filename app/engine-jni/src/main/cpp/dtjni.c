@@ -616,6 +616,16 @@ Java_app_dtandroid_engine_NativeBridge_workflowSet(JNIEnv *env, jclass cls, jstr
   return r;
 }
 
+/* brief X8: one of darktable's preferences the bridge takes (dtb_conf_set's list) */
+JNIEXPORT jint JNICALL
+Java_app_dtandroid_engine_NativeBridge_confSet(JNIEnv *env, jclass cls, jstring key, jstring value)
+{
+  jstr_t k = _str(env, key), v = _str(env, value);
+  const int r = dtb_conf_set(k.s, v.s);
+  _str_free(&k); _str_free(&v);
+  return r;
+}
+
 JNIEXPORT jint JNICALL
 Java_app_dtandroid_engine_NativeBridge_setThreadsCode(JNIEnv *env, jclass cls, jint n)
 {

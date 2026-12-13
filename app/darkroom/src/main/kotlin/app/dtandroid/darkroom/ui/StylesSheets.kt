@@ -135,6 +135,18 @@ fun BoxScope.StylesOverlays(controller: DarkroomController, s: DarkroomState, ta
         is Overlay.Presets -> LaunchedEffect(o.key, s.history) { controller.stylesPresets.loadPresets(o.key) }
         else -> Unit
     }
+    // brief X8: with desktop's "ask before deleting a style / preset" off, the delete runs without its question (a failure
+    // leaves a note, and the question then shows with it)
+    val ask = controller.desktopPrefs.ask
+    when (val p = sp.page) {
+        is SpPage.StyleDelete -> if (!ask.deleteStyle && sp.note == null) {
+            LaunchedEffect(p) { controller.launch { stylesPresets.deleteStyle(p.name) } }; return
+        }
+        is SpPage.PresetDelete -> if (!ask.deletePreset && sp.note == null) (o as? Overlay.Presets)?.let { pr ->
+            LaunchedEffect(p) { controller.launch { stylesPresets.deletePreset(pr.key, p.name) } }; return
+        }
+        else -> Unit
+    }
     when (val p = sp.page) {
         null -> if (!tablet) when (o) {
             Overlay.Styles -> if (!stylesInPanel) Sheet("styles", close, maxW, scroll = false) {
@@ -227,10 +239,14 @@ fun PresetsList(controller: DarkroomController, s: DarkroomState, sp: StylesPres
     val byName = list.associateBy { it.name }
     val active = list.firstOrNull { it.active == true }
     if (s.readOnly) Note(stringResource(R.string.sty_read_only_presets))
-    for (builtin in listOf(true, false)) {
+    // brief X8: desktop's "sort built-in presets first" and "hide built-in presets for processing modules"
+    val dp = controller.desktopPrefs
+    for (builtin in if (dp.builtinPresetsFirst) listOf(true, false) else listOf(false, true)) {
+        if (builtin && dp.hideBuiltinPresets) continue
         val names = list.filter { it.builtin == builtin }.map { it.name }
         if (names.isEmpty()) continue
-        if (!builtin && list.any { it.builtin }) SheetSection(stringResource(R.string.sty_your_presets))
+        if (!builtin && dp.builtinPresetsFirst && !dp.hideBuiltinPresets && list.any { it.builtin }) SheetSection(stringResource(R.string.sty_your_presets))
+        if (builtin && !dp.builtinPresetsFirst && list.any { !it.builtin }) SheetSection(stringResource(R.string.x8_builtin_presets))
         for (r in NameTree.rows(names, sp.presetsOpen)) when (r) {
             is TreeRow.Group -> FolderRow(r) { controller.stylesPresets.togglePresetOpen(r.path) }
             is TreeRow.Leaf -> {

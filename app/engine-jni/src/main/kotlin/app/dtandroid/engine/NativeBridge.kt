@@ -121,6 +121,8 @@ object NativeBridge {
 
     /** brief P11e: dtb_workflow_set; null = darktable's default */
     @JvmStatic external fun workflowSet(workflow: String?): Int
+    /** brief X8: dtb_conf_set (whitelisted darktablerc keys of desktop's preferences) */
+    @JvmStatic external fun confSet(key: String, value: String): Int
     @JvmStatic external fun setThreadCpus(cpus: IntArray): Int
     @JvmStatic external fun xmpCheckStatus(path: String, status: IntArray): String?
     @JvmStatic external fun metadataReload(path: String): Int

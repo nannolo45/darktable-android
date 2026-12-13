@@ -69,6 +69,8 @@ data class AppPrefs(
      * installed, instead of Android's folder picker; default on. Without PFM, Android's picker is used either way.
      */
     val pickWithPfm: Boolean = true,
+    /** brief X8: desktop's preferences the phone carries (stored under their darktablerc keys, [DesktopPrefs]) */
+    val desktop: DesktopPrefs = DesktopPrefs(),
 ) {
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
@@ -163,6 +165,7 @@ class AppSettings(private val file: File?) {
             aiMobileData = bool("ai_mobile_data", false),
             pickerValues = bool("picker_values", false),
             pickWithPfm = bool("pick_folders_with_pfm", true),
+            desktop = DesktopPrefs.fromJson(o["desktop_prefs"] as? JsonObject),
             language = AppLanguage.fromKey(str("language")),
             selectionBar = SelectionBar.fromStored((o["selection_bar"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }),
             workflow = str("pixel_workflow")?.takeIf { it in app.dtandroid.engine.api.PixelWorkflow.values } ?: app.dtandroid.engine.api.PixelWorkflow.DEFAULT,
@@ -210,6 +213,7 @@ class AppSettings(private val file: File?) {
                 put("pick_folders_with_pfm", v.pickWithPfm)
                 put("language", v.language.key)
                 put("pixel_workflow", v.workflow)
+                put("desktop_prefs", v.desktop.toJson())
                 put("selection_bar", kotlinx.serialization.json.JsonArray(v.selectionBar.stored().map { JsonPrimitive(it) }))
                 put("gestures", buildJsonObject { for ((k, a) in v.gestures.stored()) put(k, a) })
             }.toString())

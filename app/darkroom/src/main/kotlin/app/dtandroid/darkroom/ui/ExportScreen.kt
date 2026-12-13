@@ -82,6 +82,8 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
     var sizing by remember { mutableStateOf<ExportSizeMode?>(null) }
     var styling by remember { mutableStateOf(false) }
     var meta by remember { mutableStateOf(false) }
+    // brief X8: desktop's "ask before exporting in overwrite mode"
+    var askOverwrite by remember { mutableStateOf(false) }
     val c = DtTheme.colors
     val running = job?.running == true
     val seriesSize = s.series.items.size
@@ -207,13 +209,20 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
                 val blocked = set.target == ExportTarget.LPL && ex.delivery?.lplOffer(s.current) is LplOffer.Unavailable
-                DtTextButton(label, { ex.dismiss(); ex.start() }, Modifier.weight(1f), selected = !running, enabled = !running && s.info != null && !blocked)
+                DtTextButton(label, {
+                    if (exportAsks(set, controller.desktopPrefs)) askOverwrite = true else { ex.dismiss(); ex.start() }
+                }, Modifier.weight(1f), selected = !running, enabled = !running && s.info != null && !blocked)
             }
         }
     }
     if (naming) NameSheet(set.namePattern, s.current, maxW, { p -> ex.setNamePattern(p) }) { naming = false }
     sizing?.let { m -> SizeSheet(set, m, maxW, { v -> ex.set { v } }) { sizing = null } }
     if (styling) StyleSheet(controller, set.style, maxW, { name -> ex.set { it.copy(style = name) } }) { styling = false }
+    if (askOverwrite) Sheet(stringResource(R.string.x8_export_overwrite_q), { askOverwrite = false }, maxW) {
+        ControlNote(stringResource(R.string.x8_export_overwrite_note))
+        SheetItem(Dt10n.tr("export"), enabled = true) { askOverwrite = false; ex.dismiss(); ex.start() }
+        SheetItem(stringResource(R.string.lt_cancel), enabled = true) { askOverwrite = false }
+    }
     if (meta) MetadataSheet(set.metadataFlags, maxW, { f -> ex.setKept { it.copy(metadataFlags = f) } }) { meta = false }
     list?.let { l ->
         Sheet(l.title, { list = null }, maxW) {
@@ -221,6 +230,10 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
         }
     }
 }
+
+/** Brief X8: the export asks first: a file on this device in "on conflict: overwrite" with desktop's question on. */
+internal fun exportAsks(set: app.dtandroid.darkroom.ExportSettings, desktop: app.dtandroid.darkroom.DesktopPrefs): Boolean =
+    desktop.ask.exportOverwrite && set.target == ExportTarget.DEVICE && set.onConflict == ExportConflict.OVERWRITE
 
 private val qualitySlider = Control.Slider(
     id = -2, label = "quality", tooltip = null, hiddenByDefault = false, binding = Binding.None,
