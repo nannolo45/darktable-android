@@ -155,7 +155,7 @@ class P13aTutorialTest {
 
         a.includeSubfolders(false); assertFalse(p().includeSubfolders)
         a.rawOnly(true); assertTrue(p().ignoreNonRaw)
-        a.writeXmpNextToPhoto(false); assertFalse(p().writeXmpNextToPhoto)
+        a.createXmp(CreateXmp.NEVER); assertFalse(p().writeXmpNextToPhoto); assertEquals(CreateXmp.NEVER, p().desktop.createXmp)
         a.thumbnailCache(1024); assertEquals(1024, p().thumbnailCacheMb)
         a.skin(Skin.SOFT); assertEquals(Skin.SOFT, p().skin); assertEquals(Skin.SOFT, settings.skin.value)
         a.theme(ThemeMode.LIGHT); assertEquals(ThemeMode.LIGHT, p().theme)

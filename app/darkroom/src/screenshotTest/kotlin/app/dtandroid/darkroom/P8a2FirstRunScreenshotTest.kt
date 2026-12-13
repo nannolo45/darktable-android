@@ -115,7 +115,7 @@ class P8a2FirstRunScreenshotTest {
     }
 
     @Test fun storageWithAChosenExportFolder() {
-        val ui = setupSample().copy(step = SetupStep.STORAGE, prefs = AppPrefs(writeXmpNextToPhoto = false),
+        val ui = setupSample().copy(step = SetupStep.STORAGE, prefs = AppPrefs(desktop = DesktopPrefs(createXmp = CreateXmp.NEVER)),
             export = ExportSettings(folder = "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FExports"))
         shot(DtTokens.load(), "phone-darktable-p13a-setup-5-storage-chosen", ui)
         compose.onNodeWithText("DCIM/Exports").assertExists()
@@ -226,7 +226,10 @@ class P8a2FirstRunScreenshotTest {
         assertFalse(settings.values.value.includeSubfolders)
 
         ui = ui.copy(step = SetupStep.STORAGE); compose.waitForIdle()
-        compose.onNodeWithText("write .xmp next to the photo").performScrollTo().performClick()
+        // desktop's "create XMP files": on import by default, as desktop; "never" keeps the edits inside the app
+        compose.onNodeWithText("create XMP files").performScrollTo().performClick(); compose.waitForIdle()
+        compose.onNodeWithText("never").performClick(); compose.waitForIdle()
+        assertEquals(CreateXmp.NEVER, settings.values.value.desktop.createXmp)
         assertFalse(settings.values.value.writeXmpNextToPhoto)
         compose.onNodeWithText("thumbnails cache").performScrollTo().performClick(); compose.waitForIdle()
         compose.onNodeWithText("1 GB").performClick(); compose.waitForIdle()

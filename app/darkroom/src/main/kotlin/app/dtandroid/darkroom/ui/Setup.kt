@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import app.dtandroid.darkroom.CreateXmp
 import app.dtandroid.darkroom.AppLanguage
 import app.dtandroid.darkroom.AppPrefs
 import app.dtandroid.darkroom.AppSettings
@@ -151,7 +152,7 @@ class SetupActions(
 ) {
     fun includeSubfolders(on: Boolean) = onPrefs { it.copy(includeSubfolders = on) }
     fun rawOnly(on: Boolean) = onPrefs { it.copy(ignoreNonRaw = on) }
-    fun writeXmpNextToPhoto(on: Boolean) = onPrefs { it.copy(writeXmpNextToPhoto = on) }
+    fun createXmp(mode: CreateXmp) = onPrefs { it.copy(desktop = it.desktop.copy(createXmp = mode)) }
     fun thumbnailCache(mb: Int) = onPrefs { it.copy(thumbnailCacheMb = mb) }
     fun skin(s: Skin) = onPrefs { it.copy(skin = s) }
     fun theme(m: ThemeMode) = onPrefs { it.copy(theme = m) }
@@ -302,8 +303,13 @@ private fun StorageStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Uni
     Title(stringResource(R.string.setup_storage_title))
     Text(stringResource(R.string.setup_storage_intro))
     DtSection(stringResource(R.string.setup_edits)) {
-        DtSwitchRow(stringResource(R.string.settings_write_xmp), p.writeXmpNextToPhoto, { a.writeXmpNextToPhoto(!p.writeXmpNextToPhoto) },
-            sub = stringResource(if (p.writeXmpNextToPhoto) R.string.setup_edits_next else R.string.setup_edits_inside))
+        // desktop's "create XMP files" (never / after edit / on import), the same choice as settings › library
+        val modes = CreateXmp.entries
+        val title = stringResource(R.string.x8_create_xmp)
+        val names = modes.map { createXmpText(it) }
+        DtSettingRow(title, createXmpText(p.desktop.createXmp),
+            { choose(SetupList(title, names, modes.indexOf(p.desktop.createXmp)) { i -> a.createXmp(modes[i]) }) })
+        Text(stringResource(if (p.writeXmpNextToPhoto) R.string.setup_edits_next else R.string.setup_edits_inside))
     }
     DtSection(stringResource(R.string.setup_exports)) {
         DtSettingRow(stringResource(R.string.setup_exports_folder), exportFolderText(ui.export))
@@ -455,7 +461,8 @@ private fun ReadyStep(ui: SetupUi, a: SetupActions) {
             if (ui.folders.isEmpty()) stringResource(R.string.setup_none_yet) else pluralStringResource(R.plurals.setup_folders_count, ui.folders.size, ui.folders.size),
             SetupStep.PHOTOS, ui, a)
         Summary("edits", stringResource(R.string.setup_edits),
-            stringResource(if (p.writeXmpNextToPhoto) R.string.setup_edits_next else R.string.setup_edits_inside), SetupStep.STORAGE, ui, a)
+            createXmpText(p.desktop.createXmp) + " · " + stringResource(if (p.writeXmpNextToPhoto) R.string.setup_edits_next else R.string.setup_edits_inside),
+            SetupStep.STORAGE, ui, a)
         Summary("exports", stringResource(R.string.setup_exports), exportFolderText(ui.export), SetupStep.STORAGE, ui, a)
         Summary("theme", stringResource(R.string.settings_look), "${p.skin.text()} · ${p.theme.text()}", SetupStep.THEME, ui, a)
         Summary("layout", stringResource(R.string.setup_sum_layout),
