@@ -117,7 +117,7 @@ class P11cScreenshotTest : P8a2LighttableBase() {
 
     @Test fun libraryPage() {
         page(SettingsCategory.LIBRARY, "phone-p11c-07-settings-library")
-        compose.onNodeWithText("write .xmp next to the photo").performScrollTo().performClick()
+        compose.onNodeWithText("create XMP files").performScrollTo().performClick()
     }
 
     @Test fun aboutPage() = page(SettingsCategory.ABOUT, "phone-p11c-08-settings-about")
