@@ -228,7 +228,7 @@ class P8a2FirstRunScreenshotTest {
         assertEquals(app.dtandroid.ui.theme.ThemeMode.LIGHT, settings.values.value.theme)
 
         ui = ui.copy(step = SetupStep.LAYOUT); compose.waitForIdle()
-        compose.onNodeWithContentDescription("module groups strip").performClick()
+        compose.onNodeWithContentDescription("module groups strip").performScrollTo().performClick()
         assertEquals(GroupsPlacement.STRIP, l1.prefs.value.groupsPlacement)
         compose.onNodeWithContentDescription("edit with simplified sliders").performScrollTo().performClick()
         assertTrue(l1.prefs.value.simplified)

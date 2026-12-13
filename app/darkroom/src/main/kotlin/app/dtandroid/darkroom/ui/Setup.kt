@@ -538,10 +538,10 @@ private fun YourDarkroom(p: Pics, l1: L1Prefs, width: Dp) {
                     Modifier.layout { m, cons ->
                         val pl = m.measure(cons.copy(minWidth = 0, maxWidth = (cons.maxWidth - labelX - gap).coerceAtLeast(0)))
                         layout(cons.maxWidth, pl.height) { pl.place(labelX + gap / 2, y - pl.height / 2) }
-                    }, maxLines = 2)
+                    }, maxLines = 3)
             }
         }
-        DtText(stringResource(R.string.p13b_pic_your_darkroom_now), DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s1), maxLines = 3)
+        DtText(stringResource(R.string.p13b_pic_your_darkroom_now), DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s1), maxLines = 5)
     }
 }
 
@@ -739,7 +739,7 @@ private fun ExtrasStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Unit
             Column(Modifier.fillMaxWidth().background(DtTheme.colors.panel).padding(horizontal = DtTheme.space.s3, vertical = DtTheme.space.s1)
                 .semantics { contentDescription = "export quality" }) {
                 QualitySlider(set.quality, true) { q -> a.exportQuality(q) }
-                DtText(stringResource(R.string.p13b_quality_note), DtTheme.type.small, DtTheme.colors.textMuted, maxLines = 4)
+                DtText(stringResource(R.string.p13b_quality_note), DtTheme.type.small, DtTheme.colors.textMuted, maxLines = 6)
             }
         }
         val sizes = ExportSize.entries

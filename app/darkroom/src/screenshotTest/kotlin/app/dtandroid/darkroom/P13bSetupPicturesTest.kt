@@ -6,10 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -142,13 +140,17 @@ class P13bPictureFramesTest {
         val ui = setupSample(Skin.SUMI).copy(step = SetupStep.HOLD)
         compose.setContent { DtTheme(skinTokens) { StillSetup(ui, darkroom = dr, progress = progress) } }
         compose.settleSetup(dr)
-        val still = compose.onRoot().captureToImage().toPixelMap()
+        val stillFile = File(tmp.root, "still.png"); val resultFile = File(tmp.root, "result.png")
+        compose.onRoot().captureRoboImage(stillFile.path)
         progress = 1f
         compose.settleSetup(dr)
-        val result = compose.onRoot().captureToImage().toPixelMap()
+        compose.onRoot().captureRoboImage(resultFile.path)
+        val still = javax.imageio.ImageIO.read(stillFile)
+        val result = javax.imageio.ImageIO.read(resultFile)
         assertEquals(still.width, result.width)
+        assertEquals(still.height, result.height)
         var differ = 0
-        for (y in 0 until still.height step 2) for (x in 0 until still.width step 2) if (still[x, y] != result[x, y]) differ++
+        for (y in 0 until still.height step 2) for (x in 0 until still.width step 2) if (still.getRGB(x, y) != result.getRGB(x, y)) differ++
         assertEquals("motion off and the result frame differ in $differ pixels", 0, differ)
     }
 }

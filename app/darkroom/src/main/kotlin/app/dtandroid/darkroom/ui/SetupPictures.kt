@@ -320,12 +320,12 @@ internal fun Miniature(width: Dp, description: String, modifier: Modifier = Modi
     }
 }
 
-/** A picture with its caption under it (one line or two; the picture never carries the meaning alone). */
+/** A picture with its caption under it (never cut: the picture never carries the meaning alone, and Italian names are long). */
 @Composable
 internal fun Captioned(width: Dp, caption: String, modifier: Modifier = Modifier, picture: @Composable () -> Unit) {
     Column(modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         picture()
-        DtText(caption, DtTheme.type.small.copy(textAlign = TextAlign.Center), DtTheme.colors.textMuted, Modifier.fillMaxWidth(), maxLines = 5)
+        DtText(caption, DtTheme.type.small.copy(textAlign = TextAlign.Center), DtTheme.colors.textMuted, Modifier.fillMaxWidth(), maxLines = Int.MAX_VALUE)
     }
 }
 
