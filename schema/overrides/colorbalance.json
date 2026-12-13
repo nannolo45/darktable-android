@@ -1,6 +1,6 @@
 {
   "op": "colorbalance",
-  "reason": "brief P6g: the nine pickers of color balance as colorbalance.c color_picker_apply (module action pick {which}): contrast fulcrum (grey), the lift, gamma and gain factors (luma patches: darkest, mean, brightest picked), the lift, gamma and gain hue pickers (neutralize: color patches), \"optimize luma\" and \"neutralize colors\" (the patches kept, the area for those not picked). Desktop keeps the patches in its panel until the module is reset; the app keeps them per instance (panel_state \"patches\") and passes them with each pick.",
+  "reason": "brief P6g: the nine pickers of color balance as colorbalance.c color_picker_apply (module action pick {which}): contrast fulcrum (grey), the lift, gamma and gain factors (luma patches: darkest, mean, brightest picked), the lift, gamma and gain hue pickers (neutralize: color patches), \"optimize luma\" and \"neutralize colors\" (the patches kept, the area for those not picked). Desktop keeps the patches in its panel until the module is reset; the app keeps them per instance (panel_state \"patches\") and passes them with each pick. Brief X7: the HSL view of lift, gamma and gain (colorbalance.c set_HSL_sliders / HSL_CALLBACK: hue and saturation of the RGB factors, written back as hsl2rgb(h, s, 0.5) * 2) and desktop's \"color control sliders\" list (HSL, RGBL, both; desktop keeps it in plugins/darkroom/colorbalance/controls, default HSL), which shows the HSL or the RGB sliders by the schema's rules.",
   "picker": [
     {
       "node": 5,
@@ -135,6 +135,87 @@
           "which": "neutralize_colors"
         },
         "panel_state": "patches"
+      }
+    }
+  ],
+  "picker_setting": [
+    {
+      "node": 1,
+      "expect_label": "color control sliders",
+      "key": "plugins/darkroom/colorbalance/controls",
+      "default": "HSL",
+      "entries": {
+        "HSL": "HSL",
+        "RGBL": "RGBL",
+        "both": "BOTH"
+      }
+    }
+  ],
+  "computed": [
+    {
+      "node": 9,
+      "expect_label": "hue",
+      "formula": "colorbalance_hsl",
+      "role": "hue",
+      "params": {
+        "r": "lift[1]",
+        "g": "lift[2]",
+        "b": "lift[3]"
+      }
+    },
+    {
+      "node": 10,
+      "expect_label": "saturation",
+      "formula": "colorbalance_hsl",
+      "role": "saturation",
+      "params": {
+        "r": "lift[1]",
+        "g": "lift[2]",
+        "b": "lift[3]"
+      }
+    },
+    {
+      "node": 16,
+      "expect_label": "hue",
+      "formula": "colorbalance_hsl",
+      "role": "hue",
+      "params": {
+        "r": "gamma[1]",
+        "g": "gamma[2]",
+        "b": "gamma[3]"
+      }
+    },
+    {
+      "node": 17,
+      "expect_label": "saturation",
+      "formula": "colorbalance_hsl",
+      "role": "saturation",
+      "params": {
+        "r": "gamma[1]",
+        "g": "gamma[2]",
+        "b": "gamma[3]"
+      }
+    },
+    {
+      "node": 23,
+      "expect_label": "hue",
+      "formula": "colorbalance_hsl",
+      "role": "hue",
+      "params": {
+        "r": "gain[1]",
+        "g": "gain[2]",
+        "b": "gain[3]"
+      }
+    },
+    {
+      "node": 24,
+      "expect_label": "saturation",
+      "formula": "colorbalance_hsl",
+      "role": "saturation",
+      "params": {
+        "r": "gain[1]",
+        "g": "gain[2]",
+        "b": "gain[3]"
       }
     }
   ]
