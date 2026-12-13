@@ -107,6 +107,19 @@ enum class GroupsPlacement(val key: String) {
     }
 }
 
+/**
+ * Brief P13b-1: the side the module groups are on wherever they sit beside the list: the strip of the darktable and
+ * sumi themes, the rail of modern and soft, simplified mode's group strip. Left is where they always were (the default,
+ * also for a file written before this choice existed). It does nothing for tabs above the list.
+ */
+enum class GroupsSide(val key: String) {
+    LEFT("left"), RIGHT("right");
+
+    companion object {
+        fun fromKey(k: String?): GroupsSide = entries.firstOrNull { it.key == k } ?: LEFT
+    }
+}
+
 /** The styles tab's views (brief P8b item 4). */
 enum class L1StylesView(val key: String) {
     LIST("list"), GRID("grid");
@@ -132,9 +145,20 @@ data class L1Prefs(
     val stylesView: L1StylesView = L1StylesView.LIST,
     /** owner, 10 Dec 2026: the module groups as tabs or a strip, in the darktable and sumi themes' darkroom */
     val groupsPlacement: GroupsPlacement = GroupsPlacement.TABS,
+    /** brief P13b-1: the side of the groups' strip or rail (and of simplified mode's group strip) */
+    val groupsSide: GroupsSide = GroupsSide.LEFT,
     /** owner, 13 Dec 2026: "simplified" chosen in the module layouts menu (sliders in place of the module list) */
     val simplified: Boolean = false,
 ) {
+    /**
+     * Brief P13b-1: whether the module groups sit beside the list, so that [groupsSide] shows: in the panels layout
+     * (darktable, sumi) when the strip is chosen; in the phone darkroom ([l1Layout]: modern, soft) with the rail view,
+     * and in simplified mode there also when the strip is chosen (its sliders follow either).
+     */
+    fun groupsBeside(l1Layout: Boolean): Boolean =
+        if (l1Layout) modulesView == L1ModulesView.RAIL || (simplified && groupsPlacement == GroupsPlacement.STRIP)
+        else groupsPlacement == GroupsPlacement.STRIP
+
     /** The stop [tab] opens at. */
     fun stopFor(tab: String): L1Stop = if (stopPerTab) stops[tab] ?: stop else stop
 
@@ -164,6 +188,7 @@ data class L1Prefs(
                 modulesView = L1ModulesView.fromKey(str("modules_view")),
                 stylesView = L1StylesView.fromKey(str("styles_view")),
                 groupsPlacement = GroupsPlacement.fromKey(str("groups_placement")),
+                groupsSide = GroupsSide.fromKey(str("groups_side")),
                 simplified = bool("simplified", false),
             )
         }
@@ -179,6 +204,7 @@ data class L1Prefs(
         put("modules_view", modulesView.key)
         put("styles_view", stylesView.key)
         put("groups_placement", groupsPlacement.key)
+        put("groups_side", groupsSide.key)
         put("simplified", simplified)
     }.toString()
 }

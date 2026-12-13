@@ -234,13 +234,13 @@ private fun SkinCard(skin: app.dtandroid.ui.theme.Skin, variant: app.dtandroid.u
  * header and skin choice uses this (or [DtTab], [DtSectionHeader], [DtChoice], which use it).
  */
 @Composable
-fun Modifier.activeTab(active: Boolean, vertical: Boolean = false): Modifier {
+fun Modifier.activeTab(active: Boolean, vertical: Boolean = false, atEnd: Boolean = false): Modifier {
     if (!active) return this
     val color = DtTheme.colors.accentTab
     val px = DtTheme.sizes.tabIndicator
     return this.semantics { selected = true }.drawBehind {
         val w = px.toPx()
-        if (vertical) drawRect(color, Offset.Zero, Size(w, size.height))
+        if (vertical) drawRect(color, Offset(if (atEnd) size.width - w else 0f, 0f), Size(w, size.height))
         else drawRect(color, Offset(0f, size.height - w), Size(size.width, w))
     }
 }
