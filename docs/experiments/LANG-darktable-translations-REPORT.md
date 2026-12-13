@@ -35,6 +35,12 @@ not list LINGUAS, and `check-strings.py`. If the app starts using a darktable ms
 check prints a note but does not fail; that string stays English until the tables are rebuilt. This keeps parallel
 branches from breaking each other.
 
+CI on 3ac415b (rebased on main e68a6e6): p2a-app run 49173379044: 1370 tests, 0 failed, 0 errors, including
+`LangModuleListGermanScreenshotTest`, `LangModuleListFrenchScreenshotTest`, `DarktableLanguagesTest` (7) and the translations
+step. Only the final Publish step failed (a release push conflict, known). apk-only run 49173380947: success. An earlier
+p2a run (49171211208) failed because the German test built the shared test schema in German, which broke 31 other tests,
+and because a KDoc held `po/*.po`. Both are fixed in 2970342.
+
 ## 3. Mechanism, and why not the engine's gettext
 
 - **Files** (`schema/l10n/`, packed into the schema jar like the schema itself):
