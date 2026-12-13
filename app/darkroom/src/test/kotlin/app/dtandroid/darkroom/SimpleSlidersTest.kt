@@ -1,0 +1,230 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.dtandroid.darkroom
+
+import app.dtandroid.darkroom.simple.MixerColour
+import app.dtandroid.darkroom.simple.Planck
+import app.dtandroid.darkroom.simple.SimpleGroup
+import app.dtandroid.darkroom.simple.SimpleInput
+import app.dtandroid.darkroom.simple.SimpleSliders
+import app.dtandroid.darkroom.simple.SimpleState
+import app.dtandroid.darkroom.simple.SimpleWrite
+import app.dtandroid.engine.api.EnginePaths
+import app.dtandroid.engine.api.ModuleInstance
+import app.dtandroid.engine.fake.FakeEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import kotlin.math.abs
+import kotlin.math.pow
+
+/** Simplified mode (owner, 13 Dec 2026): the sliders read the modules and write them back, both ways. */
+class SimpleSlidersTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private fun module(op: String, enabled: Boolean, vararg fields: Pair<String, Any>, priority: Int = 0) = ModuleInstance(
+        op = op, name = op, priority = priority, instanceName = "", iopOrder = 100, enabled = enabled, canSwitch = true,
+        defaultEnabled = false, hidden = false, deprecated = false, oneInstance = false, supportsBlending = true, version = 1,
+        inHistory = enabled, params = JsonObject(fields.associate { (k, v) ->
+            k to when (v) { is String -> JsonPrimitive(v); is Number -> JsonPrimitive(v.toDouble()); else -> JsonPrimitive(v.toString()) }
+        }),
+    )
+
+    private fun zeroBands(enabled: Boolean = true, vararg bands: Double) =
+        module("toneequal", enabled, *SimpleSliders.BANDS.mapIndexed { i, b -> b to (bands.getOrNull(i) ?: 0.0) }.toTypedArray())
+
+    /** The writes applied to [m]'s fields (Params only). */
+    private fun apply(m: ModuleInstance, ws: List<SimpleWrite>): ModuleInstance {
+        var p = m.params
+        var on = m.enabled
+        for (w in ws) when (w) {
+            is SimpleWrite.Params -> { p = JsonObject(p + w.values); on = true }
+            is SimpleWrite.Enable -> on = w.on
+            is SimpleWrite.Action -> {}
+        }
+        return m.copy(params = p, enabled = on)
+    }
+
+    private fun near(expected: Double, actual: Double, tol: Double = 1e-6) =
+        assertTrue("expected $expected, got $actual", abs(expected - actual) <= tol)
+
+    @Test fun slidersAreUniqueAndEveryGroupHasSome() {
+        assertEquals(SimpleSliders.all.size, SimpleSliders.all.map { it.key }.toSet().size)
+        assertEquals(SimpleSliders.all.indices.toList(), SimpleSliders.all.map { it.id })
+        for (g in SimpleGroup.entries) assertTrue(g.name, SimpleSliders.of(g).isNotEmpty())
+    }
+
+    @Test fun toneSlidersRoundTripAndKeepEachOther() {
+        var te = zeroBands()
+        val hl = SimpleSliders.byKey("highlights")
+        val sh = SimpleSliders.byKey("shadows")
+        te = apply(te, hl.write(SimpleInput(listOf(te)), -35.0))
+        te = apply(te, sh.write(SimpleInput(listOf(te)), 28.0))
+        val inp = SimpleInput(listOf(te))
+        near(-35.0, hl.read(inp).value, 1e-6)
+        near(28.0, sh.read(inp).value, 1e-6)
+        near(0.0, SimpleSliders.byKey("whites").read(inp).value, 1e-6)
+        assertEquals(SimpleState.EXACT, hl.read(inp).state)
+    }
+
+    @Test fun aPresetShapeIsCustomAndAMoveKeepsItsLeftover() {
+        // a shape no mix of the five sliders makes (a single band raised)
+        val bands = doubleArrayOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0).also { it[1] = 0.8 }
+        val te = zeroBands(true, *bands)
+        val sh = SimpleSliders.byKey("shadows")
+        assertEquals(SimpleState.CUSTOM, sh.read(SimpleInput(listOf(te))).state)
+        val before = SimpleSliders.toneFit(bands)
+        val moved = apply(te, sh.write(SimpleInput(listOf(te)), sh.read(SimpleInput(listOf(te))).value + 20.0))
+        val after = SimpleSliders.BANDS.map { (moved.params[it] as JsonPrimitive).doubleOrNull!! }.toDoubleArray()
+        // the leftover (bands minus the fitted sliders) is the same before and after the move
+        val fitA = SimpleSliders.toneFit(after)
+        near(before.second, fitA.second, 1e-6)
+        near(before.first[1] + 0.2, fitA.first[1], 1e-6)
+    }
+
+    @Test fun contrastFollowsTheToneMapperThatIsOn() {
+        val c = SimpleSliders.byKey("contrast")
+        val sig = module("sigmoid", true, "middle_grey_contrast" to 3.0)
+        near(100.0, c.read(SimpleInput(listOf(sig))).value)
+        val w = c.write(SimpleInput(listOf(sig)), 0.0).single() as SimpleWrite.Params
+        near(1.5, (w.values["middle_grey_contrast"] as JsonPrimitive).doubleOrNull!!)
+        val agx = module("agx", true, "curve_contrast_around_pivot" to 3.0)
+        near(0.0, c.read(SimpleInput(listOf(agx))).value)
+        assertEquals(SimpleState.LOCKED, c.read(SimpleInput(listOf(sig, agx))).state)
+        assertTrue(c.write(SimpleInput(listOf(sig, agx)), 10.0).isEmpty())
+    }
+
+    @Test fun amountModulesReadZeroWhenOffAndSwitchOffAtZero() {
+        val cl = SimpleSliders.byKey("clarity")
+        val off = module("bilat", false, "detail" to 0.25)
+        near(0.0, cl.read(SimpleInput(listOf(off))).value)
+        val on = module("bilat", true, "detail" to 0.25)
+        near(25.0, cl.read(SimpleInput(listOf(on))).value)
+        assertEquals(listOf<SimpleWrite>(SimpleWrite.Enable("bilat", 0, false)), cl.write(SimpleInput(listOf(on)), 0.0))
+        val w = cl.write(SimpleInput(listOf(off)), 40.0).single() as SimpleWrite.Params
+        near(0.4, (w.values["detail"] as JsonPrimitive).doubleOrNull!!)
+    }
+
+    @Test fun aMaskedInstanceIsLockedAndNeverWritten() {
+        val cb = module("colorbalancergb", true, "vibrance" to 0.2)
+        val inp = SimpleInput(listOf(cb), maskModes = mapOf(InstanceKey("colorbalancergb", 0) to "drawn"))
+        val vib = SimpleSliders.byKey("vibrance")
+        assertEquals(SimpleState.LOCKED, vib.read(inp).state)
+        assertTrue(vib.write(inp, 50.0).isEmpty())
+        near(20.0, vib.read(SimpleInput(listOf(cb), maskModes = mapOf(InstanceKey("colorbalancergb", 0) to "off"))).value)
+    }
+
+    @Test fun mixerSlidersRoundTripOnTheChosenColour() {
+        var ce = module("colorequal", true, "hue_blue" to 0.0, "sat_blue" to 1.0, "bright_blue" to 1.0, "hue_red" to 0.0)
+        val hue = SimpleSliders.byKey("mixer_hue")
+        val lum = SimpleSliders.byKey("mixer_luminance")
+        val blue = SimpleInput(listOf(ce), colour = MixerColour.BLUE)
+        ce = apply(ce, hue.write(blue, 50.0))
+        ce = apply(ce, lum.write(SimpleInput(listOf(ce), colour = MixerColour.BLUE), -40.0))
+        near(15.0, (ce.params["hue_blue"] as JsonPrimitive).doubleOrNull!!)
+        near(2.0.pow(-0.4), (ce.params["bright_blue"] as JsonPrimitive).doubleOrNull!!)
+        near(50.0, hue.read(SimpleInput(listOf(ce), colour = MixerColour.BLUE)).value)
+        near(-40.0, lum.read(SimpleInput(listOf(ce), colour = MixerColour.BLUE)).value)
+        near(0.0, hue.read(SimpleInput(listOf(ce), colour = MixerColour.RED)).value)
+    }
+
+    @Test fun balanceAndBlendingComeBackFromTheWeights() {
+        for (b in listOf(-0.6, 0.0, 0.3)) for (k in listOf(0.2, 0.5, 0.7)) {
+            val (ws, wh) = SimpleSliders.weights(b, k)
+            val (b2, k2) = SimpleSliders.balanceBlending(ws, wh)
+            near(b, b2, 1e-9); near(k, k2, 1e-9)
+        }
+        val cb = module("colorbalancergb", true, "shadows_weight" to 1.0, "highlights_weight" to 1.0)
+        near(0.0, SimpleSliders.byKey("grading_balance").read(SimpleInput(listOf(cb))).value)
+        near(50.0, SimpleSliders.byKey("grading_blending").read(SimpleInput(listOf(cb))).value)
+    }
+
+    @Test fun temperatureAndDuvRoundTrip() {
+        for (t in listOf(2500.0, 4000.0, 5000.0, 6500.0, 9000.0)) for (duv in listOf(-0.01, 0.0, 0.006)) {
+            val (x, y) = Planck.xyAt(t, duv)
+            val (t2, d2) = Planck.cctDuv(x, y)
+            assertTrue("$t K: $t2", abs(t2 - t) / t < 0.002)
+            near(duv, d2, 2e-4)
+        }
+    }
+
+    @Test fun whiteBalanceModuleThroughItsActions() {
+        val tm = module("temperature", true)
+        val inp = SimpleInput(listOf(tm), actionValues = mapOf(InstanceKey("temperature", 0) to
+            JsonObject(mapOf("temperature" to JsonPrimitive(5200.0), "tint" to JsonPrimitive(1.0)))))
+        near(5200.0, SimpleSliders.byKey("temperature").read(inp).value)
+        near(0.0, SimpleSliders.byKey("tint").read(inp).value)
+        val w = SimpleSliders.byKey("tint").write(inp, 50.0).single() as SimpleWrite.Action
+        assertEquals("set_wb", w.action)
+        near(2.0.pow(-0.5), (w.args["tint"] as JsonPrimitive).doubleOrNull!!)
+        near(5200.0, (w.args["temperature"] as JsonPrimitive).doubleOrNull!!)
+    }
+
+    @Test fun colorCalibrationIlluminantRoundTrip() {
+        val cm = module("channelmixerrgb", true, "illuminant" to "DT_ILLUMINANT_D", "adaptation" to "DT_ADAPTATION_CAT16",
+            "temperature" to 6000.0, "x" to 0.33, "y" to 0.33)
+        val temp = SimpleSliders.byKey("temperature")
+        val tint = SimpleSliders.byKey("tint")
+        val r0 = temp.read(SimpleInput(listOf(cm)))
+        assertTrue("daylight 6000 K reads close to 6000 K: ${r0.value}", abs(r0.value - 6000.0) < 60.0)
+        val moved = apply(cm, temp.write(SimpleInput(listOf(cm)), 4500.0))
+        assertEquals("DT_ILLUMINANT_CUSTOM", (moved.params["illuminant"] as JsonPrimitive).content)
+        near(4500.0, temp.read(SimpleInput(listOf(moved))).value, 5.0)
+        val t0 = tint.read(SimpleInput(listOf(moved))).value
+        val tinted = apply(moved, tint.write(SimpleInput(listOf(moved)), 30.0))
+        near(30.0, tint.read(SimpleInput(listOf(tinted))).value, 0.5)
+        near(4500.0, temp.read(SimpleInput(listOf(tinted))).value, 5.0)
+        assertTrue(t0.isFinite())
+    }
+
+    @Test fun grainSizeScaleRoundTrip() {
+        for (s in listOf(0.0, 25.0, 60.0, 100.0)) near(s, SimpleSliders.grainSize(SimpleSliders.grainScale(s)), 1e-9)
+    }
+
+    // ------------------------------------------------------------------ through the darkroom (stand-in engine)
+
+    private fun controller(): DarkroomController {
+        val dir = tmp.root
+        val engine = InterfacePreview.engine(TestSetup.schemaText, FakeEngine.Timing.NONE)
+        runBlocking { engine.init(EnginePaths(dir.path, dir.path, dir.path, dir.path, dir.path)) }
+        val c = DarkroomController(engine, TestSetup.schema, TestSetup.builtins, TestSetup.layouts(dir),
+            CoroutineScope(SupervisorJob() + Dispatchers.Default), previewMaxSize = 900)
+        c.stylesPresets.settings = MemoryStyleSettings()
+        runBlocking { c.start(InterfacePreview.series(File(dir, "series")), 0, filmstrip = false, thumbnails = false) }
+        return c
+    }
+
+    @Test fun aSliderWritesItsModuleAsOneUndoableHistoryItem() = runBlocking<Unit> {
+        val c = controller()
+        val ex = SimpleSliders.byKey("exposure")
+        val n0 = c.state.value.history.items.size
+        c.simpleSet(ex, 1.25)
+        near(1.25, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
+        assertEquals(n0 + 1, c.state.value.history.items.size)
+        val hl = SimpleSliders.byKey("highlights")
+        c.simpleSet(hl, -40.0)
+        near(-40.0, hl.read(c.simpleInput(c.state.value)).value, 1e-4)
+        assertTrue(c.state.value.modules.first { it.op == "toneequal" }.enabled)
+        c.undo()
+        near(0.0, hl.read(c.simpleInput(c.state.value)).value, 1e-4)
+        near(1.25, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
+    }
+
+    @Test fun simplifiedIsChosenInTheLayoutsMenuAndLeftByAModuleLayout() = runBlocking<Unit> {
+        val c = controller()
+        c.chooseSimplified()
+        assertTrue(c.l1.prefs.value.simplified)
+        c.chooseLayout(c.state.value.layoutList.first().name)
+        assertTrue(!c.l1.prefs.value.simplified)
+        assertTrue(L1Prefs.fromJson(L1Prefs(simplified = true).toJson()).simplified)
+    }
+}

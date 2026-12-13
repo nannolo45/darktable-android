@@ -205,7 +205,9 @@ class DarkroomController(
 
     private data class Drag(val key: InstanceKey, val controlId: Int, val binding: Binding, val value: Double, val integer: Boolean, val end: Boolean,
         /** brief P3e-b: a band graph's drag writes these fields (all that changed since the finger came down) instead of one binding */
-        val writes: List<Pair<String, JsonPrimitive>>? = null)
+        val writes: List<Pair<String, JsonPrimitive>>? = null,
+        /** simplified mode: a slider's engine calls (its modules, computed from the state when the finger came down) */
+        val run: (suspend () -> Unit)? = null)
 
     private val drags = Channel<Drag>(Channel.CONFLATED)
 
@@ -1172,6 +1174,7 @@ class DarkroomController(
     }
 
     private suspend fun writeDrag(d: Drag) {
+        d.run?.let { it(); return }
         val w = d.writes
         if (w == null) writeBinding(d.key, d.binding, d.value, d.integer, d.controlId)
         else {
@@ -2771,6 +2774,57 @@ class DarkroomController(
         pickerOutOfSight()
     }
 
+    // ------------------------------------------------------------------ simplified mode (owner, 13 Dec 2026)
+
+    /** The state the simplified sliders read, from [s]. */
+    fun simpleInput(s: DarkroomState): app.dtandroid.darkroom.simple.SimpleInput =
+        app.dtandroid.darkroom.simple.SimpleInput(s.modules, s.actionValues, s.maskModes, s.simpleColour, s.simpleRange)
+
+    /** "simplified" in the module layouts menu: the sliders in place of the module list (kept in the l1 settings file). */
+    fun chooseSimplified() {
+        l1.update { it.copy(simplified = true) }
+        _state.update { it.copy(overlay = null) }
+        pickerOutOfSight()
+    }
+
+    fun selectSimpleGroup(g: app.dtandroid.darkroom.simple.SimpleGroup) = _state.update { it.copy(simpleGroup = g, overlay = null) }
+
+    fun selectSimpleColour(c: app.dtandroid.darkroom.simple.MixerColour) = _state.update { it.copy(simpleColour = c) }
+
+    fun selectSimpleRange(r: app.dtandroid.darkroom.simple.GradingRange) = _state.update { it.copy(simpleRange = r) }
+
+    /** What a drag's writes are computed from: the state when the finger came down (cleared when it lifts). */
+    private var simpleBase: app.dtandroid.darkroom.simple.SimpleInput? = null
+
+    /** A finger moves a simplified slider: the value shows at once, its modules follow with the latest value. */
+    fun simpleDrag(slider: app.dtandroid.darkroom.simple.SimpleSlider, value: Double) {
+        val base = simpleBase ?: simpleInput(_state.value).also { simpleBase = it }
+        _live.update { it + ((SIMPLE_KEY to slider.id) to value) }
+        drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, value, false, end = false, run = { applySimple(slider.write(base, value)) }))
+    }
+
+    /** The finger lifts: the last value is written and the history item sealed. */
+    fun simpleEndDrag(slider: app.dtandroid.darkroom.simple.SimpleSlider) {
+        val v = _live.value[SIMPLE_KEY to slider.id] ?: return
+        val base = simpleBase ?: simpleInput(_state.value)
+        simpleBase = null
+        drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, v, false, end = true, run = { applySimple(slider.write(base, v)) }))
+    }
+
+    /** A simplified slider set at once (a double tap resets it to its neutral value): one history step per module. */
+    suspend fun simpleSet(slider: app.dtandroid.darkroom.simple.SimpleSlider, value: Double) = change {
+        applySimple(slider.write(simpleInput(_state.value), value))
+        engine.historySeal()
+    }
+
+    private suspend fun applySimple(writes: List<app.dtandroid.darkroom.simple.SimpleWrite>) {
+        for (w in writes) when (w) {
+            is app.dtandroid.darkroom.simple.SimpleWrite.Params -> if (w.values.isNotEmpty()) engine.paramsSet(w.op, w.priority, w.values)
+            is app.dtandroid.darkroom.simple.SimpleWrite.Action -> engine.moduleAction(w.op, w.priority, w.action, w.args)
+            is app.dtandroid.darkroom.simple.SimpleWrite.Enable -> engine.setEnabled(w.op, w.priority, w.on)
+        }
+    }
+
     // ------------------------------------------------------------------ module layouts
 
     /**
@@ -2806,6 +2860,7 @@ class DarkroomController(
 
     /** Make [name] the current layout (the layouts menu next to the tabs). */
     suspend fun chooseLayout(name: String) {
+        l1.update { it.copy(simplified = false) } // simplified mode: a module layout chosen leaves it
         try {
             layouts.setCurrent(name)
         } catch (e: LayoutStoreException) {

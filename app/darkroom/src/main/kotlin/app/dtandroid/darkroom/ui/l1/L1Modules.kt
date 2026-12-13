@@ -68,6 +68,14 @@ internal fun L1ModulesTab(controller: DarkroomController, s: DarkroomState, live
     val prefs by controller.l1.prefs.collectAsState()
     val view = prefs.modulesView
     val opened = view != L1ModulesView.LIST && s.forceShow != null
+    // owner, 13 Dec 2026: "simplified" in the module layouts menu: sliders in place of the module list (groups as a strip
+    // with the rail view or settings' strip, else as tabs)
+    if (prefs.simplified) {
+        app.dtandroid.darkroom.ui.SimpleWorkspace(controller, s, live,
+            strip = view == L1ModulesView.RAIL || prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
+            split = Modifier, modifier = modifier.alpha(fade))
+        return
+    }
     Column(modifier) {
         if (opened) {
             BackRow(L1Model.groupLabel(s)) { controller.showModule(null) }

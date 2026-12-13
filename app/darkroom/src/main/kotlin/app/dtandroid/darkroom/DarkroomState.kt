@@ -52,6 +52,9 @@ data class InstanceKey(val op: String, val priority: Int)
 
 val ModuleInstance.key get() = InstanceKey(op, priority)
 
+/** Simplified mode: the key its sliders' live drag values are kept under (no module has this name). */
+val SIMPLE_KEY = InstanceKey("@simplified", 0)
+
 /**
  * What the module list shows, as darktable's module groups bar
  * (`src/libs/modulegroups.c`): the active modules, the quick access panel, one
@@ -223,6 +226,10 @@ data class DarkroomState(
     val stripVersions: Map<Int, List<StripVersion>> = emptyMap(),
     /** Strip versions: the series index whose versions are shown in the filmstrip; null = none expanded */
     val stripExpanded: Int? = null,
+    /** simplified mode (owner, 13 Dec 2026): the group shown, the colour mixer's colour and colour grading's range */
+    val simpleGroup: app.dtandroid.darkroom.simple.SimpleGroup = app.dtandroid.darkroom.simple.SimpleGroup.LIGHT,
+    val simpleColour: app.dtandroid.darkroom.simple.MixerColour = app.dtandroid.darkroom.simple.MixerColour.RED,
+    val simpleRange: app.dtandroid.darkroom.simple.GradingRange = app.dtandroid.darkroom.simple.GradingRange.SHADOWS,
 ) {
     val current: SeriesItem? get() = series.items.getOrNull(index)
     val readOnly: Boolean get() = info?.readOnly == true
