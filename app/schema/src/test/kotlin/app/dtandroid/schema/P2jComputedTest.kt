@@ -183,12 +183,12 @@ class P2jComputedTest {
     }
 
     @Test fun colourProfilesBuiltInEntries() {
-        val out = list("colorout", 1)
-        val w = out.choose(4, JsonObject(emptyMap()))
-        assertEquals("DT_COLORSPACE_LIN_REC2020", w.getValue("type").content)
-        assertEquals("", w.getValue("filename").content)
-        assertEquals(4, out.current(JsonObject(w)))
-        assertNull("an ICC file matches no built-in entry", out.current(params("type" to "DT_COLORSPACE_FILE", "filename" to "x.icc")))
+        // brief X7: the export profile list is the engine's (list_profiles, kind output), so it lists the user's ICC
+        // files as desktop does; it was a fixed list of the built-in profiles before
+        val out = m("colorout").actionLists.getValue(1)
+        assertEquals("list_profiles", out.list)
+        assertEquals(mapOf("kind" to "output"), out.filter)
+        assertEquals(mapOf("type" to "type", "filename" to "filename"), out.params)
         val work = list("colorin", 1)
         assertEquals("linear Rec2020 RGB", work.entries(JsonObject(emptyMap()))[work.current(params("type_work" to "DT_COLORSPACE_LIN_REC2020", "filename_work" to ""))!!].label)
         val intent = m("colorout").control(0) as Control.ComboBox

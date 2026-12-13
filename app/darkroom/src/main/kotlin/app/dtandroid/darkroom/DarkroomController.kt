@@ -3093,6 +3093,23 @@ class DarkroomController(
         if (_state.value.info != null) change { engine.lutFolderSet(dir) } else fg { engine.lutFolderSet(dir) }
     }
 
+    /** Brief X7: the user's ICC files (IccProfiles.kt); the app attaches Android's picker. */
+    val icc: IccProfiles by lazy { IccProfiles(this) }
+
+    /**
+     * Brief X7: [block] changes the engine's profile lists (a new ICC file): colorin's and colorout's lists are read
+     * again with the state (no history step).
+     */
+    internal suspend fun <T> profileListsChanged(block: suspend (DarktableEngine) -> T): T {
+        var out: T? = null
+        if (_state.value.info != null) change {
+            listCache.keys.removeAll { it.first.op == COLORIN_OP || it.first.op == COLOROUT_OP }
+            out = block(engine)
+        } else fg { out = block(engine) }
+        @Suppress("UNCHECKED_CAST")
+        return out as T
+    }
+
     /** An engine call that does not change the edit (lists, darktable's database of presets and styles), under the lock. */
     internal suspend fun <T> engineRead(block: suspend (DarktableEngine) -> T): T = fg { block(engine) }
 
