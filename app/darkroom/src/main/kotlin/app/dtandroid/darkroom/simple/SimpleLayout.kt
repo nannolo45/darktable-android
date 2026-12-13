@@ -32,7 +32,7 @@ object SimpleLayouts {
     /** The icons a group can have: simplified mode's and the module groups' ones (ui-icons keys). */
     val icons = listOf(
         "groupBasic", "groupWhiteBalance", "groupTone", "groupPresence", "groupColor", "groupGrading", "groupDetail",
-        "groupEffect", "groupCorrect", "groupFavorites", "groupTechnical", "groupActive",
+        "groupEffect", "groupFilm", "groupCorrect", "groupFavorites", "groupTechnical", "groupActive",
     )
 
     /** A layout file's mark and the extension it is saved with (the app's own format: darktable has no such layouts). */
@@ -45,6 +45,15 @@ object SimpleLayouts {
 
     /** The text a group's tab shows: the built-in groups' short names ("WB"), else the group's name. */
     fun tabLabel(g: SimpleLayoutGroup): String = SimpleGroup.entries.firstOrNull { it.label == g.name }?.short ?: g.name
+
+    /**
+     * Owner, 13 Dec 2026: the groups shown, by index: a group whose sliders are all film sliders is shown only while
+     * spektrafilm is on.
+     */
+    fun shown(l: SimpleLayout, inp: SimpleInput): List<Int> = l.groups.indices.filter { i ->
+        val sl = sliders(l.groups[i])
+        sl.isEmpty() || sl.any { it.group != SimpleGroup.FILM } || SimpleSliders.filmShown(inp)
+    }
 
     /** The sliders of [g] that exist (a file from a later version may name others). */
     fun sliders(g: SimpleLayoutGroup): List<SimpleSlider> = g.sliders.mapNotNull { k -> SimpleSliders.all.firstOrNull { it.key == k } }
