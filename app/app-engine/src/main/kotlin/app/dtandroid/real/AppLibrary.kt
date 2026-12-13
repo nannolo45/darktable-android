@@ -589,6 +589,46 @@ object AppLibrary {
         return note
     }
 
+    /**
+     * Brief X4: what [rewriteTags] did: [written] photos got their new tags; [guarded] kept theirs because their sidecar
+     * failed the version guard (a newer darktable's: never rewritten, CLAUDE.md rule 4); [error]: the first other problem
+     * (the photos after it were not tried).
+     */
+    data class TagWrite(val written: Int, val guarded: Int, val error: String?)
+
+    /**
+     * Brief X4: the tags of each photo of [list] become [f] of them (attach, detach, rename, delete across the library),
+     * written through darktable's XMP writer (dtb_metadata_set: darktable's own tags stay; the RAW is only read; the open
+     * darkroom photo is written through its session, so it stays open). Photos whose tags do not change are not touched.
+     */
+    suspend fun rewriteTags(list: List<LibraryImage>, f: (List<String>) -> List<String>): TagWrite {
+        if (AppHost.engineReady() == null) return TagWrite(0, 0, AppText.get(R.string.lib_engine_not_started))
+        var guarded = 0
+        var error: String? = null
+        val done = ArrayList<LibraryImage>()
+        for (r in list) {
+            val tags = f(r.tags)
+            if (tags == r.tags) continue
+            try {
+                withContext(Dispatchers.IO) { File(r.xmpPath).parentFile?.mkdirs() }
+                val values = kotlinx.serialization.json.buildJsonObject {
+                    put("tags", kotlinx.serialization.json.JsonArray(tags.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+                }
+                AppHost.controller.withEngine { e -> e.metadataSet(r.path, r.xmpPath, values) }
+                done += r
+            } catch (e: EngineException) {
+                if (e.error == EngineError.READ_ONLY) guarded++ else { error = "${r.fileName}: ${problem(e)}"; break }
+            } catch (e: Exception) {
+                error = "${r.fileName}: ${problem(e)}"; break
+            }
+        }
+        for (d in done.map { File(it.folder) to it.source }.distinct())
+            scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(d.first, d.second) } } }
+        for (r in done) Lpl.host.edited(item(r))
+        publish(null)
+        return TagWrite(done.size, guarded, error)
+    }
+
     /** desktop's rotate CCW (0), CW (1) and reset rotation (2): a flip item in each photo's history (dtb_image_flip) */
     suspend fun rotate(list: List<LibraryImage>, cw: Int): String? = eachWrite(list) { e, r -> e.imageFlip(r.path, r.xmpPath, cw) }
 

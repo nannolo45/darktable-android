@@ -722,6 +722,16 @@ Java_app_dtandroid_engine_NativeBridge_metadataFieldSet(JNIEnv *env, jclass cls,
   return res;
 }
 
+/* brief X4: the tag dictionary's properties */
+JNIEXPORT jint JNICALL
+Java_app_dtandroid_engine_NativeBridge_tagPropertiesSet(JNIEnv *env, jclass cls, jstring json)
+{
+  jstr_t j = _str(env, json);
+  const int res = dtb_tag_properties_set(j.s);
+  _str_free(&j);
+  return res;
+}
+
 JNIEXPORT jint JNICALL
 Java_app_dtandroid_engine_NativeBridge_paramSet(JNIEnv *env, jclass cls, jstring op, jint prio,
                                                 jstring path, jstring value_json)

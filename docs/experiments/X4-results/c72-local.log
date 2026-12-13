@@ -1,0 +1,9 @@
+# C72 run on the build workspace (x86_64, 2 cores), darktable 04477d32a at /opt/darktable, test image mire1.cr2 with its desktop edit
+# DT_PREFIX=/opt/darktable DTB_TEST_CLASS=bayer <bridge build>/tests/dtb_test <work> x4tags mire1.cr2 mire1.cr2.xmp <out>
+RESULT engine 5.7.0+2306~g04477d32a
+RESULT refusals: not an array, darktable's tag, empty step, no name, wrong types; nothing changed
+RESULT properties set and read back; a tag without photos made; x4|before (not listed) cleared
+RESULT export tags+synonyms: public, aliasone, aliastwo, inner; not secret, not the category
+RESULT export tags only: no synonyms, no private; tags+private: secret exported
+RESULT empty set: properties cleared, every tag exported again
+RESULT exit 0

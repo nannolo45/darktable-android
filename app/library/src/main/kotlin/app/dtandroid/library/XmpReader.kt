@@ -40,6 +40,8 @@ data class XmpInfo(
     val printTime: Long = 0,
     val latitude: Double? = null,
     val longitude: Double? = null,
+    /** brief X4: darktable's own tags of the sidecar (`darktable|format|cr2`…), for the dictionary's "darktable tags" */
+    val darktableTags: List<String> = emptyList(),
 ) {
     /**
      * brief X3: desktop's history state (src/common/collection.c, history rule, on the sidecar's history hashes): basic when
@@ -234,6 +236,7 @@ object XmpReader {
                 currentHash = plain["history_current_hash"]?.ifEmpty { null }, moduleOrder = plain["iop_order_version"]?.toIntOrNull(),
                 exportTime = timestamp("export_timestamp"), printTime = timestamp("print_timestamp"),
                 latitude = plain["GPSLatitude"]?.let { gps(it) }, longitude = plain["GPSLongitude"]?.let { gps(it) },
+                darktableTags = hierarchical.filter { isDarktableTag(it) }.distinct(),
             )
         }
 

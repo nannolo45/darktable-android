@@ -149,6 +149,7 @@ fun hostIcon(kind: HostKind): DtIcon = when (kind) {
     HostKind.SHARE -> DtIcon.Share
     HostKind.JPEG_FILE -> DtIcon.SaveFile
     HostKind.SAVE_XMP -> DtIcon.Sidecar
+    HostKind.TAGGING -> DtIcon.Tag
     HostKind.OTHER -> DtIcon.More
 }
 

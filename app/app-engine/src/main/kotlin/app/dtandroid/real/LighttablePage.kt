@@ -291,7 +291,10 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
                 }
             }
         },
-        onAttachTag = { list, t -> run("tag") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("tags", JsonArray((r.tags + t).distinct().map { JsonPrimitive(it) }))) } } },
+        // brief X4: an attached tag stays in the dictionary after a detach, as on desktop
+        onAttachTag = { list, t -> run("tag") { AppTags.keep(t); AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("tags", JsonArray((r.tags + t).distinct().map { JsonPrimitive(it) }))) } } },
+        // brief X4: the tag dictionary page (MainActivity shows it over the lighttable)
+        onTagDictionary = { list -> AppTags.open(list) },
         onDetachTag = { list, t -> run("tag") { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json("tags", JsonArray((r.tags - t).map { JsonPrimitive(it) }))) } } },
         onMetadata = { list, k, v -> run(k) { AppLibrary.each(list) { r -> AppLibrary.setMetadata(r, json(k, JsonPrimitive(v))) } } },
         onRemove = { list -> AppLibrary.removeFromLibrary(list); host.update(store = false) { it.copy(selection = emptySet(), multi = false) } },

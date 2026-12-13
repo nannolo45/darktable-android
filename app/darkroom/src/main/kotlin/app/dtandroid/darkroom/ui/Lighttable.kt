@@ -436,6 +436,8 @@ class LighttableActions(
     val onStop: () -> Unit = {},
     val onAttachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
     val onDetachTag: (List<LibraryImage>, String) -> Unit = { _, _ -> },
+    /** brief X4: the tag dictionary page for these photos */
+    val onTagDictionary: (List<LibraryImage>) -> Unit = {},
     val onMetadata: (List<LibraryImage>, String, String) -> Unit = { _, _, _ -> },
     val onExport: (List<LibraryImage>) -> Unit = {},
     /** brief P10b: neural restore's raw denoise and denoise on the acted-on photos; an AI job's cancel; ended jobs cleared */
@@ -1611,7 +1613,7 @@ private fun Modifier.navGestures(ui: LighttableUi, actions: LighttableActions, w
 @Composable
 private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null,
                          onPresets: (() -> Unit)? = null, chip: String? = null, onHelp: (() -> Unit)? = null, helpOn: Boolean = false,
-                         onAdd: Pair<String, () -> Unit>? = null, onSettings: (() -> Unit)? = null) {
+                         onAdd: Pair<String, () -> Unit>? = null, onSettings: (() -> Unit)? = null, onDictionary: (() -> Unit)? = null) {
     val c = DtTheme.colors
     // P10i (owner: "no visual distinction"): the header is a band of its own colour (`color.moduleHeader`), open or folded;
     // an open module has the accent bar at the left edge; the name stays the strongest text of the panel
@@ -1635,6 +1637,8 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
         onPresets?.let { DtIconButton(DtIcon.More, "presets $label", c.textMuted, it) }
         // brief X2: desktop's ☰ › preferences of a module (the metadata editor's fields)
         onSettings?.let { DtIconButton(DtIcon.Settings, "preferences $label", c.textMuted, it) }
+        // brief X4: the tagging module's dictionary, a page of its own
+        onDictionary?.let { DtIconButton(DtIcon.Tag, "tag dictionary", c.textMuted, it) }
         onHelp?.let { DtIconButton(DtIcon.Info, "help $label", if (helpOn) c.textStrong else c.textMuted, it) }
         DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
     }
@@ -1649,12 +1653,13 @@ private fun ModuleHeader(label: String, open: Boolean, onToggle: () -> Unit, onR
 @Composable
 private fun DrawerModule(label: String, open: Boolean, onToggle: () -> Unit, onReset: (() -> Unit)? = null, chip: String? = null,
                          help: String? = null, onAdd: Pair<String, () -> Unit>? = null, onSettings: (() -> Unit)? = null,
-                         content: @Composable ColumnScope.() -> Unit) {
+                         onDictionary: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val c = DtTheme.colors
     var helpOn by rememberSaveable(label) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().background(c.panel)) {
         ModuleHeader(label, open, onToggle, onReset, chip = chip,
-            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn, onAdd = onAdd, onSettings = onSettings)
+            onHelp = help?.let { { helpOn = !helpOn; if (!open && helpOn) onToggle() } }, helpOn = helpOn, onAdd = onAdd, onSettings = onSettings,
+            onDictionary = onDictionary)
         if (open) Column(Modifier.fillMaxWidth().padding(start = DtTheme.space.moduleIndent, top = DtTheme.space.s1, bottom = DtTheme.space.s2)
             .semantics { contentDescription = "module $label content" }) {
             if (helpOn && help != null) PanelHelp(help)
@@ -2042,7 +2047,8 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
             if (m == RightModule.NEURAL && ui.neural == null) continue
             DrawerModule(Dt10n.tr(m.label), m in ui.rightModules, { a.onRightModule(m) },
                 help = if (m == RightModule.ACTIONS) stringResource(R.string.lt_actions_note) else null,
-                onSettings = if (m == RightModule.METADATA) ({ open(LtSheet.MetadataPrefs) }) else null) {
+                onSettings = if (m == RightModule.METADATA) ({ open(LtSheet.MetadataPrefs) }) else null,
+                onDictionary = if (m == RightModule.TAGGING) ({ a.onTagDictionary(act) }) else null) {
                 when (m) {
                     RightModule.SELECTED -> {
                         val all = ui.rows.map { it.key }
@@ -2145,7 +2151,11 @@ private fun RightPanel(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -
                                 .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)) {
                                 DtText(stringResource(R.string.lt_plus_tag, t), DtTheme.type.label, c.text, middle = true)
                             }
-                        Buttons { DtTextButton(stringResource(R.string.lt_new_tag_dots), { open(LtSheet.NewTag()) }, compact = true, enabled = act.isNotEmpty()) }
+                        Buttons {
+                            DtTextButton(stringResource(R.string.lt_new_tag_dots), { open(LtSheet.NewTag()) }, compact = true, enabled = act.isNotEmpty())
+                            // brief X4: the whole dictionary (tree or list, search, rename, delete, properties, tag files)
+                            DtTextButton(stringResource(R.string.x4_dictionary_button), { a.onTagDictionary(act) }, compact = true)
+                        }
                     }
                     RightModule.NEURAL -> ui.neural?.let { n ->
                         NeuralRestorePanel(n, act.size, { a.onRawDenoise(act) }, { a.onDenoise(act) })
