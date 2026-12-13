@@ -209,6 +209,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** brief X7: ICC profiles (.icc, .icm) through Android's picker, copied into the engine's color/in or color/out */
+    private var iccKind = "in"
+    private val importIcc = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@registerForActivityResult
+        val kind = iccKind
+        AppEngine.scope.launch {
+            // printer profiles with tables can be large: 32 MB
+            val files = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> readPicked(uri, 32 * 1024 * 1024) } }
+            vm.controller.icc.import(files, kind)
+        }
+    }
+
     private val importFiles = object : ImportFiles {
         override fun pickImport() = importStyles.launch(arrayOf("*/*"))
     }
@@ -309,6 +321,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         AppHost.askNotifications = null
         AppHost.pickLuts = null
+        vm.controller.icc.picker = null
         if (vm.controller.stylesPresets.saver === exportSaver) vm.controller.stylesPresets.saver = null
         super.onDestroy()
     }
@@ -343,6 +356,8 @@ class MainActivity : ComponentActivity() {
         AppHost.askNotifications = { runOnUiThread { askNotificationsOnce() } }
         // brief P6b: "Add from phone…" in lut 3D's chooser and in Settings › LUT files
         AppHost.pickLuts = { sub -> runOnUiThread { lutSubfolder = sub; importLuts.launch(arrayOf("*/*")) } }
+        // brief X7: "add ICC profile…" in input and output colour profile
+        vm.controller.icc.picker = { kind -> runOnUiThread { iccKind = kind; importIcc.launch(arrayOf("*/*")) } }
         // brief X5: exported styles and presets go through Android's save dialog / folder picker
         vm.controller.stylesPresets.workDir = cacheDir
         vm.controller.stylesPresets.saver = exportSaver

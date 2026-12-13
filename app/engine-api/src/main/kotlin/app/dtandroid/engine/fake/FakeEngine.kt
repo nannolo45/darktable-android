@@ -316,7 +316,38 @@ class FakeEngine(
         initThreads = if (threads == 0) Runtime.getRuntime().availableProcessors() else threads
         this.threads = initThreads
         presetsDb.clear(); presetsDb += builtinPresets(); stylesDb.clear(); lastTimes = null
+        configDir = paths.configDir
+        userIcc.clear()
         initialised = true
+    }
+
+    /** brief X7: the configuration folder (the user's ICC files are in color/in and color/out) */
+    private var configDir: String = ""
+    /** brief X7: the user's ICC files the stand-in's profile lists hold: (kind, file name) to profile name */
+    private val userIcc = LinkedHashMap<Pair<String, String>, String>()
+
+    /** brief X7: as the bridge's user_profiles: files of color/in and color/out; an ICC header is "loaded" */
+    private fun userProfiles(): JsonObject {
+        var added = 0
+        val files = ArrayList<JsonObject>()
+        for ((sub, kind) in listOf("in" to "input", "out" to "output")) {
+            val dir = File(configDir, "color/$sub").apply { mkdirs() }
+            val names = dir.listFiles { f -> f.isFile && f.name.substringAfterLast('.', "").lowercase() in setOf("icc", "icm") }
+                ?.map { it.name }?.sorted() ?: emptyList()
+            for (n in names) {
+                val bytes = File(dir, n).readBytes()
+                val icc = bytes.size >= 132 && String(bytes, 36, 4, Charsets.ISO_8859_1) == "acsp"
+                if (icc && (kind to n) !in userIcc) { userIcc[kind to n] = n.substringBeforeLast('.'); added++ }
+                files += buildJsonObject {
+                    put("kind", kind); put("file", n); put("filename", File(dir, n).path); put("name", userIcc[kind to n] ?: "")
+                    put("loaded", icc); put("working", icc && kind == "output"); put("reason", if (icc) "" else "not an ICC profile")
+                }
+            }
+        }
+        return buildJsonObject {
+            put("files", JsonArray(files)); put("added", added)
+            put("folder_in", File(configDir, "color/in").path); put("folder_out", File(configDir, "color/out").path)
+        }
     }
 
     override suspend fun shutdown() = onEngine {
@@ -877,6 +908,23 @@ class FakeEngine(
                 buildJsonArray {
                     for ((ty, n) in inputs) add(buildJsonObject { put("kind", "input"); put("type", ty); put("filename", ""); put("name", n); put("current", ty == t) })
                     for ((ty, n) in works) add(buildJsonObject { put("kind", "work"); put("type", ty); put("filename", ""); put("name", n); put("current", ty == tw) })
+                }
+            }
+            "colorin" to "user_profiles", "colorout" to "user_profiles" -> userProfiles()
+            // brief X7: the export profile list with the user's output files
+            "colorout" to "list_profiles" -> {
+                val p = s.live()[op to priority]?.params ?: JsonObject(emptyMap())
+                val t = (p["type"] as? JsonPrimitive)?.content
+                val f = (p["filename"] as? JsonPrimitive)?.content ?: ""
+                val outs = listOf("DT_COLORSPACE_SRGB" to "sRGB (web-safe)", "DT_COLORSPACE_ADOBERGB" to "Adobe RGB (compatible)",
+                    "DT_COLORSPACE_LIN_REC709" to "linear Rec709 RGB", "DT_COLORSPACE_LIN_REC2020" to "linear Rec2020 RGB")
+                buildJsonArray {
+                    for ((ty, n) in outs) add(buildJsonObject { put("kind", "output"); put("type", ty); put("filename", ""); put("name", n); put("current", ty == t) })
+                    for ((k, n) in userIcc) if (k.first == "output") {
+                        val path = File(configDir, "color/out/${k.second}").path
+                        add(buildJsonObject { put("kind", "output"); put("type", "DT_COLORSPACE_FILE"); put("filename", path); put("name", n)
+                            put("current", t == "DT_COLORSPACE_FILE" && f == path) })
+                    }
                 }
             }
             "borders" to "set_aspect" -> {

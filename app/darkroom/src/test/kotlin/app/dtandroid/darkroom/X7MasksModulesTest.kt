@@ -172,4 +172,36 @@ class X7MasksModulesTest {
         assertEquals(setOf("falloff_scale"), VignetteMath.writes(p, f).keys)
         assertTrue(abs(f.scale - p.scale) < 1e-12)
     }
+
+    private fun iccBytes(): ByteArray = ByteArray(200).also { b -> "acsp".forEachIndexed { i, ch -> b[36 + i] = ch.code.toByte() } }
+
+    @Test fun iccFileNamesAndHeaders() {
+        assertEquals("my printer.icc", IccProfiles.fileName("Download/my printer.icc"))
+        assertEquals("A.ICM", IccProfiles.fileName("A.ICM"))
+        assertEquals(null, IccProfiles.fileName("photo.jpg"))
+        assertEquals(null, IccProfiles.fileName(".icc"))
+        assertTrue(IccProfiles.isIcc(iccBytes()))
+        assertFalse(IccProfiles.isIcc(ByteArray(200)))
+        assertFalse(IccProfiles.isIcc(iccBytes().copyOf(100)))
+    }
+
+    @Test fun iccImportReachesTheExportProfileList() = runBlocking {
+        val c = controller()
+        val out = InstanceKey("colorout", 0)
+        val before = c.state.value.actionLists[out to 1]?.let { (it as kotlinx.serialization.json.JsonArray).size } ?: 0
+        val n0 = items(c)
+        c.icc.import(listOf("printer.icc" to iccBytes(), "notes.txt" to ByteArray(10), "fake.icc" to ByteArray(300)), "out")
+        val ui = c.icc.ui.value
+        assertTrue("the file is listed as loaded", ui.files.any { it.kind == "output" && it.file == "printer.icc" && it.loaded })
+        assertFalse("a non-ICC file is not copied", ui.files.any { it.file == "notes.txt" || it.file == "fake.icc" })
+        assertTrue(ui.note!!.contains("notes.txt"))
+        assertTrue(File(ui.folderOut!!, "printer.icc").isFile)
+        val after = (c.state.value.actionLists[out to 1] as kotlinx.serialization.json.JsonArray)
+        assertEquals("the export profile list has the new file", before + 1, after.size)
+        assertEquals("adding a profile is no history step", n0, items(c))
+        // choosing it writes type and filename
+        val idx = after.indexOfFirst { (it as kotlinx.serialization.json.JsonObject)["type"].toString().contains("DT_COLORSPACE_FILE") }
+        c.chooseActionList(out, 1, idx)
+        assertEquals(n0 + 1, items(c))
+    }
 }

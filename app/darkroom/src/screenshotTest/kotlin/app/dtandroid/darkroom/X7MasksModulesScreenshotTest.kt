@@ -103,4 +103,18 @@ class X7MasksModulesScreenshotTest : ScreenshotBase() {
         settle(c)
         capture("phone-x7-05-agx-curve")
     }
+
+    @Test fun outputProfileWithUserIcc() {
+        val key = InstanceKey("colorout", 0)
+        val bytes = ByteArray(200).also { b -> "acsp".forEachIndexed { i, ch -> b[36 + i] = ch.code.toByte() } }
+        val c = show {
+            icc.picker = { }
+            icc.import(listOf("printer-glossy.icc" to bytes, "notes.txt" to ByteArray(10)), "out")
+            toggleExpanded(key)
+        }
+        compose.onNodeWithText("add ICC profile…").performScrollTo()
+        settle(c)
+        capture("phone-x7-06-output-profile-user-icc")
+        compose.onNodeWithText("printer-glossy", substring = true).assertExists()
+    }
 }
