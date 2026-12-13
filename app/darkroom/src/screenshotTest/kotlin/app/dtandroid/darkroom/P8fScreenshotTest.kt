@@ -185,13 +185,13 @@ abstract class P8fBase(private val widthDp: Int) : P8a2LighttableBase() {
         val a = LighttableActions(onRate = { l, n -> rated = l.map { it.fileName } to n }, onSelect = { s, m -> selected = s to m }, onOpen = { opened++ })
         // brief P8i: the long press set to the quick sheet (the default now selects)
         snap("phone-p8f-07-long-press-${widthDp}dp", base.copy(longPress = LongPressAction.QUICK), a)
-        // photo 3 has three stars: tapping ★3 again sets 0, as desktop
+        // photo 3 has three stars: tapping ★3 again keeps 3, as desktop (common/ratings.c: only one star toggles off)
         compose.onNodeWithContentDescription("photo IMG_0003.CR2").performTouchInput { longClick() }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "phone-p8f-07-long-press-${widthDp}dp-sheet.png").path)
         assertEquals(0, opened)
         compose.onNodeWithContentDescription("rate 3").performClick()
-        assertEquals(listOf("IMG_0003.CR2") to 0, rated)
+        assertEquals(listOf("IMG_0003.CR2") to 3, rated)
         compose.onNodeWithContentDescription("rate 5").performClick()
         assertEquals(listOf("IMG_0003.CR2") to 5, rated)
         compose.onNodeWithContentDescription("tag subjects|boats").assertExists()
