@@ -148,7 +148,7 @@ object AppLibrary {
      * Scan every source: the folders (only with all files access), the copied photos and LightPhotoLibrary's photos on
      * this phone. Unchanged files are not read again.
      */
-    fun rescan(ownOnly: Boolean = false) {
+    fun rescan(ownOnly: Boolean = false, sidecars: Boolean = true, sidecarsOnly: Boolean = false) {
         AppEngine.scope.launch {
             scanLock.withLock {
                 _state.update { it.copy(scanning = true) }
@@ -157,8 +157,10 @@ object AppLibrary {
                         var r = LibraryScanner.Result.NONE
                         // network folders: their shadows made like the shares first (one out of reach stays as it was)
                         val unreachable = if (!ownOnly) NetFolders.syncAll() else emptyList()
-                        if (!ownOnly && allFilesAccess()) r += scanner.scanAll()
-                        else if (!ownOnly) for (f in index.folders().filter { NetFolders.isNetwork(it) }) r += scanner.scan(File(f), PhotoSourceKind.Folder)
+                        if (!ownOnly && allFilesAccess()) r += scanner.scanAll(sidecars)
+                        else if (!ownOnly) for (f in index.folders().filter { NetFolders.isNetwork(it) }) r += scanner.scan(File(f), PhotoSourceKind.Folder, sidecars)
+                        // brief X8b: desktop's "look for updated XMP files on startup" without the check for new photos
+                        if (ownOnly && sidecarsOnly && allFilesAccess()) r += scanner.scanAll(sidecars = true, addNew = false)
                         if (unreachable.isNotEmpty()) return@runCatching AppText.get(R.string.lib_scanned, r.files, r.ms, r.added, r.updated, r.removed) + " · " + unreachable.joinToString(" · ")
                         r += scanner.scan(File(app.filesDir, "work"), PhotoSourceKind.Copied)
                         // brief P9a: the folders of LightPhotoLibrary's photos, from the bridge's host
@@ -179,7 +181,11 @@ object AppLibrary {
      */
     fun onAppOpen() {
         watchLplFolders()
-        if (AppHost.settings.values.value.checkFoldersOnOpen) rescan() else rescan(ownOnly = true)
+        // brief X8b: desktop's "look for updated XMP files on startup" (off by default) decides whether changed sidecars of
+        // photos already in the library are read again now; "check folders for new photos" decides whether new photos come in
+        val p = AppHost.settings.values.value
+        val crawl = p.desktop.runCrawlerOnStart
+        if (p.checkFoldersOnOpen) rescan(sidecars = crawl) else rescan(ownOnly = true, sidecarsOnly = crawl)
         // brief P9d: photos taken before the app kept their NAS folder: asked for it once, then the scan names their film rolls
         AppEngine.scope.launch(Dispatchers.IO) { if (Lpl.host.backfillFolders() > 0) rescan(ownOnly = true) }
     }
@@ -851,14 +857,19 @@ object AppLibrary {
     suspend fun thumbnailResult(img: LibraryImage): Thumb = withContext(Dispatchers.IO) {
         val xmp = File(img.xmpPath)
         val f = thumbFile(img, xmp)
-        if (f.isFile) BitmapFactory.decodeFile(f.path)?.let { f.setLastModified(System.currentTimeMillis()); return@withContext Thumb(it, true) }
+        // brief X8b: desktop's "enable disk backend for thumbnail cache" (on by default); off, thumbnails stay in memory only
+        val disk = AppHost.settings.values.value.desktop.diskBackend
+        if (!disk) thumbMemory.get(f.name)?.let { return@withContext Thumb(it, true) }
+        if (disk && f.isFile) BitmapFactory.decodeFile(f.path)?.let { f.setLastModified(System.currentTimeMillis()); return@withContext Thumb(it, true) }
         val edited = if (xmp.isFile) runCatching { XmpReader.read(xmp)?.edited }.getOrNull() ?: img.edited else false
         val engine = if (edited) rendered(img) else null
         val bmp = engine ?: embedded(File(img.path))
         if (bmp != null && ThumbCachePolicy.mayStore(edited, engine != null)) {
-            thumbDir.mkdirs()
-            runCatching { f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, THUMB_QUALITY, it) } }
-            trimThumbs()
+            if (disk) {
+                thumbDir.mkdirs()
+                runCatching { f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, THUMB_QUALITY, it) } }
+                trimThumbs()
+            } else thumbMemory.put(f.name, bmp)
         }
         Thumb(bmp, ThumbCachePolicy.isFinal(edited, engine != null))
     }
@@ -912,6 +923,35 @@ object AppLibrary {
     suspend fun fullPicture(img: LibraryImage, maxPx: Int): Bitmap? = withContext(Dispatchers.IO) {
         val k = fullKey(img, maxPx)
         fullCache.get(k)?.let { return@withContext it }
+        // brief X8b: desktop's "enable disk backend for full preview cache" (off by default): kept as files too
+        val diskFull = AppHost.settings.values.value.desktop.diskBackendFull
+        val file = File(fullDir, hash(k) + ".jpg")
+        if (diskFull && file.isFile) BitmapFactory.decodeFile(file.path)?.let { file.setLastModified(System.currentTimeMillis()); fullCache.put(k, it); return@withContext it }
+        fullPictureMade(img, maxPx, k)?.also { bmp ->
+            if (diskFull) runCatching {
+                fullDir.mkdirs()
+                file.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, THUMB_QUALITY, it) }
+                trimFull()
+            }
+        }
+    }
+
+    private val fullDir get() = File(app.cacheDir, "library-full")
+
+    /** the full preview files kept under the thumbnail cache's size limit as well (oldest first out) */
+    private fun trimFull() {
+        val limit = AppHost.settings.values.value.thumbnailCacheMb.toLong() shl 20
+        val files = fullDir.listFiles().orEmpty().sortedBy { it.lastModified() }
+        var total = files.sumOf { it.length() }
+        for (f in files) { if (total <= limit) break; total -= f.length(); f.delete() }
+    }
+
+    /** brief X8b: thumbnails while the disk backend is off (desktop keeps its memory cache either way) */
+    private val thumbMemory = object : android.util.LruCache<String, Bitmap>(THUMB_MEMORY_BYTES) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+
+    private suspend fun fullPictureMade(img: LibraryImage, maxPx: Int, k: String): Bitmap? = withContext(Dispatchers.IO) {
         val xmp = File(img.xmpPath)
         val edited = if (xmp.isFile) runCatching { XmpReader.read(xmp)?.edited }.getOrNull() ?: img.edited else false
         val raw = File(img.path)
@@ -956,5 +996,7 @@ object AppLibrary {
     private val PLAIN_PICTURES = setOf("jpg", "jpeg", "png", "webp", "heic", "heif")
     /** P12b: memory for the full-screen preview's pictures (about four photos of a phone's screen) */
     private const val FULL_CACHE_BYTES = 64 shl 20
+    /** brief X8b: memory for thumbnails while the disk backend is off (about 300 thumbnails of 384 px) */
+    private const val THUMB_MEMORY_BYTES = 128 shl 20
     private const val THUMB_QUALITY = 85
 }
