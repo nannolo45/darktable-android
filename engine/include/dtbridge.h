@@ -611,8 +611,8 @@ int dtb_xmp_write(const char *xmp_path);
  *   X1 (desktop's export module; every key optional, absent = as before):
  *   "intent": "image" (default: the history's) | "perceptual" | "relative"
  *             | "saturation" | "absolute",
- *   "scale": factor (0, 100] = desktop's "set size: by scale" (max_width and
- *            max_height still apply; above 1 needs "upscale"),
+ *   "scale": factor (0, 100] = desktop's "set size: by scale" (it replaces
+ *            max_width and max_height; above 1 needs "upscale"),
  *   "dpi": 1..9600, the resolution written into JPEG/TIFF (desktop's print
  *          size; pixels are max_width/max_height, the caller computes them),
  *   "style": a style's full name, applied at export; "style_append": false
