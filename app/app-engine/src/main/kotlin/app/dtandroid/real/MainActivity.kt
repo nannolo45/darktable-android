@@ -156,6 +156,15 @@ class MainActivity : ComponentActivity() {
         pickSidecar.launch(arrayOf("*/*"))
     }
 
+    /** Brief X9: geotagging's "apply GPX track file…": a GPX file through Android's picker. */
+    private val pickGpx = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        AppEngine.scope.launch {
+            val picked = withContext(Dispatchers.IO) { readPicked(uri, X9Host.MAX_GPX_BYTES) }
+            X9Host.gpx(picked?.first ?: "GPX", picked?.second?.decodeToString())
+        }
+    }
+
     /** Brief X4: the tag dictionary's "import…": a tag file (darktable's / Lightroom's keyword text) through Android's picker. */
     private val pickTagFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -174,6 +183,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Brief X4: the darkroom's "tagging…": the tag dictionary page for the open photo (when it is in the library). */
+    private fun printCurrent() {
+        val item = vm.controller.state.value.current
+        X9Host.openPrint(listOfNotNull(item?.let { AppLibrary.index.get(it.rawPath, it.version) }))
+    }
+
     private fun tagCurrent() {
         val item = vm.controller.state.value.current
         AppTags.open(listOfNotNull(item?.let { AppLibrary.index.get(it.rawPath, it.version) }))
@@ -356,6 +370,8 @@ class MainActivity : ComponentActivity() {
             HostAction(AppText.t("save XMP…"), kind = HostKind.SAVE_XMP) { saveXmp.launch(vm.xmpName()) },
             // brief X4: desktop's tagging module is in the darkroom's panel too; here it is the tag dictionary page
             HostAction(getString(R.string.x4_menu_tagging), kind = HostKind.TAGGING) { tagCurrent() },
+            // brief X9: desktop's print view of the open photo
+            HostAction(getString(R.string.x9h_menu_print)) { printCurrent() },
             // brief P10b: neural restore on the open photo (desktop's module is in the darkroom's panel too)
             HostAction(getString(R.string.aij_menu_raw), shown = { aiOffered(AiJobs.Kind.RAW_DENOISE) }) { neuralCurrent(AiJobs.Kind.RAW_DENOISE) },
             HostAction(getString(R.string.aij_menu_denoise), shown = { aiOffered(AiJobs.Kind.DENOISE) }) { neuralCurrent(AiJobs.Kind.DENOISE) },
@@ -412,7 +428,8 @@ class MainActivity : ComponentActivity() {
                     // brief P8a-2: the lighttable (direction B)
                     screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) }, onUpdateFolderPath = { updateFolderPath(it) },
                         onImportStyles = { importStyles.launch(arrayOf("*/*")) }, onOpenInLpl = { address -> openInLpl(address) },
-                        onCopyMove = { list, move -> copyMove(list, move) }, onLoadSidecar = { list -> loadSidecar(list) })
+                        onCopyMove = { list, move -> copyMove(list, move) }, onLoadSidecar = { list -> loadSidecar(list) },
+                        onPickGpx = { pickGpx.launch(arrayOf("application/gpx+xml", "application/xml", "text/xml", "application/octet-stream", "*/*")) })
                     screen == Screen.FIRST_RUN -> FirstRunPage(vm, onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.SERVER -> ServerScreen(vm)
                     screen == Screen.HANDOFF -> HandOffScreen(vm)
@@ -429,6 +446,8 @@ class MainActivity : ComponentActivity() {
                 val tags by AppTags.state.collectAsState()
                 if (tags.open && ready != null && (screen == Screen.GRID || screen == Screen.DARKROOM))
                     TagDictionaryHostPage(onImport = { pickTagFile.launch(arrayOf("text/*", "*/*")) }, onExport = { saveTagFile.launch(AppTags.exportName()) })
+                // brief X9: the map, the print screen and the slideshow
+                if (ready != null) X9HostPages(vm, screen) { photos, s -> X9Printing.print(this@MainActivity, photos, s) }
                 }
                 }
                 }
@@ -441,6 +460,8 @@ class MainActivity : ComponentActivity() {
         if (vm.tour.back()) return
         // brief X4: the tag dictionary page closes first
         if (AppTags.isOpen && (vm.screen.value == Screen.GRID || vm.screen.value == Screen.DARKROOM)) { AppTags.close(); return }
+        // brief X9: the slideshow, the print screen and the map close first
+        if ((vm.screen.value == Screen.GRID || vm.screen.value == Screen.DARKROOM) && X9Host.back()) return
         when (vm.screen.value) {
             Screen.FIRST_RUN -> if (!vm.setupBack()) finish()
             // brief P8a-2: system back closes an open panel first

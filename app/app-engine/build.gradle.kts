@@ -288,6 +288,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // brief X9: the map view's OpenStreetMap tiles (osmdroid, Apache-2.0, Maven Central, no further dependencies, no API key)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 
     androidTestImplementation(testFixtures(project(":engine-api")))
     "androidTestLplImplementation"(testFixtures(project(":lpl")))

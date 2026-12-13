@@ -152,7 +152,7 @@ class LibraryScanner(
                         val row = LibraryImage(
                             path = file.path, version = n, xmpPath = xmp.path, folder = dir.path, fileName = name,
                             format = name.substringAfterLast('.', "").lowercase(Locale.ROOT), size = size, fileMtime = mtime, xmpMtime = xmpMtime,
-                            dateTaken = e?.dateTaken ?: x?.dateTaken, camera = e?.camera, lens = e?.lens, focalLength = e?.focalLength,
+                            dateTaken = darktableDate(x?.dateTaken) ?: e?.dateTaken ?: x?.dateTaken, camera = e?.camera, lens = e?.lens, focalLength = e?.focalLength,
                             aperture = e?.aperture, exposureTime = e?.exposureTime, iso = e?.iso, width = e?.width, height = e?.height,
                             rating = rating, colorLabels = x?.colorLabels ?: 0, tags = x?.tags.orEmpty(),
                             title = x?.title, description = x?.description, edited = x?.edited == true, source = source,
@@ -229,3 +229,13 @@ class LibraryScanner(
         private val VERSIONED = Regex("""^(.*)_(\d{2,6})(\.[^.]*)$""")
     }
 }
+
+/**
+ * Brief X9: the capture date/time darktable keeps in a sidecar (exif:DateTimeOriginal, "YYYY:MM:DD hh:mm:ss[.sss]"),
+ * to the second; null when [s] is not in that form (another program's sidecar). Desktop's geotagging "apply offset" and
+ * "apply date/time" change it there, so it comes before the file's own EXIF.
+ */
+fun darktableDate(s: String?): String? =
+    s?.trim()?.takeIf { DARKTABLE_DATE.matches(it) }?.substring(0, 19)
+
+private val DARKTABLE_DATE = Regex("""\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?""")

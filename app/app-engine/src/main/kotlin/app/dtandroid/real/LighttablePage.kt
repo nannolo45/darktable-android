@@ -46,7 +46,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
                    /** brief X2: copy… (false) / move… (true): Android's folder picker, then [AppLibrary.transfer] */
                    onCopyMove: (List<LibraryImage>, Boolean) -> Unit = { _, _ -> },
                    /** brief X2: load sidecar file…: Android's file picker, then [AppLibrary.loadSidecar] */
-                   onLoadSidecar: (List<LibraryImage>) -> Unit = {}) {
+                   onLoadSidecar: (List<LibraryImage>) -> Unit = {},
+                   /** brief X9: geotagging's "apply GPX track file…": Android's file picker, then [X9Host.gpx] */
+                   onPickGpx: () -> Unit = {}) {
     val lib by AppLibrary.state.collectAsState()
     val host = AppHost.lighttable
     val st by host.state.collectAsState()
@@ -87,6 +89,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     // the metadata editor: a value shared by every acted-on photo, null (`<leave unchanged>`) when they differ; brief X2:
     // every field read from darktable (creator, version name… are not in the index), the index's two meanwhile
     val x2 by X2State.state.collectAsState()
+    // brief X9: slideshow, map, geotagging and print
+    val x9st by X9Host.state.collectAsState()
+    LaunchedEffect(Unit) { X9Host.start() }
     val actKey = act.map { it.key to it.xmpMtime }
     var engineFields by remember { mutableStateOf<Pair<List<Pair<String, Long>>, Map<String, String?>>?>(null) }
     LaunchedEffect(actKey) { engineFields = AppLibrary.sharedFields(act)?.let { actKey to it } }
@@ -195,6 +200,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         preview = st.preview,
         metaWhat = x2.what, metaMode = x2.mode, canPasteMeta = x2.clip != null, metadataPrefs = x2.prefs,
         details = x2.details, detailsKey = x2.detailsKey,
+        x9 = x9st.ui,
     )
     fun visible() = app.dtandroid.library.MetadataCopy.FIELDS.filter { x2.prefs[it]?.visible != false }.toSet()
     // brief P8f item 4: the selection and multi-select; the hint (shown the first time multi-select is on) counts as seen
@@ -353,6 +359,20 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onCreateStyle = { r, name, order -> run("create style") { AppLibrary.createStyle(r, name, order) } },
         onImportStyles = onImportStyles,
         onStop = { vm.controller.lighttableBatch.stop(); vm.controller.copyPaste.stop(); vm.controller.importJob.stop() },
+        x9 = app.dtandroid.darkroom.ui.X9Actions(
+            onOtherView = { v -> X9Host.other(v, rows, selection, st.tapped) },
+            onSlideshow = { X9Host.startSlideshow(it) },
+            onPrint = { list -> X9Host.openPrint(list) },
+            onZone = { X9Host.zone(it) },
+            onPickGpx = onPickGpx,
+            onCloseGpx = { X9Host.closeGpx() },
+            onApplyGpx = { list, offset -> X9Host.applyGpx(list, offset) },
+            onApplyOffset = { list, offset -> X9Host.applyOffset(list, offset) },
+            onApplyDatetime = { list, d -> X9Host.applyDatetime(list, d) },
+            onRemoveGeo = { list -> X9Host.setGeo(list, null) },
+            onCopyGeo = { r -> X9Host.copyGeo(r) },
+            onPasteGeo = { list, g -> X9Host.setGeo(list, g) },
+        ),
     ), gridState = grid, banner = sharedBanner, fullPicture = { r, m -> FullPicture(r, m) }) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(r.key, r.xmpMtime) {
@@ -380,7 +400,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
  * ([AppLibrary.fullPicture]), fitted and centred.
  */
 @Composable
-private fun FullPicture(r: LibraryImage, m: androidx.compose.ui.Modifier) {
+internal fun FullPicture(r: LibraryImage, m: androidx.compose.ui.Modifier) {
     val conf = androidx.compose.ui.platform.LocalConfiguration.current
     val density = androidx.compose.ui.platform.LocalDensity.current.density
     val px = (maxOf(conf.screenWidthDp, conf.screenHeightDp) * density).toInt().coerceIn(FULL_MIN_PX, FULL_MAX_PX)

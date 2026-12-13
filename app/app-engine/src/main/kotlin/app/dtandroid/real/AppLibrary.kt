@@ -641,6 +641,13 @@ object AppLibrary {
         return TagWrite(done.size, guarded, error)
     }
 
+    /**
+     * Brief X9: geotagging's writes (location, date/time): [values] of each photo given to dtb_metadata_set (darktable's
+     * XMP writer; the RAW is only read, a newer darktable's sidecar is refused); null values leave a photo as it is.
+     */
+    suspend fun metadataEach(list: List<LibraryImage>, values: suspend (DarktableEngine, LibraryImage) -> kotlinx.serialization.json.JsonObject?): String? =
+        eachWrite(list) { e, r -> values(e, r)?.let { e.metadataSet(r.path, r.xmpPath, it) } }
+
     /** desktop's rotate CCW (0), CW (1) and reset rotation (2): a flip item in each photo's history (dtb_image_flip) */
     suspend fun rotate(list: List<LibraryImage>, cw: Int): String? = eachWrite(list) { e, r -> e.imageFlip(r.path, r.xmpPath, cw) }
 
