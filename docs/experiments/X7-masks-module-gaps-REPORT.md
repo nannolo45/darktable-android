@@ -96,13 +96,15 @@ New tests:
 
 ## 3. Results
 
-CI on this branch (gh api run ids):
+CI on this branch (gh api run ids). The rebase on main b924c6c changed no engine file, so the engine runs stand:
 
 | Run | Workflow | Commit | Result |
 |---|---|---|---|
 | 49100754350 | engine.yml | e7b9ac2 | success (android x86_64, arm64-v8a) |
 | 49101591920 | g0-app.yml, tests C78 C79 C80 | e7b9ac2 | success: linux, apk, emulator |
 | 49103046385 | p2a-app.yml | test fix, before the rebase on main b924c6c | success: TOTAL tests 1133, failed 0; screenshots built |
+| 49105008824 | p2a-app.yml | 0856b5c (rebased on main b924c6c) | success: TOTAL tests 1165, failed 0 |
+| 49105011141 | apk-only.yml | 0856b5c | success |
 | 49101184854 | p2a-app.yml | e7b9ac2 | **failure**: 2 of 4 `X7ColorBalanceHslTest` tests (NPE). The test built flat `"lift[1]"` keys instead of the engine's array; the test was corrected, the formula was not changed |
 
 Bridge tests: Linux x86_64 on 2 cores, not phone numbers. Log in `docs/experiments/X7-results/bridge-tests-g0-49101591920.txt`. All 9 runs pass: C78, C79 and C80, each on cr2, raf and arw. "RAW files unchanged" passes too.
