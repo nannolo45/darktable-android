@@ -20,7 +20,8 @@ class LocalizedSchemaTest {
 
     @Test fun theTableIsDarktablesOwnItalian() {
         Dt10n.use("it")
-        assertTrue("table has ${Dt10n.size} entries", Dt10n.size > 4000)
+        // brief LANG: only the msgids the app can show are kept (about 3000 keys; Italian translates about 2500)
+        assertTrue("table has ${Dt10n.size} entries", Dt10n.size > 2000)
         // these three are entries of upstream's po/it.po
         assertEquals("Esposizione", Dt10n.tr("exposure"))
         assertEquals("Curva base", Dt10n.tr("base curve"))
@@ -28,7 +29,7 @@ class LocalizedSchemaTest {
         // what is not in the table stays as it is
         assertEquals("no such string in darktable", Dt10n.tr("no such string in darktable"))
         // multi-line msgids keep their line breaks
-        assertTrue(Dt10n.parse("a\\nb\tc\\td\n")["a\nb"] == "c\td")
+        assertTrue(Dt10n.parse("\ta\\nb\n", "# x 0\nc\\td\n")["a\nb"] == "c\td")
     }
 
     @Test fun theSchemaCarriesItalian() {

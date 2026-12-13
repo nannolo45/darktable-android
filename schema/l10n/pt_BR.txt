@@ -1,0 +1,3025 @@
+# pt_BR 83b5a50fd3dcb363
+ (desligado)
+
+
+ e 
+
+
+
+
+
+
+"correção" automaticamente ajusta a exposição\n"de forma que a luminosidade de entrada é mapeada no alvo.\n"medida" simplesmente mostra como uma cor de entrada é mapeada\npela compensação de exposição e pode ser usada para definir um alvo.
+"correção" automaticamente ajusta o iluminante\nde forma que a cor de entrada é mapeada no alvo.\n"medida" simplesmente mostra como uma cor de entrada é mapeada pelo CAT\ne pode ser usada para amostrar um alvo.
+
+
+
+
+
+'não' afeta contraste global e local (seguro se você só adicionar contraste)\n'filtro guiado' só afeta  contraste global e tenta preservar contraste local\n'filtro guiado por média' é uma média geométrica dos métodos 'não' e 'filtro guiado'\n'EIGF' (filtro guiado independente de exposição) é um filtro guiado que é independente de exposição, e suaviza sombras e realces da mesma forma (ao contrário do filtro guiado que suaviza menos os realces)\n'EIGF por média' é uma média geométrica dos métodos 'não' e 'EIGF'
+
+
+
+
+
+
+
+
+
+0 desabilita quantização.\nvalores altos posterizam a luminância da máscara para ajudar na orientação\npara produzir áreas mais suaves quando valores altos de enevoamento são usados
+alcance dinâmico 08 EV (genérico)
+09 EV (iluminação baixa)
+
+10 EV (interior)
+alcance dinâmico 10 EV (genérico)
+
+1024 px (muito lento)
+11 EV (exterior com iluminação tênue)
+12 EV (exterior)
+alcance dinâmico 12EV (genérico)
+128 px (lento)
+13 EV (exterior iluminado)
+
+alcance dinâmico 14 EV (genérico)
+
+15 EV (pôr do sol)
+15:10 cartão-postal preto
+15:10 cartão-postal branco
+
+alcance dinâmico 16 EV (genérico)
+
+saída de 16-bits
+
+
+
+anisotropia de 1ª ordem
+velocidade de 1ª ordem
+
+
+
+2048 px (insanamente lento)
+256 px (lento)
+
+anisotropia de 2ª ordem
+velocidade de 2ª ordem
+2x refinamento & medianas
+
+
+
+
+anisotropia de 3ª ordem
+velocidade de 3ª ordem
+3x mediana
+
+4 vias
+4-up em papel US Letter
+4096 px (insanamente lento)
+
+
+
+
+
+anisotropia de 4ª ordem
+velocidade de 4ª ordem
+
+
+512 px (muito lento)
+
+
+
+
+
+
+saída de 8-bits
+
+
+<manter sem mudanças>
+
+
+A (incandescente)
+
+
+similar a ACES 100-nit
+IA
+
+
+
+Adobe RGB (compatível)
+
+
+P&B como escala de cinza
+P&B: filme
+P&B: com vermelho
+P&B: tons de pele it8
+B1 (Azul 2733 K)
+B2 (Azul 2998 K)
+B3 (Azul 4103 K)
+B4 (Azul 5109 K)
+B5 (Azul 6598 K)
+BH1 (híbrido Azul-Vermelho 2851 K)
+BRG (para teste)
+método de interpolação cromática para sensor Bayer, PPG e RCD são rápidos, AMaZE e LMMSE são lentos.\nLMMSE é melhor para imagens com ISO alto.\nVNG4 é bom em casos raros evitando padrões de labirinto.\ninterpoladores cromáticos duplos aumentam o tempo de processamento ao incorporar uma variante VNG em um segundo passo.
+métodos de interpolação cromática para sensores Bayer4.
+
+TAC
+TAC16 (CIECAM16)
+
+
+
+
+
+
+
+
+D (luz diurna)
+D mín componente azul
+D mín componente verde
+D mín componente vermelho
+modo DCP
+
+acopladores DIR
+
+
+
+
+
+
+E (equi-energia)
+
+dados EXIF
+F (fluorescente)
+fonte F
+F1 (Luz diurna 6430 K) – CRI médio
+F10 (RGB Ajustado 5000 K) – CRI baixo
+F11 (RGB Ajustado 4000 K) – CRI baixo
+F12 (RGB Ajustado 3000 K) – CRI baixo
+F2 (Branco frio 4230 K) – CRI médio
+F3 (Branco 3450 K) – CRI médio
+F4 (Branco quente 2940 K) – CRI médio
+F5 (Luz diurna 6350 K) – CRI médio
+F6 (Branco leve 4150 K) – CRI médio
+F7 (D65 simulador 6500 K) – CRI alto
+F8 (D50 simulador 5000 K) – CRI alto
+F9 (Cool Branco Deluxe 4150 K) – CRI alto
+
+
+
+
+
+
+
+Floyd-Steinberg 2-bit gray
+
+
+emulação de Fuji Astia
+emulação de Fuji Classic Chrome
+emulação de Fuji Monochrome
+emulação de Fuji Provia
+emulação de Fuji Velvia
+
+segmentos de trilha do arquivo GPX
+
+mapeamento tonal local HDR
+pureza HDR
+RGB HLG P3
+RGB HLG Rec2020
+
+configuração de base HSL
+luminosidade HSV
+
+valor HSV / RGB max
+
+
+
+
+
+
+Similar a Kodachrome 64
+Similar a Kodachrome Portra 400
+
+
+diferença L para detectar bordas (faixa sigma do filtro bilateral)
+
+
+LED (luz de LED)
+fonte LED
+
+refinamento LMMSE
+passos de refinamento LMMSE. os passos de mediana calculam média da saída,\nos de refinamento adicionam algum recálculo de canais vermelho & azul.
+
+pasta raiz do LUT não definida
+
+Lab, canais independentes
+Lab, canais ligados
+
+base de dados Lensfun
+Carta
+Markesteijn 1-passo
+Markesteijn 3-passos
+Markesteijn 3-passos (dual)
+Monocromático
+modo OpenCL rápido
+perfil de agendamento do OpenCL
+
+
+RGB PQ P3
+RGB PQ Rec2020
+pico PQ
+Planckiano (corpo negro)
+
+
+
+
+média RGB
+norma euclideana RGB
+norma euclideana RGB (legado)
+média geométrica RGB
+parada RGB
+norma de potência RGB
+porporção RGB
+soma RGB
+RGB, canais independentes
+RGB, canais ligados
+
+
+
+RGB Rec709
+
+
+ACT & vinheta
+ACT azul
+sobrescrever ACT
+ACT vermelho
+
+TODO: páginas
+olho de peixe Thoby
+
+
+
+V1 (Violeta 2724 K)
+V2 (Violeta 4070 K)
+
+
+balanço de branco
+
+método de interpolação cromática para sensor X-Trans, Markesteijn 3-pass e croma no domínio da frequência são lentos.\ninterpoladores cromáticos duplos aumentam o tempo de processamento ao incorporar uma variante VNG em um segundo passo.
+XYZ 
+XYZ, canais ligados
+
+
+
+
+_cancelar
+_sobrescrever
+_ignorar
+
+uma predefinição com este nome já existe!
+abscissa: entrada, ordenada: saída. trabalha nos canais RGB
+absoluto
+colorimétrico absoluto
+aceitar
+aceitar o perfil calculado e defini-lo no módulo
+contas
+adquirir como fonte
+adquirir como alvo
+ação
+ações
+ações na seleção
+ativa ferramenta de desfoque
+ativar ferramenta de clonagem
+ativa correção de desvio de cor para canais azul e vermelho
+ativar ferramenta de preenchimento
+ativa ferramenta de reparação (recupera irregularidades na imagem)
+ativo
+módulos ativos
+adapta remoção de ruído aos\ncoeficientes de balanço de branco.\ndeve ser habilitado em uma primeira instância\npara melhor remoção de ruído.\ndeve ser desabilitado se uma instância anterior\nfoi usada com um modo de fusão de cor.
+adaptação
+adicionar
+
+adicionar pincel
+adicionar círculo
+adicionar elipse
+adicionar gradiente
+adicionar grupo ao grupo selecionado
+adicionar módulo
+adicionar módulo ao grupo
+adicionar mais imagens
+adicionar ruído nos realces
+adiciona ruído para mesclar visualmente as áreas reconstruídas no resto da imagem ruidosa. útil com ISO alto.
+adiciona ou remove brilhância em quantidade absoluta
+adiciona ou remove saturação em quantidade absoluta
+adicionar caminho
+adicionar máscara rasterizada
+adiciona amostra
+adiciona um certo nível de ruído aleatório para prevenir bandas de cor
+adiciona ruído estatístico nos realces reconstruídos.\nisto evita que realces pareçam muito suaves\nquando a imagem é muito ruidosa,\ne os realces se misturam com o resto da imagem.
+adicionar à biblioteca...
+adicionar ferramenta
+ajusta a proporção da imagem mudando escala horizontalmente e verticalmente
+ajuste automático de parâmetros
+
+
+
+
+ajustar proporção de pixel
+ajuste nível de pré-visualização
+ajusta a saturação dos realces
+ajusta a saturação das sombras
+
+ajusta retidão das bordas de 0=círculo perfeito\naté 1=completamente reto
+ajusta a cor alvo no canal Lab 'L'\nvalores mais baixos escurecem a cor enquanto valores mais autos a tornam mais brilhante
+ajusta a cor alvo no canal Lab 'a'\nvalores mais baixos deslocam a cor alvo para os verdes enquanto valores mais altos deslocam para magentas.
+ajusta a cor alvo no canal Lab 'b'\nvalores menores deslocam a cor alvo para azuis enquanto valores mais altos deslocam para amarelos
+ajusta canais 'a' e 'b' da cor alvo no espaço Lab simultaneamente\nvalores mais baixos levam à saturação mais baixa enquanto valores mais altos levam à saturação mais alta
+ajusta o nível de preto para remover os valores RGB negativos.\nvocê nunca deve usar para adicionar mais densidade nos pretos!\nse mal ajustado, forçará os valores das cores que estão próximas\ndo preto para fora do gama tornando valores RGB negativos
+ajusta o nível de preto para remover os valores RGB negativos.\nvocê nunca deve usar para adicionar mais densidade nos pretos!\nse mal ajustado, forçará os valores das cores que estão próximas\ndo preto para fora do gama tornando valores RGB negativos.
+ajusta a cor e as sombras do revestimento protetor de filme.\nesse valor depende do material do filme, dos vapores\nquímicos produzidos durante a revelação do filme, e do\nbalanço de branco do digitalizador.
+
+ajusta a correção de exposição
+
+ajustar para casar com tom neutro
+ajuste para casar com luma médio do objeto
+ajuste para coincidir com a luminância média do objeto ra imagem.\no valor entrado aqui será reajustado para corresponder a 18.45%.\ndiminua o valor para aumentar o brilho geral.
+ajuste para casar com a luminância média do objeto.\nexceto em situações com back-lighting, isto deveria ser em torno de 18%.
+ajusta a nitidez no centro da imagem
+ajusta o valor de corte para cálculo da exposição automática
+ajusta brilho de cor para ajuste fino. funciona com apagar também
+ajusta o cama automaticamente, tentando certificar que\na curva sempre permaneça em forma de S (dado que o contranste\nesteja alto o suficiente), de forma que conteols de pé e ombro\npermaneçam eficazes.
+avançado
+opções avançadas
+álbum
+algoritmos:
+alinhar imagens à grade
+alinhamento
+tudo
+todos os canais RGB
+todos os módulos disponíveis
+tudo abaixo
+todas exceto rejeitadas
+todos os direitos reservados
+tudo acima
+permitir aumento da escala
+alterado
+quantidade
+quantidade do canal azul no canal de saída
+quantidade do canal verde no canal de saída
+quantidade de redução de névoa
+quanto de viés de meios-tons da modelagem de resposta do papel fotográfico. quanto maior o viés, mais pronunciada a queda da granulação em sombras e realces
+quantidade de ruído a adicionar no final
+quantidade do canal vermelho no canal de saída
+quantidade aplicada de correção vinheta óptica
+quão curvo será o movimento relativo à\nsua orientação geral
+análogo
+complementar análogo
+analisa a distribuição de matiz na imagem e automaticamente sugere uma regra de harmonia\ne uma matiz âncora que melhor combina com a paleta de cores existente.\n\na detecção avalia cada combinação de regra e âncora contra um histograma ponderado por\ncroma na imagem de pré-visualização, e seleciona a combinação que já cobre a maior\nparte da energia cromática - isto é, requer a menor correção.\n\no resultado substitui a regra e a âncora atuais. use a força de atração para controlar\nquão fortemente as cores remanescentes fora-da-paleta são atraídas para a paleta detectada.
+analisa esta imagem como imagem fonte
+analisa esta imagem como imagem alvo
+matiz âncora
+e
+ângulo
+qualquer canal RGB
+abertura
+anexar
+adicionar ao final do histórico
+espaço de cor
+aplicar
+aplicar arquivo de trilha GPX...
+aplicar como caminhos
+aplica exposição automática baseado em uma região definida pelo usuário\nclique e arraste para desenhar a área\nclique-direito para cancelar
+aplica exposição automática baseado em toda a imagem
+aplica níveis automáticos
+aplica níveis automáticos baseado em região definida pelo usuário\nclique e arraste para desenhar a área\nclique-direito cancela
+aplicar data/hora
+aplicar geolocalização
+aplica a correção de deslocamento de lente em somente uma direção
+aplicar metadados
+aplicar deslocamento
+aplicar deslocamento e geolocalização
+aproxima dados perditos em regiões com todos os canais truncados, o efeito depende do tamanho do segmento e gradientes da borda.\necolha um modo ajustado para tamanho de segmento ou o modo genérico que tenta encontrar a melhor definição para cada segmento.\npequeno significa áreas com diâmentro menor que 25 pixels, grande é melhor para maior que 100.\no modo uniforme ignora estruturas truncadas estreitas para manter realces reconstruidos e evitar gradientes.
+temperatura de cor correlacionada aproximada.\neste iluminante pode ser precisamente modelado por um espectro\nde luz diurna, então sua temperatura é relevante e faz sentido com\num iluminante D.
+mapeamento de cor por área
+mapeamento de exposição por área
+mode de área
+como ao tirar a foto
+como ao tirar a foto
+perguntar antes de excluir uma etiqueta
+perguntar antes de exportar em modo de sobrescrita
+perguntar antes de remover imagens da biblioteca
+perguntar ao repositório de dados se um novo pacote foi publicado
+proporção
+ajuste de proporção
+proporção da imagem
+orientação da proporção da imagem com borda
+redução de ruído em astrofotografia
+anexar
+atenuar a pureza do azul primário
+atenuar a pureza do verde primário
+atenuar a pureza do vermelho primário
+cianótipo autêntico
+platinotipia autêntico
+sépia autêntico
+
+
+auto-ajustar dureza
+auto-aplicado
+auto-aplicar predefinição às imagens correspondentes
+níveis automáticos
+
+automático por região
+escalonamento automático
+ajustar níveis automaticamente
+auto-ajustar para exposição média
+auto-ajustar contraste
+auto-aplicar padrões do fluxo de trabalho
+auto-rolar até a imagem selecionada
+detectar automaticamente
+automático
+correção automática de aberração cromática\nsomente para imagens raw Bayer com 3 canais de cor
+corte automático
+proporção automática
+mudar automaticamente a escala para o tamanho de imagem disponível
+mudar automaticamente a escala para o tamanho de imagem de acordo com dados lensfun
+analisa a estrutura de linhas em uma imagem\nctrl+clique para melhoria de borda adicional\nshift+clique para melhoria adicional de detalhes\nctrl+shift+clique para uma combinação dos dois métodos
+automaticamente corrige a distorção de perspectiva horizontal\nctrl+clique para ajustar apenas rotação\nshift+clique para ajustar somente correção de lente
+automaticamente corrige a distorção de perspectiva horizontal e vertical,\najuste de rotação, correção de lente nas duas direções, e cisalhamento\nctrl+clique para ajustar apenas rotação\nshift+clique para ajustar somente correção de lente\nctrl+shift+clique para ajustar somente rotação e correção de lente
+automaticamente corrige a distorção de perspectiva vertical\nctrl+clique para ajustar apenas rotação\nshift+clique para ajustar somente correção de lente
+corta automaticamente para evitar bordas pretas
+automaticamente remove o viés de exposição da câmera\nisto é útil se você expôs a imagem à direita.
+
+outono
+RGB médio
+delta E médio
+EIGF médio
+filtro guiado por média
+evitar desvio de cor
+
+
+tarefas em segundo plano
+balanço
+equilíbrio entre suavização e\npreservação de cores.\nvalores altos podem levar a exageros\ne vazamento das bordas.
+adaptação de banda
+
+curva base
+
+primárias base
+básico
+ajustes básicos
+misturador de canais básico
+potência básica
+base
+viés
+correção de viés
+
+filtro bilateral
+grade bilateral
+profundidade de bits
+preto
+preto & branco
+filme preto e branco
+nível de preto
+nível de preto 0
+nível de preto 1
+nível de preto 2
+nível de preto 3
+correção do nível de preto
+preto percentil
+compensação de ponto preto
+correção de ponto preto
+
+exposição relativa de preto
+pretos
+ignorar branqueamento
+mesclar
+painel de máscaras de mesclagem
+modo de mesclagem
+como-blender
+luz suave
+luz suave ↔ reconstruir
+azul
+correção de iluminação de LED azul
+correção de iluminação de LED azul (forte)
+atenuação do azul
+coeficiente para canal azul
+matiz azul
+pureza primária do azul
+pureza do azul
+reforçar pureza do azul
+rotação reversa do azul
+rotação do azul
+deslocamento azul
+contraste azul-amarelo
+contraste azul-amarelo
+azulamento nas sombras
+desfoque
+raio para desfoque
+tipo de desfoque
+raio para desfoque
+desfoques
+desfoque|lente|movimento
+distinto
+impulsionar
+fator de ganho
+
+
+borda
+cor da borda
+tamanho da borda
+bordas|aumentar canvas|expandir canvas
+ambos
+inferior
+margem inferior
+barra de ferramentas inferior
+claro
+
+clarear apenas
+brilho
+ajusta o brilho
+ajuste de brilho do filtro passa-baixas
+brilhância
+pincel
+pressão do pincel
+suavização do pincel
+botão
+botões
+
+calibrar
+calibrar com um cartão de cores
+câmera
+modelo da câmera
+referência da câmera
+estilos de câmera
+fuso horário da câmera
+não é possível criar estilo de uma imagem inalterada
+cancelar
+opções (candidatos)
+similar à Canon EOS
+similar à Canon EOS (alternativa)
+data de captura
+detalhes da captura da foto
+capturar imagem(ns)
+controles de captura de nitidez
+
+o aprimoramento da nitidez da captura recupera detalhes perdidos\ndevido ao desfoque da câmera, que pode ser causado por difração, filtros\nanti-aliasing e outras fontes de desfoque do tipo gaussiano
+data/hora da captura
+categoria
+censurar
+centro
+
+centralizar na imagem selecionada
+peso do pixel central
+raio central
+curva-S centrípeta
+muda luminosidade de uma matiz de cor
+muda saturação de cor a cada dimensão característica
+muda halos das bordas a cada dimensão característica\nsó muda resultado das abas de luma e croma
+mudar para curva de matiz mais suave ou mais acentuada
+muda a matiz de uma cor
+mudar a precisão dos atalhos de teclado para controles deslizantes
+muda luminosidade a cada dimensão característica
+mudar o operador do grupo selecionado
+muda saturação de uma matiz de cor
+mude este método se vir oscilações ou cúspides (picos) na curva\n- spline cúbica é melhor para produzir curvas suaves mas oscila quando os nós são muito próximos\n- centrípeta é melhor para evitar picos e oscilações com nós próximos mas é menos suave\n- monotônica é melhor para acurácia de funções puramente analíticas (log, gama, exp)
+mude este método se perceber contraste revertido ou preto esmaecido
+data/hora modificação
+ajusta contraste local
+ajusta o contraste local dos realces
+ajusta o contraste local das sombras
+canal
+coeficientes de canais
+misturador de canais
+misturador de canais|balanço de branco|monocromático
+sobreposição de canais
+canal usado como referência para\ncorrigir outros canais.\nuse o canal mais nítido se alguns\ncanais estiverem desfocados.\ntente mudar o canal guia se houver\nartefatos.
+cartão (tabela)
+procurar por atualizações de pacotes de dados
+verificar a saída delta E
+cor 1 do tabuleiro
+cor 2 do tabuleiro
+tamanho do tabuleiro
+marrom chocolate
+seleciona entre um efeito mais suave ou mais forte
+seleciona entre canais ligados ou independentes.
+escolha como ajustar a escala da sobreposição\n• imagem: encaixa a sobreposição na imagem inteira\n• maior borda: ajusta a maior borda da sobreposição à maior borda da imagem\n• menor borda: ajusta a maior borda da sobreposição à menor borda da imagem\n• altura: ajusta a sobreposição para a altura da imagem\n• opções avançadas: escolher dimensões da sobreposição e da imagem independentemente
+escolha como ajustar a escala da marca d'água\n• imagem: encaixa a marca d'água na imagem inteira\n• maior borda: ajusta a maior borda da marca d'água à maior borda da imagem\n• menor borda: ajusta a maior borda da marca d'água à menor borda da imagem\n• altura: ajusta a marca d'água para a altura da imagem\n• opções avançadas: escolher dimensões da marca d'água e da imagem independentemente
+escolher em que espaço uniforme de cores a saturação é calculada.
+seleciona o critério de seleção, será a abscissa no gráfico
+seleciona as cores que serão otimizadas com maior prioridade.\ncores neutras dão a menor média de delta E, mas um máximo elevado de delta E\ncores saturadas dão o menor mínimo de delta E, mas com um delta E médio bastante alto\nnenhum é um meio-termo entre os dois\nos outros são comportamentos especiais para proteger algumas matizes
+seleciona a curvatura da curva-S do fílmico em realces.\ndura usa uma curvatura resultando em mais compressão tonal.\nsuave usa uma curvatura resultando em menos compressão tonal
+seleciona a curvatura da curva-S do fílmico em sombras.\ndura usa uma curvatura resultando em mais compressão tonal.\nsuave usa uma curvatura resultando em menos compressão tonal.
+seleciona o método para adaptar o iluminante\ne o espaço de cores onde o módulo trabalha:\n• Bradford linear (1985) é consistente com as ferramentas ICC v4.\n• TAC16 (2016) é mais robusto e preciso\n• Bradford não-linear (1985) é o Bradford original, e pode produzir\nresultados melhores que a versão linear, mas não é confiável.\n• XYZ é uma versão simples de mudança de escala do espaço XYZ.\nDe maneira geral, não é recomendado.\n• nenhuma desabilita qualquer adaptação e usa o RGB do pipeline.
+escolher a definição de saturação perceptual usada por ambas as curvas
+seleciona a distribuição estatística do ruído.\nisto é útil para combinar com o padrão natural de ruído do sensor.
+seleciona a marca e o tipo da sua tabela
+seleciona configuração de balanço de branco
+croma
+expoente de croma de cor nos meios-tons
+ganho de croma de cor nos realces
+ganho de croma de cor nas sombras
+croma do deslocamento global de cor
+subamostragem de croma
+aberrações cromáticas
+transformação de adaptação cromática
+
+círculo
+claridade
+limpar
+limpar
+limpar texto
+limpar disposição
+limpar texto
+clique para alternar o modo de cor nos deslizadores
+clique para alternar pelas disposições
+recortar
+recortar realces
+recortar RGB negativo do gama
+modo de visualização de recorte
+limiar de corte
+clonar
+nublado
+
+grosso
+detalhes grossos
+granularidade
+recolhimento de controles
+filtros de coleção
+coleções
+cor
+ganho artefatos de cor
+avaliação de cores
+esgunda pré-visualização de avaliação de cores
+balanço de cor
+balanço de cor rgb
+calibração de cor
+patch da tabela de cores
+contraste de cor
+ganho contraste de cor
+controles de cor
+correção de cor
+ganho detalhes de cor
+predominância de cor
+equalizador de cores
+filme colorido
+harmonias de cor
+harmonizador de cor
+etiqueta de cor
+tabela de cores
+mapeamento de cor
+modo de cor
+cor do material do filme
+seletor de cores
+ajustes de cores primárias
+processamento de cor
+reconstrução de cor
+representação de cores usada no algoritmo.\nRGB mantém os canais RGB separados,\nenquanto Y0U0V0 combina os canais para\nremoção de ruído de croma e luma separadamente.
+ajusta a saturação de cor
+saturação de cor do filtro passa-baixas
+esquema de cor
+ciência de cores
+suavização de cor
+espaço de cor
+primárias do espaço de cores para usar como base para os ajustes abaixo\n'perfil de exportação' usa o perfil definido em 'perfil de cor de saída'
+temperatura da cor (em Kelvin)
+tonalidade de cor da imagem, de magenta (valor < 1) à verde (valor > 1)
+transferência de cor
+zonas de cor
+zonas de cor|hsl
+método de gradação para mapeamento de cor
+avaliação_de_cores
+saturação
+colorir
+etiquetas coloridas
+cores
+espaço de cor
+combinar
+combinar segmentos recortados que tenham forte relação por operações morfológicas.\nisto frequentemente leva a melhoria da reconstrução de cor para segmentos muito pequenos contra fundo escuro.
+combinar máscaras
+comparador
+compensar viés de exposição
+compensar preservação de realces
+compensar cinza médio
+compensar ponto preto do perfil ICC de saída
+complementar
+restaurar completamente pureza, desfazer todas as rotações, e esconder\nos controles abaixo. desclique para restaurar ao estado anterior.
+composição
+composição|expandir|estender
+comprimir
+comprimir histórico
+comprimir histórico
+comprime o efeito em realces/sombras e\npreserva tons médios
+comprime o efeito em sombras/realces e\npreserva tons médios
+compressão
+nível de compressão
+compressão da curva aplicada\nimplicitamente define a faixa dinâmica suportada na entrada
+calcular o alvo levando em conta a mistura de canais.\nse desabilitado, somente o CAT é considerado.
+calcula variância
+EC calculado: 
+concavidade
+delimita valores Lab para tonalidades do espaço de cores RGB
+borda constante
+contraste
+contraste & textura
+contraste - alto (gama 2.2)
+contraste - alto (linear)
+contraste - médio (gama 2.2)
+contraste - médio (linear)
+ajusta o contraste
+contraste e nitidez
+ganho de contraste
+contraste, brilho, saturação
+compressão de contraste
+equalizador de contraste
+pivô (fulcrum) de contraste
+pivô (fulcrum) de contraste de cinza
+contraste nos realces
+contraste em realces\nvalores mais altos mantém inclinação quase constante por mais tempo,\ncom o custo de uma queda mais brusca perto do branco
+contraste nas sombras
+contraste em sombras\nvalores mais altos mantém a inclinação quase constante por mais tempo,\ncom o custo de uma queda mais brusca perto do preto
+contraste do filtro passa-baixas
+
+sensibilidade de contraste
+limite de contraste para interpolação cromática dual.\ndefina em 0.0 para conteúdo de alta frequência\ndefina em 1.0 para conteúdo plano
+contrastado
+
+controla a cor alvo dos patches\nrelativo - a cor alvo é relativa à cor original do patch\nabsoluto - a cor alvo é um valor Lab absoluto
+controles
+controla o alcance angular da atração de cada nó de harmonia.\n\na atração é Gaussiana - mais forte no nó central e afunilando suavemente\nna direção para fora. a amplitude da zona escala o desvio padrão dessa Gaussiana linearmente\n\nestreita (< 1): somente matizes muito próximas de um nó são puxadas - seletiva, precisa.\n  útil quando as cores já estão quase harmônicas e precisam somente de uma correção gentil.\npadrão (1): a influência de cada nó afunila para quase-zero no ponto médio com nós\n  adjacentes - separação clara com transições suaves.\nlarga (> 1): as zonas de atração se sobrepõem - deslocamento de matiz mais amplo, global.\n  útil para imagens fortemente discordantes ou quando um visual pictórico é desejado.
+controla a intensidade da suavização aplicada ao campo de correção.\n\n0: desabilita suavização (recomendado) - transições sào tratadas por interpolação suave\n  no espaço de matizes, preservando o máximo de detalhes da imagem.\nvalores baixos (0.1-0.5): média espacial sutil para reduzir ruído de cor em sombras.\nvalores altos (> 1.0): mesclagem espacial ampla; cria um visual suave, pictórico mas pode\n  desfocar a gradação nas bordas da imagem, causando alguma separação visual.
+controla como parâmetros são auto-ajustados.\naumente se a redução de ruídos nas sombras não é suficiente\nou se sobra ruído de croma.\nisto pode acontecer se sua foto for subexposta.
+filtro de resfriamento
+copiar
+copiar & importar da câmera
+copiar & importar...
+copiar histórico
+copiar partes do histórico
+copiar localmente
+copiar metadados
+copiar...
+enfatizar os ângulos
+corrigir
+correção de desvio de cor em sombras.\ndiminuir se as sombras são muito roxas.\naumentar se as sombras são muito verdes.
+corrige ou aplica distorções
+corrige os realces
+corrige as sombras
+corrige o desvio de cor nas sombras de forma que pretos\nsejam verdadeiramente acromáticos. Mudar este valor antes\ndo balanço de branco dos realces do iluminante ajudará a\nrecuperar o balanço de branco global em casos difíceis.
+corrige a cor do iluminante de forma que brancos fiquem\nverdadeiramente acromáticos. Modificar este valor depois\nda correção de desvio de cor em sombras ajudará a\nrecuperar o balanço de branco global em casos difíceis.
+corrige a densidade do preto após a inversão,\npara ajustar o contraste global evitando corte de sombras.
+corrige a exposição do digitalizador, para todos os canais RGB,\nantes da inversão, de forma que os pretos não sejam cortados\nou fiquem muito pálidos.
+corrige a exposição da impressão depois da inversão para ajustar\no contraste global e evitar corte de realces.
+correção
+modo de correção
+modo de correção
+modo de correção a usar.\npode ajudar com múltiplas\ninstâncias para imagens com\nmuitos defeitos.\nescurecer apenas é especialmente\neficiente para corrigir aberração\ncromática azul.
+correções
+correções feitas: 
+contagem
+criar
+criar HDR
+criar arquivos XMP
+cria uma curva baseada em uma área da imagem\narraste para criar uma curva plana\nctrl+arraste para criar uma curva positiva\nshift+arraste para criar uma curva negativa
+criar curva
+criar duplicata
+criar novo estilo
+criar estilo do histórico
+criar nome de arquivo único
+criar...
+criador
+cortar
+cortar e girar
+corte a partir de baixo
+fator de corte (crop)
+fator de crop do sensor da câmera, o valor padrão é definido a partir dos dados EXIF se disponíveis, ajuste manual é usualmente necessário
+corte à esquerda
+corte à direita
+corte a partir do topo
+curva-S cúbica
+sobreposições de seleção
+atual
+atual:
+curvatura
+curva
+nós da curva para canal B
+nós da curva para canal G
+nós da curva para canal R
+suavização de curva
+gama e curva
+
+personalizado
+posição horizontal personalizada
+nó de matiz personalizada
+ordenação personalizada
+posição vertical personalizada
+personalizado...
+cortar formas a na escala atual
+ciano
+alternar ciclicamente harmonias de cor
+alternar grupos de módulos
+alternar módulos
+passa por cores de overlay
+alternar tipos de vetorscópio
+
+amortecimento
+nível de amortecimento do dither aleatório
+escuro
+realces escuros
+escurecer
+escurecer apenas
+escurecer ou clarear o pivô (potência de saída linear)
+sala escura
+
+
+
+data
+data/hora
+deslocamento de data/hora
+data/hora
+dia para noite
+dia para crepúsculo
+visão de dia
+luz diurna
+decide que estratégia de reconstrução favorecer,\nentre florescer realces como o filme faz,\nou tentar recuperar detalhes de nitidez.\n0% é uma mistura igual dos dois.\naumente se quiser mais detalhes.\ndiminua se quiser mais desfoque.
+decide que estratégia de reconstrução favorecer,\nentre pintar um gradiente suave de cores,\nou tentar recuperar detalhes de textura.\n0% é uma mistura de ambos.\naumente se pelo menos um canal RGB não estiver recortado.\ndiminua se todos os canais RGB estiverem recortados em grandes áreas.
+decidir que estratégia de reconstrução favorecer,\nentre recuperar realces monocromáticos,\nou tentar recuperar realces coloridos.\n0% é uma mistura dos dois.\naumente se quiser mais cor.\ndiminua se perceber realces magenta ou fora da gama.
+velocidade de decodificação
+diminuir dureza do pincel
+diminuir opacidade do pincel
+diminuir tamanho do pincel
+aumentar ou diminuir contraste e brilho
+aumentar ou diminuir saturação
+sombras profundas
+aprofundar ou tirar profundidade de sombras
+padrão
+define a sensitividade da penalidade de variância para bordas.\naumente para excluir mais bordas da difusão,\nse franjas ou halos surgirem.
+define o limiar de variância entre amplificação e penalidade para bordas.\naumente se quiser que pixels em áreas suaves ganhem força,\ndiminua se perceber ruído em áreas suaves ou\nse áreas escuras parecerem demasiado nítidas quando comparadas com áreas claras.
+define o que conta como meios-tons. mais baixo para melhor compressão de alcance dinâmico (reduz sombra e aumenta contraste), mais alto para contraste local melhor
+
+deflate com preditor
+redução de halo
+remoçã de névoa (forte, somente luminância)
+remoção de névoa|defog|fumaça|smog
+excluir
+excluir área de imagem
+remover instância
+excluir nó
+excluir predefinição?
+deletar seleção
+excluir etiqueta
+excluir esta predefinição
+interpolação cromática
+demosaic só é usado em imagens RAW.
+reduz ruído
+reduz ruído & melhora nitidez
+redução ruído (filtro bilateral)
+redução de ruído (média não local)
+redução de ruído (perfilado)
+reduz ruido do croma
+densidade
+
+descontinuados/obsoletos
+desatura a entrada do módulo globalmente.\nvocê precisa determinar um valor abaixo de 100%\nse a preservação de crominância está habilitada.
+desatura a saída do módulo\nespecificamente em luminâncias extremas\ndiminua se sombras e/ou realces estão saturados demais.
+descrição
+destino
+desanexar
+detalhe
+detalhes
+limiar de detalhes
+detectar por 3 vizinhos
+histórico de processamento
+
+
+
+método diagonal
+diâmetro de reconstrução
+diâmetro do desfoque em porcentagem do tamanho da maior imagem\natenção: valores altos deste parâmetro podem fazer a pré-visualização\nda sala escura muito mais lenta se o módulo de redução de ruído for usado.
+lâminas do diafragma
+diferença
+difusão ou nitidez
+tipo de filtro de difusão
+
+
+tamanho da difusão
+velocidade da difusão de camadas wavelet de baixa frequência\nna direção da anisotropia de terceira ordem (ajust abaixo).\n\nvalores negativos tornam nítido, \nvalores positivos tornam difuso e borram,\nzero não faz nada.
+velocidade da difusão de camadas wavelet de baixa frequência\nna direção da anisotropia de quarta ordem (ajust abaixo).\n\nvalores negativos tornam nítido, \nvalores positivos tornam difuso e borram,\nzero não faz nada.
+velocidade da difusão de camadas wavelet de baixa frequência\nna direção da anisotropia de primeira ordem (ajust abaixo).\n\nvalores negativos tornam nítido, \nvalores positivos tornam difuso e borram,\nzero não faz nada.
+velocidade da difusão de camadas wavelet de baixa frequência\nna direção da anisotropia de segunda ordem (ajust abaixo).\n\nvalores negativos tornam nítido, \nvalores positivos tornam difuso e borram,\nzero não faz nada.
+força da difusão
+difusão|deconvolução|desfoque|nitidez|florescer|claridade|remoção de névoa|remoção de ruído|reconstrução|aquarela|
+direção
+direção da velocidade de primeira ordem (veja acima).\n\nvalores negativos seguem gradientes mais de perto,\nvalores positivos tendem a evitar arestas (isofotos),\nzero afeta ambos igualmente (isotrópico).
+direção da velocidade de segunda ordem (veja acima).\n\nvalores negativos seguem gradientes mais de perto,\nvalores positivos tendem a evitar arestas (isofotos),\nzero afeta ambos igualmente (isotrópico).
+direção da velocidade de terceira ordem (veja acima).\n\nvalores negativos seguem gradientes mais de perto,\nvalores positivos tendem a evitar arestas (isofotos),\nzero afeta ambos igualmente (isotrópico).
+direção da velocidade de quarta ordem (veja acima).\n\nvalores negativos seguem gradientes mais de perto,\nvalores positivos tendem a evitar arestas (isofotos),\nzero afeta ambos igualmente (isotrópico).
+desabiitar ajustes
+desabilita adjuste de pureza e rotações apenas aplicando a curva.\nnote que esses ajustes estão no coração do AgX,\nsem eles os resultados quase sempre ficarão piores,\nespecialmente com luzes com muito brilho e saturadas (p. ex. LEDs).\na intenção é principalmente ser uma ferramenta para experimentação.
+desabilitado
+descartar histórico
+tela
+mostrar máscara de exposição
+mostrar máscara de reconstrução de realce
+isolar luminância de exibição
+
+mostrar máscara
+mostrar amostras
+mostrar máscara de saturação
+mostra seleção
+mostrar escala de wavelet
+mostra a máscara de realces, sobreposta como um tabuleiro\na área ainda-visível da imagem (não escondida pela máscara) é a área\nque será afetada pelos deslizadores de realces nas outras abas
+mostra a máscara de meios-tons, sobreposta como um tabuleiro\na área ainda-visível da imagem (não escondida pela máscara) é a área\nque será afetada pelos deslizadores de meios-tons nas outras abas
+mostra a máscara de sombras, sobreposta como um tabuleiro\na área ainda-visível da imagem (não escondida pela máscara) é a área\nque será afetada pelos deslizadores de sombra nas outras abas
+distância
+distância do objeto
+distorcer
+distorção
+distorção & ACT
+distorção & vinheta
+matizar
+Matizar ou posterizar
+matização
+matização|posterização|redução de profundidade de bit
+feito
+clique-duplo para redefinir curva
+
+baixar pacote de dados
+
+arraste e role a roda do mouse para ajustar o filtro de cor virtual
+arraste os alças para ajustar pontos de preto, cinza e branco. opera no canal L.
+arraste a linha para divisão de tons. claro significa realces, escuro significa sombras. role com o mouse para mudar a saturação.
+
+desenha curvas
+desenha linhas
+desenha pontos
+desenhada
+menu flutuante
+menus flutuantes
+etiquetas do darktable
+limiar da interpolação cromática dual
+opaco
+duplicar
+duplicar imagem
+duplicar imagem sem desenvolvimento
+duplicar instância
+duplicar imagem sem desenvolvimento
+duplicatas
+díade
+
+alcance dinâmico
+escala de alcance dinâmico
+raio para detecção de bordas
+refinamento/enevoamento das bordas
+sensibilidade para bordas
+limite de borda
+bordas
+refinamento/enevoamento das bordas
+editar
+editar por área
+
+editar os nós da curva pela área
+edita, adiciona e exclui nós
+editar...
+edição
+efeito
+raio de efeito
+efeitos
+elevação
+elipse
+perfis ICC embutidos
+GainMap embutido
+metadados embutidos
+esmeralda
+coeficiente para canal esmeralda
+use somente em emergência: raio da vizinhança onde procurar patches. aumente para melhor denoising, mas cuidado com os longos tempos de execução! raios grandes podem ser muito lentos. você foi avisado
+ativar
+habilitar features de IA
+habilitar filtro de difusão
+armazenar em disco cache de visualização completa
+armazenar em disco cache de miniaturas
+ativar granulação
+
+habilitar reconstrução de realces
+
+habilite para auto-ajustar a dureza da visão dependendo dos pontos branco e preto da cena.\nisto mantém o cinza médio na linha da identidade e melhora o ajusta rápido.\ndesabilite se quiser controle manual.
+habilite para proporção seguir automaticamente o tamanho da imagem
+habilite para entrar valores personalizados de cinza médio.\nisto em geral não é recomendado.\nao invés disso, ajuste a exposição global no módulo exposição.\ndesabilite para usar o padrão de 18.45% de cinza médio.
+ativado
+esforço de codificação
+final
+fim das imagens
+matriz de cor aprimorada
+aumentar tela
+assegurar que as cores originais são preservadas.\npode produzir cores supersaturadas e reforçar aberrações cromáticas da lente.
+assegurar que as cores originais são preservadas.\npode reforçar aberrações cromáticas e ruído de croma,\nportanto garanta que sejam corrigidos apropriadamente em outro lugar.
+
+equiretangular
+ângulo equisólido
+equivalente ao grading do papel na versão analógica.\naumente para tornar os realces mais claros e menos comprimidos.\ndiminua para deixar os realces menos expressivos.
+apagar
+apagar detalhes ou preencher com a cor escolhida
+erro
+exemplos
+excluir imagens
+exclusão
+exclusivo
+sair da disposição atual
+sair da apresentação
+expandir um único módulo de processamento de cada vez
+expandir um único módulo de cada vez
+expandir módulo quando estiver ativado e recolhê-lo quando estiver desativado
+cartão de cores expandido
+exponencial (base 2)
+exportar
+perfil de exportação
+data/hora da exportação
+data/hora exportação
+exportar...
+exposição
+viés de exposição
+programa de exposição
+extensão da exposição
+deslocamento de exposição
+informações estendidas ao passar o mouse
+máscara externa de pixels
+contraste local extremo
+saturação para luminância extrema
+saturação extrema
+número f (abertura)
+
+fator
+fator de azul para ganho/inclinação
+fator de azul para gama/potência
+fator de azul para levante/deslocamento
+fator de ganho/inclinação
+fator de gama/potência
+fator de verde para ganho/inclinação
+fator de verde para gama/potência
+fator de verde para levante/deslocamento
+fator de elevação/deslocamento
+fator de vermelho para ganho/inclinação
+fator de vermelho para gama/potência
+fator de vermelho para levante/deslocamento
+
+esmaecendo
+raio do decaimento
+início do decaimento
+alternativos
+falsa cor
+família
+gama de camada rápida
+guia de enevoamento
+raio de enevoamento
+tamanho de característica de detalhes locais (sigma espacial do filtro bilateral)
+formato do arquivo
+padrão de nomeação de arquivos
+arquivo no disco
+nome do arquivo
+padrão de nomeação de arquivos
+arquivos
+preenchimento
+cor de preenchimento: 
+luz de preenchimento
+modo de preenchimento
+preenchimento luz 0.25EV com 4 zonas
+preenchimento sombra -0.25EV com 4 zonas
+filme
+
+exposição do filme
+material do filme
+filme
+rolo de filme
+
+tipo de filme
+fílmico
+rgb fílmico
+rolo de filme
+rolo de filme
+rolo de filme e linha do tempo
+filme|inverter|negativo|digitalizar
+filtro
+difusão do filtro
+raio do filtro
+filtrar nomes de estilo
+filtro usado para suavizar. bilateral evita auréolas
+imagens filtradas
+
+
+encontrar câmera
+encontrar lentes
+fino
+detalhes finos
+ajuste fino do balanço de branco da câmera
+realizar ajuste fino
+ajuste fino
+ajuste fino
+ajuste fino da intensidade redução de ruido
+ajuste fino da remoção de ruído de sombras.\ndiminua para remover ruído mais agressivamente\nem áreas escuras da imagem.
+primeira
+olho de peixe
+ajustar
+ajusta todo o histograma e centraliza o luma médio
+cinco vezes
+corrige bugs na transformação de Anscombe que\nresultou em pouca suavização no canal verde no modo\nwavelet, combinado com uma manipulação subótima\ndos coeficientes de balanço de brancos, e um\nbug na normalização de médias não locais, que\nresulta em pouca suavização quando o tamanho do patch é aumentado.\nativar esta opção muda a remoção de ruído.\numa vez ativado, não será mais possível\nreverter para o algoritmo antigo.
+conserto de vários bugs no algoritmo
+
+
+correção de não-uniformidade
+genérico uniforme
+segmentos grandes uniformes
+segmentos pequenos uniformes
+espelhar
+alterna a orientação do corte entre horizontal e vertical
+girar horizontalmente
+girar visualização ao vivo horizontalmente
+girar verticalmente
+fluorescente
+distância focal
+distância focal (mm)
+distância focal da lente, valor padrão ajustado a partir dos dados EXIF, se disponíveis
+foco
+distância de foco
+névoa
+pasta
+pastas
+cores de folhagem
+seguir pico de saída
+fonte
+tamanho da fonte em pontos
+
+formato
+fórmula
+
+quatro vezes
+cor da linha da moldura
+deslocamento da linha da moldura
+tamanho da linha da moldura
+
+moldura
+mão livre
+croma no domínio da frequência
+de área na imagem
+do módulo de balanço de branco
+similar à Fujifilm
+pivô (fulcrum)
+completo
+média global e local
+média global
+gama completo
+caminho completo
+visualização total
+tela cheia
+aumenta o raio de nitidez dos cantos da imagem,\no centro da imagem não é afetado
+combina a imagem com ela mesma com diferentes valores de compensação de exposição para comprimir o alcance dinâmico. expor para realces antes de usar.
+fusão
+
+ganho
+
+gama
+gama 0.5
+gama 1.0 (linear)
+gama 2.0
+gama Rec709 RGB
+gama fator exponencial
+
+
+verificação de gama
+recorte de gama
+compressão de gama
+gaussiano
+genérico
+filme genérico
+brilhância suave
+saturação suave
+geoetiquetas
+geoetiquetas
+
+média global (rápido)
+brilhância global
+croma global
+gradação global
+deslocamento global de luminância
+saturação global
+mapeamento tonal global
+vivacidade global
+proporção áurea
+proporção áurea (todas a linhas guia)
+seções áureas
+espiral áurea
+seções da espiral áurea
+gradiente
+gradação de cores
+gradualmente comprime realces especulares além deste valor\npara evitar corte enquanto força a exposição para os tons médios.\nisto reproduz, de certa forma, o comportamento de papel matte.
+densidade graduada
+grão
+desfoque da granulação
+força da granulação
+granularidade
+gráfico
+gráfico
+cinza
+cinza percentil
+detalhes de cinza ↔ cores
+verde
+verde e azul
+atenuação do verde
+coeficiente para canal verde
+método de casamento de canais de verde. somente se aplica a alguns sensores antigos
+matiz verde
+pureza primária do verde
+pureza do verde
+reforçar pureza do verde
+rotação reversa do verde
+rotação do verde
+contraste verde-magenta
+contraste verde-magenta
+grade
+grupo
+ícone de grupo
+identificação de grupo
+nome do grupo
+seleção em grupo
+fator de tamanho de grupo
+agrupamento
+guia
+linhas guia
+filtro guiado
+laplaciano guiado
+
+halação
+tamanho da halação
+
+força de halação
+força da halação. 1.0 é com precisão de filme.
+controle halo
+dura
+dureza
+dureza da graduação:\n0% = soft, 100% = hard
+triângulos áureos
+regra de harmonia
+regra de harmonia que define quais matizes são consideradas 'em harmonia'.\n\nmonocromática: uma única família de matiz - somente um nó.\nanáloga: três matizes espaçadas por 30° - naturalista, coesa.\ncomplementar análoga: a tríade análoga mais seu complemento - rica mas balanceada.\ncomplementar: duas matizes opostas no círculo cromático - alto contraste, vibrante.\ncomplementar dividido: uma matiz e duas outras que flanqueiam seu complemento - vívido mas menos contrastante.\ndíade: duas matizes separadas por 60° - contraste gentil.\ntríade: três matizes uniformemente espaçadas por 120° - balanceado, colorido.\ntétrade: quatro matizes em dois pares complementares espaçados por 60° - complexo, precisa de restrições.\nquadrado: quatro matizes espaçadas por 90° - forte e variado.\npersonalizado: define os quatro nós de harmonia independentemente.
+remoção de névoa
+cabeçalho
+reparar
+altura
+ajuda
+esconder
+ocultar predefinições nativas para módulos de processamento
+esconder histograma
+esconde miniatura de navegação
+esconder pré-visualização
+etiquetas hierárquicas
+processamento de alta qualidade
+reamostragem de alta qualidade
+potencializar realces
+compressão de realce
+ajusta a compressão de realces
+reconstrução de realce
+método de reconstrução de realce
+realces
+ajuste de cor nos realces
+decaimento de realces
+mistura de realces e saturação
+passa-altas
+dicas
+histograma
+equalização do histograma
+perfil de histograma
+histórico
+pilha de histórico
+
+
+centro horizontal
+linhas horizontais
+deslocamento horizontal
+deslocamento horizontal do centro do efeito
+posição horizontal
+horizontalmente
+correção automática de pixels quentes\nsomente funciona para imagens raw.
+pixels quentes
+como clusters são mapeados. valores baixos: baseado em proximidade de cores, valores altos: baseados em domínio de cores
+quão longe procurar por cores substitutas em dimensões espaciais
+quão longe procurar por cores substitutas na dimensão luminosidade
+quantos passos de suavização média após interpolação cromática
+quantos stops de separação entre exposições individuais
+quanto desfoque azul
+quanto desfoque verde
+quanto desfoque vermelho
+quanto aumentar a tela abaixo como porcentagem da altura original da imagem
+quanto aumentar a tela à esquerda como porcentagem da largura original da imagem
+quanto aumentar a tela à direita como porcentagem da largura original da imagem
+quanto aumentar a tela acima como porcentagem da altura original da imagem
+quanto manter dos realces
+quanto suavizar o brilho
+quanto suavizar as cores
+quanto para resguardar realces e sombras
+
+quão fortemente matizes fora-da-harmonia são puxadas para o nó de harmonia mais próximo.\n\n0: sem efeito - cores permanecem como estão.\nvalores baixos (0.1-0.3): mudança sutil, cores tendem a paleta sem perder\n  seu caráter original.\nvalores altos (0.7-1.0): correção agressiva, a maior parte das matizes converge\n  perceptivelmente para os nós de harmonia.\n\no deslocamento é ponderado pelo croma de cada pixel: os pixels completamente dessaturados (cinza)\nnunca são afetados por esta configuração.
+matiz
+matiz 1
+matiz 2
+matiz 3
+matiz 4
+raio de análise de matiz
+curva de matiz
+expoente de matiz de cor nos meios-tons
+ganho de matiz de cor nos realces
+ganho de matiz de cor nas sombras
+matiz do deslocamento global de cor
+matiz deste nó de harmonia (0°–360°).\nsomente ativo em modo de harmonia 'personalizado'.\nuse o selecionador de cores para amostrar a matiz desejada da imagem.
+deslocamento de matiz
+
+
+se e como dar precedência para cores substitutas específicas
+se habilitado, reduz o ISO usado para remoção de ruído\npelo fator do viés oculto de exposição da\ncâmera usado em HDR / preservação de realces ;\nalcance dinâmico / modos de tom HLG
+se definido como auto, curvas a e b não tem efeito e não são exibidas. valores de croma (a e b) de cada pixel são então ajustados baseados nos dados da curva L. auto XYZ é similar mas se aplica a mudanças de saturação no espaço XYZ.
+iluminante
+ganho de azul no iluminante
+ganho de verde no iluminante
+ganho de vermelho no iluminante
+imagem
+imagem anterior
+imagem adiante
+altura da imagem
+dica imagem
+id da imagem
+informações da imagem
+modo de imagem
+processamento da imagem
+escala da imagem
+mudança de escala da imagem
+configurações da imagem
+largura da imagem
+imagens
+importar
+trabalho de importação
+importa a regra de harmonia e matiz âncora autalmente mostrada no vetoroscópio.\ntambém alterna o painel de histograma para a visào do vetoroscópio se ainda não estiver ativo
+data/hora da importação
+data/hora importação
+importar...
+importada: últimas 24h
+importada: últimos 30 dias
+polegadas
+inclusivo
+aumentar dureza do pincel
+aumentar opacidade do pincel
+aumentar tamanho do pincel
+aumenta a riqueza de cores na mesma luminância globalmente
+aumenta a riqueza de cores na mesma luminância principalmente nos realces
+aumenta a riqueza de cores na mesma luminância principalmente nos meios-tons
+aumenta a riqueza de cores na mesma luminância principalmente nas sombras
+aumenta a riqueza de cores principalmente em cores com croma baixo
+aumente para correção mais forte
+aumente se os realces magenta não forem corretamente corrigidos.\ncada nova iteração tem uma nova penalidade de desempenho.
+aumente se os realces magenta não forem completamente corrigidos.\nisto pode produzir fronteiras não suaves entre regiões válidas e recortadas.
+aumentar ou diminuir brilho
+aumenta ou diminui a brilhância proporcionalmente à brilhância original do pixel
+aumenta ou diminui a saturação proporcionalmente à saturação original do pixel
+aumenta ou diminui o alcance dinâmico calculado\né útil quando o ruído distorce as medidas
+aumenta ou diminui o alcance dinâmico calculado.\nútil junto com "ajustar níveis automaticamente".
+aumentar ou diminuir a nitidez das frequências mais altas.\npode ser usado para manter detalhes após florescer,\npara simples aumento de nitidez ajuste a velocidade para valores negativos.
+aumenta o contraste com cromaticidade constante
+aumenta o peso do pixel central\ndo patch quando patches são comparados.\nútil para recuperar detalhes quando o tamanho do patch\né grande.
+aumente para trazer as matizes mais próximas do original
+aumente para corrigir áreas recortadas maiores.\nvalores altos trazem grandes penalidades de desempenho
+aumente para desaturar mais rapidamente os azuis em realces
+aumente para desaturar mais rapidamente os verdes em realces
+aumente para desaturar mais rapidamente os vermelhos em realces
+ambiente fechado claro
+ambiente fechado escuro
+ambiente fechado com luz suave
+
+classificação inicial
+configuração inicial
+reconstrução de cor uniforme
+reconstruir realces
+restauração de oposta
+entrada
+entrada B
+entrada G
+entrada R
+entrada depois do desfoque
+entrada antes de desfoque
+raio de entrada para desfoque
+perfil de cor de entrada
+perfil de entrada
+saturação de entrada
+intenção
+
+idioma da interface
+inibição em entre camadas
+
+interpolação
+método de interpolação
+invalidado
+inverter
+inverter todos os membros do grupo selecionado
+inverter máscara
+inverter a saída do grupo selecionado
+inverter elemento selecionado
+inverter seleção
+isolar luminâncias
+tons de pele it8
+
+quantidade de iterações, o padrão são duas
+iterações
+iterações de reconstrução de alta qualidade
+pula para coleção anterior
+pula para rolo de filme
+manter
+manter nome de arquivo original
+manter o pivô na diagonal
+distorção de perspectiva
+similar à Kodak Easyshare
+similar à Konica Minolta
+etiqueta
+paisagem
+grande
+segmentos grandes
+borda maior
+borda maior da imagem
+maior área
+última disposição modificada
+
+lavanda
+camada|pilha|sobreposição
+sair
+esquerda
+margem esquerda
+legado
+equalizador (obsoleto)
+similar à Leica
+comprimento da curva a ser mantido linear aima do o pivô.\npode cortar realces
+comprimento da curva a ser mantido linear abaixo do pivô.\npode cortar sombras
+lente
+correção da lente
+correção de desfoque de lente | médio
+dependência da lente
+modelo da lente
+modelo de lente da correção de perspectiva: genérico ou de acordo com a distância focal
+deslocamento de lente (horizontal)
+deslocamento de lente (vertical)
+nível de equalização do histograma
+níveis
+elevação
+elevação de ganho de gama|cdl|gradação de cores|contraste|saturação|matiz
+elevação, gama, ganho  (ProPhoto RGB)
+elevação, gama, ganho (sRGB)
+claro
+sombras leves
+clarear
+luminosidade
+luminosidade da cor
+zonas de luminosidade\nuse a roda do mouse para mudar o número de zonas\nclique botão esquerdo na borda para criar um marcador\nclique botão direito no marcador para excluir
+mesa de luz
+limitar as mudanças na curva em regiões ruidosas ou incertas
+limita remoção de névoa a uma profundidade espacial específica
+linha
+
+linear (gama 1.0)
+Bradford linear (ICC v4)
+RGB ProPhoto linear
+RGB Rec2020 linear
+RGB Rec709 linear
+XYZ linear
+BGR infravermelho linear
+parte linear
+região linear
+linearidade
+linhas
+distorcer
+carregar arquivo XMP...
+
+média local
+média local (lento)
+contraste local
+máscara de constaste local
+contraste local|textura|claridade|melhoria de detalhes|realces e sombras
+cópia local
+filtro laplaciano local
+bloquear
+bloquear máscara
+
+logaritmo (base 2)
+logarítmico
+
+mais longo
+
+aparência
+procurar por arquivos XMP atualizados ao iniciar
+sem perdas
+com perdas
+baixar
+limite inferior
+limite inferior para pixel quente
+visão com pouca luz
+passa-baixas
+
+luminância
+luminância Y
+estimador de luminância
+expoente de luminância nos meios-tons
+ganho de luminância nos realces
+ganho de luminância nas sombras
+limiar de luminância para a máscara
+luminância do preto puro de saída, isto deveria ser 0%\nexceto se quiser uma aparência esmaecida
+luminância do branco puro de saída, isto deveria ser 100%\nexceto se quiser uma aparência esmaecida
+luminância apenas
+
+
+
+
+padrões para lanterna mágica
+principal
+parâmetros principais do visual e da curva
+escala principal da difusão.\nzero faz a difusão agir nos detalhes finos de forma mais pesada.\nnão-zero define o tamanho dos detalhes a difundir mais pesadamente.\npara remoção de desfoque e de ruído, escolha zero.\naumente para, ao invés disso, atuar no contraste local.
+tenta otimizar com alguns chutes
+torna efeito mais forte ou fraco
+fabricante
+gerenciar disposição dos módulos
+
+perspectiva manual
+correção manual de vinheta
+ajusta manualmente o limiar de recorte contra realces magenta.\nvocê pode usar isto para ajustar os modos 'laplaciano', 'inpaint opposed' ou segmentação',\nespecialmente se o ponto branco da câmera estiver incorreto.
+definir manualmente o retângulo de prespectiva
+desenhar manualmente as linhas estruturais
+mapa
+configurações do mapa
+origem do mapa
+mapeamento
+margens
+marcar pixels corrigidos
+marcar com cor CFA
+marcar com cor sólida
+marcador
+altura do marcador
+largura do marcador
+máscara
+brilho da máscara
+contraste da máscara
+compensação de contraste da máscara
+máscara ativada
+compensação de exposição da máscara
+gerenciador de máscaras
+pivô (fulcrum) de cinza médio da máscara
+opacidade da máscara
+quantização da máscara
+máscara
+máscaras
+mestre
+incremento mestre de pureza
+arotação reversa mestre
+coincidir verdes
+máx
+RGB máximo
+máximo de imagens
+potência linear máxima de saída, relativa ao pico da saída
+
+máximo
+delta E máximo
+densidade máxima do filme, correspondendo ao branco após a inversão.\neste valor depende das especificações do filme, do processo de\nrevelação, do alcance dinâmico da cena e das configurações de\nexposição do digitalizador.
+média
+medição
+unidades de medida
+mídia
+mediana
+detalhes médios
+memória
+mesclar
+mesclar de:
+metadados
+editor de metadados
+medição
+modo de medição
+método
+método para proteção de cor:\n-média global: rápido, pode mostrar pré-visualizações ligeiramente erradas em zoom; pode às vezes proteger demais a saturação ou muito pouco, em comparação com média local\n-média local: mais lento, pode proteger a saturação melhor que média local usando pixels próximos como referência de cor, por isso pode permitir mais dessaturação do que o requerido\n- limite estático: rápido, só usa limiar como limite estático
+método para preservar cores ao aplicar contraste
+método usado no núcleo de redução de ruído.\nmédias não-locais funcionam melhor para mesclagem em `luminosidade',\nwavelets funcionam melhor para mesclagem em `cor`
+meios-tons
+viés dos meios-tons
+cinza médio
+ajusta o cinza médio
+luma de cinza médio
+luminância de cinza médio
+valor de cinza médio do display alvo ou espaço de cor.\nvocê não deve tocar nisto a não ser que saiba o que está fazendo.
+
+faixa de meios-tons
+mín
+mínimo de imagens por grupo
+mínimo
+espelha a imagem horizontalmente e/ou verticalmente
+mistura
+valor da mistura da fonte de luminosidade
+
+modo
+modelo
+modelos
+modos
+modificado
+modificador
+módulo
+grupos de módulos
+ordem dos módulos
+grupos de módulos
+módulos
+módulos: todos
+módulos: obsoletos
+mistura de moiré
+limiar de moiré
+monocromático
+monocromático
+métodos de interpolação cromática para sensores monocromáticos.
+curva-S monotônica
+mais iterações tornam o efeito mais forte mais o módulo fica mais lento.\nisto é análogo a dar mais tempo para a reação de difusão.\nse planeja aumentar nitidez ou reconstruir, mais iterações ajudam na reconstrução.
+movimento
+desfoque de movimento
+montar câmera
+mover
+mover para baixo
+mover ponto de foco para dentro (passos grandes)
+mover ponto de foco para dentro (passos pequenos)
+mover ponto de foco para fora (passos pequenos)
+mover ponto de foco para fora (passos grandes)
+mover seleção para dentro do grupo
+mover para cima
+mover...
+nome
+regras para nomes
+restringir pesquisa
+tons de pele natural
+navegação
+analista de negativos
+
+
+restauração neural
+neutro
+proteção de cores neutras
+cores neutras
+cinza neutro
+neutralizar cores
+novo
+nova área de imagem
+nova instância
+nova localização
+nova predefinição
+nova regra
+nova forma de ordenação
+o mais novo
+próxima
+noite
+rua noturno
+rua noturno escuro
+rua noturno iluminado
+visão de noite
+similar à Nikon
+similar à Nikon (alternativa)
+não
+sem reconstrução de realces para imagens monocromáticas
+nenhuma máscara importada
+nenhuma informação
+não girar
+posicionamento do nó
+saturação de nó
+nós
+viés de ruído
+nível de ruído
+
+limiar de ruído
+ruidoso
+similar à Nokia
+Bradford não-linear
+média não local
+média não local automático
+não-raw
+nenhum
+nenhuma (ignorar)
+
+norma RGB
+
+normalizar canais
+não aplicável
+não disponível
+não classificado
+apenas não classificadas
+não etiquetado
+notas
+agora
+número de nós de harmonia ativos no modo personalizado (2-4).\nnós sào numerados a partir do topo; nós inativos ficam escondidos.
+número de clusters
+número de clusters a procurar na imagem. alteração de valor redefine todos os clusters
+número de passos do filtro guiado a aplicar\najuda a dispersão das bordas do filtro, mas é lento
+quantidade de stops entre cinza médio e preto puro\nesta é a leitura que um exposímetro daria na cena
+quantidade de stops entre cinza médio e preto puro.\nesta é a leitura que um exposímetro daria na cena.\naumente para obter mais contraste.\ndiminua para recuperar mais detalhes com pouca luz.
+quantidade de stops entre cinza médio e branco puro\nesta é a leitura que um exposímetro daria na cena\najuste para evitar highlight clipping
+quantidade de stops entre preto puro e branco puro\nesta é a leitura que um exposímetro daria na cena
+número de traços:
+desligado
+deslocamento
+deslocamento da linha da moldura começando na borda da imagem
+inclinação do deslocamento de potência|cdl|gradação de cores|contraste|croma_realces|matiz|vivacidade|saturação
+
+antigo contraste local
+similar à Olympus
+similar à Olympus (alternativa)
+omitir hierarquia
+ligado
+em caso de conflito
+liga-desliga
+uma vez
+apenas ACT
+somente azul
+somente recolher módulos no grupo atual
+apenas distorção
+somente verde
+apenas vinheta manual
+somente vermelho
+somente mostrar esta predefinição para imagens correspondentes
+apenas vinheta
+opacidade
+modo de operação
+operador
+otimizar para
+otimizar luma
+otimiza curvas RGB para remover desvios de cor
+otimizado
+correção opcional do desvio de matiz introduzido pelo\nmétodo de processamento por canal.
+opções
+ou
+laranja
+ordem 0
+ordem 1
+ordem 2
+orientação
+orientação do caminho do movimento
+
+data/hora original
+formato original
+imagem original
+ortográfica
+outro
+saída
+saída B
+saída G
+saída R
+saída depois do desfoque
+saída antes de desfoque
+raio de saída para desfoque
+brilho de saída
+perfil de cor de saída
+saturação de saída
+cinza de saída
+intenção de saída
+saturação de saída
+
+incremento geral de pureza
+razão de des-rotação global
+superexposição
+sobrepor
+cor da sobreposição
+dimensão da sobreposição para ajuste de escala
+modo de sobreposição
+informações ao passar o mouse
+informações ao passar o mouse
+sobrescrever data de hoje
+sobrescrever
+sobrescrever se modificado
+sobrescrever predefinição?
+sobrescrever estilo?
+página
+orientação da página
+similar à Panasonic
+painéis
+panorâmica
+papel
+preto do papel (correção de densidade)
+brilho do papel (realces refletivos)
+graduação do papel (gama)
+tamanho do papel
+parâmetros
+paramétrica
+album pai
+passar direto
+passar direto (monocromático)
+senha
+colar
+colar formas na escala atual
+colar histórico
+colar partes do histórico
+colar metadados
+pastéis
+
+escala do patch
+tamanho do patch
+caminho
+valor de pico de luminância de cinza usado para normalizar a função de potência
+valor de pico de luminância de branco usado para normalizar a função de potência
+similar à Pentax
+por canal
+percentil abaixo
+percentil à esquerda
+percentil à direita
+percentil acima
+percentil
+
+informações estendidas permanentes
+informações permanentes
+informações permanentes estendidas ao passar o mouse
+perspectiva
+foto
+fotossensível à cor (depuração)
+obtém cor a partir da imagem\nctrl+clique para selecionar uma área
+seleciona ponto de preto a partir da imagem
+seleciona cor da borda a partir da imagem
+
+
+seleciona cor
+seleciona cor a partir da imagem
+seleciona a cor do material do filme na imagem
+escolher cor de preenchimento
+seleciona cor de preenchimento a partir da imagem
+seleciona cor da linha da moldura a partir da imagem
+obter matiz da imagem e a vizualizar\nctrl+clique para selecionar uma área
+obter matiz da imagem.\nctrl+clique para selecionar uma área
+seleciona cor do iluminante a partir da imagem
+seleciona ponto de cinza médio a partir da imagem
+obtém cor oposta a partir da imagem\nctrl+clique para selecionar a cor
+seleciona a saturação a partir de imagem
+seleciona cor das sombras a partir da imagem
+escolher o ponto preto
+escolher o ponto de branco
+seleciona ponto de branco a partir da imagem
+seletor
+seletores
+imagem
+fixar em segunda janela
+exposição relativa de pivô
+alvo da saída do pivô
+proporção de pixel
+tipo do pixel
+raio de pixelamento
+
+pixels com valor de luminosidade acima deste limite são corrigidos
+favor nomear predefinição
+favor nomear o estilo
+pontos
+poissoniano
+filtro polarizador
+retrato
+posição da linha de informações da imagem
+posição da referência de cinza médio para mascaramento
+
+monocromático positivo
+valores positivos asseguram que a saturação é mantida durante toda a faixa.\nvalores negativos branqueiam os realces com a matiz e luminância constantes.\nzero é uma mistura igual das duas estratégias.
+valores positivos vão produzir transições de tons mais progressivas\nmas a curva pode ficar oscilatória em algumas configurações.\nvalores negativos evitarão oscilações e tem comportamento mais robusto\nmas podem produzir transições de tons brutais e danificar o contraste local.
+
+posterizar 2 níveis por canal
+posterizar 3 níveis por canal
+posterizar 4 níveis por canal
+posterizar 5 níveis por canal
+posterizar 6 níveis por canal
+posterizar 7 níveis por canal
+posterizar 8 níveis por canal
+potência
+potência ou gama da função de transferência\ndo display ou espaço de cor.\nvocê nunca deveria mexer nisso a não ser que saiba o que está fazendo.
+
+precedência
+precisão do enevoamento:\nvalores altos forçam a máscara seguir as bordas mais de perto\nmas podem anular o efeito da suavização\nvalores baixos dão gradientes mais suaves e melhor suavização\nmas podem levar a arestas imprecisas e halos
+precisão do enevoamento: valores mais altos produzem transições mais suaves, menos sensíveis a bordas
+preferências
+preferido
+
+
+
+praparar dados para calibração de cor
+preservar crominância
+preservar cores
+preservar detalhes
+preservar matiz
+preservar sombras
+preservar a crominância
+nomes preservado de arquivo
+predefinição
+predefinições
+pressionar
+pré-visualização
+pré-visualizar canal sob o cursor
+pré-visualizar imagens
+pré-visualizar o resultado do filtro passa baixas usado para sombras (azul)/realces(amarelo).
+pré-visualiza a máscara e escolhe o estimador que te dá o\nmaior contraste entre áreas a aclarar e áreas a escurecer
+
+pré-visualizar o tamanho dos detalhes finos a ajustar
+pré-visualizar o tamanho dos detalhes médios a ajustar
+pré-visualização de zoom 100%
+pré-visualização de zoom ajustado
+anterior
+primárias
+primárias para usar como base para os ajustes abaixo\n'perfil de trabalho' usa o perfil definido em 'perfil de cor de entrada'
+imprimir
+
+
+
+
+
+
+ajustar a exposição
+
+
+
+
+
+altura para impressão
+
+impressão
+configurações de impressão
+data/hora da impressão
+data/hora impressão
+largura para impressão
+impressora
+privado
+etiquetas privadas
+
+modo de processamento
+processamento
+módulo de processamento
+produto
+produto (interseção suave)
+perfil
+perfil utilizado para estabilização de variância
+perfis
+perfil|lut|gradação de cores
+
+
+
+proteger cores saturadas
+
+
+editor
+força de atração
+largura da atração
+roxo
+roxo & verde
+empurrar/puxar
+
+piramidal
+qualidade
+acesso rápido
+painel de acesso rápido
+acesso rápido para as predefinições
+acesso rápido para os estilos
+sair
+
+
+raio
+raio para detecção de halo
+raio do desfoque gaussiano após o pixelamento
+raio para desfoque gaussiano antes do pixelamento
+raio do desfoque gaussiano/bilateral
+raio do pixelamento intermediário
+raio dos patches a corresponder
+raio dos patches a comparar.\naumente para maior nitidez nas bordas fortes, e melhor redução de ruído nas áreas lisas.\nse detalhes são suavizados demais, reduza este valor ou aumente o controle deslizante de peso do pixel central.
+raio do tipo selecionado de desfoque
+raio do centro não corrigido
+alcance do raio
+aumente para um visual desbotado
+aleatório
+faixa
+extensão da faixa
+faixa de classificação
+máscara rasterizada
+matriz de pixels|máscara
+classificação
+dar uma estrela duas vezes a uma imagem não resultará em zero estrelas
+classificações
+
+correção de ponto preto/branco raw\nfunciona apenas para sensores que precisam disso.
+aberrações cromáticas em raw
+redução de ruído raw
+redução de ruído raw\nfunciona apenas em imagens raw.
+correção de não-uniformidade para compensar gradientes da lente
+superexposição raw
+exposiçào de leitura
+ler exposição dos metadados e do módulo de exposição
+gráfico somente de leitura, use os parâmetros abaixo para configurar os nós
+reconstruir
+recente
+coleções usadas recentemente
+recalcular
+recalcular o perfil
+reconstruir
+reconstruir cor
+reconstruir em LCh
+recuperar a pureza
+recuperar um pouco da pureza original depois da sobreposição
+raio de recuperação
+força da recuperação
+retângulo
+retilínea
+pasta recursiva
+vermelho
+vermelho & azul
+vermelho e azul
+vermelho e verde
+atenuação do vermelho
+coeficiente para canal vermelho
+filtro vermelho
+matiz vermelho
+pureza primária do vermelho
+pureza do vermelho
+reforçar pureza do vermelho
+rotação reversa do vermelho
+rotação do vermelho
+redução de olhos vermelhos
+refazer
+repetir última etiqueta
+reduzir o raio dos patches para selecionar a parte aproximadamente central.\nútil quando a correção de perspectiva não é boa ou\na moldura fazem sombra sobre as bordas do patch.
+dimensão da imagem de referência contra a qual a sobreposição terá a escala ajustada
+dimensão da imagem de referência contra a qual a marca d'água terá a escala ajustada
+refinamento & medianas
+refinar borda da máscara
+reenquadramento|distorção
+reenquadrar|perspectiva|distorção de perspectiva|distorção
+atualizar EXIF
+
+reiniciar os dispositivos de entrada
+rejeitar
+rejeitadas
+apenas rejeitadas
+relativa
+colorimétrico relativo
+exposição relativa acima de meio-cinza (ponto de branco)
+exposição relativa acima de meio-cinza (ponto de preto)
+reiluminação: preenchimento
+remover
+remover grupo
+remover estilo?
+
+remover este módulo
+remover esta ferramenta
+renomear
+intenção de renderização
+
+substituir histórico
+redefinir
+reposiciona a primeira imagem
+redefinir somente esta seção
+reinicializar primárias
+reinicializar primárias para a configuração predefinida
+redefinir rotação
+restaurar a pureza do azul, principalmente em meios-tons e sombras
+restaurar a pureza do verde, principalmente em meios-tons e sombras
+restaurar a pureza do vermelho, principalmente em meios-tons e sombras
+
+restringir o efeito usando um filtro guiado baseado em matiz e saturação
+restringir escopo
+atualizar cópia local
+retocar
+reverter tudo
+pré-mapeamento reverso de primárias
+reverter o deslocamento de cor nos azuis
+reverter o deslocamento de cor nos verdes
+reverter o deslocamento de cor nos vermelhos
+curva rgb
+níveis rgb
+primárias RGB
+similar à Ricoh
+direita
+margem direita
+clique-direito e arraste uma linha na imagem para arrastar uma linha reta
+direitos
+girar -90 graus
+girar 180 graus
+girar 90 graus sentido anti-horário
+girar 90 graus sentido horário
+girar 90 graus
+rotaciona todas as matizes por um ângulo, na mesma luminância
+rotação e perspectiva
+girar 90 graus
+girar -90 graus
+girar 180 graus
+rotacionar imagem\nclique com o botão direito e arraste para definir uma linha horizontal ou vertical ao desenhar na imagem
+girar imagens
+gira seleção 90 graus sentido anti-horário
+gira seleção 90 graus sentido horário
+rotacionar o azul primário
+rotacionar o verde primário
+rotacionar o vermelho primário
+rotação
+girar o filtro -180 a 180 graus
+rotação|inversão|espelhamento
+rotação|chave|distorção|cortar|reenquadrar
+regras
+regra dos terços
+executar autofoco
+executa passos extra de reconstrução cromática.\nmais iterações significam mais propagação de cores da vizinhança.\nisto será mais lento, mas resultará em realces mais neutros.\ntambém ajuda em casos difíceis de realces magenta.
+executa uma abordagem iterativa\ncom vários raios.\nmelhora o resultado em imagens\ncom aberrações cromáticas muito\ngrandes, mas pode suavizar cores\ndemais em outras imagens.
+
+sRGB (seguro para Web)
+seguro
+fator de segurança
+mesmo que no pipeline (D50)
+inibição em mesma camada
+similar à Samsung
+
+cores saturadas
+saturação
+ajusta a saturação
+algoritmo de saturação
+correção de saturação depois do balanço de cor
+correção de saturação antes do balanço de cor
+curva de saturação
+fórmula de saturação
+multiplicador de saturação para cores perto deste nó de harmonia.\n100% = não modificado. abaixo de 100% dessatura; acima de 100% aumenta a saturação.\no efeito é ponderado pela proximidade do pixel a este nó\ne respeita a configuração 'proteção de matiz neutra'.
+saturação apenas
+limiar de saturação
+
+escala
+ajuste fino de escala
+escala para o gráfico
+referência de escala do marcador
+mudar escala do marcador para
+escala baseada na
+escalas:
+viés de exposição ao digitalizar
+
+
+desfoque do scanner
+
+
+
+
+
+quantidade de dispersão
+
+dispersão
+espalhamento na vizinhança para busca por similaridade.\naumente para melhor redução de ruídos grossos.\nnão afeta o tempo de execução.
+cena
+padrão relativo à cena
+escopo
+histograma
+tela
+
+scripts por página
+scripts para atualizar
+rolar
+rolar para baixo
+rolar para baixo (amplo)
+rolar à esquerda
+rolar à esquerda (amplo)
+deslizar módulos de processamento para o topo quando expandidos
+rolar à direita
+rolar à direita (amplo)
+rolar para cima
+rolar para cima (amplo)
+deslizar módulos utilitários para o topo quanto expandidos
+buscar
+busca módulos
+procurar módulos por nome ou etiqueta
+buscar apenas
+raio para busca
+segundo
+segunda janela
+segurança
+baseado em segmentação
+selecionar
+
+selecione um modo de correção baseado em\n a) dados e algoritmos providos pelo projeto lensfun\n b) metadados embarcados providos pela câmera ou por fornecedor de software
+selecione um arquivo png (haldclut), um cubo, uma 3dl ATENÇÃO: a pasta de LUT 3d deve ser configurada em preferências/processamento antes de escolher o arquivo LUT
+selecionar tudo
+seleciona cor da borda
+selecionar por
+seleciona cor de preenchimento
+selecionar rolo de filme
+seleciona cor da linha da moldura
+selecionar imagens
+selecione a reconstrução depois da análise de segmentos.\naumente para favorecer candidatos encontrados na análise de segmentação, diminua para reconstrução por média oposta.
+selecionar nenhuma
+selecionar imagem única
+
+selecione a proporção\n(clique-direito no deslizador abaixo e digite sua própria larg:alt)
+selecione o centro da luz de preenchimento\nctrl+clique para selecionar uma área
+seleciona a cor da tela aumentada
+escolher o espaço de cor em que o LUT será aplicado
+seleciona a graduação do papel virtual, que é na verdade\nequivalente a aplicar gama. compensa o D max do filme\ne recupera contraste. use uma graduação alta para D max alto.
+selecione a relação de posição horizontal relativa ao topo\n(clique-direito no deslizador e digite sua própria x:larg)
+seleciona a matiz
+seleciona o tom de matiz
+selecione o tom de matiz do filtro
+selecione o modo de interpolação
+seleciona a saturação
+selecione a saturação do filtro
+seleciona o tom de saturação de sombra
+seleciona o tom de saturação
+selecione a relação de posição vertical relativa a esquerda\n(clique-direito no deslizador e digite sua própria x:alt)
+inverte seleção de imagem
+selecionar não modificadas
+seleciona cor da marca d'água
+selecionar que parte do caminho usar,\npermitindo que o caminho se torne assimétrico
+selecionadas
+gradação de cores seletiva
+copiar seletivamente...
+colar seletivamente...
+
+servidor
+sessão
+definir
+determina quanto rotacionar a forma ao redor de seu centro
+determinar as exposições relativas de branco e preto usando a área selecionada
+determinar a força do efeito por iterações
+determinar a partir de acima
+determinar parâmetros para revertercompletamente as modificações\nnas primárias, mas permitindo edições subsequentes
+define a correção de perspectiva para sua imagem
+definir o raio de parâmetros aplicados para o filtro guiado
+definir raio da análise de croma por filtro guiado (matiz).\naumente se há grande variância local de matiz ou forte ruído de croma.
+determinar faixa
+definir contraste de saturação para o filtro guiado.\n - aumente para favorecer transições nítidas entre saturações levando a maior contraste\n - diminua para transições mais suaves
+definir limiar de saturação para o filtro guiado.\n - diminua para permitir mudanças em áreas com cromaticidade baixa\n - aumente para restringir mudanças para altas cromaticidades\n   aumenta contraste e evita mudanças de brilho em áreas com baixa cromaticidade.
+definir tamanho
+dfine a força da reconstrução em regiões com todos os canais truncados.
+seleciona a proporção\na lista é ordenada: do mais quadrado para o menos quadrado\npara entrar uma proporção personalizada, abra o o menu\nsuspenso e digite a proporção como x:y ou em formato decimal
+selecione a proporção\n(clique-direito para entrar número ou larg:alt)
+definir o ajuste de exposição usando a área selecionada
+fixa o limiar de exposição a partir do qual\nrealces recortados são reconstruídos.\nvalores são relativos ao ponto de branco da cena.\n0 EV significa o mesmo limiar que o ponto de branco da cena.\ndiminua para incluir mais áreas,\naumente para excluir mais áreas.
+seleciona a saturação global
+
+define a opacidade na forma selecionada
+determinar a exposição relativa do pivô em EV relativa ao meio-cinza
+define balanço de branco para como ao tirar a foto
+define balanço de branco para ponto de referência da câmera\nna maioria dos casos deveria ser D65
+define o balanço de branco para o detectado em uma área
+define balanço de branco para modificado pelo usuário
+configurações
+sombra
+sombras
+sombras e realces
+compensação de azul nas sombras
+ajuste de cor nas sombras
+decaimento de sombras
+compensação de verde nas sombras
+compensação de vermelho nas sombras
+balanço de sombras ↔ realces
+balanço de sombras e realces
+forma
+fator de forma\n0 produz um retângulo\n1 produz um círculo ou elipse\n2 produz um losango
+forma selecionada: 
+formas
+formas:
+acentuar a nitidez no centro
+melhorar nitidez
+aumentar nitidez de detalhes finos
+nitidez
+nitidez|agudez|contraste local|claridade
+inclinação diagonal
+inclina a imagem ao longo de uma diagonal
+protece cores de baixa saturação da correção de matiz.\n\n0: sem proteção - cinzas, realces depele e tons suaves são todos alterados.\nValores baixos (0.1-0.3): apenas cinzas quase neutros são isentos; tons pastel ainda são afetados.\nValores médios (0.4-0.6): cores suaves vivas e saturadas são corrigidas; todo o resto permanece próximo a sua matiz original.\n\na ponderação é suave e hiperbólica - não existe limite rígido. A proteção cresce suavemente a partir do zero e a resposta do deslizador é distribuída igualmente em toda sua extensão.
+
+deslocar o azul na direção do magenta ou ciano
+deslocar verde na direção do ciano ou amarelo
+deslocar nós para matiz mais baixa ou mais alta
+deslocar vermelho na direção do amarelo ou magenta
+deslocar o azul na direção do magenta (+) ou ciano (-)
+desloca a compressão na direção das sombras ou dos realces.\nvalores negativos aumentam contraste nas sombras.\nvalores positivos aumentam contraste nos realces.\no lado oposto verá uma redução no contraste.
+deslocar verde na direção do ciano (+) ou amarelo (-)
+deslocar vermelho na direção do amarelo (+) ou magenta (-)
+desloca o ponto de branco
+desloca a representação (mas não o brilho de saída) do pivô\npelo eixo y da curva.\no contraste imadiatamente ao redor do pivô nào é afetado,\nmas sombras e realces sào; você pode ter que compensar com o\ndeslizador de contraste, ou com controles de base / ombro.
+muda gradualmente para uma forma de estrela quando o valor se aproxima de blades-1
+atalhos
+mais curto
+intensidade do ombro
+potência de ombro não pode ser aplicada porque a curva perdeu sua forma de 'S'\npor causa das configurações atuais de exposição relativa de branco, contraste,\ne pivô.\npara re-habilitar, faça uma dentre:\n - aumente o contraste\n - aumente a saída alvo do pivô\n - aumente a exposição relativa de branco\n - aumente curva e gama (na seção de parâmetros avançados da curva)\n\nabra a seção 'mostrar curva' para ver os efeitos das configurações acima.
+início do ombro
+mostrar
+mostrar controles na tela
+mostra janela de atalhos
+mostrar todas
+mostrar todos os módulos do histórico no grupo atual
+mostrar e editar formas
+mostrar e editar formas na escala atual
+mostrar máscara aplicada de correção vinheta óptica
+mostrar cor
+mostrar a curva
+mostrar máscara desenhada
+mostrar linhas guia
+mostrar informações
+mostrar tela de carregamento entre imagens
+mostrar indicador de máscara no cabeçalho do módulo
+mostrar painel de acesso rápido
+mostrar linha de busca
+mostrar o efeito que é adicionado aos dados já reconstruídos.
+mostrar a tela de saudação na próxima execução
+encolher ou aumentar
+embaralhar
+lado-a-lado
+sigmóide
+similar à Kodachrome
+similar à Kodak Ektar
+similar à Kodak Portra
+simples
+curva de tons simples
+tamanho
+tamanho da característica a preservar
+tamanho da borda em percentagem da base escolhida
+tamanho da linha da moldura em percentagem da largura mínima da borda
+
+inclinar
+cores de pele e solo
+pular
+cores de céu e água
+controle deslizante
+controles deslizantes
+desliza a latitude ao longo da curva\npara dar mais espaço para sombras ou realces.\nuse se precisar proteger detalhes\nem uma extremidade do histograma
+apresentação
+inclinação
+inclinação da parte linear da curva\nafeta principalmente os meios-tons
+inclinação da seção linear ao redor do pivô
+inclinação, deslocamento, potência (ProPhoto RGB)
+desacelerar
+gama de camada lenta
+pequeno
+segmentos pequenos
+borda menor
+borda menor da imagem
+suave
+suavização
+diâmetro de suavização
+instantânea
+suave
+suavização
+suaviza a transição entre realces recortados e pixels válidos.\ndiminua para tornar a transição mais dura e nítida,\naumente para tornar a transição mais suave e menos nítida.
+suavizar com
+prova digital
+
+perfil de prova digital
+
+similar à Sony Alpha
+ordenar
+ordenar predefinições nativas primeiro
+ordenar por
+direção da ordenação
+ordem de classificação
+fonte
+clusters fonte:
+mistura da fonte
+espacial
+extensão espacial
+extensão espacial do gaussiano
+extensão espacial da melhoria de nitidez
+
+específico
+
+especulares
+acelerar
+
+tratamento de spline
+dividir
+complementar dividido
+divide linha
+divisão de frequência|correção|clonagem|stamp|desfoque|preenchimento|wavelets|remoção de mancha|
+divisão de tons
+gradação de cor azul-petróleo/laranja (1ª instância)
+gradação de cor azul-petróleo/laranja (2ª instância)
+destacar cor
+remoção de mancha
+
+quadrado
+padrão
+matriz de cor padrão
+início
+iniciar e parar
+inicia seleção
+limite estático (rápido)
+estatística
+estado
+inclunação
+inclinação da curva a* em Lab\nvalores mais baixos dessaturam verdes e magentas enquanto valores mais altos os saturam
+inclinação da curva b* em Lab\nvalores mais baixos dessaturam azuis e amarelos enquanto valores mais altos os saturam
+inclinação do efeito da correção fora do raio
+imagem anterior
+próxima imagem
+estereográfica
+
+para seleção
+armazenamento
+armazenar
+armazenar máscaras
+força
+força do efeito no brilho
+força do efeito na saturação
+força da correção de pixel quente
+força do efeito
+intensidade da melhoria de nitidez
+forte
+estrutura
+estrutura ↔ textura
+estilo
+estilos
+subdivisões
+
+sugestão
+soma
+soma (união aditiva)
+soma RGB
+adaptação de superfície
+desfoque de superfície
+trocar G e B
+trocar R e B
+alterna escala do histograma
+orientação do vetorscópio
+alternar escala do vetorscópio
+alternar vistas
+
+
+simetricamente aumenta ou diminui o alcance dinâmico calculado.\nútil para dar margem de segurança em luminâncias extremas.
+sincronizar seleção
+sinônimos
+abas
+etiqueta
+etiquetado
+etiquetas
+etiquetas
+peso da cauda
+levar mistura de canais em consideração
+captura instantânea
+tirada: últimas 24h
+tirada: últimos 30 dias
+alvo
+preto alvo
+luminância de preto alvo
+clusters alvo:
+cor alvo
+gama alvo
+geometria alvo
+nível alvo
+cinza médio alvo
+armazenar em
+branco alvo
+luminância de branco alvo
+verde-azulado e laranja
+técnico
+temperatura
+desligar temporariamente a máscara de mesclagem
+desligar temporariamente as formas
+acesso remoto
+acesso remoto
+tétrade
+tetraédrico
+texto
+fonte para texto, etiquetas:\n$(WATERMARK_FONT_FAMILY)\n$(WATERMARK_FONT_STYLE)\n$(WATERMARK_FONT_WEIGHT)
+texto, etiqueta: $(WATERMARK_TEXT)\nuse $(NL) para inserir uma quebra de linha
+quantidade de vivacidade
+a luminânica média da região selecionada será\nusada para determinar o pivô relativo ao meio-cinza
+a luminânica média da região selecionada será usada\npara determinar o pivô relativo ao meio-cinza,\ne a saída será ajustada baseada no mapeamento default\nde meio-cinza para meio-cinza
+o balanço do centro da divisão de tons
+o viés para o mapeador tonal controlar a linearidade, quanto mais alto mais detalhes nos pretos
+a luminância de preto na exibição ou impressão alvo.\npode ser usado criativamente para um visual apagado.
+a margem inferior não pode sobrepor a margem superior
+o brilho do desfoque
+o contraste do filtro passa-altas
+o delta E está usando a fórmula CIE 2000
+a densidade em EV para o filtro
+a cor alvo desejada após o mapeamento
+a cor alvo desejada após o mapeamento
+o caminho do arquivo (relativo à pasta LUT) é gravado com a imagem (e não\nos próprios dados LUT)
+a luz de preenchimento em EV
+o filtro usado para melhoria de contraste. o bilateral é mais rápido, mas pode gerar artefatos ao redor das bordas em caso de ajustes extremos.
+operador de mapeamento tonal global
+o tamanho do grão (~ISO do filme)
+tom de matiz ao qual deve ser dada precedência sobre outros tons de matiz
+a cor de entrada que deveria ser mapeada no alvo
+a margem esquerda não pode sobrepor a margem direita
+o nível de correção dependente de lente, ajuste para o máximo para completa dependência da lente, e zero para o caso genérico
+a mistura do efeito
+a opacidade da sobreposição
+a opacidade da marca d'água
+a matiz 'chave' primária para a harmonia - o primeiro nó do qual todos os outros são derivados.\n\narraste o deslizador ou use o seletor de cores para amostrar uma matiz dominante diretamente\nda imagem. os nós restantes da harmonia são computados automaticamente desta matiz e da\nregra selecionada.\n\ndica: escolha um tom de pele, um céu, ou alguma cor dominante para ancorar a paleta.
+a escala dos raios de vinheta para terminar de decair
+a escala dos raios de vinheta para começar a decair
+
+a margem direita não pode sobrepor a margem esquerda
+a rotação da sobreposição
+a rotação da marca d'água
+a saturação do desfoque
+a escala da sobreposição
+a escala da marca d'água
+
+a nitidez do filtro passa-altas
+o tamanho da luz suave
+o tamanho do desfoque
+a força do grão aplicado
+a força da luz suave
+a força do aumento de saturação
+a luz alvo para o mapeador tonal especificado em cd/m2
+o limiar de luz
+a margem superior não pode sobrepor a margem inferior
+
+o nível de branco definido manualmente ou pelo seletor restringe as correções de brilho\npara ficarem abaixo do nível definido. o default é bom para a maioria das imagens
+a luminância de branco na exibição ou impressão alvo.\npode ser usado criativamente para um visual apagado ou estourando brancos antes.
+tema
+estas coordeanaas LCh são computadas a partir de coordenadas CIE Lab 1976
+
+
+esta é a cor do iluminante da cena antes da adaptação cromática\nesta cor será transformada em branco puro pela adaptação.
+este módulo não funciona com arquivos RAW monocromáticos
+este módulo está obsoleto. use o módulo de mapeamento de cor em seu lugar.
+este módulo está obsoleto. use o equalizador de contraste em seu lugar.
+este módulo está obsoleto. use o módulo rgb fílmico em seu lugar.
+este módulo está obsoleto. use o módulo de contraste local em seu lugar.
+este módulo está obsoleto. use o módulo balanço de cor RGB em seu lugar.
+este módulo está obsoleto. use o módulo níveis RGB em seu lugar.
+este módulo está obsoleto. use o módulo de calibração de cor em seu lugar.
+este módulo está obsoleto. use o módulo cortar, orientação e/ou rotação e perspectiva em seu lugar.
+este módulo está obsoleto. use o módulo rgb fílmico em seu lugar.
+este módulo está obsoleto. use o módulo de contraste local ou o de equalização de tons em seu lugar.
+este módulo está obsoleto. use o módulo analista de negativos em seu lugar.
+este módulo está obsoleto. use o painel de acesso rápido em seu lugar.
+este módulo está obsoleto. use o módulo retocar em seu lugar.
+este módulo está obsoleto. use o módulo equalizador de tons em seu lugar.
+este módulo está obsoleto. use o controle de vivacidade no módulo balanço de cor rgb em seu lugar.
+este módulo será removido no futuro\ne está aqui apenas para que você o desative\ne use o novo mapeamento de cor.
+este módulo será removido no futuro\ne está aqui apenas para que você o desative\ne use o novo equalizador.
+esta ferramenta básica está desligada porque há múltiplas instâncias deste módulo. Por favor use o módulo completo para acessar esta ferramenta.
+três exposições
+três vezes
+limite
+limite para mesclagem de borda, valores altos significam menos mesclagem
+limite para mediana sensível a borda.\ndefina 0.0 para desativar.\ndefina 1.0 para ignorar bordas.
+limite para ativar melhoria de nitidez
+mostrar nas miniaturas
+informações em miniaturas
+opções de informações em miniaturas
+ladrilhamento
+tempo
+linha do tempo
+tempo
+tonalidade
+matiz
+pureza da matiz
+título
+
+intensidade da base
+potência de pé não pode ser aplicada porque a curva perdeu sua forma de 'S'\npor causa das configurações atuais de exposição relativa de branco, contraste,\ne pivô.\npara re-habilitar, faça uma dentre:\n - aumente o contraste\n - diminua a saída alvo do pivô\n - diminua a exposição relativa de branco\n - diminua curva e gama (na seção de parâmetros avançados da curva)\n\nabra a seção 'mostrar curva' para ver os efeitos das configurações acima.
+início da base
+ligar/desligar
+alterna ordem de mesclagem
+alternar cores
+alterna modo de seleção dinâmico
+alterna modo de seleção
+alterna modo de seleção restrito
+alterna modo de seleção com zoom
+alternar modo de gerenciador de arquivos
+alternar foco máximo
+alterna última instantânea
+alternar visualização ao vivo
+alterna visualização da máscara
+alterna (liga/desliga) os controles de cor
+alterna estado fixado em segunda janela
+alterna ferramenta para selecionar luminosidade media na imagem
+alternar visibilidade de dicas
+alternar disposição de mesa de luz ampliável
+tom
+curva de tons
+curva de tons|mapeamento de tons|reiluminação|luz de fundo|sombras realces
+equalizador de tons
+mapeamento de tons
+curva de mapeamento de tons
+método de mapeamento de tom
+mapeamento de tons|curva|transformação de visão|contraste|saturação|realces
+mapeamento de tons|transformação de visão|transformação de exibição
+curva de tons para canal L
+curva de tons para canal a
+curva de tons para canal b
+ferramentas
+superior
+margem superior
+o slider de cima ajusta onde as escalas iniciam\no slider de baixo ajusta o número de escalas\no ponto indica a escala atual\na linha superior indica que a escala é visível no nível atual de zoom\na linha inferior indica que a escala contém formas
+barra de ferramentas superior
+largura total da borda relativa à tela
+transformar
+transição
+transpor
+aberrações cromáticas transversais azul
+aberrações cromáticas transversais vermelho
+transversal
+árvore
+tríade
+
+tentar otimizar os ajustes usando estimações.\najustará a a faixa de luminância dentro dos limites do histograma.\nfunciona melhor para paisagens e figuras com iluminação uniforme\nmas falha para high-key e low-key
+tenta otimizar as configurações com algumas suposições estatísticas.\nisso ajustará a faixa de luminância dentro dos limites do histograma.\nfunciona melhor para paisagens e imagens com iluminação uniforme,\nmas falha em imagens de high key, low key, e ISO alto.\nisso não é inteligência artificial, mas um cálculo simples.\ncertifique-se de entender suas suposições antes de usá-lo.
+ajusta a correção dde TCA azul
+ajusta a correção dde TCA vermelho
+ajusta a correção da vinheta
+ajusta a correção de distorção e de aberração cromática
+tungstênio
+duas vezes
+crepúsculo
+duas exposições
+tipo
+tipo do algoritmo de desfoque
+tipo de ruído
+correção de perfil de entrada
+não comprimido
+desfazer
+desagrupar
+uniforme
+uniformidade
+unidade
+desconhecido
+primárias base não modificadas
+desmontar câmera
+sem nome
+não utilizado
+atualizar
+atualizar predefinição
+atualizar predefinição?
+atualização do modelo
+atualiza o algoritmo estabilizador de variância.\no novo algoritmo estende o atual.\né mais flexível, mas pode dar pequenas\ndiferenças nas imagens já processadas.
+limite superior
+aumentar escala
+usar valores personalizados de cinza médio
+usar filtro guiado
+usar o algoritmo mais recente
+use somente com uma imagem perfeitamente\nuniforme se você quiser\nestimar a variância de ruído
+usar o tamanho de fonte do sistema
+use para compensar o efeito do filtro guiado\ne dilatar o contraste da máscara ao redor de -4EV\nisto permite espalhar o histograma de exposição sobre mais canais\npara um controle melhor da correção de exposição.
+use para mover a exposição média da máscara pelos canais\npara melhor controle da correção de exposição com os nós disponíveis.
+usuário
+modificado pelo usuário
+módulos utilitários
+
+
+
+
+v3 é o método de dessaturação do darktable 3.0, o mesmo que balanço de cor.\nv4 é um método mais novo de de saturação, baseado na pureza espectral da luz.
+
+
+v3.0 para entrada RAW
+
+
+
+
+v5.0 para entrada RAW
+
+
+validar
+valor
+variância de azul: 
+variância calculada no canal azul
+variância calculada no canal verde
+variância calculada no canal vermelho
+variância de verde: 
+variância de vermelho: 
+vários
+vetorizar
+vetoriza o mapa de bits atual e cria máscaras de caminho correspondentes no gerenciador de máscaras
+vetorscópio
+sincronização em duas vias do vetorscópio
+vélvia
+versão
+versão 1 (2020)
+versão 2 (2021)
+versão 3 (Abr 2021)
+nome de versão
+
+centro vertical
+linhas verticais
+deslocamento vertical
+deslocamento vertical do centro do efeito
+posição vertical
+verticalmente
+aberração cromática muito grande
+vivacidade
+ajusta a vivacidade
+ver trilha inteira
+
+modifica vista
+vinheta
+vinheta|aberrações cromáticas|distorção
+vinheta
+visível
+visível para
+visualizar saída modificada para a aba selecionada.\nvermelho mostra dados aumentados, azul dominuídos.
+visualizar realces recortados em uma representação de cor falsa.\no nível efetivo de recorte também depende do método de reconstrução.
+visualizar os segmentos considerados como tendo bom candidato em uma representação com cor falsa.
+visualizar áreas com nitidez ajustada
+visualizar os segmentos combinados em uma representação com cor falsa.
+visualizar o raio geral
+visualizar função de peso na saída modificada e visualizar a curva de peso.\nvermelho mostra dados possivelmente modificados, partes azuladas não serão modificadas.
+tempo entre fotos na apresentação
+tom quente
+filtro de aquecimento
+número de distorções|nós:
+marca d'água
+cor da marca d'água, etiqueta:\n$(WATERMARK_COLOR)
+dimensão da marca d'água para ajuste de escala
+forma de onda
+
+wavelets automático
+wavelets: croma apenas
+peso das sombras sobre a faixa tonal total
+peso dos realces sobre a faixa tonal total
+quais correções de exposição foram utilizadas
+quando habilitado, a sobreposição de harmonia do vetoroscópio é mantira em sincronia\ncom a regra de harmonia e controles de matiz no módulo.\ndesabilite para ajustar o módulo sem perturbar o mostrador do vetoroscópio, e vice-versa.
+onde no histograma medir para deflicking. Por exemplo, 50% é a mediana
+onde por o nível de exposição para fotos processadas, EV abaixo de sobrexposição.
+se desloca exposição para cima ou para baixo (-1: reduz realces, +1: reduz sombras)
+quais correções foram realizadas efetivamente
+quais correções aplicar
+que dimensão usar para o cálculo do tamanho
+qual filtro usar para desfoque
+branco
+balanço de branco
+balanço de branco desabilitado para câmera
+proporção de borda branca
+pivô (fulcrum) de branco
+nível de branco
+branco percentil
+ponto de branco
+ajuste de ponto de branco
+correção de ponto branco
+exposição relativa de branco
+transformação adaptativa ao balanço de branco
+brancos
+todo
+largura
+largura da área da luz de preenchimento em zonas
+largura da difusão ao redor do raio central.\nvalores altos realizam difusão em uma banda mais ampla de raios.\nvalores baixos realizam difusão mais perto do raio central.\nse planeja reduzir ruído,\no raio deve estar perto da largura do desfoque da sua lente.
+largura do domínio linear no meio da curva,\naumente para conseguir mais contraste e menos dessaturação em luminâncias extremas,\nde outra forma, diminua. nenhuma dessaturação é feita na faixa da latitude.\nnão tem efeitos em tons médios.
+largura do domínio linear no meio da curva.\naumente para obter mais contraste nas luminâncias extremas.\nnão tem efeito sobre os meios-tons.
+
+relação de largura-altura
+relação largura/altura
+fluxo de trabalho: iniciante
+fluxo de trabalho: relativo à exibição
+fluxo de trabalho: relativo à cena
+perfil de trabalho
+área de trabalho
+
+salvar nos arquivos XMP
+
+deslocamento x
+deslocamento y
+amarelo
+
+sim
+voce está usando uma versão antiga do algoritmo.\numa vez que habilitá-lo, não poderá\nretornar ao algoritmo antigo.
+sistema de zona
+
+zoom primeiro plano
+aproximar
+zoom da visualização ao vivo
+zoom máximo
+zoom mínimo
+afastar
+
+alternativos
+formato
+
+esquerda
+direita
+armazenamento
+tabela de miniaturas
+vistas
+imprimir
+iniciar exportação em lote
+iniciar exportação
+cor HSV
+valor HSV
+Lab canal-a
+Lab canal-b
+cor Lab
+luminosidade Lab
+canal RGB azul
+canal RGB verde
+canal RGB vermelho
+adicionar
+adição
+média
+cromaticidade
+cor
+ajusta de cores
+escurecer
+diferença
+divisão
+exclusão
+média geométrica
+luz dura
+média harmônica
+matiz
+clarear
+luminosidade
+luz linear
+multiplicação
+
+normal limitado
+sobrepor
+luz do pino
+tela
+luz suave
+subtração
+luz intensa
+
+reverter
+cinza
+ganho
+gama
+levantar
+deslocamento
+potência
+inclinação
+carregando `%s' ...
+grosso
+
+cor
+correção
+descontinuados/obsoletos
+efeito
+efeitos
+gradação de cores
+tom
+cortar e mudar escala da entrada
+codificação para tela
+ponto preto/branco em raw
+rotacionar pixels
+mudar escala para tamanho final
+mudar escala de pixels
+melhorar nitidez
+balanço de branco
+preenchimento
+exporta
+
+
+
+
+
+
+parada RGB
+
+ativo
+após edição
+todos
+sempre
+análogo
+complementar análogo
+automático
+barra
+bicúbico
+
+inferior
+círculo
+
+colunas
+complementar
+contagem
+escuro
+padrão
+relativo à exibição (legado)
+díade
+exportar...
+falsa cor
+ajustar
+cinza
+oculto
+histograma
+
+data/hora de importação
+importar...
+polegada
+
+
+grande
+esquerda
+linha
+
+lista
+logarítmico
+máx
+média
+média
+mín
+
+monocromático
+múltiplas GPUs
+estreito
+nunca
+nenhum
+
+desligado
+ao importar
+apenas entradas grandes
+parada (canais lado a lado)
+
+direita
+relativo à cena (AgX)
+relativo à cena (fílmico)
+relativo à cena (sigmóide)
+relativo à cena (spektrafilm)
+sensível
+pequeno
+suave
+dividir
+complementar dividido
+quadrado
+abas
+térade
+miniatura
+acima, no centro
+acima, à esquerda
+acima, à direita
+tríade
+
+vetorscópio
+
+GPU muito rápida
+forma de onda
+filtro
+saturação
+
+avançado
+parâmetros avançados da curva
+parâmetros avançados
+depois do mapeamento de tons
+otimizadores automáticos
+balanço
+parâmetros básicos da curva
+antes do mapeamento de tons
+pontos de preto e de branco
+
+
+cor do filme
+cortar
+curva
+personalizado
+destino/display
+difusão
+espacialidade da difusão
+direção
+alcance dinâmico do filme
+tratamento de borda
+emulsão
+exposição
+curva S fílmica
+configurações do filtro
+filtragem
+opções de formato
+
+deslocamento global
+opções globais
+halação
+potencializar realces
+realces
+recorte de realces
+ganho nos realces
+balanço de branco nos realces
+realces: ganho / inclinação
+disposição da imagem
+entrada
+extensão da exposição de entrada
+gradação linear de croma
+amostras colhidas
+modelador logarítmico
+aparência
+faixas de luminância
+configurações de pré-visualização de máscara
+mestre
+meios-tons: gama / potência
+otimizar automaticamente
+saída
+página
+gradação de brilhância perceptual
+gradação de saturação perceptual
+perspectiva
+posicionamento
+posição / forma
+potência
+
+pré-visualizar em escala única
+configurações de impressão
+impressora
+propriedades
+ferramentas de retoque
+configurações da exposição do digitalizador
+dispersão
+temperatura do iluminante da cena
+sombras
+desvio de cor nas sombras
+elevação nas sombras
+sombras: elevação / deslocamento
+formas
+nitidez
+velocidade (nitidez ↔ difusão)
+
+opções de armazenamento
+alvo
+textura
+limite
+propriedades do papel virtual
+simulação de impressão virtual
+decomposição em wavelet
+agrupar
+
+preto
+azul
+verde
+vermelho
+
+impressão
+como ao tirar a foto
+referência da câmera
+de área na imagem
+modificado pelo usuário

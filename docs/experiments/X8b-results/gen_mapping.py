@@ -9,7 +9,7 @@ from collections import Counter
 gen = subprocess.run([sys.executable, "-I", "docs/experiments/X8-results/gen_mapping.py", "docs/inventory/data/prefs.json"],
                      capture_output=True, text=True, check=True).stdout
 OVERRIDES = {
-    'interface language': ('—', "X8b: not matched: desktop offers the system language and 37 translations, the phone the system language, English and Italian (P9m). darktable's tables for every language would add ~16 MB (5 MB compressed) and the app's own text exists in English and Italian only; open question in X8b report"),
+    'interface language': ('a', "LANG: settings › look › language: the phone's language (default, as desktop's system default) and desktop's 37 translations plus English, desktop's names and order; darktable's own text from upstream's po files (schema/l10n, ~1 MB in the APK), the app's own text in English except Italian"),
     'theme': ('a', 'THEME-LUT (owner, 13 Dec 2026): settings › look › "original darktable" skin, whose variants are desktop\'s themes by name (darktable, darktable-elegant-dark, -darker, -grey, -highcontrast; the darktable-icons* ones add no colours), default darktable-elegant-grey; colours from data/themes/*.css (tools/theme/desktop-themes.py). The other skins keep dark / mid grey / light / follow system'),
     'use system font size': ('a', 'X8b: settings › look › text size › use system font size, on as desktop (gui/gtk.c sets it on when never set); off, the points below set the text size (was: always on)'),
     'font size in points': ('a', 'X8b: settings › look › text size › font size in points, 12, 5 to 30 in 0.2 steps; greyed out while the system size is used (DtTheme fontScale = points / 12)'),
@@ -58,7 +58,7 @@ if unused: print("UNUSED", sorted(unused), file=sys.stderr); sys.exit(1)
 body = "\n".join(lines)
 body = body[body.index("## 6.1 general"):]
 cnt = Counter(re.findall(r"\| \*\*(a|b|c|—)\*\* \|", body))
-want = {"a": 44, "b": 5, "c": 75, "—": 10}
+want = {"a": 45, "b": 5, "c": 75, "—": 9}
 if dict(cnt) != want: print("COUNTS", dict(cnt), "expected", want, file=sys.stderr); sys.exit(1)
 sys.stdout.write(HEADER + body)
 print(dict(cnt), file=sys.stderr)

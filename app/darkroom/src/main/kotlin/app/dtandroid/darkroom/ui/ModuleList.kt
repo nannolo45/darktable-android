@@ -95,7 +95,7 @@ private fun GroupFace(s: DarkroomState, tab: GroupTab, col: androidx.compose.ui.
         GroupTab.Active -> TabFace(DtIcon.Power, AppText.t("active"), "active modules", col)
         GroupTab.Quick -> TabFace(DtIcon.QuickAccess, AppText.t("quick"), "quick access panel", col)
         is GroupTab.Group -> s.layout.groups.getOrNull(tab.index)?.let { g ->
-            TabFace(groupIcon(g.icon), Dt10n.tr(g.name), "group ${g.name}", col)
+            TabFace(groupIcon(g.icon), Dt10n.group(g.name), "group ${g.name}", col)
         }
         GroupTab.AllModules -> Unit
     }
@@ -315,7 +315,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
         ) {
             // owner (10 Dec 2026): the module's name is never squeezed by its label; the label takes what is left and is
             // shortened at its end (desktop's header: "name • label", the label ellipsized)
-            DtText(Dt10n.tr(m.name), DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim)
+            DtText(Dt10n.module(m.name), DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim)
             val label = instanceLabel(m.instanceName)
             if (label.isNotEmpty()) {
                 DtText("• $label", DtTheme.type.moduleName, c.textDim, Modifier.padding(start = DtTheme.space.s2).weight(1f, fill = false))
@@ -340,7 +340,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
 private const val CHEVRON_OPEN = 180f
 private const val CHEVRON_CLOSED = -90f
 
-fun fullName(m: ModuleInstance) = instanceLabel(m.instanceName).let { if (it.isEmpty()) Dt10n.tr(m.name) else "${Dt10n.tr(m.name)} $it" }
+fun fullName(m: ModuleInstance) = instanceLabel(m.instanceName).let { if (it.isEmpty()) Dt10n.module(m.name) else "${Dt10n.module(m.name)} $it" }
 
 /**
  * A module instance's label as desktop shows it (develop/imageop.c `_iop_panel_name`): none for an empty name or "0";

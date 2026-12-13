@@ -16,23 +16,31 @@ import java.io.File
 import java.util.Locale
 
 /**
- * Brief P9m: which language the app is in. Default: the phone's (Android picks the resources of its language; a
- * language the app has no text for gets English). Settings › interface › language chooses one for the app:
+ * Briefs P9m, LANG: which language the app is in. Default: the phone's (Android picks the resources of its language; a
+ * language the app has no text of its own for gets English, Italian has its own). Settings › look › language chooses
+ * one of desktop darktable's languages for the app:
  *  - Android 13 and later: Android's per-app language ([LocaleManager]; `locales_config.xml` makes Android's own
- *    "app languages" page list the same two languages, and a choice made there is the choice here);
+ *    "app languages" page list the same languages, and a choice made there is the choice here);
  *  - Android 10 to 12: the activity's context is given the chosen locale ([wrap]), the choice kept in settings/app.json.
  * The setting is also written to settings/app.json on every version (the stored key `language`), which the older
- * Android versions read before anything is shown ([readStored]).
- * Darktable's own text ([Dt10n]) follows the language the app resolves ([effective]).
+ * Android versions read before anything is shown ([readStored]), and which tells apart the darktable languages that
+ * share an Android tag (English and English "truecase").
+ * Darktable's own text ([Dt10n]) follows the chosen language, or the phone's when none is chosen ([darktableCode]).
  */
 object AppLanguages {
     /** The language chosen now: from Android's per-app language on 13 and later, from the stored setting before. */
     fun chosen(context: Context): AppLanguage {
+        val stored = readStored(context)
         if (Build.VERSION.SDK_INT >= 33) {
-            val tag = context.getSystemService(LocaleManager::class.java)?.applicationLocales?.takeIf { !it.isEmpty }?.get(0)?.language
-            return when (tag) { null -> AppLanguage.SYSTEM; "it" -> AppLanguage.ITALIAN; else -> AppLanguage.ENGLISH }
+            val locale = context.getSystemService(LocaleManager::class.java)?.applicationLocales?.takeIf { !it.isEmpty }?.get(0)
+                ?: return AppLanguage.SYSTEM
+            // the stored choice when it is the language Android has (a choice made on Android's page wins otherwise)
+            val storedTag = stored.code
+            if (storedTag != null && Locale.forLanguageTag(storedTag).toLanguageTag() == locale.toLanguageTag()) return stored
+            val dt = Dt10n.resolve(locale.language, locale.script, locale.country)
+            return AppLanguage.fromKey(dt).takeIf { it != AppLanguage.SYSTEM } ?: AppLanguage.ENGLISH
         }
-        return readStored(context)
+        return stored
     }
 
     /** The language the stored setting says (older Android; also what 13 and later keeps in step). */
@@ -60,16 +68,18 @@ object AppLanguages {
         return base.createConfigurationContext(cfg)
     }
 
-    /** "it" or "en": the language the app shows in [context] (the one its resources resolved), for darktable's text. */
-    fun effective(context: Context): String = AppLanguage.supported(context.resources.configuration.locales[0].language)
+    /** darktable's language: the chosen one, or the phone's for "phone's language" */
+    fun darktableCode(context: Context): String = chosen(context).let { if (it == AppLanguage.SYSTEM) systemCode() else it.dt }
+
+    /** the phone's own language (not the app's), for "phone's language" */
+    private fun systemCode(): String = android.content.res.Resources.getSystem().configuration.locales[0].let { Dt10n.resolve(it.language, it.script, it.country) }
 
     /**
-     * Darktable's own text in the app's language (brief P9m): the stored choice on Android 10 to 12 (the application
-     * context there is not given the chosen locale), else the language the resources resolved; the schema is rebuilt
-     * when it changes. Called at start and when the language is chosen.
+     * Darktable's own text in the app's language (briefs P9m, LANG); the schema is rebuilt when it changes. Called at start
+     * and when the language is chosen.
      */
     fun useFor(context: Context) {
-        val code = if (Build.VERSION.SDK_INT < 33) readStored(context).code?.let { AppLanguage.supported(it) } ?: effective(context) else effective(context)
+        val code = darktableCode(context)
         if (code != Dt10n.language) AppHost.useLanguage(code)
     }
 }
