@@ -472,7 +472,6 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
         }
     }
     DtSection(stringResource(R.string.group_library)) {
-        DtSwitchRow(stringResource(R.string.settings_write_xmp), p.writeXmpNextToPhoto, { a.onPrefs { it.copy(writeXmpNextToPhoto = !it.writeXmpNextToPhoto) } })
         DtSwitchRow(stringResource(R.string.settings_check_folders), p.checkFoldersOnOpen, { a.onPrefs { it.copy(checkFoldersOnOpen = !it.checkFoldersOnOpen) } })
         val choices = AppPrefs.THUMBNAIL_CACHE_CHOICES_MB
         ChoiceRow(stringResource(R.string.settings_thumb_cache), mb(p.thumbnailCacheMb), choices.map { mb(it) }, choices.indexOf(p.thumbnailCacheMb), choose) { i ->
@@ -749,7 +748,6 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
         add(s(R.string.pfm_pick_folders), f, lib, keywords = "PFM lite files file manager picker")
     }
     val l = s(R.string.group_library)
-    add(s(R.string.settings_write_xmp), l, lib, keywords = "xmp sidecar")
     add(s(R.string.settings_check_folders), l, lib)
     add(s(R.string.settings_thumb_cache), l, lib)
     desktopLibraryIndex(::add)

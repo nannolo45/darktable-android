@@ -24,9 +24,9 @@ class P8aSettingsTest {
         assertEquals(AppPrefs(), a.values.value)
         assertTrue(a.values.value.writeXmpNextToPhoto)
         assertTrue(a.values.value.checkFoldersOnOpen)
-        a.update { it.copy(skin = Skin.MODERN, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048) }
+        a.update { it.copy(skin = Skin.MODERN, desktop = it.desktop.copy(createXmp = CreateXmp.NEVER), checkFoldersOnOpen = false, thumbnailCacheMb = 2048) }
         val b = AppSettings(f)
-        assertEquals(AppPrefs(Skin.MODERN, writeXmpNextToPhoto = false, checkFoldersOnOpen = false, thumbnailCacheMb = 2048), b.values.value)
+        assertEquals(AppPrefs(Skin.MODERN, desktop = DesktopPrefs(createXmp = CreateXmp.NEVER), checkFoldersOnOpen = false, thumbnailCacheMb = 2048), b.values.value)
         assertEquals(Skin.MODERN, b.skin.value)
         b.setSkin(Skin.MODERN)
         assertEquals(Skin.MODERN, AppSettings(f).skin.value)
@@ -46,6 +46,12 @@ class P8aSettingsTest {
         assertEquals(Skin.MODERN, AppSettings(f).values.value.skin)
         f.writeText("""{"interface":"nope","write_xmp_next_to_photo":"x","thumbnail_cache_mb":3}""")
         assertEquals(AppPrefs(), AppSettings(f).values.value)
+        // the former "write .xmp next to the photo" switch, off and with no stored choice, reads as desktop's "never"
+        f.writeText("""{"write_xmp_next_to_photo":false}""")
+        assertEquals(CreateXmp.NEVER, AppSettings(f).values.value.desktop.createXmp)
+        assertFalse(AppSettings(f).values.value.writeXmpNextToPhoto)
+        f.writeText("""{"write_xmp_next_to_photo":false,"desktop_prefs":{"write_sidecar_files":"after edit"}}""")
+        assertEquals(CreateXmp.AFTER_EDIT, AppSettings(f).values.value.desktop.createXmp)
         f.writeText("not json")
         assertEquals(AppPrefs(), AppSettings(f).values.value)
         assertEquals(AppPrefs(), AppSettings(null).values.value)
