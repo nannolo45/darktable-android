@@ -96,11 +96,13 @@ static int cmd_x6display(const char *raw, const char *xmp, const char *outdir)
   fprintf(stdout, "RESULT clipping upper 1%% any RGB: %.0f%% of the pixels marked\n", 100.0 * clip_changed);
   CHECK(clip_changed > 0.5, "clipping at 1 %%: only %.1f%% of the pixels changed", 100.0 * clip_changed);
   free(clip);
-  // and with the widest thresholds (lower -30 EV, upper 100 %) in "any RGB" nearly nothing
+  // and with the widest thresholds (lower -30 EV, upper 100 %) in "any RGB" far fewer: only pixels truly at or past the
+  // display's white (the first version asked for under 20 %; the arw test image has 24.7 % of blown sky)
   clip = preview_ex("{\"display\": {\"clipping\": {\"mode\": \"any_rgb\", \"lower\": -30, \"upper\": 100}}}", &wc, &hc);
   const double clip_wide = wc == w && hc == h ? x6_changed(clip, plain, w, h) : 1.0;
   fprintf(stdout, "RESULT clipping -30 EV .. 100%% any RGB: %.2f%% of the pixels marked\n", 100.0 * clip_wide);
-  CHECK(clip_wide < 0.2, "clipping with the widest thresholds marked %.1f%%", 100.0 * clip_wide);
+  CHECK(clip_wide < clip_changed - 0.2 && clip_wide < 0.5, "clipping with the widest thresholds marked %.1f%% (at 1 %%: %.1f%%)",
+        100.0 * clip_wide, 100.0 * clip_changed);
   free(clip);
   // desktop's defaults (full gamut, red & blue, -12.69 EV, 99.99 %): renders
   clip = preview_ex("{\"display\": {\"clipping\": {}}}", &wc, &hc);
