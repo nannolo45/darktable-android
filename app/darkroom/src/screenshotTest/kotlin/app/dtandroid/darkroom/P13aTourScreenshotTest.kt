@@ -141,10 +141,10 @@ abstract class P13aLighttableTourBase : P8a2LighttableBase() {
 
     /** One `setContent`: the lighttable under the tour's host; [ui] is state, so a test changes it afterwards. */
     protected fun show(skin: Skin, ui: () -> LighttableUi, ctx: TourContext = TourContext(), actions: LighttableActions = LighttableActions(),
-                       running: () -> Boolean = { true }): TourState {
+                       running: () -> Boolean = { true }, variant: app.dtandroid.ui.theme.Variant = app.dtandroid.ui.theme.Variant.DARK): TourState {
         val state = TourState()
         compose.setContent {
-            DtTheme(DtTokens.load(skin)) {
+            DtTheme(DtTokens.load(skin, variant)) {
                 TourHost(state, if (running()) TourView.LIGHTTABLE else null, true, ctx, onEnd = { v, m -> probe.ended = v to m }) {
                     LighttableScreen(ui(), actions) { r, m -> Box(m.background(if (r.version > 0) DtTheme.colors.surround else DtTheme.colors.sliderTrack)) }
                 }
@@ -410,7 +410,8 @@ abstract class P13aDarkroomTourBase : ScreenshotBase() {
     protected lateinit var context: TourContext
 
     /** One `setContent`: the darkroom on the stand-in engine under the tour's host, after [setup] chose the layout. */
-    protected fun tour(skin: Skin, gestures: Gestures = Gestures(), setup: DarkroomController.() -> Unit = {}): TourState {
+    protected fun tour(skin: Skin, gestures: Gestures = Gestures(), variant: app.dtandroid.ui.theme.Variant = app.dtandroid.ui.theme.Variant.DARK,
+                       setup: DarkroomController.() -> Unit = {}): TourState {
         val (c, _) = TestSetup.controller(tmp.root, 0, false)
         // a group that has modules (the one with exposure), so the "a module" stop has its element
         c.selectGroup(GroupTab.Group(c.state.value.layout.groups.indexOfFirst { "exposure" in it.modules }.also { assertTrue("no group holds exposure", it >= 0) }))
@@ -420,7 +421,7 @@ abstract class P13aDarkroomTourBase : ScreenshotBase() {
         context = TourContext(l1Layout = l1Skin(skin), groups = p.groupsPlacement, modulesView = p.modulesView, simplified = p.simplified, bar = p.bar, gestures = gestures)
         val state = TourState()
         compose.setContent {
-            DtTheme(DtTokens.load(skin)) {
+            DtTheme(DtTokens.load(skin, variant)) {
                 TourHost(state, TourView.DARKROOM, true, context, onEnd = { v, m -> probe.ended = v to m }) {
                     DarkroomScreen(c, onBack = {}, onDone = {}, layout = layout)
                 }
