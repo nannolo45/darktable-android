@@ -513,7 +513,7 @@ enum class Skin(val key: String, val files: List<String>, val lightFile: String?
 
 /**
  * Owner, 13 Dec 2026: the variants of the "original darktable" skin: desktop's GTK themes at the pinned commit
- * (data/themes/*.css), named as desktop's preferences › general › theme names them. [file] is written from the CSS by
+ * (data/themes, one .css file each), named as desktop's preferences › general › theme names them. [file] is written from the CSS by
  * tools/theme/desktop-themes.py. Desktop's five darktable-icons* themes are these colours with the module group tabs
  * drawn as icons; they add no colours, so a stored icons theme opens its colour twin ([fromKey]). Desktop's default is
  * darktable-elegant-grey.
