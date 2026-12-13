@@ -605,7 +605,26 @@ int dtb_xmp_write(const char *xmp_path);
  *   "max_width": n, "max_height": n (0 = no limit, default),
  *   "upscale": false, "high_quality": true,
  *   "profile": "image" (default: the history's output profile) | "srgb"
- *              | "adobergb" | "displayp3" }
+ *              | "adobergb" | "displayp3" | "linrec709" | "rec709"
+ *              | "linrec2020" | "pqrec2020" | "hlgrec2020" | "pqp3" | "hlgp3"
+ *              | "linprophoto",
+ *   X1 (desktop's export module; every key optional, absent = as before):
+ *   "intent": "image" (default: the history's) | "perceptual" | "relative"
+ *             | "saturation" | "absolute",
+ *   "scale": factor (0, 100] = desktop's "set size: by scale" (max_width and
+ *            max_height still apply; above 1 needs "upscale"),
+ *   "dpi": 1..9600, the resolution written into JPEG/TIFF (desktop's print
+ *          size; pixels are max_width/max_height, the caller computes them),
+ *   "style": a style's full name, applied at export; "style_append": false
+ *            (default: replace history) | true (append history),
+ *   "metadata_flags": darktable's DT_META_* bits (common/metadata_export.h;
+ *            default exif|metadata|geotag|tag|dt_history),
+ *   "jpeg_subsample": 0 auto (default) | 1 4:4:4 | 2 4:4:0 | 3 4:2:2 | 4 4:2:0,
+ *   "png_compression": 0..9 (default 5),
+ *   "tiff_compression": 0 none | 1 deflate | 2 deflate with predictor (default),
+ *   "tiff_compression_level": 1..9 (default 6), "tiff_grayscale": false,
+ *   "webp_lossless": false, "webp_hint": 0 default | 1 picture | 2 photo | 3 graphic }
+ * An unknown style: DTB_E_ARG. A value out of range: DTB_E_RANGE.
  * A format whose library is not built: DTB_E_ARG with a message. */
 int dtb_export(const char *path, const char *options_json);
 
