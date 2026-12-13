@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Brief LANG: darktable's 37 translations (schema/l10n, made by tools/l10n/dt-l10n.py from upstream's po/*.po), looked up
+ * Brief LANG: darktable's 37 translations (schema/l10n, made by tools/l10n/dt-l10n.py from upstream's po/<language>.po files), looked up
  * by msgid and msgctxt as desktop's gettext does.
  */
 class DarktableLanguagesTest {
