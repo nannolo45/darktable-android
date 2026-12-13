@@ -80,7 +80,7 @@ class PanelContext(
     val readOnly: Boolean,
 ) {
     val key = InstanceKey(instance.op, instance.priority)
-    val inputs = ParamRuleInputs(module, instance.params)
+    val inputs = ParamRuleInputs(module, instance.params) { k -> controller.settingValue(state, instance.op, k) }
 }
 
 /**
@@ -217,6 +217,10 @@ private fun ControlBody(c: Control, ctx: PanelContext) {
             // brief P3e-b: the band editor stands in for desktop's graph of contrast equalizer, colour zones and colour equalizer
             c.id == BandHost.graphId(ctx.module) -> BandEditor(ctx)
             // brief P3e: the graph of the curve modules, levels and the tone equalizer; other buttons and graphs: later packages
+            // brief X7: color correction's split-toning grid and monochrome's filter graph
+            c.kind == "graph" && app.dtandroid.darkroom.ColorPads.handles(ctx.module.op) -> ColorPad(ctx)
+            // brief X7: AgX's read-only curve
+            c.kind == "graph" && ctx.module.op == app.dtandroid.darkroom.ui.graph.AGX_OP -> app.dtandroid.darkroom.ui.graph.AgxGraph(ctx)
             c.kind == "graph" -> CurveEditorHost(c, ctx)
             else -> {}
         }

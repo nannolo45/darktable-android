@@ -25,6 +25,7 @@ object Formulas {
         "protect_center_width" to setOf("center", "width"),
         "sqrt2_log" to setOf("value"),
         "ryb_hue" to setOf("value"),
+        "colorbalance_hsl" to setOf("hue", "saturation"),
     )
 
     /** color harmonizer's two hue tables (`s_ucs_to_ryb_lut`, `s_ryb_to_ucs_lut`), from the override */
@@ -39,6 +40,7 @@ object Formulas {
                 params["temperature_max"]?.toFloat() ?: 25000f)
             "protect_center_width" -> ProtectCenterWidth(controlId, role, params.getValue("from"), params.getValue("to"))
             "sqrt2_log" -> Sqrt2Log(controlId, params.getValue("value"))
+            "colorbalance_hsl" -> ColorBalanceHsl(controlId, role, params.getValue("r"), params.getValue("g"), params.getValue("b"))
             "ryb_hue" -> RybHue(controlId, params.getValue("value"), tables ?: throw IllegalArgumentException("ryb_hue needs hue_tables"))
             else -> throw IllegalArgumentException("unknown formula $formula")
         }
@@ -247,5 +249,71 @@ object Formulas {
 
         override fun write(v: Double, p: JsonObject, recall: (Int) -> Double?) =
             linkedMapOf(param to f32(lookup(tables.rybToUcs, v.toFloat() / 360f)))
+    }
+
+    // ------------------------------------------------------------------ color balance (colorbalance.c)
+
+    /** `rgb2hsl` (common/colorspaces.h): [h 0..1, s, l]. */
+    fun rgbToHsl(r: Float, g: Float, b: Float): FloatArray {
+        val pmax = max(r, max(g, b))
+        val pmin = kotlin.math.min(r, kotlin.math.min(g, b))
+        val delta = pmax - pmin
+        var hv = 0f
+        var sv = 0f
+        val lv = (pmin + pmax) / 2f
+        if (delta != 0f) {
+            sv = if (lv < 0.5f) delta / max(pmax + pmin, 1.52587890625e-05f) else delta / max(2f - pmax - pmin, 1.52587890625e-05f)
+            hv = when (pmax) {
+                r -> (g - b) / delta
+                g -> 2f + (b - r) / delta
+                else -> 4f + (r - g) / delta
+            }
+            hv /= 6f
+            if (hv < 0f) hv += 1f else if (hv > 1f) hv -= 1f
+        }
+        return floatArrayOf(hv, sv, lv)
+    }
+
+    private fun hue2rgb(m1: Float, m2: Float, hue: Float): Float = when {
+        hue < 1f -> m1 + (m2 - m1) * hue
+        hue < 3f -> m2
+        hue < 4f -> m1 + (m2 - m1) * (4f - hue)
+        else -> m1
+    }
+
+    /** `hsl2rgb` (common/colorspaces.h), h in 0..1. */
+    fun hslToRgb(h0: Float, s: Float, l: Float): FloatArray {
+        if (s == 0f) return floatArrayOf(l, l, l)
+        val m2 = if (l < 0.5f) l * (1f + s) else l + s - l * s
+        val m1 = 2f * l - m2
+        val h = h0 * 6f
+        return floatArrayOf(hue2rgb(m1, m2, if (h < 4f) h + 2f else h - 4f), hue2rgb(m1, m2, h), hue2rgb(m1, m2, if (h > 2f) h - 2f else h + 4f))
+    }
+
+    /**
+     * Brief X7: color balance's HSL view of lift, gamma and gain. `set_HSL_sliders` shows hue (degrees) and saturation
+     * (%) of the RGB factors halved; the `HSL_CALLBACK` writes `hsl2rgb(hue, saturation, 0.5) * 2` into red, green and
+     * blue (the factor and the lightness are not touched; only the RGB values are stored).
+     */
+    class ColorBalanceHsl(override val controlId: Int, val role: String, val r: String, val g: String, val b: String) : ComputedSlider {
+        private fun hsl(p: JsonObject): FloatArray? {
+            val rr = p.num(r)?.toFloat() ?: return null
+            val gg = p.num(g)?.toFloat() ?: return null
+            val bb = p.num(b)?.toFloat() ?: return null
+            return rgbToHsl(rr / 2f, gg / 2f, bb / 2f)
+        }
+
+        override fun value(p: JsonObject, recall: (Int) -> Double?): Double? {
+            val v = hsl(p) ?: return null
+            return if (role == "hue") (v[0] * 360f).toDouble() else (v[1] * 100f).toDouble()
+        }
+
+        override fun write(v: Double, p: JsonObject, recall: (Int) -> Double?): Map<String, JsonPrimitive> {
+            val now = hsl(p) ?: floatArrayOf(0f, 0f, 0.5f)
+            val h = if (role == "hue") v.toFloat() / 360f else now[0]
+            val s = if (role == "saturation") v.toFloat() / 100f else now[1]
+            val rgb = hslToRgb(h, s, 0.5f)
+            return linkedMapOf(r to f32(rgb[0] * 2f), g to f32(rgb[1] * 2f), b to f32(rgb[2] * 2f))
+        }
     }
 }
