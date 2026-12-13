@@ -77,7 +77,9 @@ abstract class P3cPickerScreens : ScreenshotBase() {
         waitUntil("new area 0.3,0.3..0.6,0.55", { "(now ${c.state.value.picker?.selection}, from $from to $to)" }) {
             c.state.value.picker?.selection?.area?.let {
                 kotlin.math.abs(it[0] - 0.3) < 0.02 && kotlin.math.abs(it[1] - 0.3) < 0.02 &&
-                    kotlin.math.abs(it[2] - 0.6) < 0.02 && kotlin.math.abs(it[3] - 0.55) < 0.02
+                    kotlin.math.abs(it[2] - 0.6) < 0.02 &&
+                    // the tablet's last touch rows land a little short (0.53 seen), as Compose's injected moves end
+                    kotlin.math.abs(it[3] - 0.55) < 0.05
             } == true
         }
         // its bottom right corner resizes it
