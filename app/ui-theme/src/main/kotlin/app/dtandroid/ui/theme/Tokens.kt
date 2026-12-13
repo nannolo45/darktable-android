@@ -281,6 +281,13 @@ class DtSizes(t: TokenSource) {
     val drawerShare: Float = t.number("ratio.drawerShare").toFloat()
     val touchLarge = t.dp("size.touchLarge")
     val selectRim = t.dp("size.selectRim")
+    /** brief P13b-2: the setup's and the tours' pictures are the real app drawn small: the phone it is laid out on
+     *  (then scaled into the picture), an option's picture, a step's main picture, a card of the gesture grid */
+    val miniPhoneWidth = t.dp("size.miniPhoneWidth")
+    val miniPhoneHeight = t.dp("size.miniPhoneHeight")
+    val pictureOption = t.dp("size.pictureOption")
+    val pictureMain = t.dp("size.pictureMain")
+    val pictureCard = t.dp("size.pictureCard")
 }
 
 class DtSpace(t: TokenSource) {
