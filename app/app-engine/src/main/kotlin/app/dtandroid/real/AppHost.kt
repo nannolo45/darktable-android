@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.real
 
+import app.dtandroid.engine.RawAccess
 import kotlinx.serialization.json.JsonObject
 import android.app.Application
 import app.dtandroid.darkroom.AppSettings
@@ -65,7 +66,7 @@ object AppHost {
         // brief P9a: a photo that arrives is indexed at once (and noted when the collection does not show it)
         Lpl.host.onArrived = LplArrivals::arrived
         // network folders: a placeholder photo is downloaded before the engine reads it
-        app.dtandroid.engine.RawAccess.prepare = { p -> NetFolders.prepare(p) }
+        RawAccess.prepare = { p: String -> NetFolders.prepare(p) }
         runCatching { Lpl.host.init() }
     }
 

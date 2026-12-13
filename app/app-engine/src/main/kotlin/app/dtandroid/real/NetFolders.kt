@@ -154,7 +154,7 @@ object NetFolders {
             val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId)
             val cols = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED)
             val rows = app.contentResolver.query(children, cols, null, null, null)?.use { c ->
-                buildList { while (c.moveToNext()) add(listOf(c.getString(0), c.getString(1), c.getString(2), if (c.isNull(3)) "0" else c.getLong(3).toString(), if (c.isNull(4)) "0" else c.getLong(4).toString())) }
+                buildList<List<String>> { while (c.moveToNext()) add(listOf<String>(c.getString(0), c.getString(1), c.getString(2), if (c.isNull(3)) "0" else c.getLong(3).toString(), if (c.isNull(4)) "0" else c.getLong(4).toString())) }
             } ?: throw java.io.IOException("the folder cannot be read")
             for ((id, name, mime, size, modified) in rows) {
                 if (name.startsWith(".") || name.startsWith("@") || name.startsWith("#")) continue
