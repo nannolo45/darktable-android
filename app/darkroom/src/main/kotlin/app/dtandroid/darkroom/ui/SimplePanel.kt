@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import app.dtandroid.ui.theme.DataDraw
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
