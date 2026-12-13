@@ -85,12 +85,13 @@ class P8a2ScenarioTest {
         // step 2: "add folder…" opens Android's picker, which a test cannot drive: the folder goes in through the index
         AppLibrary.index.addFolder(folder.path)
         AppLibrary.scanner.scanAll()
-        compose.onAllNodesWithText("next")[0].performClick()
-        compose.onAllNodesWithText("next")[0].performClick()
-        compose.waitForIdle()
-        compose.onAllNodesWithText("open the lighttable")[0].performClick()
+        // brief P13a: the setup's steps 2 to 8 (storage, theme, layout, new edits, gestures, extras), then "ready"
+        repeat(7) { compose.onAllNodesWithText("next")[0].performClick(); compose.waitForIdle() }
+        assertTrue("the setup is still due before its last button", FirstRun.due(ctx))
+        compose.onAllNodesWithText("skip the tour")[0].performClick()
         waitFor("lighttable") { AppLibrary.state.value.images.count { it.folder == folder.path } == 2 }
-        assertTrue("first run done", !File(ctx.filesDir, "settings/first-run-done").let { !it.exists() })
+        assertTrue("setup done", File(ctx.filesDir, "settings/tutorial.json").readText().contains("\"setup\":\"done\""))
+        assertTrue("setup not due again", !FirstRun.due(ctx))
         TestFiles.record(res, "first_run", "passed")
 
         // rate a 3 and b 2 from the right panel (long press selects, the panel acts on the selection)

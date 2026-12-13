@@ -1,18 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import app.dtandroid.darkroom.ui.FirstRunActions
-import app.dtandroid.darkroom.ui.FirstRunScreen
-import app.dtandroid.darkroom.ui.FirstRunUi
+import androidx.compose.ui.test.performScrollTo
+import app.dtandroid.darkroom.ui.FolderLine
+import app.dtandroid.darkroom.ui.SetupActions
+import app.dtandroid.darkroom.ui.SetupGpu
+import app.dtandroid.darkroom.ui.SetupScreen
+import app.dtandroid.darkroom.ui.SetupStep
+import app.dtandroid.darkroom.ui.SetupUi
+import app.dtandroid.darkroom.ui.setupActionsOn
+import app.dtandroid.engine.api.PixelWorkflow
 import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import app.dtandroid.ui.theme.Skin
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,43 +33,203 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Brief P8a-2: the first run's four steps in the three skins, and its buttons. */
+/** The setup's state for the screenshots: two folders, access given, the values of a fresh install. */
+internal fun setupSample(skin: Skin = Skin.DARKTABLE) = SetupUi(
+    prefs = AppPrefs(skin = skin),
+    folders = listOf(FolderLine("/storage/emulated/0/DCIM/Camera", 1284), FolderLine("/storage/emulated/0/Pictures/raw", 1)),
+    allFilesAccess = true,
+    copyFolder = "/data/user/0/app.dtandroid/files/work",
+)
+
+/**
+ * Brief P8a-2's first run, replaced by brief P13a's setup: every step in darktable-dark and modern-dark, step 5 (the
+ * darkroom's layout) in all four themes, and its buttons: next and back through every step to "show me around",
+ * "skip setup", and a choice on each kind of step reaching the settings.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
 class P8a2FirstRunScreenshotTest {
     @get:Rule val compose = createComposeRule()
     private val outDir = File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots").apply { mkdirs() }
-    private val ui = FirstRunUi(folders = listOf("/storage/emulated/0/DCIM/Camera"), allFilesAccess = true)
 
-    private fun shot(tokens: DtTokens, name: String, ui: FirstRunUi, a: FirstRunActions = FirstRunActions()) {
-        compose.setContent { DtTheme(tokens) { FirstRunScreen(ui, a) } }
+    private fun shot(tokens: DtTokens, name: String, ui: SetupUi, a: SetupActions = SetupActions()) {
+        compose.setContent { DtTheme(tokens) { SetupScreen(ui, a) } }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)
     }
 
-    @Test fun step1Darktable() = shot(DtTokens.load(), "phone-darktable-p8a2-10-first-run-1", ui.copy(step = 0))
-    @Test fun step2Darktable() = shot(DtTokens.load(), "phone-darktable-p8a2-10-first-run-2", ui.copy(step = 1))
-    @Test fun step3Darktable() = shot(DtTokens.load(), "phone-darktable-p8a2-10-first-run-3", ui.copy(step = 2))
-    @Test fun step4Darktable() = shot(DtTokens.load(), "phone-darktable-p8a2-10-first-run-4", ui.copy(step = 3))
-    @Test fun step1Modern() = shot(panelsModernTokens(), "phone-modern-p8a2-10-first-run-1", ui.copy(step = 0))
-    @Test fun step2Modern() = shot(panelsModernTokens(), "phone-modern-p8a2-10-first-run-2", ui.copy(step = 1))
-    @Test fun step3Modern() = shot(panelsModernTokens(), "phone-modern-p8a2-10-first-run-3", ui.copy(step = 2))
-    @Test fun step4Modern() = shot(panelsModernTokens(), "phone-modern-p8a2-10-first-run-4", ui.copy(step = 3))
-    @Test fun step1L1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-10-first-run-1", ui.copy(step = 0))
-    @Test fun step2L1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-10-first-run-2", ui.copy(step = 1))
-    @Test fun step3L1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-10-first-run-3", ui.copy(step = 2))
-    @Test fun step4L1() = shot(DtTokens.load(Skin.MODERN), "phone-l1-p8a2-10-first-run-4", ui.copy(step = 3))
+    private fun step(skin: Skin, s: SetupStep) {
+        val n = SetupStep.list().indexOf(s) + 1
+        shot(DtTokens.load(skin), "phone-${skin.key}-p13a-setup-$n-${s.key}", setupSample(skin).copy(step = s))
+        compose.onNodeWithContentDescription("setup step ${s.key}").assertExists()
+        compose.onNodeWithContentDescription("setup later").assertExists()
+    }
 
-    @Test fun withoutAllFilesAccess() = shot(DtTokens.load(), "phone-darktable-p8a2-10-first-run-2-no-access", FirstRunUi(step = 1))
+    @Test fun welcomeDarktable() = step(Skin.DARKTABLE, SetupStep.WELCOME)
+    @Test fun photosDarktable() = step(Skin.DARKTABLE, SetupStep.PHOTOS)
+    @Test fun storageDarktable() = step(Skin.DARKTABLE, SetupStep.STORAGE)
+    @Test fun themeDarktable() = step(Skin.DARKTABLE, SetupStep.THEME)
+    @Test fun layoutDarktable() = step(Skin.DARKTABLE, SetupStep.LAYOUT)
+    @Test fun workflowDarktable() = step(Skin.DARKTABLE, SetupStep.WORKFLOW)
+    @Test fun gesturesDarktable() = step(Skin.DARKTABLE, SetupStep.GESTURES)
+    @Test fun extrasDarktable() = step(Skin.DARKTABLE, SetupStep.EXTRAS)
+    @Test fun readyDarktable() = step(Skin.DARKTABLE, SetupStep.READY)
+    @Test fun welcomeModern() = step(Skin.MODERN, SetupStep.WELCOME)
+    @Test fun photosModern() = step(Skin.MODERN, SetupStep.PHOTOS)
+    @Test fun storageModern() = step(Skin.MODERN, SetupStep.STORAGE)
+    @Test fun themeModern() = step(Skin.MODERN, SetupStep.THEME)
+    @Test fun layoutModern() = step(Skin.MODERN, SetupStep.LAYOUT)
+    @Test fun workflowModern() = step(Skin.MODERN, SetupStep.WORKFLOW)
+    @Test fun gesturesModern() = step(Skin.MODERN, SetupStep.GESTURES)
+    @Test fun extrasModern() = step(Skin.MODERN, SetupStep.EXTRAS)
+    @Test fun readyModern() = step(Skin.MODERN, SetupStep.READY)
+    // step 5 differs by the theme's layout: the panels' module groups (darktable, sumi), the phone darkroom's views (modern, soft)
+    @Test fun layoutSumi() = step(Skin.SUMI, SetupStep.LAYOUT)
+    @Test fun layoutSoft() = step(Skin.SOFT, SetupStep.LAYOUT)
 
+    @Test fun layoutFollowsTheTheme() {
+        var ui by mutableStateOf(setupSample().copy(step = SetupStep.LAYOUT))
+        var tokens by mutableStateOf(DtTokens.load(Skin.DARKTABLE))
+        compose.setContent { DtTheme(tokens) { SetupScreen(ui, SetupActions()) } }
+        for (skin in Skin.entries) {
+            tokens = DtTokens.load(skin)
+            ui = ui.copy(prefs = ui.prefs.copy(skin = skin))
+            compose.waitForIdle()
+            val phone = skin == Skin.MODERN || skin == Skin.SOFT
+            assertEquals("$skin: module groups", !phone, compose.onAllNodesWithDescription("module groups tabs") == 1)
+            assertEquals("$skin: modules as", phone, compose.onAllNodesWithDescription("modules as rail") == 1)
+            // how you edit: in either layout
+            compose.onNodeWithContentDescription("edit with simplified sliders").assertExists()
+        }
+    }
+
+    private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithDescription(d: String): Int =
+        onAllNodes(androidx.compose.ui.test.hasContentDescription(d)).fetchSemanticsNodes().size
+
+    @Test fun withoutAllFilesAccess() {
+        shot(DtTokens.load(), "phone-darktable-p13a-setup-2-photos-no-access", SetupUi(step = SetupStep.PHOTOS))
+        compose.onNodeWithText("allow all files access…").assertExists()
+        compose.onNodeWithText("add folder…").assertExists()
+        compose.onNodeWithText("I also use LightPhotoLibrary…").performScrollTo().assertExists()
+    }
+
+    @Test fun storageWithAChosenExportFolder() {
+        val ui = setupSample().copy(step = SetupStep.STORAGE, prefs = AppPrefs(writeXmpNextToPhoto = false),
+            export = ExportSettings(folder = "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FExports"))
+        shot(DtTokens.load(), "phone-darktable-p13a-setup-3-storage-chosen", ui)
+        compose.onNodeWithText("DCIM/Exports").assertExists()
+        compose.onNodeWithText("inside the app only").assertExists()
+        compose.onNodeWithText("use Pictures/darktable").assertExists()
+    }
+
+    @Test fun extrasWithoutAiAndWithTheGpuOn() {
+        shot(DtTokens.load(), "phone-darktable-p13a-setup-8-extras-no-ai", setupSample().copy(step = SetupStep.EXTRAS, aiOffered = false, gpu = SetupGpu.ON))
+        compose.onNodeWithText("enable AI features").assertDoesNotExist()
+        compose.onNodeWithText("on").assertExists()
+    }
+
+    /** next through every step, back to the first, forward again, "show me around": only that writes the store */
+    @Test fun walkNextAndBackThroughEveryStepThenFinish() {
+        val tutorial = TutorialStore(null)
+        var ui by mutableStateOf(setupSample())
+        var finished: Boolean? = null
+        val a = setupActionsOn(AppSettings(null), L1Store(), tutorial, SetupActions(onStep = { ui = ui.copy(step = it) }, onFinish = { finished = it }))
+        compose.setContent { DtTheme(DtTokens.load()) { SetupScreen(ui, a) } }
+        val steps = SetupStep.list()
+        assertEquals(9, steps.size)
+        compose.onNodeWithText("back").assertDoesNotExist() // the first step: system back leaves the app
+        for (s in steps.drop(1)) {
+            compose.onNodeWithText("next").performClick(); compose.waitForIdle()
+            assertEquals(s, ui.step)
+        }
+        compose.onNodeWithText("next").assertDoesNotExist()
+        compose.onNodeWithText("skip setup").assertDoesNotExist()
+        for (s in steps.reversed().drop(1)) {
+            compose.onNodeWithText("back").performClick(); compose.waitForIdle()
+            assertEquals(s, ui.step)
+        }
+        compose.onNodeWithText("step 1 of 8").assertExists()
+        assertTrue("nothing written half way", tutorial.state.value.setupDue)
+        repeat(steps.size - 1) { compose.onNodeWithText("next").performClick(); compose.waitForIdle() }
+        assertEquals(SetupStep.READY, ui.step)
+        // a row of the summary goes back to its step
+        compose.onNodeWithContentDescription("summary workflow").performScrollTo().performClick(); compose.waitForIdle()
+        assertEquals(SetupStep.WORKFLOW, ui.step)
+        compose.onNodeWithText("step 6 of 8").assertExists()
+        repeat(3) { compose.onNodeWithText("next").performClick(); compose.waitForIdle() }
+        compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-p13a-setup-walk-ready.png").path)
+        compose.onNodeWithText("show me around").performClick(); compose.waitForIdle()
+        assertEquals(true, finished)
+        assertEquals(TutorialMark.DONE, tutorial.state.value[TutorialPart.SETUP])
+        assertTrue(tutorial.state.value.lighttableTourDue && tutorial.state.value.darkroomTourDue)
+    }
+
+    @Test fun skipTheTourOnTheLastStep() {
+        val tutorial = TutorialStore(null)
+        var finished: Boolean? = null
+        val a = setupActionsOn(AppSettings(null), L1Store(), tutorial, SetupActions(onFinish = { finished = it }))
+        compose.setContent { DtTheme(DtTokens.load()) { SetupScreen(setupSample().copy(step = SetupStep.READY), a) } }
+        compose.onNodeWithText("skip the tour").performClick(); compose.waitForIdle()
+        assertEquals(false, finished)
+        assertEquals(TutorialMark.DONE, tutorial.state.value[TutorialPart.SETUP])
+        assertEquals(TutorialMark.SKIPPED, tutorial.state.value[TutorialPart.TOUR_LIGHTTABLE])
+        assertEquals(TutorialMark.SKIPPED, tutorial.state.value[TutorialPart.TOUR_DARKROOM])
+    }
+
+    @Test fun skipSetupFromAStepInTheMiddle() {
+        val tutorial = TutorialStore(null)
+        var skipped = 0
+        val a = setupActionsOn(AppSettings(null), L1Store(), tutorial, SetupActions(onSkip = { skipped++ }))
+        compose.setContent { DtTheme(DtTokens.load()) { SetupScreen(setupSample().copy(step = SetupStep.STORAGE), a) } }
+        compose.onNodeWithText("skip setup").performClick(); compose.waitForIdle()
+        assertEquals(1, skipped)
+        assertEquals(TutorialPart.entries.associateWith { TutorialMark.SKIPPED }, tutorial.state.value.marks)
+    }
+
+    /** the old "buttons" test on the new steps: next, back, a theme, and choices of the other steps, each saved at once */
     @Test fun buttons() {
-        var step = -1; var done = 0; var skipped = 0; var skin: Skin? = null
-        shot(DtTokens.load(), "phone-darktable-p8a2-10-first-run-buttons", ui.copy(step = 2),
-            FirstRunActions(onStep = { step = it }, onDone = { done++ }, onSkip = { skipped++ }, onSkin = { skin = it }))
-        compose.onNodeWithText("next").performClick(); assertEquals(3, step)
-        compose.onNodeWithText("back").performClick(); assertEquals(1, step)
-        compose.onNodeWithText("modern").performClick(); assertEquals(Skin.MODERN, skin)
-        compose.onNodeWithText("skip").performClick(); assertEquals(1, skipped)
+        val settings = AppSettings(null)
+        val l1 = L1Store()
+        var step: SetupStep? = null
+        var told: String? = null
+        var ui by mutableStateOf(setupSample().copy(step = SetupStep.THEME))
+        val a = setupActionsOn(settings, l1, TutorialStore(null), SetupActions(onStep = { step = it }, onWorkflow = { told = it }))
+        compose.setContent { DtTheme(DtTokens.load()) { SetupScreen(ui.copy(prefs = settings.values.value, l1 = l1.prefs.value), a) } }
+        compose.onNodeWithText("next").performClick(); assertEquals(SetupStep.LAYOUT, step)
+        compose.onNodeWithText("back").performClick(); assertEquals(SetupStep.STORAGE, step)
+        compose.onNodeWithText("modern").performClick(); assertEquals(Skin.MODERN, settings.values.value.skin)
+        compose.onNodeWithContentDescription("theme light").performScrollTo().performClick()
+        assertEquals(app.dtandroid.ui.theme.ThemeMode.LIGHT, settings.values.value.theme)
+
+        ui = ui.copy(step = SetupStep.LAYOUT); compose.waitForIdle()
+        compose.onNodeWithContentDescription("module groups strip").performClick()
+        assertEquals(GroupsPlacement.STRIP, l1.prefs.value.groupsPlacement)
+        compose.onNodeWithContentDescription("edit with simplified sliders").performScrollTo().performClick()
+        assertTrue(l1.prefs.value.simplified)
+
+        ui = ui.copy(step = SetupStep.WORKFLOW); compose.waitForIdle()
+        compose.onNodeWithContentDescription("workflow ${PixelWorkflow.FILMIC}").performScrollTo().performClick()
+        assertEquals(PixelWorkflow.FILMIC, settings.values.value.workflow)
+        assertEquals(PixelWorkflow.FILMIC, told)
+
+        ui = ui.copy(step = SetupStep.GESTURES); compose.waitForIdle()
+        compose.onNodeWithContentDescription("long press quick").performScrollTo().performClick()
+        assertEquals(LongPressAction.QUICK, settings.values.value.longPress)
+        compose.onNodeWithContentDescription("panel close same").performScrollTo().performClick()
+        assertEquals(PanelClose.SAME, settings.values.value.gestures.close)
+
+        ui = ui.copy(step = SetupStep.PHOTOS); compose.waitForIdle()
+        compose.onNodeWithText("raw files only").performScrollTo().performClick()
+        assertTrue(settings.values.value.ignoreNonRaw)
+        compose.onNodeWithText("include the folders below").performScrollTo().performClick()
+        assertFalse(settings.values.value.includeSubfolders)
+
+        ui = ui.copy(step = SetupStep.STORAGE); compose.waitForIdle()
+        compose.onNodeWithText("write .xmp next to the photo").performScrollTo().performClick()
+        assertFalse(settings.values.value.writeXmpNextToPhoto)
+        compose.onNodeWithText("thumbnails cache").performScrollTo().performClick(); compose.waitForIdle()
+        compose.onNodeWithText("1 GB").performClick(); compose.waitForIdle()
+        assertEquals(1024, settings.values.value.thumbnailCacheMb)
     }
 }

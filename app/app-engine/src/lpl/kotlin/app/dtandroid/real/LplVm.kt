@@ -456,6 +456,13 @@ class LplVm(private val vm: AppViewModel) {
         vm.show(Screen.SERVER)
     }
 
+    /** Brief P13a 2.2: the setup's "I also use LightPhotoLibrary…": an empty server form that returns to the setup's step. */
+    fun openServerFromSetup() {
+        _server.value = ServerForm()
+        serverReturn = Screen.FIRST_RUN
+        vm.show(Screen.SERVER)
+    }
+
     private fun addressText(p: AddressProblem) = when (p) {
         AddressProblem.EMPTY -> "type the server's address, for example 192.0.2.10:8080"
         AddressProblem.SPACES -> "the address cannot contain spaces"

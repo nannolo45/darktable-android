@@ -164,7 +164,13 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onRemoveFolder = { AppLibrary.removeFolder(it) },
             onRescan = { AppLibrary.rescan() },
             onAllFilesAccess = onAllFilesAccess,
-            onFirstRun = { FirstRun.reset(AppHost.app); vm.startFirstRun() },
+            // brief P13a 2.10: settings › about › tutorial
+            onSetupAgain = { FirstRun.reset(AppHost.app); vm.startFirstRun() },
+            onLighttableTour = { FirstRun.store(AppHost.app).clear(app.dtandroid.darkroom.TutorialPart.TOUR_LIGHTTABLE); vm.openGrid() },
+            onDarkroomTour = {
+                FirstRun.store(AppHost.app).clear(app.dtandroid.darkroom.TutorialPart.TOUR_DARKROOM)
+                message = AppText.get(app.dtandroid.darkroom.R.string.settings_tutorial_darkroom_note)
+            },
             onServer = { key -> vm.lpl.openServerFromSettings(key) },
             onAddServer = { vm.lpl.openServerFromSettings(null) },
             onAutoSync = { vm.lpl.setAutoSync(it) },
@@ -209,21 +215,67 @@ fun LayoutsPage(vm: AppViewModel, files: app.dtandroid.darkroom.ui.LayoutFiles) 
     if (st.layoutEditor) app.dtandroid.darkroom.ui.LayoutEditorScreen(vm.controller, files)
 }
 
-/** Brief P8a-2: the first run's page on the app's state. */
+/**
+ * Brief P13a part A: the setup's page on the app's state. Every choice goes through the store the settings page uses
+ * ([app.dtandroid.darkroom.ui.setupActionsOn]); what only the app can do (pickers, the engine, the pages) is given here.
+ */
 @Composable
 fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: () -> Unit) {
-    val step by vm.firstRunStep.collectAsState()
+    val step by vm.setupStep.collectAsState()
     val lib by AppLibrary.state.collectAsState()
     val allFiles by vm.allFiles.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
-    app.dtandroid.darkroom.ui.FirstRunScreen(
-        app.dtandroid.darkroom.ui.FirstRunUi(step, lib.folders.map { it.first }, allFiles, prefs.skin, Lpl.host.hasServer(), lplIncluded = Lpl.included),
-        app.dtandroid.darkroom.ui.FirstRunActions(
-            onStep = { vm.firstRunStep(it) }, onSkip = { vm.endFirstRun() }, onDone = { vm.endFirstRun() },
-            onAddFolder = onAddFolder, onAllFilesAccess = onAllFilesAccess,
-            onServer = { vm.lpl.openServerFromSettings(null) },
-            onSkin = { s -> runCatching { AppHost.settings.setSkin(s) } },
+    val l1 by vm.controller.l1.prefs.collectAsState()
+    val export by vm.controller.exports.defaults.collectAsState()
+    val processing by Processing.ui.collectAsState()
+    val aiModels by AiModels.changes.collectAsState()
+    LaunchedEffect(Unit) { AiModels.refresh() }
+    val context = LocalContext.current
+    val ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) }
+    val actions = remember(vm, context) {
+        app.dtandroid.darkroom.ui.setupActionsOn(AppHost.settings, vm.controller.l1, FirstRun.store(AppHost.app), app.dtandroid.darkroom.ui.SetupActions(
+            onStep = { vm.setupStep(it) },
+            // "skip setup": one line on the lighttable says where the setup is
+            onSkip = {
+                vm.endFirstRun()
+                vm.libraryNote(AppText.get(app.dtandroid.darkroom.R.string.setup_skipped_note, app.dtandroid.darkroom.ui.SettingsCategory.ABOUT.text()))
+            },
+            onFinish = { vm.endFirstRun() },
+            onExport = { change -> runCatching { vm.controller.exports.setDefaults(change) } },
+            // as settings › darkroom & processing › new edits: told to darktable, and the layouts' variant follows
+            onWorkflow = { w ->
+                AppEngine.scope.launch {
+                    if (AppHost.engineReady() != null) runCatching { AppEngine.engine.workflowSet(w) }
+                    runCatching { AppHost.layouts.setWorkflow(w) }
+                }
+            },
+            onLanguage = { l -> (context as? MainActivity)?.chooseLanguage(l) },
+            onAddFolder = onAddFolder,
+            onRemoveFolder = { AppLibrary.removeFolder(it) },
+            onAllFilesAccess = onAllFilesAccess,
+            onServer = { vm.lpl.openServerFromSetup() },
+            // the export's folder picker is the activity's (MainActivity sets it while the engine is ready)
+            onExportFolder = { pick -> if (pick) vm.controller.exports.pickFolder?.invoke() else vm.controller.exports.setFolder(null) },
+            onAi = { on -> runCatching { AiModels.setEnabled(on) } },
+        ))
+    }
+    app.dtandroid.darkroom.ui.SetupScreen(
+        app.dtandroid.darkroom.ui.SetupUi(
+            step = step,
+            prefs = prefs.copy(language = AppLanguages.chosen(context)),
+            l1 = l1,
+            export = export,
+            folders = lib.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n) },
+            allFilesAccess = allFiles,
+            hasServer = Lpl.host.hasServer(),
+            lplIncluded = Lpl.included,
+            aiOffered = ai.built,
+            // the engine reports the GPU as on or off; "not available" is not known here
+            gpu = if (processing.gpu) app.dtandroid.darkroom.ui.SetupGpu.ON else app.dtandroid.darkroom.ui.SetupGpu.OFF,
+            canPickExportFolder = vm.controller.exports.pickFolder != null,
+            copyFolder = vm.work.dir.path,
         ),
+        actions,
     )
 }
 

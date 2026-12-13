@@ -333,7 +333,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
         // brief P8a: the library index; its folders are checked for new photos when the setting is on
         if (savedInstanceState == null) AppLibrary.onAppOpen()
-        // brief P8a-2: the first run on a fresh install (a hand-off link opens the server form instead, as before)
+        // brief P13a: the setup while it was never finished or skipped (a hand-off link opens the server form instead, as
+        // before; the setup then shows at the next plain launch)
         if (savedInstanceState == null && intent?.action != Intent.ACTION_VIEW) AppEngine.scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (FirstRun.due(this@MainActivity)) runOnUiThread { vm.startFirstRun() }
         }
@@ -398,7 +399,7 @@ class MainActivity : ComponentActivity() {
         // brief X4: the tag dictionary page closes first
         if (AppTags.isOpen && (vm.screen.value == Screen.GRID || vm.screen.value == Screen.DARKROOM)) { AppTags.close(); return }
         when (vm.screen.value) {
-            Screen.FIRST_RUN -> vm.firstRunStep.value.let { if (it > 0) vm.firstRunStep(it - 1) else finish() }
+            Screen.FIRST_RUN -> if (!vm.setupBack()) finish()
             // brief P8a-2: system back closes an open panel first
             Screen.GRID -> AppHost.lighttable.state.value.let { st ->
                 // P12b: the full-screen preview closes first
