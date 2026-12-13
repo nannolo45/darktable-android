@@ -1,0 +1,3025 @@
+# en@truecase 83b5a50fd3dcb363
+
+
+
+
+
+
+
+ Stops
+
+
+"Correction" automatically adjust exposure\nsuch that the input lightness is mapped to the target.\n"Measure" simply shows how an input color is mapped by\nthe exposure compensation and can be used to define a target.
+"Correction" automatically adjust the illuminant\nsuch that the input color is mapped to the target.\n"Measure" simply shows how an input color is mapped by the CAT\nand can be used to sample a target.
+
+
+
+
+
+'No' affects global and local contrast (safe if you only add contrast)\n'Guided filter' only affects global contrast and tries to preserve local contrast\n'Averaged guided filter' is a geometric mean of 'No' and 'Guided filter' methods\n'EIGF' (exposure-independent guided filter) is a guided filter that is exposure-independent, it smooths shadows and highlights the same way (contrary to guided filter which smooths less the highlights)\n'Averaged EIGF' is a geometric mean of 'No' and 'Exposure-independent guided filter' methods
+
+
+
+
+
+
+
+
+
+0 disables the quantization.\nHigher values posterize the luminance mask to help the guiding\nProduce piece-wise smooth areas when using high feathering values
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Bayer sensor demosaicing method, PPG and RCD are fast, AMaZE and LMMSE are slow.\nLMMSE is suited best for high ISO images.\nVNG4 is good in rare cases avoiding maze patterns.\nDual demosaicers increase processing time by blending a VNG variant in a second pass.
+Quad Bayer sensor demosaicing methods.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+LMMSE refinement steps. The median steps average the output,\nrefine adds some recalculation of red & blue channels
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+X-Trans sensor demosaicing method, Markesteijn 3-pass and frequency domain chroma are slow.\nDual demosaicers increase processing time by blending a VNG variant in a second pass.
+
+
+
+
+
+
+_Cancel
+_Overwrite
+_Skip
+
+A preset with this name already exists!
+Abscissa: input, ordinate: output. Works on RGB channels
+Absolute
+Absolute colorimetric
+Accept
+Accept the computed profile and set it in the module
+Accounts
+Acquire as source
+Acquire as target
+Action
+Actions
+Actions on selection
+Activate blur tool
+Activate cloning tool
+Activate colorshift correction for blue & red channels
+Activate fill tool
+Activate healing tool
+Active
+Active modules
+Adapt denoising according to the\nwhite balance coefficients.\nShould be enabled on a first instance\nfor better denoising.\nShould be disabled if an earlier instance\nhas been used with a color blending mode.
+Adaptation
+Add
+Add bias to reduce shadow noise amplification.\nOnly affects dark parts of the image.
+Add brush
+Add circle
+Add ellipse
+Add gradient
+Add group in selected group
+Add module
+Add module to the group
+Add more images
+Add noise in highlights
+Add noise to visually blend the reconstructed areas\ninto the rest of the noisy image. Useful at high ISO.
+Add or remove brilliance by an absolute amount
+Add or remove saturation by an absolute amount
+Add path
+Add raster mask
+Add sample
+Add some level of random noise to prevent banding
+Add statistical noise in reconstructed highlights.\nThis avoids highlights to look too smooth\nwhen the image is noisy overall,\nso they blend with the rest of the image.
+Add to library...
+Add widget
+Adjust aspect ratio of image by horizontal and vertical scaling
+Adjust autoset parameters
+Adjust coarse, low frequency content.\nPress the mask button to preview the effect.
+Adjust fine, high frequency content.\nPress the mask button to preview the effect.
+Adjust highlights at the base detail level size.
+Adjust medium frequency content between coarse and fine.\nPress the mask button to preview the effect.
+Adjust pixel aspect ratio
+Adjust preview levels
+Adjust saturation of highlights
+Adjust saturation of shadows
+Adjust shadows at the base detail level size.
+Adjust straightness of edges from 0=perfect circle\nto 1=completely straight
+Adjust target color Lab 'L' channel\nLower values darken target color while higher brighten it
+Adjust target color Lab 'a' channel\nLower values shift target color towards greens while higher shift towards magentas
+Adjust target color Lab 'b' channel\nLower values shift target color towards blues while higher shift towards yellows
+Adjust target color saturation\nAdjusts 'a' and 'b' channels of target color in Lab space simultaneously\nLower values scale towards lower saturation while higher scale towards higher saturation
+Adjust the black level to unclip negative RGB values.\nYou should never use it to add more density in blacks!\nIf poorly set, it will clip near-black colors out of gamut\nby pushing RGB values into negatives
+Adjust the black level to unclip negative RGB values.\nYou should never use it to add more density in blacks!\nIf poorly set, it will clip near-black colors out of gamut\nby pushing RGB values into negatives.
+Adjust the color and shade of the film transparent base.\nThis value depends on the film material, \nthe chemical fog produced while developing the film,\nand the scanner white balance.
+Adjust the detail level used for highlights, shadows, and coarse details.\nHigher = more contrast boost in finer details\nLower = more contrast boost in coarser details\nPress the mask button to preview the low pass filter result used for shadows/highlights.
+Adjust the exposure correction
+Adjust the halo control of the filter.\nHigher = suppress halos at the expense of details around edges.\nLower = allow more halos to get more local contrast and details.
+Adjust to match a neutral tone
+Adjust to match the average luma of the subject
+Adjust to match the average luminance of the image's subject.\nThe value entered here will then be remapped to 18.45%.\nDecrease the value to increase the overall brightness.
+Adjust to match the average luminance of the subject.\nExcept in back-lighting situations, this should be around 18%.
+Adjust to the sharp image center
+Adjusts clipping value for auto exposure calculation
+Adjusts color brightness to fine-tune it. Works with erase as well
+Adjusts the gamma automatically, trying to make sure\nthe curve always remains S-shaped (given that contrast\nis high enough), so toe and shoulder controls remain effective.
+Advanced
+Advanced options
+Album
+Algorithms:
+Align images to grid
+Alignment
+All
+All RGB channels
+All available modules
+All bottom
+All except rejected
+All rights reserved
+All top
+Allow upscaling
+Altered
+Amount
+Amount of blue channel in the output channel
+Amount of green channel in the output channel
+Amount of haze reduction
+Amount of mid-tones bias from the photographic paper response modeling. The greater the bias, the more pronounced the fall off of the grain in shadows and highlights
+Amount of noise to add at the end
+Amount of red channel in the output channel
+Amount of the applied optical vignetting correction
+Amount to curve the motion relative\nto its overall orientation
+Analogous
+Analogous complementary
+Analyze the image's hue distribution and automatically suggest the harmony rule\nand anchor hue that best match its existing color palette.\n\nThe detection scores every rule and anchor combination against a chroma-weighted\nhistogram of the preview image, then selects the combination that already covers\nthe most chromatic energy — i.e. requires the least correction.\n\nThe result replaces the current rule and anchor hue. Use pull strength to control\nhow strongly the remaining off-palette colors are pulled toward the detected palette.
+Analyze this image as a source image
+Analyze this image as a target image
+Anchor hue
+
+Angle
+Any RGB channel
+Aperture
+Append
+Append history
+Application color space
+Apply
+Apply GPX track file...
+Apply as paths
+Apply auto exposure based on a region defined by the user\nClick and drag to draw the area\nRight-click to cancel
+Apply auto exposure based on the entire image
+Apply auto levels
+Apply auto levels based on a region defined by the user\nClick and drag to draw the area\nRight-click to cancel
+Apply date/time
+Apply geo-location
+Apply lens shift correction in one direction
+Apply metadata
+Apply offset
+Apply offset and geo-location
+Approximate lost data in regions with all photosites clipped, the effect depends on segment size and border gradients.\nChoose a mode tuned for segment size or the generic mode that tries to find best settings for every segment.\nSmall means areas with a diameter less than 25 pixels, large is best for greater than 100.\nThe flat modes ignore narrow unclipped structures (like powerlines) to keep highlights rebuilt and avoid gradients.
+Approximated correlated color temperature.\nThis illuminant can be accurately modeled by a daylight spectrum,\nso its temperature is relevant and meaningful with a D illuminant.
+Area color mapping
+Area exposure mapping
+Area mode
+As shot
+As shot in camera
+Ask before deleting a tag
+Ask before exporting in overwrite mode
+Ask before removing images from the library
+Ask the data repository whether a newer pack is published
+Aspect
+Aspect adjust
+Aspect ratio
+Aspect ratio orientation of the image with border
+Astrophoto denoise
+Attach
+Attenuate the purity of the blue primary
+Attenuate the purity of the green primary
+Attenuate the purity of the red primary
+Authentic cyanotype
+Authentic platinotype
+Authentic sepia
+Auto
+Auto (follow film stock)
+Auto adjust hardness
+Auto applied
+Auto apply this preset to matching images
+Auto levels
+Auto print exposure
+Auto region
+Auto scale
+Auto tune levels
+Auto-adjust the average exposure
+Auto-adjust the contrast
+Auto-apply pixel workflow defaults
+Auto-scroll to selected image
+Autodetect
+Automatic
+Automatic chromatic aberration correction\nOnly for Bayer raw files with 3 color channels
+Automatic cropping
+Automatic ratio
+Automatic scale to available image size
+Automatic scale to available image size due to Lensfun data
+Automatically analyse line structure in image\nCtrl+click for an additional edge enhancement\nShift+click for an additional detail enhancement\nCtrl+Shift+click for a combination of both methods
+Automatically correct for horizontal perspective distortion\nCtrl+click to only fit rotation\nShift+click to only fit lens shift
+Automatically correct for vertical and horizontal perspective distortions, fitting rotation, lens shift in both directions, and shear\nCtrl+click to only fit rotation\nShift+click to only fit lens shift\nCtrl+Shift+click to only fit rotation and lens shift
+Automatically correct for vertical perspective distortion\nCtrl+click to only fit rotation\nShift+click to only fit lens shift
+Automatically crop to avoid black edges
+Automatically remove the camera exposure bias.\nThis is useful if you exposed the image to the right.
+Autosmooth
+Autumn
+Average RGB
+Average delta E
+Averaged EIGF
+Averaged guided filter
+Avoid colorshift
+
+Back
+Background jobs
+Balance
+Balance between smoothing colors\nand preserving them.\nHigh values can lead to overshooting\nand edge bleeding.
+Bandwidth adaptation
+Base
+Base curve
+Base detail level
+Base primaries
+Basic
+Basic adjustments
+Basic channel mixer
+Basic power
+Basis
+Bias
+Bias correction
+Bilateral
+Bilateral filter
+Bilateral grid
+Bit depth
+Black
+Black & white
+Black and white film
+Black level
+Black level 0
+Black level 1
+Black level 2
+Black level 3
+Black level correction
+Black percentile
+Black point compensation
+Black point correction
+Black pro-mist
+Black relative exposure
+Blacks
+Bleach bypass
+Blend
+Blend mask panel
+Blend mode
+Blender-like
+Bloom
+Bloom ↔ reconstruct
+Blue
+Blue LED lighting fix
+Blue LED lighting fix (strong)
+Blue attenuation
+Blue channel coefficient
+Blue hue
+Blue primary purity
+Blue purity
+Blue purity boost
+Blue reverse rotation
+Blue rotation
+Blue shift
+Blue-yellow contrast
+Blue-yellow offset
+Blueness in shadows
+Blur
+Blur radius
+Blur type
+Blurring radius
+Blurs
+
+Bold
+Boost
+Boost factor
+Boost protect
+Boost range
+Border
+Border color
+Border size
+
+Both
+Bottom
+Bottom margin
+Bottom toolbar
+Bright
+Bright mids, protect extremes
+Brighten only
+Brightness
+Brightness adjustment
+Brightness adjustment of lowpass filter
+Brilliance
+Brush
+Brush pressure
+Brush smoothing
+Button
+Buttons
+Calculate the capture sharpen radius from raw sensor data
+Calibrate
+Calibrate with a color checker
+Camera
+Camera model
+Camera reference
+Camera styles
+Camera time zone
+Can't create style out of unaltered image
+Cancel
+Candidating
+Canon EOS like
+Canon EOS like alternate
+Capture date
+Capture details
+Capture image(s)
+Capture sharpen controls
+Capture sharpen radius should reflect the overall gaussian type blur\nof the camera sensor, possibly the anti-aliasing filter and the lens.\nIncreasing this too far will soon lead to artifacts like halos and\nringing especially when used with a large 'iterations' setting.\nSet it to zero for presets that should enforce auto calculation
+Capture sharpen recovers details lost due to in-camera blurring\nwhich can be caused by diffraction, the anti-aliasing filter or other\nsources of gaussian-type blur
+Capture time
+Category
+Censorize
+Center
+Center of the saturation range protected from the guided filter
+Center on selected image
+Central pixel weight
+Central radius
+Centripetal spline
+Change brightness hue-wise
+Change color saturation at each feature size
+Change edge halos at each feature size\nOnly changes results of luma and chroma tabs
+Change for sharper or softer hue curve
+Change hue hue-wise
+Change keyboard shortcut slider precision
+Change lightness at each feature size
+Change operator of selected group
+Change saturation hue-wise
+Change this method if you see oscillations or cusps in the curve\n- Cubic spline is better to produce smooth curves but oscillates when nodes are too close\n- Centripetal is better to avoids cusps and oscillations with close nodes but is less smooth\n- Monotonic is better for accuracy of pure analytical functions (log, gamma, exp)
+Change this method if you see reversed contrast or faded blacks
+Change timestamp
+Changes the local contrast
+Changes the local contrast of highlights
+Changes the local contrast of shadows
+Channel
+Channel coefficients
+Channel mixer
+
+Channel overlay
+Channel used as a reference to\ncorrect the other channels.\nUse sharpest channel if some\nchannels are blurry.\nTry changing guide channel if you\nhave artifacts.
+Chart
+Check for data pack updates
+Check the output delta E
+Checkerboard color 1
+Checkerboard color 2
+Checkerboard size
+Chocolate brown
+Choose between a smoother or stronger effect
+Choose between linked and independent channels.
+Choose how to scale the overlay\n• Image: scale overlay relative to whole image\n• Larger border: scale larger overlay border relative to larger image border\n• Smaller border: scale larger overlay border relative to smaller image border\n• Height: scale overlay height to image height\n• Advanced options: choose overlay and image dimensions independently
+Choose how to scale the watermark\n• Image: scale watermark relative to whole image\n• Larger border: scale larger watermark border relative to larger image border\n• Smaller border: scale larger watermark border relative to smaller image border\n• Height: scale watermark height to image height\n• Advanced options: choose watermark and image dimensions independently
+Choose in which uniform color space the saturation is computed
+Choose selection criterion, will be the abscissa in the graph
+Choose the colors that will be optimized with higher priority.\nNeutral colors gives the lowest average delta E but a high maximum delta E\nSaturated colors gives the lowest maximum delta E but a high average delta E\nNone is a trade-off between both\nThe others are special behaviors to protect some hues
+Choose the desired curvature of the filmic spline in highlights.\nHard uses a high curvature resulting in more tonal compression.\nSoft uses a low curvature resulting in less tonal compression.
+Choose the desired curvature of the filmic spline in shadows.\nHard uses a high curvature resulting in more tonal compression.\nSoft uses a low curvature resulting in less tonal compression.
+Choose the method to adapt the illuminant\nand the colorspace in which the module works: \n• Linear Bradford (1985) is consistent with ICC v4 toolchain.\n• CAT16 (2016) is more robust and accurate.\n• Non-linear Bradford (1985) is the original Bradford,\nit can produce better results than the linear version, but is unreliable.\n• XYZ is a simple scaling in XYZ space. It is not recommended in general.\n• None disables any adaptation and uses pipeline working RGB.
+Choose the perceptual saturation definition used by both curves
+Choose the statistical distribution of noise.\nThis is useful to match natural sensor noise pattern.
+Choose the vendor and the type of your chart
+Choose white balance setting
+Chroma
+Chroma of the color exponent in mid-tones
+Chroma of the color gain in highlights
+Chroma of the color gain in shadows
+Chroma of the global color offset
+Chroma subsampling
+Chromatic aberrations
+Chromatic adaptation transform
+Cinebloom
+Circle
+Clarity
+Cleanup
+Clear
+Clear entry
+Clear layout
+Clear text
+Click to cycle color mode on sliders
+Click to cycle layout
+Clip
+Clip highlights
+Clip negative RGB from gamut
+Clipping preview mode
+Clipping threshold
+Clone
+Cloudy
+
+Coarse
+Coarse details
+Coarseness
+Collapsing controls
+Collection filters
+Collections
+Color
+Color artifacts boost
+Color assessment
+Color assessment second preview
+Color balance
+Color balance RGB
+Color calibration
+Color checker patch
+Color contrast
+Color contrast boost
+Color control sliders
+Color correction
+Color details boost
+Color dominance
+Color equalizer
+Color film
+Color harmonies
+Color harmonizer
+Color label
+Color look up table
+Color mapping
+Color mode
+Color of film material
+Color picker
+Color primaries adjustments
+Color processing
+Color reconstruction
+Color representation used within the algorithm.\nRGB keeps the RGB channels separated,\nwhile Y0U0V0 combine the channels to\ndenoise chroma and luma separately.
+Color saturation adjustment
+Color saturation of lowpass filter
+Color scheme
+Color science
+Color smoothing
+Color space
+Color space primaries to use as the base for below adjustments.\n'Export profile' uses the profile set in 'Output color profile'.
+Color temperature (in Kelvin)
+Color tint of the image, from magenta (value < 1) to green (value > 1)
+Color transfer
+Color zones
+
+Color-grading mapping method
+
+Colorfulness
+Colorize
+Colorlabels
+Colors
+Colorspace
+Combine
+Combine closely related clipped segments by morphological operations.\nThis often leads to improved color reconstruction for tiny segments before dark background.
+Combine masks
+Comparator
+Compensate exposure bias
+Compensate highlight preservation
+Compensate middle gray
+Compensate output ICC profile black point
+Complementary
+Completely restore purity, undo all rotations, and hide\nthe controls below. Uncheck to restore the previous state.
+Composite
+
+Compress
+Compress history
+Compress history stack
+Compress the effect on highlights/shadows and\npreserve mid-tones
+Compress the effect on shadows/highlights and\npreserve mid-tones
+Compression
+Compression level
+Compression of the applied curve\nImplicitly defines the supported input dynamic range
+Compute the target by taking the channel mixing into account.\nIf disabled, only the CAT is considered.
+Compute variance
+Computed EC: 
+Concavity
+Confine Lab values to gamut of RGB color space
+Constant border
+Contrast
+Contrast & Texture
+Contrast - high (gamma 2.2)
+Contrast - high (linear)
+Contrast - med (gamma 2.2)
+Contrast - med (linear)
+Contrast adjustment
+Contrast and sharpness
+Contrast boost
+Contrast brightness saturation
+Contrast compression
+Contrast equalizer
+Contrast fulcrum
+Contrast gray fulcrum
+Contrast in highlights
+Contrast in highlights\nHigher values keep the slope nearly constant for longer,\nat the cost of a more sudden drop near white
+Contrast in shadows
+Contrast in shadows\nHigher values keep the slope nearly constant for longer,\nat the cost of a more sudden drop near black
+Contrast of lowpass filter
+Contrast of the mid and slow emulsion sub-layers
+Contrast sensitivity
+Contrast threshold for dual demosaic.\nSet to 0.0 for high frequency content\nSet to 1.0 for flat content
+Contrasted
+Control sliders
+Control target color of the patches\nRelative - target color is relative from the patch original color\nAbsolute - target color is absolute Lab value
+Controls
+Controls the angular reach of each harmony node's attraction.\n\nThe attraction is Gaussian — strongest at the node center and tapering smoothly\noutward. Zone width scales the standard deviation of this Gaussian linearly.\n\nNarrow (< 1): only hues very close to a node are pulled — selective, precise.\n  Useful when colors are already near-harmonic and need only a gentle correction.\nDefault (1): each node's influence tapers to near-zero at the midpoint between\n  adjacent nodes — clean separation with smooth transitions.\nWide (> 1): attraction zones overlap — broader, more global hue shift.\n  Useful for strongly discordant images or when a painterly look is desired.
+Controls the intensity of smoothing applied to the correction field.\n\n0: disable smoothing (recommended) — transitions are handled by smooth interpolation\n  in hue space, preserving the maximum amount of image detail.\nlow values (0.1–0.5): subtle spatial averaging to reduce color noise in shadows.\nhigh values (> 1.0): broad spatial blending; creates a soft, painterly look but may\n  blur the grading across image edges, causing some visual separation.
+Controls the way parameters are autoset.\nIncrease if shadows are not denoised enough\nor if chroma noise remains.\nThis can happen if your image is underexposed.
+Cooling filter
+Copy
+Copy & import from camera
+Copy & import...
+Copy history
+Copy history parts
+Copy locally
+Copy metadata
+Copy...
+Corner boost
+Correct
+Correct color cast in shadows.\nDecrease if shadows are too purple.\nIncrease if shadows are too green.
+Correct distortions or apply them
+Correct highlights
+Correct shadows
+Correct the color cast in shadows so blacks are\ntruly achromatic. Setting this value before\nthe highlights illuminant white balance will help\nrecovering the global white balance in difficult cases.
+Correct the color of the illuminant so whites are\ntruly achromatic. Setting this value after\nthe shadows color cast will help\nrecovering the global white balance in difficult cases.
+Correct the density of black after the inversion,\nto adjust the global contrast while avoiding clipping shadows.
+Correct the exposure of the scanner, for all RGB channels,\nbefore the inversion, so blacks are neither clipped or too pale.
+Correct the printing exposure after inversion to adjust\nthe global contrast and avoid clipping highlights.
+Correction
+Correction method
+Correction mode
+Correction mode to use.\nCan help with multiple\ninstances for very damaged\nimages.\nDarken only is particularly\nefficient to correct blue\nchromatic aberration.
+Corrections
+Corrections done: 
+Count
+Create
+Create HDR
+Create XMP files
+Create a curve based on an area from the image\nDrag to create a flat curve\nCtrl+drag to create a positive curve\nShift+drag to create a negative curve
+Create curve
+Create duplicate
+Create new style
+Create style from history
+Create unique filename
+Create...
+Creator
+Crop
+Crop and rotate
+Crop bottom
+Crop factor
+Crop factor of the camera sensor, default value set from EXIF data if available, manual setting is often required
+Crop left
+Crop right
+Crop top
+Cubic spline
+Culling overlays
+Current
+Current:
+Curvature
+Curve
+Curve nodes for B channel
+Curve nodes for G channel
+Curve nodes for R channel
+Curve smoothing
+Curve Y gamma
+Cusp
+Custom
+Custom horizontal position
+Custom node hue
+Custom sort
+Custom vertical position
+Custom...
+Cut shapes from current scale
+Cyan
+Cycle color harmonies
+Cycle module groups
+Cycle modules
+Cycle overlay colors
+Cycle vectorscope types
+
+Damping
+Damping level of random dither
+Dark
+Dark highlights
+Darken
+Darken only
+Darken or brighten the pivot (linear output power)
+Darkroom
+Darktable
+Darktable UCS
+Darktable UCS (2022)
+Date
+Date/time
+Date/time offset
+Datetime
+Day for night
+Day for twilight
+Day vision
+Daylight
+Decide which reconstruction strategy to favor,\nblooming highlights like film does\nor trying to recover sharp details.\n0% is an equal mix of both.\nIncrease if you want more details.\nDecrease if you want more blur.
+Decide which reconstruction strategy to favor,\ninpainting a smooth color gradient\nor trying to recover the textured details.\n0% is an equal mix of both.\nIncrease if at least one RGB channel is not clipped.\nDecrease if all RGB channels are clipped over large areas.
+Decide which reconstruction strategy to favor,\nrecovering monochromatic highlights\nor trying to recover colorful highlights.\n0% is an equal mix of both.\nIncrease if you want more color.\nDecrease if you see magenta or out-of-gamut highlights.
+Decoding speed
+Decrease brush hardness
+Decrease brush opacity
+Decrease brush size
+Decrease or increase contrast and brightness
+Decrease or increase saturation
+Deep shadows
+Deepen or lift shadows
+Default
+Define the sensitivity of the variance penalty for edges.\nIncrease to exclude more edges from diffusion,\nif fringes or halos appear.
+Define the variance threshold between edge amplification and penalty.\nDecrease if you want pixels on smooth surfaces get a boost,\nincrease if you see noise appear on smooth surfaces or\nif dark areas seem oversharpened compared to bright areas.
+Defines what counts as mid-tones. Lower for better dynamic range compression (reduce shadow and highlight contrast), increase for more powerful local contrast
+Deflate
+Deflate with predictor
+Defringe
+Dehaze (strong, luminance only)
+
+Delete
+Delete image area
+Delete instance
+Delete node
+Delete preset?
+Delete selection
+Delete tag
+Delete this preset
+Demosaic
+Demosaicing is only used for color raw images
+Denoise
+Denoise & sharpen
+Denoise (bilateral filter)
+Denoise (non-local means)
+Denoise (profiled)
+Denoise chroma
+Density
+Density floor
+Deprecated
+Desaturates the input of the module globally.\nYou need to set this value below 100%\nif the chrominance preservation is enabled.
+Desaturates the output of the module\nspecifically at extreme luminances.\nDecrease if shadows and/or highlights are over-saturated.
+Description
+Destination
+Detach
+Detail
+Details
+Details threshold
+Detect by 3 neighbors
+Develop history
+Developer exhaustion
+Development gamma
+Development time
+Diagonal method
+Diameter of reconstruction
+Diameter of the blur in percent of the largest image size\nWarning: big values of this parameter can make the Darkroom\npreview much slower if denoise profiled is used.
+Diaphragm blades
+Difference
+Diffuse or sharpen
+Diffusion filter type
+Diffusion halo warmth
+Diffusion halo warmth: >0 warm outer halo, <0 cool (added on top of\nthe selected filter's own warmth bias).
+Diffusion size
+Diffusion speed of high-frequency wavelet layers\nin the direction of 3rd order anisotropy (set below).\n\nNegative values sharpen, \npositive values diffuse and blur, \nzero does nothing.
+Diffusion speed of high-frequency wavelet layers\nin the direction of 4th order anisotropy (set below).\n\nNegative values sharpen, \npositive values diffuse and blur, \nzero does nothing.
+Diffusion speed of low-frequency wavelet layers\nin the direction of 1st order anisotropy (set below).\n\nNegative values sharpen, \npositive values diffuse and blur, \nzero does nothing.
+Diffusion speed of low-frequency wavelet layers\nin the direction of 2nd order anisotropy (set below).\n\nNegative values sharpen, \npositive values diffuse and blur, \nzero does nothing.
+Diffusion strength
+
+Direction
+Direction of 1st order speed (set above).\n\nNegative values follow gradients more closely, \npositive values rather avoid edges (isophotes), \nzero affects both equally (isotropic).
+Direction of 2nd order speed (set above).\n\nNegative values follow gradients more closely, \npositive values rather avoid edges (isophotes), \nzero affects both equally (isotropic).
+Direction of 3rd order speed (set above).\n\nNegative values follow gradients more closely, \npositive values rather avoid edges (isophotes), \nzero affects both equally (isotropic).
+Direction of 4th order speed (set above).\n\nNegative values follow gradients more closely, \npositive values rather avoid edges (isophotes), \nzero affects both equally (isotropic).
+Disable adjustments
+Disable purity adjustments and rotations, only applying the curve.\nNote that those adjustments are at the heart of AgX,\nwithout them the results are almost always going to be worse,\nespecially with bright, saturated lights (e.g. LEDs).\nMainly intended to be used for experimenting.
+Disabled
+Discard history
+Display
+Display exposure mask
+Display highlight reconstruction mask
+Display luminance
+Display mask
+Display masks
+Display samples
+Display saturation mask
+Display selection
+Display wavelet scale
+Displays a highlights mask, overlaid as a checkerboard\nThe still-visible area of the image (not hidden by the mask) is the area\nthat will be affected by the highlights sliders in the other tabs
+Displays a mid-tones mask, overlaid as a checkerboard\nThe still-visible area of the image (not hidden by the mask) is the area\nthat will be affected by the mid-tones sliders in the other tabs
+Displays a shadows mask, overlaid as a checkerboard\nThe still-visible area of the image (not hidden by the mask) is the area\nthat will be affected by the shadows sliders in the other tabs
+Distance
+Distance to subject
+Distort
+Distortion
+Distortion & TCA
+Distortion & vignetting
+Dither
+Dither or posterize
+Dithering
+
+Done
+Double-click to reset the curve
+Double-click to reset the curve\nMiddle-click to toggle the control sliders\nAlt+scroll to change page
+Download data pack
+
+Drag and scroll mouse wheel to adjust the virtual color filter
+Drag handles to set black, gray, and white points. Operates on L channel.
+Drag the line for split-toning. Bright means highlights, dark means shadows. Use mouse wheel to change saturation.
+Drago
+Draw curves
+Draw lines
+Draw points
+Drawn
+Dropdown
+Dropdowns
+
+Dual threshold
+Dull
+Duplicate
+Duplicate image
+Duplicate image virgin
+Duplicate instance
+Duplicate virgin
+Duplicates
+Dyad
+Dye cloud size
+Dynamic range
+Dynamic range scaling
+Edge detection radius
+Edge feathering
+Edge sensitivity
+Edge threshold
+Edges
+Edges refinement/feathering
+Edit
+Edit by area
+Edit on canvas
+Edit the curve nodes by area
+Edit, add and delete nodes
+Edit...
+Editing
+Effect
+Effect radius
+Effects
+Elevation
+Ellipse
+Embed ICC profiles
+Embedded GainMap
+Embedded metadata
+Emerald
+Emerald channel coefficient
+Emergency use only: radius of the neighborhood to search patches in. Increase for better denoising performance, but watch the long runtimes! Large radii can be very slow. You have been warned
+Enable
+Enable AI features
+Enable diffusion filter
+Enable disk backend for full preview cache
+Enable disk backend for thumbnail cache
+Enable grain
+Enable halation and scatter
+Enable highlight reconstruction
+Enable print diffusion
+Enable to auto-set the look hardness depending on the scene white and black points.\nThis keeps the middle gray on the identity line and improves fast tuning.\nDisable if you want a manual control.
+Enable to have the ratio automatically follow the image size
+Enable to input custom middle-gray values.\nThis is not recommended in general.\nFix the global exposure in the Exposure module instead.\nDisable to use standard 18.45% middle gray.
+Enabled
+Encoding effort
+End
+End of images
+Enhanced color matrix
+Enlarge canvas
+Ensure the original color are preserved.\nMay reinforce chromatic aberrations.\nYou need to manually tune the saturation when using this mode.
+Ensure the original colors are preserved.\nMay reinforce chromatic aberrations and chroma noise,\nso ensure they are properly corrected elsewhere.
+Ensures the white balance coefficients are treated as a reference for the color calibration module.\nKeep this checked for non-reference white balance in the modern scene-referred workflow.
+Equirectangular
+Equisolid angle
+Equivalent to paper grade in analog.\nIncrease to make highlights brighter and less compressed.\nDecrease to mute highlights.
+Erase
+Erase the detail or fills with chosen color
+Error
+Examples
+Exclude images
+Exclusion
+Exclusive
+Exit current layout
+Exit slideshow
+Expand a single processing module at a time
+Expand a single utility module at a time
+Expand the module when it is activated, and collapse it when disabled
+Expanded color checker
+Exponential (base 2)
+Export
+Export profile
+Export time
+Export timestamp
+Export...
+Exposure
+Exposure bias
+Exposure program
+Exposure range
+Exposure shift
+Extended overlays on mouse hover
+External raster masks
+Extreme local contrast
+Extreme luminance saturation
+Extreme saturation
+
+
+Factor
+Factor of blue for gain/slope
+Factor of blue for gamma/power
+Factor of blue for lift/offset
+Factor of gain/slope
+Factor of gamma/power
+Factor of green for gain/slope
+Factor of green for gamma/power
+Factor of green for lift/offset
+Factor of lift/offset
+Factor of red for gain/slope
+Factor of red for gamma/power
+Factor of red for lift/offset
+Fade-out border
+Faded
+Fall-off radius
+Fall-off start
+Fallbacks
+False color
+Family
+Fast layer gamma
+Feathering guide
+Feathering radius
+Feature size of local details (spatial sigma of bilateral filter)
+File format
+File naming pattern
+File on disk
+Filename
+Filename pattern
+Files
+Fill
+Fill color: 
+Fill light
+Fill mode
+Fill-light 0.25EV with 4 zones
+Fill-shadow -0.25EV with 4 zones
+Film
+Film emulsion (spektrafilm filming profile)
+Film exposure
+Film material
+Film properties
+Film roll
+
+Film stock
+Filmic
+Filmic RGB
+Filmroll
+Filmstrip
+Filmstrip and timeline
+
+Filter
+Filter diffusion
+Filter radius
+Filter style names
+Filter to use for softening. Bilateral avoids halos
+Filtered images
+Filtration M
+Filtration Y
+Find camera
+Find lens
+Fine
+Fine details
+Fine tune camera's white balance setting
+Fine-tune
+Fine-tuning
+Finetune
+Finetune denoising strength
+Finetune shadows denoising.\nDecrease to denoise more aggressively\ndark areas of the image.
+First
+Fisheye
+Fit
+Fit the whole histogram and center the average luma
+Five times
+Fix bugs in Anscombe transform resulting\nin undersmoothing of the green channel in\nwavelets mode, combined with a bad handling\nof white balance coefficients, and a bug in\nnon-local means normalization resulting in\nundersmoothing when patch size was increased.\nEnabling this option will change the denoising\nyou get. Once enabled, you won't be able to\nreturn back to old algorithm.
+Fix various bugs in algorithm
+Flags
+Flash
+Flat field correction
+Flat generic
+Flat large segments
+Flat small segments
+Flip
+Flip crop orientation between horizontal and vertical
+Flip horizontally
+Flip live view horizontally
+Flip vertically
+Fluorescent
+Focal length
+Focal length (mm)
+Focal length of the lens, default value set from EXIF data if available
+Focus
+Focus distance
+Fog
+Folder
+Folders
+Foliage colors
+Follow output peak
+Font
+Font size in points
+For HDR output, how much of the extra saturation and hue shift\nfrom extending the highlights to the peak is kept
+Format
+Formula
+Forward
+Four times
+Frame line color
+Frame line offset
+Frame line size
+Frame long edge
+Framing
+Freehand
+Frequency domain chroma
+From image area
+From the white balance module
+Fujifilm like
+Fulcrum
+Full
+Full and local average
+Full average
+Full gamut
+Full path
+Full preview
+Fullscreen
+Further increase sharpen radius at image corners,\nthe sharp center of the image will not be affected
+Fuse this image stopped up/down a couple of times with itself, to compress high dynamic range. Expose for the highlights before use.
+Fusion
+
+Gain
+Gamepad
+Gamma
+Gamma 0.5
+Gamma 1.0 (linear)
+Gamma 2.0
+Gamma Rec709 RGB
+Gamma exponential factor
+Gamma of the paper's blue-sensitive (yellow-forming) layer alone,\non top of the overall print gamma.
+Gamma of the paper's green-sensitive (magenta-forming) layer\nalone, on top of the overall print gamma.
+Gamut check
+Gamut clipping
+Gamut compression
+Gaussian
+Generic
+Generic film
+Gentle brilliance
+Gentle saturation
+Geo tags
+Geotagging
+Glimmerglass
+Global average (fast)
+Global brilliance
+Global chroma
+Global grading
+Global luminance offset
+Global saturation
+Global tonemap
+Global vibrance
+Golden cut
+Golden mean (all guides)
+Golden sections
+Golden spiral
+Golden spiral sections
+Gradient
+Grading
+Gradually compress specular highlights past this value\nto avoid clipping while pushing the exposure for mid-tones.\nThis somewhat reproduces the behavior of matte paper.
+Graduated density
+Grain
+Grain blur
+Grain strength
+Granularity
+Graph
+Graphic
+Gray
+Gray percentile
+Gray ↔ colorful details
+Green
+Green and blue
+Green attenuation
+Green channel coefficient
+Green channels matching method. Only applies for some older sensors
+Green hue
+Green primary purity
+Green purity
+Green purity boost
+Green reverse rotation
+Green rotation
+Green-magenta contrast
+Green-magenta offset
+Grid
+Group
+Group icon
+Group id
+Group name
+Group selection
+Group size factor
+Grouping
+Guide
+Guide lines
+Guided filter
+Guided laplacians
+
+Halation
+Halation size
+Halation size: scales the glow radius (1.0 = film-accurate)
+Halation strength
+Halation strength. 1.0 is film-accurate.
+Halo control
+Hard
+Hardness
+Hardness of graduation:\n0% = soft, 100% = hard
+Harmonious triangles
+Harmony rule
+Harmony rule that defines which hues are considered 'in harmony'.\n\nMonochromatic: a single hue family — only one node.\nAnalogous: three adjacent hues spaced 30° apart — naturalistic, cohesive.\nAnalogous complementary: analogous triad plus its complement — rich but balanced.\nComplementary: two hues opposite on the wheel — high contrast, vibrant.\nSplit complementary: one hue and the two hues flanking its complement — vivid yet less stark.\nDyad: two hues separated by 60° — gentle contrast.\nTriad: three hues evenly spaced 120° apart — balanced, colorful.\nTetrad: four hues in two complementary pairs spaced 60° — complex, needs restraint.\nSquare: four hues evenly spaced 90° apart — strong and varied.\nCustom: define all four harmony node hues independently.
+Haze removal
+Header
+Heal
+Height
+Help
+Hide
+Hide built-in presets for processing modules
+Hide histogram
+Hide navigation thumbnail
+Hide preview
+Hierarchical tags
+High quality processing
+High quality resampling
+Highlight boost
+Highlight compression
+Highlight compression adjustment
+Highlight reconstruction
+Highlight reconstruction method
+Highlights
+Highlights color adjustment
+Highlights fall-off
+Highlights saturation mix
+Highpass
+Hinter
+Histogram
+Histogram equalization
+Histogram profile
+History
+History stack
+Home
+Horizontal
+Horizontal center
+Horizontal lines
+Horizontal offset
+Horizontal offset of center of the effect
+Horizontal position
+Horizontally
+Hot pixel correction\nOnly works for raw images.
+Hot pixels
+How clusters are mapped. Low values: based on color proximity, high values: based on color dominance
+How far to look for replacement colors in spatial dimensions
+How far to look for replacement colors in the luminance dimension
+How many color smoothing median steps after demosaicing
+How many stops to shift the individual exposures apart
+How much to blur blue
+How much to blur green
+How much to blur red
+How much to enlarge the canvas to the bottom as a percentage of the original image height
+How much to enlarge the canvas to the left as a percentage of the original image width
+How much to enlarge the canvas to the right as a percentage of the original image width
+How much to enlarge the canvas to the top as a percentage of the original image height
+How much to keep highlights
+How much to smooth brightness
+How much to smooth colors
+How much to spare highlights and shadows
+How strongly a layer inhibits its own development. Raising it\nflattens contrast within each channel.
+How strongly off-harmony hues are pulled toward the nearest harmony node.\n\n0: no effect — colors are left unchanged.\nlow values (0.1–0.3): subtle nudge, colors lean toward the palette without\n  losing their original character.\nhigh values (0.7–1.0): aggressive correction, most hues converge noticeably\n  onto the harmony nodes.\n\nThe shift is weighted by each pixel's chroma: fully desaturated pixels (grays)\nare never affected regardless of this setting.
+Hue
+Hue 1
+Hue 2
+Hue 3
+Hue 4
+Hue analysis radius
+Hue curve
+Hue of the color exponent in mid-tones
+Hue of the color gain in highlights
+Hue of the color gain in shadows
+Hue of the global color offset
+Hue of this harmony node (0°–360°).\nOnly active in 'custom' harmony mode.\nUse the color picker to sample the desired hue from the image.
+Hue shift
+
+Id
+If and how to give precedence to specific replacement colors
+If enabled, reduces the ISO used for denoise\nby the factor of the camera's hidden exposure\nbias used in HDR / highlight preservation /\ndynamic range / HLG tone modes.
+If set to auto, a and b curves have no effect and are not displayed. Chroma values (a and b) of each pixel are then adjusted based on L curve data. Auto XYZ is similar but applies the saturation changes in XYZ space.
+Illuminant
+Illuminant blue gain
+Illuminant green gain
+Illuminant red gain
+Image
+Image back
+Image forward
+Image height
+Image hint
+Image id
+Image information
+Image mode
+Image processing
+Image scale
+Image scaling
+Image settings
+Image width
+Images
+Import
+Import job
+Import the harmony rule and anchor hue currently displayed in the vectorscope.\nAlso switches the histogram panel to the vectorscope view if it is not already active.
+Import time
+Import timestamp
+Import...
+Imported: last 24h
+Imported: last 30 days
+
+Inclusive
+Increase brush hardness
+Increase brush opacity
+Increase brush size
+Increase colorfulness at same luminance globally
+Increase colorfulness at same luminance mostly in highlights
+Increase colorfulness at same luminance mostly in mid-tones
+Increase colorfulness at same luminance mostly in shadows
+Increase colorfulness mostly on low-chroma colors
+Increase for stronger correction
+Increase if magenta highlights don't get fully corrected\nEach new iteration brings a performance penalty.
+Increase if magenta highlights don't get fully corrected.\nThis may produce non-smooth boundaries between valid and clipped regions.
+Increase or decrease brightness
+Increase or decrease brilliance proportionally to the original pixel brilliance
+Increase or decrease saturation proportionally to the original pixel saturation
+Increase or decrease the computed dynamic range\nThis is useful when noise distorts the measurement
+Increase or decrease the computed dynamic range.\nUseful in conjunction with "auto tune levels".
+Increase or decrease the sharpness of the highest frequencies.\nCan be used to keep details after blooming,\nfor standalone sharpening set speed to negative values.
+Increase the contrast at constant chromaticity
+Increase the weight of the central pixel\nof the patch in the patch comparison.\nUseful to recover details when patch size\nis quite big.
+Increase to bring hues closer to the original
+Increase to correct larger clipped areas.\nLarge values bring huge performance penalties
+Increase to desaturate blues in highlights faster
+Increase to desaturate greens in highlights faster
+Increase to desaturate reds in highlights faster
+Indoor bright
+Indoor dark
+Indoor dim
+Inhibitor spread
+Initial rating
+Initial setting
+Inpaint a flat color
+Inpaint highlights
+Inpaint opposed
+Input
+Input B
+Input G
+Input R
+Input after blur
+Input before blur
+Input blur radius
+Input color profile
+Input profile
+Input saturation
+Intent
+Interface
+Interface language
+Interlayer inhibition
+Interpolated
+Interpolation
+Interpolation method
+Invalidated
+Invert
+Invert all members of selected group
+Invert mask
+Invert output of selected group
+Invert selected element
+Invert selection
+Isolate luminances
+IT8 skin tones
+Item
+Iteration runs, default is twice
+Iterations
+Iterations of high-quality reconstruction
+Jump back to previous collection
+Jump to film roll
+Keep
+Keep original filename
+Keep the pivot on the diagonal
+Keystone
+Kodak Easyshare like
+Konica Minolta like
+Label
+Landscape
+Large
+Large segments
+Larger border
+Larger image border
+Largest area
+Last modified layout
+Latitude
+Lavender
+
+Leave
+Left
+Left margin
+Legacy
+Legacy equalizer
+Leica like
+Length to keep curve linear above the pivot.\nMay clip highlights
+Length to keep curve linear below the pivot.\nMay crush shadows
+Lens
+Lens correction
+Lens deblur | Medium
+Lens dependence
+Lens model
+Lens model of the perspective correction: generic or according to the focal length
+Lens shift (horizontal)
+Lens shift (vertical)
+Level of histogram equalization
+Levels
+Lift
+
+Lift, gamma, gain (ProPhoto RGB)
+Lift, gamma, gain (sRGB)
+Light
+Light shadows
+Lighten
+Lightness
+Lightness of color
+Lightness zones\nUse mouse scrollwheel to change the number of zones\nLeft-click on a border to create a marker\nRight-click on a marker to delete it
+Lighttable
+Limit curve changes in noisy or uncertain regions
+Limit haze removal up to a specific spatial depth
+Line
+Linear
+Linear (gamma 1.0)
+Linear Bradford (ICC v4)
+Linear ProPhoto RGB
+Linear Rec2020 RGB
+Linear Rec709 RGB
+Linear XYZ
+Linear infrared BGR
+Linear part
+Linear region
+Linearity
+Lines
+Liquify
+Load sidecar file...
+Local
+Local average
+Local average (slow)
+Local contrast
+Local contrast mask
+
+Local copy
+Local laplacian filter
+Lock
+Lock mask
+Log
+Logarithm (base 2)
+Logarithmic
+Lomo
+Longer
+Longitude
+Look
+Look for updated XMP files on startup
+Lossless
+Lossy
+Lower
+Lower threshold
+Lower threshold for hot pixel
+Lowlight vision
+Lowpass
+Luma
+Luminance
+Luminance Y
+Luminance estimator
+Luminance exponent in mid-tones
+Luminance gain in highlights
+Luminance gain in shadows
+Luminance masking threshold
+Luminance of output pure black, this should be 0%\nexcept if you want a faded look
+Luminance of output pure white, this should be 100%\nexcept if you want a faded look
+Luminance only
+Luminance threshold for the mask.\n0 disables the luminance masking and applies the module on the whole image.\nAny higher value excludes pixels with luminance lower than the threshold.\nThis can be used to inpaint highlights.
+
+Magenta
+Magenta enlarger filtration, Kodak CC units from neutral
+Magic lantern defaults
+Main
+Main look and curve settings
+Main scale of the diffusion.\nZero makes diffusion act on the finest details more heavily.\nNon-zero defines the size of the details to diffuse heavily.\nFor deblurring and denoising, set to zero.\nIncrease to act on local contrast instead.
+Make an optimization with some guessing
+Make effect stronger or weaker
+Maker
+Manage module layouts
+Manual
+Manual perspective
+Manual vignette correction
+Manually adjust the clipping threshold mostly used against magenta highlights.\nYou might use this for tuning 'Laplacian', 'Inpaint opposed' or 'Segmentation' modes,\nespecially if camera white point is incorrect.
+Manually define perspective rectangle
+Manually draw structure lines
+Map
+Map settings
+Map source
+Mapping
+Margins
+Mark fixed pixels
+Mark with CFA color
+Mark with solid color
+Marker
+Marker height
+Marker width
+Mask
+Mask brightness
+Mask contrast
+Mask contrast compensation
+Mask enabled
+Mask exposure compensation
+Mask manager
+Mask middle-gray fulcrum
+Mask opacity
+Mask quantization
+Masking
+Masks
+Master
+Master purity boost
+Master rotation reversal
+Match greens
+Max
+Max RGB
+Max images
+Max linear output power, relative to the peak of the output
+Max_iter
+Maximum
+Maximum delta E
+Maximum density of the film, corresponding to white after inversion.\nThis value depends on the film specifications, the developing process,\nthe dynamic range of the scene and the scanner exposure settings.
+Mean
+Measure
+Measurement units
+Media
+Median
+Medium details
+Memory
+Merge
+Merge from:
+Metadata
+Metadata editor
+Metering
+Metering mode
+Method
+Method for color protection:\n - global average: fast, might show slightly wrong previews in high magnification; might sometimes protect saturation too much or too low in comparison to local average\n - local average: slower, might protect saturation better than global average by using near pixels as color reference, so it can still allow for more desaturation where required\n - static: fast, only uses the threshold as a static limit
+Method to preserve colors when applying contrast
+Method used in the denoising core.\nNon-local means works best for `lightness' blending,\nwavelets work best for `color' blending
+Mid-tones
+Mid-tones bias
+Middle gray
+Middle gray adjustment
+Middle gray luma
+Middle gray luminance
+Middle gray value of the target display or color space.\nYou should never touch that unless you know what you are doing.
+MIDI
+Midtone range
+Min
+Min images per group
+Minimum
+Mirror image horizontally and/or vertically
+Mix
+Mix value of source lightness
+
+Mode
+Model
+Models
+Modes
+Modified
+Modifiers
+Module
+Module groups
+Module order
+Modulegroups
+Modules
+Modules: all
+Modules: deprecated
+Moire mix
+Moire threshold
+Monochromatic
+Monochrome
+Monochrome sensor demosaicing methods.
+Monotonic spline
+More iterations make the effect stronger but the module slower.\nThis is analogous to giving more time to the diffusion reaction.\nIf you plan on sharpening or inpainting, \nmore iterations help reconstruction.
+Motion
+Motion blur
+Mount camera
+Move
+Move down
+Move focus point in (big steps)
+Move focus point in (small steps)
+Move focus point out (big steps)
+Move focus point out (small steps)
+Move selection into group
+Move up
+Move...
+Name
+Naming rules
+Narrow down search
+Natural skin tones
+Navigation
+Negadoctor
+Negative color
+Negative monochrome
+Neural restore
+Neutral
+Neutral color protection
+Neutral colors
+Neutral gray
+Neutralize colors
+New
+New image area
+New instance
+New location
+New preset
+New rule
+New sort
+Newest
+Next
+Night
+Night street
+Night street dark
+Night street lit
+Night vision
+Nikon like
+Nikon like alternate
+No
+No highlights reconstruction for monochrome images
+No mask imported
+No overlays
+No rotation
+Node placement
+Node saturation
+Nodes
+Noise bias
+Noise level
+Noise protection
+Noise threshold
+Noisy
+Nokia like
+Non-linear Bradford
+Non-local means
+Non-local means auto
+Non-raw
+None
+None (bypass)
+None (scan the film)
+Norm RGB
+Normal
+Normalize channels
+Not applicable
+Not available
+Not rated
+Not rated only
+Not tagged
+Notes
+Now
+Number of active harmony nodes in custom mode (2–4).\nNodes are numbered from the top; inactive nodes are hidden.
+Number of clusters
+Number of clusters to find in image. Value change resets all clusters
+Number of passes of guided filter to apply\nHelps diffusing the edges of the filter at the expense of speed
+Number of stops between middle gray and pure black\nThis is a reading a light meter would give you on the scene
+Number of stops between middle gray and pure black.\nThis is a reading a lightmeter would give you on the scene.\nIncrease to get more contrast.\nDecrease to recover more details in low-lights.
+Number of stops between middle gray and pure white.\nThis is a reading a lightmeter would give you on the scene.\nAdjust so highlights clipping is avoided
+Number of stops between pure black and pure white\nThis is a reading a light meter would give you on the scene
+Number of strokes:
+Off
+Offset
+Offset of the frame line beginning on image side
+
+OK
+Old local contrast
+Olympus like
+Olympus like alternate
+Omit hierarchy
+On
+On conflict
+On-off
+Once
+Only TCA
+Only blue
+Only collapse modules in current group
+Only distortion
+Only green
+Only manual vignette
+Only red
+Only show this preset for matching images
+Only vignetting
+Opacity
+Operation mode
+Operator
+Optimize for
+Optimize luma
+Optimize the RGB curves to remove color casts
+Optimized
+Optional correction of the hue twist introduced by\nthe per-channel processing method.
+Options
+
+Orange
+Order 0
+Order 1
+Order 2
+Orientation
+Orientation of the motion's path
+Original
+Original date/time
+Original format
+Original image
+Orthographic
+Other
+Output
+Output B
+Output G
+Output R
+Output after blur
+Output before blur
+Output blur radius
+Output brightness
+Output color profile
+Output colorfulness
+Output gray
+Output intent
+Output saturation
+Overall coupler strength: inter-layer inhibition drives saturation\nand edge effects (1.0 = film-accurate, 0 = off).
+Overall purity boost
+Overall unrotation ratio
+Overexposed
+Overlay
+Overlay color
+Overlay dimension to scale
+Overlay mode
+Overlays block on mouse hover
+Overlays on mouse hover
+Override today's date
+Overwrite
+Overwrite if changed
+Overwrite preset?
+Overwrite style?
+Page
+Page orientation
+Panasonic like
+Panels
+Panoramic
+Paper
+Paper black (density correction)
+Paper gloss (specular highlights)
+Paper grade (gamma)
+Paper size
+Parameters
+Parametric
+Parent album
+Passthrough
+Passthrough (monochrome)
+Password
+Paste
+Paste cut shapes to current scale
+Paste history
+Paste history parts
+Paste metadata
+Pastels
+Patch
+Patch scale
+Patch size
+Path
+Peak gray luminance value used to normalize the power function
+Peak white luminance value used to normalize the power function
+Pentax like
+Per channel
+Percent bottom
+Percent left
+Percent right
+Percent top
+Percentile
+Perceptual
+Permanent extended overlays
+Permanent overlays
+Permanent overlays extended on mouse hover
+Perspective
+Photo
+Photosite color (debug)
+Pick GUI color from image\nCtrl+click or right-click to select an area
+Pick black point from image
+Pick border color from image
+Pick brightest tone in the selected area and scale it to just below white.
+Pick brightest tone in the selected area and set the boost so it\nlands high in the compressor's rolloff, just short of white.
+Pick color
+Pick color from image
+Pick color of film material from image
+Pick fill color
+Pick fill color from image
+Pick frame line color from image
+Pick hue from image and visualize it\nCtrl+click to select an area
+Pick hue from image.\nCtrl+click to select an area
+Pick illuminant color from image
+Pick medium gray point from image
+Pick opposite color from image\nCtrl+click to pick selected color
+Pick saturation from image
+Pick shadows color from image
+Pick the black point
+Pick the white point
+Pick white point from image
+Picker
+Pickers
+Picture
+Pin in second window
+Pivot relative exposure
+Pivot target output
+Pixel aspect ratio
+Pixel type
+Pixelization radius
+Pixels
+Pixels with lightness values above this threshold are corrected
+Please give preset a name
+Please give style a name
+Points
+Poissonian
+Polarizing filter
+Portrait
+Position of the image information line
+Position of the middle-gray reference for masking
+Positive color
+Positive monochrome
+Positive values ensure saturation is kept unchanged over the whole range.\nNegative values bleach highlights at constant hue and luminance.\nZero is an equal mix of both strategies.
+Positive values will produce more progressive tone transitions\nbut the curve might become oscillatory in some settings.\nNegative values will avoid oscillations and behave more robustly\nbut may produce brutal tone transitions and damage local contrast.
+Post-compression scale
+Posterize 2 levels per channel
+Posterize 3 levels per channel
+Posterize 4 levels per channel
+Posterize 5 levels per channel
+Posterize 6 levels per channel
+Posterize 7 levels per channel
+Posterize 8 levels per channel
+Power
+Power or gamma of the transfer function\nof the display or color space.\nYou should never touch that unless you know what you are doing.
+Pre-compression boost
+Precedence
+Precision of the feathering:\nHigher values force the mask to follow edges more closely\nbut may void the effect of the smoothing\nLower values give smoother gradients and better smoothing\nbut may lead to inaccurate edges taping and halos
+Precision of the feathering: higher values produce softer, less edge-sensitive transitions
+Preferences
+Preferred
+Preflash M filter shift
+Preflash Y filter shift
+Preflash exposure
+Prepare data for color calibration
+Preserve chrominance
+Preserve colors
+Preserve details
+Preserve hue
+Preserve shadows
+Preserve the chrominance
+Preserved filename
+Preset
+Presets
+Press
+Preview
+Preview channel under cursor
+Preview images
+Preview the low pass filter result used for shadows(blue)/highlights(yellow).
+Preview the mask and chose the estimator that gives you the\nhigher contrast between areas to dodge and areas to burn
+Preview the size of the coarse details to adjust.
+Preview the size of the fine details to adjust.
+Preview the size of the medium details to adjust.
+Preview zoom 100%
+Preview zoom fit
+Previous
+Primaries
+Primaries to use as the base for below adjustments\n'Working profile' uses the profile set in 'Input color profile'
+Print
+Print contrast (morphs the paper's density curves)
+Print diffusion filter type
+Print diffusion filter type (same presets as the film-stage filter)
+Print diffusion halo warmth
+Print diffusion size
+Print diffusion strength
+Print exposure adjustment
+Print exposure compensation
+Print gamma
+Print gamma blue
+Print gamma green
+Print gamma red
+Print height
+Print paper
+Print properties
+Print settings
+Print time
+Print timestamp
+Print width
+Printer
+Private
+Private tags
+Pro-mist
+Process mode
+Processing
+Processing module
+Product
+Product (smooth intersection)
+Profile
+Profile used for variance stabilization
+Profiles
+
+Protect near-neutrals
+Protect near-neutrals from
+Protect near-neutrals to
+Protect saturated colors
+Protect tones below this many stops over mid-gray from the boost
+Protection transition width
+Publisher
+Pull strength
+Pull width
+Purple
+Purple & green
+Push/Pull
+
+Pyramid
+Quality
+Quick access
+Quick access panel
+Quick access to presets
+Quick access to styles
+Quit
+Radial grow
+Radial shrink
+Radius
+Radius for detecting fringe
+Radius of gaussian blur after pixelization
+Radius of gaussian blur before pixelization
+Radius of gaussian/bilateral blur
+Radius of the intermediate pixelization
+Radius of the patches to match
+Radius of the patches to match.\nIncrease for more sharpness on strong edges, and better denoising of smooth areas.\nIf details are oversmoothed, reduce this value or increase the central pixel weight slider.
+Radius of the selected blur type
+Radius of uncorrected center
+Radius span
+Raise for a faded look
+Random
+Range
+Range extent
+Range rating
+Raster mask
+
+Rating
+Rating an image one star twice will not zero out the rating
+Ratings
+Raw
+Raw black/white point correction\nOnly works for the sensors that need it.
+Raw chromatic aberrations
+Raw denoise
+Raw denoising\nOnly works for raw images.
+Raw flat field correction to compensate for lens shading
+Raw overexposed
+Read exposure
+Read exposure from metadata and exposure module
+Read-only graph, use the parameters below to set the nodes
+Rebuild
+Recent
+Recently used collections
+Recompute
+Recompute the profile
+Reconstruct
+Reconstruct color
+Reconstruct in LCh
+Recover purity
+Recover some of the original purity after the inset
+Recovery radius
+Recovery strength
+Rectangle
+Rectilinear
+Recursive directory
+Red
+Red & blue
+Red and blue
+Red and green
+Red attenuation
+Red channel coefficient
+Red filter
+Red hue
+Red primary purity
+Red purity
+Red purity boost
+Red reverse rotation
+Red rotation
+Red-eye reduction
+Redo
+Redo last tag
+Reduce the radius of the patches to select the more or less central part.\nUseful when the perspective correction is sloppy or\nthe patches frame cast a shadows on the edges of the patch.
+Reference image dimension against which to scale the overlay
+Reference image dimension against which to scale the watermark
+Refine & medians
+Refine mask boundary
+
+
+Refresh EXIF
+Reinhard
+Reinitialise input devices
+Reject
+Rejected
+Rejected only
+Relative
+Relative colorimetric
+Relative exposure above mid-gray (white point)
+Relative exposure below mid-gray (black point)
+Relight: fill-in
+Remove
+Remove group
+Remove style?
+Remove the camera's hidden exposure bias in\nHDR / highlight preservation / dynamic range / HLG tone mode.\n
+Remove this module
+Remove this widget
+Rename
+Rendering intent
+Replace
+Replace history
+Reset
+Reset first image offset
+Reset only this section
+Reset primaries
+Reset primaries to a predefined configuration
+Reset rotation
+Restore the purity of blue, mostly in midtones and shadows
+Restore the purity of green, mostly in midtones and shadows
+Restore the purity of red, mostly in midtones and shadows
+Restrict capture sharpening to areas with high local contrast,\nincrease to exclude flat areas in very dark or noisy images,\ndecrease for well exposed and low noise images
+Restrict effect by using a guided filter based on hue and saturation
+Restrict scope
+Resync local copy
+Retouch
+Reverse all
+Reverse pre-mapping primaries
+Reverse the color shift in blues
+Reverse the color shift in greens
+Reverse the color shift in reds
+RGB curve
+RGB levels
+RGB primaries
+Ricoh like
+Right
+Right margin
+Right-click and drag a line on the image to drag a straight line
+Rights
+Rotate -90°
+Rotate 180°
+Rotate 90 degrees CCW
+Rotate 90 degrees CW
+Rotate 90°
+Rotate all hues by an angle, at the same luminance
+Rotate and perspective
+Rotate by  90 degrees
+Rotate by -90 degrees
+Rotate by 180 degrees
+Rotate image\nRight-click and drag to define a horizontal or vertical line by drawing on the image
+Rotate images
+Rotate selected images 90 degrees CCW
+Rotate selected images 90 degrees CW
+Rotate the blue primary
+Rotate the green primary
+Rotate the red primary
+Rotation
+Rotation of filter -180 to 180 degrees
+
+
+Rules
+Rules of thirds
+Run autofocus
+Run extra passes of chromaticity reconstruction.\nMore iterations means more color propagation from neighborhood.\nThis will be slower but will yield more neutral highlights.\nIt also helps with difficult cases of magenta highlights.
+Runs an iterative approach\nwith several radii.\nImproves result on images\nwith very large chromatic\naberrations, but can smooth\ncolors too much on other\nimages.
+
+
+Safe
+Safety factor
+Same as pipeline (D50)
+Same-layer inhibition
+Samsung like
+
+Saturated colors
+Saturation
+Saturation adjustment
+Saturation algorithm
+Saturation correction after the color balance
+Saturation correction before the color balance
+Saturation curve
+Saturation formula
+Saturation multiplier for colors near this harmony node.\n100% = unchanged; below 100% desaturates; above 100% boosts saturation.\nThe effect is weighted by the pixel's proximity to this node\nand respects the 'neutral hue protection' setting.
+Saturation only
+Saturation threshold
+Save
+Scale
+Scale fine-tune
+Scale for graph
+Scale marker reference
+Scale marker to
+Scale on
+Scales:
+Scan exposure bias
+Scan the film (skip print)
+Scanner
+Scanner blur
+Scanner lens softness, in pixels (0 = off)
+Scanner sharpen radius
+Scanner sharpen strength
+Scanner sharpening radius, in pixels
+Scanner sharpening strength (0 = off). 0.7 is what a scan of the\nfilm normally gets; leave at 0 if you prefer to sharpen downstream.
+Scatter amount
+Scatter size
+Scattering
+Scattering of the neighborhood to search patches in.\nIncrease for better coarse-grain noise reduction.\nDoes not affect execution time.
+Scene
+Scene-referred default
+Scope
+Scopes
+Screen
+Screen (smooth union)
+Scripts per page
+Scripts to update
+Scroll
+Scroll down
+Scroll down wide
+Scroll left
+Scroll left wide
+Scroll processing modules to the top when expanded
+Scroll right
+Scroll right wide
+Scroll up
+Scroll up wide
+Scroll utility modules to the top when expanded
+Search
+Search modules
+Search modules by name or tag
+Search only
+Search radius
+Second
+Second window
+Security
+Segmentation based
+Select
+Select a PNG or PFM file from the raster mask root folder\nSidecar files are disabled in preferences, so the mask is referenced by its path
+Select a correction mode either based on\n a) data and algorithms provided by the Lensfun project\n b) embedded metadata provided by the camera or software vendor
+Select a png (haldclut), a cube or a 3dl file CAUTION: 3D LUT folder must be set in Preferences/Processing before choosing the LUT file
+Select all
+Select border color
+Select by
+Select fill color
+Select film roll
+Select frame line color
+Select images
+Select inpainting after segmentation analysis.\nIncrease to favor candidates found in segmentation analysis, decrease for opposed means inpainting.
+Select none
+Select single image
+Select the RGB channels taken into account when a color file is imported
+Select the aspect ratio\n(right-click on slider below to type your own w:h)
+Select the center of fill-light\nCtrl+click to select an area
+Select the color of the enlarged canvas
+Select the color space in which the LUT has to be applied
+Select the grade of the virtual paper, which is actually\nequivalent to applying a gamma. It compensates the film D max\nand recovers the contrast. Use a high grade for high D max.
+Select the horizontal position ratio relative to top\n(right-click on slider below to type your own x:w)
+Select the hue
+Select the hue tone
+Select the hue tone of filter
+Select the interpolation method
+Select the saturation
+Select the saturation of filter
+Select the saturation shadow tone
+Select the saturation tone
+Select the vertical position ratio relative to left\n(right-click on slider below to type your own y:h)
+Select toggle image
+Select untouched
+Select watermark color
+Select which portion of the path to use,\nallowing the path to become asymmetric
+Selected
+Selective color grading
+Selective copy...
+Selective paste...
+Sepia
+Server
+Session
+Set
+Set amount by which to rotate shape around its center
+Set black and white relative exposure using the selected area
+Set effect strength by iterations
+Set from above
+Set parameters to completely reverse primaries modifications,\nbut allow subsequent editing
+Set perspective correction for your image
+Set radius of applied parameters for the guided filter
+Set radius of the guided filter chroma analysis (hue).\nIncrease if there is large local variance of hue or strong chroma noise.
+Set range
+Set saturation contrast for the guided filter.\n - increase to favor sharp transitions between saturations leading to higher contrast\n - decrease for smoother transitions
+Set saturation threshold for the guided filter.\n - decrease to allow changes in areas with low chromaticity\n - increase to restrict changes to higher chromaticities\n   increases contrast and avoids brightness changes in low chromaticity areas
+Set size
+Set strength of rebuilding in regions with all photosites clipped.
+Set the aspect ratio\nThe list is sorted: from most square to least square\nTo enter custom aspect ratio open the combobox and type ratio in x:y or decimal format
+Set the custom aspect ratio\n(right-click to enter number or w:h)
+Set the exposure adjustment using the selected area
+Set the exposure threshold upon which\nclipped highlights get reconstructed.\nValues are relative to the scene white point.\n0 EV means the threshold is the same as the scene white point.\nDecrease to include more areas,\nincrease to exclude more areas.
+Set the global saturation
+Set the lightest tone of the image with white level below.\nOff, the highlights stay where the film puts them.
+Set the opacity on the selected shape
+Set the pivot's input exposure in EV relative to mid-gray
+Set white balance to as shot
+Set white balance to camera reference point\nIn most cases it should be D65
+Set white balance to detected from area
+Set white balance to user modified
+Settings
+Shade
+Shadows
+Shadows and highlights
+Shadows blue offset
+Shadows color adjustment
+Shadows fall-off
+Shadows green offset
+Shadows red offset
+Shadows ↔ highlights balance
+Shadows/highlights balance
+Shape
+Shape factor\n0 produces a rectangle\n1 produces a circle or ellipse\n2 produces a diamond
+Shape selected:
+Shapes
+Shapes:
+Sharp center
+Sharpen
+Sharpen finest details
+Sharpness
+
+Shear
+Shear the image along one diagonal
+Shields low-chroma (desaturated) colors from the hue correction.\n\n0: no protection — grays, skin highlights, and muted tones are all shifted.\nlow values (0.1–0.3): only near-neutral grays are exempted; pastels are still affected.\nmid values (0.4–0.6): muted and pastel colors are increasingly spared.\nhigh values (0.7–1.0): only vivid, saturated colors are corrected; everything else\n  is left close to its original hue.\n\nThe weighting is smooth and hyperbolic — there is no hard cutoff. Protection grows\ngradually from zero and the slider response is distributed evenly across its range.
+Shift
+Shift blue towards magenta or cyan
+Shift green towards cyan or yellow
+Shift nodes to lower or higher hue
+Shift red towards yellow or magenta
+Shift the blue primary towards magenta (+) or cyan (-)
+Shift the compression towards shadows or highlights.\nNegative values increase contrast in shadows.\nPositive values increase contrast in highlights.\nThe opposite end will see a reduction in contrast.
+Shift the green primary towards cyan (+) or yellow (-)
+Shift the red primary towards yellow (+) or magenta (-)
+Shift white point
+Shifts the representation (but not the output power) of the pivot\nalong the y axis of the curve.\nImmediate contrast around the pivot is not affected, but\nshadows and highlights are; you may have to counteract it\nwith the contrast slider or with toe / shoulder controls.
+Shifts towards a star shape as value approaches blades-1
+Shortcuts
+Shorter
+Shoulder power
+Shoulder power cannot be applied because the curve has lost its 'S' shape\ndue to the current settings for white relative exposure, contrast, and pivot.\nTo re-enable, do one of the following:\n - increase contrast\n - increase pivot target output\n - increase white relative exposure\n - increase curve Y gamma (in the advanced curve parameters section)\n\nOpen the 'Show curve' section to see the effects of the above settings.
+Shoulder start
+Show
+Show OSD
+Show accels window
+Show all
+Show all history modules in active group
+Show and edit shapes
+Show and edit shapes on the current scale
+Show applied optical vignette correction mask
+Show color
+Show curve
+Show drawn masks
+Show guides
+Show infos
+Show loading screen between images
+Show mask indicator in module headers
+Show quick access panel
+Show search line
+Show the effect that is added to already reconstructed data.
+Show welcome screen on next run
+Shrink or grow
+Shuffle
+Side-by-side
+Sigmoid
+Similar to Kodachrome
+Similar to Kodak Ektar
+Similar to Kodak Portra
+Simple
+Simple tone curve
+Size
+Size of features to preserve
+Size of the border in percent of the chosen basis
+Size of the frame line in percent of min border width
+Size of the neighborhood used to guide the filter
+Skew
+Skin and soil colors
+Skip
+Sky and water colors
+Slider
+Sliders
+Slides the latitude along the slope\nto give more room to shadows or highlights.\nUse it if you need to protect the details\nat one extremity of the histogram.
+Slideshow
+Slope
+Slope of the linear part of the curve\nAffects mostly the mid-tones
+Slope of the linear section around the pivot
+Slope, offset, power (ProPhoto RGB)
+Slow down
+Slow layer gamma
+Small
+Small segments
+Smaller border
+Smaller image border
+Smooth
+Smoothing
+Smoothing diameter
+Snapshots
+Soft
+Soften
+Soften the transition between clipped highlights and valid pixels.\nDecrease to make the transition harder and sharper,\nincrease to make the transition softer and blurrier.
+Soften with
+Softproof
+Softproof intent
+Softproof profile
+Solo edit the selection
+Sony Alpha like
+Sort
+Sort built-in presets first
+Sort by
+Sort direction
+Sort order
+Source
+Source clusters:
+Source mix
+Spatial
+Spatial extent
+Spatial extent of the gaussian
+Spatial extent of the unblurring
+Spatially modulate the strength of the curves with an edge-aware guided filter, based on local saturation, to reduce halos
+Specific
+Spectral upsampling
+Speculars
+Speed up
+Spektrafilm
+Spline handling
+Split
+Split complementary
+Split line
+
+Split-toning
+Split-toning teal-orange (1st instance)
+Split-toning teal-orange (2nd instance)
+Spot color
+Spot removal
+Spread tail
+Square
+Standard
+Standard color matrix
+Start
+Start and stop
+Start selection
+Static threshold (fast)
+Statistic
+Status
+Steepness
+Steepness of the a* curve in Lab\nLower values desaturate greens and magenta while higher saturate them
+Steepness of the b* curve in Lab\nLower values desaturate blues and yellows while higher saturate them
+Steepness of the correction effect outside of radius
+Step back
+Step forward
+Stereographic
+Sticky opacity
+Stop selection
+Storage
+Store
+Store masks
+Strength
+Strength of effect on brightness
+Strength of effect on saturation
+Strength of hot pixel correction
+Strength of the effect
+Strength of the sharpen
+Strong
+Structure
+Structure ↔ texture
+Style
+Styles
+Subdivisions
+Sublayer particle scale
+Suggestion
+Sum
+Sum (additive union)
+Sum RGB
+Surface adaptation
+Surface blur
+Swap G and B
+Swap R and B
+Switch histogram scale
+Switch scope orientation
+Switch vectorscope scale
+Switch views
+Switches the in-emulsion scatter on and off together with halation.\nThe highlight boost is not affected.
+Symmetrical
+Symmetrically increase or decrease the computed dynamic range.\nUseful to give a safety margin to extreme luminances.
+Synchronize selection
+Synonyms
+Tabs
+Tag
+Tagged
+Tagging
+Tags
+Tail weight
+Take channel mixing into account
+Take snapshot
+Taken: last 24h
+Taken: last 30 days
+Target
+Target black
+Target black luminance
+Target clusters:
+Target color
+Target gamma
+Target geometry
+Target level
+Target middle gray
+Target storage
+Target white
+Target white luminance
+Teal & orange
+Technical
+Temperature
+Temporarily switch off blend mask
+Temporarily switch off shapes
+Tethered shoot
+Tethering
+Tetrad
+Tetrahedral
+Text
+Text font, tags:\n$(WATERMARK_FONT_FAMILY)\n$(WATERMARK_FONT_STYLE)\n$(WATERMARK_FONT_WEIGHT)
+Text string, tag: $(WATERMARK_TEXT)\nUse $(NL) to insert a line break
+The amount of vibrance
+The average luminance of the selected region will be\nused to set the pivot relative to mid-gray
+The average luminance of the selected region will be\nused to set the pivot relative to mid-gray,\nand the output will be adjusted based on the default\nmid-gray to mid-gray mapping
+The balance of center of split-toning
+The bias for tonemapper controls the linearity, the higher the more details in blacks
+The black luminance of the target display or print.\nCan be used creatively for a faded look.
+The bottom margin cannot overlap with the top margin
+The brightness of blur
+The contrast of highpass filter
+The delta E is using the CIE 2000 formula
+The density in EV for the filter
+The desired target color after mapping
+The desired target exposure after mapping
+The file path (relative to LUT folder) is saved with image (and not the LUT data themselves)
+The fill-light in EV
+The filter used for local contrast enhancement. Bilateral is faster but can lead to artifacts around edges for extreme settings.
+The global tonemap operator
+The grain size (~ISO of the film)
+The hue tone which should be given precedence over other hue tones
+The input color that should be mapped to the target
+The left margin cannot overlap with the right margin
+The level of lens dependent correction, set to maximum for full lens dependency, set to zero for the generic case
+The mix of effect
+The opacity of the overlay
+The opacity of the watermark
+The primary 'key' hue of the harmony — the first node from which all others are derived.\n\nDrag the slider or use the color picker (eyedropper) to sample a dominant hue directly\nfrom the image. The remaining harmony nodes are computed automatically from this hue\nand the selected rule.\n\nTip: pick a skin tone, a sky, or another dominant subject color to anchor the palette.
+The radii scale of vignette for end of fall-off
+The radii scale of vignette for start of fall-off
+The raster mask this instance uses\nImporting another file replaces it; masks no longer used by any\nhistory item are removed from the sidecar when leaving the Darkroom
+The right margin cannot overlap with the left margin
+The rotation of the overlay
+The rotation of the watermark
+The saturation of blur
+The scale of the overlay
+The scale of the watermark
+The share of the inhibitor that travels in the long tail. 0 removes the tail.
+The sharpness of highpass filter
+The size of bloom
+The size of blur
+The strength of applied grain
+The strength of bloom
+The strength of saturation boost
+The target light for tonemapper specified as cd/m2
+The threshold of light
+The top margin cannot overlap with the bottom margin
+The white balance is controlled in the color calibration module
+The white level set manually or via the picker restricts brightness corrections\nto stay below the defined level. The default is fine for most images.
+The white luminance of the target display or print.\nCan be used creatively for a faded look or blowing out whites earlier.
+Theme
+These LCh coordinates are computed from CIE Lab 1976 coordinates
+This edit predates HDR output and keeps its white at the 203 nit\nreference white. Turn on to extend the highlights to the peak of\nan HDR output (1000 nits for HLG, the PQ peak set in export),\nas in Blender's AgX HDR. SDR output does not change
+This edit predates HDR output and keeps target white as set.\nTurn on to scale target white to the peak of an HDR output\n(1000 nits for HLG, the PQ peak set in export), up to 1600%\n(3248 nits). SDR output does not change
+This is the color of the scene illuminant before chromatic adaptation\nThis color will be turned into pure white by the adaptation.
+This module does not work with monochrome RAW files
+This module is deprecated. Better use color mapping module instead.
+This module is deprecated. Better use contrast equalizer module instead.
+This module is deprecated. Better use Filmic RGB module instead.
+This module is deprecated. Better use new local contrast module instead.
+This module is deprecated. Please use colorbalance RGB module instead.
+This module is deprecated. Please use the RGB levels module instead.
+This module is deprecated. Please use the color calibration module instead.
+This module is deprecated. Please use the crop, orientation and/or rotate and perspective modules instead.
+This module is deprecated. Please use the Filmic RGB module instead.
+This module is deprecated. Please use the local contrast or tone equalizer module instead.
+This module is deprecated. Please use the negadoctor module instead.
+This module is deprecated. Please use the quick access panel instead.
+This module is deprecated. Please use the retouch module instead.
+This module is deprecated. Please use the tone equalizer module instead.
+This module is deprecated. Please use the Vibrance slider in the Color balance RGB module instead.
+This module will be removed in the future\nand is only here so you can switch it off\nand move to the new color mapping module.
+This module will be removed in the future\nand is only here so you can switch it off\nand move to the new equalizer.
+This quick access widget is disabled as there are multiple instances of this module present. Please use the full module to access this widget...
+Three exposures
+Three times
+Threshold
+Threshold for defringe, higher values mean less defringing
+Threshold for edge-aware median.\nSet to 0.0 to switch off\nSet to 1.0 to ignore edges
+Threshold to activate sharpen
+Thumbnail display
+Thumbnail overlays
+Thumbnail overlays options
+Tiling
+Time
+Timeline
+Times
+Tint
+Tint hue
+Tint purity
+Title
+To use these controls, select the illuminant 'From the white balance module' in color calibration,\nor turn chromatic adaptation off there
+Toe power
+Toe power cannot be applied because the curve has lost its 'S' shape due\nto the current settings for white relative exposure, contrast, and pivot.\nTo re-enable, do one of the following:\n - increase contrast\n - decrease pivot target output\n - decrease black relative exposure (make more negative)\n - decrease curve Y gamma (in the advanced curve parameters section)\n\nOpen the 'Show curve' section to see the effects of the above settings.
+Toe start
+Toggle
+Toggle blend order
+Toggle colors
+Toggle culling dynamic mode
+Toggle culling mode
+Toggle culling restricted
+Toggle culling zoom mode
+Toggle filemanager layout
+Toggle focus peaking
+Toggle last snapshot
+Toggle live view
+Toggle mask visualization
+Toggle on or off the color controls
+Toggle pinned state in second window
+Toggle tool for picking median lightness in image
+Toggle tooltip visibility
+Toggle zoomable Lighttable layout
+Tone
+Tone curve
+
+Tone equalizer
+Tone mapping
+Tone mapping curve
+Tone mapping method
+
+
+Tonecurve for L channel
+Tonecurve for a channel
+Tonecurve for b channel
+Tools
+Top
+Top margin
+Top slider adjusts where the merge scales start\nBottom slider adjusts the number of scales\nDot indicates the current scale\nTop line indicates that the scale is visible at current zoom level\nBottom line indicates that the scale has shapes on it
+Top toolbar
+Total border width relative to screen
+Transform
+Transition
+Transpose
+Transversal Chromatic Aberration blue
+Transversal Chromatic Aberration red
+Transverse
+Tree
+Triad
+Trilinear
+Try to optimize the settings with some guessing.\nThis will fit the luminance range inside the histogram bounds.\nWorks better for landscapes and evenly-lit images\nbut fails for high-keys and low-keys.
+Try to optimize the settings with some statistical assumptions.\nThis will fit the luminance range inside the histogram bounds.\nWorks better for landscapes and evenly-lit images\nbut fails for high-keys, low-keys and high-ISO images.\nThis is not an artificial intelligence, but a simple guess.\nEnsure you understand its assumptions before using it.
+Tune the TCA blue correction
+Tune the TCA red correction
+Tune the vignette correction
+Tune the warp and chromatic aberration correction
+Tungsten
+Twice
+Twilight
+Two exposures
+Type
+Type for the blur algorithm
+Type of noise
+Unbreak input profile
+Uncompressed
+Undo
+Ungroup
+Uniform
+Uniformity
+Unit
+Unknown
+Unmodified base primaries
+Unmount camera
+Unnamed
+Unused
+Update
+Update preset
+Update preset?
+Upgrade profiled transform
+Upgrade the variance stabilizing algorithm.\nNew algorithm extends the current one.\nIt is more flexible but could give small\ndifferences in the images already processed.
+Upper threshold
+Upscale
+Use custom middle-gray values
+Use guided filter
+Use latest algorithm
+Use only with a perfectly\nuniform image if you want to\nestimate the noise variance.
+Use system font size
+Use this to counter the averaging effect of the guided filter\nand dilate the mask contrast around -4EV\nThis allows to spread the exposure histogram over more channels\nfor a better control of the exposure correction.
+Use this to slide the mask average exposure along channels\nfor a better control of the exposure correction with the available nodes.
+User
+User modified
+Utility module
+V1 (2019)
+V2 (2020)
+V3 (2019)
+V3 (2021)
+V3 is Darktable 3.0 desaturation method, same as color balance.\nV4 is a newer desaturation method, based on spectral purity of light.
+V3.0 JPEG
+V3.0 RAW
+V3.0 for RAW input
+V4 (2020)
+V5 (2021)
+V5.0 JPEG
+V5.0 RAW
+V5.0 for RAW input
+V6 (2022)
+V7 (2023)
+Validate
+Value
+Variance blue: 
+Variance computed on the blue channel
+Variance computed on the green channel
+Variance computed on the red channel
+Variance green: 
+Variance red: 
+Various
+Vectorize
+Vectorize the current bitmap and create corresponding path masks in the mask manager
+Vectorscope
+Vectorscope two-way sync
+Velvia
+Version
+Version 1 (2020)
+Version 2 (2021)
+Version 3 (Apr 2021)
+Version name
+Vertical
+Vertical center
+Vertical lines
+Vertical offset
+Vertical offset of center of the effect
+Vertical position
+Vertically
+Very large chromatic aberration
+Vibrance
+Vibrance adjustment
+View entire track
+Viewing glare
+Viewswitcher
+Vignette
+
+Vignetting
+Visible
+Visible to
+Visualize changed output for the selected tab.\nRed shows increased values, blue decreased.
+Visualize clipped highlights in a false color representation.\nThe effective clipping level also depends on the reconstruction method.
+Visualize segments that are considered to have a good candidate in a false color representation.
+Visualize sharpened areas
+Visualize the combined segments in a false color representation.
+Visualize the overall radius
+Visualize weighting function on changed output and view weighting curve.\nRed shows possibly changed data, blueish parts will not be changed.
+Waiting time between each image in slideshow
+Warm tone
+Warming filter
+Warps|nodes count:
+Watermark
+Watermark color, tag:\n$(WATERMARK_COLOR)
+Watermark dimension to scale
+Waveform
+Wavelets
+Wavelets auto
+Wavelets: chroma only
+Weight of the shadows over the whole tonal range
+Weights of highlights over the whole tonal range
+What exposure correction has actually been used
+When enabled, the vectorscope harmony overlay is kept in sync with\nthe harmony rule and anchor hue controls in the module.\nDisable to adjust the module without disturbing the vectorscope display, and vice-versa.
+Where in the histogram to meter for deflicking. E.g. 50% is median
+Where to place the exposure level for processed pics, EV below overexposure.
+Whether to shift exposure up or down (-1: reduce highlight, +1: reduce shadows)
+Which corrections have actually been done
+Which corrections to apply
+Which dimension to use for the size calculation
+Which filter to use for blurring
+White
+White balance
+White balance disabled for camera
+White border ratio
+White fulcrum
+White level
+White percentile
+White point
+White point adjustment
+White point correction
+White relative exposure
+Whitebalance-adaptive transform
+Whites
+Whole
+Width
+Width of fill-light area defined in zones
+Width of the diffusion around the central radius.\nHigh values diffuse on a large band of radii.\nLow values diffuse closer to the central radius.\nIf you plan on deblurring, \nthe radius should be around the width of your lens blur.
+Width of the linear domain in the middle of the curve,\nincrease to get more contrast and less desaturation at extreme luminances,\ndecrease otherwise. No desaturation happens in the latitude range.\nThis has no effect on mid-tones.
+Width of the linear domain in the middle of the curve.\nIncrease to get more contrast at the extreme luminances.\nThis has no effect on mid-tones.
+Width of the smooth transition around the protected center; wider values give a gentler, less abrupt protection falloff
+Width-to-height ratio
+Width/height ratio
+Workflow: beginner
+Workflow: display-referred
+Workflow: scene-referred
+Working profile
+Workspace
+Wrap in group
+Write sidecar files
+
+X offset
+Y offset
+Yellow
+Yellow enlarger filtration, Kodak CC units from neutral
+Yes
+You're using an old version of the algorithm.\nOnce enabled, you won't be able to\nreturn back to old algorithm.
+Zone system
+Zoom
+Zoom close-up
+Zoom in
+Zoom live view
+Zoom max
+Zoom min
+Zoom out
+
+Fallbacks
+Format
+Global
+Left
+Right
+Storage
+Thumbtable
+Views
+Print
+Start batch export
+Start export
+
+
+
+
+
+
+
+
+
+Add
+Addition
+Average
+Chromaticity
+Color
+Coloradjustment
+Darken
+Difference
+Divide
+Exclusion
+Geometric mean
+Hardlight
+Harmonic mean
+Hue
+Lighten
+Lightness
+Linearlight
+Multiply
+Normal
+Normal bounded
+Overlay
+Pinlight
+Screen
+Softlight
+Subtract
+Vividlight
+Normal
+Reverse
+Gray
+Gain
+Gamma
+Lift
+Offset
+Power
+Slope
+Loading `%s' ...
+Coarse
+Base
+Color
+Correct
+Deprecated
+Effect
+Effects
+Grading
+Tone
+Crop and scale input
+Display encoding
+Raw black/white point
+Rotate pixels
+Scale into final size
+Scale pixels
+Sharpen
+White balance
+Fill
+Export
+
+
+
+
+
+
+
+
+Active
+After edit
+All
+Always
+Analogous
+Analogous complementary
+Auto
+Bar
+Bicubic
+Bilinear
+Bottom
+Circle
+
+Columns
+Complementary
+Count
+Dark
+Default
+Display-referred (legacy)
+Dyad
+Export...
+False color
+Fit
+Gray
+Hidden
+Histogram
+Horizontal
+Import time
+Import...
+
+Lanczos2
+Lanczos3
+Large
+Left
+Line
+Linear
+List
+Logarithmic
+Max
+Mean
+Medium
+Min
+
+Monochromatic
+Multiple GPUs
+Narrow
+Never
+None
+Normal
+Off
+On import
+Only large entries
+Parade
+Pixels
+Right
+Scene-referred (AgX)
+Scene-referred (Filmic)
+Scene-referred (Sigmoid)
+Scene-referred (Spektrafilm)
+Sensitive
+Small
+Smooth
+Split
+Split complementary
+Square
+Tabs
+Tetrad
+Thumbnail
+Top center
+Top left
+Top right
+Triad
+
+Vectorscope
+Vertical
+Very fast GPU
+Waveform
+Filter
+Saturation
+
+Advanced
+Advanced curve parameters
+Advanced parameters
+After tone mapping
+Auto optimizers
+Balance
+Basic curve parameters
+Before tone mapping
+Black and white point
+Chemistry
+Cine
+Color of the film base
+Crop
+Curve
+Custom
+Destination/display
+Diffusion
+Diffusion spatiality
+Direction
+Dynamic range of the film
+Edge management
+Emulsion
+Exposure
+Filmic S curve
+Filter settings
+Filtration
+Format options
+Glare
+Global offset
+Global options
+Halation
+Highlight boost
+Highlights
+Highlights clipping
+Highlights gain
+Highlights white balance
+Highlights: gain / slope
+Image layout
+Input
+Input exposure range
+Linear chroma grading
+Live samples
+Logarithmic shaper
+Look
+Luminance ranges
+Mask preview settings
+Master
+Mid-tones: gamma / power
+Optimize automatically
+Output
+Page
+Perceptual brilliance grading
+Perceptual saturation grading
+Perspective
+Placement
+Position / form
+Power
+Preflash
+Preview single scale
+Print settings
+Printer
+Properties
+Retouch tools
+Scanner exposure settings
+Scatter
+Scene illuminant temp
+Shadows
+Shadows color cast
+Shadows lift
+Shadows: lift / offset
+Shapes
+Sharpness
+Speed (sharpen ↔ diffuse)
+Still
+Storage options
+Target
+Texture
+Threshold
+Virtual paper properties
+Virtual print emulation
+Wavelet decompose
+Group
+
+Black
+Blue
+Green
+Red
+
+Print
+As shot
+Camera reference
+From image area
+User modified

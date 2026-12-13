@@ -17,7 +17,7 @@ sharpen" and "show/hide deprecated modules": none of them is a preference of the
 darktableconfig.xml.in nor in the development manual's processing page); chromatic adaptation now follows "auto-apply
 pixel workflow defaults" (covered, P11e).
 
-Counts after the X8b recheck: **a** 42, **b** 5, **c** 75, **—** 12 (total 134). (X8: a 24, b 19, c 84, — 7.)
+Counts after the X8b recheck and LANG: **a** 43, **b** 5, **c** 75, **—** 11 (total 134). (X8: a 24, b 19, c 84, — 7.)
 
 Brief X8b rechecked every row with a stricter rule: a phone control counts as matching (**b**) only if it offers the same
 choices as desktop with the same default; an on/off switch for a list, a merged switch or a fixed behaviour does not.
@@ -28,7 +28,7 @@ row is in docs/experiments/X8b-preferences-recheck-REPORT.md.
 
 | Option | Key | Default | Decision | Phone setting / reason |
 |---|---|---|---|---|
-| interface language |  | system | **—** | X8b: not matched: desktop offers the system language and 37 translations, the phone the system language, English and Italian (P9m). darktable's tables for every language would add ~16 MB (5 MB compressed) and the app's own text exists in English and Italian only; open question in X8b report |
+| interface language |  | system | **a** | LANG: settings › look › language: the phone's language (default, as desktop's system default) and desktop's 37 translations plus English, desktop's names and order; darktable's own text from upstream's po files (schema/l10n, ~1 MB in the APK), the app's own text in English except Italian |
 | theme |  | darktable-elegant-grey | **—** | X8b: not matched: desktop offers 10 GTK themes (darktable, darktable-elegant-grey/-darker/-darkest, -high-contrast …), the phone skins × dark / mid grey / light / follow system. Matching them needs new darker and high-contrast variants: an owner decision; open question in X8b report |
 | condensed module controls |  | off | **c** | desktop CSS density; the phone's spacing comes from the skin tokens |
 | rounded module headers |  | off | **c** | desktop CSS; the skins draw the headers |

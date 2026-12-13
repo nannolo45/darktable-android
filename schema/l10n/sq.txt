@@ -1,0 +1,3025 @@
+# sq 83b5a50fd3dcb363
+ (fikur)
+
+
+ dhe 
+
+
+
+
+
+
+"korrigjimi" bën rregullimin automatik të ekspozimit,\nnë mënyrë që ndriçimi i inputit të rilevohet sipas objektivit.\n"matja" thjesht tregon si rilevohen ngjyrat e inputit kur\nkompensohet ekspozimi dhe mund të përcaktojë objektivin.
+"korrigjimi" kryen rregullim automatik të iluminantit,\nnë mënyrë që ndriçimi i inputit të rilevohet te outputi.\n"matja" tregon si rilevohen ngjyrat e inputit përmes\nCAT dhe mund të përdoret për të testuar outputin.
+
+
+
+
+
+'jo' ndikon në kontrastin global dhe lokal (e sigurt nëse shtoni vetëm kontrastin)\n'filtri drejtues' ndikon vetëm në kontrastin global dhe tenton të ruajë kontrastin lokal\n'filtri drejtues i mesatarizuar' është mesatarja gjeometrike e metodave 'jo' dhe 'filtri drejtues'\n'EIGF' (filtri drejtues me ekspozim të pavarur) është filtër drejtues, i cili rrafshon njësoj hijet dhe reflekset (ndryshe nga filtri drejtues, i cili rrafshon më pak reflekset)\n'EIGF mesatar' është mesatarja gjeometrike e metodave 'jo' dhe 'filtri drejtues me ekspozim të pavarur'
+
+
+
+
+
+
+
+
+
+zeroja e çaktivizon kuantizimin.\nvlerat e larta e posterizojnë maskën e luminancës për të krijuar\nzona të gjera të lëmuara kur përdorni sfumaturë të madhe
+diapazon dinamik 08 EV (gjenerik)
+09 EV (diskrete)
+
+10 EV (brendshme)
+diapazon dinamik 10 EV (gjenerik)
+
+1024 (shumë ngadalë)
+11 EV (jashtme pa shkëlqim)
+12 EV (jashtme)
+diapazon dinamik 12 EV (gjenerik)
+128 px (ngadalë)
+13 EV (jashtme me shkëlqim)
+14 EV (dritë e pasme)
+diapazon dinamik 14 EV (gjenerik)
+
+15 EV (perëndim)
+15:10 kartolinë e zezë
+15:10 kartolinë e bardhë
+
+diapazon dinamik 16 EV (gjenerik)
+
+output 16-bit
+
+
+
+anizotropia e rendit 1
+shpejtësia e rendit 1
+
+
+
+2048 (tmerrësisht ngadalë)
+256 px (ngadalë)
+
+anizotropia e rendit 2
+shpejtësia e rendit 2
+2x rafinoj + medianët
+
+
+
+
+anizotropia e rendit 3
+shpejtësia e rendit 3
+3x mesatare
+
+4 mënyra
+më katërsh në një fletë US Letter
+4096 px (tmerrësisht ngadalë)
+
+
+
+
+
+anizotropia e rendit 4
+shpejtësia e rendit 4
+
+
+512 px (shumë ngadalë)
+
+
+
+
+
+
+output 8-bit
+
+
+(lihet e pandryshuar)
+
+
+A (inkandeshente)
+
+
+si ACES 100-nit
+
+
+AMaZE (dyshe)
+
+Adobe RGB (kompatibël)
+
+
+B/Z me ngjyrë gri
+B/Z: film
+B/Z: me të kuqe
+B/Z: me tone lëkure
+B1 (Blu 2733 K)
+B2 (Blu 2998 K)
+B3 (Blu 4103 K)
+B4 (Blu 5109 K)
+B5 (Blu 6598 K)
+BH1 (Blu-Kuqe hibride 2851 K)
+BRG (për testim)
+metoda e dematricimit për sensorët Bayer. PPG dhe RCD janë të shpejta, AMaZE dhe LMMSE të ngadalta.\nLMMSE funksionon më mirë me imazhet me ISO të larta.\nVNG4 vlen në rastet e rralla kur duhen shmangur motivet në formë rrjete.\ndematricuesit dysh e rritin kohën e procesimit duke ndërthurur një variant VNG në fazën e dytë.
+metodat e dematricimit për sensorët Bayer4.
+
+
+
+
+
+
+
+
+
+
+
+D (dritë ditore)
+D min. e komponentit blu
+D min. e komponentit gjelbër
+D min. e komponentit kuqe
+mënyra DCP
+
+
+
+
+
+
+
+
+E (ekuienergjike)
+
+të dhënat EXIF
+F (fluoreshente)
+burimi F
+F1 (Dritë ditore 6430 K) – CRI e mesme
+F10 (RGB e përmirësuar 5000 K) – CRI e ulët
+F11 (RGB e përmirësuar 4000 K) – CRI e ulët
+F12 (RGB e përmirësuar 3000 K) – CRI e ulët
+F2 (Bardhë e ftohtë 4230 K) – CRI e mesme
+F3 (Bardhë 3450 K) – CRI e mesme
+F4 (Bardhë e ngrohtë 2940 K) – CRI e mesme
+F5 (Dritë ditore 6350 K) – CRI e mesme
+F6 (Bardhë e thjeshtë 4150 K) – CRI e mesme
+F7 (D65 e simuluar 6500 K) – CRI e lartë
+F8 (D50 e simuluar 5000 K) – CRI e lartë
+F9 (Bardhë e ftohtë deluks 4150 K) – CRI e lartë
+B/Z Floyd-Steinberg 1-bit
+
+
+
+Floyd-Steinberg 2-bit gri
+
+Floyd-Steinberg 4-bit gri
+Floyd-Steinberg 6-bit gri
+
+
+imitim i Fuji Astia
+imitim i Fuji Classic Chrome
+imitim i Fuji Monochrome
+imitim i Fuji Provia
+imitim i Fuji Velvia
+
+segmentet e skedarit gjurmues GPX
+
+rilevoj tonet lokalisht si HDR
+
+RGB HLG P3
+RGB HLG Rec2020
+
+parametër bazë HSL
+HSL ndriçimi
+
+HSV vlera / RGB maks
+
+
+
+
+
+
+si Kodachrome 64
+si Kodak Portra 400
+
+
+L diferenca në dallimin e cepave (sigma e intervalit të filtrit bilateral)
+
+
+LED (dritë LED)
+burimi LED
+
+LMMSE e rafinuar
+hapat e rafinimit LMMSE. hapat medianë e mesatarizojnë outputin,\nrafinimi kryen disa përllogaritje shtesë për kanalet kuqe dhe blu
+
+nuk përcaktohet dosja bazë për LUT
+
+Lab, kanalet e pavarura
+Lab, kanalet e lidhura
+
+databaza Lensfun
+Letër
+Markesteijn 1-fazë
+Markesteijn 3-fazor
+Markesteijn 3-fazor (dysh)
+Monokromatik
+metoda e shpejtë OpenCL
+profili i skedulimit OpenCL
+
+
+RGB PQ P3
+RGB PQ Rec2020
+
+Plankian (trup i zi)
+
+
+RCD (dysh)
+
+RGB mesatare
+RGB norma euklidiane
+RGB norma euklidiane (e trashëguar)
+RGB mes gjeometrike
+paradë RGB
+RGB norma e fuqisë
+në raport RGB
+RGB shuma
+RGB, kanalet e pavarura
+RGB, kanalet e lidhura
+
+
+
+RGB Rec709
+
+
+TCA & vinetën
+TCA blu
+mbishkruaj TCA
+TCA kuqe
+
+PAKRYER: faqet
+sy peshku Thoby
+
+
+
+V1 (Manushaqe 2724 K)
+V2 (Manushaqe 4070 K)
+
+
+BB
+
+metoda e dematricimit për sensorët X-Trans. Markesteijn 3-fazor dhe kroma frekuenciale janë të ngadalta.\ndematricuesit dysh e rritin kohën e procesimit duke ndërthurur një variant VNG në fazën e dytë.
+
+XYZ, kanalet e lidhura
+Xrite ColorChecker 24 para vitit 2014
+Xrite/Calibrite ColorChecker 24 pas vitit 2014
+
+
+_anuloj
+_mbishkruaj
+_anashkaloj
+
+një vlerë e ngjashme ekziston që më parë!
+abshisa: input, ordinata: output. punon në kanalet RGB
+
+kolorimetria absolute
+pranoj
+pranoni profilin e kalkuluar dhe vendoseni në modul
+kontot
+marr si burim
+marr si synim
+veprimi
+veprimet
+veprimet për përzgjedhjen
+aktivizoni instrumentin sfumues
+aktivizoni instrumentin klonues
+aktivizoni zhvendosjen e ngjyrave në kanalet blu dhe kuqe
+aktivizoni instrumentin dritësues
+aktivizoni penelin korrektues
+
+modulet aktive
+përshtateni procesin e imtësimit sipas\nkoeficienteve të bardhësisë.\nimtësimi kryhet më mirë kur aktivizohet\nnë instancën e parë.\nduhet çaktivizuar nëse bashkimi i ngjyrave\nështë përdorur në instanca të mëparshme.
+adaptimi
+
+
+shtoni penelin
+shtoni rrethin
+shtoni elipsin
+shtoni gradientin
+
+shtoj modulin
+shtoni modulin te grupi
+shtoj imazhe të tjera
+shtimi i zhurmës në reflekse
+shtoni zhurmë për të bashkuar vizualisht zonat e rindërtuara\nme pjesën tjetër të imazhit të zhurmshëm. me dobi për ISO të larta.
+shtoni ose hiqni brilancën në sasi absolute
+shtoni ose hiqni saturimin në sasi absolute
+shtoni trajektoren
+
+shtoj kampionin
+parandaloni striaturën duke shtuar një sasi zhurme
+shtoni zhurmë statistike në reflekset e rindërtuara.\nkështu evitoni rrafshimin e tepruar të reflekseve\nkur imazhi është i zhurmshëm përgjithësisht dhe\nbashkohet më mirë me pjesën tjetër të imazhit.
+shtoj në librari…
+shtoj veglën
+rregulloni raportin përmasor të imazhit sipas shëmbëllimit horizontal dhe vertikal
+rregulloni parametrat automatikë
+
+
+
+
+rregulloni raportin përmasor të pikselëve
+rregulloni nivelet e parashikimit
+rregulloni saturimin e reflekseve
+rregulloni saturimin e hijeve
+
+rregullon lakueshmërinë e cepave nga 0=rreth i përsosur\nnë 1=plotësisht i drejtë
+rregulloni ngjyrën e synuar Lab në kanalin 'L'\nvlerat e ulëta e errësojnë ngjyrën e synuar, ndërsa të lartat e ndriçojnë
+rregulloni ngjyrën e synuar Lab në kanalin 'a'\nvlerat e ulëta e zhvendosin ngjyrën e synuar drejt të gjelbrave, ndërsa të lartat drejt të kuqërremeve
+rregulloni ngjyrën e synuar Lab në kanalin 'b'\nvlerat e ulëta e zhvendosin ngjyrën e synuar drejt bluve, ndërsa të lartat drejt të verdhave
+rregulloni saturimin e ngjyrave të synuara\nrregulloni njëkohësisht kanalet 'a' dhe 'b' në hapësirën e ngjyrave Lab\nvlerat e ulëta e ulin saturimin, ndërsa vlerat e larta e rritin atë
+rregulloni nivelin e të zezës për të rifituar vlerat negative RGB.\nnuk duhet përdorur asnjëherë për të shtuar dendësinë e të zezave!\nnëse vendoset gabim, ngjyrat thuajse të zeza do të dalin nga spektri\nduke i shtyrë vlerat RGB në territor negativ
+rregulloni nivelin e të zezës për të rifituar vlerat negative RGB.\nnuk duhet përdorur asnjëherë për të shtuar dendësinë e të zezave!\nnëse vendoset gabim, ngjyrat thuajse të zeza do të dalin nga spektri\nduke i shtyrë vlerat RGB në territor negativ.
+rregulloni ngjyrën dhe variacionin e bazës transparente të filmit.\nvlera varet nga materiali i filmit,\nnga avujt kimikë që lëshohen gjatë zhvillimit të filmit dhe\nnga balancimi i bardhësisë së skanerit.
+
+korrigjoni ekspozimin
+
+përshtateni sipas një toni neutral
+përshtateni sipas lumës mesatare të subjektit
+përshtateni sipas luminancës mesatare të subjektit në imazh.\nvlera që vendosni këtu do të rilevohet në 18.45%.\nulni vlerën për rritur shkëlqimin e përgjithshëm.
+përshtateni sipas luminancës mesatare të subjektit.\nduhet rreth 18%, përveçse në situatat me ndriçim të pasëm.
+përshtateni sipas qendrës së qartë të imazhit
+rregulloni vlerat e shkurtuara për të llogaritur ekspozimin automatik
+rregulloni shkëlqimin e ngjyrave. funksionon edhe për fshirjen
+gama do të rregullohet automatikisht për të siguruar\nqë lakorja të ruajë formën 'S' (nëse kontrasti mjafton),\nndaj pjesa e gishtit dhe shpatullës mbeten funksionale.
+avancuar
+opsionet e avancuara
+albumi
+algoritme:
+radhit imazhet në rrjetë
+radhitja
+të gjitha
+gjithë kanalet RGB
+gjithë modulet e mundshme
+të gjitha në fund
+pa të refuzuarat
+gjithë të drejtat e rezervuara
+të gjitha në krye
+zmadhimi i shëmbëllimit
+e ndryshuar
+sasia
+sasia e kanalit blu në output
+sasia e kanalit gjelbër në output
+sasia e brymës që duhet reduktuar
+sa do të devijojnë tonet e mesme prej modelit në letrën fotografike. sa më i madh devijimi, aq më dukshëm shuhen kokrrizat në hije dhe reflekse
+sasia e zhurmës që shtohet në fund
+sasia e kanalit kuqe në output
+shtrirja e korrigjimit optik në vinetë
+sa duhet lakuar lëvizja kundrejt\norientimit të përgjithshëm
+analoge
+plotësuese analoge
+analizoni shpërndarjen e nuancave të imazhit dhe sugjeroni rregullën e harmonisë,\ndhe nuancën parësore, që është më e ngjashme me paletën ekzistuese të ngjyrave.\n\nçdo kombinim rregulle dhe parësie do të vlerësohet sipas peshës së kromës në\nhistogramin e imazhit të parashikuar, pastaj do të përzgjidhet kombinimi që ka\nenergjinë kromatike më të madhe — d.m.th. që ka më pak nevojë për korrigjime.\n\nsi rezultat do të zëvendësohen rregullat dhe nuancat parësore aktuale. forca\ne tërheqjes kontrollon lëvizjen e ngjyrave nga jashtë drejt paletës së dalluar.
+analizoni si imazh burimor
+analizoni imazhin si synim
+nuanca parësore
+dhe
+këndi
+çdo kanal RGB
+diafragma
+bashkëlidh
+bashkëlidh historikun
+hapësira e ngjyrave të aplikacionit
+aplikoj
+aplikoj skedarin gjurmues GPX…
+
+kryeni vetekspozimin në bazë të zonës së përcaktuar nga përdoruesi\nzona vizatohet me klikim dhe tërheqje mausi\nanulohet me klikim djathtas
+aplikoni ekspozimin automatik në bazë të imazhit
+aplikoj nivelet automatike
+aplikoni nivelet automatike në bazë të zonës së përcaktuar\nzona vizatohet me klikim dhe tërheqje mausi\nanulohet me klikim djathtas
+aplikoj datën/orën
+aplikoj gjeovendndodhjen
+korrigjoni zhvendosjen e objektivit në një drejtim
+aplikoj metadatat
+aplikoj ofsetin
+aplikoj ofsetin dhe gjeovendndodhjen
+përafroni të dhënat e humbura në rajonet ku fotozitet janë shkurtuar plotësisht. efekti varet nga madhësia e segmentit dhe gradientët e bordurës.\nzgjidhni mënyrën me segmente sipas madhësisë ose mënyrën gjenerike, e cila provon të gjejë parametrat më të mirë për çdo segment.\nzonat e vogla nënkuptojnë zonat me diametër më pak se 25 pikselë, të mëdhatë janë më shumë se 100.\nmënyrat e sheshta nuk i marrin parasysh strukturat e pashkurtuara (si linjat e elektrotransmetimit) për të evituar shfaqjen e gradientëve.
+temperatura korrelative e përafërt e ngjyrave.\niluminanti mund të modelohet me spektrin e një drite ditore,\nqë temperatura të jetë e duhura dhe me dobi për iluminantin D.
+rilevimi i ngjyrave në zonë
+rilevimi i ekspozimit në zonë
+mënyra e zonës
+siç është fotografuar
+siç është fotografuar në kamerë
+pyes para fshirjes së etiketës
+pyes para eksportimit me metodën e mbishkrimit
+pyes para heqjes së imazheve nga libraria
+
+përmasat
+raporti
+raporti përmasor
+orientimi i imazhit me bordurën
+zbutja e zhurmës së astrofotove
+bashkëngjit
+fashitni pastërtinë e blusë themelore
+fashitni pastërtinë e të gjelbrës themelore
+fashitni pastërtinë e të kuqes themelore
+cianotip i vërtetë
+platinotip i vërtetë
+sepie e vërtetë
+
+
+vetërregulloj fortësinë
+vetaplikoj
+vetaplikoj në imazhet e ngjashme
+nivelet automatike
+
+rajon automatik
+vetëshëmbëllej
+vetëkalibrimi i niveleve
+vetërregulloj ekspozimin mesatar
+vetërregulloj kontrastin
+vetaplikoj procesin standard të punës
+vetërrëshqas te imazhi i përzgjedhur
+autodalloj
+automatike
+vetëkorrigjimi i aberracioneve kromatike\nvetëm për imazhet bruto Bayer me 3 kanale ngjyrash
+prerja automatike
+raporti automatik
+shëmbëllej automatikisht me përmasat e imazhit
+shëmbëlleni automatikisht nisur nga përmasat e imazhit sipas të dhënave Lensfun
+analizoni automatikisht strukturën e vijës në imazh\ncepat përmirësohen më shumë me ctrl+klikim\ndetajet përmirësohen më shumë me shift+klikim\ntë dyja metodat ndërthuren me ctrl+shift+klikim
+korrigjoni automatikisht deformimin horizontal të perspektivës\nvetëm rrotullimin me ctrl+klikim\nvetëm zhvendosjen e objektivit me shift+klikim
+korrigjoni automatikisht deformimet horizontale dhe vertikale të perspektivës, rrotullimin, zhvendosjen e objektivit dhe gërshërimin\nvetëm rrotullimin me ctrl+klikim\nvetëm zhvendosjen e objektivit me shift+klikim\nvetëm rrotullimin dhe zhvendosjen e objektivit me ctrl+shift+klikim
+korrigjoni automatikisht deformimin vertikal të perspektivës\nvetëm rrotullimin me ctrl+klikim\nvetëm zhvendosjen e objektivit me shift+klikim
+me prerjen automatike shmangni cepat e zinj
+hiqni automatikisht devijimin e ekspozimit në kamerë\nnevojitet kur imazhi është ekspozuar në të djathtë.
+
+vjeshtë
+RGB mesatare
+delta E mesatare
+EIGF i mesatarizuar
+filtër drejtues i mesatarizuar
+evitoj zhvendosjen e ngjyrave
+
+
+punët në sfond
+balanca
+zgjidhni mes ngjyrave të rrafshëta\ndhe origjinale.\nvlerat e larta mund të shkaktojnë\ndritësim të tepruar.
+
+bazë
+lakorja bazë
+
+ngjyrat bazë
+kryesore
+ndërhyrjet kryesore
+miksoj thjesht kanalet
+fuqia kryesore
+bazë
+devijimi
+korrigjimi i devijimit
+
+filtër bilateral
+rrjetë bilaterale
+thellësia e bitëve
+zezë
+bardhë e zi
+film bardhë e zi
+niveli i të zezës
+niveli 0 i të zezës
+niveli 1 i të zezës
+niveli 2 i të zezës
+niveli 3 i të zezës
+korrigjimi i të zezës
+fraksioni i të zezës
+kompensimi i pikës së zezë
+
+
+ekspozimi relativ i të zezës
+të zezat
+bardhezi me ngjyra
+bashkoj
+
+mënyra e bashkimit
+si blender
+rrezatimi
+rrezatimi ↔ rindërtimi
+blu
+ndreqje e ndriçimit me LED blu
+ndreqje e ndriçimit me LED blu (fort)
+fashitja e blusë
+koeficienti i kanalit blu
+nuanca e blusë
+pastërtia e blusë themelore
+pastërtia e blusë
+amplifikimi i blusë së pastër
+kundërrotullimi i blusë
+rrotullimi i blusë
+zhvendosja e blusë
+kontrasti i blu-verdhës
+ofseti i blu-verdhës
+bluja e hijeve
+sfumoj
+rrezja e sfumimit
+lloji i sfumimit
+rrezja e sfumimit
+sfumimi
+sfumoj|objektiv|lëvizje
+qartë
+amplifikoj
+koeficienti i amplifikimit
+
+
+bordura
+ngjyra e bordurës
+bordura
+bordurat|zmadhimi i kanavacës|zgjeroj kanavacën
+të dyja
+poshtë
+anësorja e poshtme
+brezi i poshtëm i instrumenteve
+shkëlqej
+
+vetëm shkëlqej
+shkëlqimi
+rregulloni shkëlqimin
+shkëlqimi i filtrit me frekuencë të ulët
+brilanca
+
+
+
+buton
+butonët
+
+kalibroj
+kalibrimi me skakierën e ngjyrave
+kamera
+modeli i kamerës
+referenca e kamerës
+stilet e kamerës
+ora lokale e kamerës
+nuk mund të krijojë stilin nga imazhi i paprekur
+anuloj
+kandidimi
+si Canon EOS
+alternativ si Canon EOS
+data e shkrepjes
+detajet e shkrepjes
+shkrep imazhet
+butonët e qartësimit të shkrepjes
+
+qartësimi i shkrepjes rikuperon detajet që humbasin prej sfumimit\nnga kamera si pasojë e difraksionit, filtrit me efekt antialias\nose burime të tjera të sfumimit të tipit gausian
+koha e shkrepjes
+kategoria
+censurimi
+qendër
+
+qendërsoj në imazhin e përzgjedhur
+pesha e pikselit qendror
+rrezja qendrore
+polinom qendërsynues
+ndryshoni shkëlqimin prej nuancës
+ndryshoni saturimin e ngjyrave
+ndryshoni aureolat këndore me çdo përmasë\nprek vetëm rezultatet në fushat luma dhe kroma
+përdorni lakore akute ose më të butë për nuancën
+ndryshoni nuancën prej nuancës
+ndryshoni precizionin e shkarësit me shkurtoren e tastierës
+ndryshoni ndriçimin
+
+ndryshoni saturimin prej nuancës
+ndryshoni metodën nëse shihni oshilacione ose kulmime në lakore\n- polinomi kubik jep lakore më të harkuara, por krijon oshilacione kur nyjat janë shumë afër\n- qendërsynuesi i eviton majat dhe oshilacionet e nyjave afër, por është më pak i harkuar\n- monotoniku është më i mirë për saktësinë e funksioneve analitike (log, gamma, exp)
+përdoreni metodën nëse përmbysen vlerat e kontrastit ose zbehen ngjyrat e zeza
+gjurma kohore e ndryshimit
+ndryshon kontrastin lokal
+ndryshon kontrastin lokal të reflekseve
+ndryshon kontrastin lokal të hijeve
+kanali
+koeficientet e kanaleve
+mikseri i kanaleve
+mikseri i kanaleve|balancimi i bardhësisë|monokromatik
+
+kanali përdoret si referencë për\nkorrigjimin e kanaleve të tjera.\npërdorni kanalin më të qartë\nnëse të tjerët janë të sfumuar.\nprovoni ta ndryshoni kanalin\nnëse vëreni artefakte.
+diagrami
+
+kontrolloj outputin e delta E
+ngjyra 1 e skakierës
+ngjyra 2 e skakierës
+përmasat e skakierës
+kafe çokollatë
+zgjidhni efektin më të butë ose më të fortë
+zgjidhni mes kanaleve të lidhura dhe të pavarura
+si do të kryhet shëmbëllimi i shtresës\n• imazh: shtresa përshtatet sipas imazhit në tërësi\n• bordurë të madhe: bordura e madhe e shtresës përshtatet me bordurën e madhe të imazhit\n• bordurë të vogël: bordura e madhe e shtresës përshtatet me bordurën e vogël të imazhit\n• gjatësi: gjatësia e shtresës përshtatet me gjatësinë e imazhit\n• opsionet e avancuara: dimensionet e shtresës dhe imazhit zgjidhen në mënyrë të pavarur
+si do të kryhet shëmbëllimi i filigranit\n• imazh: filigrani përshtatet sipas gjithë imazhit\n• bordurë të madhe: bordura e madhe e filigranit përshtatet me bordurën e madhe të imazhit\n• bordurë të vogël: bordura e madhe e filigranit përshtatet me bordurën e vogël të imazhit\n• gjatësi: gjatësia e filigranit përshtatet me gjatësinë e imazhit\n• opsionet e avancuara: dimensionet e filigranit dhe imazhit zgjidhen në mënyrë të pavarur
+zgjidhni hapësirën uniforme të ngjyrave për kalkulimin e saturimit
+caktoni kriterin e përzgjedhjes, në grafik do të jetë abshisa
+zgjidhni cilat ngjyra duhen trajtuar me më shumë kujdes.\nngjyrat neutrale kanë delta E mesatare më të ulët, por delta E maksimale të lartë\nngjyrat e ngopura kanë delta E maksimale më të ulët, por delta E mesatare të lartë\nasnjë merret si pikë kompromisi mes të dyjave\ntë tjerat janë funksione të veçanta për të mbrojtur nuanca të caktuara
+zgjidhni kurbaturën e dëshiruar për lakoren filmike te reflekset.\ne forta përdor kurbaturë të madhe, që i komprimon shumë tonet.\ne buta përdor kurbaturë të vogël, që i komprimon më pak tonet.
+zgjidhni kurbaturën e dëshiruar për lakoren filmike te hijet.\ne forta përdor kurbaturë të madhe, që i komprimon shumë tonet.\ne buta përdor kurbaturë të vogël, që i komprimon më pak tonet.
+zgjidhni mënyrën si duhet adaptuar iluminanti dhe\nhapësirën e ngjyrave me të cilën do të punojë moduli:\n• Bradford linear (1985) është në harmoni me standardin ICC v4.\n• CAT16 (2016) është më i provuar dhe i saktë.\n• Bradford jolinear (1985) është si Bradfordi origjinal,\njep rezultate më të mira sesa varianti linear, por ka të papritura.\n• XYZ është shëmbëllimi në hapësirën XYZ. përgjithësisht nuk rekomandohet.\n• asnjë çaktivizon çdolloj adaptimi dhe punon me proceset e linjës RGB.
+
+zgjidhni shpërndarjen statistikore të zhurmës\nqë modeli i zhurmës të përputhet me atë të sensorit.
+zgjidhni markën dhe llojin e diagramit
+zgjidhni parametrin e balancimit të bardhësisë
+kroma
+kroma e eksponentit të ngjyrave në tonet e mesme
+kroma e geinit të ngjyrave në reflekse
+kroma e geinit të ngjyrave në hije
+kroma e ofsetit global të ngjyrave
+nënkampionimi i kromës
+aberracionet kromatike
+transformimi i adaptimit kromatik
+
+
+kthjelloj
+pastrimi
+pastroj
+pastroni elementin
+pastroj strukturën
+pastroj tekstin
+ndryshoni ngjyrat e shkarësve
+struktura ndërrohet me klikim
+shkurtoj
+shkurtoj reflekset
+shkurtoj vlerat negative RGB nga spektri i ngjyrave
+parashikimi i parametrave të shkurtuar
+pragu i shkurtimit
+klonoj
+me re
+
+ashpër
+
+ashpërsia
+opsionet me palosje
+filtri i koleksioneve
+koleksionet
+ngjyra
+amplifikoj artefaktet e ngjyrave
+vlerësimi i ngjyrave
+këndi i dytë për vlerësimin e ngjyrave
+balancimi i ngjyrave
+balancimi i ngjyrave RGB
+kalibrimi i ngjyrave
+arna e skakierës së ngjyrave
+kontrasti i ngjyrave
+amplifikoj kontrastin e ngjyrave
+ngjyra e shkarësve
+korrigjimi i ngjyrave
+amplifikoj detajet e ngjyrave
+dominanca e ngjyrave
+niveluesi i ngjyrave
+film me ngjyra
+ngjyrat harmonike
+harmonizuesi i ngjyrave
+etiketa me ngjyrë
+tabela referuese për ngjyrat
+rilevimi i ngjyrave
+mënyra e ngjyrimit
+ngjyra e materialit filmik
+përzgjedhësi i ngjyrave
+rregullimi i ngjyrave themelore
+procesimi i ngjyrave
+rindërtimi i ngjyrave
+interpretimi i ngjyrave që përdoren nga algoritmi.\nRGB mban ndaras kanalet RGB,\nndërsa Y0U0V0 ndërthur kanalet në mënyrë që\nzhurma e kromës dhe lumës të zbutet ndaras.
+saturimi i ngjyrave
+saturimi i ngjyrave të filtrit me frekuencë të ulët
+skema e ngjyrave
+shkenca e ngjyrave
+rrafshimi i ngjyrave
+hapësira e ngjyrave
+hapësira e ngjyrave themelore që përdoret për rregullimet e mëposhtme.\n'profili i eksportit' është përcaktuar në 'profilin kolorimetrik output'
+temperatura e ngjyrave (në Kelvin)
+nuanca e ngjyrave të imazhit, nga e kuqërremja (vlera < 1) te e gjelbra (vlera > 1)
+transferimi i ngjyrave
+ngjyrimi zonal
+ngjyrimi zonal|HSL
+metoda e etalonimit të ngjyrave
+vlerësimi_i_ngjyrave
+ngjyrimi
+ngjyrimi
+etiketat me ngjyrë
+ngjyrat
+hapësira e ngjyrave
+kombinimi
+ndërthurni segmentet e afërta që janë shkurtuar me operacione morfologjike.\nkështu shpesh ngjyrat në segmentet e vogla rindërtohen më mirë në sfond të errët.
+kombinimi i maskave
+krahasori
+kompensoj devijimin e ekspozimit
+kompensoj ruajtjen e reflekseve
+kompensoj grinë e mesme
+kompensoj pikën e zezë në profilin output ICC
+plotësuese
+ktheni pastërtinë, zhbëni gjithë rrotullimet dhe fshihni\nbutonët e mëposhtëm. kthehuni në gjendjen e mëparshme.
+kompozimi
+kompozimi|shpalos|zgjeroj
+komprimimi
+komprimoj historikun
+komprimoj historikun e zhvillimit
+komprimoni efektin për reflekset/hijet dhe\nruani tonet e mesme
+komprimoni efektin për hijet/reflekset dhe\nruani tonet e mesme
+komprimimi
+niveli i komprimimit
+komprimimi i lakores së aplikuar\nme këtë nënkuptohet diapazoni i mundshëm dinamik i inputit
+kalkuloni outputin duke marrë parasysh miksimin e kanaleve.\nkur çaktivizohet merret vetëm CAT.
+kalkuloj variancën
+EC e kalkuluar: 
+konkaviteti
+kufizoni vlerat Lab në hapësirën e ngjyrave RGB
+bordurë konstante
+kontrasti
+
+kontrasti - i lartë (gama 2.2)
+kontrasti - i lartë (linear)
+kontrasti - mes (gama 2.2)
+kontrasti - mes (linear)
+rregulloni kontrastin
+kontrasti dhe qartësia
+amplifikimi i kontrastit
+kontrasti shkëlqimi saturimi
+komprimimi i kontrastit
+niveluesi i kontrastit
+pikëmbështetja e kontrastit
+pikëmbështetja e kontrastit gri
+kontrasti në reflekse
+kontrasti në reflekse,\nvlerat e larta sigurojnë një pjerrësi gati konstante,\npor mund të shkaktojnë rënie të papritur në të bardhë
+kontrasti në hije
+kontrasti në hije,\nvlerat e larta sigurojnë një pjerrësi gati konstante,\npor mund të shkaktojnë rënie të papritur në të zezë
+kontrasti i filtrit
+
+ndjeshmëria e kontrastit
+pragu i kontrastit për dematricimin dysh.\nvendoset 0.0 për materialet me frekuencë të lartë,\nvendoset 1.0 për materialet e sheshta
+e kontrastuar
+
+kontrolloni ngjyrën e synuar të arnave\nrelative - ngjyra e synuar varet nga ngjyra origjinale e arnës\nabsolute - ngjyra e synuar është vlerë absolute në Lab
+
+shtrirja këndore e tërheqjes së çdo nyje harmonike.\n\ntërheqja është gausiane — më e fortë në qendër të nyjës dhe vjen duke u zbutur\nnëpër anë. devijimi standard i zonës gausiane zgjerohet në mënyrë lineare.\n\nngushtë (< 1): tërhiqen vetëm nuancat shumë afër nyjës — selektive, precize.\nnevojitet kur ngjyrat janë gati harmonike dhe për një korrigjim të lehtë.\nstandarde (1): ndikimi i çdo nyje i afrohet zeros në pikën midis nyjave fqinje\n— ndarje e qartë me kalime të buta.\ngjerë (> 1): mbivendosen zonat e tërheqjes — lëvizje e gjerë, globale e nuancave.\nnevojitet kur imazhet janë shumë joharmonike ose për një stil më pikturor.
+intensiteti i harkimit që zbatohet në fushën e korrigjimit.\n\n0: harkimi joaktiv (rekomandohet) — kalimet kryhen me interpolim të butë\nnë hapësirën e nuancave, duke ruajtur në maksimum detajet e imazhit.\nvlerat e ulëta (0.1–0.5): mesatarizimi i lehtë hapësinor ul zhurmën e ngjyrave në hije.\nvlerat e larta (> 1.0): bashkimi i gjerë hapësinor jep një pamje të zbutur, pikturore,\npor sfumimi i ngjyrave në cepat e imazhit shkakton ndarje të dukshme.
+kontrollon mënyrën si vetëvendosen parametrat.\nrriteni nëse hijet nuk janë të imëta sa duhet\nose nëse ka mbetur zhurma e kromës.\nkjo mund të ndodhë te fotot e nënekspozuara.
+filtër i ftohtë
+kopjoj
+kopjoj dhe importoj nga kamera
+kopjoj dhe importoj…
+kopjoj historikun
+kopjoj pjesët e historikut
+kopjoj në kompjuter
+kopjoj metadatat
+kopjoj…
+amplifikimi i cepave
+korrigjoj
+korrigjoni dominantin e ngjyrave në hije.\nuleni nëse hijet janë tepër vjollcë.\nrriteni nëse hijet janë tepër të gjelbra.
+korrigjoni ose aplikoni deformimet
+korrigjoni reflekset
+korrigjoni hijet
+korrigjoni dominantin e ngjyrave në hije\nqë të zezat të jenë vërtet akromatike.\nnëse e vendosni para iluminantit të reflekseve,\ndo e keni më të lehtë balancimin e bardhësisë.
+korrigjoni ngjyrën e iluminantit që të bardhat\ntë jenë vërtet akromatike. nëse e vendosni pas\ndominantit të ngjyrave në hije, do e keni më\ntë lehtë balancimin global të bardhësisë.
+korrigjoni dendësinë e të zezës pas inversionit,\npër të ndrequr kontrastin global duke evituar shkurtimin e hijeve.
+korrigjoni ekspozimin e skanerit për gjithë kanalet RGB,\npara inversionit, që të zezat të mos shkurtohen apo veniten.
+korrigjoni ekspozimin e printimit pas inversionit,\npër të ndrequr kontrastin global duke evituar shkurtimin e hijeve.
+korrigjoj
+metoda e korrigjimit
+mënyra e korrigjimit
+modeli i korrigjimit.\nmund të duhet kur keni\ninstanca me imazhe\nshumë të dëmtuara.\nerrësimi e korrigjon mirë\naberracionin kromatik blu.
+korrigjimet
+korrigjimet e kryera: 
+numri
+krijoj
+krijoj HDR
+krijoj skedarët XMP
+krijoni një lakore mbi bazën e zonës nga imazhi\nlakorja e sheshtë krijohet me tërheqjen e mausit\nlakorja pozitive krijohet me ctrl+tërheqje\nlakorja negative krijohet me shift+tërheqje
+krijoni lakoren
+krijoj dublikatën
+krijoni stilin e ri
+krijoj stilin nga historiku
+krijoj skedar me emër unik
+krijoj…
+krijuesi
+prerja
+formati dhe rrotullimi
+pres poshtë
+koeficienti prerës
+koeficienti prerës i sensorit të kamerës, vlera standarde vendoset nga të dhënat e mundshme EXIF, shpesh duhet vendosur manualisht
+pres majtas
+pres djathtas
+pres lart
+polinom kubik
+shtresat e seleksionimit
+aktual
+aktuale:
+kurbatura
+lakorja
+nyjat e lakores për kanalin b
+nyjat e lakores për kanalin g
+nyjat e lakores për kanalin r
+harkimi i lakores
+gama e lakores y
+
+personalizoj
+pozicioni horizontal i personalizuar
+nuanca e nyjës së personalizuar
+renditje e personalizuar
+pozicioni vertikal i personalizuar
+personalizoj…
+prisni format nga shëmbëllimi aktual
+cian
+ndërroni ngjyrat harmonike
+qarkulloj grupet e moduleve
+qarkulloj modulet
+ndërroni ngjyrat e mbishtresave
+qarkulloni llojet e vektorskopit
+
+dobësimi
+dobësimi i retinaturës rastësore
+errësoj
+reflekset e errëta
+errësoj
+vetëm errësoj
+errësoni ose ndriçoni aksin (fuqinë lineare output)
+dhoma e errët
+
+
+
+data
+data/ora
+ofseti i datës/orës
+data/ora
+ditë për natë
+ditë për muzg
+fushëpamje dite
+dritë ditore
+vendosni strategjinë kryesore të rindërtimit,\nrrezatimi i reflekseve, siç veprohet me filmat,\napo tentativa për rikuperimin e detajeve të qarta.\n0% mikson barabar të dyja.\nrriteni nëse doni më shumë detaje.\nuleni nëse doni më shumë sfumim.
+vendosni strategjinë kryesore të rindërtimit,\npikturimi i një gradienti rrafshues ngjyrash\napo tentativa për rikuperimin e detajeve të teksturës.\n0% mikson barabar të dyja.\nrriteni nëse nuk ka shkurtime në të paktën njërin kanal RGB.\nuleni nëse shumë zona kanë shkurtime në gjithë kanalet RGB.
+vendosni strategjinë kryesore të rindërtimit,\nrikuperimi i reflekseve monokromatike\napo tentativa për rikuperimin e reflekseve plot ngjyra.\n0% mikson barabar të dyja.\nrriteni nëse doni më shumë ngjyrim.\nuleni nëse vini re reflekse të kuqërreme ose jashtë spektrit.
+shpejtësia e dekodimit
+ul fortësinë e penelit
+ul tejdukshmërinë e penelit
+ul përmasat e penelit
+ulni ose ngrini kontrastin dhe shkëlqimin
+ulni ose ngrini saturimin
+hijet e thella
+thelloni ose zbutni hijet
+standard
+përcaktoni ndjeshmërinë e dëmeve që ka varianca te cepat.\nrriteni që difuzioni të mos aplikohet në shumë cepa,\nnëse shfaqen efekte skajore ose aureola.
+përcaktoni pragun e variancës midis amplifikimit të cepave dhe dëmeve.\nuleni nëse doni të amplifikoni pikselët në sipërfaqet e rrafshëta.\nrriteni nëse shihni zhurmë në sipërfaqet e lëmuara ose\nnëse zonat e errëta duken tejet të qarta krahasuar me zonat e çelëta.
+përcaktoni se çfarë janë tonet e mesme. uleni për një komprimim më të mirë të diapazonit dinamik (redukton kontrastin e hijeve dhe reflekseve), rriteni për një kontrast më të fortë lokal
+shfryj
+shfryj me parashikim
+heq efektin skajor
+zhbrymëzoj (fort, vetëm luminancën)
+zhbrymëzoj|çmjegulloj|tym|smog
+fshij
+fshij zonën e imazhit
+fshij instancën
+fshij nyjën
+do e fshini vlerën e paracaktuar?
+
+fshij etiketën
+fshij vlerën e paracaktuar
+dematricimi
+dematricimi përdoret vetëm për imazhet bruto me ngjyrë
+zbutja e zhurmës
+zbut zhurmën dhe qartësoj
+zbut zhurmën (filtër bilateral)
+zbut zhurmën (me mjete jolokale)
+zbutja e zhurmës (e profilizuar)
+zbut zhurmën e kromës
+densiteti
+
+e vjetër
+ulni globalisht ngjyrat input të modulit.\nvlera duhet vendosur nën 100%\nnëse aktivizoni ruajtjen e krominancës.
+ulni ngjyrat output të modulit\nsidomos në luminancat ekstreme.\nuleni nëse hijet dhe/ose reflekset mbingopen me ngjyra.
+përshkrimi
+destinacioni
+shkëput
+detajet
+detajet
+pragu i detajeve
+dalloj 3 më të afërtit
+historiku i zhvillimit
+
+
+
+metodë diagonale
+diametri i rindërtimit
+diametri i sfumimit si përqindje e imazhit më të madh\nkujdes: vlerat e larta e ngadalësojnë shumë parashikimin\nnë dhomën e errët kur përdorni zbutje të profilizuar të zhurmës.
+fletët e diafragmës
+
+difuzimi ose qartësimi
+
+
+
+
+shpejtësia e difuzionit të valëzave me frekuencë të lartë\nnë drejtim të anizotropisë së rendit 3 (vënë më poshtë)\n\nvlerat negative janë për qartësimin,\nvlerat pozitive janë për difuzimin dhe sfumimin,\nzeroja nuk bën asgjë.
+shpejtësia e difuzionit të valëzave me frekuencë të lartë\nnë drejtim të anizotropisë së rendit 4 (vënë më poshtë)\n\nvlerat negative janë për qartësimin,\nvlerat pozitive janë për difuzimin dhe sfumimin,\nzeroja nuk bën asgjë.
+shpejtësia e difuzionit të valëzave me frekuencë të ulët\nnë drejtim të anizotropisë së rendit 1 (vënë më poshtë)\n\nvlerat negative janë për qartësimin,\nvlerat pozitive janë për difuzimin dhe sfumimin,\nzeroja nuk bën asgjë.
+shpejtësia e difuzionit të valëzave me frekuencë të ulët\nnë drejtim të anizotropisë së rendit 2 (vënë më poshtë)\n\nvlerat negative janë për qartësimin,\nvlerat pozitive janë për difuzimin dhe sfumimin,\nzeroja nuk bën asgjë.
+
+difuzimi|dekonvolucioni|sfumimi|qartësimi|rrezatimi|kthjelloj|zhbrymëzoj|pikturoj|akuarel
+drejtimi
+drejtimi i shpejtësisë së rendit 1 (vënë më sipër).\n\nvlerat negative shkojnë më afër gradientëve,\nvlerat pozitive evitojnë disi cepat (izofotet),\nzeroja ndikon njëlloj tek të dyja (izotropike).
+drejtimi i shpejtësisë së rendit 2 (vënë më sipër).\n\nvlerat negative shkojnë më afër gradientëve,\nvlerat pozitive evitojnë disi cepat (izofotet),\nzeroja ndikon njëlloj tek të dyja (izotropike).
+drejtimi i shpejtësisë së rendit 3 (vënë më sipër).\n\nvlerat negative shkojnë më afër gradientëve,\nvlerat pozitive evitojnë disi cepat (izofotet),\nzeroja ndikon njëlloj tek të dyja (izotropike).
+drejtimi i shpejtësisë së rendit 4 (vënë më sipër).\n\nvlerat negative shkojnë më afër gradientëve,\nvlerat pozitive evitojnë disi cepat (izofotet),\nzeroja ndikon njëlloj tek të dyja (izotropike).
+çaktivizoj rregullimet
+aplikoni vetëm lakoren, pa prekur pastërtinë dhe rrotullimet.\nkini parasysh se thelbi i AgX-it janë rregullimet e tilla.\npa ndryshuar këto, rezultatet kanë për të qenë më të këqija,\nsidomos kur ka ndriçim dhe ngjyra të forta (p.sh. LED).\npërdoret kryesisht për eksperiment.
+joaktiv
+flak historikun
+ekrani
+shfaqni maskën e ekspozimit
+shfaqni maskën për rindërtimin e reflekseve
+luminanca e ekranit
+
+shfaqni maskat
+shfaq kampionët
+
+përzgjedhja e ekranit
+shfaqni shkallën e valëzës
+shfaqni maskën e reflekseve të shtresëzuar si skakierë.\nzona e dukshme e imazhit (e pafshehur nga maska) do të preket\nnga ndryshimet që u bëhen reflekseve në skedat e tjera
+shfaqni maskën e toneve të mesme të shtresëzuar si skakierë.\nzona e dukshme e imazhit (e pafshehur nga maska) do të preket\nnga ndryshimet që u bëhen toneve të mesme në skedat e tjera
+shfaqni maskën e hijeve të shtresëzuar si skakierë.\nzona e dukshme e imazhit (e pafshehur nga maska) do të preket\nnga ndryshimet që u bëhen hijeve në skedat e tjera
+distanca
+distanca nga subjekti
+deformoj
+deformimi
+deformimin dhe TCA
+deformimin dhe vinetën
+retinatura
+retinatura ose posterizimi
+retinatura
+retinatura|posterizimi|ulni thellësinë e bitëve
+u krye
+me dopioklik lakorja kthehet si më parë
+
+
+
+rregulloni filtrin e ngjyrave duke shtyrë e rrëshqitur mausin
+caktoni pikën e zezë, grinë dhe të bardhën duke tërhequr vijat orientuese. vepron në kanalin L.
+ndani tonalitetin duke tërhequr vijën. të çelëtat janë reflekset, kurse të errëtat - hijet. ndryshoni saturimin me rrotën e mausit.
+Drago
+vizatoni lakore
+vizatoni vija
+vizatoni pika
+
+menu zbritëse
+menutë zbritëse
+dtetiketat
+pragu dysh
+zbehtë
+dubloj
+dubloj imazhin
+dubloj imazhin e virgjër
+dubloj instancën
+dubloj imazhin e virgjër
+dublikatat
+dyshe
+
+diapazoni dinamik
+shëmbëllimi i diapazonit dinamik
+rrezja e dallimit të cepave
+
+ndjeshmëria e cepave
+pragu këndor
+cepat
+rafinimi/sfumatura e cepave
+përpunoj
+përpunoj sipas zonës
+
+përpunoj nyjat e lakores sipas zonës
+përpunoni, shtoni dhe fshini nyjat
+përpunoj…
+përpunimi
+efekti
+rrezja e efektit
+efektet
+këndi i vendit
+
+profilet e integruara ICC
+GainMap e integruar
+metadata e integruar
+smerald
+koeficienti i kanalit smerald
+vetëm për përdorim urgjent: rrezja e kërkimit për arnat në fqinjësi. rriteni për të përmirësuar performancën e imtësimit, por kini parasysh vonesat! rrezet e mëdha mund të jenë shumë të ngadalta, sa për dijeni.
+aktivizoj
+aktivizoj funksionet AI
+
+aktivizoj depozitimin e parashikimeve në disk
+aktivizoj depozitimin e miniaturave në disk
+
+
+aktivizoj rindërtimin e reflekseve
+
+aktivizohet për të kryer efektin në varësi të pikave të bardha dhe të zeza të skenës.\ngrija e mesme do të mbetet identike dhe shpejtësia do të përmirësohet.\nçaktivizohet për ta pasur nën kontroll.
+raporti ndjek automatikisht përmasat e imazhit
+aktivizohet për të personalizuar vlerat e grisë së mesme.\npërgjithësisht nuk rekomandohet.\nekspozimi global rregullohet më mirë me modulin e ekspozimit.\nkur çaktivizohet përdoret grija e mesme standarde 18.45%.
+aktiv
+masa e kodimit
+mbarimi
+mbaruan imazhet
+matrica e përmirësuar e ngjyrave
+zmadhimi i kanavacës
+sigurohuni për ruajtjen e ngjyrave origjinale.\nmund të shtojë aberracionet kromatike.\nnëse e përdorni, saturimi duhet rregulluar manualisht.
+sigurohuni për ruajtjen e ngjyrave origjinale.\nmund të shkaktojë aberracione dhe zhurmë kromatike,\nndaj sigurohuni që t'i korrigjoni mirë ato diku tjetër.
+
+barabrinjës
+ekuisolid
+është e barasvlershme me klasin e letrës në sistemin analog.\nrritja i bën reflekset më të shkëlqyeshme dhe më pak të komprimuara.\nulja i venit reflekset.
+fshij
+fshini detajet ose mbushini me ngjyrën e përzgjedhur
+problem
+shembuj
+përjashtoj imazhet
+
+ekskluziv
+mbyll strukturën grafike aktuale
+mbyll diafilmin
+shpalos vetëm një modul procesimi njëkohësisht
+shpalos vetëm një modul utilitar njëkohësisht
+shpalos modulin aktiv dhe e palos kur çaktivizohet
+skakierë e zgjeruar e ngjyrave
+eksponenciale (baza 2)
+eksportoj
+profili i eksportit
+koha e eksportimit
+gjurma kohore e eksportimit
+eksportoj…
+ekspozimi
+devijimi i ekspozimit
+programi i ekspozimit
+intervali i ekspozimit
+zhvendosja e ekspozimit
+mbishtresa të zgjeruara me mausin sipër
+maskat raster të jashtme
+kontrast lokal ekstrem
+saturimi i luminancës ekstreme
+saturim ekstrem
+numri-f (hapja e diafragmës)
+
+faktori
+faktori blu për geinin/pjerrësinë
+faktori blu për gamën/fuqinë
+faktori blu për liftin/ofsetin
+faktori gein/pjerrësi
+faktori gamë/fuqi
+faktori gjelbër për geinin/pjerrësinë
+faktori gjelbër për gamën/fuqinë
+faktori gjelbër për liftin/ofsetin
+faktori lift/ofset
+faktori kuqe për geinin/pjerrësinë
+faktori kuqe për gamën/fuqinë
+faktori kuqe për liftin/ofsetin
+
+e zbehur
+rrezja e shuarjes
+fillimi i shuarjes
+alternativat
+ngjyrë false
+familja
+
+udhëzuesit e sfumaturës
+rrezja e sfumaturës
+madhësia e detajeve lokale (sigma hapësinore e filtrit bilateral)
+formati i skedarit
+modeli i emërtimit të skedarëve
+skedar në disk
+emri i skedarit
+modeli i emërtimit të skedarëve
+skedarët
+mbush
+ngjyra e mbushjes: 
+dritësoj
+mënyra e mbushjes
+dritësoj 0.25EV me 4 zona
+dritësoj -0.25EV me 4 zona
+
+
+
+material filmik
+vetitë e filmit
+filmi
+
+pelikula
+filmik
+filmik RGB
+filmi
+diafilmi
+diafilmi dhe linja kohore
+film|inversion|negativ|skanim
+filtroj
+difuzimi i filtrit
+
+filtroni emrat e stileve
+filtri zbutës. bilaterali shmang aureolat
+imazhet e filtruara
+
+
+gjeni kamerën
+gjeni objektivin
+imët
+
+rregulloni parametrin e kamerës për bardhësinë
+rregulloj
+rregullimi
+rregulloj
+rregulloni forcën e imtësimit
+rregulloni imtësimin e hijeve.\nuleni për të zbutur më fort zhurmën\nnë zonat e errëta të imazhit.
+e para
+sy peshku
+përshtat
+përshtateni histogramin dhe qendërsoni lumën mesatare
+pesë herë
+ndreqni problemet me transformimin tip Anscombe,\nsi rezultat i rrafshimit të pakët të kanalit gjelbër me\nmetodën e valëzave, si edhe prej trajtimit të gabuar\ntë koeficienteve të bardhësisë, apo problemin e\nnormalizimit me mjete jolokale si rezultat i rrafshimit\ntë pakët pas rritjes së madhësisë së arnës. ky opsion\ndo të ndryshojë sasinë e imtësimit. nëse e aktivizoni,\nnuk mund të riktheheni te algoritmi i vjetër.
+ndreqni problemet e ndryshme në algoritëm
+piketat
+blici
+korrigjimi i fushës së sheshtë
+gjenerik i sheshtë
+segmentet e mëdha të sheshta
+segmentet e vogla të sheshta
+rrokullis
+rrokullisni imazhin e prerë horizontalisht ose vertikalisht
+rrokulliseni horizontalisht
+rrokullisni pamjen filmike horizontalisht
+rrokulliseni vertikalisht
+fluoreshente
+largësia fokale
+largësia fokale (mm)
+largësia fokale e objektivit, vlera standarde vendoset nga të dhënat e mundshme EXIF
+fokusi
+distanca-f
+mjegull
+dosja
+dosjet
+ngjyrat e gjetheve
+
+fonti
+madhësia e fontit në pika
+
+formati
+
+
+katër herë
+ngjyra e vijës së kornizës
+ofseti i vijës së kornizës
+përmasat e vijës së kornizës
+
+inkuadrimi
+lirshëm
+kroma e domenit frekuencial
+nga zona e imazhit
+
+si Fujifilm
+pikëmbështetja
+i plotë
+mesatare e plotë dhe lokale
+mesatare e plotë
+spektri i plotë i ngjyrave
+shtegu i plotë
+parashikoj plotësisht
+ekran i plotë
+rritni rrezen e qartësimit në cepat e imazhit,\nnuk do të preket qendra e qartësuar e imazhit
+shkrijeni imazhin në vetvete për të komprimuar diapazonin e lartë dinamik, pasi të jetë ekspozuar lart e poshtë disa herë. ekspozoni reflekset para përdorimit.
+përzierja
+
+geini
+
+gama
+gama 0.5
+gama 1.0 (linear)
+gama 2.0
+gama RGB Rec709
+koeficienti eksponencial i gamës
+
+
+kontrolli i spektrit të ngjyrave
+shkurtimi i spektrit të ngjyrave
+komprimimi i spektrit të ngjyrave
+gausian
+gjenerik
+film gjenerik
+
+
+etiketat gjeografike
+gjeoetiketimi
+
+mesatare globale (shpejt)
+brilanca globale
+kromaticiteti global
+etalonimi global
+ofseti global i luminancës
+saturimi global
+rilevimi global i toneve
+dinamika globale
+prerje e artë
+mesatare të artë (me gjithë udhëzuesit)
+sektorë të artë
+spirale të artë
+sektorë me spirale të artë
+
+etalonimi
+komprimoni gradualisht reflekset pasqyrore përtej kësaj vlere\npër të evituar shkurtimin e tyre prej mbiekspozimit të toneve të mesme.\nme këtë mënyrë imitoni vetitë e letrës mat.
+densiteti i shkallëzuar
+kokrrizimi
+
+
+
+grafiku
+grafik
+gri
+fraksioni i grisë
+detajet e grisë ↔ koloriti
+gjelbër
+të gjelbrën dhe blunë
+fashitja e të gjelbrës
+koeficienti i kanalit gjelbër
+metoda e përputhjes së kanaleve gjelbër. zbatohet vetëm për disa sensorë të vjetër
+nuanca e të gjelbrës
+pastërtia e të gjelbrës themelore
+pastërtia e të gjelbrës
+amplifikimi i të gjelbrës së pastër
+kundërrotullimi i të gjelbrës
+rrotullimi i të gjelbrës
+kontrasti i gjelbër-kuqërremes
+ofseti i gjelbër-kuqërremes
+rrjetë
+grupi
+ikona grupi
+id grupi
+emri i grupit
+
+madhësia e grupit
+grupimi
+udhëzuesi
+vijat udhëzuese
+filtër drejtues
+laplacianët drejtues
+
+
+
+
+
+
+
+fort
+fortësia
+fortësia e shkallëzimit:\n0% = butë, 100% = fort
+trekëndësha harmonikë
+rregulla e harmonisë
+rregulla e harmonisë që përcakton se cilat nuanca konsiderohen 'në harmoni'.\n\nmonokromatike: një familje e vetme nuancash — vetëm një nyjë.\nanaloge: tri nuanca fqinje 30° larg njëra-tjetrës — natyrale, kohezive.\nplotësuese analoge: treshe analoge me plotësuesen e tyre — e fortë, por e balancuar.\nplotësuese: dy nyanca të kundërta në rrotën e ngjyrave — kontrast i fortë, vibrante.\nplotësuese të ndara: një nuancë me plotësuesen e dy nuancave — e gjallë, jo e ashpër.\ndyshe: dy nuanca të ndara me 60° — kontrast i butë.\ntreshe: tri nuanca në largësinë 120° — e balancuar, shumëngjyrëse.\nkatërshe: katër nuanca në dy çifte plotësuese në largësinë 60° — komplekse, e moderuar.\nkatrore: katër nuanca në largësinë 90° — e fortë dhe jouniforme.\npersonalizoj: katër nuancat e nyjave harmonike përcaktohen në mënyrë të pavarur.
+heqja e brymës
+kryetitulli
+korrektoj
+gjatësia
+ndihmë
+fsheh
+fsheh vlerat e paracaktuara për modulet e procesimit
+fsheh histogramin
+fsheh miniaturën e navigimit
+fsheh parashikimin
+etiketat hierarkike
+procesimi me cilësi të lartë
+rikampionimi me cilësi të lartë
+
+komprimimi i reflekseve
+rregulloni komprimimin e reflekseve
+rindërtimi i reflekseve
+metoda e rindërtimit të reflekseve
+reflekset
+ngjyra e reflekseve
+shuarja e reflekseve
+kombinimi i reflekseve të saturuara
+frekuenca e lartë
+këshilluesi
+
+nivelimi i histogramit
+profili i histogramit
+historiku
+historiku i zhvillimit
+shtëpia
+horizontalisht
+qendra horizontale
+vijat horizontale
+ofseti horizontal
+ofseti horizontal i qendrës së efektit
+pozicioni horizontal
+horizontalisht
+korrigjimi i pikselëve të nxehtë\npunon vetëm me imazhet bruto.
+pikselët e nxehtë
+rilevimi i grupeve. vlerat e ulëta: sipas afërsisë së ngjyrave, vlerat e larta: sipas dominancës së ngjyrave
+sa larg duhet kërkuar për ngjyrat zëvendësuese në dimensionet hapësinore
+sa larg duhet kërkuar për ngjyrat zëvendësuese në dimensionin e luminancës
+hapat mesatarë për rrafshimin e ngjyrave pas dematricimit
+numri i stopeve që duhen për të veçuar ekspozimet individualisht
+sfumimi i blusë
+sfumimi i të gjelbrës
+sfumimi i të kuqes
+zmadhimi i kanavacës nga poshtë si përqindje e gjatësisë së imazhit origjinal
+zmadhimi i kanavacës nga e majta si përqindje e gjerësisë së imazhit origjinal
+zmadhimi i kanavacës nga e djathta si përqindje e gjerësisë së imazhit origjinal
+zmadhimi i kanavacës nga sipër si përqindje e gjatësisë së imazhit origjinal
+ruani reflekset
+rrafshoni shkëlqimin
+rrafshoni ngjyrat
+kurseni reflekset dhe hijet
+
+tërheqja e nuancave joharmonike drejt nyjës harmonike më të afërt.\n\n0: asnjë efekt — ngjyrat nuk ndryshojnë.\nvlerat e ulëta (0.1–0.3): korrigjim i lehtë, ngjyrat shkojnë drejt paletës\npa e humbur karakterin e vet origjinal.\nvlerat e larta (0.7–1.0): korrigjim agresiv, shumica e nuancave konvergojnë\ndukshëm me nyjat harmonike.\n\nlëvizja vlerësohet sipas kromës së çdo pikseli: ky parametër nuk ndikon\nte pikselët pa ngjyrë fare (gri).
+nuanca
+nuanca 1
+nuanca 2
+nuanca 3
+nuanca 4
+rrezja e analizimit të nuancës
+lakorja e nuancës
+nuanca e eksponentit të ngjyrave në tonet e mesme
+nuanca e geinit të ngjyrave në reflekse
+nuanca e geinit të ngjyrave në hije
+nuanca e ofsetit global të ngjyrave
+nuanca e kësaj nyje harmonike (0°–360°).\naktivizohet vetëm në variantin e harmonisë së 'personalizuar'.\npër nuancën e preferuar të imazhit përdoret edhe përzgjedhësi.
+zhvendosja e nuancës
+
+
+kur dhe si u jepet përparësi ngjyrave të caktuara zëvendësuese
+përdoret për të zbutur zhurmën duke ulur ISO-n\nnëpërmjet devijimit të ekspozimit brenda kamerës\nsipas metodave për tonet HDR / reflekset /\ndiapazonin dinamik / HLG.
+nëse vendoset auto, lakoret a dhe b nuk kanë efekt dhe nuk shfaqen. vlerat e kromës (a dhe b) për çdo piksel do të rregullohen mbi bazën e të dhënave të lakores L. auto XYZ është e ngjashme, por ndryshimet në saturim aplikohen në hapësirën XYZ.
+iluminanti
+geini i iluminantit blu
+geini i iluminantit gjelbër
+geini i iluminantit kuqe
+imazh
+imazhi prapa
+imazhi para
+gjatësia e imazhit
+natyra e imazhit
+id imazhi
+informacioni për imazhin
+mënyra e imazhit
+procesimi i imazhit
+shëmbëllimi i imazhit
+shëmbëllimi i imazhit
+parametrat e imazhit
+gjerësia e imazhit
+imazhet
+importoj
+importi
+importoni rregullën e harmonisë dhe nuancën parësore që shfaqet në vektorskop.\nvektorskopi do të aktivizohet edhe në panelin e histogramit.
+koha e importimit
+gjurma kohore e importimit
+importoj…
+importuar: 24 orët e fundit
+importuar: 30 ditët e fundit
+inç
+inkluziv
+rrit fortësinë e penelit
+rrit tejdukshmërinë e penelit
+rrit përmasat e penelit
+rritni globalisht ngjyrimin me të njëjtën luminancë
+rritni kryesisht ngjyrimin e reflekseve me të njëjtën luminancë
+rritni kryesisht ngjyrimin e toneve të mesme me të njëjtën luminancë
+rritni kryesisht ngjyrimin e hijeve me të njëjtën luminancë
+rritni kryesisht ngjyrimin e ngjyrave me kromë të ulët
+rriteni për të shtuar korrigjimin
+rriteni nëse reflekset e kuqërreme nuk korrigjohen plotësisht\nçdo përsëritje e veprimit kryhet në dëm të performancës.
+rriteni nëse reflekset e kuqërreme nuk korrigjohen plotësisht.\nmund të shfaqen caqe jo të rrafshëta në zonat e duhura dhe të shkurtuara.
+ngrini ose ulni shkëlqimin
+rritni ose ulni brilancën në përpjesëtim me brilancën origjinale të pikselit
+rritni ose ulni saturimin në përpjesëtim më saturimin e pikselit origjinal
+rritni ose ulni diapazonin e kalkuluar dinamik\nnevojitet kur zhurma shkakton matje të çrregullta
+rritni ose ulni diapazonin e kalkuluar dinamik.\nnevojitet së bashku me "vetërregulloj nivelet".
+rritni ose ulni qartësinë e frekuencave më të larta.\nmund të përdoret për të ruajtur detajet pas rrezatimit.\nkur e kryeni veç qartësimin, vlerën e shpejtësisë lëreni negative.
+rritni kontrastin me kromaticitet konstant
+rritni peshën e pikselit qendror të arnës\nkur bëni krahasimin e arnave.\nnevojitet për të rikuperuar detajet\nnë rast se arna është mjaft e madhe.
+rriteni për të afruar nuancat me origjinalin
+rriteni për të korrigjuar zonat e mëdha të shkurtuara.\nvlerat e mëdha e dëmtojnë rëndë performancën
+rriteni për të ulur më shpejt ngjyrimin e blusë te reflekset
+rriteni për të ulur më shpejt ngjyrimin e të gjelbrës te reflekset
+rriteni për të ulur më shpejt ngjyrimin e të kuqes te reflekset
+e brendshme e shkëlqyeshme
+e brendshme e errët
+e brendshme e zbehtë
+
+vlerësimi fillestar
+parametër fillestar
+pikturimi me ngjyrë të sheshtë
+pikturoj reflekset
+kundërpikturoj
+inputi
+
+
+
+inputi pas sfumimit
+inputi para sfumimit
+rrezja e sfumimit të inputit
+profili kolorimetrik input
+profili input
+saturimi i inputit
+synimi
+ndërfaqja
+gjuha e grafikës
+
+
+interpolimi
+metoda e interpolimit
+e flakur
+përmbys
+
+përmbysja e maskës
+
+
+përmbys
+izolimi i luminancave
+tonet e lëkurës it8
+zëri
+numri i përsëritjeve, standardi është dy
+përsëritjet
+fazat e rindërtimit me cilësi të lartë
+hidhem te koleksioni pararendës
+kaloj te filmi
+mbaj
+mbaj emrin origjinal
+mbaj aksin në diagonale
+trapezoidi
+si Kodak EasyShare
+si Konica Minolta
+etiketa
+panoramë
+të mëdha
+segmentet e mëdha
+bordurë të madhe
+bordura e madhe e imazhit
+zona më e madhe
+struktura e fundit e modifikuar
+latituda
+livandë
+shtresa|grupi|mbishtresa
+lë
+majtas
+anësorja majtas
+e trashëguar
+niveluesi i trashëguar
+si Leica
+gjatësia lineare e lakores sipër aksit.\nmund të shkurtojë reflekset
+gjatësia lineare e lakores poshtë aksit.\nmund të shkurtojë hijet
+objektivi
+korrigjimi i objektivit
+desfumoj objektivin | mesatar
+varësia e objektivit
+modeli i objektivit
+modeli i korrigjimit të perspektivës në objektiv: gjenerik ose sipas largësisë fokale
+zhvendosja e objektivit (horizontalisht)
+zhvendosja e objektivit (vertikalisht)
+shkalla e nivelimit të histogramit
+nivelet
+lifti
+lifti gama geini|cdl|etalonimi i ngjyrave|kontrasti|saturimi|nuanca
+lifti, gama, geini (RGB ProPhoto)
+lifti, gama, geini (sRGB)
+
+hijet e çelëta
+ndriçoj
+ndriçimi
+ndriçimi i ngjyrave
+zonat e ndriçimit\nnumri i zonave ndryshohet me rrëshqitjen e mausit\norientuesi krijohet me klikim majtas mbi bordurë\norientuesi fshihet me klikim djathtas
+fototeka
+
+kufizoni heqjen e brymës në një hapësirë specifike
+vija
+
+lineare (gama 1.0)
+Bradford linear (ICC v4)
+RGB ProPhoto linear
+RGB Rec2020 linear
+RGB Rec709 linear
+XYZ linear
+BGR infrakuqe linear
+pjesa lineare
+rajoni linear
+lineariteti
+vijat
+lëngëzimi
+hap skedarin shoqërues…
+
+mesatare lokale
+mesatare lokale (ngadalë)
+kontrasti lokal
+maskë e kontrastit lokal
+
+kopje lokale
+filtër lokal laplacian
+fiksoj
+
+
+logaritmi (baza 2)
+logaritmik
+
+më e gjatë
+longituda
+paraqitja
+nis duke parë për skedarët e azhurnuar XMP
+pa humbje
+me humbje
+më e ulët
+pragu i poshtëm
+pragu i poshtëm për pikselët e nxehtë
+fushëpamja e pandriçuar
+frekuenca e ulët
+
+luminanca
+luminanca Y
+vlerësuesi i luminancës
+eksponenti i luminancës në tonet e mesme
+geini i luminancës në reflekse
+geini i luminancës në hije
+pragu i maskimit të luminancës
+luminanca e outputit të zi puro, kjo duhet 0%\npërveçse kur doni një paraqitje të zbehur
+luminanca e outputit të bardhë puro, kjo duhet 100%\npërveçse kur doni një paraqitje të zbehur
+vetëm luminancën
+
+
+kuqërreme
+
+magic lantern standard
+kryesor
+parametrat kryesorë të paraqitjes dhe lakores
+shkalla kryesore e difuzionit.\nzero bën që difuzioni të veprojë në detajet më të imëta.\njo-zero përcakton detajet që do të shpërhapen më fort.\nlëreni zero për të kryer desfumim dhe imtësim.\nrriteni për të ndryshuar kontrastin lokal.
+kryeni optimizime me hamendje
+bëni efektin më të fortë ose të dobët
+marka
+administroni strukturën e moduleve
+manuale
+perspektiva manuale
+korrigjimi manual i vinetës
+rregulloni manualisht pragun e shkurtimit të reflekseve kryesisht të kuqërreme.\nkjo mund të përdoret për metodat me 'laplacianë', 'kundërpikturim' ose 'segmentim',\nsidomos kur pika e bardhë e kamerës nuk është përcaktuar saktë.
+përcaktoni manualisht perspektivën e drejtkëndëshit
+vizatoni manualisht vijat strukturore
+harta
+parametrat e hartës
+burimi i hartës
+rilevimi
+anësoret
+shënoj pikselët e ndrequr
+shenjoj me ngjyrë CFA
+shenjoj me ngjyrë uniforme
+orientuesi
+gjatësia e orientuesit
+gjerësia e orientuesit
+maska
+
+kontrasti i maskës
+kompensimi i kontrastit të maskës
+
+kompensimi i ekspozimit të maskës
+administruesi i maskave
+pikëmbështetja e maskës me gri të mesme
+tejdukshmëria e maskës
+kuantizimi i maskës
+maskimi
+maskat
+mjeshtër
+amplifikimi kryesor i pastërtisë
+kundërrotullimi kryesor
+përputhja e të gjelbrës
+maks
+RGB maks
+imazhet maksimale
+
+
+
+delta E maksimale
+dendësia maksimale e filmit, që korrespondon me të bardhën pas inversionit.\nvlera varet nga specifikat e filmit, procesi i zhvillimit, diapazoni dinamik\ni skenës dhe parametrat e ekspozimit të skanerit.
+mes
+mat
+njësitë e matjes
+
+mediana
+
+memoria
+shkrij
+shkrirë nga:
+metadatat
+editori i metadatave
+matës
+mënyra e matjes
+metoda
+metoda për mbrojtjen e ngjyrave:\n- mesatare globale: e shpejtë, mund të hasen probleme gjatë zmadhimit; ndonjëherë e mbron saturimin e ngjyrave më shumë ose më pak krahasuar me mesataren lokale\n- mesatare lokale: më e ngadaltë, mund të mbrojë ngjyrat më mirë sesa mesatarja globale duke përdorur si referencë pikselët e afërt, ndaj lejon uljen e ngjyrave kur nevojitet\n- statike: e shpejtë, përdor vetëm pragun si kufi statik
+metoda për ruajtjen e ngjyrave kur aplikohet kontrasti
+metoda që përdoret gjatë imtësimit.\nmënyrat jolokale janë më mirë për bashkimin e `ndriçimeve',\nvalëzat janë më mirë për bashkimin e `ngjyrave'
+tonet e mesme
+tonet e mesme
+grija e mesme
+rregulloni grinë e mesme
+luma e grisë së mesme
+luminanca e grisë së mesme
+grija e mesme e ekranit ose e hapësirës së synuar të ngjyrave.\nmos e prekni këtë pa i ditur pasojat.
+
+intervali i toneve të mesme
+
+imazhet minimale për grup
+
+pasqyroni imazhin horizontalisht dhe/ose vertikalisht
+kombinimi
+kombinimi i ndriçimit burimor
+
+mënyra
+modeli
+modelet
+mënyrat
+e modifikuar
+modifikuesit
+moduli
+grupet e moduleve
+radha e moduleve
+grupet e moduleve
+modulet
+modulet: të gjitha
+modulet: të vjetra
+
+
+monokromatike
+monokromatik
+metodat e dematricimit për sensorët monokromatikë.
+polinom monotonik
+përsëritjet rritin efektin, por ngadalësojnë modulin.\nështë njësoj sikur të zgjatnit reaksionin e difuzionit.\nnëse keni në plan të qartësoni ose pikturoni imazhin,\nnumri i shtuar i përsëritjeve e ndihmon rindërtimin.
+lëvizje
+sfumim me lëvizje
+montoj kamerën
+lëviz
+lëviz poshtë
+rrit pikën fokale (hapa të mëdhenj)
+rrit pikën fokale (hapa të vegjël)
+ul pikën fokale (hapa të mëdhenj)
+ul pikën fokale (hapa të vegjël)
+
+lëviz sipër
+lëviz…
+emri
+rregullat e emërtimit
+ngushtoj kërkimin
+tone natyrale të lëkurës
+navigimi
+doktor negativi
+
+
+restaurimi neural
+
+mbrojtja e ngjyrave neutrale
+ngjyrat neutrale
+gri neutrale
+neutralizoj ngjyrat
+të re
+zonë të re imazhi
+instancë të re
+vendndodhje të re
+vlera e re e paracaktuar
+rregullë të re
+renditje të re
+më të re
+tjetër
+natë
+rrugë natën
+rrugë e errët natën
+rrugë e ndriçuar natën
+fushëpamje nate
+si Nikon
+alternativ si Nikon
+jo
+nuk rindërtohen reflekset e imazheve monokromatike
+
+pa mbishtresa
+asnjë rrotullim
+pozicionimi i nyjave
+saturimi i nyjës
+nyjat
+
+niveli i zhurmës
+
+pragu i kokrrizave
+kokrrizoj
+si Nokia
+Bradford jolinear
+jolokale
+mjete jolokake automatike
+jobruto
+asnjë
+asnjë (shmang)
+
+RGB norma
+normale
+normalizoj kanalet
+nuk aplikohet
+nuk mundësohet
+pavlerësuar
+vetëm ato pa yll
+e paetiketuar
+shënimet
+tani
+numri i nyjave harmonike aktive në variantin e personalizuar (2–4).\nnyjat numërohen duke nisur nga lart; nyjat joaktive nuk shfaqen.
+numri i grupeve
+numri i grupeve të gjetura në imazh
+numri i herëve sa duhet aplikuar filtri drejtues\nndihmon për difuzimin e cepave të filtrit, por në dëm të shpejtësisë
+numri i stopeve midis grisë së mesme dhe të zezës puro\nkëtë vlerë do të tregonte dritëmatësi në skenë
+numri i stopeve midis grisë së mesme dhe të zezës puro.\nkjo është vlera që do të tregonte ekspozimetri në skenë.\nrriteni për të shtuar kontrastin.\nuleni për të rikuperuar detajet e zbehura.
+numri i stopeve midis grisë së mesme dhe të bardhës puro.\nkjo është vlera që do të tregonte ekspozimetri në skenë.\nrregullojeni për të evituar shkurtimin e reflekseve
+numri i stopeve midis të zezës puro dhe të bardhës puro\nkëtë vlerë do të tregonte dritëmatësi në skenë
+numri i retusheve:
+fikur
+ofseti
+ofseti i vijës së kornizës prej anës së imazhit
+pjerrësia e ofsetit|CDL|etalonimi i ngjyrave|kontrasti|kroma_reflekset|nuanca|vibranca|saturimi
+
+kontrasti i vjetër lokal
+si Olympus
+alternativ si Olympus
+shmang hierarkinë
+ndezur
+në rast konflikti
+fik-ndez
+një herë
+vetëm TCA
+vetëm blunë
+palos vetëm modulet në grupin aktual
+vetëm deformimin
+vetëm të gjelbrën
+vetëm vinetën manuale
+vetëm të kuqen
+tregoj vlerën e paracaktuar vetëm për imazhet e ngjashme
+vetëm vinetën
+tejdukshmëria
+mënyra e operimit
+operatori
+optimizimi për
+optimizoj lumën
+optimizoni lakoret RGB për të hequr dominantët e ngjyrave
+e rregulluar
+korrigjimi i mundshëm i nuancave të spostuara\nsi pasojë e metodës së procesimit për kanal.
+opsionet
+ose
+portokalli
+rendi 0
+rendi 1
+rendi 2
+orientimi
+orientimi i trajektores së lëvizjes
+origjinali
+data/ora origjinale
+formati origjinal
+imazhi origjinal
+ortografik
+të tjera
+outputi
+
+
+
+outputi pas sfumimit
+outputi para sfumimit
+rrezja e sfumimit të outputit
+shkëlqimi i outputit
+profili kolorimetrik output
+ngjyrimi i outputit
+grija e outputit
+synimi output
+saturimi i outputit
+
+amplifikimi i përgjithshëm i pastërtisë
+raporti i përgjithshëm i çrrotullimit
+mbiekspozimi
+shtroj
+ngjyra e mbishtresës
+dimensionet e shtresës për shëmbëllim
+mënyra e shtrimit
+blloku i mbishtresave me mausin sipër
+mbishtresa me mausin sipër
+ndryshimi i datës së sotme
+mbishkruaj
+mbishkruaj kur ndryshohet
+do mbishkruani vlerën e paracaktuar?
+do e mbishkruani stilin?
+faqja
+orientimi i faqes
+si Panasonic
+panelet
+panoramik
+studimi
+letër e zezë (korrigjimi i dendësisë)
+letër me lustër (reflekse pasqyrore)
+klasi i letrës (gama)
+madhësia e letrës
+parametrat
+
+albumi amë
+përshkoj
+përshkimi (monokrom)
+fjalëkalimi
+ngjit
+ngjitni format e prera në shëmbëllimin aktual
+ngjit historikun
+ngjit pjesët e historikut
+ngjit metadatat
+pastelet
+arna
+shkalla e arnës
+masa e arnës
+shtegu
+piku i vlerës së luminancës gri që përdoret për normalizimin e funksionit të fuqisë
+piku i vlerës së luminancës së bardhë që përdoret për normalizimin e funksionit të fuqisë
+si Pentax
+për kanal
+përqindja poshtë
+përqindja majtas
+përqindja djathtas
+përqindja sipër
+fraksioni
+perceptiv
+mbishtresa të zgjeruara të përhershme
+mbishtresa të përhershme
+mbishtresa të zgjeruara të përhershme me mausin sipër
+perspektiva
+foto
+ngjyra e fotozitit (debug)
+mblidhni ngjyrën e grafikës nga imazhi\nzona përzgjidhet me ctrl+klikim ose me klikim djathtas
+mblidhni pikën e zezë nga imazhi
+mblidhni ngjyrën e bordurës nga imazhi
+
+
+mbledh ngjyrën
+mblidhni ngjyrën nga imazhi
+mblidhni ngjyrën e materialit nga imazhi
+mblidhni ngjyrën e mbushjes
+mblidhni ngjyrën e mbushjes nga imazhi
+mblidhni ngjyrën e vijës së kornizës nga imazhi
+mblidhni nuancën nga imazhi dhe vizualizojeni\nzona përzgjidhet me ctrl+klikim
+mblidhni nuancën nga imazhi\nzona përzgjidhet me ctrl+klikim
+mbledh ngjyrën e iluminantit nga imazhi
+mblidhni pikën gri mesatare nga imazhi
+mblidhni ngjyrën e kundërt nga imazhi\nngjyra përzgjidhet me ctrl+klikim
+
+mblidhni ngjyrën e hijeve nga imazhi
+zgjidhni pikën e zezë
+zgjidhni pikën e bardhë
+mblidhni pikën e bardhë nga imazhi
+pipeta
+pipetat
+figurë
+fiksoj në dritaren e dytë
+aksi i ekspozimit relativ
+aksi i outputit të synuar
+raporti përmasor i pikselëve
+lloji i pikselit
+rrezja e pikselimit
+
+pikselët që e kalojnë pragun e ndriçimit do të korrigjohen
+lutemi t'i vini një emër vlerës së paracaktuar
+lutemi t'i vini stilit një emër
+pikat
+
+filtër polarizues
+portret
+pozicioni i rreshtit me informacione për imazhin
+pozicioni i grisë së mesme referenciale për maskat
+
+
+vlerat pozitive mbajnë saturimin të pandryshuar gjatë gjithë intervalit.\nvlerat negative u heqin reflekseve nuancë dhe luminancë konstante.\nzeroja kombinon të dyja strategjitë në mënyrë të barabartë.
+vlerat pozitive do të prodhojnë kalime tonale më progresive,\npor lakorja mund të pësojë oshilacione prej disa parametrave.\nvlerat negative do i shmangin oshilacionet dhe sillen më mirë,\npor mund të ketë kalime tonale brutale dhe dëm te kontrasti lokal.
+
+posterizim 2-nivelësh për kanal
+posterizim 3-nivelësh për kanal
+posterizim 4-nivelësh për kanal
+posterizim 5-nivelësh për kanal
+posterizim 6-nivelësh për kanal
+posterizim 7-nivelësh për kanal
+posterizim 8-nivelësh për kanal
+fuqia
+fuqia ose gama e funksionit transferues\nqë ka ekrani ose hapësira e ngjyrave.\nmos e prekni pa i ditur pasojat.
+
+precedenca
+precizioni i sfumaturës:\nvlerat më të larta e detyrojnë maskën të shkojë më afër cepave\npor mund të eliminojnë efektin rrafshues\nvlerat më të ulëta krijojnë gradientë më të rrafshët, por mund\ntë rezultojnë me aureola ose pasaktësi rreth cepave
+
+preferencat
+e preferuar
+
+
+
+
+ruajtja e krominancës
+ruajtja e ngjyrave
+ruajtja e detajeve
+ruajtja e nuancave
+ruajtja e hijeve
+ruajtja e krominancës
+ruajtja e emrit të skedarit
+vlera e paracaktuar
+paracaktimet
+shtyp
+parashikoj
+
+parashikoj imazhet
+
+parashikoni maskën dhe zgjidhni parametrin që jep\nkontrastin më të lartë mes zonave të zbardhura dhe të nxira
+
+
+
+parashikoj zmadhimin 100%
+parashikoj zmadhimin adapt
+pararendës
+ngjyrat themelore
+ngjyrat themelore që merren për bazë për rregullimet e mëposhtme\n'profili i punës' është përcaktuar në 'profilin kolorimetrik input'
+printoj
+
+
+
+
+
+
+ekspozimi i printimit
+
+
+
+
+
+gjatësia për printim
+
+vetitë e printimit
+parametrat e printimit
+koha e printimit
+gjurma kohore e printimit
+gjerësia për printim
+printeri
+
+etiketat private
+
+mënyra e procesimit
+procesimi
+moduli i procesimit
+
+
+profili
+profili për stabilizimin e variancës
+profilet
+profili|lut|etalonimi i ngjyrave
+
+
+
+
+
+
+publikuesi
+forca e tërheqjes
+gjerësia e tërheqjes
+vjollcë
+vjollcë e gjelbër
+
+
+piramidal
+cilësia
+aksesi i shpejtë
+paneli për akses të shpejtë
+hapni shpejt vlerat e paracaktuara
+hapni shpejt stilet
+dalje
+
+
+rrezja
+rrezja e dallimit të efektit skajor
+rrezja e sfumimit gausian pas pikselimit
+rrezja e sfumimit gausian para pikselimit
+rrezja e sfumimit gausian/bilateral
+rrezja e pikselimit të ndërmjetëm
+rrezja e arnave të krahasueshme
+rrezja e arnave që korrespondojnë.\nrriteni për të shtuar qartësinë në cepat e fortë dhe për të imtësuar më mirë zonat e lëmuara.\nnëse detajet janë zbutur së tepërmi, uleni vlerën ose rriteni peshën e pikselit qendror.
+rrezja e llojit të përzgjedhur të sfumimit
+rrezja e qendrës së pakorrigjuar
+shtrirja e rrezes
+rriteni për të zbehur pamjen
+rastësor
+intervali
+shtrirja e intervalit
+intervali i vlerësimit
+maskë raster
+raster|maskë
+vlerësimi
+nuk zeroj vlerësimin kur imazhi vlerësohet dy herë me 1 yll
+vlerësimet
+
+korrigjimi bruto i pikës së zezë/bardhë\nvetëm për sensorët që e kanë të nevojshëm.
+aberracionet kromatike bruto
+zbutja e zhurmës bruto
+zbutja e zhurmës bruto\nfunksionon vetëm për imazhet bruto.
+korrigjimi i fushës së sheshtë për të kompensuar vinetaturën e objektivit
+mbiekspozimi i brutos
+lexoj ekspozimin
+lexoni ekspozimin nëpërmjet modulit të metadatave dhe ekspozimit
+grafik vetëm për lexim, caktoni nyjat me parametrat e mëposhtëm
+rindërtimi
+
+koleksionet e fundit
+rikalkuloj
+rikalkuloj profilin
+rindërtimi
+rindërtoj ngjyrat
+rindërtoj në LCh
+rikuperimi i pastërtisë
+rikuperoni një pjesë të pastërtisë origjinale pas rikuadrimit
+
+
+drejtkëndësh
+drejtvizor
+direktori rikursive
+kuqe
+kuqe e blu
+të kuqen dhe blunë
+të kuqen dhe të gjelbrën
+fashitja e të kuqes
+koeficienti i kanalit kuqe
+filtër i kuq
+nuanca e të kuqes
+pastërtia e të kuqes themelore
+pastërtia e të kuqes
+amplifikimi i të kuqes së pastër
+kundërrotullimi i të kuqes
+rrotullimi i të kuqes
+reduktoj sytë e kuq
+ribëj
+ribëj etiketën e fundit
+reduktoni rrezen e arnave për të përzgjedhur pjesën më qendrore.\nnevojitet kur korrigjimi i perspektivës është jopreciz\nose kur korniza e arnave formon hije në cepat e tyre.
+dimensionet e imazhit që merret si referencë për shëmbëllimin e shtresës
+dimensionet e imazhit që merret si referencë për shëmbëllimin e filigranit
+rafinimi dhe medianat
+rafinoj kufijtë e maskës
+inkuadroj|deformimi
+inkuadroj|perspektiva|poligoni|deformimi
+freskoj EXIF
+Reinhard
+rinis aparatet input
+refuzoni
+refuzuar
+vetëm të refuzuarat
+
+kolorimetria relative
+ekspozimi relativ mbi grinë e mesme (pika e bardhë)
+ekspozimi relativ poshtë grisë së mesme (pika e zezë)
+rindriçoj: mbush
+heq
+hiqni grupin
+do e hiqni stilin?
+
+heq këtë modulin
+heq këtë veglën
+riemërtoj
+synimi i zhvillimit
+
+zëvendësoj historikun
+ktheni gjendjen
+kthej ofsetin e imazhit të parë
+
+kthimi i ngjyrave themelore
+ktheni konfigurimin fillestar për ngjyrat themelore
+kthej rrotullimin
+ktheni pastërtinë e blusë kryesisht te tonet e mesme dhe hijet
+ktheni pastërtinë e të gjelbrës kryesisht te tonet e mesme dhe hijet
+ktheni pastërtinë e të kuqes kryesisht te tonet e mesme dhe hijet
+
+efekti kufizohet duke përdorur filtër drejtues në bazë të nuancës dhe saturimit
+kufizoj indikatorin
+risinkronizoj kopjen lokale
+retushimi
+kthej të gjitha
+përmbys shoqërimin e ngjyrave themelore
+ktheni zhvendosjen e ngjyrave në blu
+ktheni zhvendosjen e ngjyrave në të gjelbër
+ktheni zhvendosjen e ngjyrave në të kuqe
+lakorja RGB
+nivelet RGB
+ngjyrat themelore RGB
+si Ricoh
+djathtas
+anësorja djathtas
+klikoni imazhin me të djathtën dhe hiqni një vijë të drejtë
+të drejtat
+rrotulloj -90°
+rrotulloj 180°
+rrotulloni 90 gradë në kahun kundërorar
+rrotulloni 90 gradë në kahun orar
+rrotulloj 90°
+rrotulloni gjithë nuancat sipas këndit, me të njëjtën luminancë
+rrotullimi dhe perspektiva
+rrotulloj 90 gradë
+rrotulloj -90 gradë
+rrotulloj 180 gradë
+rrotulloni imazhin\nvizatoni një vijë horizontale ose vertikale mbi imazh, me klikim djathtas duke e tërhequr mausin
+rrotullimi i imazhit
+rrotulloni 90 gradë në kahun kundërorar
+rrotulloni 90 gradë në kahun orar
+rrotulloni blunë themelore
+rrotulloni të gjelbrën themelore
+rrotulloni të kuqen themelore
+rrotullimi
+rrotullimi i filtrit -180 në 180 gradë
+rrotulloj|rrokullis|pasqyroj
+rrotullimi|poligoni|deformimi|prerja|inkuadroj
+rregullat
+rregullë treshi
+ekzekutoj autofokusin
+kaloni disa faza për rindërtimin e kromaticitetit.\npërsëritjet sjellin përhapje më të mirë të ngjyrave me ato fqinje.\nprocesi do të jetë i ngadaltë, por reflekset do të dalin më neutrale.\nndihmon edhe në rastet e vështira të reflekseve të kuqërreme.
+veproni me modelin përsëritës\nme disa rreze.\nrezultati do të jetë më i mirë\npër imazhet me aberracione të\nshumta kromatike, por ngjyrat\ndo të rrafshohen më shumë sesa\nnë rastin e imazheve të tjera.
+
+sRGB (për internet)
+i sigurt
+koeficienti i sigurisë
+si linja e zhvillimit (D50)
+
+si Samsung
+
+ngjyrat e ngopura
+saturimi
+rregulloni saturimin
+algoritmi i saturimit
+saturimi do të korrigjohet pas balancimit të ngjyrave
+saturimi do të korrigjohet para balancimit të ngjyrave
+
+formula e saturimit
+shumëfishuesi i saturimit për ngjyrat pranë kësaj nyje harmonike.\n100% = nuk ndryshon. nën 100% hiqen ngjyrat; mbi 100% amplifikohen.\nefekti vlerësohet sipas afërsisë së pikselit ndaj kësaj nyje dhe\nrespekton parametrin e 'mbrojtjes së nuancës neutrale'.
+vetëm saturimin
+pragu i saturimit
+
+shëmbëllimi
+rregullimi i shëmbëllimit
+shëmbëllimi grafik
+referenca e shëmbëllimit
+shëmbëllimi i orientuesit në
+shëmbëllimi në
+shkallë:
+devijimi i ekspozimit në skanim
+
+
+
+
+
+
+
+
+
+
+shpërhapja
+shtrirja hapësinore e arnave që kërkohen.\nrriteni për të ulur kokrrizat e ashpra.\nnuk ndikon në kohën e ekzekutimit.
+skena
+standard sipas skenës
+indikatori
+indikatorët
+
+
+skripte për faqe
+skriptet për t'u azhurnuar
+rrëshqas
+rrëshqas përposhtë
+rrëshqas përposhtë në gjerësi
+rrëshqas majtas
+rrëshqas majtas në gjerësi
+hap nga kreu modulet e shpalosura të procesimit
+rrëshqas djathtas
+rrëshqas djathtas në gjerësi
+rrëshqas përsipër
+rrëshqas përsipër në gjerësi
+tregoj kreun e moduleve të shpalosura utilitare
+kërkimi
+kërkoj modulet
+kërkoni emrin ose etiketën e modulit
+vetëm kërkoj
+rrezja e kërkimit
+e dyta
+dritarja e dytë
+siguria
+segmentoj
+përzgjedhja
+
+përzgjidhni metodën e korrigjimit të bazuar në\n a) të dhënat dhe algoritmet që mundëson projekti Lensfun\n b) metadatat e integruara që mundëson prodhuesi i kamerës ose softueri
+përzgjidhni një skedar PNG (haldclut), kub ose 3dl. KUJDES: dosja LUT 3D duhet caktuar te preferencat/procesimi para zgjidhjes së skedarit LUT
+përzgjedh të gjitha
+përzgjedh ngjyrën e bordurës
+përzgjedhja nga
+përzgjidhni ngjyrën e mbushjes
+përzgjedh filmin
+përzgjidhni ngjyrën e vijës së kornizës
+përzgjedh imazhet
+përzgjidhni pikturimin pas analizës segmentore.\nrriteni për të favorizuar kandidatët e zbuluar nga analiza segmentore, uleni për të kundërpikturuar.
+asnjë përzgjedhje
+përzgjidhni imazh tek
+
+përzgjidhni raportin përmasor\n(gjer:gjat vendoset me klikim djathtas mbi shkarës)
+përzgjidhni qendrën që duhet dritësuar\nzona përzgjidhet me ctrl+klikim
+përzgjidhni ngjyrën e kanavacës së zmadhuar
+hapësira e ngjyrave ku duhet aplikuar LUT
+përzgjidhni klasin e letrës virtuale, e cila faktikisht është\ne barasvlershme me aplikimin e gamës. ajo kompenson D maks. në\nfilm dhe rikuperon kontrastin. për D maks. të lartë përdoret klas i lartë.
+përzgjidhni raportin e pozicionit horizontal me kreun\n(vendoseni vetë x:gjer me klikim djathtas mbi shkarës)
+përzgjidhni nuancën
+toni i nuancës
+përzgjidhni tonin e nuancës së filtrit
+përzgjidhni metodën e interpolimit
+përzgjidhni saturimin
+përzgjidhni saturimin e filtrit
+toni i saturimit të ngjyrave në hije
+përzgjidhni tonin e saturimit
+përzgjidhni raportin e pozicionit vertikal me anën e majtë\n(vendoseni vetë y:gjat me klikim djathtas mbi shkarës)
+përzgjidhni imazhin për përdorim
+përzgjedh të paprekurat
+përzgjidhni ngjyrën e filigranit
+përzgjidhni pjesën që duhet përdorur\nqë trajektorja të bëhet asimetrike
+keni përzgjedhur
+etalonimi selektiv i ngjyrave
+kopjoj pjesërisht…
+ngjit pjesërisht…
+sepje
+serveri
+sesioni
+vendos
+vendosni sa duhet rrotulluar forma rreth qendrës së vet
+caktoni ekspozimin relativ të bardhezisë duke përdorur zonën e përzgjedhur
+vendosni forcën e efektit duke e përsëritur
+caktuar nga lart
+caktoni parametrat për të rikthyer plotësisht ngjyrat themelore,\npor lejoni përpunimin e mëtejshëm
+korrigjoni perspektivën e imazhit
+caktoni rrezen e parametrave për filtrin drejtues
+caktoni rrezen e analizimit kromatik të filtrit drejtues (nuancës).\nrriteni nëse nuanca ka variancë lokale ose zhurmë kromatike të madhe.
+caktoni intervalin
+caktoni kontrastin e saturimit për filtrin drejtues.\n - rriteni për të pasur shkallë saturimi më të dukshme, pra edhe kontrast më të lartë\n - uleni për të zbutur shkallët e saturimit
+caktoni pragun e saturimit për filtrin drejtues.\n - uleni për të lejuar ndryshimet në zonat me kromaticitet të ulët\n - rriteni për të kufizuar ndryshimet në zonat me kromaticitet të lartë\n   kontrasti do të rritet, shkëlqimi do të ruhet në zonat me kromaticitet të ulët
+caktoni përmasat
+caktoni efektin rindërtues në rajonet ku fotozitet janë shkurtuar plotësisht.
+caktoni raportin përmasor\nlista renditet nga përmasat më katrore te më pak katroret\nraportet personalizohen duke dhënë vlerat në formatin x:y ose me shifra dhjetore te kuadrati
+personalizoni raportin përmasor\n(numri ose gjer:gjat vendosen me klikim djathtas)
+rregulloni ekspozimin duke përdorur zonën e përzgjedhur
+vendosni pragun e ekspozimit mbi të cilin\ndo të rindërtohen reflekset e shkurtuara.\nvlerat janë në varësi të bardhësisë skenike.\n0 EV është prag i njëjtë me bardhësinë skenike.\nuleni vlerën për të përfshirë më shumë zona,\nrriteni për të përjashtuar më shumë zona.
+saturimi i ngjyrave në tërësi
+
+caktoni tejdukshmërinë e formës së përzgjedhur
+caktoni ekspozimin input për aksin në EV sipas grisë së mesme
+caktoni bardhësinë siç është fotografuar
+caktoni bardhësinë duke iu referuar kamerës\nnë shumicën e rasteve duhet D65
+caktoni bardhësinë duke u nisur nga zona
+caktoni bardhësinë e modifikuar nga përdoruesi
+parametrat
+hije
+hijet
+hijet dhe reflekset
+ofseti blu i hijeve
+ngjyra e hijeve
+shuarja e hijeve
+ofseti i gjelbër i hijeve
+ofseti i kuq i hijeve
+balancimi i hijeve ↔ reflekseve
+balancimi i hijeve/reflekseve
+forma
+koeficienti i formës\n0 prodhon një drejtkëndësh\n1 prodhon një rreth ose elips\n2 prodhon një diamant
+forma e përzgjedhur:
+format
+forma:
+qartësimi qendror
+qartësoj
+qartësoj detajet më të imëta
+qartësia
+qartësia|akutanca|kontrasti lokal|kthjelloj
+gërshërimi
+gërshëroni imazhin përgjatë njërës diagonale
+mbrojtja e ngjyrave me pak kromë (pa ngjyrë) nga korrigjimi i nuancës.\n\n0: asnjë mbrojtje — zhvendosen gjithë gritë, reflekset e lëkurës dhe tonet e venitura.\nvlerat e ulëta (0.1–0.3): përjashtohen vetëm gritë gati neutrale; preken edhe pastelet.\nvlerat e mesme (0.4–0.6): ngjyrat e venitura dhe pastelet përjashtohen më shumë.\nvlerat e larta (0.7–1.0): korrigjohen vetëm ngjyrat e gjalla, të ngopura; gjithçka\ntjetër mbetet afër nuancës origjinale.\n\nponderimi bëhet butësisht dhe në mënyrë hiperbolike — pa prerje akute. mbrojtja rritet\ngradualisht nga zeroja dhe shkarësi reagon njëtrajtshmërisht nëpër gjithë intervalin.
+
+zhvendosni blunë drejt kuqërremes ose cianit
+zhvendosni të gjelbrën drejt cianit ose të verdhës
+zhvendosni nyjat në nuancë më të ulët ose të lartë
+zhvendosni të kuqen drejt së verdhës ose kuqërremes
+zhvendoseni blunë themelore drejt kuqërremes (+) ose cianit (-)
+komprimimi do të zhvendoset drejt hijeve ose reflekseve.\nvlerat negative rritin kontrastin e hijeve.\nvlerat pozitive rritin kontrastin e reflekseve.\ntë kundërtat shkaktojnë rënien e kontrastit.
+zhvendoseni të gjelbrën themelore drejt cianit (+) ose të verdhës (-)
+zhvendoseni të kuqen themelore drejt të verdhës (+) ose kuqërremes (-)
+zhvendosni pikën e bardhë
+zhvendos modelin e aksit (por jo fuqinë output)\npërgjatë boshtit y të lakores.\nnuk do të ndikojë te kontrasti imediat përreth aksit,\npor te hijet dhe reflekset; mund ta korrigjoni këtë\nme shkarësin e kontrastit ose me gishtin / shpatullën.
+kalon drejt formës së yllit kur vlera i afrohet fletëve-1
+shkurtoret
+më e shkurtër
+fuqia e shpatullës
+fuqia e shpatullës nuk zbatohet, sepse lakorja nuk ka më formën e një 'S-je'\nprej parametrave aktualë rreth ekspozimit relativ, kontrastit dhe aksit.\npër ta riaktivizuar, kryeni një nga veprimet e mëposhtme:\n - ngrini kontrastin\n - ngrini aksin e outputit të synuar\n - ngrini ekspozimin relativ të së bardhës\n - ngrini gamën e lakores y (te parametrat e avancuar për lakoren)\n\nhapni rubrikën 'tregoj lakoren' për të parë efektet e parametrave më sipër.
+fillimi i shpatullës
+tregoj
+tregoj shpjegimet
+tregoj dritaren e shkurtoreve
+tregoj të gjitha
+tregoj gjithë modulet e historikut në grupin aktiv
+shfaqni dhe përpunoni format
+shfaqni dhe përpunoni format në shëmbëllimin aktual
+tregoni maskën e korrigjimit optik në vinetë
+tregoni ngjyrat
+tregoj lakoren
+tregoj maskat e vizatuara
+tregoj udhëzuesit
+tregoj informacionet
+tregoj mesazhin e hapjes për çdo imazh
+shfaq treguesin e maskës në titujt e moduleve
+tregoj panelin për akses të shpejtë
+tregoj rreshtin e kërkimeve
+tregoni efektin mbi të dhënat që janë rindërtuar më parë.
+tregoj përsëri faqen e mirëseardhjes
+
+shkartisje
+përkrah
+
+njësoj si Kodachrome
+njësoj si Kodak Ektar
+njësoj si Kodak Portra
+thjesht
+lakore e thjeshtë e toneve
+masa
+masa e veçorive të ruajtura
+përmasat e bordurës në raport me bazën e zgjedhur
+përmasat e vijës së kornizës në raport me gjerësinë min. të bordurës
+
+prirja
+ngjyrat e lëkurës dhe tokës
+anashkaloj
+ngjyrat e qiellit dhe ujit
+shkarës
+shkarësit
+latituda do të priret drejt pjerrësisë\npër t'i lënë vend hijeve ose reflekseve.\npërdoreni nëse doni të mbroni detajet\nnë njërin ekstremitet të histogramit.
+diafilmi
+pjerrësia
+pjerrësia e pjesës lineare të lakores\nndikon kryesisht në tonet e mesme
+pjerrësia e seksionit linear përreth aksit
+pjerrësia, ofseti, fuqia (RGB ProPhoto)
+ngadalësoj
+
+i vogël
+segmentet e vogla
+bordurë të vogël
+bordura e vogël e imazhit
+butë
+harkimi
+diametri i rrafshimit
+çastet
+butë
+butësia
+zbutni kalimin midis reflekseve të shkurtuara dhe pikselëve të vlefshëm.\nuleni për ta bërë kalimin më të fortë dhe akut,\nrriteni për ta bërë kalimin më të butë dhe më të sfumuar.
+zbutja me
+gradoj ngjyrat
+
+profili i bocës së ngjyrave
+
+si Sony Alpha
+rendit
+rendit fillimisht vlerat e paracaktuara të programit
+renditje nga
+drejtimi i renditjes
+parimi i renditjes
+burimi
+grupet burimore:
+kombinimi burimor
+hapësinor
+shtrirja hapësinore
+shtrirja hapësinore e Gausit
+shtrirja hapësinore e desfumimit
+
+specifik
+
+pasqyrimet
+shpejtoj
+
+trajtimi i polinomeve
+ndaj
+plotësuese të ndara
+vija ndarëse
+ndarja frekuenciale|korrektimi|klonimi|stampimi|sfumimi|mbushja|valëza|heqja e shenjave
+ndarja tonale
+tonalitet i cianit-portokalli (instanca e 1-rë)
+tonalitet i cianit-portokalli (instanca e 2-të)
+dalloj ngjyrën
+heqja e shenjave
+
+katrore
+standarde
+matrica standarde e ngjyrave
+fillimi
+filloj e ndaloj
+filloj përzgjedhjen
+pragu statik (shpejt)
+statistika
+statusi
+shkalla e shmangies
+shkalla e shmangies së lakores a* në Lab\nvlerat e ulëta ulin ngjyrat e gjelbra dhe të kuqërreme, ndërsa të lartat i rritin ato
+shkalla e shmangies së lakores b* në Lab\nvlerat e ulëta ulin ngjyrat blu dhe të verdha, ndërsa të lartat i rritin ato
+shkalla e shmangies së efektit korrigjues jashtë rrezes
+bëj prapa
+bëj përpara
+stereografik
+
+ndaloj përzgjedhjen
+ruajtja
+depozitoj
+depozitimi i maskave
+forca
+forca e efektit te shkëlqimi
+forca e efektit te saturimi
+forca e korrigjimit të pikselëve të nxehtë
+forca e efektit
+forca e qartësisë
+fort
+struktura
+struktura ↔ tekstura
+stili
+stilet
+nënndarjet
+
+sugjerimi
+
+
+RGB shuma
+
+sfumoj sipërfaqen
+këmbej G dhe B
+këmbej R dhe B
+ndërroni shkallën e histogramit
+orientimi i indikatorëve
+ndërroni shkallën e vektorskopit
+ndërroj pamjet
+
+
+rritni ose ulni simetrikisht diapazonin e kalkuluar dinamik.\nnevojitet për të garantuar luminancat ekstreme.
+sinkronizoj përzgjedhjen
+sinonimet
+skedat
+etiketa
+e etiketuar
+etiketimi
+etiketat
+
+marr parasysh miksimin e kanaleve
+ruaj çastin
+fotografuar: 24 orët e fundit
+fotografuar: 30 ditët e fundit
+objektivi
+e zeza e synuar
+luminanca e synuar e të zezës
+grupet e synuara:
+ngjyra e synuar
+gama e synuar
+gjeometria e synuar
+niveli i synuar
+grija e mesme e synuar
+ruajtja
+e bardha e synuar
+luminanca e synuar e të bardhës
+cian me portokalli
+teknike
+temperatura
+fikni përkohësisht maskën bashkuese
+çaktivizoni përkohësisht format
+e telefotografuar
+telefotografimi
+katërshe
+tetraedrit
+teksti
+fonti i tekstit, etiketat:\n$(WATERMARK_FONT_FAMILY)\n$(WATERMARK_FONT_STYLE)\n$(WATERMARK_FONT_WEIGHT)
+teksti, etiketa: $(WATERMARK_TEXT)\npërdorni $(NL) për të nisur rresht të ri
+sasia e dinamikës
+luminanca mesatare e rajonit të përzgjedhur do të\npërcaktojë aksin në raport me grinë e mesme
+luminanca mesatare e rajonit të përzgjedhur do të\npërcaktojë aksin në raport me grinë e mesme\ndhe outputi do të ndryshohet duke u bazuar të\nrilevimi standard i grisë së mesme
+baraspesha e ndarjes tonale
+devijimi kontrollon linearitetin e rilevimit. sa më i lartë, aq më të detajuara do të jenë të zezat
+luminanca e të zezës për ekranin e synuar ose për printim.\nmund të përdoret për të zbehur paraqitjen.
+anësorja e poshtme nuk mund të takohet me të sipërmen
+shkëlqimi i pjesës së sfumuar
+kontrasti i filtrit me frekuencë të lartë
+delta E përdor formulën CIE 2000
+densiteti në EV i filtrit
+ngjyra e synuar pas rilevimit
+ekspozimi i synuar pas rilevimit
+adresa e skedarit (në bazë të dosjes LUT) regjistrohet me imazhin (dhe jo me të dhënat LUT)
+dritësimi në EV
+filtri që përdoret për përmirësimin e kontrastit lokal. bilaterali është më i shpejtë, por në raste ekstreme shkakton artefakte përqark cepave.
+operatori i rilevimit global të toneve
+masa e kokrrizave (~ISO e filmit)
+toni i nuancës që merr përparësi mbi tonet e nuancave të tjera
+ngjyra input që duhet rilevuar me ngjyrën e synuar
+anësorja e majtë nuk mund të takohet me të djathtën
+niveli i korrigjimit sipas objektivit, vendosni maksimumin për varësi të plotë me objektivin, zero për rastet gjenerike
+kombinimi i efektit
+tejdukshmëria e shtresës
+tejdukshmëria e filigranit
+nuanca e parë 'bazë' e harmonisë — nyja fillestare ku do të varen gjithë të tjerat.\n\npërdorni shkarësin ose përzgjedhësin e ngjyrave për të veçuar nuancën dominante\ntë imazhit. nyjat e tjera harmonike do të llogariten automatikisht sipas nuancës\ndhe rregullës së përzgjedhur.\n\nkëshillë: si bazë për paletën merret lëkura, qielli ose ngjyra dominante e subjektit.
+shkalla e rrezes së vinetës për fundin e shuarjes
+shkalla e rrezes së vinetës për fillimin e shuarjes
+
+anësorja e djathtë nuk mund të takohet me të majtën
+rrotullimi i shtresës
+rrotullimi i filigranit
+saturimi i pjesës së sfumuar
+shkalla e shtresës
+shkalla e filigranit
+
+qartësia e filtrit me frekuencë të lartë
+masa e rrezatimit
+madhësia e pjesës së sfumuar
+forca e aplikimit të kokrrizave
+forca e rrezatimit
+forca e saturimit të amplifikuar
+drita e synuar, shprehur në cd/m2
+pragu i dritës
+anësorja e sipërme nuk mund të takohet me të poshtmen
+
+kur e përcaktoni bardhësinë vetë ose me pipetë, korrigjimet te shkëlqimi do mbeten\nbrenda nivelit të përcaktuar. vlera standarde është mirë për shumicën e imazheve.
+luminanca e të bardhës për ekranin e synuar ose për printim.\nmund të përdoret për të zbehur paraqitjen ose për t'u dhënë shkëlqim të bardhave.
+motivi
+koordinatat LCh janë kalkuluar sipas koordinatave CIE Lab 1976
+
+
+kjo është ngjyra e iluminantit të skenës para adaptimit kromatik\nadaptimi do të kthejë ngjyrën e bardhë puro.
+ky modul nuk punon për imazhet monokromatike RAW
+ky modul është i vjetër. lutemi të përdorni më mirë modulin për rilevimin e ngjyrave.
+ky modul është i vjetër. përdorni më mirë modulin për nivelimin e kontrastit.
+ky modul është i vjetër. përdorni më mirë modulin filmik RGB.
+ky modul është i vjetër. përdorni më mirë modulin e ri për kontrastin lokal.
+ky modul është i vjetër. lutemi të përdorni më mirë modulin për balancimin e ngjyrave RGB.
+ky modul është i vjetër. lutemi të përdorni më mirë modulin e niveleve RGB.
+ky modul është i vjetër. lutemi të përdorni më mirë modulin për kalibrimin e ngjyrave.
+ky modul është i vjetër. lutemi të përdorni më mirë modulet prerja, orientimi dhe/ose rrotullimi dhe perspektiva.
+ky modul është i vjetër. lutemi të përdorni më mirë modulin filmik RGB.
+ky modul është i vjetër. lutemi të përdorni më mirë modulin për kontrastin lokal ose niveluesin e toneve.
+ky modul është i vjetër. lutemi të përdorni më mirë modulin doktor negativi.
+ky modul është i vjetër. lutemi të përdorni më mirë panelin e shpejtë.
+ky modul është i vjetër. lutemi të përdorni më mirë modulin e retushimit.
+ky modul është i vjetër. lutemi të përdorni më mirë modulin për nivelimin e toneve.
+ky modul është i vjetër. lutemi të përdorni më mirë dinamikën te moduli për balancimin e ngjyrave RGB.
+ky modul do të hiqet më vonë dhe ndodhet këtu\nvetëm për ta fikur që të kaloni në modulin e ri\npër rilevimin të ngjyrave.
+ky modul do të hiqet më vonë dhe ndodhet këtu\nvetëm për ta fikur që të kaloni në niveluesin e ri.
+vegla e aksesit të shpejtë është çaktivizuar, pasi ka disa instanca të modulit. lutemi ta shfrytëzoni veglën duke përdorur modulin e plotë…
+tre ekspozime
+tre herë
+pragu
+pragu për heqjen e efektit skajor, vlerat e larta nënkuptojnë heqje të pakët te efektit
+pragu për medianën cepore,\nvendoset 0.0 për ta fikur,\nvendoset 1.0 për të shpërfillur cepat
+pragu i aktivizimit të qartësisë
+shfaqja e miniaturave
+shtresat mbi miniaturë
+opsionet e shtresave mbi miniaturë
+pllakëzimi
+ora
+linja kohore
+gjurmët kohore
+ngjyruesi
+nuanca e ngjyruesit
+pastërtia e ngjyruesit
+titulli
+
+fuqia e gishtit
+fuqia e gishtit nuk zbatohet, sepse lakorja nuk ka më formën e një 'S-je'\nprej parametrave aktualë rreth ekspozimit relativ, kontrastit dhe aksit.\npër ta riaktivizuar, kryeni një nga veprimet e mëposhtme:\n - ngrini kontrastin\n - ulni aksin e outputit të synuar\n - ulni ekspozimin relativ të së zezës\n - ulni gamën e lakores y (te parametrat e avancuar për lakoren)\n\nhapni rubrikën 'tregoj lakoren' për të parë efektet e parametrave më sipër.
+fillimi i gishtit
+përdor
+përdorni rendin e bashkimit
+përdorni ngjyrat
+përdorni këndin dinamik të seleksionimit
+përdorni këndin e seleksionimit
+kufizoni seleksionimin
+përdorni këndin me zmadhim të seleksionimit
+përdorni strukturën për administrimin e skedarëve
+përdorni shënjuesin e fokusit
+përdor çastin e fundit
+përdorni pamjen direkte
+vizualizimi i maskës
+ndizni ose fikni butonët e ngjyrave
+përdor pjesën e fiksimit në dritaren e dytë
+përdorni ndriçimin mesatar të imazhit
+përdorni sugjerimet
+përdorni strukturën zmadhuese të fototekës
+toni
+lakorja e toneve
+lakorja tonale|rilevimi i toneve|rindriçimi|drita e sfondit|hijet reflekset
+niveluesi i toneve
+rilevimi i toneve
+lakorja e rilevimit të toneve
+metoda e rilevimit të toneve
+rilevimi i toneve|lakorja|transformimi pamor|kontrasti|saturimi|reflekset
+rilevimi i toneve|transformimi pamor|transformimi për ekran
+lakorja e toneve për kanalin L
+lakorja e toneve për kanalin a
+lakorja e toneve për kanalin b
+instrumentet
+lart
+anësorja e sipërme
+shkarësi i sipërm tregon ku fillojnë shkallët e shkrirjes\nshkarësi i poshtëm rregullon numrin e shkallëve\npika tregon shkallën aktuale\nvija e sipërme tregon që shkalla duket në zmadhimin aktual\nvija e poshtme tregon që shkalla ka forma
+brezi i sipërm i instrumenteve
+gjerësia totale e bordurës në raport me ekranin
+transformimi
+kalimi
+transpozoj
+aberracioni kromatik tërthor i blusë
+aberracioni kromatik tërthor i të kuqes
+tërthorzoj
+pemë
+treshe
+
+provoni të optimizoni parametrat me hamendje.\nintervali i luminancës do të përshtatet me limitet e histogramit.\nfunksionon më mirë për panoramat dhe imazhet me ndriçim uniform,\npor nuk funksionon për imazhet me pak apo shumë kontrast.
+provoni të optimizoni parametrat me supozime statistikore.\nintervali i luminancës do të përshtatet me limitet e histogramit.\nfunksionon më mirë për panoramat dhe imazhet me ndriçim uniform,\npor nuk funksionon për imazhet me pak apo shumë kontrast.\nkëtu nuk përdoret inteligjencë artificiale, por hamendje e thjeshtë.\npara përdorimit, sigurohuni që i kuptoni supozimet e bëra.
+korrigjoni TCA blu
+korrigjoni TCA kuqe
+rregulloni vinetën e korrigjuar
+rregulloni përdredhjet dhe aberracionet kromatike të korrigjuara
+volfram
+dy herë
+muzg
+dy ekspozime
+lloji
+lloji i algoritmit të sfumimit
+lloji i zhurmës
+profili input i pathyer
+pakomprimuar
+kthej
+zhgrupoj
+uniforme
+
+
+nuk dihet
+ngjyrat themelore të pamodifikuara
+çmontoj kamerën
+paemër
+e papërdorur
+azhurnoj
+azhurnoj vlerën e paracaktuar
+do e azhurnoni vlerën e paracaktuar?
+përmirësoni transformimin e profilizuar
+përmirësoni algoritmin për stabilizimin e variancës.\nalgoritmi i ri është më gjithëpërfshirës sesa aktuali.\nofron më shumë fleksibilitet, por mund të vini re\ndiferenca të vogla në imazhet e procesuara më parë.
+pragu i sipërm
+shëmbëllimi
+përdor vlerat e personalizuara të grisë së mesme
+përdor filtrin drejtues
+përdorni algoritmin e fundit
+përdoreni vetëm për imazhet me\nuniformitet perfekt, kur doni të\nvlerësoni variancën e zhurmës.
+përdor madhësinë e fontit sipas sistemit
+përdoreni për të evituar efektin mesatarizues të filtrit drejtues\ndhe për të shtuar kontrastin e maskës rreth -4EV.\nhistogrami i ekspozimit do të përhapet në më shumë kanale\npër të korrigjuar më saktë ekspozimin.
+përdoreni për të projektuar ekspozimin mesatar të maskës te kanalet\npër të kontrolluar më mirë ekspozimin e korrigjuar me nyjat e gatshme.
+përdoruesi
+e modifikuar nga përdoruesi
+modul utilitar
+
+
+
+
+v3 është metoda e uljes së ngjyrave për darktable 3.0, njësoj si balancimi i ngjyrave.\nv4 është metoda e re e uljes së ngjyrave, që bazohet në pastërtinë spektrale të dritës.
+
+v3.0 BRUTO
+v3.0 për input BRUTO
+
+
+
+v5.0 BRUTO
+v5.0 për input BRUTO
+
+
+miratoj
+vlera
+varianca blu: 
+varianca e kalkuluar në kanalin blu
+varianca e kalkuluar në kanalin gjelbër
+varianca e kalkuluar në kanalin kuqe
+varianca gjelbër: 
+varianca kuqe: 
+të ndryshme
+vektorizoj
+vektorizoni bitmapin dhe krijoni maskat korresponduese me administruesin e maskave
+vektorskop
+sinkronizoj anasjellas vektorskopin
+
+varianti
+versioni 1 (2020)
+versioni 2 (2021)
+versioni 3 (Prill 2021)
+emri i variantit
+vertikalisht
+qendra vertikale
+vijat vertikale
+ofseti vertikal
+ofseti vertikal i qendrës së efektit
+pozicioni vertikal
+vertikalisht
+aberracion kromatik shumë i madh
+dinamika
+rregulloni dinamikën
+shoh tërë pistën
+
+ndërruesi i pamjes
+vineta
+vineta|aberracionet kromatike|deformimi
+vineta
+duket
+shihet nga
+interpretoni grafikisht outputin në skedën e përzgjedhur.\nme të kuqe tregohen vlerat e rritura, ndërsa me blu, ato që janë ulur.
+interpretoni grafikisht me ngjyra false reflekset që janë shkurtuar.\nniveli efektiv i shkurtimit varet edhe nga metoda e rindërtimit.
+interpretoni grafikisht me ngjyra false segmentet që konsiderohen si kandidatë të duhur.
+shfaq zonat e qartësuara
+interpretoni grafikisht me ngjyra false segmentet që janë ndërthurur.
+shfaq rrezen e përgjithshme
+interpretoni grafikisht funksionin e ponderuar të outputit dhe lakoren përgjegjëse.\nme të kuqe tregohen të dhënat që kanë ndryshuar, ndërsa me blu, pjesët e pandryshuara.
+koha e pritjes për secillin imazh të diafilmit
+ton i ngrohtë
+filtër i ngrohtë
+numri i përdredhjeve|nyjave:
+filigrani
+ngjyra e filigranit, etiketa:\n$(WATERMARK_COLOR)
+dimensionet e filigranit për shëmbëllim
+valëzor
+valëza
+valëza automatike
+valëz: vetëm kroma
+pesha e hijeve në gjithë intervalin tonal
+pesha e reflekseve në gjithë intervalin tonal
+korrigjimet që janë përdorur realisht për ekspozimin
+kur aktivizohet, shtresat e harmonisë në vektorskop vihen në sinkroni\nme rregullën e harmonisë dhe butonët e nuancës parësore të modulit.\nçaktivizohet që ndryshimet në modul të mos duken në vektorskop.
+pjesa e histogramit ku duhet njehsuar zhvezullimi. p.sh. mediana është 50%
+ku duhet vendosur niveli i ekspozimit për fotot e procesuara, EV nën mbiekspozimin.
+në qoftë se ekspozimi zhvendoset lart ose poshtë (-1: reduktohen reflekset, +1: reduktohen hijet)
+korrigjimet që janë kryer realisht
+korrigjimet që aplikohen
+dimensioni që përdoret për llogaritjen e përmasave
+lloji i filtrit sfumues
+bardhë
+balancimi i bardhësisë
+balancimi i bardhësisë është çaktivizuar nga kamera
+raporti i bordurës së bardhë
+pikëmbështetja e të bardhës
+niveli i bardhësisë
+fraksioni i të bardhës
+pika e bardhë
+pika e bardhë
+
+ekspozimi relativ i të bardhës
+transformimi i adaptuar i bardhësisë
+të bardhat
+e tëra
+gjerësia
+gjerësia e zonave që duhen dritësuar
+gjerësia e difuzionit përqark rrezes qendrore.\nrritni vlerat për difuzim në bandë të gjerë rrezesh.\nulni vlerat për difuzim më afër rrezes qendrore.\nnëse keni në plan të desfumoni imazhin,\nrrezja duhet të jetë sa gjerësia e sfumimit me objektiv.
+gjerësia e domenit linear në mesin e lakores.\nduke e rritur, shtoni kontrastin dhe ulni ngjyrat në luminancat ekstreme,\nose e kundërta. ngjyrat nuk do të ulen në intervalin e latitudës.\nnuk ka efekt te tonet e mesme.
+gjerësia e domenit linear në mesin e lakores.\nrriteni për të shtuar kontrastin në luminancat ekstreme.\nnuk ka efekt te tonet e mesme.
+
+raporti gjerësi-gjatësi
+raporti gjerësi-gjatësi
+procesi i punës: fillestar
+procesi i punës: sipas ekranit
+procesi i punës: sipas skenës
+profili i punës
+
+
+shkruaj skedarët shoqërues
+
+ofseti x
+ofseti y
+verdhë
+
+po
+po përdorni versionin e vjetër të algoritmit.\nnëse e aktivizoni, nuk mund të riktheheni\nte algoritmi i vjetër.
+sistemi zonal
+zmadhimi
+afroj
+zmadhoj
+zmadhoj pamjen direkte
+ridimensionimi maks
+ridimensionimi min
+zvogëloj
+
+alternativat
+formati
+globale
+majtas
+djathtas
+ruajtja
+minitabela
+pamjet
+
+nis eksportimin në grup
+nis eksportimin
+HSV ngjyra
+HSV vlera
+Lab kanali-a
+Lab kanali-b
+Lab ngjyra
+Lab ndriçimi
+RGB kanali blu
+RGB kanali gjelbër
+RGB kanali kuqe
+shtoj
+plus
+mesatarizoj
+kromaticiteti
+ngjyra
+rregulloj ngjyrat
+errësoj
+diferencoj
+pjesëtoj
+përjashtimi
+mesatare gjeometrike
+dritë e fortë
+mesatare harmonike
+nuanca
+ndriçoj
+ndriçimi
+dritë lineare
+shumëzoj
+normale
+normale e kufizuar
+shtroj
+dritë majuce
+ekrani
+dritë e dobët
+minus
+dritë e gjallë
+
+kthej mbrapsht
+gri
+geini
+gama
+lifti
+ofseti
+fuqia
+pjerrësia
+hap `%s' …
+ashpër
+bazë
+ngjyrat
+korrigjimet
+e vjetër
+efektet
+efektet
+etalonimi
+tonet
+
+kodimi i ekranit
+pika e zezë/bardhë bruto
+rrotullimi i pikselëve
+shëmbëllej në përmasat finale
+shëmbëllimi i pikselëve
+qartësia
+balancimi i bardhësisë
+mbush
+eksporti
+
+
+
+
+
+
+paradë RGB
+
+aktiv
+pas përpunimit
+të gjitha
+gjithmonë
+analoge
+plotësuese analoge
+
+brez
+
+
+poshtë
+rreth
+
+shtyllat
+plotësuese
+numri
+errët
+standarde
+sipas ekranit (e trashëguar)
+dyshe
+eksportoj…
+ngjyrë false
+përshtat
+gri
+fshehur
+
+horizontalisht
+koha e importimit
+importoj…
+inç
+
+
+të mëdha
+majtas
+vija
+
+lista
+logaritmik
+maks
+mes
+mesatare
+
+
+monokromatike
+disa GPU
+ngushtë
+kurrë
+asnjë
+normale
+fikur
+gjatë importimit
+vetëm elementet e mëdha
+paradë
+
+djathtas
+sipas skenës (AgX)
+sipas skenës (filmik)
+sipas skenës (sigmoid)
+
+respektoj
+të vogla
+harkoj
+ndaj
+plotësuese të ndara
+katrore
+skedat
+katërshe
+miniatura
+qendër lart
+majtas lart
+djathtas lart
+treshe
+
+vektorskop
+vertikalisht
+GPU shumë e shpejtë
+valëzor
+filtri
+saturimi
+
+
+parametrat e avancuar të lakores
+parametrat e avancuar
+pas rilevimit të toneve
+vetoptimizuesit
+balanca
+parametrat e lakores bazë
+para rilevimit të toneve
+
+
+
+ngjyra e bazës së filmit
+prerja
+lakorja
+
+destinacioni/ekrani
+
+hapësira e difuzimit
+drejtimi
+diapazoni dinamik i filmit
+menaxhimi i cepave
+
+
+lakorja filmike S
+
+
+opsionet e formatit
+
+ofseti global
+opsionet globale
+
+
+reflekset
+shkurtimi i reflekseve
+geini i reflekseve
+bardhësia e reflekseve
+reflekset: geini / pjerrësia
+struktura grafike e imazhit
+inputi
+intervali i ekspozimit input
+etalonimi linear i kromës
+kampionët direktë
+modeluesi logaritmik
+paraqitja
+intervalet e luminancës
+parametrat e parashikimit të maskës
+mjeshtër
+tonet e mesme: gama / fuqia
+optimizoj automatikisht
+
+faqja
+etalonimi perceptiv i brilancës
+etalonimi perceptiv i saturimit
+perspektiva
+pozicionimi
+pozicioni / forma
+fuqia
+
+parashikimi në shëmbëllimin tek
+parametrat e printimit
+printeri
+karakteristikat
+instrumentet e retushimit
+parametrat e ekspozimit të skanerit
+
+temperatura e iluminantit në skenë
+hijet
+dominanti i ngjyrave në hije
+lifti i hijeve
+hijet: lifti / ofseti
+format
+
+shpejtësia (qartësimi ↔ difuzimi)
+
+opsionet e ruajtjes
+objektivi
+
+pragu
+vetitë e letrës virtuale
+imitimi i printimit virtual
+dekompozimi i valëzës
+grupoj
+
+zezë
+blu
+gjelbër
+kuqe
+
+printimi
+siç është fotografuar
+referenca e kamerës
+nga zona e imazhit
+sipas përdoruesit

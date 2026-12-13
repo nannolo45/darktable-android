@@ -227,7 +227,7 @@ fun SetupScreen(ui: SetupUi, a: SetupActions, modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)
                     .padding(bottom = DtTheme.space.s3)) {
                     when (ui.step) {
-                        SetupStep.WELCOME -> WelcomeStep(ui, a)
+                        SetupStep.WELCOME -> WelcomeStep(ui, a) { list = it }
                         SetupStep.PHOTOS -> PhotosStep(ui, a)
                         SetupStep.STORAGE -> StorageStep(ui, a) { list = it }
                         SetupStep.THEME -> ThemeStep(ui, a)
@@ -263,12 +263,12 @@ fun SetupScreen(ui: SetupUi, a: SetupActions, modifier: Modifier = Modifier) {
 
 /** 2.1: what the app is, and the language. */
 @Composable
-private fun WelcomeStep(ui: SetupUi, a: SetupActions) {
+private fun WelcomeStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Unit) {
     Title(stringResource(R.string.firstrun_t0))
     Text(stringResource(R.string.firstrun_t0_a))
     Text(stringResource(R.string.firstrun_t0_b))
     DtSection(stringResource(R.string.settings_language)) {
-        DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
+        LanguageChooser(ui.prefs.language, a.onLanguage) { title, entries, now, pick -> choose(SetupList(title, entries, now, pick)) }
     }
 }
 

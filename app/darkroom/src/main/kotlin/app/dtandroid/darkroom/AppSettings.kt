@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom
 
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.ui.theme.Skin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -83,18 +84,33 @@ data class AppPrefs(
 }
 
 /**
- * Brief P9m: settings › interface › language. [key] is the stored value (and the setting's name in settings/app.json);
- * [code] the language tag it stands for (null: the phone's language). The name of a language is written in that
- * language (never translated), so it can be found whatever the app shows.
+ * Briefs P9m, LANG: settings › look › language: the phone's language, or one of the languages desktop darktable offers
+ * (preferences › general › interface language: English and its 37 translations, desktop's names and order). [key] is
+ * the stored value (settings/app.json `language`: "system", "en" for English, else darktable's code such as "de",
+ * "pt_BR", "sr@latin"); [code] the Android language tag it stands for (null: the phone's language); [dt] the code of
+ * darktable's table ([app.dtandroid.schema.Dt10n]); [name] desktop's name of the language, written in that language
+ * (never translated), so it can be found whatever the app shows.
  */
-enum class AppLanguage(val key: String, val code: String?) {
-    SYSTEM("system", null), ENGLISH("en", "en"), ITALIAN("it", "it");
+class AppLanguage private constructor(val key: String, val code: String?, val dt: String, val name: String) {
+    override fun equals(other: Any?) = other is AppLanguage && other.key == key
+    override fun hashCode() = key.hashCode()
+    override fun toString() = key
 
     companion object {
+        val SYSTEM = AppLanguage("system", null, "", "")
+
+        /** the phone's language first, then desktop's list */
+        val entries: List<AppLanguage> by lazy {
+            listOf(SYSTEM) + Dt10n.languages.map { l -> if (l.code == "C") AppLanguage("en", "en", "en", l.name) else AppLanguage(l.code, l.tag, l.code, l.name) }
+        }
+
+        val ENGLISH: AppLanguage get() = entries.firstOrNull { it.key == "en" } ?: AppLanguage("en", "en", "en", "English")
+        val ITALIAN: AppLanguage get() = entries.firstOrNull { it.key == "it" } ?: AppLanguage("it", "it", "it", "Italiano (it)")
+
         fun fromKey(k: String?): AppLanguage = entries.firstOrNull { it.key == k } ?: SYSTEM
 
-        /** The language of darktable's text ([app.dtandroid.schema.Dt10n]) for a language tag of the phone: "it" or English. */
-        fun supported(tag: String?): String = if (tag == "it") "it" else "en"
+        /** The language of darktable's text for a language tag of the phone (language only): a code of [Dt10n.LANGUAGES]. */
+        fun supported(tag: String?): String = Dt10n.resolve(tag, null, null)
     }
 }
 

@@ -24,9 +24,9 @@ val packSchema by tasks.registering(Sync::class) {
     description = "Pack schema/ui-schema.json and schema/overrides/*.json from the repository"
     from(repoSchema.resolve("ui-schema.json"))
     from(repoSchema.resolve("builtin-layouts.json"))
-    // brief P9m: darktable's own translation as a table (made by tools/l10n/po-to-table.py from upstream's po/<language>.po)
+    // briefs P9m, LANG: darktable's own translations (made by tools/l10n/dt-l10n.py from upstream's po/*.po)
     from(repoSchema.resolve("l10n")) {
-        include("*.tsv")
+        include("*.txt", "*.tsv")
         into("l10n")
     }
     from(repoSchema.resolve("overrides")) {
