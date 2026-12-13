@@ -931,13 +931,19 @@ int dtb_coords_transform(const char *request_json, char **json);
  * "feathering_radius", "feathering_guide", "blur_radius", "contrast",
  * "brightness", "details", "parametric": { "<channel>": { "active",
  * "invert", "range": [a, b, c, d], "boost" } }, "raster", "mask_id",
- * "mask_lock" }. */
+ * "mask_lock", "parameter_used", "raster_sources": [ { "op", "priority",
+ * "id", "name", "usable", "enabled" } ] }. X7: "parameter_used" is whether
+ * desktop shows the fulcrum ("parameter") for the blend mode (RGB scene:
+ * addition, multiply, subtract, divide, RGB channels); "raster_sources" are
+ * the masks other instances offer as raster masks (desktop's "add raster
+ * mask" menu), in pipe order, those after this instance not usable. */
 int dtb_blend_get(const char *op, int priority, char **json);
 /* [M] Set blend settings: { "<path>": value, ... } with the names of
  * blend_get ("combine.invert", "parametric.L_in.range", ...). Checked first,
  * nothing changes if one is refused (TYPE, RANGE, ARG, NOT_FOUND). Merged
  * into one history item with following blend_set / param_set calls on the
- * same instance until dtb_history_seal(), as param_set. */
+ * same instance until dtb_history_seal(), as param_set. A blend mode that
+ * does not use the fulcrum sets "parameter" back to 0 (desktop). */
 int dtb_blend_set(const char *op, int priority, const char *values_json);
 
 /* ---------------------------------------------------------------------- */
@@ -991,7 +997,10 @@ int dtb_history_group_begin(void);
 int dtb_history_group_end(int keep);
 /* [M] A new element in an instance's mask as one history item of that
  * instance (dtb_mask_create + dtb_mask_attach in one step). request:
- * { "type": "circle" | "ellipse" | "gradient" | "path" | "brush" | "parametric",
+ * { "type": "circle" | "ellipse" | "gradient" | "path" | "brush" | "parametric"
+ *   | "raster" (X7: geometry { "source": op, "priority": n, "id"?: mask id,
+ *   default 0 } of a blend_get "raster_sources" entry that is usable; read
+ *   back by dtb_masks with "source_found"),
  *   "geometry": {...}, "name"?: s, "group"?: id (a flexi group in the
  *   instance's tree; default its own group, created if needed),
  *   "member"?: { "inverse", "opacity", "disabled" } } -> { "id": n }. */

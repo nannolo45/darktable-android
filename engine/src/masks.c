@@ -277,6 +277,22 @@ static void _geometry(JsonBuilder *b, const dt_masks_form_t *f)
   }
   else if((f->type & DT_MASKS_PARAMETRIC) && f->points)
     _param_geometry(b, f);
+  else if((f->type & DT_MASKS_RASTER) && f->points)
+  {
+    // X7: the instance whose mask it reads
+    const dt_masks_point_raster_t *p = f->points->data;
+    gchar *src = g_strndup(p->source, sizeof(p->source));
+    json_builder_set_member_name(b, "source");
+    json_builder_add_string_value(b, src);
+    json_builder_set_member_name(b, "priority");
+    json_builder_add_int_value(b, p->instance);
+    json_builder_set_member_name(b, "id");
+    json_builder_add_int_value(b, p->id);
+    // whether that instance is in the edit (desktop's "has no mask to read" badge)
+    json_builder_set_member_name(b, "source_found");
+    json_builder_add_boolean_value(b, dtb__find(src, p->instance) != NULL);
+    g_free(src);
+  }
   else if(f->type & DT_MASKS_GROUP)
   {
     const dt_masks_point_group_t *mk = dt_masks_group_marker(f);
@@ -1483,8 +1499,8 @@ int dtb_mask_add(const char *op, int priority, const char *request_json, char **
   for(size_t k = 0; !r && type && k < G_N_ELEMENTS(_types); k++)
     if(!strcmp(type, _types[k].name)) t = _types[k].type;
   if(!r && !(t & (DT_MASKS_CIRCLE | DT_MASKS_ELLIPSE | DT_MASKS_GRADIENT | DT_MASKS_PATH | DT_MASKS_BRUSH
-                  | DT_MASKS_PARAMETRIC)))
-    r = dtb__err(DTB_E_ARG, "type is circle, ellipse, gradient, path, brush or parametric");
+                  | DT_MASKS_PARAMETRIC | DT_MASKS_RASTER)))
+    r = dtb__err(DTB_E_ARG, "type is circle, ellipse, gradient, path, brush, parametric or raster");
   if(!r && !g) r = dtb__err(DTB_E_ARG, "geometry missing");
   if(!r && name && strlen(name) >= sizeof(((dt_masks_form_t *)0)->name)) r = dtb__err(DTB_E_RANGE, "name too long");
   dt_masks_form_t *target = NULL;
@@ -1509,6 +1525,50 @@ int dtb_mask_add(const char *op, int priority, const char *request_json, char **
     r = _param_apply(g, p, TRUE);
     if(r) free(p);
     else pts = g_list_append(NULL, p);
+  }
+  else if(!r && (t & DT_MASKS_RASTER))
+  {
+    // X7: desktop's _add_raster_mask (blend_gui.c): a reference to another
+    // instance's mask by op, instance and mask id; the source's registration
+    // is made by darktable at the next commit (_reconcile_raster_form_users)
+    const char *src_op = NULL;
+    int src_prio = 0, src_id = BLEND_RASTER_ID;
+    GList *keys = json_object_get_members(g);
+    for(GList *l = keys; l && !r; l = g_list_next(l))
+    {
+      const char *k = l->data;
+      JsonNode *n = json_object_get_member(g, k);
+      const gboolean num = JSON_NODE_HOLDS_VALUE(n) && json_node_get_value_type(n) == G_TYPE_INT64;
+      if(!strcmp(k, "source"))
+      {
+        if(JSON_NODE_HOLDS_VALUE(n) && json_node_get_value_type(n) == G_TYPE_STRING) src_op = json_node_get_string(n);
+        else r = dtb__err(DTB_E_TYPE, "source: a module's op");
+      }
+      else if(!strcmp(k, "priority"))
+      {
+        if(num) src_prio = (int)json_node_get_int(n);
+        else r = dtb__err(DTB_E_TYPE, "priority: a whole number");
+      }
+      else if(!strcmp(k, "id"))
+      {
+        if(num) src_id = (int)json_node_get_int(n);
+        else r = dtb__err(DTB_E_TYPE, "id: a whole number");
+      }
+      else
+        r = dtb__err(DTB_E_NOT_FOUND, "no raster setting '%s' (source, priority, id)", k);
+    }
+    g_list_free(keys);
+    if(!r) r = dtb__raster_source_check(m, src_op, src_prio, src_id, NULL);
+    if(!r)
+    {
+      dt_masks_point_raster_t *p = calloc(1, sizeof(*p));
+      g_strlcpy(p->source, src_op, sizeof(p->source));
+      p->instance = src_prio;
+      p->id = src_id;
+      pts = g_list_append(NULL, p);
+      // named by its type alone, as desktop names it (the panel shows the source's name)
+      if(!name) name = _("raster mask");
+    }
   }
   else if(!r)
     pts = _points_from(t, g, &r);

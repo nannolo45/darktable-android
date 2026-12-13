@@ -16,6 +16,8 @@
 
 #include "develop/blend.h"
 
+#include <pango/pango.h>
+
 #include <math.h>
 #include <string.h>
 
@@ -231,6 +233,120 @@ static gboolean _supported(const dt_iop_module_t *m)
   return (m->flags() & IOP_FLAGS_SUPPORTS_BLENDING) && m->blend_params;
 }
 
+/* blend_gui.c _blendif_blend_parameter_enabled: the blend modes of RGB (scene)
+ * that use the fulcrum ("parameter"); desktop shows the slider only for them
+ * and sets the fulcrum back to 0 EV when another mode is chosen */
+static gboolean _parameter_used(const dt_develop_blend_colorspace_t csp, const uint32_t mode)
+{
+  if(csp != DEVELOP_BLEND_CS_RGB_SCENE) return FALSE;
+  switch(mode & ~DEVELOP_BLEND_REVERSE)
+  {
+    case DEVELOP_BLEND_ADD:
+    case DEVELOP_BLEND_MULTIPLY:
+    case DEVELOP_BLEND_SUBTRACT:
+    case DEVELOP_BLEND_SUBTRACT_INVERSE:
+    case DEVELOP_BLEND_DIVIDE:
+    case DEVELOP_BLEND_DIVIDE_INVERSE:
+    case DEVELOP_BLEND_RGB_R:
+    case DEVELOP_BLEND_RGB_G:
+    case DEVELOP_BLEND_RGB_B:
+      return TRUE;
+    default:
+      return FALSE;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* raster masks (X7): desktop's "add raster mask" menu                */
+
+/* blend_gui.c _raster_sources_collect: every mask another instance
+ * advertises (raster_mask.source.masks, dt_iop_advertise_rastermask), in pipe
+ * order; those after m are listed as not usable (desktop shows them greyed:
+ * they are processed after m) */
+/* what dt_iop_commit_blend_params advertises at the next pipe commit, now: a
+ * mask switched on by the bridge since the last render is offered at once */
+static void _advertise_all(void)
+{
+  for(GList *l = dtb_S.dev.iop; l; l = g_list_next(l))
+  {
+    dt_iop_module_t *iop = l->data;
+    if(iop->blend_params && iop->raster_mask.source.masks) dt_iop_advertise_rastermask(iop, iop->blend_params->mask_mode);
+  }
+}
+
+static void _raster_sources(JsonBuilder *b, dt_iop_module_t *m)
+{
+  _advertise_all();
+  json_builder_set_member_name(b, "raster_sources");
+  json_builder_begin_array(b);
+  gboolean past = FALSE;
+  for(GList *l = dtb_S.dev.iop; l; l = g_list_next(l))
+  {
+    dt_iop_module_t *iop = l->data;
+    if(iop == m)
+    {
+      past = TRUE;
+      continue;
+    }
+    if(!iop->raster_mask.source.masks) continue;
+    GHashTableIter it;
+    gpointer key, value;
+    g_hash_table_iter_init(&it, iop->raster_mask.source.masks);
+    while(g_hash_table_iter_next(&it, &key, &value))
+    {
+      json_builder_begin_object(b);
+      json_builder_set_member_name(b, "op");
+      json_builder_add_string_value(b, iop->op);
+      json_builder_set_member_name(b, "priority");
+      json_builder_add_int_value(b, iop->multi_priority);
+      json_builder_set_member_name(b, "id");
+      json_builder_add_int_value(b, GPOINTER_TO_INT(key));
+      // the advertised name is markup (dt_history_item_get_name); plain text here
+      const char *name = value ? (const char *)value : iop->name();
+      gchar *plain = NULL;
+      if(!pango_parse_markup(name, -1, 0, NULL, &plain, NULL, NULL)) plain = g_strdup(name);
+      json_builder_set_member_name(b, "name");
+      json_builder_add_string_value(b, plain);
+      g_free(plain);
+      json_builder_set_member_name(b, "usable");
+      json_builder_add_boolean_value(b, !past);
+      json_builder_set_member_name(b, "enabled");
+      json_builder_add_boolean_value(b, iop->enabled);
+      json_builder_end_object(b);
+    }
+  }
+  json_builder_end_array(b);
+}
+
+int dtb__raster_source_check(dt_iop_module_t *m, const char *op, const int priority, const int id, dt_iop_module_t **src)
+{
+  if(src) *src = NULL;
+  if(!op) return dtb__err(DTB_E_ARG, "a raster mask needs its source module (\"source\")");
+  _advertise_all();
+  gboolean past = FALSE;
+  for(GList *l = dtb_S.dev.iop; l; l = g_list_next(l))
+  {
+    dt_iop_module_t *iop = l->data;
+    if(iop == m)
+    {
+      if(!strcmp(iop->op, op) && iop->multi_priority == priority)
+        return dtb__err(DTB_E_ARG, "a module cannot use its own mask as a raster mask");
+      past = TRUE;
+      continue;
+    }
+    if(strcmp(iop->op, op) || iop->multi_priority != priority) continue;
+    if(past)
+      return dtb__err(DTB_E_ARG, "%s %d comes after %s %d in the pipe: its mask is not ready there", op, priority,
+                      m->op, m->multi_priority);
+    if(!iop->raster_mask.source.masks
+       || !g_hash_table_contains(iop->raster_mask.source.masks, GINT_TO_POINTER(id)))
+      return dtb__err(DTB_E_ARG, "%s %d offers no raster mask %d (its mask is off)", op, priority, id);
+    if(src) *src = iop;
+    return DTB_OK;
+  }
+  return dtb__err(DTB_E_NOT_FOUND, "no instance %s %d", op, priority);
+}
+
 /* ------------------------------------------------------------------ */
 /* get                                                                */
 
@@ -347,6 +463,10 @@ int dtb_blend_get(const char *op, int priority, char **json)
       json_builder_add_null_value(b);
     json_builder_set_member_name(b, "mask_lock");
     json_builder_add_boolean_value(b, bp->mask_lock != 0);
+    // X7: whether desktop shows the fulcrum slider for the blend mode
+    json_builder_set_member_name(b, "parameter_used");
+    json_builder_add_boolean_value(b, _parameter_used(_effective_cst(m, bp), bp->blend_mode));
+    _raster_sources(b, m);
   }
   json_builder_end_object(b);
   *json = dtb__json_finish(b);
@@ -583,6 +703,8 @@ int dtb_blend_set(const char *op, int priority, const char *values_json)
   g_list_free(members);
   json_node_unref(root);
   if(r) return r;
+  // X7: _blendop_blend_mode_callback: a mode without a fulcrum sets it back to 0 EV
+  if(!_parameter_used(_effective_cst(m, &bp), bp.blend_mode)) bp.blend_parameter = 0.0f;
   // as param_set: merged with the following parameter or blend changes of
   // this instance until history_seal, and the module switched on
   dtb__change_begin(DTB_CHANGE_PARAMS, m);
