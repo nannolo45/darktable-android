@@ -287,7 +287,7 @@ class JniEngine private constructor() : DarktableEngine {
 
     // ------------------------------------------------------------------ 2.3 session
 
-    override suspend fun open(rawPath: String, xmpPath: String?) = onEngine {
+    override suspend fun open(rawPath: String, xmpPath: String?) = onEngine { RawAccess.prepare(rawPath);
         requireInit(); check(synchronized(cancelGuard) { NativeBridge.open(rawPath, xmpPath) })
     }
 
@@ -297,25 +297,25 @@ class JniEngine private constructor() : DarktableEngine {
 
     override suspend fun metadataReload(xmpPath: String) = onEngine { requireInit(); check(NativeBridge.metadataReload(xmpPath)) }
 
-    override suspend fun metadataSet(rawPath: String, xmpPath: String, values: kotlinx.serialization.json.JsonObject) = onEngine {
+    override suspend fun metadataSet(rawPath: String, xmpPath: String, values: kotlinx.serialization.json.JsonObject) = onEngine { RawAccess.prepare(rawPath);
         requireInit(); check(synchronized(cancelGuard) { NativeBridge.metadataSet(rawPath, xmpPath, values.toString()) })
     }
 
-    override suspend fun metadataGet(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject = onEngine {
+    override suspend fun metadataGet(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject = onEngine { RawAccess.prepare(rawPath);
         requireInit()
         val st = IntArray(1)
         json(synchronized(cancelGuard) { NativeBridge.metadataGet(rawPath, xmpPath, st) }, st) as kotlinx.serialization.json.JsonObject
     }
 
-    override suspend fun imageFlip(rawPath: String, xmpPath: String, cw: Int) = onEngine {
+    override suspend fun imageFlip(rawPath: String, xmpPath: String, cw: Int) = onEngine { RawAccess.prepare(rawPath);
         requireInit(); check(synchronized(cancelGuard) { NativeBridge.imageFlip(rawPath, xmpPath, cw) })
     }
 
-    override suspend fun sidecarLoad(rawPath: String, xmpPath: String, sourceXmp: String) = onEngine {
+    override suspend fun sidecarLoad(rawPath: String, xmpPath: String, sourceXmp: String) = onEngine { RawAccess.prepare(rawPath);
         requireInit(); check(synchronized(cancelGuard) { NativeBridge.sidecarLoad(rawPath, xmpPath, sourceXmp) })
     }
 
-    override suspend fun imageDetails(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject = onEngine {
+    override suspend fun imageDetails(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject = onEngine { RawAccess.prepare(rawPath);
         requireInit()
         val st = IntArray(1)
         json(synchronized(cancelGuard) { NativeBridge.imageDetails(rawPath, xmpPath, st) }, st) as kotlinx.serialization.json.JsonObject

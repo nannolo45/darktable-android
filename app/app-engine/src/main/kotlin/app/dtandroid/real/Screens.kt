@@ -140,7 +140,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
         app.dtandroid.darkroom.ui.SettingsUi(
             lplIncluded = Lpl.included,
             prefs = prefs.copy(language = AppLanguages.chosen(context)), processing = processing, export = export, servers = servers, autoSync = autoSync,
-            folders = library.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n) }, allFilesAccess = allFiles,
+            folders = library.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n, NetFolders.label(p)) }, allFilesAccess = allFiles,
             cacheBytes = storage?.first, copiedBytes = storage?.second,
             appVersion = appVersion, engineVersion = "${ready.info.darktableVersion} (package ${AppEngine.engineId})",
             message = message,
@@ -265,7 +265,7 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
             prefs = prefs.copy(language = AppLanguages.chosen(context)),
             l1 = l1,
             export = export,
-            folders = lib.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n) },
+            folders = lib.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n, NetFolders.label(p)) },
             allFilesAccess = allFiles,
             hasServer = Lpl.host.hasServer(),
             lplIncluded = Lpl.included,
