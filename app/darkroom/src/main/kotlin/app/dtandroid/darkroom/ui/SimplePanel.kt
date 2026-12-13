@@ -19,10 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,7 +35,6 @@ import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.InstanceKey
 import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.SIMPLE_KEY
-import app.dtandroid.darkroom.SpPage
 import app.dtandroid.darkroom.simple.GradingRange
 import app.dtandroid.darkroom.simple.MixerColour
 import app.dtandroid.darkroom.simple.SimpleGroup
@@ -137,27 +133,8 @@ private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, i
         if (g == SimpleGroup.GRADING) RangeChoice(controller, s)
         for (sl in SimpleSliders.of(g)) SimpleSliderRow(controller, sl, inp, live)
         DtText(AppText.t("darktable") + ": " + g.modules, DtTheme.type.small, c.textMuted,
-            Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s2), maxLines = 3)
-        SaveAsStyle(controller, s)
+            Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s4), maxLines = 3)
     }
-}
-
-/**
- * "save as style…" (owner, 13 Dec 2026): the edit as a darktable style, through desktop's "create new style" dialog
- * (the styles sheet's page), so it lists the history items the sliders wrote and the style works in full mode and on
- * desktop. The result note ("style named … successfully created") shows under the button.
- */
-@Composable
-private fun SaveAsStyle(controller: DarkroomController, s: DarkroomState) {
-    val sp by controller.stylesPresets.state.collectAsState()
-    DtTextButton(AppText.t("save as style…"), {
-        controller.launch { stylesPresets.loadStyles(); stylesPresets.setPage(SpPage.StyleCreate) }
-    }, Modifier.fillMaxWidth(), enabled = s.info != null, compact = true)
-    val note = sp.note
-    if (note != null && sp.page == null) {
-        DtText(note, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(top = DtTheme.space.s1), maxLines = 3)
-    }
-    Spacer(Modifier.height(DtTheme.space.s4))
 }
 
 /** A slider row: darktable's touch slider ([SliderControl]) on a slider that reads and writes its modules. */
