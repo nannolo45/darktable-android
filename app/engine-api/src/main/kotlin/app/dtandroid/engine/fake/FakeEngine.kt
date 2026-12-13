@@ -2,6 +2,9 @@
 package app.dtandroid.engine.fake
 
 import app.dtandroid.engine.api.DarktableEngine
+import app.dtandroid.engine.api.PresetChanges
+import app.dtandroid.engine.api.StyleChanges
+import app.dtandroid.engine.api.StyleExport
 import app.dtandroid.engine.api.EngineError
 import app.dtandroid.engine.api.EngineMemory
 import app.dtandroid.engine.api.RetouchShape
@@ -427,6 +430,8 @@ class FakeEngine(
             for ((path, v) in values) p = setPath(d, p, path, v)
             s.addItem(op, 0, true, p)
         }
+        // brief X5: the user's auto-apply presets that match the photo, as darktable's _dev_auto_apply_presets
+        for (p in autoApplied(s.sample?.exif ?: DEFAULT_EXIF)) if (s.insts.any { it.op == p.op }) s.addItem(p.op, 0, p.enabled, p.params)
     }
 
     private fun loadXmp(s: Session, x: FakeXmp.Parsed) {
@@ -1409,7 +1414,19 @@ class FakeEngine(
     private data class FPreset(
         val op: String, val name: String, val description: String, val builtin: Boolean,
         val opVersion: Int, val enabled: Boolean, val params: JsonObject,
+        // brief X5: desktop's edit preset dialog
+        val autoapply: Boolean = false, val filter: Boolean = false, val match: PresetMatch = PresetMatch(),
     )
+
+    /** Brief X5: an image meets a preset's conditions, as darktable's query (SQL LIKE, ranges, raw format) */
+    private fun FPreset.meets(e: Exif): Boolean {
+        fun like(p: String, v: String) = Regex(p.split('%').joinToString(".*") { Regex.escape(it) }, RegexOption.IGNORE_CASE).matches(v)
+        fun inRange(r: app.dtandroid.engine.api.PresetRange, v: Double?) = (v ?: 0.0) >= r.min && (r.max == null || (v ?: 0.0) <= r.max)
+        val m = match
+        val formatOk = m.format.isEmpty() || "raw" in m.format
+        return like(m.model, e.model) && like(m.maker, e.maker) && like(m.lens, e.lens) && inRange(m.iso, e.iso) &&
+            inRange(m.exposure, e.exposure) && inRange(m.aperture, e.aperture) && inRange(m.focalLength, e.focalLength) && formatOk
+    }
 
     private data class FStyleItem(
         val num: Int, val op: String, val priority: Int, val instanceName: String, val enabled: Boolean,
@@ -1454,8 +1471,9 @@ class FakeEngine(
             .map { p ->
                 Preset(
                     p.name, p.description, p.builtin, p.opVersion, p.opVersion == d.version, p.enabled,
-                    autoapply = false, filter = false, match = PresetMatch(),
-                    matches = if (s != null) true else null, fits = if (s != null) true else null,
+                    autoapply = p.autoapply, filter = p.filter, match = p.match,
+                    matches = s?.let { p.meets(it.sample?.exif ?: DEFAULT_EXIF) },
+                    fits = s?.let { !p.filter || p.meets(it.sample?.exif ?: DEFAULT_EXIF) },
                     active = live?.let { p.opVersion == d.version && it.params == p.params && it.enabled == p.enabled },
                 )
             }
@@ -1554,6 +1572,79 @@ class FakeEngine(
             fail(EngineError.IO, "cannot write ${f.path}: ${e.message}")
         }
         f.path
+    }
+
+    override suspend fun presetUpdate(op: String, name: String, changes: PresetChanges) = onEngine {
+        requireInit()
+        val all = presetsDb.filter { it.op == op && it.name == name }
+        if (all.isEmpty()) fail(EngineError.NOT_FOUND, "$op has no preset '$name'")
+        if (all.any { it.builtin }) fail(EngineError.ARG, "'$name' is a built-in preset and cannot be changed")
+        changes.match?.let { m ->
+            for (r in listOf(m.iso, m.exposure, m.aperture, m.focalLength))
+                if (r.min < 0 || (r.max != null && r.max < r.min)) fail(EngineError.ARG, "a range must be [min, max | null] with 0 <= min <= max")
+            m.format.firstOrNull { it !in setOf("raw", "ldr", "hdr", "matrix", "monochrome", "color") }?.let { fail(EngineError.ARG, "unknown format '$it'") }
+        }
+        presetsDb.replaceAll { p ->
+            if (p.op != op || p.name != name) p else p.copy(
+                description = changes.description ?: p.description,
+                autoapply = changes.autoapply ?: p.autoapply,
+                filter = changes.filter ?: p.filter,
+                match = changes.match?.let { m -> m.copy(model = m.model.ifEmpty { "%" }, maker = m.maker.ifEmpty { "%" }, lens = m.lens.ifEmpty { "%" }) } ?: p.match,
+            )
+        }
+    }
+
+    /** Brief X5: auto-apply presets of the user, as darktable applies them to a photo opened without an edit */
+    private fun autoApplied(e: Exif): List<FPreset> = presetsDb.filter { !it.builtin && it.autoapply && it.meets(e) && catalog[it.op]?.version == it.opVersion }
+
+    override suspend fun stylesExport(names: List<String>, dir: String, overwrite: Boolean): StyleExport = onEngine {
+        requireInit()
+        val d = File(dir)
+        if (!d.isDirectory) fail(EngineError.IO, "$dir is not a folder")
+        val written = mutableListOf<Pair<String, String>>()
+        val refused = mutableListOf<Pair<String, String>>()
+        for (n in names) {
+            val st = stylesDb[n]
+            if (st == null) { refused += n to "not_found"; continue }
+            val f = File(d, n.map { if (it in "/<>:\"\\|*?[]") '_' else it }.joinToString("") + ".dtstyle")
+            if (f.exists() && !overwrite) { refused += n to "exists"; continue }
+            try {
+                f.writeText(buildString {
+                    append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<darktable_style version=\"1.0\"><info>")
+                    append("<name>${xmlEsc(st.name)}</name><description>${xmlEsc(st.description)}</description>")
+                    if (st.moduleOrder) append("<iop_list>fake</iop_list>")
+                    append("</info><style>")
+                    for (it in st.items) append("<plugin><num>${it.num}</num><module>${it.moduleVersion}</module><operation>${it.op}</operation>" +
+                        "<op_params>${xmlEsc(it.params?.toString() ?: "")}</op_params><enabled>${if (it.enabled) 1 else 0}</enabled>" +
+                        "<blendop_params></blendop_params><blendop_version>${it.blendVersion}</blendop_version>" +
+                        "<multi_priority>${it.priority}</multi_priority><multi_name>${xmlEsc(it.instanceName)}</multi_name>" +
+                        "<multi_name_hand_edited>0</multi_name_hand_edited></plugin>")
+                    append("</style></darktable_style>\n")
+                })
+                written += n to f.path
+            } catch (e: Exception) {
+                refused += n to "io"
+            }
+        }
+        StyleExport(written, refused)
+    }
+
+    override suspend fun styleUpdate(name: String, changes: StyleChanges) = onEngine {
+        requireInit()
+        val st = stylesDb[name] ?: fail(EngineError.NOT_FOUND, "no style '$name'")
+        val newName = changes.name ?: name
+        if (newName.isEmpty()) fail(EngineError.ARG, "a style name must be non-empty UTF-8")
+        val keep = changes.items?.toSet()
+        if (keep != null) {
+            if (keep.isEmpty()) fail(EngineError.ARG, "a style needs at least one item")
+            keep.firstOrNull { k -> st.items.none { it.num == k } }?.let { fail(EngineError.ARG, "style '$name' has no item $it") }
+        }
+        if (changes.duplicate && newName == name) fail(EngineError.ARG, "a duplicate needs a new name (exists)")
+        if (newName != name && newName in stylesDb) fail(EngineError.ARG, "a style '$newName' exists (exists)")
+        val edited = FStyle(newName, changes.description ?: st.description, st.items.filter { keep == null || it.num in keep },
+            changes.moduleOrder ?: st.moduleOrder)
+        if (!changes.duplicate) stylesDb.remove(name)
+        stylesDb[newName] = edited
     }
 
     private fun FStyle.toApi() = Style(

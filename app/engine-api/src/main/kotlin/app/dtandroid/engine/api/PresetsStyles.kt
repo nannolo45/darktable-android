@@ -238,3 +238,66 @@ data class RenderTimes(val pipe: String?, val totalMs: Double, val modules: List
         }
     }
 }
+
+/** Brief X5: what [DarktableEngine.stylesExport] wrote ([written]: name to file) and refused ([reason]: "not_found", "exists", "io"). */
+data class StyleExport(val written: List<Pair<String, String>>, val refused: List<Pair<String, String>>) {
+    fun toJson(): JsonObject = buildJsonObject {
+        put("written", JsonArray(written.map { buildJsonObject { put("name", it.first); put("path", it.second) } }))
+        put("refused", JsonArray(refused.map { buildJsonObject { put("name", it.first); put("reason", it.second) } }))
+    }
+
+    companion object {
+        fun fromJson(e: JsonElement): StyleExport {
+            val o = e.o("styles export")
+            return StyleExport(
+                (o["written"] ?: bad("written missing")).a("written").map { val x = it.o("written"); x.s("name") to x.s("path") },
+                (o["refused"] ?: bad("refused missing")).a("refused").map { val x = it.o("refused"); x.s("name") to x.s("reason") },
+            )
+        }
+    }
+}
+
+/**
+ * Brief X5: desktop's style edit dialog. Null members stay as they are; [items] are the style item nums kept;
+ * [duplicate]: a new style [name] is made of the kept items and the style itself is not changed.
+ */
+data class StyleChanges(
+    val name: String? = null,
+    val description: String? = null,
+    val items: List<Int>? = null,
+    val moduleOrder: Boolean? = null,
+    val duplicate: Boolean = false,
+) {
+    fun toJson(): JsonObject = buildJsonObject {
+        name?.let { put("name", it) }
+        description?.let { put("description", it) }
+        items?.let { l -> put("items", JsonArray(l.map { JsonPrimitive(it) })) }
+        moduleOrder?.let { put("module_order", it) }
+        if (duplicate) put("duplicate", true)
+    }
+
+    companion object {
+        fun fromJson(e: JsonElement): StyleChanges {
+            val o = e.o("style changes")
+            return StyleChanges(
+                o.sn("name"), o.sn("description"), o["items"]?.a("items")?.map { (it as JsonPrimitive).intOrNull ?: bad("item num") },
+                o.bn("module_order"), o.bn("duplicate") ?: false,
+            )
+        }
+    }
+}
+
+/** Brief X5: desktop's edit preset dialog. Null members stay as they are. */
+data class PresetChanges(
+    val description: String? = null,
+    val autoapply: Boolean? = null,
+    val filter: Boolean? = null,
+    val match: PresetMatch? = null,
+) {
+    fun toJson(): JsonObject = buildJsonObject {
+        description?.let { put("description", it) }
+        autoapply?.let { put("autoapply", it) }
+        filter?.let { put("filter", it) }
+        match?.let { put("match", it.toJson()) }
+    }
+}
