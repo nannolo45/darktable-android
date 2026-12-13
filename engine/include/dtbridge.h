@@ -189,7 +189,11 @@ int dtb_metadata_reload(const char *xmp_path);
  *        "elevation": metres | null }  (brief X2; latitude and longitude
  *        both or neither),
  *     "monochrome": bool (brief X2: desktop's "monochrome" / "color" of
- *        the lighttable: the user's flag; a monochrome sensor stays) }
+ *        the lighttable: the user's flag; a monochrome sensor stays),
+ *     "datetime": "YYYY:MM:DD hh:mm:ss[.sss]" (brief X9: desktop's
+ *        geotagging "apply offset" / "apply date/time", common/image.c
+ *        dt_image_set_datetime: the capture date/time, no time zone; the
+ *        sidecar's exif:DateTimeOriginal) }
  * Every value is checked before anything changes (DTB_E_ARG). Refused with
  * DTB_E_READ_ONLY when an existing xmp_path fails the version guard (it is
  * never rewritten) or the open session of this image is read-only. The RAW
@@ -201,7 +205,8 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
  * field of the metadata editor is present (null when empty):
  *   { "rating", "color_labels", "tags", "title", "description", "creator",
  *     "publisher", "rights", "notes", "version_name", "preserved_filename",
- *     "geo", "monochrome" }   (the last four: brief X2)
+ *     "geo", "monochrome", "datetime" }   (version_name .. monochrome: brief
+ *     X2; datetime, brief X9: "YYYY:MM:DD hh:mm:ss.sss" or null)
  * The answer can be given to dtb_metadata_set as it is. */
 int dtb_metadata_get(const char *raw_path, const char *xmp_path, char **json);
 
