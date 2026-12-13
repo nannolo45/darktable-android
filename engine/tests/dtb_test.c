@@ -59,6 +59,7 @@
  *   x4tags                      C72: X4, see dtb_test_x4.c
  *   x5styles, x5presets         C74, C75: X5, see dtb_test_x5.c
  *   x6display                   C76: X6, see dtb_test_x6.c
+ *   x9datetime                  C84: X9, see dtb_test_x9.c
  *   stylecancel                 C60: P8b, a style tried on in a cancelled history group leaves no trace
  *   p9cgraphs                   C61: P9c, see dtb_test_p9c.c
  *   p10aai                      C62: P10a, see dtb_test_p10a.c
@@ -3425,6 +3426,7 @@ static int cmd_cpus(const char *workdir)
 #include "dtb_test_x5.c"
 #include "dtb_test_x6.c"
 #include "dtb_test_x7.c"
+#include "dtb_test_x9.c"
 #include "dtb_test_p9c.c"
 #include "dtb_test_p10a.c"
 #include "dtb_test_p10b.c"
@@ -3488,6 +3490,7 @@ int main(int argc, char **argv)
       { "x7raster", cmd_x7raster },
       { "x7curve", cmd_x7curve },
       { "x7icc", cmd_x7icc },
+      { "x9datetime", cmd_x9datetime },
     };
     for(size_t i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++)
       if(!strcmp(cmd, cmds[i].name)) r = cmds[i].f(argv[3], argv[4], argv[5]);

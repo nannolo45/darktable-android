@@ -8,6 +8,7 @@
 #include "dtb_internal.h"
 
 #include "common/colorlabels.h"
+#include "common/datetime.h"
 #include "common/exif.h"
 #include "common/film.h"
 #include "common/image.h"
@@ -212,6 +213,22 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
       { r = dtb__err(DTB_E_ARG, "geo: latitude -90..90 and longitude -180..180, both or neither"); goto done; }
     }
   }
+  // brief X9: desktop's geotagging "apply offset" / "apply date/time": the capture date/time (the XMP's
+  // exif:DateTimeOriginal), in darktable's EXIF form "YYYY:MM:DD hh:mm:ss[.sss]", without a time zone
+  char datetime[DT_DATETIME_LENGTH] = { 0 };
+  const gboolean has_datetime = json_object_has_member(o, "datetime");
+  if(has_datetime)
+  {
+    JsonNode *n = json_object_get_member(o, "datetime");
+    const char *v = (JSON_NODE_HOLDS_VALUE(n) && json_node_get_value_type(n) == G_TYPE_STRING) ? json_node_get_string(n) : NULL;
+    dt_datetime_t dt = { 0 };
+    if(!v || strlen(v) >= sizeof(datetime) || strlen(v) < 19 || v[4] != ':' || v[7] != ':' || v[10] != ' '
+       || v[13] != ':' || v[16] != ':' || (v[19] && v[19] != '.') || !dt_datetime_exif_to_numbers(&dt, v)
+       || dt.year < 1 || dt.month < 1 || dt.month > 12 || dt.day < 1 || dt.day > 31 || dt.hour > 23 || dt.minute > 59
+       || dt.second > 59)
+    { r = dtb__err(DTB_E_ARG, "datetime must be \"YYYY:MM:DD hh:mm:ss[.sss]\""); goto done; }
+    g_strlcpy(datetime, v, sizeof(datetime));
+  }
   const gboolean has_mono = json_object_has_member(o, "monochrome");
   gboolean mono = FALSE;
   if(has_mono)
@@ -227,7 +244,7 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
     {
       const char *k = (const char *)m->data;
       gboolean known = !strcmp(k, "rating") || !strcmp(k, "color_labels") || !strcmp(k, "tags")
-                       || !strcmp(k, "geo") || !strcmp(k, "monochrome");
+                       || !strcmp(k, "geo") || !strcmp(k, "monochrome") || !strcmp(k, "datetime");
       for(size_t i = 0; i < G_N_ELEMENTS(_fields) && !known; i++) known = !strcmp(k, _fields[i].json);
       if(!known) { r = dtb__err(DTB_E_ARG, "unknown member \"%s\"", k); g_list_free(ms); goto done; }
     }
@@ -279,6 +296,13 @@ int dtb_metadata_set(const char *raw_path, const char *xmp_path, const char *val
     g_list_free(one);
   }
   if(has_mono) dtb__monochrome_set(imgid, mono);
+  if(has_datetime)
+  {
+    // as dt_image_set_datetime without undo (common/image.c)
+    GList *one = g_list_prepend(NULL, GINT_TO_POINTER(imgid));
+    dt_image_set_datetime(one, datetime, FALSE);
+    g_list_free(one);
+  }
   r = dtb__xmp_write_image(imgid, xmp_path);
   dtb__tlog("metadata_set.write", t0);
 done:
@@ -341,6 +365,12 @@ int dtb_metadata_get(const char *raw_path, const char *xmp_path, char **json)
   }
   json_builder_set_member_name(b, "monochrome");
   json_builder_add_boolean_value(b, dtb__monochrome_get(imgid));
+  // brief X9: the capture date/time as dtb_metadata_set takes it ("YYYY:MM:DD hh:mm:ss.sss"), null when unknown
+  char datetime[DT_DATETIME_LENGTH] = { 0 };
+  dt_image_get_datetime(imgid, datetime);
+  json_builder_set_member_name(b, "datetime");
+  if(*datetime) json_builder_add_string_value(b, datetime);
+  else json_builder_add_null_value(b);
   json_builder_end_object(b);
   *json = dtb__json_finish(b);
   return DTB_OK;
