@@ -247,3 +247,65 @@ static int cmd_x7raster(const char *raw, const char *xmp, const char *outdir)
   MUST(dtb_close());
   return g_fail;
 }
+
+/* C79: AgX's "curve" module action (the graph desktop draws, agx.c
+ * _agx_draw_curve): 201 points over 0..1, non-decreasing, inside 0..1, the
+ * pivot on the curve, the EV range of the parameters; a higher contrast
+ * makes the curve steeper at the pivot; nothing written */
+static int x7_curve_points(char *json, double *ys, double *pivot, double *bev, double *wev)
+{
+  JsonNode *n = jparse_owned(json); // frees json
+  JsonObject *o = json_node_get_object(n);
+  JsonArray *a = json_object_get_array_member(o, "points");
+  const int count = (int)json_array_get_length(a);
+  for(int k = 0; k < count && k < 201; k++)
+    ys[k] = json_array_get_double_element(json_array_get_array_element(a, k), 1);
+  JsonArray *pv = json_object_get_array_member(o, "pivot");
+  pivot[0] = json_array_get_double_element(pv, 0);
+  pivot[1] = json_array_get_double_element(pv, 1);
+  *bev = json_object_get_double_member(o, "black_relative_ev");
+  *wev = json_object_get_double_member(o, "white_relative_ev");
+  json_node_unref(n);
+  return count;
+}
+
+static int cmd_x7curve(const char *raw, const char *xmp, const char *outdir)
+{
+  (void)outdir;
+  MUST(dtb_open(raw, xmp));
+  int end = 0;
+  MUST(dtb_param_set("agx", 0, "curve_contrast_around_pivot", "2.0"));
+  MUST(dtb_history_seal());
+  const int h0 = history_count(&end);
+  char *s = NULL;
+  MUST(dtb_module_action("agx", 0, "curve", "{}", &s));
+  double y1[201], pv1[2], bev, wev;
+  const int n1 = x7_curve_points(s, y1, pv1, &bev, &wev);
+  int mono = 1, inside = 1;
+  for(int k = 0; k < n1 && k < 201; k++)
+  {
+    if(y1[k] < -1e-6 || y1[k] > 1.0 + 1e-6) inside = 0;
+    if(k && y1[k] < y1[k - 1] - 1e-6) mono = 0;
+  }
+  const int ki = (int)lround(pv1[0] * 200.0);
+  const double on = (ki >= 0 && ki <= 200) ? fabs(y1[ki] - pv1[1]) : 9.0;
+  fprintf(stdout, "RESULT agx curve: %d points, non-decreasing %d, inside 0..1 %d, pivot (%.3f, %.3f) off the curve by %.4f, EV %.2f .. %.2f\n",
+          n1, mono, inside, pv1[0], pv1[1], on, bev, wev);
+  CHECK(n1 == 201, "the curve has %d points, not 201", n1);
+  CHECK(mono && inside, "the curve is not non-decreasing inside 0..1");
+  CHECK(on < 0.02, "the pivot is off the curve by %.4f", on);
+  CHECK(bev < 0.0 && wev > 0.0, "the EV range %.2f .. %.2f", bev, wev);
+  CHECK(history_count(&end) == h0, "the curve action wrote history");
+  // a higher contrast: steeper at the pivot
+  MUST(dtb_param_set("agx", 0, "curve_contrast_around_pivot", "4.0"));
+  MUST(dtb_history_seal());
+  MUST(dtb_module_action("agx", 0, "curve", "{}", &s));
+  double y2[201], pv2[2];
+  x7_curve_points(s, y2, pv2, &bev, &wev);
+  const int a = MAX(0, ki - 5), b = MIN(200, ki + 5);
+  const double s1 = y1[b] - y1[a], s2 = y2[b] - y2[a];
+  fprintf(stdout, "RESULT agx contrast 2 -> 4: rise around the pivot %.4f -> %.4f\n", s1, s2);
+  CHECK(s2 > s1, "a higher contrast did not make the curve steeper (%.4f -> %.4f)", s1, s2);
+  MUST(dtb_close());
+  return g_fail;
+}
