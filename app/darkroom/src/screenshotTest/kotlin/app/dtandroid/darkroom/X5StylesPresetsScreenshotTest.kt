@@ -137,7 +137,12 @@ abstract class X5DarkroomScreens : ScreenshotBase() {
         settle(c)
         compose.onNodeWithText("edit preset soft").assertExists()
         compose.onNodeWithText("auto apply this preset to matching images").assertExists()
+        compose.onNodeWithText("model").assertDoesNotExist()
         capture("$name-x5-01-edit-preset")
+        // desktop's dialog shows the conditions once auto apply or "only show" is ticked
+        compose.onNodeWithText("only show this preset for matching images").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("model").assertExists()
         compose.onNodeWithText("format").performScrollTo()
         compose.waitForIdle()
         capture("$name-x5-02-edit-preset-format")
