@@ -114,6 +114,7 @@ import app.dtandroid.library.RecentCollection
 import app.dtandroid.library.Sort
 import app.dtandroid.library.SortKey
 import app.dtandroid.library.SortLevel
+import app.dtandroid.library.TextPattern
 import app.dtandroid.darkroom.HostAction
 import app.dtandroid.darkroom.NameTree
 import app.dtandroid.darkroom.TreeRow
@@ -169,6 +170,8 @@ data class LighttableUi(
     val recent: List<RecentCollection> = emptyList(),
     val folders: List<FolderNode> = emptyList(),
     val values: Map<CollectionKind, List<Pair<String, Int>>> = emptyMap(),
+    /** brief X3: the numbers of each numeric property with their photo counts (the range sliders' stops and histogram) */
+    val numbers: Map<CollectionKind, List<Pair<Double, Int>>> = emptyMap(),
     val info: LibraryImage? = null,
     val canDarkroom: Boolean = false,
     val lplWaiting: Set<String> = emptySet(),
@@ -361,6 +364,8 @@ class LighttableActions(
     val onRightModule: (RightModule) -> Unit = {},
     val onFilters: (Filters) -> Unit = {},
     val onSort: (Sort) -> Unit = {},
+    /** brief X3: drag and drop in custom sort: the photos moved go before the key (null: to the end) */
+    val onReorder: (Set<String>, String?) -> Unit = { _, _ -> },
     val onCollection: (Collection) -> Unit = {},
     val onRecent: (RecentCollection) -> Unit = {},
     val onAddFolder: () -> Unit = {},
@@ -449,6 +454,9 @@ private sealed interface LtSheet {
     data class RuleValue(val index: Int) : LtSheet
     /** brief P8f item 2: and / or / except of a collection rule */
     data class RuleCombine(val index: Int) : LtSheet
+    /** brief X3: a collection rule's range editor (numbers, dates) and its typed text (desktop's pattern entry) */
+    data class RuleRange(val index: Int) : LtSheet
+    data class RuleText(val index: Int) : LtSheet
     /** brief P8f item 1: the filter rules' sheets */
     data object FilterAdd : LtSheet
     data class FilterValue(val index: Int) : LtSheet
@@ -503,6 +511,8 @@ fun LighttableScreen(
     val c = DtTheme.colors
     var sheet by remember { mutableStateOf<LtSheet?>(null) }
     var pendingDelete by remember { mutableStateOf<List<LibraryImage>>(emptyList()) }
+    // brief X3: a drag and drop in custom sort under way
+    val reorder = remember { mutableStateOf<LtReorder?>(null) }
     // brief P8g: the "n / row" popup of the tab bar; whether the filter rules' sheets were opened from the drawer module
     // (back closes them) or from the tab bar (back returns to the filter sheet)
     var perRow by remember { mutableStateOf(false) }
@@ -555,11 +565,13 @@ fun LighttableScreen(
                 }
                 // brief P8j item 1: drag to select on the box (it stays while the grid or the list is made again), before
                 // the edge swipes, which ignore what it consumed
-                Box(Modifier.weight(1f).fillMaxHeight().dragSelect(ui, a, { p -> photoAt(p, ui.listView, gridState, listState) }) {
-                    if (ui.listView) listState.scrollBy(it) else gridState.scrollBy(it)
-                }.then(if (!wide) Modifier.edgeDrawerSwipe(ui, a, drawers) else Modifier).navGestures(ui, a, wide)) {
+                // brief X3: with custom sort the long press drags photos to a new place instead
+                val hitAt: (Offset) -> String? = { p -> photoAt(p, ui.listView, gridState, listState) }
+                val scrollList: suspend (Float) -> Unit = { if (ui.listView) listState.scrollBy(it) else gridState.scrollBy(it) }
+                Box(Modifier.weight(1f).fillMaxHeight().then(if (ui.sort.isCustom) Modifier.reorderDrag(ui, a, reorder, hitAt, scrollList)
+                    else Modifier.dragSelect(ui, a, hitAt, scrollList)).then(if (!wide) Modifier.edgeDrawerSwipe(ui, a, drawers) else Modifier).navGestures(ui, a, wide)) {
                     val quick: (LibraryImage) -> Unit = { sheet = LtSheet.Quick(it.key) }
-                    if (ui.listView) PhotoRows(ui, a, listState, thumbnail, quick) else Grid(ui, a, gridState, thumbnail, quick)
+                    if (ui.listView) PhotoRows(ui, a, listState, thumbnail, quick, reorder.value) else Grid(ui, a, gridState, thumbnail, quick, reorder.value)
                     if (perRow && !ui.listView) PerRowPopup(ui, a) { perRow = false }
                 }
                 if (wide) Column(Modifier.width(DtTheme.sizes.drawerWidth).fillMaxHeight().background(c.panel)) {
@@ -736,6 +748,9 @@ private fun filterSummary(f: Filters, ratingWord: (RatingFilter) -> String): Str
         FilterProp.FILE_TYPE -> parts += fileTypeWord(r.value)
         FilterProp.TEXT -> parts += "\"${r.value.trim()}\""
         FilterProp.ISO -> parts += "ISO ${r.value}"
+        // brief X3: the range filters in their units, the states in darktable's words
+        FilterProp.APERTURE, FilterProp.EXPOSURE, FilterProp.FOCAL_LENGTH, FilterProp.EXPOSURE_BIAS -> parts += rangeWords(r.prop.kind!!, r.value)
+        FilterProp.HISTORY, FilterProp.GROUPING, FilterProp.MODULE_ORDER -> parts += ruleWord(r.prop.kind!!, r.value)
         else -> parts += r.value
     }
     return parts.joinToString(" · ").ifEmpty { allWord() }
@@ -924,7 +939,7 @@ private fun BoxScope.PerRowPopup(ui: LighttableUi, a: LighttableActions, close: 
 
 @Composable
 private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, thumbnail: @Composable (LibraryImage, Modifier) -> Unit,
-                 quick: (LibraryImage) -> Unit = {}) {
+                 quick: (LibraryImage) -> Unit = {}, reorder: LtReorder? = null) {
     val c = DtTheme.colors
     if (ui.rows.isEmpty() && ui.arriving.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(DtTheme.space.page), verticalArrangement = Arrangement.Center) {
@@ -956,7 +971,7 @@ private fun Grid(ui: LighttableUi, a: LighttableActions, state: LazyGridState, t
         verticalArrangement = Arrangement.spacedBy(DtTheme.sizes.thumbGap),
     ) {
         itemsIndexed(ui.rows, key = { _, r -> r.key }) { _, r ->
-            Cell(r, ui, a, thumbnail, quick)
+            ReorderMark(r.key, reorder) { Cell(r, ui, a, thumbnail, quick) }
         }
         // brief P8h item 2: photos still arriving from LightPhotoLibrary
         itemsIndexed(ui.arriving, key = { i, t -> "arriving#$i#${t.label}" }) { _, t -> ArrivingCell(t) }
@@ -1110,7 +1125,8 @@ private fun Modifier.photoClicks(r: LibraryImage, ui: LighttableUi, a: Lighttabl
         // in multi-select a second tap is a toggle, not half of a double tap
         onDoubleClick = if (ui.sel.multiActive) null else ({ a.onTap(r); go(ui.sel.doubleTap(r.key)) }),
         // brief P8i item 2: with "select" the grid's drag selection takes the long press (dragSelect); else per the setting
-        onLongClick = when (ui.longPress) {
+        // brief X3: with custom sort the long press picks the photo up (reorderDrag)
+        onLongClick = if (ui.sort.isCustom) null else when (ui.longPress) {
             app.dtandroid.darkroom.LongPressAction.SELECT -> null
             app.dtandroid.darkroom.LongPressAction.QUICK -> ({ a.onTap(r); quick(r) })
             // P12b: the full-screen preview from this photo (over the selection when it is part of one)
@@ -1238,11 +1254,11 @@ private fun CheckCircle(modifier: Modifier = Modifier) {
 /** Brief P8d item 3: the list view: one row per photo with its thumbnail, name, stars, labels and badges. */
 @Composable
 private fun PhotoRows(ui: LighttableUi, a: LighttableActions, state: LazyListState, thumbnail: @Composable (LibraryImage, Modifier) -> Unit,
-                      quick: (LibraryImage) -> Unit) {
+                      quick: (LibraryImage) -> Unit, reorder: LtReorder? = null) {
     val c = DtTheme.colors
     if (ui.rows.isEmpty()) { Grid(ui, a, rememberLazyGridState(), thumbnail, quick); return }
     LazyColumn(Modifier.fillMaxSize().semantics { contentDescription = "lighttable list" }, state) {
-        items(ui.rows, key = { it.key }) { r ->
+        items(ui.rows, key = { it.key }) { r -> ReorderMark(r.key, reorder) { Column {
             val selected = r.key in ui.selection
             Row(
                 Modifier.fillMaxWidth().height(DtTheme.sizes.listRow).background(groundOf(r, ui, c.bg))
@@ -1266,7 +1282,7 @@ private fun PhotoRows(ui: LighttableUi, a: LighttableActions, state: LazyListSta
                 }
             }
             Divider()
-        }
+        } } }
     }
 }
 
@@ -1681,7 +1697,7 @@ private fun LeftModules(ui: LighttableUi, a: LighttableActions, open: (LtSheet) 
                     }
                     LeftModule.LPL -> ui.lpl?.let { l -> LplModule(l, ui, a) }
                     LeftModule.COLLECTIONS -> CollectionsModule(ui, a, open)
-                    LeftModule.FILTERS -> Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) { FilterRules(ui.filters, a, open) }
+                    LeftModule.FILTERS -> Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page)) { FilterRules(ui.filters, a, open, ui = ui) }
                     LeftModule.RECENT -> {
                         if (ui.recent.isEmpty()) Line(stringResource(R.string.lt_none_yet))
                         // owner (9 Dec): each rule as its property's icon and its value (not "folder" over and over); two
@@ -1825,6 +1841,19 @@ internal fun kindIcon(k: CollectionKind): DtIcon = when (k) {
     CollectionKind.HISTORY -> DtIcon.History
     CollectionKind.GROUPING -> DtIcon.Instances
     CollectionKind.LPL -> DtIcon.PhotoLibrary
+    // brief X3
+    CollectionKind.GEOTAGGING -> DtIcon.ImageInfo
+    CollectionKind.CREATOR, CollectionKind.PUBLISHER, CollectionKind.RIGHTS, CollectionKind.NOTES, CollectionKind.VERSION_NAME -> DtIcon.Text
+    CollectionKind.EXPORT_TIME, CollectionKind.PRINT_TIME -> DtIcon.Calendar
+    CollectionKind.EXPOSURE_BIAS -> DtIcon.Timer
+    CollectionKind.ASPECT_RATIO -> DtIcon.AspectFlip
+    CollectionKind.WHITE_BALANCE -> DtIcon.GroupWhiteBalance
+    CollectionKind.FLASH -> DtIcon.Bulb
+    CollectionKind.EXPOSURE_PROGRAM -> DtIcon.Camera
+    CollectionKind.METERING_MODE -> DtIcon.Sensor
+    CollectionKind.IMAGE_ID -> DtIcon.Info
+    CollectionKind.MODULE -> DtIcon.Modules
+    CollectionKind.MODULE_ORDER -> DtIcon.Sort
 }
 
 /** owner (9 Dec): the recently used collections as listed: one entry per way it reads (newest kept) */
@@ -1843,7 +1872,10 @@ private fun ruleValueLabel(r: CollectionRule) = when {
     r.kind == CollectionKind.LPL && r.value == CollectionRule.LPL_ANY -> AppText.or(R.string.lt_all_servers, "all servers")
     r.kind == CollectionKind.COLOR_LABEL -> r.value.toIntOrNull()?.let { LABEL_NAMES.getOrNull(it)?.let { n -> Dt10n.tr(n) } } ?: AppText.or(R.string.lt_any, "any")
     r.kind == CollectionKind.RATING -> r.value.toIntOrNull()?.let { stars(it) } ?: AppText.or(R.string.lt_any, "any")
-    else -> r.value.ifEmpty { AppText.or(R.string.lt_any, "any") }
+    // brief X3: darktable's words for the states; a picked text value shows without its quotes
+    r.value.isEmpty() -> AppText.or(R.string.lt_any, "any")
+    r.kind.isText && r.value.length > 1 && r.value.startsWith("\"") && r.value.endsWith("\"") && TextPattern.split(r.value).size == 1 -> r.value.removeSurrounding("\"")
+    else -> ruleWord(r.kind, r.value)
 }
 
 @Composable
@@ -2234,11 +2266,8 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
                     }
                     FilterProp.DATE_TAKEN -> { for (n in dateTree(ui.values[CollectionKind.DATE_TAKEN].orEmpty())) DateRow(n, 0, r.value) { set(it) } }
                     else -> {
-                        val kind = when (r.prop) {
-                            FilterProp.CAMERA -> CollectionKind.CAMERA; FilterProp.LENS -> CollectionKind.LENS
-                            FilterProp.TAG -> CollectionKind.TAG; else -> CollectionKind.ISO
-                        }
-                        for ((v, n) in ui.values[kind].orEmpty()) SheetItem("$v ($n)", true, selected = r.value == v) { set(v) }
+                        val kind = r.prop.kind ?: CollectionKind.ISO
+                        for ((v, n) in choices(kind, ui)) SheetItem("${ruleWord(kind, v)} ($n)", true, selected = r.value == v) { set(v) }
                     }
                 }
             }
@@ -2267,7 +2296,38 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
                     // film roll: a flat list of the folders by name
                     r.kind == CollectionKind.FILM_ROLL -> { for ((v, n) in vals.sortedBy { it.first.substringAfterLast('/').lowercase(Locale.ROOT) })
                         SheetItem("${v.substringAfterLast('/')} ($n)", true, selected = v == r.value) { set(v) } }
-                    else -> { for ((v, n) in vals) SheetItem("${ruleValueLabel(CollectionRule(r.kind, v))} ($n)", true, selected = v == r.value) { set(v) } }
+                    // brief X3: a text value picked from the list is the whole value (desktop adds wildcards to typed text)
+                    r.kind.isText -> { for ((v, n) in vals) TextPattern.exact(v).let { t -> SheetItem("${ruleWord(r.kind, v)} ($n)", true, selected = t == r.value) { set(t) } } }
+                    else -> { for ((v, n) in choices(r.kind, ui)) SheetItem("${ruleValueLabel(CollectionRule(r.kind, v))} ($n)", true, selected = v == r.value) { set(v) } }
+                }
+                // brief X3: desktop's range text for numbers and dates, and its typed pattern for every text property
+                if (r.kind.isNumber || r.kind.isDate) SheetItem(stringResource(R.string.x3_range_dots), true, icon = DtIcon.Filter) { open(LtSheet.RuleRange(s.index)) }
+                if (r.kind.isNumber || r.kind.isDate || r.kind.isText || r.kind == CollectionKind.FILENAME || r.kind == CollectionKind.TAG)
+                    SheetItem(stringResource(R.string.x3_type_value_dots), true, icon = DtIcon.Edit) { open(LtSheet.RuleText(s.index)) }
+            }
+        }
+        is LtSheet.RuleRange -> ui.collection.rules.getOrNull(s.index)?.let { r ->
+            val m = remember(r.kind, ui.numbers, ui.values) { RangeModel.of(r.kind, ui) }
+            val (lo, hi) = m.indices(r.value)
+            Sheet(stringResource(R.string.x3_range_of, Dt10n.tr(r.kind.label)), close, maxW) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
+                    RangeSlider(r.kind, m.stops, lo, hi, Dt10n.tr(r.kind.label)) { l, h -> a.onCollection(setRule(ui.collection, s.index, r.withRange(m, l, h))) }
+                }
+                Note(stringResource(R.string.x3_range_text, r.value.ifEmpty { allWord() }))
+                if (r.kind.isDate) Note(stringResource(R.string.x3_date_help))
+                else Note(stringResource(R.string.x3_number_help))
+                SheetItem(stringResource(R.string.x3_type_value_dots), true, icon = DtIcon.Edit) { open(LtSheet.RuleText(s.index)) }
+                SheetItem(stringResource(R.string.x3_done), true) { close() }
+            }
+        }
+        is LtSheet.RuleText -> ui.collection.rules.getOrNull(s.index)?.let { r ->
+            val hint = when { r.kind.isDate -> "[2024:01;2024:06]"; r.kind.isNumber -> "[100;400]"; else -> "%" }
+            TextEntrySheet(Dt10n.tr(r.kind.label), hint, r.value, number = false, onClose = close) { t ->
+                val v = t.trim()
+                when {
+                    v.isNotEmpty() && r.kind.isNumber && app.dtandroid.library.NumberQuery.parse(v) == null -> AppText.get(R.string.x3_bad_number)
+                    v.isNotEmpty() && r.kind.isDate && app.dtandroid.library.DateQuery.parse(v) == null -> AppText.get(R.string.x3_bad_date)
+                    else -> { a.onCollection(setRule(ui.collection, s.index, r.copy(value = v))); close(); null }
                 }
             }
         }
@@ -2406,14 +2466,14 @@ private fun setRule(c: Collection, i: Int, r: CollectionRule): Collection = when
  */
 @Composable
 private fun BoxScope.FilterSheet(ui: LighttableUi, a: LighttableActions, open: (LtSheet) -> Unit, close: () -> Unit) {
-    Sheet(Dt10n.tr("collection filters"), close, DtTheme.sizes.formMaxWidth) { FilterRules(ui.filters, a, open, withReset = true) }
+    Sheet(Dt10n.tr("collection filters"), close, DtTheme.sizes.formMaxWidth) { FilterRules(ui.filters, a, open, withReset = true, ui = ui) }
 }
 
 /** Brief P8f item 1 / P8g item 2: the filter rules, "+ add rule" (and "reset" in the sheet; the module has it in its band). */
 @Composable
-private fun FilterRules(f: Filters, a: LighttableActions, open: (LtSheet) -> Unit, withReset: Boolean = false) {
+private fun FilterRules(f: Filters, a: LighttableActions, open: (LtSheet) -> Unit, withReset: Boolean = false, ui: LighttableUi) {
     if (f.rules.isEmpty()) DtNote(stringResource(R.string.lt_no_rules))
-    for ((i, r) in f.rules.withIndex()) FilterRuleBlock(i, r, f, a, open)
+    for ((i, r) in f.rules.withIndex()) FilterRuleBlock(i, r, f, a, open, ui)
     Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         DtTextButton("+ add rule", { open(LtSheet.FilterAdd) }, Modifier.semantics { contentDescription = "add filter rule" },
             compact = true, enabled = f.rules.size < Filters.MAX_RULES)
@@ -2422,7 +2482,7 @@ private fun FilterRules(f: Filters, a: LighttableActions, open: (LtSheet) -> Uni
 }
 
 @Composable
-private fun FilterRuleBlock(i: Int, r: FilterRule, f: Filters, a: LighttableActions, open: (LtSheet) -> Unit) {
+private fun FilterRuleBlock(i: Int, r: FilterRule, f: Filters, a: LighttableActions, open: (LtSheet) -> Unit, ui: LighttableUi) {
     val c = DtTheme.colors
     val name = Dt10n.tr(r.prop.label)
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "filter rule $name" }) {
@@ -2448,7 +2508,13 @@ private fun FilterRuleBlock(i: Int, r: FilterRule, f: Filters, a: LighttableActi
                 }
                 FilterProp.TEXT -> ListControl(Dt10n.tr("search"), r.value.ifBlank { "type words…" }, true) { open(LtSheet.FilterText(i)) }
                 FilterProp.FILE_TYPE -> ListControl(Dt10n.tr("type"), fileTypeWord(r.value), true) { open(LtSheet.FilterValue(i)) }
-                else -> ListControl(Dt10n.tr("value"), r.value.ifEmpty { allWord() }, true) { open(LtSheet.FilterValue(i)) }
+                // brief X3: desktop's range widgets as a two-thumb slider over the library's values (histogram behind)
+                else -> if (r.prop.isRange) {
+                    val kind = r.prop.kind!!
+                    val m = remember(kind, ui.numbers) { RangeModel.of(kind, ui) }
+                    val (lo, hi) = m.indices(r.value)
+                    RangeSlider(kind, m.stops, lo, hi, name) { l, h -> a.onFilters(f.set(i, r.copy(on = true, value = m.text(l, h)))) }
+                } else ListControl(Dt10n.tr("value"), r.value.ifEmpty { allWord() }.let { v -> r.prop.kind?.let { ruleWord(it, v) } ?: v }, true) { open(LtSheet.FilterValue(i)) }
             }
         }
     }
@@ -2576,10 +2642,15 @@ private fun BoxScope.SortSheet(sort: Sort, onSort: (Sort) -> Unit, close: () -> 
     Sheet(Dt10n.tr("sort by"), close, DtTheme.sizes.formMaxWidth) {
         val idx = choosing
         if (idx != null) {
-            for (k in SortKey.entries) SheetItem(Dt10n.tr(k.label), true, selected = sort.levels.getOrNull(idx)?.key == k) {
-                val levels = sort.levels.toMutableList()
-                if (idx < levels.size) levels[idx] = levels[idx].copy(key = k) else levels += SortLevel(k)
-                onSort(sort.copy(levels = levels)); choosing = null
+            // brief X3: desktop's groups (files, times, metadata, darktable; the phone adds capture details)
+            for (g in SortKey.GROUPS) {
+                SheetSection(Dt10n.tr(g.label))
+                for (k in SortKey.entries.filter { it.group == g }) SheetItem(Dt10n.tr(k.label), true, selected = sort.levels.getOrNull(idx)?.key == k) {
+                    val levels = sort.levels.toMutableList()
+                    if (idx < levels.size) levels[idx] = levels[idx].copy(key = k) else levels += SortLevel(k)
+                    // shuffle: a new order each time it is chosen (desktop: RANDOM() on every query)
+                    onSort(sort.copy(levels = levels, seed = if (k == SortKey.SHUFFLE) System.nanoTime() else sort.seed)); choosing = null
+                }
             }
             return@Sheet
         }
@@ -2592,6 +2663,9 @@ private fun BoxScope.SortSheet(sort: Sort, onSort: (Sort) -> Unit, close: () -> 
             }, compact = true)
             if (sort.levels.size > 1) DtTextButton(Dt10n.tr("remove"), { onSort(sort.copy(levels = sort.levels.filterIndexed { j, _ -> j != i })) }, compact = true)
         }
+        // brief X3: shuffle again; how custom sort is set
+        if (sort.levels.any { it.key == SortKey.SHUFFLE }) SheetItem(stringResource(R.string.x3_shuffle_again), true) { onSort(sort.copy(seed = System.nanoTime())) }
+        if (sort.isCustom) Note(stringResource(R.string.x3_custom_help))
         if (sort.levels.size < Sort.MAX_LEVELS) SheetItem(stringResource(R.string.lt_add_level), true) { choosing = sort.levels.size }
         Column(Modifier.padding(horizontal = DtTheme.space.page)) {
             ToggleControl(stringResource(R.string.lt_group_duplicates), sort.groupDuplicates, true) { onSort(sort.copy(groupDuplicates = !sort.groupDuplicates)) }

@@ -224,6 +224,13 @@ class X3CollectionsTest {
         // two photos (in their shown order) to the end
         val b = move(a, setOf("2.cr2", "1.cr2"), null)
         assertEquals(listOf("5.cr2", "3.cr2", "4.cr2", "1.cr2", "2.cr2"), names(b))
+        // dropped on a photo: before it when dragged backwards, after it when dragged forwards
+        val keys = listOf("a", "b", "c", "d")
+        assertEquals("b", Sort.dropBefore(keys, setOf("d"), "b"))
+        assertEquals("d", Sort.dropBefore(keys, setOf("a"), "c"))
+        assertNull(Sort.dropBefore(keys, setOf("a"), "d"))
+        assertNull(Sort.dropBefore(keys, setOf("a", "d"), "c"))
+        assertEquals("c", Sort.dropBefore(keys, setOf("c"), "c"))
         // onto itself: nothing
         assertTrue(Sort.moveBefore(b, setOf("3.cr2"), "3.cr2", key).isEmpty())
         // a photo outside the shown list keeps its place between them: 3 stays between 1 and 4 when only 1, 4, 5 are shown and move

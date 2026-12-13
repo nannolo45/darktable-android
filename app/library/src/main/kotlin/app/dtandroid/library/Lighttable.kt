@@ -602,6 +602,19 @@ data class Sort(val levels: List<SortLevel> = listOf(SortLevel(SortKey.FILENAME)
          * row id: the shown photos take the positions they held, in the new order, so photos outside the collection keep
          * their places between them.
          */
+        /**
+         * Brief X3: where photos dragged onto [target] go in [order] (keys as shown): before it when dragged backwards, after
+         * it when dragged forwards (the key that follows it and is not moving; null = the end); [target] itself when it is
+         * one of [moving] (nothing moves).
+         */
+        fun dropBefore(order: List<String>, moving: Set<String>, target: String): String? {
+            val ti = order.indexOf(target)
+            val fi = order.indexOfFirst { it in moving }
+            if (ti < 0 || fi < 0 || target in moving) return target
+            if (ti < fi) return target
+            return order.drop(ti + 1).firstOrNull { it !in moving }
+        }
+
         fun moveBefore(shown: List<LibraryImage>, moving: Set<String>, before: String?, key: (LibraryImage) -> String): Map<Long, Long> {
             val moved = shown.filter { key(it) in moving }
             if (moved.isEmpty() || (before != null && before in moving)) return emptyMap()

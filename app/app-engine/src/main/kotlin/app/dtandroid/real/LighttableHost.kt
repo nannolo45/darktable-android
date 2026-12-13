@@ -207,6 +207,8 @@ class LighttableHost(private val file: File?) {
         fun sortJson(s: Sort): JsonElement = buildJsonObject {
             put("levels", JsonArray(s.levels.map { l -> buildJsonObject { put("key", l.key.key); put("descending", l.descending) } }))
             put("group_duplicates", s.groupDuplicates)
+            // brief X3: the order of "shuffle"
+            if (s.seed != 0L) put("seed", s.seed)
         }
 
         fun parseSort(e: JsonElement): Sort? {
@@ -217,7 +219,7 @@ class LighttableHost(private val file: File?) {
                 SortLevel(k, lo["descending"]?.jsonPrimitive?.boolean ?: false)
             }.orEmpty().take(Sort.MAX_LEVELS)
             if (levels.isEmpty()) return null
-            return Sort(levels, o["group_duplicates"]?.jsonPrimitive?.booleanOrNull ?: false)
+            return Sort(levels, o["group_duplicates"]?.jsonPrimitive?.booleanOrNull ?: false, o["seed"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L)
         }
     }
 }

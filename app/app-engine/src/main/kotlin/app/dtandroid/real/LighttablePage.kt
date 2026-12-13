@@ -77,6 +77,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     val info = st.tapped?.let { keys[it] ?: all.firstOrNull { r -> r.key == it } } ?: selection.singleOrNull()?.let { keys[it] }
     val act = if (selection.isNotEmpty()) rows.filter { it.key in selection } else listOfNotNull(info)
     val values = remember(all) { valuesOf(all) }
+    val numbers = remember(all) { numbersOf(all) }
     val tags = remember(act) { act.flatMap { it.tags }.groupingBy { it }.eachCount().toList().sortedBy { it.first } }
     val recentTags = remember(all) { all.sortedByDescending { it.xmpMtime }.flatMap { it.tags }.distinct().take(TAG_SUGGESTIONS) }
     // the metadata editor: a value shared by every acted-on photo, null (`<leave unchanged>`) when they differ
@@ -156,7 +157,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         // brief P9d: LightPhotoLibrary's photos join as the tree of their NAS folders (their top folders are the roots)
         folders = folderTree(all.filter { it.source == PhotoSourceKind.Folder || it.nasFolder != null },
             lib.folders.map { it.first } + all.mapNotNull { it.nasFolder?.substringBefore('/') }.distinct()),
-        values = values, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
+        values = values, numbers = numbers, info = info, canDarkroom = vm.lastLibraryPhoto() != null,
         lplWaiting = lplWaiting, lplSynced = if (!bridge) emptySet() else all.filter { it.source is PhotoSourceKind.Lpl && it.key !in lplWaiting }.map { it.key }.toSet(),
         message = (listOfNotNull(lib.note) + copied.messages).joinToString(" · ").ifEmpty { null },
         // P10h: running jobs are in the background jobs strip and list (with their stop); this line keeps the end of a job
@@ -212,6 +213,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onRightModule = { m -> host.update { it.copy(rightModules = if (m in it.rightModules) it.rightModules - m else it.rightModules + m) } },
         onFilters = { f -> host.update { it.copy(filters = f) } },
         onSort = { s -> host.update { it.copy(sort = s) } },
+        // brief X3: drag and drop in custom sort (desktop's dt_collection_move_before)
+        onReorder = { moving, before -> AppLibrary.setPositions(app.dtandroid.library.Sort.moveBefore(rows, moving, before) { it.key }) },
         onCollection = { c -> host.setCollection(c) },
         onRecent = { r -> host.restoreRecent(r) },
         onAddFolder = onAddFolder,
@@ -343,8 +346,18 @@ private fun json(k: String, v: kotlinx.serialization.json.JsonElement) = buildJs
 private fun valuesOf(all: List<LibraryImage>): Map<CollectionKind, List<Pair<String, Int>>> {
     val photos = all.filter { it.version == 0 }
     fun count(rows: List<LibraryImage>, f: (LibraryImage) -> List<String>) = rows.flatMap(f).groupingBy { it }.eachCount().toList().sortedBy { it.first }
-    return CollectionKind.entries.filter { it != CollectionKind.FOLDER }.associateWith { k ->
+    // brief X3: image ids are not listed (one per photo): the range editor and typed text take them
+    return CollectionKind.entries.filter { it != CollectionKind.FOLDER && it != CollectionKind.IMAGE_ID }.associateWith { k ->
         count(if (k == CollectionKind.GROUPING) all else photos) { k.valuesOf(it) }
+    }
+}
+
+/** Brief X3: the numbers of each numeric property with their counts (photos), for the range sliders' stops and histogram. */
+private fun numbersOf(all: List<LibraryImage>): Map<CollectionKind, List<Pair<Double, Int>>> {
+    val photos = all.filter { it.version == 0 }
+    return CollectionKind.entries.filter { it.isNumber }.associateWith { k ->
+        photos.mapNotNull { r -> k.numberOf(r)?.let { app.dtandroid.library.NumberQuery.parse(app.dtandroid.library.NumberRules.text(k, it)).let { q ->
+            (q as? app.dtandroid.library.NumberQuery.Exact)?.n ?: it } } }.groupingBy { it }.eachCount().toList().sortedBy { it.first }
     }
 }
 
