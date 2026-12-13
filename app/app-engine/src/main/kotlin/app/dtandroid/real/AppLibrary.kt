@@ -481,10 +481,21 @@ object AppLibrary {
 
     /** darktable's "duplicate": a new version with the same edit (a virgin one when the photo has none yet). */
     suspend fun duplicate(list: List<LibraryImage>): String? {
-        if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
+        val (made, problem) = duplicateVersions(list)
+        return problem ?: AppText.get(R.string.lib_duplicated, made.size)
+    }
+
+    /**
+     * Brief X5: [duplicate] that also gives the new versions (raw file and new sidecar), for desktop's "create duplicate" of
+     * the styles module (common/styles.c: the style is applied to a duplicate of each photo). Stops at the first photo that
+     * cannot take a new version: the versions made so far and the reason.
+     */
+    suspend fun duplicateVersions(list: List<LibraryImage>): Pair<List<SeriesItem>, String?> {
+        if (AppHost.engineReady() == null) return emptyList<SeriesItem>() to AppText.get(R.string.lib_engine_not_started)
+        val made = ArrayList<SeriesItem>()
         for (r in list) {
             val it = item(r)
-            if (!Lpl.host.versions.canMake(it)) return "${r.fileName}: LightPhotoLibrary cannot take a new version of it now"
+            if (!Lpl.host.versions.canMake(it)) { publish(); return made to "${r.fileName}: LightPhotoLibrary cannot take a new version of it now" }
             val folder = versionFolderOf(it)
             // a library folder gets no hidden bookkeeping file next to the photos: the next free number, as darktable
             val n = withContext(Dispatchers.IO) { if (r.source == PhotoSourceKind.Folder) folder.numbers().let { (it.maxOrNull() ?: 0) + 1 } else folder.reserve() }
@@ -494,13 +505,14 @@ object AppLibrary {
                 if (src.isFile) withContext(Dispatchers.IO) { src.copyTo(target, overwrite = false) }
                 else AppHost.controller.withEngine { e -> e.metadataSet(r.path, target.path, kotlinx.serialization.json.buildJsonObject { }) }
             } catch (e: Exception) {
-                return "${r.fileName}: the version could not be written"
+                publish(); return made to "${r.fileName}: the version could not be written"
             }
             Lpl.host.versions.made(it, n)
+            made += SeriesItem(r.fileName, r.path, target.path, n)
             scanLock.withLock { withContext(Dispatchers.IO) { runCatching { scanner.scan(File(r.folder), r.source) } } }
         }
         publish()
-        return AppText.get(R.string.lib_duplicated, list.size)
+        return made to null
     }
 
     /** "copy" of the history stack, from one photo (no darkroom needed: a session of its own). */
