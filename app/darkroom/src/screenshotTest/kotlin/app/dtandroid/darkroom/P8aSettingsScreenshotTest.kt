@@ -4,6 +4,8 @@ package app.dtandroid.darkroom
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -89,7 +91,8 @@ class P8aSettingsScreenshotTest {
         assertEquals(Skin.MODERN, prefs.skin)
         compose.onNodeWithText("manage module layouts…").performScrollTo().performClick()
         assertEquals(1, layouts)
-        compose.onNodeWithText("write .xmp next to the photo").performScrollTo().performClick()
+        compose.onNodeWithText("create XMP files").performScrollTo().performClick(); compose.waitForIdle()
+        compose.onAllNodesWithText("never").onLast().performClick(); compose.waitForIdle()
         assertEquals(false, prefs.writeXmpNextToPhoto)
         compose.onNodeWithText("check folders for new photos when the app opens").performScrollTo().performClick()
         assertEquals(false, prefs.checkFoldersOnOpen)

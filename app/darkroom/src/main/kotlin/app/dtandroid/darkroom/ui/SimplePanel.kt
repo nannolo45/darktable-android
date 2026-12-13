@@ -34,6 +34,7 @@ import app.dtandroid.darkroom.TourAnchor
 import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
+import app.dtandroid.darkroom.GroupsSide
 import app.dtandroid.darkroom.InstanceKey
 import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.SIMPLE_KEY
@@ -56,12 +57,12 @@ import app.dtandroid.ui.theme.DtTheme
 /**
  * Simplified mode (owner, 13 Dec 2026): Lightroom-style sliders over darktable's modules, laid out as the darkroom
  * workspace lays out the module groups: the groups as tabs above the sliders or as a narrow strip beside them ([strip],
- * settings › look › module layout › "module groups in the darkroom"), each group with its icon and a dot when it has
+ * settings › look › module layout › "module groups in the darkroom"; the strip on the left or the right as [side] says), each group with its icon and a dot when it has
  * edits; "simplified ▾" where the module layout's name is, opening the module layouts menu.
  */
 @Composable
 fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, strip: Boolean,
-                    split: Modifier, modifier: Modifier = Modifier) {
+                    split: Modifier, modifier: Modifier = Modifier, side: GroupsSide = GroupsSide.LEFT) {
     val inp = controller.simpleInput(s)
     // owner, 13 Dec 2026: the groups and sliders come from the chosen simplified layout
     val prefs by controller.l1.prefs.collectAsState()
@@ -72,8 +73,11 @@ fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<
         SimpleNameRow(controller, s, layout, split)
         val group = layout.groups.getOrNull(sel)
         if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
-            SimpleStrip(controller, layout, sel, inp)
+            // brief P13b-1: the strip on the side chosen (left as before)
+            val right = side == GroupsSide.RIGHT
+            if (!right) SimpleStrip(controller, layout, sel, inp, right)
             SimpleSliderList(controller, s, group, inp, live, Modifier.weight(1f))
+            if (right) SimpleStrip(controller, layout, sel, inp, right)
         } else SimpleSliderList(controller, s, group, inp, live, Modifier.weight(1f))
     }
 }
@@ -86,9 +90,9 @@ private fun SimpleTabRow(controller: DarkroomController, layout: SimpleLayout, s
     }
 }
 
-/** The groups as a narrow strip on the left (as the module groups' strip). */
+/** The groups as a narrow strip at the side (as the module groups' strip; [right]: it is on the right). */
 @Composable
-private fun SimpleStrip(controller: DarkroomController, layout: SimpleLayout, sel: Int, inp: SimpleInput) {
+private fun SimpleStrip(controller: DarkroomController, layout: SimpleLayout, sel: Int, inp: SimpleInput, right: Boolean) {
     val c = DtTheme.colors
     Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS).background(c.header).verticalScroll(rememberScrollState())) {
         layout.groups.forEachIndexed { i, g ->
@@ -96,7 +100,7 @@ private fun SimpleStrip(controller: DarkroomController, layout: SimpleLayout, se
             Box(
                 Modifier.fillMaxWidth().height(DtTheme.sizes.groupStripItem)
                     .background(if (on) c.bg else c.header)
-                    .activeTab(on, vertical = true)
+                    .activeTab(on, vertical = true, atEnd = right)
                     .clickable(role = Role.Tab) { controller.selectSimpleGroup(i) },
                 contentAlignment = Alignment.Center,
             ) { GroupWithDot(g, inp, if (on) c.textBright else c.textDim) }

@@ -23,8 +23,6 @@ data class AppPrefs(
     val skin: Skin = Skin.DARKTABLE,
     /** brief P8d item 8: dark (default), light or as the system is set; for either skin */
     val theme: app.dtandroid.ui.theme.ThemeMode = app.dtandroid.ui.theme.ThemeMode.DARK,
-    /** library: write the XMP next to the photo (`<file>.<ext>.xmp`), as darktable does; default on */
-    val writeXmpNextToPhoto: Boolean = true,
     /** library: look for new and changed photos in the folders when the app opens; default on */
     val checkFoldersOnOpen: Boolean = true,
     /** library: the thumbnail cache's size limit, MB */
@@ -72,6 +70,8 @@ data class AppPrefs(
     /** brief X8: desktop's preferences the phone carries (stored under their darktablerc keys, [DesktopPrefs]) */
     val desktop: DesktopPrefs = DesktopPrefs(),
 ) {
+    /** the XMP sits next to the photo (`<file>.<ext>.xmp`), as darktable does, unless "create XMP files" is "never" */
+    val writeXmpNextToPhoto: Boolean get() = desktop.createXmp.nextToPhoto
     /** brief P8h item 6: whether the bridge is on; [hasServer]: a server is set up (the migration of older installs) */
     fun lplBridgeOn(hasServer: Boolean): Boolean = lplBridge ?: hasServer
 
@@ -153,7 +153,6 @@ class AppSettings(private val file: File?) {
             import = imp,
             skin = Skin.fromKey(str("interface")),
             theme = app.dtandroid.ui.theme.ThemeMode.fromKey(str("theme")),
-            writeXmpNextToPhoto = bool("write_xmp_next_to_photo", true),
             checkFoldersOnOpen = bool("check_folders_on_open", true),
             thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
             ignoreNonRaw = bool("ignore_non_raw", false),
@@ -165,7 +164,11 @@ class AppSettings(private val file: File?) {
             aiMobileData = bool("ai_mobile_data", false),
             pickerValues = bool("picker_values", false),
             pickWithPfm = bool("pick_folders_with_pfm", true),
-            desktop = DesktopPrefs.fromJson(o["desktop_prefs"] as? JsonObject),
+            desktop = DesktopPrefs.fromJson(o["desktop_prefs"] as? JsonObject).let { d ->
+                // the former "write .xmp next to the photo" switch, off: desktop's "never", unless a choice is stored
+                val stored = ((o["desktop_prefs"] as? JsonObject)?.get("write_sidecar_files") as? JsonPrimitive)?.contentOrNull
+                if (stored == null && !bool("write_xmp_next_to_photo", true)) d.copy(createXmp = CreateXmp.NEVER) else d
+            },
             language = AppLanguage.fromKey(str("language")),
             selectionBar = SelectionBar.fromStored((o["selection_bar"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }),
             workflow = str("pixel_workflow")?.takeIf { it in app.dtandroid.engine.api.PixelWorkflow.values } ?: app.dtandroid.engine.api.PixelWorkflow.DEFAULT,
@@ -185,7 +188,6 @@ class AppSettings(private val file: File?) {
             tmp.writeText(buildJsonObject {
                 put("interface", v.skin.key)
                 put("theme", v.theme.key)
-                put("write_xmp_next_to_photo", v.writeXmpNextToPhoto)
                 put("check_folders_on_open", v.checkFoldersOnOpen)
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)
                 put("ignore_non_raw", v.ignoreNonRaw)

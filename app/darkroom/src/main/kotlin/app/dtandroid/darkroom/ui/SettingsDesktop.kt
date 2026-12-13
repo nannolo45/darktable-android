@@ -26,7 +26,11 @@ private fun compressText(v: String): String = when (v) {
 }
 
 @Composable
-private fun createXmpText(v: CreateXmp): String = stringResource(if (v == CreateXmp.ON_IMPORT) R.string.x8_xmp_on_import else R.string.x8_xmp_after_edit)
+internal fun createXmpText(v: CreateXmp): String = stringResource(when (v) {
+    CreateXmp.NEVER -> R.string.x8_xmp_never
+    CreateXmp.AFTER_EDIT -> R.string.x8_xmp_after_edit
+    CreateXmp.ON_IMPORT -> R.string.x8_xmp_on_import
+})
 
 @Composable
 private fun positionText(v: InfoLinePosition): String = stringResource(if (v == InfoLinePosition.HIDDEN) R.string.x8_pos_hidden else R.string.x8_pos_bottom)
