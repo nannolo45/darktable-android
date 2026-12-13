@@ -107,6 +107,15 @@ data class ModuleMask(
     /** the group's operator ("maximum", ...), null without a group */
     val operator: String?,
     val members: List<MaskMemberState>,
+    /** brief X7: desktop's "reverse blend order" (input on top of the output) */
+    val reverse: Boolean = false,
+    /** brief X7: the blend fulcrum in EV, and whether desktop shows it for the blend mode */
+    val fulcrum: Double = 0.0,
+    val fulcrumUsed: Boolean = false,
+    /** brief X7: desktop's mask lock: a locked mask cannot be edited */
+    val locked: Boolean = false,
+    /** brief X7: the masks other instances offer as raster masks (desktop's "add raster mask") */
+    val rasterSources: List<app.dtandroid.engine.api.RasterSource> = emptyList(),
 ) {
     val mode: MaskMode? get() = MaskMode.of(engineMode)
 }
@@ -180,6 +189,8 @@ sealed interface MaskSheet {
     /** the photo's module instances, to choose whose mask the tab edits */
     data object Modules : MaskSheet
     data object BlendModes : MaskSheet
+    /** brief X7: "add raster mask…": the masks other instances offer */
+    data object Raster : MaskSheet
     data object Combine : MaskSheet
     /** "use an existing shape…" */
     data object Existing : MaskSheet
@@ -261,6 +272,11 @@ class Masks internal constructor(private val c: DarkroomController) {
     val state: StateFlow<MasksState> = _state.asStateFlow()
 
     private val readOnly get() = c.state.value.readOnly
+
+    init {
+        // brief X7: raster elements are named by their source instance as the module list names it
+        rasterNames = { op, prio -> c.state.value.modules.firstOrNull { it.op == op && it.priority == prio }?.let { app.dtandroid.darkroom.ui.fullName(it) } }
+    }
 
     /** Another photo: nothing chosen, drawn or open. */
     fun reset() {
@@ -475,7 +491,9 @@ class Masks internal constructor(private val c: DarkroomController) {
                 val b = e.blendGet(k.op, k.priority)
                 val root = b.maskId?.let { id -> forms.firstOrNull { it.id == id } }
                 ModuleMask(k, b.supported, modeName(b), b.opacity ?: 100.0, b.mode ?: "normal", b.effectiveColorspace ?: b.colorspace ?: "",
-                    b.combineInvert, root?.id, root?.geometry?.str("operator"), root?.members ?: emptyList())
+                    b.combineInvert, root?.id, root?.geometry?.str("operator"), root?.members ?: emptyList(),
+                    reverse = b.reverse, fulcrum = b.parameter ?: 0.0, fulcrumUsed = b.parameterUsed, locked = b.json["mask_lock"]?.let { b.maskLock } ?: false,
+                    rasterSources = b.rasterSources)
             }
         }
         val selected = _state.value.selected?.takeIf { id -> forms.any { it.id == id } }
@@ -621,6 +639,45 @@ class Masks internal constructor(private val c: DarkroomController) {
         _state.update { it.copy(sheet = null) }
         if (name == m.blendMode) return
         edit { e -> e.blendSet(m.key.op, m.key.priority, mapOf("mode" to JsonPrimitive(name))); e.historySeal() }
+    }
+
+    /** brief X7: desktop's blend order toggle (blend_gui.c `_blendop_blend_order_clicked`). */
+    suspend fun setReverse(on: Boolean) {
+        val m = current() ?: return
+        if (m.reverse == on) return
+        edit { e -> e.blendSet(m.key.op, m.key.priority, mapOf("reverse" to JsonPrimitive(on))); e.historySeal() }
+    }
+
+    /** brief X7: the blend fulcrum, -18..18 EV (desktop's slider; shown for the modes that use it). */
+    suspend fun setFulcrum(ev: Double) {
+        val m = current() ?: return
+        edit { e -> e.blendSet(m.key.op, m.key.priority, mapOf("parameter" to JsonPrimitive(ev.coerceIn(-FULCRUM_MAX, FULCRUM_MAX)))); e.historySeal() }
+    }
+
+    /** brief X7: desktop's mask lock (blend_gui.c `_mask_lock_sync`): a locked mask's controls are greyed out. */
+    suspend fun setLocked(on: Boolean) {
+        val m = current() ?: return
+        if (m.locked == on) return
+        edit { e -> e.blendSet(m.key.op, m.key.priority, mapOf("mask_lock" to JsonPrimitive(on))); e.historySeal() }
+    }
+
+    /**
+     * brief X7: desktop's "add raster mask" (blend_gui.c `_add_raster_mask`): an element reading another instance's mask,
+     * added to the group new shapes go into; it is inverted, moved and removed as every element of the tree.
+     */
+    suspend fun addRaster(src: app.dtandroid.engine.api.RasterSource) {
+        val m = current() ?: return
+        _state.update { it.copy(sheet = null) }
+        if (!src.usable) return
+        val group = target(_state.value)?.takeIf { it != m.rootId }
+        var made: Int? = null
+        edit { e ->
+            made = e.maskAdd(m.key.op, m.key.priority, "raster", buildJsonObject {
+                put("source", src.op); put("priority", src.priority); put("id", src.id)
+            }, group = group)
+            e.historySeal()
+        }
+        made?.let { revealAndSelect(it, group) }
     }
 
     suspend fun setInvert(on: Boolean) {
@@ -1145,6 +1202,9 @@ class Masks internal constructor(private val c: DarkroomController) {
     }
 
     companion object {
+        /** brief X7: the fulcrum's hard range (blend_gui.c: -18..18 EV, soft -3..3) */
+        const val FULCRUM_MAX = 18.0
+        const val FULCRUM_SOFT = 3.0
         private const val RING = 48
         private const val PROBE = 0.01
         private const val DOT = 0.0005
@@ -1205,8 +1265,21 @@ class Masks internal constructor(private val c: DarkroomController) {
         fun existingOffers(forms: List<MaskShape>, module: ModuleMask): List<MaskShape> =
             forms.filter { f -> f.id != module.rootId && (!f.isGroup || module.rootId == null || !makesCycle(forms, f.id, module.rootId)) }
 
-        fun shapeLabel(f: MaskShape) = f.name.ifBlank {
+        fun shapeLabel(f: MaskShape) = if (f.type == "raster") rasterLabel(f) else f.name.ifBlank {
             if (f.type == "parametric") "parametric ${(f.geometry["channel"] as? JsonPrimitive)?.content ?: ""}".trim() else "${f.type} #${f.id}"
+        }
+
+        /**
+         * brief X7: a raster element is named by its source (desktop's dt_masks_gui_form_display_name): "raster mask ·
+         * exposure 1"; [names] gives a module instance's name as the list shows it.
+         */
+        var rasterNames: (String, Int) -> String? = { _, _ -> null }
+
+        fun rasterLabel(f: MaskShape): String {
+            val op = (f.geometry["source"] as? JsonPrimitive)?.content ?: return f.name.ifBlank { "raster mask" }
+            val prio = (f.geometry["priority"] as? JsonPrimitive)?.intOrNull ?: 0
+            val src = rasterNames(op, prio) ?: (op + if (prio > 0) " $prio" else "")
+            return AppText.or(R.string.x7_raster_from, "raster mask · %1\$s", src)
         }
 
         /** P3d 2c: the group new shapes go into: the chosen one while it is a group of the photo, else the module's own group. */
