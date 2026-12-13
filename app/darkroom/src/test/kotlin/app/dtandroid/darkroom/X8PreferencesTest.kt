@@ -69,14 +69,14 @@ class X8PreferencesTest {
         val o = JsonObject(mapOf(
             DesktopPrefs.WARP to JsonPrimitive("lanczos3"), // not offered for warping
             DesktopPrefs.COMPRESS to JsonPrimitive("sometimes"),
-            "write_sidecar_files" to JsonPrimitive("never"), // the phone's "never" is the XMP next to the photo off
+            "write_sidecar_files" to JsonPrimitive("always"), // not one of desktop's choices
             "ask_before_delete" to JsonPrimitive("FALSE"),
             "plugins/darkroom/image_infos_position" to JsonPrimitive("top left"),
         ))
         val d = DesktopPrefs.fromJson(o)
         assertEquals("bicubic", d.pixelInterpolatorWarp)
         assertEquals("only large entries", d.compressXmp)
-        assertEquals(CreateXmp.AFTER_EDIT, d.createXmp)
+        assertEquals(CreateXmp.ON_IMPORT, d.createXmp) // desktop's default
         assertFalse(d.ask.delete)
         assertEquals(InfoLinePosition.BOTTOM, d.infoPosition)
         assertEquals(DesktopPrefs(), DesktopPrefs.fromJson(null))
@@ -86,10 +86,10 @@ class X8PreferencesTest {
     }
 
     @Test fun ratingTap() {
-        // the phone clears a rating tapped again; desktop's preference keeps it
+        // one star tapped again clears the rating, as desktop; desktop's preference keeps it
         assertEquals(0, RatingTap.next(listOf(1), 1, keep = false))
         assertEquals(1, RatingTap.next(listOf(1), 1, keep = true))
-        assertEquals(0, RatingTap.next(listOf(3, 3), 3, keep = false))
+        assertEquals(3, RatingTap.next(listOf(3, 3), 3, keep = false)) // as desktop: only one star clears
         assertEquals(3, RatingTap.next(listOf(3, 3), 3, keep = true))
         // photos with different ratings all get it
         assertEquals(3, RatingTap.next(listOf(3, 2), 3, keep = false))
@@ -119,7 +119,7 @@ class X8PreferencesTest {
             format = "raf", size = 1, fileMtime = 1, rating = rating)
         val p = ImportParams()
         val r = row(ImportApply.ENGINE_DEFAULT_RATING)
-        // after edit (the phone's default): nothing to write for a photo with the engine's own rating
+        // after edit: nothing to write for a photo with the engine's own rating
         assertNull(ImportApply.values(p, r.rating))
         assertTrue(ImportApply.pending(p, listOf(r), hasSidecar = { false }).isEmpty())
         // on import: its sidecar is written with the rating

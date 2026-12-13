@@ -11,14 +11,17 @@ import kotlinx.serialization.json.put
 import java.util.Locale
 
 /**
- * Brief X8: desktop's "create XMP files" (preferences › storage, `write_sidecar_files`). The phone offers "after edit" and
- * "on import"; desktop's "never" is settings › library › "write the XMP next to the photo" off (the edits are XMP files,
- * so the phone keeps them in its own folder instead of writing none, docs/inventory/preferences-mapping.md).
+ * Desktop's "create XMP files" (preferences › storage, `write_sidecar_files`): never, after edit, on import, in desktop's
+ * order, default "on import" as desktop. The phone's edits are XMP files, so "never" writes none next to the photos and keeps
+ * the edits in the app's own folder instead (it replaces the former "write .xmp next to the photo" switch).
  */
 enum class CreateXmp(val key: String) {
-    AFTER_EDIT("after edit"), ON_IMPORT("on import");
+    NEVER("never"), AFTER_EDIT("after edit"), ON_IMPORT("on import");
 
-    companion object { fun fromKey(k: String?) = entries.firstOrNull { it.key == k } ?: AFTER_EDIT }
+    /** the sidecar sits next to the photo (`<file>.<ext>.xmp`); with [NEVER] it is kept inside the app */
+    val nextToPhoto: Boolean get() = this != NEVER
+
+    companion object { fun fromKey(k: String?) = entries.firstOrNull { it.key == k } }
 }
 
 /**
@@ -59,7 +62,7 @@ data class DesktopPrefs(
     val detectMonochrome: Boolean = false,
     val autoModuleName: Boolean = true,
     // storage
-    val createXmp: CreateXmp = CreateXmp.AFTER_EDIT,
+    val createXmp: CreateXmp = CreateXmp.ON_IMPORT,
     val compressXmp: String = "only large entries",
     val omitTagHierarchy: Boolean = false,
     // security
@@ -139,7 +142,7 @@ data class DesktopPrefs(
                 basecurvePerCamera = bool(BASECURVE, d.basecurvePerCamera),
                 detectMonochrome = bool(MONO, d.detectMonochrome),
                 autoModuleName = bool(MODULE_NAME, d.autoModuleName),
-                createXmp = CreateXmp.fromKey(str("write_sidecar_files")),
+                createXmp = CreateXmp.fromKey(str("write_sidecar_files")) ?: d.createXmp,
                 compressXmp = choice(COMPRESS, COMPRESS_CHOICES, d.compressXmp),
                 omitTagHierarchy = bool(OMIT, d.omitTagHierarchy),
                 ask = AskBefore(
@@ -163,13 +166,13 @@ data class DesktopPrefs(
 }
 
 /**
- * Brief X8: a star tapped on photos that all have that rating. The phone clears the rating then (every star, not only
- * desktop's one star: the phone has no "0" key); with desktop's "rating an image one star twice will not zero out the
- * rating" on, the rating stays. Reject keeps toggling, as on desktop (common/ratings.c).
+ * A star tapped on photos that all have that rating, as desktop (common/ratings.c): one star tapped again clears the rating,
+ * unless "rating an image one star twice will not zero out the rating" is on; any other star stays as it is. Reject keeps
+ * toggling.
  */
 object RatingTap {
     fun next(current: List<Int>, stars: Int, keep: Boolean): Int =
-        if (!keep && stars > 0 && current.isNotEmpty() && current.all { it == stars }) 0 else stars
+        if (!keep && stars == 1 && current.isNotEmpty() && current.all { it == stars }) 0 else stars
 }
 
 /**
