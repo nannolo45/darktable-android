@@ -145,12 +145,12 @@ class P13bPictureFramesTest {
         progress = 1f
         compose.settleSetup(dr)
         compose.onRoot().captureRoboImage(resultFile.path)
-        val still = javax.imageio.ImageIO.read(stillFile)
-        val result = javax.imageio.ImageIO.read(resultFile)
+        val still = android.graphics.BitmapFactory.decodeFile(stillFile.path)
+        val result = android.graphics.BitmapFactory.decodeFile(resultFile.path)
         assertEquals(still.width, result.width)
         assertEquals(still.height, result.height)
         var differ = 0
-        for (y in 0 until still.height step 2) for (x in 0 until still.width step 2) if (still.getRGB(x, y) != result.getRGB(x, y)) differ++
+        for (y in 0 until still.height step 2) for (x in 0 until still.width step 2) if (still.getPixel(x, y) != result.getPixel(x, y)) differ++
         assertEquals("motion off and the result frame differ in $differ pixels", 0, differ)
     }
 }
