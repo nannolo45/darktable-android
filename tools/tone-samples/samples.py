@@ -8,7 +8,8 @@
         an entry whose licence cell is anything else is left out.
     samples.py thumbs <out dir> <max entries>
         First look, without the engine: download up to <max entries> CC0 raws
-        (one per camera model, spread over makes), take the JPEG preview the
+        (per camera model the one whose EXIF says the brightest scene, so
+        mostly daylight outdoors), take the JPEG preview the
         camera embedded (exiftool), scale it to 320 px and write contact
         sheets sheet-NN.jpg and thumbs.json to <out dir>. The raws are deleted.
     samples.py fetch <out dir> <request.json>
@@ -33,7 +34,10 @@ import urllib.request
 
 SITE = "https://raw.pixls.us/"
 LISTING = SITE + "json/getrepository.php?set=all"
-CC0_HREF = "creativecommons.org/publicdomain/zero/1.0"
+# The licence cell of a CC0 entry, as the site sends it: one link to the CC0 1.0 dedication, with this title (its
+# text, "co", is two glyphs of the site's licence icon font)
+CC0_HREF = "https://creativecommons.org/publicdomain/zero/1.0/"
+CC0_TITLE = "Creative Commons 0 - Public Domain"
 AGENT = "tone-samples/1 (python-urllib)"
 EXTENSIONS = {"cr2", "cr3", "nef", "arw", "raf", "orf", "rw2", "dng", "pef", "srw", "nrw"}
 MAX_BYTES = 45 * 1024 * 1024
@@ -75,7 +79,9 @@ def parse(listing):
     for row in listing["data"]:
         if len(row) < 9:
             continue
-        lic_text, lic_hrefs = text_of(row[5]), hrefs_of(row[5])
+        lic_hrefs = hrefs_of(row[5])
+        lic_titles = [html.unescape(t) for t in re.findall(r"""title\s*=\s*["']([^"']+)["']""", str(row[5]))]
+        lic_text = lic_titles[0] if len(lic_titles) == 1 else text_of(row[5])
         raw_hrefs = hrefs_of(row[7])
         if not raw_hrefs:
             continue
@@ -90,8 +96,9 @@ def parse(listing):
             "date_added": text_of(row[6]), "url": url, "raw_cell": raw_text,
             "listed_checksum": sums[0].lower() if sums else "", "listed_size": size_bytes(raw_text),
             "exif_page": urllib.parse.urljoin(SITE, exif[0]) if exif else "",
-            # CC0 only when the entry's own licence cell says exactly that and links to the dedication
-            "cc0": lic_text == "CC0" and len(lic_hrefs) == 1 and CC0_HREF in lic_hrefs[0],
+            "licence_cell": str(row[5]),
+            # CC0 only when the entry's own licence cell is exactly the site's CC0 link
+            "cc0": len(lic_hrefs) == 1 and lic_hrefs[0] == CC0_HREF and lic_titles == [CC0_TITLE],
         })
     return rows
 
@@ -133,28 +140,55 @@ def download(url, dest):
     return h.hexdigest()
 
 
-def choose(rows, limit):
-    """One entry per camera model, newest models first within a make, makes in turn."""
-    seen, by_make = set(), {}
-    for r in sorted(rows, key=lambda r: r["date_added"], reverse=True):
+def exposure_value(text):
+    """EV at ISO 100 from an entry's EXIF page (exposure time, aperture, ISO), None when it cannot be read. Daylight
+    outdoors is about 12 and more; used only to decide which entries to look at first."""
+    import math
+    found = {}
+    for line in text.splitlines():
+        for key, pat in (("t", r"Exposure\s*Time"), ("n", r"F\s*Number"), ("iso", r"ISO(SpeedRatings|\s*Speed\s*Ratings)?\b|PhotographicSensitivity")):
+            if key in found or not re.search(r"^[\w.]*(" + pat + r")\b", line.strip()):
+                continue
+            nums = re.findall(r"(\d+(?:\.\d+)?)(?:/(\d+(?:\.\d+)?))?", line.split(":", 1)[-1] if ":" in line else line)
+            if not nums:
+                continue
+            fractions = [x for x in nums if x[1]]
+            a, b = fractions[0] if key == "t" and fractions else nums[-1]
+            v = float(a) / float(b) if b and float(b) else float(a)
+            if v > 0:
+                found[key] = v
+    if len(found) < 3:
+        return None
+    return math.log2(found["n"] ** 2 / found["t"]) - math.log2(found["iso"] / 100.0)
+
+
+def choose(rows, limit, out):
+    """The entry with the brightest scene (EXIF) of each camera model, brightest scenes first."""
+    best, sample = {}, None
+    for r in rows:
         ext = r["url"].rsplit(".", 1)[-1].lower()
-        if not r["cc0"] or ext not in EXTENSIONS:
+        if not r["cc0"] or ext not in EXTENSIONS or not r["exif_page"]:
             continue
         if r["listed_size"] is not None and r["listed_size"] > MAX_BYTES:
             continue
-        if re.search(r"s-?raw|m-?raw|small|medium|crop|monochrom", r["mode"], re.I):
+        try:
+            text = get(r["exif_page"], tries=2).decode("utf-8", "replace")
+        except Exception as e:  # noqa: BLE001
+            print(f"exif page {r['exif_page']}: {e}", flush=True)
             continue
+        if sample is None:
+            sample = text
+            with open(os.path.join(out, "exif-sample.txt"), "w") as f:
+                f.write(r["exif_page"] + "\n" + text)
+        r["ev"] = exposure_value(text)
         key = (r["make"], r["model"])
-        if key in seen:
-            continue
-        seen.add(key)
-        by_make.setdefault(r["make"], []).append(r)
-    picked = []
-    while len(picked) < limit and any(by_make.values()):
-        for make in sorted(by_make, key=lambda m: -len(by_make[m])):
-            if by_make[make] and len(picked) < limit:
-                picked.append(by_make[make].pop(0))
-    return picked
+        if r["ev"] is not None and (key not in best or r["ev"] > best[key]["ev"]):
+            best[key] = r
+        time.sleep(0.05)
+    picked = sorted(best.values(), key=lambda r: -r["ev"])
+    print(f"{len(picked)} camera models with a readable exposure; EV of the first {limit}: "
+          f"{[round(r['ev'], 1) for r in picked[:limit]][::10]}", flush=True)
+    return picked[:limit]
 
 
 def embedded_preview(raw, dest):
@@ -185,7 +219,7 @@ def embedded_preview(raw, dest):
 def cmd_thumbs(out, limit):
     from PIL import Image, ImageDraw, ImageFont
     rows, read = cmd_listing(out)
-    picked = choose(rows, limit)
+    picked = choose(rows, limit, out)
     print(f"{len(picked)} entries to look at", flush=True)
     done = []
     tmp = os.path.join(out, "tmp")
@@ -201,7 +235,10 @@ def cmd_thumbs(out, limit):
             ok, sha = False, ""
         if os.path.exists(raw):
             os.remove(raw)
-        print(f"{i:03d} {'ok ' if ok else 'no preview'} {r['make']} {r['model']} {r['url']}", flush=True)
+        if sha and r["listed_checksum"] and sha != r["listed_checksum"]:
+            print(f"{i:03d} checksum differs from the listing, left out: {r['url']}", flush=True)
+            ok = False
+        print(f"{i:03d} {'ok ' if ok else 'no preview'} EV {r['ev']:.1f} {r['make']} {r['model']} {r['url']}", flush=True)
         if ok:
             done.append(dict(r, n=i, sha256=sha, thumb=os.path.basename(thumb)))
         time.sleep(1)
@@ -239,6 +276,8 @@ def cmd_fetch(out, request):
         name = f"c{i:02d}"
         raw = os.path.join(out, "raw", name + "." + r["url"].rsplit(".", 1)[-1].lower())
         sha = download(r["url"], raw)
+        if r["listed_checksum"] and r["listed_checksum"] != sha:
+            sys.exit(f"{p['url']}: SHA-256 {sha}, the listing says {r['listed_checksum']}")
         if p.get("sha256") and p["sha256"] != sha:
             sys.exit(f"{p['url']}: SHA-256 {sha}, the request says {p['sha256']}")
         exif = subprocess.run(["exiftool", "-s3", "-Make", "-Model", raw], capture_output=True, text=True).stdout.split("\n")

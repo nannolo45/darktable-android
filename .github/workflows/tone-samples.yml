@@ -2,6 +2,7 @@
 # Brief P13b-3: sample photos for the tone mapper step of the setup. Reads
 # tools/tone-samples/request.json:
 #   "stage": "thumbs"  a first look at CC0 entries of raw.pixls.us (the JPEG the camera embedded, contact sheets)
+#   "stage": "check"   the Linux engine build and the render tool on darktable's test chart, nothing published
 #   "stage": "render"  the "picks" (URLs of CC0 entries) rendered through the Linux bridge with each of
 #                      "workflows" (PixelWorkflow values) at "long_edge" px, sRGB JPEG of "quality"
 # Results are release files of tone-samples-<commit 12> (a prerelease). No raw and no render is committed here.
@@ -16,8 +17,8 @@ on:
 permissions: {}
 
 concurrency:
-  group: tone-samples-${{ github.ref }}
-  cancel-in-progress: true
+  group: tone-samples-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   plan:
@@ -66,12 +67,13 @@ jobs:
           gh release view -R "$GITHUB_REPOSITORY" "$TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
               --notes "Brief P13b-3, a first look at candidate sample photos: contact sheets of the JPEG previews embedded in raw files that raw.pixls.us lists as CC0 (public domain). For the reviewer; nothing here is part of the app. Made from commit $GITHUB_SHA." || true
-          files=$(ls sheet-*.jpg thumbs.json cc0.json listing-summary.txt listing.json.gz thumbs.log 2>/dev/null)
+          files=""; for f in sheet-*.jpg thumbs.json exif-sample.txt cc0.json listing-summary.txt listing.json.gz thumbs.log; do [ -f "$f" ] && files="$files $f"; done
           gh release upload -R "$GITHUB_REPOSITORY" "$TAG" $files --clobber
 
   render:
     # the Linux build of the pinned darktable with the bridge, as g0-app's linux job makes it
     needs: plan
+    if: needs.plan.outputs.stage != 'thumbs'
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     permissions:
@@ -147,5 +149,5 @@ jobs:
           gh release view -R "$GITHUB_REPOSITORY" "$TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$TAG" --prerelease --target "$GITHUB_SHA" --title "$TAG" \
               --notes "Brief P13b-3, candidate sample photos for the tone mapper step: raw files that raw.pixls.us lists as CC0 (public domain), rendered by the Linux build of the engine as a new photo starts with each pixel workflow. index.md lists source, SHA-256, camera and licence of each. For the reviewer; not yet part of the app. Made from commit $GITHUB_SHA." || true
-          files=$(ls c*.jpg index.json index.md picks.json listing-summary.txt render.log 2>/dev/null)
+          files=""; for f in c*.jpg index.json index.md picks.json listing-summary.txt render.log; do [ -f "$f" ] && files="$files $f"; done
           gh release upload -R "$GITHUB_REPOSITORY" "$TAG" $files --clobber
