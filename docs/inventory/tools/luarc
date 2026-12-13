@@ -1,0 +1,17 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Copied to <configdir>/luarc. Polls /tmp/dtcmd for Lua code and runs it inside
+-- darktable (used to open modules/views deterministically while screenshotting).
+local dt = require "darktable"
+dt.control.dispatch(function()
+  while true do
+    local f = io.open("/tmp/dtcmd", "r")
+    if f then
+      local s = f:read("*a"); f:close(); os.remove("/tmp/dtcmd")
+      local fn, e = load(s)
+      local ok, res = false, e
+      if fn then ok, res = pcall(fn) end
+      local o = io.open("/tmp/dtcmd.out", "w"); o:write(tostring(ok) .. " " .. tostring(res)); o:close()
+    end
+    dt.control.sleep(150)
+  end
+end)

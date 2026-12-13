@@ -1,0 +1,1211 @@
+{
+ "src/libs/camera.c": [
+  {
+   "var": "prop->values",
+   "kind": "combobox",
+   "items": [
+    "unavailable"
+   ]
+  }
+ ],
+ "src/libs/collect.c": [
+  {
+   "var": "w",
+   "kind": "combobox",
+   "items": [
+    "files",
+    "metadata",
+    "times",
+    "capture details",
+    "darktable"
+   ]
+  }
+ ],
+ "src/libs/colorpicker.c": [
+  {
+   "var": "data->statistic_selector",
+   "kind": "combobox",
+   "label": "statistic"
+  },
+  {
+   "var": "data->color_mode_selector",
+   "kind": "combobox",
+   "label": "color mode"
+  }
+ ],
+ "src/libs/export.c": [
+  {
+   "var": "d->storage",
+   "label": "target storage"
+  },
+  {
+   "var": "d->format",
+   "label": "file format"
+  },
+  {
+   "var": "d->dimensions_type",
+   "kind": "combobox",
+   "label": "set size",
+   "items": [
+    "in pixels (for file)",
+    "in cm (for print)",
+    "in inch (for print)",
+    "by scale (for file)"
+   ]
+  },
+  {
+   "var": "d->upscale",
+   "kind": "combobox",
+   "label": "allow upscaling",
+   "items": [
+    "no",
+    "yes"
+   ]
+  },
+  {
+   "var": "d->high_quality",
+   "kind": "combobox",
+   "label": "high quality resampling",
+   "items": [
+    "no",
+    "yes"
+   ]
+  },
+  {
+   "var": "d->export_masks",
+   "kind": "combobox",
+   "label": "store masks",
+   "items": [
+    "no",
+    "yes"
+   ]
+  },
+  {
+   "var": "d->profile",
+   "label": "profile",
+   "kind": "combobox",
+   "items": [
+    "image settings"
+   ]
+  },
+  {
+   "var": "d->pq_peak",
+   "label": "PQ peak"
+  },
+  {
+   "var": "d->intent",
+   "kind": "combobox",
+   "label": "intent",
+   "items": [
+    "image settings",
+    "perceptual",
+    "relative colorimetric",
+    "saturation",
+    "absolute colorimetric"
+   ]
+  },
+  {
+   "var": "d->style_mode",
+   "kind": "combobox",
+   "label": "mode",
+   "items": [
+    "replace history",
+    "append history"
+   ]
+  }
+ ],
+ "src/libs/filtering.c": [
+  {
+   "var": "w",
+   "kind": "combobox",
+   "items": [
+    "files",
+    "metadata",
+    "times",
+    "capture details",
+    "darktable",
+    "files",
+    "metadata",
+    "capture details",
+    "darktable"
+   ]
+  },
+  {
+   "var": "rule->w_operator",
+   "kind": "combobox",
+   "items": [
+    "and",
+    "or",
+    "and not"
+   ]
+  },
+  {
+   "var": "nr",
+   "label": "new filter"
+  },
+  {
+   "var": "sort->sort",
+   "label": "sort order",
+   "kind": "combobox",
+   "items": [
+    "files",
+    "times",
+    "metadata",
+    "darktable"
+   ]
+  }
+ ],
+ "src/libs/image.c": [
+  {
+   "var": "pastemode",
+   "kind": "combobox",
+   "label": "mode",
+   "items": [
+    "merge",
+    "overwrite"
+   ]
+  }
+ ],
+ "src/libs/import.c": [
+  {
+   "var": "d->from.datetime",
+   "kind": "pref-string",
+   "confkey": "ui_last/import_datetime_override"
+  },
+  {
+   "var": "basedir",
+   "kind": "pref-string",
+   "confkey": "session/base_directory_pattern"
+  },
+  {
+   "var": "usefn",
+   "kind": "pref-bool",
+   "confkey": "session/use_filename"
+  },
+  {
+   "var": "d->import_new",
+   "kind": "pref-bool",
+   "confkey": "ui_last/import_select_new"
+  },
+  {
+   "var": "d->recursive",
+   "kind": "pref-bool",
+   "confkey": "ui_last/import_recursive"
+  },
+  {
+   "var": "ignore_nonraws",
+   "kind": "pref-bool",
+   "confkey": "ui_last/import_ignore_nonraws"
+  },
+  {
+   "var": "d->ignore_exif",
+   "kind": "pref-bool",
+   "confkey": "ui_last/ignore_exif_rating"
+  },
+  {
+   "var": "d->rating",
+   "kind": "pref-int",
+   "confkey": "ui_last/import_initial_rating"
+  },
+  {
+   "var": "d->apply_metadata",
+   "kind": "pref-bool",
+   "confkey": "ui_last/import_apply_metadata"
+  }
+ ],
+ "src/libs/live_view.c": [
+  {
+   "var": "lib->overlay",
+   "label": "overlay",
+   "kind": "combobox",
+   "items": [
+    "none",
+    "selected image",
+    "id"
+   ]
+  },
+  {
+   "var": "lib->overlay_mode",
+   "label": "overlay mode",
+   "kind": "combobox",
+   "items": [
+    "normal",
+    "xor",
+    "add",
+    "saturate",
+    "multiply",
+    "screen",
+    "overlay",
+    "darken",
+    "lighten",
+    "color dodge",
+    "color burn",
+    "hard light",
+    "soft light",
+    "difference",
+    "exclusion",
+    "HSL hue",
+    "HSL saturation",
+    "HSL color",
+    "HSL luminosity"
+   ]
+  },
+  {
+   "var": "lib->overlay_splitline",
+   "label": "split line",
+   "kind": "combobox",
+   "items": [
+    "off",
+    "on"
+   ]
+  }
+ ],
+ "src/libs/map_settings.c": [
+  {
+   "var": "d->map_source_dropdown",
+   "label": "map source"
+  },
+  {
+   "var": "d->max_outline_nodes",
+   "kind": "pref-int",
+   "confkey": "plugins/map/max_outline_nodes"
+  },
+  {
+   "var": "d->show_osd_checkbutton",
+   "kind": "pref-bool",
+   "confkey": "plugins/map/show_map_osd"
+  },
+  {
+   "var": "d->filtered_images_checkbutton",
+   "kind": "pref-bool",
+   "confkey": "plugins/map/filter_images_drawn"
+  },
+  {
+   "var": "d->max_images_entry",
+   "kind": "pref-int",
+   "confkey": "plugins/map/max_images_drawn"
+  },
+  {
+   "var": "d->epsilon_factor",
+   "kind": "pref-int",
+   "confkey": "plugins/map/epsilon_factor"
+  },
+  {
+   "var": "d->min_images",
+   "kind": "pref-int",
+   "confkey": "plugins/map/min_images_per_group"
+  },
+  {
+   "var": "d->images_thumb",
+   "kind": "pref-enum",
+   "confkey": "plugins/map/images_thumbnail"
+  }
+ ],
+ "src/libs/navigation.c": [
+  {
+   "var": "d->zoom",
+   "kind": "combobox",
+   "label": "zoom",
+   "items": [
+    "small",
+    "fit",
+    "fill",
+    "50%",
+    "100%",
+    "200%",
+    "400%",
+    "800%",
+    "1600%"
+   ]
+  }
+ ],
+ "src/libs/neural_restore.c": [
+  {
+   "var": "d->raw_strength_slider",
+   "label": "strength"
+  },
+  {
+   "var": "d->recovery_slider",
+   "label": "strength"
+  },
+  {
+   "var": "d->scale_combo",
+   "kind": "combobox",
+   "label": "scale",
+   "items": [
+    "2x",
+    "4x"
+   ]
+  },
+  {
+   "var": "d->bpp_combo",
+   "kind": "combobox",
+   "label": "bit depth",
+   "items": [
+    "8 bit",
+    "16 bit",
+    "32 bit (float)"
+   ]
+  },
+  {
+   "var": "d->compress_combo",
+   "kind": "combobox",
+   "label": "compression",
+   "items": [
+    "uncompressed",
+    "deflate",
+    "deflate with predictor"
+   ]
+  },
+  {
+   "var": "d->profile_combo",
+   "label": "profile",
+   "kind": "combobox",
+   "items": [
+    "image settings"
+   ]
+  }
+ ],
+ "src/libs/print_settings.c": [
+  {
+   "var": "ps->profile",
+   "kind": "combobox",
+   "items": [
+    "image settings"
+   ]
+  },
+  {
+   "var": "d->media",
+   "label": "media"
+  },
+  {
+   "var": "d->pprofile",
+   "label": "profile",
+   "kind": "combobox",
+   "items": [
+    "color management in printer driver"
+   ]
+  },
+  {
+   "var": "d->pintent",
+   "kind": "combobox",
+   "label": "intent",
+   "items": [
+    "perceptual",
+    "relative colorimetric",
+    "saturation",
+    "absolute colorimetric"
+   ]
+  },
+  {
+   "var": "d->papers",
+   "label": "paper size"
+  },
+  {
+   "var": "d->orientation",
+   "kind": "combobox",
+   "label": "orientation",
+   "items": [
+    "portrait",
+    "landscape"
+   ]
+  },
+  {
+   "var": "d->profile",
+   "label": "profile",
+   "kind": "combobox",
+   "items": [
+    "image settings"
+   ]
+  },
+  {
+   "var": "d->intent",
+   "kind": "combobox",
+   "label": "intent",
+   "items": [
+    "image settings",
+    "perceptual",
+    "relative colorimetric",
+    "saturation",
+    "absolute colorimetric"
+   ]
+  },
+  {
+   "var": "d->style_mode",
+   "kind": "combobox",
+   "label": "mode",
+   "items": [
+    "replace history",
+    "append history"
+   ]
+  }
+ ],
+ "src/libs/styles.c": [
+  {
+   "var": "d->applymode",
+   "kind": "combobox",
+   "label": "mode",
+   "items": [
+    "append",
+    "overwrite"
+   ]
+  },
+  {
+   "var": "preview_size",
+   "kind": "combobox",
+   "label": "preview size",
+   "items": [
+    "default",
+    "large"
+   ]
+  }
+ ],
+ "src/libs/filters/duplicates.c": [
+  {
+   "var": "duplicates->combo",
+   "kind": "combobox",
+   "label": "duplicates"
+  }
+ ],
+ "src/libs/filters/history.c": [
+  {
+   "var": "history->combo",
+   "kind": "combobox",
+   "label": "history"
+  }
+ ],
+ "src/libs/filters/local_copy.c": [
+  {
+   "var": "local_copy->combo",
+   "kind": "combobox",
+   "label": "local copy"
+  }
+ ],
+ "src/libs/filters/module_order.c": [
+  {
+   "var": "module_order->combo",
+   "kind": "combobox",
+   "label": "module order"
+  }
+ ],
+ "src/libs/filters/rating.c": [
+  {
+   "var": "rating_legacy->comparator",
+   "kind": "combobox",
+   "label": "comparator",
+   "items": []
+  },
+  {
+   "var": "rating_legacy->stars",
+   "kind": "combobox",
+   "label": "ratings",
+   "items": [
+    "all",
+    "unstarred only",
+    "rejected only",
+    "all except rejected"
+   ]
+  }
+ ],
+ "src/imageio/format/avif.c": [
+  {
+   "var": "gui->bit_depth",
+   "label": "bit depth"
+  },
+  {
+   "var": "gui->color_mode",
+   "kind": "combobox",
+   "label": "B&W as grayscale",
+   "items": [
+    "no",
+    "yes"
+   ]
+  },
+  {
+   "var": "gui->tiling",
+   "kind": "combobox",
+   "label": "tiling",
+   "items": [
+    "on",
+    "off"
+   ]
+  },
+  {
+   "var": "gui->compression_type",
+   "label": "compression"
+  },
+  {
+   "var": "gui->quality",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/avif/quality",
+   "label": "quality"
+  },
+  {
+   "var": "gui->subsample",
+   "kind": "combobox",
+   "label": "chroma subsampling",
+   "items": [
+    "auto",
+    "4:4:4",
+    "4:2:2",
+    "4:2:0"
+   ]
+  }
+ ],
+ "src/imageio/format/exr.cc": [
+  {
+   "var": "gui->bpp",
+   "kind": "combobox",
+   "label": "bit depth",
+   "items": [
+    "16 bit (float)",
+    "32 bit (float)"
+   ]
+  },
+  {
+   "var": "gui->compression",
+   "kind": "combobox",
+   "label": "compression",
+   "items": [
+    "uncompressed",
+    "RLE",
+    "ZIPS",
+    "ZIP",
+    "PIZ",
+    "PXR24",
+    "B44",
+    "B44A",
+    "DWAA",
+    "DWAB",
+    "HTJ2K256",
+    "HTJ2K32"
+   ]
+  }
+ ],
+ "src/imageio/format/heif.c": [
+  {
+   "var": "gui->bit_depth",
+   "kind": "combobox",
+   "label": "bit depth",
+   "items": [
+    "8 bit",
+    "10 bit",
+    "12 bit"
+   ]
+  },
+  {
+   "var": "gui->compression_type",
+   "kind": "combobox",
+   "label": "compression",
+   "items": [
+    "lossless",
+    "lossy"
+   ]
+  },
+  {
+   "var": "gui->quality",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/heif/quality",
+   "label": "quality"
+  },
+  {
+   "var": "gui->subsample",
+   "kind": "combobox",
+   "label": "chroma subsampling",
+   "items": [
+    "auto",
+    "4:4:4",
+    "4:2:2",
+    "4:2:0"
+   ]
+  }
+ ],
+ "src/imageio/format/j2k.c": [
+  {
+   "var": "gui->quality",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/j2k/quality",
+   "label": "quality"
+  },
+  {
+   "var": "gui->preset",
+   "kind": "combobox",
+   "label": "DCP mode",
+   "items": [
+    "off",
+    "Cinema2K, 24FPS",
+    "Cinema2K, 48FPS",
+    "Cinema4K, 24FPS"
+   ]
+  }
+ ],
+ "src/imageio/format/jpeg.c": [
+  {
+   "var": "g->quality",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/jpeg/quality",
+   "label": "quality"
+  },
+  {
+   "var": "g->subsample",
+   "kind": "combobox",
+   "label": "chroma subsampling",
+   "items": [
+    "auto",
+    "4:4:4",
+    "4:4:0",
+    "4:2:2",
+    "4:2:0"
+   ]
+  }
+ ],
+ "src/imageio/format/jxl.c": [
+  {
+   "var": "gui->bpp",
+   "kind": "combobox",
+   "label": "bit depth",
+   "items": [
+    "8 bit",
+    "10 bit",
+    "12 bit",
+    "16 bit",
+    "32 bit (float)"
+   ]
+  },
+  {
+   "var": "gui->pixel_type",
+   "kind": "combobox",
+   "label": "pixel type",
+   "items": [
+    "unsigned integer",
+    "floating point"
+   ]
+  },
+  {
+   "var": "gui->quality",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/jxl/quality",
+   "label": "quality"
+  },
+  {
+   "var": "gui->effort",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/jxl/effort",
+   "label": "encoding effort"
+  },
+  {
+   "var": "gui->tier",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/jxl/tier",
+   "label": "decoding speed"
+  }
+ ],
+ "src/imageio/format/pdf.c": [
+  {
+   "var": "d->size",
+   "kind": "combobox",
+   "label": "paper size"
+  },
+  {
+   "var": "d->orientation",
+   "kind": "combobox",
+   "label": "page orientation",
+   "items": [
+    "portrait",
+    "landscape"
+   ]
+  },
+  {
+   "var": "d->rotate",
+   "kind": "combobox",
+   "label": "rotate images",
+   "items": [
+    "no",
+    "yes"
+   ]
+  },
+  {
+   "var": "d->pages",
+   "kind": "combobox",
+   "label": "TODO: pages",
+   "items": [
+    "all",
+    "single images",
+    "contact sheet"
+   ]
+  },
+  {
+   "var": "d->icc",
+   "kind": "combobox",
+   "label": "embed ICC profiles",
+   "items": [
+    "no",
+    "yes"
+   ]
+  },
+  {
+   "var": "d->bpp",
+   "label": "bit depth"
+  },
+  {
+   "var": "d->compression",
+   "kind": "combobox",
+   "label": "compression",
+   "items": [
+    "uncompressed",
+    "deflate"
+   ]
+  },
+  {
+   "var": "d->mode",
+   "kind": "combobox",
+   "label": "image mode",
+   "items": [
+    "normal",
+    "draft",
+    "debug"
+   ]
+  }
+ ],
+ "src/imageio/format/png.c": [
+  {
+   "var": "gui->bit_depth",
+   "kind": "combobox",
+   "label": "bit depth",
+   "items": [
+    "8 bit",
+    "16 bit"
+   ]
+  },
+  {
+   "var": "gui->compression",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/png/compression",
+   "label": "compression"
+  }
+ ],
+ "src/imageio/format/tiff.c": [
+  {
+   "var": "gui->bpp",
+   "kind": "combobox",
+   "label": "bit depth",
+   "items": [
+    "8 bit",
+    "16 bit",
+    "32 bit (float)"
+   ]
+  },
+  {
+   "var": "gui->pixelformat",
+   "kind": "combobox",
+   "label": "pixel type",
+   "items": [
+    "unsigned integer",
+    "floating point"
+   ]
+  },
+  {
+   "var": "gui->compress",
+   "kind": "combobox",
+   "label": "compression",
+   "items": [
+    "uncompressed",
+    "deflate",
+    "deflate with predictor"
+   ]
+  },
+  {
+   "var": "gui->compresslevel",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/tiff/compresslevel",
+   "label": "compression level"
+  },
+  {
+   "var": "gui->shortfiles",
+   "kind": "combobox",
+   "label": "B&W as grayscale",
+   "items": [
+    "no",
+    "yes"
+   ]
+  }
+ ],
+ "src/imageio/format/webp.c": [
+  {
+   "var": "gui->compression",
+   "kind": "combobox",
+   "label": "compression",
+   "items": [
+    "lossy",
+    "lossless"
+   ]
+  },
+  {
+   "var": "gui->quality",
+   "kind": "slider",
+   "confkey": "plugins/imageio/format/webp/quality",
+   "label": "quality"
+  },
+  {
+   "var": "gui->hint",
+   "kind": "combobox",
+   "label": "image hint",
+   "items": [
+    "default",
+    "picture",
+    "photo",
+    "graphic"
+   ]
+  }
+ ],
+ "src/imageio/format/xcf.c": [
+  {
+   "var": "gui->bpp",
+   "kind": "combobox",
+   "label": "bit depth",
+   "items": [
+    "8 bit",
+    "16 bit",
+    "32 bit (float)"
+   ]
+  }
+ ],
+ "src/imageio/storage/disk.c": [
+  {
+   "var": "d->onsave_action",
+   "kind": "combobox",
+   "label": "on conflict",
+   "items": [
+    "create unique filename",
+    "overwrite",
+    "overwrite if changed",
+    "skip"
+   ]
+  }
+ ],
+ "src/imageio/storage/piwigo.c": [
+  {
+   "var": "ui->album_list",
+   "kind": "combobox",
+   "items": [
+    "create new album"
+   ],
+   "label": "album"
+  },
+  {
+   "var": "ui->parent_album_list",
+   "kind": "combobox",
+   "items": [
+    "---"
+   ],
+   "label": "parent album"
+  },
+  {
+   "var": "ui->account_list",
+   "label": "accounts"
+  },
+  {
+   "var": "ui->permission_list",
+   "kind": "combobox",
+   "label": "visible to",
+   "items": [
+    "everyone",
+    "contacts",
+    "friends",
+    "family",
+    "you"
+   ]
+  },
+  {
+   "var": "ui->conflict_action",
+   "label": "on conflict",
+   "kind": "combobox",
+   "items": [
+    "don't check",
+    "skip",
+    "update metadata",
+    "overwrite"
+   ]
+  }
+ ],
+ "src/views/darkroom.c": [
+  {
+   "var": "border_width_slider",
+   "label": "total border width relative to screen"
+  },
+  {
+   "var": "border_ratio_slider",
+   "label": "white border ratio"
+  },
+  {
+   "var": "mode",
+   "kind": "combobox",
+   "label": "clipping preview mode",
+   "items": [
+    "full gamut",
+    "any RGB channel",
+    "luminance only",
+    "saturation only"
+   ]
+  },
+  {
+   "var": "colorscheme",
+   "kind": "combobox",
+   "label": "color scheme",
+   "items": [
+    "black & white",
+    "red & blue",
+    "purple & green"
+   ]
+  },
+  {
+   "var": "threshold",
+   "label": "clipping threshold"
+  },
+  {
+   "var": "lower",
+   "label": "lower threshold"
+  },
+  {
+   "var": "upper",
+   "label": "upper threshold"
+  },
+  {
+   "var": "softproof_intent",
+   "kind": "combobox",
+   "label": "softproof intent"
+  },
+  {
+   "var": "softproof_bpc",
+   "label": "black point compensation"
+  },
+  {
+   "var": "softproof_profile",
+   "label": "softproof profile"
+  },
+  {
+   "var": "histogram_profile",
+   "label": "histogram profile"
+  }
+ ],
+ "src/develop/blend_gui.c": [
+  {
+   "var": "fold",
+   "kind": "combobox",
+   "items": [
+    "disabled",
+    "runs of 3",
+    "runs of 5"
+   ]
+  },
+  {
+   "var": "combo",
+   "kind": "combobox",
+   "items": [
+    "default",
+    "Lab",
+    "RGB (display)",
+    "RGB (scene)"
+   ]
+  },
+  {
+   "var": "w",
+   "kind": "slider",
+   "min": "min",
+   "max": "max",
+   "default": "dt_conf_get_float(key)",
+   "label": "shrink or grow"
+  },
+  {
+   "var": "ex_op",
+   "kind": "slider",
+   "min": "_blend_masks_properties[DT_MASKS_PROPERTY_OPACITY].min",
+   "max": "_blend_masks_properties[DT_MASKS_PROPERTY_OPACITY].max",
+   "default": "1.0f",
+   "label": "opacity"
+  },
+  {
+   "var": "pressure",
+   "kind": "pref-enum",
+   "confkey": "pressure_sensitivity",
+   "label": "pressure"
+  },
+  {
+   "var": "smoothing",
+   "kind": "pref-enum",
+   "confkey": "brush_smoothing",
+   "label": "smoothing"
+  },
+  {
+   "var": "ed->boost_slider",
+   "kind": "slider",
+   "min": "0.0f",
+   "max": "18.0f",
+   "default": "0.0f",
+   "label": "boost factor"
+  },
+  {
+   "var": "bd->blend_modes_combo",
+   "kind": "combobox",
+   "items": [
+    "normal & difference",
+    "lighten",
+    "darken",
+    "contrast enhancing",
+    "color channel",
+    "chromaticity & lightness",
+    "normal & arithmetic",
+    "color channel",
+    "chromaticity & lightness",
+    "deprecated"
+   ],
+   "label": "mode"
+  },
+  {
+   "var": "bd->blend_mode_parameter_slider",
+   "kind": "slider",
+   "min": "-18.0f",
+   "max": "18.0f",
+   "default": "0.0f",
+   "label": "fulcrum"
+  },
+  {
+   "var": "bd->opacity_slider",
+   "kind": "slider",
+   "min": "0.0",
+   "max": "100.0",
+   "default": "100.0",
+   "label": "opacity"
+  },
+  {
+   "var": "bd->details_slider",
+   "kind": "slider",
+   "min": "-1.0f",
+   "max": "1.0f",
+   "default": "0.0f",
+   "label": "details threshold"
+  },
+  {
+   "var": "bd->feathering_radius_slider",
+   "kind": "slider",
+   "min": "0.0",
+   "max": "250.0",
+   "default": "0.0",
+   "label": "feathering radius"
+  },
+  {
+   "var": "bd->blur_radius_slider",
+   "kind": "slider",
+   "min": "0.0",
+   "max": "100.0",
+   "default": "0.0",
+   "label": "blurring radius"
+  },
+  {
+   "var": "bd->brightness_slider",
+   "kind": "slider",
+   "min": "-1.0",
+   "max": "1.0",
+   "default": "0.0",
+   "label": "mask brightness"
+  },
+  {
+   "var": "bd->contrast_slider",
+   "kind": "slider",
+   "min": "-1.0",
+   "max": "1.0",
+   "default": "0.0",
+   "label": "mask contrast"
+  }
+ ],
+ "src/gui/guides.c": [
+  {
+   "var": "grid_horizontal",
+   "kind": "slider",
+   "min": "0",
+   "max": "12",
+   "default": "3",
+   "label": "horizontal lines"
+  },
+  {
+   "var": "grid_vertical",
+   "kind": "slider",
+   "min": "0",
+   "max": "12",
+   "default": "3",
+   "label": "vertical lines"
+  },
+  {
+   "var": "grid_subdiv",
+   "kind": "slider",
+   "min": "0",
+   "max": "10",
+   "default": "3",
+   "label": "subdivisions"
+  },
+  {
+   "var": "gw->g_flip",
+   "kind": "combobox",
+   "label": "flip",
+   "items": [
+    "none",
+    "horizontally",
+    "vertically",
+    "both"
+   ]
+  },
+  {
+   "var": "darktable.view_manager->guides",
+   "kind": "combobox",
+   "label": "type"
+  },
+  {
+   "var": "darktable.view_manager->guides_colors",
+   "kind": "combobox",
+   "label": "overlay color",
+   "items": [
+    "gray",
+    "red",
+    "green",
+    "yellow",
+    "cyan",
+    "magenta"
+   ]
+  },
+  {
+   "var": "contrast",
+   "label": "contrast"
+  },
+  {
+   "var": "cb",
+   "label": "show guides"
+  }
+ ],
+ "src/gui/preferences.c": [
+  {
+   "var": "widget",
+   "kind": "combobox",
+   "items": [
+    "none",
+    "light",
+    "dark",
+    "green",
+    "blue",
+    "yellow",
+    "orange",
+    "none",
+    "light",
+    "dark",
+    "green",
+    "blue",
+    "yellow",
+    "orange",
+    "none",
+    "green",
+    "blue",
+    "yellow",
+    "orange"
+   ]
+  }
+ ]
+}
