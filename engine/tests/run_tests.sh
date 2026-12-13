@@ -470,6 +470,8 @@ print([m["version"] for m in json.loads(sys.stdin.readline()) if m["op"] == "exp
   if want C67; then
     drv C67 p11eworkflow "P11e: auto-apply pixel workflow defaults set through the bridge: filmic or sigmoid on a photo without an edit, unknown values refused"
   fi
+  # brief X8: desktop preferences that change what the engine computes or writes (whitelisted darktablerc keys)
+  if want C82; then drv C82 x8conf "X8 preferences: refusals, keys read back, scaling interpolator changes a scaled render, compress_xmp_tags never/always, omit_tag_hierarchy"; fi
   if want C35; then
     drv C35 resources "resources: options refused when wrong, resource values and cache sizes reach darktable, OpenCL not allowed; back to a photo with 3 inputs kept: no new decode, same renders"
     drv C35 resources1 "resources: back to a photo with 1 input kept decodes it again, same renders"
