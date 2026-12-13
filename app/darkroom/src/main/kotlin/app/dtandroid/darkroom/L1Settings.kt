@@ -152,6 +152,11 @@ data class L1Prefs(
     /** owner, 13 Dec 2026: the user's simplified layouts (the built-in one is not stored) and the one shown */
     val simpleLayouts: List<app.dtandroid.darkroom.simple.SimpleLayout> = emptyList(),
     val simpleLayout: String = app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
+    /**
+     * owner, 13 Dec 2026: the phone darkroom's info line, last edit line and filmstrip under the photo folded away (one
+     * tap on the info line folds them, one on the slim bar left brings them back)
+     */
+    val underPhotoFolded: Boolean = false,
 ) {
     /**
      * Brief P13b-1: whether the module groups sit beside the list, so that [groupsSide] shows: in the panels layout
@@ -196,6 +201,7 @@ data class L1Prefs(
                 simpleLayouts = (o["simple_layouts"] as? JsonArray)?.mapNotNull { app.dtandroid.darkroom.simple.SimpleLayouts.fromJson(it) }
                     ?.filter { it.name != app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME }?.distinctBy { it.name }.orEmpty(),
                 simpleLayout = str("simple_layout") ?: app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
+                underPhotoFolded = bool("under_photo_folded", false),
             )
         }
     }
@@ -214,6 +220,7 @@ data class L1Prefs(
         put("simplified", simplified)
         put("simple_layouts", JsonArray(simpleLayouts.map { app.dtandroid.darkroom.simple.SimpleLayouts.toJson(it) }))
         put("simple_layout", simpleLayout)
+        put("under_photo_folded", underPhotoFolded)
     }.toString()
 }
 

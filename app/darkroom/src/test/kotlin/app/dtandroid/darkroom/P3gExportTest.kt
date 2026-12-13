@@ -93,6 +93,24 @@ class P3gExportTest {
         assertEquals(1, s.delivery.finishedWith.size)
     }
 
+    @Test fun anEndedExportShowsOnlyOnTheExportedPhoto() = runBlocking<Unit> {
+        val s = setup(msPerModule = 1)
+        val items = s.c.state.value.series.items
+        assertTrue("the test series has two photos", items.size >= 2)
+        val first = s.c.state.value.current
+        assertTrue(s.c.exports.start())
+        waitFor("the export ends") { s.c.exports.job.value?.running == false }
+        val end = s.c.exports.job.value!!
+        assertEquals(setOf(first!!.xmpPath), end.photos)
+        assertTrue("the exported photo says exported", end.concerns(first))
+        val other = items.first { it.xmpPath != first.xmpPath }
+        assertFalse("another photo does not say exported / export again", end.concerns(other))
+        assertFalse(end.concerns(null))
+        // a job under way shows on every photo; one without photos (older) too
+        assertTrue(end.copy(phase = ExportPhase.RUNNING).concerns(other))
+        assertTrue(end.copy(photos = emptySet()).concerns(other))
+    }
+
     @Test fun cancelMidwayDeliversNothingAndLeavesNoFile() = runBlocking<Unit> {
         val s = setup(msPerModule = 60)
         assertTrue(s.c.exports.start())

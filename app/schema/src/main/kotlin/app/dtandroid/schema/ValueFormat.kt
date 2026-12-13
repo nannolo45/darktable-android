@@ -57,6 +57,20 @@ object ValueFormat {
      * Parse exact entry in display units ("1.5", "+1,5", "-0.3 EV"); the result
      * must lie in the hard range. Null when the text is not a number or outside.
      */
+    /**
+     * [value] moved by [steps] of the slider's step (darktable's bauhaus step, in stored units; a hundredth of the soft
+     * range when the slider has none), kept within the hard range; whole numbers for an integer slider.
+     */
+    fun stepped(s: Control.Slider, value: Double, steps: Int): Double {
+        val lo = minOf(s.hardMin, s.hardMax)
+        val hi = maxOf(s.hardMin, s.hardMax)
+        var st = if (s.step > 0.0) s.step else abs(s.softMax - s.softMin) / 100.0
+        if (st <= 0.0) st = abs(hi - lo) / 100.0
+        if (s.integer) st = maxOf(1.0, st.roundToLong().toDouble())
+        val v = (value + steps * st).coerceIn(lo, hi)
+        return if (s.integer) v.roundToLong().toDouble().coerceIn(lo, hi) else v
+    }
+
     fun parse(s: Control.Slider, text: String): Double? {
         val t = text.trim().removeSuffix(s.format.trim()).trim().replace(',', '.').removePrefix("+")
         val d = t.toDoubleOrNull() ?: return null

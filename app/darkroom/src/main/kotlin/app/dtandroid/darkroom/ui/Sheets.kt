@@ -32,6 +32,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.role
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -265,12 +272,24 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             val cur = controller.sliderValue(s, o.key, c, emptyMap()) ?: c.default
             val lo = ValueFormat.numberText(c, minOf(c.hardMin, c.hardMax))
             val hi = ValueFormat.numberText(c, maxOf(c.hardMin, c.hardMax))
+            // owner, 13 Dec 2026: − and + step the value (the slider's step; held, they repeat, then go ten steps at a
+            // time), applied at once as a slider drag (one history item for each press), within the range; the last value
+            // stepped to is kept exactly, not as rounded text
+            var raw by remember(o) { mutableStateOf(cur) }
             TextEntrySheet(
                 title = "${c.label ?: ""}${c.format}",
                 hint = stringResource(R.string.sh_hint_range, lo, hi, c.format),
                 initial = ValueFormat.numberText(c, cur),
                 number = true,
                 onClose = close,
+                step = { text, by ->
+                    val base = if (text.trim() == ValueFormat.numberText(c, raw)) raw else ValueFormat.parse(c, text) ?: raw
+                    val v = ValueFormat.stepped(c, base, by)
+                    raw = v
+                    if (!s.readOnly) controller.drag(o.key, c.id, c.binding, v, c.integer)
+                    ValueFormat.numberText(c, v)
+                },
+                stepEnd = { if (!s.readOnly) controller.endDrag(o.key, c.id, c.binding, c.integer) },
             ) { text ->
                 val v = ValueFormat.parse(c, text)
                 if (v == null) AppText.get(R.string.sh_enter_number, lo, hi) else {
@@ -339,10 +358,59 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
     }
 }
 
+/**
+ * A − or + button of the number entry: a tap is one step; held, it repeats after a moment, and after ten repeats it
+ * goes ten steps at a time ([onStep] gets the number of steps).
+ */
+@Composable
+private fun StepButton(label: String, description: String, modifier: Modifier, onEnd: () -> Unit, onStep: (Int) -> Unit) {
+    val c = DtTheme.colors
+    val current by rememberUpdatedState(onStep)
+    val end by rememberUpdatedState(onEnd)
+    var pressed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Box(
+        modifier
+            .height(DtTheme.sizes.button)
+            .clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
+            .background(if (pressed) c.selected else c.raised)
+            .semantics { contentDescription = description; role = Role.Button }
+            .pointerInput(Unit) {
+                detectTapGestures(onPress = {
+                    pressed = true
+                    current(1)
+                    val repeat = scope.launch {
+                        delay(STEP_REPEAT_AFTER_MS)
+                        var n = 0
+                        while (true) {
+                            current(if (n >= STEP_COARSE_AFTER) STEP_COARSE else 1)
+                            n++
+                            delay(STEP_REPEAT_EVERY_MS)
+                        }
+                    }
+                    try { tryAwaitRelease() } finally { repeat.cancel(); pressed = false; end() }
+                })
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        DtText(label, DtTheme.type.title, if (pressed) c.textBright else c.textStrong)
+    }
+}
+
+private const val STEP_REPEAT_AFTER_MS = 400L
+private const val STEP_REPEAT_EVERY_MS = 80L
+private const val STEP_COARSE_AFTER = 10
+private const val STEP_COARSE = 10
+
 /** A sheet with one text field; [onSet] returns an error text or null when done; [extra]: more choices above "set". */
 @Composable
 internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: String, number: Boolean, onClose: () -> Unit,
-                                     extra: (@Composable () -> Unit)? = null, onSet: (String) -> String?) {
+                                     extra: (@Composable () -> Unit)? = null,
+                                     /** − / + buttons: the text after stepping [text] by a number of steps (negative: down) */
+                                     step: ((text: String, by: Int) -> String)? = null,
+                                     /** the finger lifts from − or + */
+                                     stepEnd: () -> Unit = {},
+                                     onSet: (String) -> String?) {
     val c = DtTheme.colors
     var text by remember { mutableStateOf(initial) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -364,6 +432,12 @@ internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: Strin
             )
         }
         DtText(error ?: hint, DtTheme.type.small, if (error != null) c.textStrong else c.textMuted, Modifier.padding(vertical = DtTheme.space.s2))
+        if (step != null) {
+            Row(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+                StepButton("−", AppText.t("decrease"), Modifier.weight(1f), stepEnd) { n -> text = step(text, -n); error = null }
+                StepButton("+", AppText.t("increase"), Modifier.weight(1f), stepEnd) { n -> text = step(text, n); error = null }
+            }
+        }
         extra?.invoke()
         SheetItem("set", enabled = true) { error = onSet(text) }
     }

@@ -358,6 +358,49 @@ class PhoneScreenshots : ScreenshotBase() {
         capture("phone-11-exact-entry")
     }
 
+    /** owner, 13 Dec 2026: − and + in the value dialog step the slider by its step, applied at once */
+    @Test
+    fun exactEntryStepButtons() {
+        val key = InstanceKey("exposure", 0)
+        val e = TestSetup.schema.modules.getValue("exposure").allControls().filterIsInstance<Control.Slider>().first { it.label == "exposure" }
+        val c = show {
+            toggleExpanded(key)
+            setOverlay(Overlay.NumberEntry(key, e.id))
+        }
+        settle(c)
+        val before = c.sliderValue(c.state.value, key, e, emptyMap()) ?: e.default
+        compose.onNodeWithContentDescription("increase").performClick()
+        settle(c)
+        compose.onNodeWithContentDescription("increase").performClick()
+        settle(c)
+        compose.onNodeWithContentDescription("decrease").performClick()
+        settle(c)
+        val want = app.dtandroid.schema.ValueFormat.stepped(e, before, 1)
+        val end = System.currentTimeMillis() + 10_000
+        while (kotlin.math.abs((c.sliderValue(c.state.value, key, e, emptyMap()) ?: e.default) - want) > 1e-6 && System.currentTimeMillis() < end) settle(c)
+        assertEquals("two steps up and one down", want, c.sliderValue(c.state.value, key, e, emptyMap()) ?: e.default, 1e-6)
+        compose.onAllNodesWithText(app.dtandroid.schema.ValueFormat.numberText(e, want), substring = false).fetchSemanticsNodes().let {
+            org.junit.Assert.assertTrue("the field shows the stepped value", it.isNotEmpty())
+        }
+        capture("phone-11b-exact-entry-steps")
+    }
+
+    /** owner, 13 Dec 2026: a tap on the info line folds it, the last edit line and the filmstrip away; a tap brings them back */
+    @Test
+    fun foldUnderPhoto() {
+        val c = show(index = 2, filmstrip = true)
+        settle(c)
+        compose.onNodeWithContentDescription("drag up or down to resize the photo").performClick()
+        settle(c)
+        org.junit.Assert.assertTrue("folded", c.l1.prefs.value.underPhotoFolded)
+        assertEquals(0, compose.onAllNodesWithContentDescription("drag up or down to resize the photo").fetchSemanticsNodes().size)
+        capture("phone-10b-under-photo-folded")
+        compose.onNodeWithContentDescription("show the info and filmstrip").performClick()
+        settle(c)
+        org.junit.Assert.assertFalse("unfolded", c.l1.prefs.value.underPhotoFolded)
+        assertEquals(1, compose.onAllNodesWithContentDescription("drag up or down to resize the photo").fetchSemanticsNodes().size)
+    }
+
     @Test
     fun orientationButtons() {
         val c = show { toggleExpanded(InstanceKey("flip", 0)) }
