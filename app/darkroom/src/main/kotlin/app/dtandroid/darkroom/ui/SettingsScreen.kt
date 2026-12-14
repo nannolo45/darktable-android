@@ -620,6 +620,8 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
     DtSection(stringResource(R.string.group_about), stringResource(R.string.settings_about_note)) {
         DtSettingRow("dt-android", ui.appVersion)
         DtSettingRow(stringResource(R.string.about_engine, ui.engineVersion))
+        // brief P13b-3: the setup's tone mapper pictures (CC0 asks for no credit; given all the same)
+        DtSettingRow(stringResource(R.string.about_sample_photos))
     }
     DtSection(null, stringResource(R.string.settings_problem_note)) {
         DtSettingRow(stringResource(R.string.settings_problem_report), onClick = a.onProblemReport)
