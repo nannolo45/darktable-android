@@ -153,6 +153,11 @@ data class L1Prefs(
     val simpleLayouts: List<app.dtandroid.darkroom.simple.SimpleLayout> = emptyList(),
     val simpleLayout: String = app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
     /**
+     * Owner, 13 Dec 2026: simplified masks not pinned as chips, by photo (its XMP path): a new mask is pinned, the
+     * masks tab unpins it. Kept here, not in the XMP: it only chooses what the panel shows.
+     */
+    val simpleMasksUnpinned: Map<String, List<String>> = emptyMap(),
+    /**
      * owner, 13 Dec 2026: the phone darkroom's info line, last edit line and filmstrip under the photo folded away (one
      * tap on the info line folds them, one on the slim bar left brings them back)
      */
@@ -201,6 +206,9 @@ data class L1Prefs(
                 simpleLayouts = (o["simple_layouts"] as? JsonArray)?.mapNotNull { app.dtandroid.darkroom.simple.SimpleLayouts.fromJson(it) }
                     ?.filter { it.name != app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME }?.distinctBy { it.name }.orEmpty(),
                 simpleLayout = str("simple_layout") ?: app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
+                simpleMasksUnpinned = (o["simple_masks_unpinned"] as? JsonObject)?.mapNotNull { (k, v) ->
+                    (v as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.takeIf { it.isNotEmpty() }?.let { k to it }
+                }?.toMap().orEmpty(),
                 underPhotoFolded = bool("under_photo_folded", false),
             )
         }
@@ -220,6 +228,7 @@ data class L1Prefs(
         put("simplified", simplified)
         put("simple_layouts", JsonArray(simpleLayouts.map { app.dtandroid.darkroom.simple.SimpleLayouts.toJson(it) }))
         put("simple_layout", simpleLayout)
+        putJsonObject("simple_masks_unpinned") { for ((k, v) in simpleMasksUnpinned) put(k, JsonArray(v.map { JsonPrimitive(it) })) }
         put("under_photo_folded", underPhotoFolded)
     }.toString()
 }

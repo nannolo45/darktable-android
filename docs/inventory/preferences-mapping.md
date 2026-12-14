@@ -18,7 +18,7 @@ darktableconfig.xml.in nor in the development manual's processing page); chromat
 pixel workflow defaults" (covered, P11e).
 
 Counts after the X8b recheck: **a** 42, **b** 5, **c** 75, **—** 12 (total 134). (X8: a 24, b 19, c 84, — 7.) After THEME-LUT
-(theme and LUT 3D root folder): **a** 44, **—** 10.
+(theme and LUT 3D root folder) and LANG (interface language): **a** 45, **—** 9.
 
 Brief X8b rechecked every row with a stricter rule: a phone control counts as matching (**b**) only if it offers the same
 choices as desktop with the same default; an on/off switch for a list, a merged switch or a fixed behaviour does not.
@@ -29,7 +29,7 @@ row is in docs/experiments/X8b-preferences-recheck-REPORT.md.
 
 | Option | Key | Default | Decision | Phone setting / reason |
 |---|---|---|---|---|
-| interface language |  | system | **—** | X8b: not matched: desktop offers the system language and 37 translations, the phone the system language, English and Italian (P9m). darktable's tables for every language would add ~16 MB (5 MB compressed) and the app's own text exists in English and Italian only; open question in X8b report |
+| interface language |  | system | **a** | LANG: settings › look › language: the phone's language (default, as desktop's system default) and desktop's 37 translations plus English, desktop's names and order; darktable's own text from upstream's po files (schema/l10n, ~1 MB in the APK), the app's own text in English except Italian |
 | theme |  | darktable-elegant-grey | **a** | THEME-LUT (owner, 13 Dec 2026): settings › look › "original darktable" skin, whose variants are desktop's themes by name (darktable, darktable-elegant-dark, -darker, -grey, -highcontrast; the darktable-icons* ones add no colours), default darktable-elegant-grey; colours from data/themes/*.css (tools/theme/desktop-themes.py). The other skins keep dark / mid grey / light / follow system |
 | condensed module controls |  | off | **c** | desktop CSS density; the phone's spacing comes from the skin tokens |
 | rounded module headers |  | off | **c** | desktop CSS; the skins draw the headers |

@@ -1,0 +1,3025 @@
+# nb 83b5a50fd3dcb363
+ (av)
+
+
+ og 
+
+
+
+ blendertrinn
+
+
+"korreksjon" justerer eksponeringen automatisk\nsånn at originial lysstyrke tilpasses målet.\n"måling" viser hvordan en original farge tilpasses av\neksponeringskompensasjonen og kan brukes til å angi et mål.
+"korreksjon" justerer automatisk lyskilde\nsånn at inn-fargen omgjøres til målet.\n"måling" viser simpelthen hvordan en inn-farge blir omgjort av CAT-en\nog kan brukes for å ta prøve av et mål.
+
+
+
+
+
+'ingen' påvirker global og lokal kontrast (trygg hvis du bare øker kontrast)\n'guidet filter' påvirker bare global kontrast og prøver å bevare lokal kontrast\n'gjennomsnitts guidet filter' er et geometrisk gjennomsnitt av 'ingen' og 'guidet filter'\n'EIGF' (eksponeringsuavhengig guidet filter) er et guidet filter som er uavhengig av eksponering,\n  det jevner ut skygger og høylys på samme måte (i motsetning til guidet filter som jevner ut høylysene mindre)\n'gjennomsnitts EIGF' er et geometrisk gjennomsnitt av 'ingen' og 'EIGF'
+
+
+
+
+
+
+
+
+
+0 deaktiverer kvantiseringen.\nhøyere verdier posteriserer luminansemasken for å hjelpe guidingen\nmed å produsere delvis jevne områder når høye uttoningsverdier brukes
+08 EV dynamisk spennvidde (generisk)
+09 EV (dunkelt)
+
+10 EV (innendørs)
+10 EV dynamisk spennvidde (generisk)
+
+1024 px (veldig treg)
+11 EV (svakt lys utendørs)
+12 EV (utendørs)
+12 EV dynamisk spennvidde (generisk)
+128 px (treg)
+13 EV (skarpt lys utendørs)
+14 EV (motlys)
+14 EV dynamisk spennvidde (generisk)
+
+15 EV (solnedgang)
+15:10 svart postkort
+15:10 hvitt postkort
+
+16 EV dynamisk spennvidde (generisk)
+
+16-bits utgående
+
+
+
+1. ordens anisotropi
+1. ordens hastighet
+
+
+
+2048 px (vanvittig treg)
+256 px (treg)
+
+2. ordens anisotropi
+2. ordens hastighet
+2x raffiner med medianer
+
+
+
+
+3. ordens anisotropi
+3. ordens hastighet
+
+
+4-veis
+4 bilder på US Letter papir
+4096 px (vanvittig treg)
+
+
+
+
+
+4. ordens anisotropi
+4. ordens hastighet
+
+
+512 px (veldig treg)
+
+5:4,  (8x10)
+
+
+
+
+8-bits utgående
+
+
+<forlat uendret>
+
+
+A (glødelampe)
+
+
+ACES som 100 nits
+KI
+
+AMaZE (dobbel)
+
+Adobe RGB (kompatibel)
+
+
+svart/hvitt som gråskala
+Svart/hvitt: film
+Svart/hvitt: med rød
+Svart/hvitt: med hudtoner
+B1 (Blå 2733 K)
+B2 (Blå 2998 K)
+B3 (Blå 4103 K)
+B4 (Blå 5109 K)
+B5 (Blå 6598 K)
+BH1 (Blå-Rød hybrid 2851 K)
+
+Bayer-sensor mosaikkfjerningsmetoder, PPG og RCD er raske, AMaZE og LMMSE er trege.\nLMMSE passer best for bilder med høy ISO.\nVNG4 er i sjeldne tilfeller god til å unngå labyrintmønster.\ndobbel mosaikkfjerning øker behandlingstiden ved å blande inn en VNG-variant i en andre gjennomgang.
+Mosaikkfjerningsmetoder for Bayer4-sensor.
+
+
+
+
+
+
+
+
+
+
+
+D (dagslys)
+D min blå komponent
+D min grønn komponent
+D min rød komponent
+DCP-modus
+
+DIR-koblere
+
+
+
+
+
+
+E (ensartet energi)
+
+
+F (fluorescerende)
+kilde for F
+F1 (Dagslys 6430 K) – medium CRI
+F10 (Innstilt RGB 5000 K) – lav CRI
+F11 (Innstilt RGB 4000 K) – lav CRI
+F12 (Innstilt RGB 3000 K) – lav CRI
+F2 (Kjølig hvit 4230 K) – medium CRI
+F3 (Hvit 3450 K) – medium CRI
+F4 (Varm hvit 2940 K) – medium CRI
+F5 (Dagslys 6350 K) – medium CRI
+F6 (Lett hvit 4150 K) – medium CRI
+F7 (D65 simulert 6500 K) – høy CRI
+F8 (D50 simulert 5000 K) – høy CRI
+F9 (Kjølig hvit Deluxe 4150 K) – høy CRI
+Floyd-Steinberg 1-bit s/h
+
+
+
+Floyd-Steinberg 2-bit gråskala
+
+Floyd-Steinberg 4-bit gråskala
+Floyd-Steinberg 6-bit gråskala
+
+
+Fuji Astia etterligning
+Fuji Classic Chrome etterligning
+Fuji Monochrome etterligning
+Fuji Provia etterligning
+Fuji Velvia etterligning
+
+sporsegmenter i GPX-fil
+
+HDR lokal tonetilpasning
+HDR renhet
+
+
+
+HSL grunninnstilling
+HSL lysstyrke
+
+HSV verdi / RGB max
+
+
+
+
+
+
+Kodachrome 64-lik
+Kodak Portra 400-lik
+
+
+L-forskjell for å finne kanter (avstands-sigma i bilateralt filter)
+
+
+LED (LED-lys)
+LED-kilde
+
+LMMSE finjuster
+LMMSE raffineringstrinn. gjennomsnitttrinnene gjennomsnittsberegner utgangen,\nraffiner legger til noe nyberegning av rød- og blåkanalene
+
+LUT grunnmappe ikke definert
+
+Lab, uavhengige kanaler
+Lab, koblede kanaler
+US format "legal"
+Lensfun-database
+US format "letter"
+
+
+Markesteijn 3-pass (dobbel)
+Svart/hvitt
+OpenCL rask modus
+OpenCL bruksmønster
+
+
+
+
+PQ maksimum
+Planckisk (svart legeme)
+
+
+RCD (dobbel)
+
+RGB gjennomsnitt
+RGB euklidisk norm
+RGB euklidisk norm (gammel)
+RGB geometrisk gjennomsnitt
+
+RGB styrke
+RGB forhold
+
+RGB, uavhengige kanaler
+RGB, koblede kanaler
+
+
+
+
+
+
+TCA og vignettering
+TCA blå
+skriv over TCA
+TCA rød
+
+TODO: sider
+Thoby fiskeøye
+
+
+
+V1 (Fiolett 2724 K)
+V2 (Fiolett 4070 K)
+
+
+hvitbalanse
+
+mosaikkfjerningsmetode for X-Trans sensor, Markesteijn 3-pass og frekvensdomene kroma er trege.\ndoble mosaikkfjernere øker behandlingstiden ved å blande inn en VNG-variant i en andre gjennomkjøring.
+
+XYZ, koblede kanaler
+Xrite ColorChecker 24 før 2014
+Xrite/Calibrite ColorChecker 24 etter 2014
+
+
+_avbryt
+skriv _over
+_hopp over
+
+en forhåndsinnstilling med dette navnet finnes fra før!
+vannrett akse: inngang, loddrett akse: utgang. virker på RGB-kanaler
+absolutt
+absolutt kolorimetrisk
+godta
+godta den beregnede profilen og sett den i modulen
+kontoer
+sett som kilde
+sett som mål
+handling
+handlinger
+handlinger på utvalg
+aktiverer verktøy for uskarphet
+aktiverer verktøy for kloning
+aktiver korreksjon av fargeforskyvning for blå- og rødkanalene
+aktiverer verktøy for å fylle former
+aktiverer verktøy for reparering
+aktiv
+aktive moduler
+tilpass støyfjerning basert på\nkoeffisientene for hvitbalanse.\nbør aktiveres i første forekomst\nfor bedre støyfjerning.\nbør deaktiveres hvis allerede brukt i en\ntidligere forekomst med fargeblandingsmodus.
+tilpasning
+legg til
+legg til kompensasjon for å redusere forsterkning av støy i skyggene.\npåvirker bare mørke deler av bildet.
+legg til pensel
+legg til sirkel
+legg til ellipse
+legg til gradient
+legg til gruppe i valgt gruppe
+legg til modul
+legg modul til gruppen
+legg til flere bilder
+legg til støy i høylys
+legg til støy for å visuelt blande de rekonstruerte områdene\nmed resten av det støyfylte bildet. nyttig ved høy ISO.
+legg til eller trekk fra lysstyrke med en absolutt mengde
+legg til eller trekk fra fargemetning med en absolutt mengde
+legg til bane
+legg til rastermaske
+legg til prøve
+legg til tilfeldig støy for å hindre striping
+legg til statistisk støy i rekonstruerte høylys.\ndette unngår at høylys ser for jevne ut\nnår bildet har støy ellers,\nså de blandes bedre med resten av bildet.
+legg til i bibliotek...
+legg til widget
+juster bredde/høyde-forholdet ved hjelp av skalering vannrett og loddrett
+juster automatisk satte parametre
+juster grovt, lavfrekvent innhold.\ntrykk på maskeknappen for å forhåndsvise effekten.
+juster fint, høyfrekvent innhold.\ntrykk på maskeknappen for å forhåndsvise effekten.
+juster høylysene ved størrelsen for grunnleggende detaljnivå.
+juster middels, frekvensinnhold mellom grov og fin.\ntrykk på maskeknappen for å forhåndsvise effekten.
+juster bredde/høydeforhold for piksler
+juster visningsnivåer
+juster fargemetning i høylys
+juster fargemetning i skygger
+juster skyggene ved størrelsen for grunnleggende detaljnivå.
+juster kantenes retthet fra 0=perfekt sirkel\ntil 1=helt rett
+juster målfargens Lab 'L'-kanal\nlavere verdier mørkner ønsket farge mens høyere lysner den
+juster målfargens Lab 'a'-kanal\nlavere verdier flytter ønsket farge mot grønt mens høyere flytter den mot magenta
+justerer målfargens Lab 'b'-kanal\nlavere verdier flytter ønsket farge mot blått mens høyere flytter den mot gult
+juster målfargens fargemetning\njusterer 'a' og 'b'-kanalene til ønsket farge i Lab-rom samtidig\nlavere verdier gir lavere metning mens høyere gir høyere metning
+juster svartnivå for å fjerne klipping av negative RGB-verdier.\nikke bruk dette for å øke tettheten i svarte områder!\nved feil bruk vil nesten svarte farger klippes ut av synlig område\nved å endre RGB-verdier til negative
+juster svartnivå for å fjerne klipping av negative RGB-verdier.\nikke bruk dette for å øke tettheten i svarte områder!\nved feil bruk vil nesten svarte farger klippes ut av synlig område\nved å endre RGB-verdier til negative.
+juster fargen på filmens gjennomsiktige base.\ndenne verdien avhenger av filmmaterialet,\nden kjemiske tåken fra fremkallingen av filmen\nog skannerens hvitbalanse.
+juster detaljnivået som brukes til høylys, skygger og grove detaljer.\nhøyere = mer kontrastøkning i finere detaljer\nlavere = mer kontrastøkning i grovere detaljer\ntrykk på maskeknappen for å se resultatet av lavpassfilteret som\nbrukes til skygger og høylys.
+juster eksponeringskorreksjon
+juster filterets gloriekontroll.\nhøyere = undertrykk glorier på bekostning av detaljer rundt kanter.\nlavere = tillat flere glorier for å få mer lokal kontrast og flere detaljer.
+juster for å stemme med en nøytral tone
+juster for å stemme med gjennomsnittlig luma for motivet
+juster for å passe med motivets gjennomsnittlige luminans.\nverdien lagt inn her tilpasses til 18.45%.\nreduser verdien for å øke den helhetlige lysstyrken.
+juster for å matche gjennomsnittsluminans for motivet.\nbortsett fra i motlyssituasjoner bør dette være rundt 18%.
+juster til den skarpe midten av bildet
+justerer klippeverdi for beregning av automatisk eksponering
+finjuster fargestyrke. virker også for å viske ut
+justerer gamma automatisk, prøver å sørge for at\nkurven alltid holder seg S-formet (forutsatt at kontrast\ner høy nok), så tå- og skulderkontrollene holder seg effektive.
+avansert
+avanserte innstillinger
+
+algoritmer:
+still opp bildene til rutenett
+justering
+alle
+alle RGB-kanaler
+alle tilgjengelige moduler
+alle nederst
+alle unntatt avviste
+all rettigheter forbeholdt
+alle øverst
+tillat oppskalering
+endret
+mengde
+andel av blå kanal i ut-kanalen
+andel av grønn kanal i ut-kanalen
+mengde disfjerning
+grad av vridning mot mellomtoner fra fotopapirets responsmodellering. jo større grad av vridning, jo mindre korn i skygger og høylys
+mengde støy å legge på til slutt
+andel av rød kanal i ut-kanalen
+mengde av optisk vignetteringskorreksjon
+hvor mye bevegelsen skal bøyes relativt\ntil generell retning
+analog
+analog komplementær
+analyserer bildets distribusjon av fargetoner og foreslår automatisk en harmoniregel\nog en ankerfarge som passer best til den eksisterende fargepaletten.\n\ndeteksjonen sjekker hver regel og ankerkombinasjon mot et kromaveid\nhistogram av forhåndsvisningsbildet, og velger deretter den kombinasjonen som allerede dekker\nmest kromatisk energi — dvs krever minst korreksjon.\n\nresultatet bytter ut den nåværende regelen og ankerfargen. bruk trekkstyrke for å kontrollere\nhvor sterkt de gjenværende fargene utenfor paletten skal trekkes mot paletten.
+anlyser dette bildet som kildebilde
+analyser dette bildet som målbilde
+ankerfarge
+og
+vinkel
+hvilken som helst RGB-kanal
+blender
+legg til
+legg til redigeringshistorikk
+fargerom for programmet
+utfør
+bruk GPX sporfil...
+bruk som baner
+bruk automatisk eksponering basert på et utsnitt bestemt av brukeren\nklikk og dra for å definere utsnittet\nhøyreklikk for å kansellere
+autoeksponering basert på hele bildet
+bruk autonivåer
+bruk automatisk nivåer basert på et utsnitt definert av brukeren\nklikk og dra for å angi utsnittet\nhøyreklikk for å kansellere
+bruk dato/tid
+bruk geolokalisering
+utfør objektivforskyvning i én retning
+legg til metadata
+bruk forskyvning
+bruk forskyvning og geolokalisering
+tilnærming av tapte data i områder med alle fotoceller klipt, effekten avhenger av segmentstørrelse og grensegradienter.\nvelg en modus justert for segmentstørrelse eller den generelle metoden som prøver å finne de beste innstillingene for hvert segment.\nliten betyr områder med en diameter mindre enn 25 piksler, stor er best for større enn 100.\nde flate modusene ignorerer trange uklipte strukturer (som strømkabler) for å holde høylys rekonstruert og unngå gradienter.
+omtrentlig korrelert fargetemperatur.\ndenne lyskilden kan modelleres nøyaktig med et dagslysspektrum,\nså dens temperatur er relevant og meningsfull med en D-lyskilde.
+fargetilpasning fra areal
+eksponerings-tilpasning for område
+arealmodus
+som fotografert
+som fotografert i kamera
+spør før et nøkkelord slettes
+spør før eksportering i overskrivingsmodus
+spør før bilder slettes fra databasen
+spør datadepotet om en nyere pakke er publisert
+bredde/høydeforhold
+juster forholdstall bilde
+bredde/høydeforhold
+orientering for bildet med kant
+astrofoto støyreduksjon
+tilknytt
+demp renheten til den blå primærfargen
+demp renheten til den grønne primærfargen
+demp renheten til den røde primærfargen
+autentisk cyanotype
+autentisk platinotype
+autentisk sepia
+
+auto (følg filmtypen)
+juster hardhet automatisk
+automatisk
+bruk denne forhåndsinnstillingen automatisk på bilder som matcher
+autojustering av nivåer
+automatisk printeksponering
+automatisk utsnitt
+autoskalering
+autojuster nivåer
+juster gjennomsnittlig eksponering automatisk
+juster kontrasten automatisk
+bruk automatisk pikselarbeidsflyt
+auto-rull til valgt bilde
+automatisk gjenkjenning
+automatisk
+automatisk korrigering av kromatisk aberrasjon\nbare for Bayer-sensorer med 3 fargekanaler
+automatisk beskjæring
+automatisk størrelsesforhold
+skaler automatisk til tilgjengelig bildestørrelse
+skaler automatisk til tilgjengelig bildestørrelse i følge Lensfun-data
+analyser linjestrukturen i bildet\nctrl+klikk for ytterligere kantforbedring\nshift+klikk for ytterligere detaljforbedring\nctrl+shift+klikk for en kombinasjon av begge metodene
+automatisk korrigering for vannrett forvrengning av perspektiv\nctrl+klikk for tilpasning med rotasjon alene\nshift+klikk for tilpasning med objektivforskyvning alene
+automatisk korrigering for loddrett og vannrett forvrengning av perspektiv; bruk av rotasjon, objektivforskyvning i begge retninger, og forskyvning\nctrl+klikk for tilpasning med rotasjon alene\nshift+klikk for tilpasning med objektivforskyvning alene\nctrl+shift+klikk for tilpasning med rotasjon og objektivforskyvning
+automatisk korrigering for loddrett forvrengning av perspektiv\nctrl+klikk for tilpasning med rotasjon alene\nshift+klikk for tilpasning med objektivforskyvning alene
+automatisk beskjæring for å unngå svarte kanter
+fjern automatisk eksponeringskompensasjon gjort i kamera\ndette er nyttig hvis du har eksponert mot høyre.
+automatisk jevning
+høst
+gjennomsnittlig RGB
+gjennomsnittlig delta E
+gjennomsnittlig EIGF
+gjennomsnittlig guidet filter
+unngå fargeforskyvning
+
+tilbake
+bakgrunnsjobber
+balanse
+balanse mellom å jevne ut farger\nog å bevare dem.\nhøye verdier kan føre til overskyting\nog bløing over kanter.
+båndbreddetilpasning
+basis
+basiskurve
+grunnleggende detaljnivå
+primærfarger
+enkel
+grunnleggende justeringer
+enkel kanalmikser
+grunnleggende styrke
+
+vekting
+skjevhetskorreksjon
+
+bilateralt filter
+bilateralt rutenett
+bitdybde
+svart
+svart/hvitt
+svart/hvitt film
+svartnivå
+svartnivå 0
+svartnivå 1
+svartnivå 2
+svartnivå 3
+svartnivåkorreksjon
+svart percentil
+kompensasjon for svartnivå
+korreksjon av svartnivå
+
+svart relativ eksponering
+svart
+hopp over bleking
+blande
+panel for blandingsmaske
+blandingsmodus
+som i blender
+glød
+glød ↔ rekonstruer
+blå
+reparere blå LED-lys
+reparere blå LED-lys (sterk)
+blå demping
+koeffisient for blåkanal
+blå forskyvning
+blå primærfarges renhet
+blå renhet
+blå renhetsforsterkning
+reversering av blå rotasjon
+blå rotasjon
+blå forskyvning
+blå - gul kontrast
+blå/gul forskyvning
+blåskjær i skygger
+uskarphet
+radius for uskarphet
+type uskarphet
+radius for uskarphet
+uskarpheter
+uskarphet|objektiv|bevegelse
+fet
+forsterk
+forsterkningsfaktor
+økningsbeskyttelse
+økningsområde
+kant
+kantfarge
+kantstørrelse
+kanter|forstørr lerret|utvid lerret
+begge
+bunn
+bunnmarg
+nedre verktøylinje
+lyst
+lyse midttoner, beskytt ytterpunkter
+kun lysne
+lysstyrke
+justering av lysstyrke
+lysstyrkejustering i lavpassfilter
+briljans
+pensel
+penseltrykk
+jevning av pensel
+knapp
+knapper
+beregn radius for opptaksskjerping fra tilgjengelige raw sensordata
+kalibrer
+kalibrer med en fargesjekker
+kamera
+kameramodell
+kamerareferanse
+kamerastiler
+kameraets tidssone
+kan ikke lage en stil av et uendret bilde
+avbryt
+kandidatering
+som canon eos
+som canon eos - alternativ
+opptaksdato
+opptaksdetaljer
+ta bilde(r)
+kontroller for opptaksskjerping
+opptaksskjerpingens radius skal gjengi den totale gaussiske uskarpheten\ntil kamerasensoren, eventuelt anti-aliasingfilter og objektivet.\nøkes denne for mye vil det føre til glorier og\nringing særlig med en høy 'gjentakelser'-innstilling.\n\nsett til null for forhåndsinnstillinger som skal bruke automatisk beregning
+opptaksskjerping gjenvinner detaljer tapt pga uskarphet i kamera\nsom kan komme av diffraksjon, anti-aliasingfilter eller andre\nkilder til gaussisk uskarphet
+opptakstidspunkt
+kategori
+sensurer
+senter
+sentrum av metningsområdet som er beskyttet fra det guidete filteret
+sentrer på valgt bilde
+sentral pikselvekt
+sentral radius
+sentripetal kurve
+endre lysstyrke basert på fargetone
+endre fargemetning ved hver detaljestørrelse
+endre kantglorie ved hver detaljestørrelse\npåvirker kun endringene i luma- og kromafanene
+endre for skarpere eller mykere fargetonekurve
+endre fargetone basert på fargetone
+endre gliderpresisjon for tastatursnarvei
+endre lyshet ved hver detaljestørrelse
+endre operasjon for valgt gruppe
+endre fargemetning basert på fargetone
+bytt ut denne metoden hvis du ser fluktuasjoner eller spisser i kurven\n- kubisk kurve gir jevnere kurver, men oscillerer når nodene er for nære hverandre\n- sentripetal gir mindre spisser og fluktuasjoner med tette noder, men er mindre jevn\n- monotonisk gir bedre nøyaktighet for rent analytiske funksjoner (log, gamma, exp)
+bytt metode hvis du ser omvendt kontrast eller utvasket svart
+endret tidspunkt
+endrer lokal kontrast
+endrer lokal kontrast i høylys
+endrer lokal kontrast i skygger
+kanal
+kanalkoeffisienter
+kanalmikser
+kanalmikser|hvitbalanse|monokrom
+kanaloverlegg
+kanal brukt som referanse for å\nkorrigere de andre kanalene.\nbruk den skarpeste kanalen hvis\nnoen kanaler er uskarpe.\nprøv å endre referansekanal hvis\ndu opplever feil.
+diagram
+se etter oppdateringer til datapakker
+sjekk utgående delta E
+rutenettfarge 1
+rutenettfarge 2
+rutestørrelse
+sjokoladebrun
+velg mellom en svakere eller sterkere effekt
+velg mellom koblede og uavhengige kanaler.
+velg hvordan overlegget skal skaleres\n• bilde: skaler overlegget relativt til hele bildet\n• lengste side: skaler overleggets lengste side relativt til bildets lengste side\n• korteste side: skaler overleggets korteste side relativt til bildets korteste side\n• høyde: skaler overleggets høyde til bildets høyde\n• avanserte alternativer: velg overleggets og bildets dimensjoner hver for seg
+velg hvordan vannmerket skal skaleres\n• bilde: skaler vannmerket relativt til hele bildet\n• lengste side: skaler vannmerkets lengste side relativt til bildets lengste side\n• korteste side: skaler vannmerkets lengste side relativt til bildets korteste side\n• høyde: skaler vannmerkets høyde til bildets høyde\n• avanserte alternativer: velg dimensjoner for vannmerke og bilde hver for seg
+velg i hvilket fargerom fargemetningen beregnes
+velg valgkriterium, vil bli x-aksen i grafen
+velg de fargene som vil bli optimalisert med høyere prioritet.\nnøytrale farger gis den laveste gjennomsnittlig delta E men en høy maksimum delta E\nmettede farger gis den laveste maksimale delta E men en høy gjennomsnittlig delta E\ningen er en avveining mellom begge\nde andre er spesielle oppførsler for å beskytte enkelte fargetoner
+velg den ønskede kurvaturen for den filmatiske kurven i høylysene.\nhard bruker en høy kurvatur som gir mer tonal kompresjon.\nsoft bruker en lav kurvatur som gir mindre tonal kompresjon.
+velg den ønskede kurvaturen for den filmatiske kurven i skyggene.\nhard bruker en høy kurvatur som gir mer tonal kompresjon.\nsoft bruker en lav kurvatur som gir mindre tonal kompresjon.
+velg metode for å tilpasse lyskilden\nog fargerommet modulen jobber i:\n• Linear Bradford (1985) er konsistent med ICC v4 verktøykjede.\n• CAT16 (2016) er mer robust og nøyaktig.\n• Non-linear Bradford (1985) er den originale Bradford,\nden kan produsere bedre resultater enn den lineære, men er upålitelig.\n• XYZ er en enkel skalering i XYZ rom. Den er generelt ikke anbefalt.\n• ingen deaktiverer enhver tilpasning og bruker prosesseringskjedens arbeids-RGB.
+velg den perseptuelle definisjonen av fargemetning som brukes av begge kurvene
+velg den statistiske spredingen av støy.\ndette er nyttig for å matche det naturlige støymønsteret i sensoren.
+velg leverandør og type diagram
+velg hvitbalanseinnstilling
+kroma
+kroma for fargetilsetningen i mellomtoner
+kroma for fargetilsetningen i høylys
+kroma for fargetilsetningen i skygger
+kroma for den globale fargeforskyvningen
+farge-subsampling
+kromatisk aberrasjon
+kromatisk tilpasningsomgjøring
+filmglød
+sirkel
+klarhet
+opprydding
+tøm
+fjern oppføring
+tøm layout
+tøm tekstfelt
+klikk for å bla gjennom fargemoduser på glidere
+klikk for å endre layout
+klipp
+klipp høylys
+klipp negativ RGB fra gamut
+forhåndsvisningsmodus for klipping
+grenseverdi for klipping
+klon
+overskyet
+
+grov
+grove detaljer
+grovhet
+piler for å skjule/vise paneler av/på
+filter for samling
+samlinger
+farge
+forsterk fargeelementer
+fargevurdering
+fargevurdering for sekundært vindu
+fargebalanse
+fargebalanse rgb
+fargekalibrering
+fargerute fra fargesjekker
+fargekontrast
+forsterk fargekontrast
+glidere for fargekontroll
+fargekorrigering
+forsterk fargedetaljer
+fargedominans
+fargeutligner
+fargefilm
+fargeharmonier
+fargeharmonisering
+fargemerking
+farge oppslagstabell
+fargetilpasning
+fargemodus
+filmbasens farge
+fargevelger
+justering av primærfarger
+fargeprosessering
+fargegjenoppretting
+fargerepresentasjon brukt i algoritmen.\nRGB holder RGB-kanalene separert,\nmens Y0U0V0 kombinerer kanalene for å\nstøyredusere kroma og luma separat.
+justering av fargemetning
+fargemetning i lavpassfilter
+farge-sett
+fargevitenskap
+fargeutjevning
+fargerom
+primærfarger i fargerommet som brukes som basis for justeringene nedenfor.\n'eksportprofil' bruker profilen som er valgt i 'fargeprofil ut'.
+fargetemperatur (i Kelvin)
+bildets fargenyanse, fra magenta (verdi < 1) til grønn (verdi > 1)
+fargeoverføring
+fargesoner
+fargesoner|hsl
+tilpasningsmetode for fargegradering
+farge_vurdering
+fargerikhet
+fargelegg
+fargemerker
+farger
+fargerom
+kombiner
+kombiner nært relaterte klipte segmenter med morfologiske operasjoner.\ndette fører ofte til forbedret fargerekonstruksjon for veldig små segmenter foran en mørk bakgrunn.
+kombiner masker
+sammenligner
+kompenser eksponeringsforskyvning
+kompenser høylysbevaring
+kompenser middels grå
+kompenser for utgangs ICC-profilens svartpunkt
+komplementær
+gjenopprett renhet fullstendig, gjør om alle rotasjoner og skjul\nkontrollene under. avmerk for å gjenopprette forrige tilstand.
+kompositt
+komposisjon|forstørr|utvid
+komprimer
+komprimer redigeringshistorikken
+komprimer redigeringslisten
+komprimer effekten på høylys/skygger og\nbevar mellomtoner
+komprimer effekten på skygger/høylys og\nbevarer mellomtoner
+kompresjon
+komprimeringsnivå
+kompresjon av den påførte kurven\ndefinerer implisitt det støttede dynamiske området inn
+beregn målet ved å ta hensyn til kanalmiksing.\nhvis deaktivert blir bare CAT vurdert.
+beregn variansen
+beregnet EC: 
+konkavitet
+begrens Lab-verdier til gamut for RGB fargerom
+konstant kant
+kontrast
+kontrast og tekstur
+kontrast - høy (gamma 2.2)
+kontrast - høy (lineær)
+kontrast - medium (gamma 2.2)
+kontrast - medium (lineær)
+justering av kontrast
+kontrast og skarphet
+kontrastøkning
+kontrast lysstyrke fargemetning
+komprimering av kontrast
+kontrastutligner
+kontrast vippepunkt
+kontrast vippepunkt
+kontrast i høylys
+kontrast i høylys\nhøyere verdier holder stigningen nær konstant lenger,\npå bekostning av en bråere avslutning mot hvitt
+kontrast i skygger
+kontrast i skygger\nhøyere verdier holder stigningen nær konstant lenger,\npå bekostning av en bråere avslutning mot svart
+kontrast i lavpassfilter
+kontrast for de middels og trege emulsjonslagene
+følsomhet for kontrast
+kontrastgrense for dobbel mosaikkfjerning.\nsett til 0,0 for høyfrekvent innhold\nsett til 1,0 for flatt innhold
+med kontrast
+kontrollglidere
+kontroller ønsket farge for fargerutene\nrelativ - ønsket farge er relativ fra rutens originale farge\nabsolutt - ønsket farge er en absolutt Lab-verdi
+kontroller
+kontrollerer vinkel på rekkevidden av hver harmoninodes tiltrekning.\n\ntiltrekningen er gaussisk — sterkest i sentrum av noden og faller jevnt av\nutover. sonebredde skalerer standardavviket lineært.\n\nsmal (<1): bare farger veldig nær en node trekkes — selektiv, presis.\n brukbar når farger allerede er nær harmoniske og bare trenger en forsiktig korrigering.\ndefault (1): hver nodes påvirkning faller av til nær null ved midtpunktet mellom\n nærliggende noder — ren separasjon med jevne overganger.\nbred (>1): tiltrekningssoner overlapper — bredere, mer global fargevridning.\n brukbar for sterkt uoverensstemmende bilder eller når man vil ha et malerisk utseende.
+kontrollerer hvor intenst korreksjonsfeltet jevnes ut.\n\n0: deaktiver jevning (anbefalt) — overganger håndteres av jevn interpolering\n i fargetone, bevarer maksimalt av bildedetaljer.\nlave verdier (0,1 – 0,5): forsiktig romlig gjennomsnittsberegning reduserer fargestøy i skygger.\nhøye verdier (>1,0): bred romlig blanding; skaper et mykt, malerisk utseende, men kan\n viske ut graderingen over bildekanter, og forårsaker noe visuell separasjon.
+styrer måten parametre settes automatisk\nøk verdien hvis støyreduksjon i skygger ikke er god nok\neller hvis fargestøy ikke blir borte.\ndette kan skje med undereksponerte motiver.
+kjølig filter
+kopier
+kopier og importer fra kamera
+kopier og importer...
+kopier redigeringshistorikk
+kopier deler av redigeringshistorikk
+kopier lokalt
+kopier metadata
+kopier...
+forsterkning i hjørner
+korriger
+korrigering av fargestikk i skygger.\nreduser verdien hvis skyggene er for lilla.\nøk hvis skyggene er for grønne.
+korriger eller bruk forvrengninger
+høylyskorrigering
+skyggekorrigering
+korriger fargestikk i skygger så svart blir helt\nakromatisk. angivelse av denne verdien før\nhvitbalanserig av høylysenes lyskilde vil hjelpe til\nå gjenopprette den globale hvitbalansen i vanskelige tilfeller.
+korriger lyskildens farge så hvitt blir\nhelt akromatisk. angivelse av denne verdien etter\nfargestikk i skygger vil hjelpe til\nå gjenopprette den globale hvitbalansen i vanskelige tilfeller.
+korriger tettheten i svart etter inverteringen,\nfor å justere den globale kontrasten uten å klippe i svart.
+korriger skannerens eksponering for alle RGB-kanaler\nfør inverteringen, så svart ikke klippes eller er for blasst.
+korriger printeksponeringen etter invertering for å justere\nden globale kontrasten og unngå klipping i høylys.
+korrigering
+korrigeringsmetode
+korreksjonsmodus
+korreksjonsmåte som brukes.\nkan hjelpe med flere forekomster\nfor svært skadede bilder.\nkun mørkne er spesielt\neffektivt for å korrigere\nblå kromatisk aberrasjon.
+korrigeringer
+korrigeringer utført: 
+antall
+opprett
+lag HDR
+opprett XMP-filer
+opprett en kurve basert på et utsnitt av bildet\nklikk for en flat kurve\nctrl+klikk for en positiv kurve\nshift+klikk for en negativ kurve
+opprett kurve
+lag duplikat
+lag en ny stil
+lag stil fra redigeringshistorikken
+opprett unikt filnavn
+lag...
+fotograf
+beskjæring
+beskjær og roter
+beskjær fra bunnen
+beskjæringsfaktor
+beskjæringsfaktor for kameraets sensor, standardverdi tas fra EXIF-data hvis tilgjengelig, manuell justering er ofte nødvendig
+beskjær venstre
+beskjær høyre
+beskjær fra toppen
+kubisk kurve
+overlegg for utvelgelse
+gjeldende
+gjeldende:
+kurvatur
+kurve
+tonekurve for B-kanal
+tonekurve for G-kanal
+tonekurve for R-kanal
+kurveutjevning
+gammafaktor for kurve i y
+terskel
+egendefinert
+egendefinert vannrett plassering
+egendefinert farge for node
+spesiell sortering
+egendefinert loddrett plassering
+egendefinert...
+klipp ut figurer fra skala i bruk
+turkis
+bla gjennom fargeharmonier
+bla gjennom modulgrupper
+bla gjennom moduler
+bla gjennom overleggsfarger
+bla gjennom vektorskoptyper
+
+dempning
+dempningsnivå for tilfeldig støy
+mørkt
+mørke høylys
+mørkne
+kun mørkne
+mørkne eller lysne balansepunktet (lineær ut-styrke)
+mørkerom
+
+
+
+dato
+dato/tid
+forskyvning av dato/tid
+datotid
+dag for natt
+dag for skumring
+dagssyn
+dagslys
+avgjør hvilken rekonstruksjonsstrategi som foretrekkes,\nutvasking av høylys som på film\neller prøve å gjenvinne detaljer.\n0% blander like mye av begge.\nreduser hvis du vil ha mer uskarphet.
+avgjør hvilken rekonstruksjonsstrategi som foretrekkes,\ninnmaling av en jevn fargeovergang\neller prøve å gjenvinne detaljer.\n0% blander like mye av begge.\nøk hvis minst en RGB-kanal ikke er klipt.\nreduser hvis alle RGB-kanalene er klipt over store områder.
+avgjør hvilken rekonstruksjonsstrategi som foretrekkes,\ngjenvinne monokromatiske høylys\neller prøve å gjenvinne fargerike høylys.\n0% blander like mye av begge.\nøk hvis du vil ha mer farge.\nreduser hvis du ser magenta eller høylys utenfor gamut.
+dekodingshastighet
+reduser penselens hardhet
+reduser penselens opasitet
+reduser penselstørrelse
+reduser eller øk kontrast og lysstyrke
+reduser eller øk fargemetning
+dype skygger
+mørkne eller lysne skygger
+standard
+definer følsomheten til variansestraffen for kanter.\nøk for å utelate flere kanter fra diffusjon,\nhvis fargekanter eller glorier oppstår.
+angi variansegrensen mellom kantforsterkning og straff.\nreduser hvis du vil at piksler på jevne flater skal forsterkes,\nøk hvis du ser at det oppstår støy på jevne flater eller\nhvis mørke områder virker overskjerpet sammenlignet med lyse områder.
+definerer hva som anses mellomtoner. lavere for bedre komprimering av dynamisk område (reduksjon kontrast for skygge og midttoner), høyere for mer markert lokal kontrast
+deflater
+deflater med prediktor
+fjerning av fargekanter
+fjerne dis (sterk, kun luminans)
+disfjerning|tåkefjerning|røyk|smog
+slett
+slett bildeområde
+slett forekomst
+slett node
+slette forhåndsinnstilling?
+slett utvalg
+slette nøkkelord
+slett denne forhåndsinnstillingen
+mosaikkfjerning
+mosaikkfjerning brukes kun for raw-bilder
+støyreduksjon
+støyreduksjon og skarphetsbedring
+støyreduksjon (bilateralt filter)
+støyreduksjon (ikkelokal gjennomsnittsberegning)
+støyreduksjon (profilert)
+fjern fargestøy
+densitet
+tetthetsgulv
+utgått
+reduserer inngående metning for modulen globalt.\nverdien må settes lavere enn 100%\ndersom bevaring av krominans er skrudd på.
+reduserer utgående metning fra modulen\nfor ekstreme luminansnivåer.\nreduser verdien hvis skygger og/eller høylys er overmettet.
+beskrivelse
+mål
+fjern
+detaljer
+detaljer
+grenseverdi for detaljer
+finn via tre nabopunkter
+redigeringshistorikk
+fremkallerutmattelse
+fremkallingsgamma
+fremkallingstid
+diagonalmetoden
+diameter for gjenoppretting
+diameter av uskarphetseffekten angitt som prosent av det største bildet\nadvarsel: store verdier her kan føre til at forhåndsvisning tar mye\nlenger tid enn hvis profilert støyreduksjon benyttes.
+blenderblader
+forskjell
+diffusering eller skjerpe
+type diffusjonsfilter
+diffusjonsgloriens varme
+diffusjonsgloriens varme: >0 varm ytre glorie, <0 kjølig (lagt til over\ndet valgte filterets egne varmeforskyvning).
+størrelse på diffusjon
+diffuseringshastighet for høyfrekvente småbølelag\ni retningen av 3. ordens anisotropi (angitt under).\n\nnegative verdier skjerper,\npositive verdier diffuserer og gjør uskarpt,\nnull gjør ikke noe.
+diffuseringshastighet for høyfrekvente småbølelag\ni retningen av 4. ordens anisotropi (angitt under).\n\nnegative verdier skjerper,\npositive verdier diffuserer og gjør uskarpt,\nnull gjør ikke noe.
+diffuseringshastighet for lavfrekvente småbølelag\ni retningen av 1. ordens anisotropi (angitt under).\n\nnegative verdier skjerper,\npositive verdier diffuserer og gjør uskarpt,\nnull gjør ikke noe.
+diffuseringshastighet for lavfrekvente småbølelag\ni retningen av 2. ordens anisotropi (angitt under).\n\nnegative verdier skjerper,\npositive verdier diffuserer og gjør uskarpt,\nnull gjør ikke noe.
+styrke på diffusjon
+diffusering|dekonvolusjon|uskarphet|skjerping|glød|fjerne dis|støyreduksjon|innmaling|vannfarge|dehaze
+retning
+retning for 1. ordens hastighet (angitt over).\n\nnegative verdier følger gradienter nærmere,\npositive verdier unngår kanter (isofoter),\nnull påvirker begge like mye (isotropisk).
+retning for 2. ordens hastighet (angitt over).\n\nnegative verdier følger gradienter nærmere,\npositive verdier unngår kanter (isofoter),\nnull påvirker begge like mye (isotropisk).
+retning for 3. ordens hastighet (angitt over).\n\nnegative verdier følger gradienter nærmere,\npositive verdier unngår kanter (isofoter),\nnull påvirker begge like mye (isotropisk).
+retning for 4. ordens hastighet (angitt over).\n\nnegative verdier følger gradienter nærmere,\npositive verdier unngår kanter (isofoter),\nnull påvirker begge like mye (isotropisk).
+deaktiver justeringer
+deaktiver justering av renhet og rotasjon, bare bruk kurve.\nmerk at disse justeringene er hjertet av AgX,\nuten dem blir resultatet nesten alltid verre,\nsærlig med sterke, fargemettede lys (som LED-lys).\nhovedsaklig tenkt til bruk som eksperimentering.
+av
+slett redigeringshistorikk
+skjerm
+vis eksponeringsmaske
+vis maske for høylysgjenoppretting
+visningsluminans
+vis maske
+vis masker
+vis prøver
+vis fargemetningsmaske
+vis utvalg
+vis småbølgeskala
+viser en høylysmaske, lagt over som et sjakkbrettmønster\ndet synlige området av bildet (ikke skjult av masken) er området\nsom vil bli påvirket av høylysgliderne i de andre fanene
+viser en mellomtonemaske, lagt over som et sjakkbrettmønster\ndet synlige området av bildet (ikke skjult av masken) er området\nsom vil bli påvirket av mellomtonegliderne i de andre fanene
+viser en skyggemaske, lagt over som et sjakkbrettmønster\ndet synlige området av bildet (ikke skjult av masken) er området\nsom vil bli påvirket av skyggegliderne i de andre fanene
+avstand
+avstand til fokuspunkt
+forvreng
+forvrengning
+fortegning og TCA
+fortegning og vignettering
+jevn ut
+jevn ut eller posteriser
+utjevning
+utjevning|posterisering|redusere bitdybde
+ferdig
+dobbeltklikk for å nullstille kurve
+dobbeltklikk for å nullstille kurven\nmidtklikk for å bytte synlighet for glidere\nalt+rull for å bytte side
+last ned datapakke
+
+dra og rull musehjulet for å justere virtuelt fargefilter
+dra håndtakene for å angi svart-, grå- og hvittpunkter. fungerer på L-kanalen.
+dra linjen for splittoning. lyst betyr høylys, mørkt betyr skygger. bruk musehjulet for å endre fargemetning.
+
+tegn kurver
+tegn linjer
+tegn punkter
+tegnet
+nedtrekksmeny
+nedtrekksmenyer
+dtmerker
+dobbel grenseverdi
+svak
+dupliser
+dupliser bilde
+lag duplikat av original
+duplikatforekomst
+lag uredigert duplikat
+duplikater
+diade
+størrelse på fargesky
+dynamisk spennvidde
+skalering av dynamisk spennvidde
+radius for kantgjenkjenning
+kantuttoning
+kantfølsomhet
+grenseverdi for kant
+kanter
+kantforbedring/uttoning
+rediger
+rediger basert på område
+rediger på lerretet
+rediger kurvenes knutepunkter etter område
+rediger, legge til og fjern knutepunkter
+rediger...
+redigering
+effekt
+effektradius
+effekter
+høyde o h
+
+bygg inn ICC-profiler
+innebygget GainMap
+innebygget metadata
+smaragdgrønn
+koeffisient for smaragdrød kanal
+kun for nødbruk: radius for områdesøk etter lapper. øk verdien for bedre støyfjerning, men vær forberedt på lang behandlingstid! det kan ta mye tid å behandle store områder. du er advart
+slå på
+aktiver KI-funksjoner
+aktiver diffusjonsfilter
+bruk disk for mellomlagring av store bilder
+bruk disk for mellomlagring av småbilder
+aktiver korn
+aktiver halasjon og spredning
+aktiver høylys-gjenoppretting
+aktiver diffusjon for print
+aktiver for å angi utseendets hardhet automatisk avhengig av scenens svart- og hvittpunkt.\ndette holder middels grå på enhetslinjen og forbedrer rask finjustering.\ndeaktiver hvis du vil ha manuell kontroll.
+aktiver for å la størrelsesforholdet automatisk følge bildestørrelsen
+aktiver for å angi egendefinerte verdier for middels grå.\ndette er generelt ikke anbefalt.\njuster global eksponering i eksponeringsmodulen i stedet.\ndeaktiver for å bruke standard 18,45% middels grå.
+aktivert
+enkodingsinnsats
+slutt
+slutt på bilder
+forbedret fargematrise
+forstørre lerret
+bevar de originale fargene\nkan forsterke kromatiske feil.\nmuligens nødvendig å manuelt justere fargemetning ved bruk av denne modusen.
+bevar de originale fargene.\nkan forsterke kromatiske feil og kromatisk støy,\nså sørg for at de er korrigert andre steder.
+forsikrer at hvitbalansekoeffisientene behandles som en referanse for fargekalibreringsmodulen.\nhold denne valgt for annet enn referansehvitbalanse i den moderne scenerefererte arbeidsflyten.
+ekvirektangulær
+konstant fast vinkel
+tilsvarende papirgradering i analog.\nøk for å gjøre høylys lysere og mindre komprimert.\nreduser for å dempe høylys.
+visk ut
+visker ut detalj eller fyller med valgt farge
+feil
+eksempler
+ekskluder bilder
+utelukkelse
+eksklusiv
+avslutt nåværende visning
+avslutt lysbildeshow
+utvid en enkelt prosesseringsmodul av gangen
+utvid en enkelt verktøymodul av gangen
+utvid modulen når den er aktivert, lukk den når den er deaktivert
+utvidet fargesjekker
+eksponensiell (base 2)
+eksport
+eksportprofil
+eksporttidspunkt
+eksporttidspunkt
+eksporter...
+eksponering
+eksponeringsstyring
+eksponeringsprogram
+eksponeringsområde
+eksponeringsjustering
+utvidede overlegg ved mus over
+eksterne rastermasker
+ekstrem lokal kontrast
+fargemetning ved ekstrem luminans
+ekstrem fargemetning
+f-tall (blenderåpning)
+
+faktor
+forsterkningsfaktor for blått
+gammafaktor for blått
+løft/forskyvningsfaktor for blått
+forsterkningsfaktor
+gammafaktor
+forsterkningsfaktor for grønt
+gammafaktor for grønt
+løft/forskyvningsfaktor for grønt
+faktor for løft/forskyvning
+forsterkningsfaktor for rødt
+gammafaktor for rødt
+løft/forskyvningsfaktor for rødt
+uttoning
+utvasket
+overgang radius
+overgang start
+tilbakefall
+falsk farge
+familie
+det raske lagets gamma
+uttoningsguide
+uttoningsradius
+størrelse på lokale detaljer (rom-sigma i det bilaterale filteret)
+filformat
+navnemønster for filer
+fil på disk
+filnavn
+navnemønster for filer
+filer
+fyllmodus
+fyllfarge: 
+fyllys
+fyllmodus
+fyllys 0,25EV med fire soner
+fyllskygge -0,25EV med fire soner
+
+filmemulsjon (spektrafilm filmingsprofil)
+filmeksponering
+filmbase
+filmegenskaper
+filmrull
+filmsimulering|analog|spektral|korn|grain|halation|halasjon|print
+filmtype
+filmaktig
+filmaktig rgb
+filmrull
+filmstripe
+filmstripe og tidslinje
+film|inverter|negativ|skann
+
+filterspredning
+filterradius
+filtrer stilnavn
+filter å bruke for å mykne. bilateralt unngår glorier
+filtrerte bilder
+M-filtrering
+Y-filtrering
+finn kamera
+finn objektiv
+fin
+fine detaljer
+finjustering av kameraets hvitbalanseinnstilling
+finjuster
+finjustering
+finjustering
+finjuster styrken av støyreduksjonen
+finjustering av støyreduksjon i skygger.\nreduser verdien for mer aggressiv støyreduksjon\ni mørke områder av bildet.
+første
+fiskeøye
+tilpass
+tilpass hele histogrammet og sentrer gjennomsnittlig luma
+fem ganger
+reparer feil i Anscombe-transformen som resulterer\ni for lite utjevning i grønnkanalen i\nsmåbølgemodus, kombinert med en dårlig håndtering\nav hvitbalansekoeffisientene og en feil i den\nikkelokale gjennomsnittsnormaliseringen som fører til\nfor lite utjevning når lappestørrelsen økes.\nAktivering av dette alternativet vil endre støyreduksjonen\ndu får. når den er aktivert vil du ikke kunne gå tilbake til\nden gamle algoritmen.
+fiks diverse feil i algoritmen
+flagg
+blits
+flatt felt-korreksjon
+flat generisk
+flate store segmenter
+flate små segmenter
+speilvend
+bytt beskjæringsorientering mellom vannrett og loddrett
+speilvend vannrett
+speilvend sanntidsvisning vannrett
+speilvend loddrett
+fluorescerende
+brennvidde
+brennvidde (mm)
+objektivets brennvidde, standardverdi tas fra EXIF-data hvis tilgjengelig
+fokus
+fokusavstand
+tåke
+mappe
+mapper
+farge på løvverk
+tilpass til HDR-eksport
+skrifttype
+fontstørrelse i punkter
+for HDR-eksport, hvor mye av den ekstra fargemetningen og farge-\nforskyvningen fra utvidelsen av høylysene til maks som beholdes
+
+formel
+forover
+fire ganger
+farge på rammelinje
+rammelinje avstand
+rammelinjebredde
+rammens lengste side
+innramming
+frihånd
+kroma i frekvensdomene
+fra bildeutsnitt
+fra hvitbalansemodulen
+som fujifilm
+vippepunkt
+
+overordnet og lokalt gjennomsnitt
+overordnet gjennomsnitt
+total gamut
+full bane
+full forhåndsvisning
+fullskjerm
+ekstra økning av skjerpingsradius i bildehjørnene,\nbildets skarpe sentrum påvirkes ikke
+koble dette bildet med seg selv et par ganger, med eksponeringstrinn opp/ned, for å komprimere det dynamiske intervallet. eksponer for høylys før bruk.
+kobling
+
+forsterkning
+spillkonsoll
+
+
+gamma 1.0 (lineær)
+
+
+gamma eksponensiell faktor
+gamma for papirets blå-følsomme (gul-formende) lag alene,\npå toppen av den totale printgammaen.
+gamma for papirets grønn-følsomme (magenta-formende) lag alene,\npå toppen av den totale printgammaen.
+gamutsjekk
+gamutklipping
+gamutkompresjon
+gaussisk
+generisk
+generisk film
+forsiktig briljans
+forsiktig fargemetning
+geotagger
+geomerking
+
+overordnet gjennomsnitt (rask)
+global lyshet
+global kroma
+global fargegradering
+global forskyvning av luminans
+global fargemetning
+global tonetilpasning
+global livlighet
+det gyldne snitt
+gyldent snitt (alle guider)
+gyldne snitt
+gyldne spiral
+gyldne spiral seksjoner
+
+gradering
+spekulære høylys over denne verdien komprimeres gradvis\nfor å unngå klipping når eksponering økes i mellomtonene.\ndette gjengir til en viss grad oppførselen til matt papir.
+gradert gråfilter
+korn
+kornenes uskarphet
+styrke på korn
+granularitet
+graf
+grafikk
+grå
+grå percentil
+grå ↔ fargerike detaljer
+grønn
+grønn og blå
+grønn demping
+koeffisient for grønnkanal
+metode for å finne like farger i grønn kanal. gjelder bare noen gamle sensorer
+grønn forskyvning
+grønn primærfarges renhet
+grønn renhet
+grønn renhetsforsterkning
+reversering av grønn rotasjon
+grønn rotasjon
+grønn - magenta kontrast
+grønn / magenta forskyvning
+rutenett
+gruppe
+gruppeikon
+gruppe-id
+gruppenavn
+gruppeutvalg
+gruppestørrelse
+gruppering
+hjelpelinje
+hjelpelinjer
+guidet filter
+guidet laplaceisk
+
+halasjon
+størrelse på halasjon
+halasjonsstørrelse: skalerer glødens radius (1.0 = filmnøyaktig)
+styrke på halasjon
+halasjonsstyrke. 1.0 er filmnøyaktig.
+gloriekontroll
+
+hardhet
+komprimering av gradering:\n0% = mykt, 100% = hardt
+harmoniske triangler
+harmonisk regel
+harmoniregel som angir hvilke farger som er vurdert 'harmoniske'.\n\nmonokromatisk: en enkelt fargetonegruppe — bare en node.\nanalog: tre nærliggende fargetoner med 30° mellom — naturalistisk, sammenhengende.\nanalog komplementær: analog triade pluss komplementærfargen — rik men balansert.\nkomplementær: to fargesoner på motsatt side av hjulet — høy kontrast, livlig.\ndelt komplementær: en fargetone og de to på siden av komplementærfargen — livlig men mindre sterk.\ndiade: to fargetoner separert med 60° — forsiktig kontrast.\ntriade: tre fargetoner jevnt fordelt 120° fra hverandre — balansert og fargerik.\ntetrade: fire fargetoner i to komplementære par fordelt 60° fra hverandre — kompleks, trenger begrensninger.\nkvadratisk: fire fargetoner jevnt fordelt med 90° mellom — sterk og variert.\negndefinert: angi alle fire harmonifarger uavhengig av hverandre.
+dis-fjerning
+overskrift
+helbred
+høyde
+hjelp
+skjul
+skjul innebygde forhåndsinnstillinger for prosesseringsmoduler
+skjul histogram
+skjul småbilde for navigasjon
+skjul forhåndsvisning
+hierarkiske nøkkelord
+høykvalitetsprosessering
+resampling i høy kvalitet
+økning av høylys
+høylyskomprimering
+komprimering av høylys
+gjenoppretting av høylys
+metode for gjenoppretting av høylys
+høylys
+fargejustering av høylys
+uttoning av høylysområde
+blanding av fargemetning i høylys
+høypass
+hint
+
+histogramutjevning
+histogramprofil
+historikk
+redigeringshistorikk
+hjem
+vannrett
+vannrett sentrum
+vannrette linjer
+vannrett plassering
+vannrett forskyvning for sentrum av effekten
+vannrett plassering
+vannrett
+korrigering av hete piksler\nvirker bare med raw-bilder.
+hete piksler
+hvordan klynger kartlegges. lave verdier: basert på nære farger, høye verdier: basert på fargedominans
+hvor langt unna (i utstrekning) man skal se etter erstatningsfarger
+hvor langt unna (i luminansdimensjonen) man skal se etter erstatningsfarger
+hvor mange gjennomsnitts-steg for fargeutjevning etter mosaikkfjerning
+hvor mange trinn å justere mellom de ulike eksponeringene
+hvor mye blått jevnes ut
+hvor mye grønt jevnes ut
+hvor mye rødt jevnes ut
+hvor mye lerretet skal utvides i bunnen som en prosent av den originale bildehøyden
+hvor mye lerretet skal utvides til venstre som en prosent av den originale bildebredden
+hvor mye lerretet skal utvides til høyre som en prosent av den originale bildebredden
+hvor mye lerretet skal utvides i toppen som en prosent av den originale bildehøyden
+hvor mye av høylys skal beholdes
+hvor mye lysstyrken skal jevnes ut
+hvor mye farger skal jevnes ut
+i hvilken grad skal høylys og skygger beholdes
+hvor sterkt et lag hemmer sin egen fremkalling, heving av denne\ngjør kontrasten flatere innenfor hver kanal.
+hvor sterkt farger utenfor harmonien trekkes mot den nærmeste harmoninoden.\n\n0: ingen effekt — farger forblir uendret.\nlave verdier (0,1– 0,3): forsiktig dytt, farger vris mot paletten uten å miste\nsin opprinnelige karakter.\nhøye verdier (0,7 – 1,0): aggressiv korreksjon, de fleste fargene vris tydelig\ntil harmoninodene.\n\nvridningen veies av hver piksels kroma: helt desaturerte piksler (grå)\npåvirkes aldri av denne innstillingen.
+fargetone
+fargetone 1
+fargetone 2
+fargetone 3
+fargetone 4
+radius for fargeanalyse
+fargetonekurve
+fargetone for fargetilsetningen i mellomtoner
+fargetone for fargetilsetningen i høylys
+fargetone for fargetilsetningen i skygger
+fargetone for global fargeforskyvning
+fargetonen til denne harmoninoden (0°–360°).\nbare aktiv i 'egendefinert' harmonimodus.\nbruk fargevelgeren for å plukke den ønskede fargetonen fra bildet.
+vridning av fargetone
+
+
+om og hvordan gi fortrinn for visse erstatningsfarger
+hvis aktivert, reduserer ISO brukt for støyreduksjon\nmed faktoren fra kameraets skjulte eksponerings-\nkompensasjon brukt i HDR / høylysbevaring /\ndynamisk område / HLG tonemodus.
+dersom satt til auto har kurvene a og b ingen effekt og vises ikke. verdier for kroma (a og b) for hvert piksel vil da bli justert basert på data fra L-kurven. 'XYZ, koblede kanaler' ligner, men påvirker fargemetningsnivået i XYZ-rommet.
+lyskilde
+lyskildens blåforsterkning
+lyskildens grønnforsterkning
+lyskildens rødforsterkning
+bilde
+forrige bilde
+neste bilde
+bildehøyde
+bildetips
+bilde-id
+bildeinformasjon
+bildemodus
+bildebehandling
+bildeskala
+skalering av bilde
+innstillinger for bilder
+bildebredde
+bilder
+importer
+importjobb
+importer harmoniregelen og ankerfargen som vises i vektorskopet.\nbytter også histogrampanelet til vektorskop hvis det ikke allerede er aktivt.
+importtidspunkt
+importtidspunkt
+importer...
+importert: siste 24t
+importert: siste 30 dager
+tomme
+inklusiv
+øk penselhardhet
+øk penselens opasitet
+øk penselstørrelse
+øk fargerikhet ved samme luminans globalt
+øk fargerikhet ved samme luminans mest i høylysene
+øk fargerikhet ved samme luminans mest i mellomtonene
+øk fargerikhet ved samme luminans mest i skyggene
+øk fargerikhet mest på svake farger
+øk for sterkere korreksjon
+øk hvis magenta høylys ikke blir fullstendig korrigert\nhver ny runde gir lavere ytelse.
+øk hvis magenta høylys ikke blir fullstendig korrigert\ndette kan gi ujevne grenser mellom gyldige og klipte områder.
+øk eller reduser lysstyrke
+legg til eller trekk fra lysstyrke proporsjonalt med den originale piksel-lysstyrken
+legg til eller trekk fra fargemetning proporsjonalt med den originale pikselmetningen
+utvid eller reduser den beregnede dynamiske spennvidden\ndette er nyttig når støy forstyrrer målingene
+utvid eller reduser den beregnede dynamiske spennvidden\ndette er nyttig sammen med "autojustering av nivåer".
+øk eller reduser skarpheten til de høyeste frekvensene.\nkan brukes til å beholde detaljer etter stråling,\nfor skjerping alene, sett hastighet til negative verdier.
+øk kontrasten med konstant kromatisitet
+øk vektingen av sentrale piksler\ni lappen i sammenligningen av lappene.\nnyttig for å hente tilbake detaljer når lappstørrelsen\ner ganske stor.
+øk for å bringe fargetoner nærmere originalen
+øk for å korrigere større klipte områder.\nhøye verdier gir stor ytelsesreduksjon
+øk for å desaturere blått i høylys raskere
+øk for å desaturere grønt i høylys raskere
+øk for å desaturere rødt i høylys raskere
+innendørs lyst
+innendørs mørkt
+innendørs dunkelt
+spredning av inhibitor
+stjerner ved import
+startinnstilling
+mal inn en jevn farge
+mal inn høylys
+motsatt innmaling
+inngang
+inn B
+inn G
+inn R
+inngående etter uskarphet
+inngang før uskarphet
+uskarphetsradius inn
+inngående fargeprofil
+inngående fargeprofil
+fargemetning inngående
+hensikt
+brukergrensesnitt
+språk i brukergrensesnitt
+hemming mellom lag
+interpolert
+interpolasjon
+interpolasjonsmetode
+ugyldiggjort
+inverter
+inverter alle elementer i den valgte gruppen
+inverter maske
+inverter resultatet av valgt gruppe
+inverter det valgte elementet
+omvendt valg
+isoler luminanser
+it8 hudtoner
+enhet
+antall gjentakelser, standard er 2
+gjentakelser
+gjentakelser for gjenoppretting i høy kvalitet
+tilbake til forrige samling
+hopp til filmrull
+behold
+behold originalt filnavn
+behold balansepunkt på diagonal
+trapeskorrigering
+som kodak easyshare
+som konica minolta
+etikett
+liggende
+stor
+store segmenter
+lengste side
+større bildekant
+største område
+sist endrede layout
+breddegrad
+lavendel
+lag|stabel|overlegg
+forlat
+venstre
+venstre marg
+gammel
+gammeldags utligner
+som leica
+hvor lenge kurven skal være lineær over balansepunktet.\nkan klippe høylys
+hvor lenge kurven skal være lineær under balansepunktet.\nkan klemme skyggene
+objektiv
+objektivkorrigering
+fjerne linseuskarphet | middels
+objektivavhengighet
+objektivmodell
+objektivmodellering for perspektivkorrigering: generisk eller avhengig av brennvidden
+objektivforskyvning (vannrett)
+objektivforskyvning (loddrett)
+nivå på histogramutjevning
+nivåer
+løft
+løft gamma forsterkning|cdl|fargegradering|kontrast|fargemetning|fargetone
+løft / gamma / forsterkning (ProPhotoRGB)
+løft / gamma / forsterkning (sRGB)
+lys
+svake skygger
+lysne
+lyshet
+fargens lysstyrke
+lyshetssoner\nbruk musehjulet til å endre antall soner\nvenstreklikk på en grenselinje for å lage en markør\nhøyreklikk på en markør for å slette den
+lysbord
+begrens endringer av kurven i støyfylte eller usikre områder
+begrense dis-fjerning til en angitt romlig dybde
+linje
+lineær
+lineær (gamma 1,0)
+lineær Bradford (ICC v4)
+lineær ProPhoto RGB
+lineær Rec2020 RGB
+lineær Rec709 RGB
+lineær XYZ
+lineær infrarød BGR
+lineær del
+lineært område
+linearitet
+linjer
+gjør flytende
+les inn sidefil...
+lokal
+lokalt gjennomsnitt
+lokalt gjennomsnitt (treg)
+lokal kontrast
+lokal kontrastmaske
+lokal kontrast|tekstur|clarity|detaljforbedring|highlights and shadows|høylys og skygger
+lokal kopi
+lokalt laplace-filter
+lås
+lås maske
+
+logaritmisk (base 2)
+logaritmisk
+
+lenger
+lengdegrad
+utseende
+se etter oppdaterte XMP-filer ved oppstart
+tapsløs
+redusert kvalitet
+senk
+nedre grense
+nedre grenseverdi for hete piksler
+mørkesyn
+lavpass
+lystoner
+luminans
+luminans Y
+estimering av luminans
+luminanseksponent i mellomtoner
+luminansforsterkning i høylys
+luminansforsterkning i skygger
+grenseverdi for luminansmaskering
+luminans for utgående svart, dette bør være 0%\nmed mindre du ønsker et utvasket utseende
+luminans for utgående ren hvit, denne bør være 100%\nmed mindre du ønsker et utvasket utseende
+kun luminans
+luminansgrense for masken.\n0 deaktiverer luminansmasken og påfører modulen på hele bildet.\nalle høyere verdier utelater piksler med luminans lavere enn grenseverdien.\ndette kan brukes til å male inn høylys.
+
+
+magenta forstørrerfiltrering, Kodak CC-enheter fra nøytral
+magic lantern standardverdier
+hoved
+hovedutseende og kurveinnstillinger
+hovedskala for diffusjonen.\nnull lar diffusjonen virke mer på de minste detaljene.\nannet enn null angir størrelsen på detaljene som skal diffuseres mest.\nfor å fjerne uskarphet og støy, sett til null.\nøk for å virke på lokal kontrast i stedet.
+gjør en optimalisering med noe gjetning
+gjør effekten sterkere eller svakere
+produsent
+behandle modul-layouter
+manuell
+manuelt perspektiv
+manuell vignetteringskorreksjon
+juster klippeterskelen manuelt, brukt mest mot magenta høylys.\ndu kan bruke dette for fininnstilling av 'laplacisk', 'motsatt innmaling' eller 'segmentering'-metodene,\nsærlig hvis kameraets hvittpunkt er feil.
+definer perspektivrektangel manuelt
+tegn opp strukturlinjer manuelt
+kart
+kartinnstillinger
+kilde for kart
+tilpasning
+marger
+marker rettede punkter
+merk med CFA-farge
+merk med fylt farge
+markør
+markørhøyde
+markørbredde
+maske
+maske lysstyrke
+maskekontrast
+kontrastkompensasjon for maske
+maske aktivert
+eksponeringskompensasjon for maske
+maskehåndterer
+maskens middels grå vippepunkt
+maskeopasitet
+maskekvantifisering
+maskering
+masker
+
+generell renhetsforsterkning
+reversering av generell rotasjon
+finn like grønne farger
+maks
+
+maks antall bilder
+maksimal lineær utgangsstyrke, relativ til maksimal utdata
+maks gjentakelser
+maksimum
+maksimum delta E
+filmens maksimale tetthet, tilsvarer hvitt etter invertering.\ndenne verdien avhenger av filmens spesifikasjoner, fremkallingsprosessen,\nscenens dynamiske omfang og skannerens eksponeringsinnstilling.
+gjennomsnitt
+måling
+måleenheter
+
+
+medium detaljer
+minne
+slå sammen
+slå sammen med:
+
+metadataredigering
+lysmåling
+lysmålingsmodus
+metode
+metode for fargebeskyttelse:\n- globalt gjennomsnitt: rask, kan resultere i noe feilaktige forhåndsvisninger ved høy forstørrelsesgrad; kan noen ganger påvirke fargemetning for mye eller for lite i forhold til lokalt gjennomsnitt\n- lokalt gjennomsnitt: tregere, kan bevare fargemetning bedre enn globalt gjennomsnitt ved å bruke nære bildepunkter som fargereferanse, slik at lavere fargemetning kan oppnås der nødvendig\n- statisk: rask, bruker kun grenseverdien som statisk begrensning
+metode for å bevare farger når kontrasten endres
+metode som brukes sentralt i støyreduksjonsmodulen. \nikkelokal metode virker best for `lysstyrke'-blanding, \nsmåbølger virker best for `farge'-blanding
+mellomtoner
+vridning mot mellomtoner
+middels grå
+mellomgrå justering
+middels grå luma
+middels grå luminans
+verdi for middels grå til skjermen eller fargerommet.\ndu bør ikke endre dette med mindre du vet hva du gjør.
+
+mellomtoneområde
+
+minimum antall bilder pr gruppe
+
+speilvend bildet vannrett og/eller loddrett
+blanding
+blandingsverdi for kildens lysstyrke
+
+modus
+modell
+modeller
+moduser
+endret
+modifikatorer
+modul
+modulgrupper
+modulrekkefølge
+modulgrupper
+moduler
+moduler: alle
+moduler: utdaterte
+moire miks
+grenseverdi for moire
+monokromatisk
+svart/hvitt
+mosaikkfjerningsmetoder for monokrome sensorer.
+monotonisk kurve
+flere gjentakelser gjør effekten sterkere men modulen blir tregere.\ndette tilsvarer å gi mer tid til diffusjonsreaksjonen.\nhvis du tenker å skjerpe eller male inn\nvil flere gjentakelser hjelpe rekonstruksjonen.
+bevegelse
+bevegelsesuskarphet
+monter kamera
+flytt
+flytt ned
+flytt fokuspunkt inn (store steg)
+flytt fokuspunkt inn (små steg)
+flytt fokuspunkt ut (store steg)
+flytt fokuspunkt ut (små steg)
+flytt utvalg til gruppe
+flytt opp
+flytt...
+navn
+navneregler
+smalere søk
+naturlige hudtoner
+navigering
+negadoktor
+negativ farge
+negativ monokrom
+nevral restaurering
+nøytral
+beskytt nøytrale farger
+nøytrale farger
+nøytral grå
+nøytraliser farger
+ny
+nytt bildeområde
+ny forekomst
+nytt sted
+ny forhåndsinnstilling
+ny regel
+ny sortering
+nyeste
+neste
+natt
+gate natt
+gate natt, mørkt
+gatelys
+nattsyn
+som nikon
+som nikon - alternativ
+nei
+ingen gjenoppretting av høylys for monokrome bilder
+ingen maske ble importert
+ingen overlegg
+ingen rotering
+nodeplassering
+fargemetning i node
+noder
+støykompensasjon
+støynivå
+støybeskyttelse
+grenseverdi for støy
+mer støy
+som nokia
+ikkelineær Bradford
+ikkelokale gjennomsnitt
+ikkelokale gjennomsnitt auto
+ikke-raw
+ingen
+ingen (gå forbi)
+ingen (skann filmen)
+normal RGB
+
+normaliser kanaler
+ikke aktuell
+ikke tilgjengelig
+ikke vurdert
+kun de uten stjerner
+ikke merket
+notater
+nå
+antall aktive harmoninoder i egendefinert modus (2-4).\nnoder nummereres fra toppen; inaktive noder skjules.
+antall klynger
+antall klynger som skal finnes i et bilde. endring av verdi vil nullstille alle klynger
+antall runder det guidede filteret skal kjøres\nglatter kantene av filteret, men tar tid
+antallet blendertrinn mellom middels grå og ren svart\ndette er avlesningen en lysmåler ville gitt på stedet
+antallet blendertrinn mellom middels grå og ren svart\ndette er avlesningen en lysmåler ville gitt på stedet\nøk verdien for å gi mer kontrast.\nreduser verdien for å gjenopprette detaljer i områder med lite lys.
+antallet blendertrinn mellom middels grå og ren hvit\ndette er avlesningen en lysmåler ville gitt på stedet.\njuster slik at klipping av høylys unngås
+antallet blendertrinn mellom rent svart og rent hvitt\ndette er en avlesning en lysmåler ville gitt på stedet
+antall strøk::
+av
+forskyvning
+rammelinjens avstand fra bildets kant
+forskyvning styrke stigning|cdl|fargegradering|kontrast|farge_høylys|fargetone|livlighet|fargemetning|color grading
+
+gammel lokal kontrast
+som olympus
+som olympus - alternativ
+hopp over hierarki
+på
+ved konflikt
+på-av
+en gang
+bare TCA
+bare blå
+bare lukk moduler i den aktive gruppen
+bare fortegning
+bare grønn
+bare manuell vignettering
+bare rød
+vis denne forhåndsinnstillingen kun for bilder som matcher
+bare vignettering
+opasitet
+driftsmodus
+operasjon
+optimaliser for
+optimaliser luma
+optimaliser RGB-kurvene for å fjerne fargefeil
+optimalisert
+valgfri korreksjon av fargetonevridningen introdusert\nav pr kanal behandlingsmetoden.
+valg
+eller
+oransje
+orden 0
+orden 1
+orden 2
+orientering
+bevegelsesretning
+
+original dato/tid
+originalens format
+originalbilde
+ortografisk
+andre
+utgang
+ut B
+ut G
+ut R
+utgående etter uskarphet
+utgang før uskarphet
+uskarphetsradius ut
+lysstyrke ut
+utgående fargeprofil
+fargerikhet ut
+grå ut
+utgående hensikt
+fargemetning utgående
+samlet koblerstyrke: hemming mellom lag driver metning\nog kanteffekter (1.0 = film-nøyaktig, 0 = av).
+generell renhetsforsterkning
+generelt forhold for tilbakerotasjon
+overeksponert
+overlegg
+farge på overlegg
+overleggdimensjon som skal skaleres
+overleggmodus
+overleggsblokk ved mus over
+overlegg ved mus over
+overstyr dagens dato
+overskriv
+overskriv hvis endret
+overskriv forhåndsinnstilling?
+overskrive stil?
+side
+sideorientering
+som panasonic - alternativ
+paneler
+panorama
+papir
+papir svart (tetthetskorreksjon)
+papirglans (spekulære høylys)
+papirgradering (gamma)
+papirstørrelse
+parametre
+parametrisk
+foreldrealbum
+uendret
+uendret (monokromatisk)
+passord
+lim inn
+lim inn markerte figurer på skala i bruk
+lim inn redigeringshistorikk
+lim inn deler av redigeringshistorikk
+lim inn metadata
+pasteller
+fargerute
+lappskala
+lappstørrelse
+bane
+høyeste grå luminansverdi brukt til å normalisere eksponesialfunksjonen
+høyeste hvite luminansverdi brukt til å normalisere eksponesialfunksjonen
+som pentax
+pr kanal
+prosent nederst
+prosent venstre
+prosent høyre
+prosent øverst
+persentil
+perseptuell
+permanente utvidede overlegg
+permanente overlegg
+permanente overlegg utvidet ved mus over
+perspektiv
+foto
+fotocellefarge (feilsøking)
+velg farge fra bilde\nctrl+klikk for å velge et område
+plukk svartpunkt fra bilde
+plukk kantfarge fra bildet
+velg den lyseste tonen i det valgte området og skaler den til like under hvitt.
+velg lyseste tone i det valgte området og sett økningen så\nden lander like over kompressorens kne, like under hvitt.
+velg farge
+velg farge fra bilde
+plukk filmbasens farge fra bildet
+velg fyllfarge
+velg fyllfarge fra bilde
+plukk rammefarge fra bildet
+velg fargetone fra bildet og visualiser den\nctrl+klikk for å velge et område
+velg farge fra bilde.\nctrl+klikk for å velge et område
+velg lyskildens farge fra bildet
+plukk midtpunkt for grått fra bilde
+velg motsatt farge fra bilde\nctrl+klikk for å plukke valgt farge
+velg metning fra bilde
+velg skyggefarge fra bilde
+velg svartpunkt
+velg hvittpunkt
+plukk hvittpunkt fra bilde
+fargevelger
+fargevelger
+bilde
+fest i sekundært vindu
+balansepunkt relativ eksponering
+mål for balansepunkt ut
+bredde/høyde forholdstall
+pikseltype
+pikseleringsradius
+piksler
+piksler med lysstyrke over denne grenseverdien blir korrigert
+angi et navn for forhåndsinnstillingen
+angi et navn for stilen
+punkter
+poissonisk
+polariserende filter
+stående
+plassering av bildeinformasjon
+plassering av middels grå referanse for maskering
+positiv farge
+positiv monokrom
+positive verdier forsikrer at fargemetningen holdes uendret over hele området.\nnegative verdier blekner høylys ved konstant fargetone og luminans.\nnull er en lik blanding av begge strategiene.
+positive verdier vil produsere mer aggressive tone-overganger,\nmen kurven kan oscillere i enkelte situasjoner.\nnegative verdier vil unngå oscilleringer og ha mer robust funksjon,\nmen kan føre til sterke toneoverganger og ødelegge lokal kontrast.
+skalering etter kompresjon
+posteriser 2 nivåer pr kanal
+posteriser 3 nivåer pr kanal
+posteriser 4 nivåer pr kanal
+posteriser 5 nivåer pr kanal
+posteriser 6 nivåer pr kanal
+posteriser 7 nivåer pr kanal
+posteriser 8 nivåer pr kanal
+styrke
+styrke eller gamma for overføringsfunksjonen\ntil skjerm eller fargerom.\ndu bør ikke endre denne med mindre du vet hva du gjør.
+økning før kompresjon
+fortrinn
+presisjon i uttoning:\nhøyere verdier tvinger masken til å følge kantene bedre,\nmen kan gi dårlig kurveutjevning\nlavere verdier kan gi mykere kurver,\nmen mindre nøyaktig følging av kanter og glorier
+uttoningens presisjon: høyere verdier gir mykere, mindre kantfølsomme overganger
+preferanser
+foretrukket
+forskyvning i M-filter ved forbelysning
+forskyvning i Y-filter ved forbelysning
+forhåndsblink eksponering
+forbered data for fargekalibrering
+bevar krominans
+bevar farger
+bevare detaljer
+bevar fargetone
+bevar skygger
+bevar krominansen
+bevart filnavn
+forhåndsinnstilling
+forhåndsinnstillinger
+trykk
+forhåndsvisning
+forhåndsvis kanalen under muspekeren
+forhåndsvis bilder
+forhåndsvis resultatet av lavpassfilteret som brukes for skygger (blått) / høylys (gult).
+forhåndsvis masken og velg estimatoren som gir den\nhøyeste kontrasten mellom områder som skal lysnes og mørknes
+forhåndsvis størrelsen på de grove detaljene som skal justeres.
+forhåndsvis størrelsen på de fine detaljene som skal justeres.
+forhåndsvis størrelsen på de middels store detaljene som skal justeres.
+100% størrelse forhåndsvisning
+zoom for å passe inn
+forrige
+primærfarger
+primærfarger som brukes som basis for justeringene under\n'arbeisdprofil' bruker profilen angitt i 'inngående fargeprofil'
+skriv ut
+kopikontrast (morfer papirets tetthetskurver)
+type diffusjonsfilter ved print
+diffusjonsfiltertype for kopien (samme forhåndsinnstillinger som filteret for filmtrinnet)
+diffusjonsgloriens varme ved print
+diffusjonsstørrelse for print
+styrke på diffusjon for print
+justering av eksponering for print
+eksponeringskompensasjon for print
+print-gamma
+print gamma blå
+print gamma grønn
+print gamma rød
+printhøyde
+printpapir
+printegenskaper
+innstillinger for utskrift
+utskriftstidspunkt
+tidspunkt for utskrift
+printbredde
+skriver
+privat
+private nøkkelord
+
+prosessmodus
+prosessering
+prosesseringsmodul
+produkt
+produkt (jevn overlapping)
+profil
+profil brukt for stabilisering av varians
+profiler
+profil|lut|fargegradering
+beskytt nær nøytrale farger
+beskytt nær nøytrale farger fra
+beskytt nær nøytrale farger til
+beskytt mettede farger
+beskytt toner lavere enn så mange blendertrinn over middels grå fra fremhevingen
+bredde på beskyttelsesovergang
+utgiver
+dragning styrke
+dragning bredde
+magenta
+magenta og grønn
+press/dra
+
+pyramide
+kvalitet
+hurtigtilgang
+hurtigtilgangspanel
+hurtigtilgang til forhåndsinnstillinger
+hurtigtilgang til stiler
+avslutt
+radiell økning
+radiell minskning
+
+radius for gjenkjenning av fargekant
+radius for gaussisk uskarphetsmaske etter pikselering
+radius for gaussisk uskarphetsmaske før pikselering
+radius for gaussisk/bilateral uskarphet
+radius for midlertidig pikselering
+radius for lappene som skal matches
+radius for lappene som skal passe sammen.\nøk for mer skarphet rundt kantene og bedre støyreduksjon i jevne områder.\nhvis detaljer blir for glatte bør verdien reduseres eller glideren for sentral pikselvekt økes.
+utstrekning for den valgte typen uskarphet
+radius for ukorrigert sentrum
+radiusvidde
+løft for et utvasket utseende
+tilfeldig
+område
+lys-utstrekning
+stjerrnevurdering
+rastermaske
+raster|maske
+vurdering
+å gi et bilde en stjerne to ganger vil ikke resultere i null stjerner
+vurderinger
+
+raw svart-/hvittpunktskorreksjon\nvirker kun for sensorer som trenger det.
+raw kromatisk aberrasjon
+raw støyreduksjon
+raw støyreduksjon\nbrukes kun for raw-bilder.
+raw flatt felt-korreksjon for å kompensere for ujevnheter i objektiv
+raw overeksponert
+les eksponering
+les eksponering fra metadata og eksponeringsmodulen
+grafen er kun for avlesning, bruk parameterne under for å sette knutepunkter
+gjenbygg
+nylig
+nylig brukte samlinger
+beregn på nytt
+beregn profilen på nytt
+gjenopprett
+rekonstruer farger
+gjenoppretting i LCh
+gjenopprett renhet
+gjenopprett noe av den originale renheten etter innsetting
+gjenopprettingsradius
+gjenopprettingsstyrke
+rektangel
+rettlinjet
+se i undermapper
+rød
+rød og blå
+rød og blå
+rød og grønn
+rød demping
+koeffisient for rødkanal
+rødt filter
+rød forskyvning
+rød primærfarges renhet
+rød renhet
+rød renhetsforsterkning
+reversering av rød rotasjon
+rød rotasjon
+røde øyne-reduksjon
+gjør igjen
+bruk siste nøkkelord på nytt
+reduser lappenes radius for å velge den mer eller mindre sentrale delen.\nnyttig når perspektivkorreksjonen er unøyaktig eller\nlappenes omriss kaster skygge på kanten av lappen.
+referansebildets dimensjon som overlegget skal skaleres mot
+bildedimensjoner som vannmerket skal skaleres mot
+raffiner og medianer
+finjuster maskegrense
+omramming|forvrengning
+omramming|perspektiv|trapes-korrigering|forvrengning
+frisk opp EXIF
+
+initier inn-enheter på nytt
+avvis
+avviste
+kun avviste
+relativ
+relativ kolorimetrisk
+relativ eksponering over middels grå (hvittpunkt)
+relativ eksponering under middels grå (svartpunkt)
+lyssett : fyll inn
+fjern
+fjern gruppen
+fjerne stil?
+fjerner kameraets skjulte eksponerings-\nkompensasjon brukt i HDR / høylysbevaring /\ndynamisk område / HLG tonemodus.\n
+fjern denne modulen
+fjern denne widgeten
+gi nytt navn
+gjengivelseshensikt
+erstatt
+erstatt redigeringshistorikk
+nullstill
+nullstill første bildes forskyvning
+nullstill bare denne seksjonen
+nullstill primærfarger
+tilbakestill primærfargene til en forhåndsdefinert innstilling
+nullstill rotasjon
+gjenopprett renheten i blått, særlig i mellomtoner og skygger
+gjenopprett renheten i grønt, særlig i mellomtoner og skygger
+gjenopprett renheten i rødt, særlig i mellomtoner og skygger
+begrens opptaksskjerping til områder med høy lokal kontrast,\nøk for å utelate flate områder i veldig mørke eller støyfulle bilder,\nreduser for godt eksponerte bilder med lite støy.
+begrens effekten ved å bruke et guidet filter basert på fargetone og -metning
+begrens skop
+synkroniser lokal kopi
+retusjering
+reverser alle
+reverser primærfarger før tilpasning
+reverser fargevridning i blått
+reverser fargevridning i grønt
+reverser fargevridning i rødt
+rgb kurve
+rgb-nivåer
+rgb primærfarger
+som ricoh
+høyre
+høyre marg
+høyreklikk og dra en linje i bildet som følger en vannrett eller loddrett linje
+rettigheter
+roter -90°
+roter 180°
+roter 90 grader mot klokken
+roter 90 grader med klokken
+roter 90°
+roter alle fargetoner med en vinkel, med konstant luminans
+rotasjon og perspektiv
+roter 90 grader
+roter -90 grader
+roter 180 grader
+roter bilde\nhøyreklikk og dra for å definere en vannrett eller loddrett linje ved å tegne i bildet
+roter bilder
+roter valgte bilder 90 grader mot klokken
+roter valgte bilder 90 grader med klokken
+roter den blå primærfargen
+roter den grønne primærfargen
+roter den røde primærfargen
+rotasjon
+rotering av filter -180 til 180 grader
+rotasjon|snu|speilvend
+rotasjon|trapes-korrigering|forvrengning|beskjæring|innramming
+regler
+tredjedelsregelen
+kjør autofokus
+kjør ekstra runder med kromatisk rekonstruksjon.\nflere gjentakelser betyr mer fargeoverføring fra området rundt.\ndette vil være tregere men vil gi mer nøytrale høylys.\ndet hjelper også med vanskelige tilfeller av magenta høylys.
+bruker en repeterende tilnærming\nmed flere radier.\nforbedrer resultat på bilder\nmed veldig mye kromatisk\naberrasjon, men kan\njevne ut farger for mye\npå andre bilder.
+
+sRGB (web-sikker)
+sikker
+sikkerhetsfaktor
+samme som prosesseringskjede (D50)
+hemming innen samme lag
+som samsung
+sat vs sat|metning vs metning|briljanskurve|metningskurve
+mettede farger
+fargemetning
+justering av fargemetning
+fargemetningsalgoritme
+korreksjon av fargemetning etter fargebalanse
+korreksjon av fargemetning før fargebalanse
+fargemetningskurve
+fargemetningsformel
+fargemetningsmultiplikator for farger nær denne harmoninoden.\n100% = uendret. under 100% desaturerer, over 100% forsterker fargemetning.\neffekten veies av hvor nær pikselen er denne noden\nog respekterer instillingen 'beskytt nøytrale farger'.
+kun fargemetning
+grenseverdi for fargemetning
+lagre
+skala
+finjustering av skala
+skaleringsfaktor for graf
+referanse for skalamarkør
+skaler markør til
+skalering på
+skalaer:
+eksponeringskompensasjon for skanning
+skann filmen (hopp over print)
+skanner
+tilsløring for skanner
+skannerlinsens mykhet, i piksler (0 = av)
+radius for skannerskarphet
+skannerens skarphetsstyrke
+skannerens skarphetsradius, i piksler
+skannerens skarphetsstyrke (0 = av). 0.7 er det en skanning av\nfilmen vanligvis får; la være på 0 hvis du foretrekke å skjerpe senere.
+mengde spredning
+størrelse på spredning
+spredning
+spredning av nærliggende områder punkt for søk etter lapper.\nøk verdien for bedre reduksjon av grovkornet støy.\npåvirker ikke responstid.
+motiv
+scenereferert standard
+skop
+skop
+skjerm
+skjerm (jevn union)
+skript pr side
+skript som skal oppdateres
+rull
+rull ned
+rull ned bred
+rull venstre
+rull venstre bred
+rull prosesseringsmoduler til toppen når de utvides
+rull høyre
+rull høyre bred
+rull opp
+rull opp bred
+rull verktøymoduler til toppen når utvidet
+søk
+søk i moduler
+finn modul basert på navn eller nøkkelord
+kun søk
+søkeradius
+andre
+sekundært vindu
+sikkerhet
+segmentbasert
+velg
+velg en PNG- eller PFM-fil fra rotmappen for rastermasker\nsidefiler er deaktivert i innstillingene, så masken refereres til ved hjelp av banen sin
+velg en korreksjonsmodus basert på\na) data og algoritmer levert av Lensfun-prosjektet\nb) innebygde metadata levert av kamera- eller programvareleverandøren
+velg en png- (haldclut), en cube- eller en 3dl-fil\nADVARSEL: 3D LUT-mappe må være angitt i innstillinger/prosessering før du velger LUT-fil
+velg alle
+velg kantfarge
+velg basert på
+velg fyllfarge
+velg filmrull
+velg rammefarge
+velg bilder
+velg innmaling etter segmenteringsanalyse.\nøk for å favorisere kandidater funnet i segmenteringsanalysen, reduser for motsatt gjennomsnitts innmaling.
+velg ingen
+velg enkeltbilde
+velg RGB-kanalene som skal regnes med når en fargefil importeres
+velg bredde/høydeforhold\n(høyreklikk på glideren under for å angi ditt eget b:h)
+velg senter for fyllys\nctrl+klikk for å velge et område
+velg farge for det utvidede lerretet
+velg hvilket fargerom LUT-en skal benyttes i
+velg gradering for det virtuelle papiret, som tilsvarer\nå tilføre en gammaverdi. det kompenserer for filmens Dmax\nog gjenoppretter kontrasten. bruk en høy gradering for høy Dmax.
+velg vannrett plassering i forhold til bildets øvre kant\n(høyreklikk på glideren under og angi din egen x:w)
+velg fargetone
+velg fargetone
+velg fargetone for filteret
+velg interpolasjonsmetode
+velg fargemetning
+velg fargemetningen for filteret
+velg fargemetning for overlegget
+velg fargemetning for splitt
+velg loddrett plassering i forhold til bildets venstre kant\n(høyreklikk på glideren under og angi din egen y:h)
+velg alternativt bilde
+velg urørte
+velg vannmerkefarge
+velg hvilken del av banen som skal brukes,\nfor å la banen bli asymmetrisk
+valgt
+selektiv fargegradering
+kopier utvalg...
+lim inn utvalg...
+
+tjener
+økt
+angi
+oppgi hvor mye figuren skal roteres rundt sentrum
+sett svart og hvit relativ eksponering ved å bruke det valgte området
+effektens styrke ved gjentakelser
+hent fra over
+still parametre til å reversere endring av primærfarger fullstendig,\nmen tillat påfølgende redigering
+korriger perspektiv for bildet
+angi radius for det guidede filterets brukte parametre
+angi radius for det guidede filterets fargeanalyse (fargetone).\nøk hvis det er stor lokal variasjon av fargetoner eller mye fargestøy.
+velg område
+angi fargemetningskontrast for det guidede filteret.\n  - øk for å favorisere skarpe overganger mellom metninger, som fører til høyere kontrast\n  - reduser for jevnere overganger
+angi fargemetningsgrense for det guidede filteret.\n  - reduser for å tillate endringer i områder med lite farge\n  - øk for å begrense endringer til områder med mer farge\n    øker kontrast og unngår endring av lysstyrke i områder med lite farge
+angi størrelse
+angi styrke for gjenoppbygging i områder hvor alle fotoceller klipper.
+angi forholdet mellom bredde og høyde\nlisten er sortert fra mest til minst kvadratisk\nfor å angi eget forholdstall, åpne kombiboksen og skriv forhold som x:y eller desimalformat
+velg bredde/høydeforhold\n(høyreklikk og angi ditt eget b:h)
+juster eksponeringen ved å bruke det valgte området
+angi en eksponeringsgrense hvor\nklipte høylys blir rekonstruert.\nverdier er relative til scenens hvittpunkt.\n0 EV betyr at grenseverdien er den samme som scenens hvittpunkt.\nreduser for å inkludere flere områder,\nøk for å utelate flere områder.
+angi global fargemetning
+setter bildets lyseste tone med hvittnivå under.\nnår av havner høylysene der filmen legger dem.
+angi opasitet for valgt figur
+sett balansepunktets eksponering inn i EV relativt til middels grå
+sett hvitbalanse til som fotografert
+sett hvitbalanse til kameraets referansepunkt\nvanligvis D65
+sett hvitbalanse til oppdaget fra område
+sett hvitbalanse til endret av bruker
+innstillinger
+skygge
+skygger
+skygger og høylys
+skygger blå forskyvning
+fargejustering av skygger
+uttoning av skyggeområde
+skygger grønn forskyvning
+skygger rød forskyvning
+skygger  ↔  høylys balanse
+balanse mellom skygger og høylys
+figur
+figurfaktor\n0 gir rektangel\n1 gir sirkel eller ellipse\n2 gir rombe
+valgt figur:
+figurer
+figurer:
+skarp senter
+øk skarphet
+skjerp opp de fineste detaljene
+skarphet
+skarphet|kantkontrast|lokal kontrast|klarhet
+forkastning
+forskyv bildet langs én diagonal
+skjermer farger med lav kroma (desaturerte) fra fargetonekorreksjonen.\n\n0: ingen beskyttelse — gråtoner, hud og dempede toner blir alle justert.\nlave verdier (0,1 – 0,3): bare nær nøytrale farger unntas; pastellfarger påvirkes fortsatt.\nmiddels verdier (0,4 – 0,6): dempede og pastellaktige farger blir i økende grad spart.\nhøye verdier (0,7 – 1,0): bare livlige, mettede farger korrigeres, alt annet\n bevares nær opprinnelig fargetone.\n\nvektingen er jevn og hyperbolisk — der er ikke noe hardt avbrudd. beskyttelsen øker\ngradvis fra null og gliderresponsen distribueres jevnt over området.
+
+vri blått mot magenta eller cyan
+vri grønt mot cyan eller gult
+flytt noder mot nærliggende fargetoner
+vri rødt mot gult eller magenta
+vri blå primærfarge mot magenta (+) eller cyan (-)
+forskyv kompresjonen mot skygger eller høylys.\nnegative verdier øker kontrast i skygger.\npositive verdier øker kontrast i høylys.\nden motsatte enden vil se en reduksjon i kontrast.
+vri grønn primærfarge mot cyan (+) eller gul (-)
+vri rød primærfarge mot gul (+) eller magenta (-)
+flytt hvittpunkt
+flytter representasjonen (men ikke ut-styrken) til\nbalansepunktet langs kurvens y-akse.\numiddelbar kontrast rundt vippepunktet er ikke påvirket,\nmen skygger og høylys er; du må kanskje motvirke det\nmed kontrastglideren eller med tå/skulder-kontroller.
+går mot en stjerneform når verdiene går mot blader-1
+snarveier
+kortere
+kontrast i skulder
+kontrast i høylysene kan ikke tilføres fordi kurven har mistet 'S'-formen\npå grunn av de nåværende innstillingene for hvit relativ eksponering, kontrast og balansepunkt.\nfor å gjeninnføre, gjør en av de følgende:\n   - øk kontrast\n   - øk vippepunktmål ut\n   - øk hvit relativ eksponering\n   - øk kurvens y gamma (i seksjonen for avanserte kurveparametre)\n\nåpne seksjonen 'vis kurve'for å se effekten av handlingene over.
+skulder start
+vis
+vis OSD
+vis snarveisoversikt
+vis alle
+vis alle historikkmoduler i den aktive gruppen
+vis og rediger former
+vis og rediger figurer på nåværende skala
+vis maske for optisk vignetteringskorreksjon
+vis farge
+vis kurve
+vis tegnede masker
+vis hjelpelinjer
+vis informasjon
+vis grå skjerm mellom bilder
+vis maskeindikator i modultoppen
+vis hurtigtilgangspanel
+vis søkefelt
+vis effekten som er lagt til allerede rekonstruerte data.
+vis velkomstbilde ved neste kjøring
+krymp eller øk
+endre rekkefølge
+side ved side
+
+tilsvarende Kodachrome
+tilsvarende Kodak Ektar
+tilsvarende Kodak Portra
+enkel
+enkel tonekurve
+størrelse
+størrelse på detaljer som skal bevares
+kantens størrelse i prosent av det valgte utgangspunktet
+bredde på rammelinjen i prosent av minimum kantbredde
+størrelse på omgivelsene brukt til å guide filteret
+skjevhet
+hud og jordfarger
+hopp over
+himmel og vannfarger
+glider
+glidere
+flytter lineærdelen langs kurven\nfor å gi mer plass til skygger eller høylys.\nbrukes ved behov for å bevare detaljer\ni en ende av histogrammet.
+lysbildeshow
+stigning
+stigning for lineær del av kurve\nstørst virkning i midttoneområdet
+stigning på den lineære delen rundt balansepunktet
+stigning / forskyvning / styrke (ProPhotoRGB)
+saktere
+gamma for tregt lag
+liten
+små segmenter
+korteste side
+mindre bildekant
+jevn
+jevning
+utjevningsdiameter
+øyeblikksbilder
+myk
+mykne
+mykne overgangen mellom klipte høylys og gyldige piksler.\nreduser for å gjøre overgangen hardere og skarpere,\nøk for å gjøre overgangen mykere.
+mykne med
+utskriftsprøve
+prøvevisningshensikt
+prøvevisningsprofil
+solorediger utvalget
+som sony alpha
+sorter
+sorter innebygde forhåndsinnstillinger først
+sorter etter
+sorteringsretning
+sorteringsrekkefølge
+kilde
+kildeklynger:
+miks kilder
+romlig utstrekning
+romlig utstrekning
+romlig rekkevidde for gaussisk utjevning
+romutstrekning på økning av skarphet
+endre kurvenes styrke med et kantfølsomt guidet filter, basert på lokal fargemetning, for å redusere glorier
+spesifikk
+spektral oppsampling
+reflekser
+raskere
+
+behandling av splines
+splitt
+delt komplementær
+splittlinje
+frekvensdeling|reparering|kloning|stempel|uskarphet|fyll|småbølger|flekkfjerning
+splittoning
+splittoning blågrønn-oransje (første kjøring)
+splittoning blågrønn-oransje (andre kjøring)
+punktfarge
+flekkfjerning
+spredningens hale
+kvadratisk
+
+standard fargematrise
+
+start og stopp
+start utvalg
+statisk grenseverdi (rask)
+statistisk
+
+overgang
+bratthet for 'a'-kurven i Lab\nlavere verdier desaturerer grønt og magenta mens høyere saturerer dem
+bratthet for 'b'-kurven i Lab\nlavere verdier desaturerer blått og gult mens høyere saturerer dem
+overgang for korreksjonseffekten utenfor radius
+forrige bilde
+trinn forover
+stereografisk
+beholde opasitet
+stans utvalg
+lagring
+lagre
+lagre masker
+styrke
+effekt på lysstyrke
+effekt på fargemetning
+korrigerings-styrken for hete piksler
+effektstyrke
+styrke på skarphetsøkning
+sterk
+struktur
+struktur ↔ tekstur
+stil
+stiler
+oppdeling
+partikkelskala på underlag
+forslag
+
+sum (additiv union)
+
+overflatetilpasning
+overflateutjevning
+bytt grønn og blå
+bytt rød og blå
+bytt skala for histogram
+bytt orientering på skopet
+bytt skala for vektorskop
+bytt visning
+slår spredning i emulsjonen av og på sammen med halasjon.\nforsterkning av høylysene påvirkes ikke.
+symmetrisk
+utvid eller reduser symmetrisk den beregnede dynamiske spennvidden.\ndette er nyttig for å gi sikkerhetsmargin mot ekstrem luminans.
+synkroniser utvalg
+synonymer
+faner
+nøkkelord
+merket
+nøkkelordmerking
+merker
+halevekt
+ta hensyn til kanalmiksing
+ta øyeblikksbilde
+tatt: siste 24t
+tatt: siste 30 dager
+mål
+ønsket svartpunkt
+ønsket svart luminans
+målklynger:
+ønsket farge
+ønsket gamma
+målgeometri
+målnivå
+ønsket middels grå
+lagringsmål
+ønsket hvittpunkt
+ønsket hvit luminans
+
+teknisk
+temperatur
+skjul maske midlertidig
+skjul masker midlertidig
+fjernstyrt opptak
+fjernstyring
+tetrade
+tetrahedrisk
+tekst
+skrifttype, nøkkelord:\n$(WATERMARK_FONT_FAMILY)\n$(WATERMARK_FONT_STYLE)\n$(WATERMARK_FONT_WEIGHT)
+tekststreng, nøkkelord: $(WATERMARK_TEXT)\nbruk $(NL) for å starte ny linje
+mengde livlighet
+den gjennomsnittlige luminansen i det valgte området vil bli\nbrukt til å sette balansepunkt relativt til middels grå
+den gjennomsnittlige luminansen i det valgte området vil bli\nbrukt til å sette balansepunkt relativt til middels grå,\nog utgangen vil bli justert basert på standard\nmiddels grå til middels grå tilpasning
+balansesenter for splittoning
+vektingen av tonetilpasningen kontrollerer lineariteten, jo høyere, jo mer detaljer i svart
+svart luminans for skjermen eller printet.\nkan brukes kreativt for et blasst utseende.
+nederste marg kan ikke overlappe med øverste marg
+lysstyrken i uskarphet
+kontrastgraden i høypassfilteret
+delta E bruker CIE 2000-formelen
+filterets densitet i EV
+målfargen etter tilpasning
+den ønskede måleksponeringen etter tilpasning
+filbanen (relativ til LUT-mappen) er lagret med bildet ( og ikke selve LUT-dataene)
+fyllyset i EV
+filteret som brukes til forbedring av lokal kontrast. bilateral er raskere, men kan føre til uønskede elementer rundt kantene ved ekstreme verdier.
+den globale tonetilpasningsoperatøren
+kornstørrelse (tilsvarer ISO-tallet for film)
+fargetone som skal gis fortrinn fremfor andre fargetoner
+inn-fargen som skal omgjøres til målet
+venstre marg kan ikke overlappe med høyre marg
+nivå for objektivavhengighet i korrigering, sett til maksimum for full avhengighet, sett til null for generisk
+blanding av effekt
+overleggets opasitet
+vannmerkets opasitet
+den primære nøkkelfargen i harmonien — den første noden som alle andre utledes fra.\n\ndra glideren eller bruk fargevelgeren (pipetten) for å plukke en dominant farge direkte\nfra bildet. de gjenstående harmoninodene beregnes automatisk fra denne fargetonen\nog den valgte regelen.\n\ntip: plukk en hudfarge, himmel eller en annen dominant motivfarge for å forankre paletten.
+vignettens ytre radius, der overgangen slutter
+vignettens indre radius, der overgangen starter
+rastermasken denne forekomsten bruker\nhvis en annen fil importeres vil den bli erstattet;\nmasker som ikke lenger brukes av noe historikkelement\nfjernes fra sidefilen når mørkerommet forlates
+høyre marg kan ikke overlappe med venstre marg
+overleggets rotasjon
+vannmerkets rotasjon
+fargemetning i uskarphet
+overleggets skalering
+vannmerkets størrelse
+andelen av hemmeren som spres i den lange halen. 0 fjerner halen.
+skarphetsgraden i høypass-filteret
+størrelse på stråling
+størrelsen på uskarphet
+styrken på korn brukt
+styrke på stråling
+hvor mye fargemetningen forsterkes
+mål for lys i tonetilpasningen spesifisert som cd/m2
+grenseverdi for lys
+øverste marg kan ikke overlappe med nederste marg
+hvitbalansemodulen kontrolleres i fargekalibreringsmodulen
+hvittnivå satt manuelt eller med plukkeren begrenser korreksjoner av lysstyrke\ntil å holde seg under det oppgitte nivået. standard er ok for de fleste bilder.
+hvit luminans for skjermen eller printet.\nkan brukes kreativt for et blasst utseende eller for å blåse ut hvitt tidligere.
+tema
+disse LCh-koordinatene er beregnet fra CIE Lab 1976-koordinater
+denne redigeringen er fra før det var mulig å eksportere HDR og\nbeholder hvitt på 203 nits referanse. slå på for å utvide høylysene\ntil det maksimale av en HDR-eksport (1000 nits for HLG, maks for\nPQ settes i eksportmodulen), som i Blenders AgX HDR. SDR-eksport\nendres ikke
+denne redigeringen er fra før det var mulig å eksportere HDR og\nbeholder hvittpunktet som innstilt. skru på for å skalere hvitt-\npunktet til maks for en HDR-eksport (1000 nits for HLG, maks for PQ settes\ni eksportmodulen), opp til 1600% (3248 nits). SDR-eksport endres ikke
+dette er fargen til scenens lyskilde før kromatisk tilpasning\ndenne fargen gjøres til rent hvitt av tilpasningen.
+denne modulen virker ikke med monokrome RAW-filer
+denne modulen er utdatert. bruk fargetilpasningsmodulen i stedet.
+denne modulen er utdatert. vennligst bruk kontrastutligner i stedet.
+denne modulen er utdatert. bruk heller filmaktig rgb.
+denne modulen er utdatert. bruk heller den nye lokal kontrast-modulen.
+denne modulen er utdatert. vennligst bruk fargebalanse RGB-modulen i stedet.
+denne modulen er utdatert. vennligst bruk RGB nivåer-modulen i stedet.
+denne modulen er utdatert. vennligst bruk fargekalibreringsmodulen i stedet.
+denne modulen er utdatert. vennligst bruk beskjæring, orientering og/eller roter og perspektiv-modulene i stedet.
+denne modulen er utdatert. vennligst bruk filmaktig rgb i stedet.
+denne modulen er utdatert. vennligst bruk lokal kontrast eller toneutligner i stedet.
+denne modulen er utdatert. vennligst bruk negadoktor-modulen i stedet.
+denne modulen er utdatert. vennligst bruk hurtigtilgangspanelet i stedet.
+denne modulen er utdatert. vennligst bruk retusjeringsmodulen i stedet.
+denne modulen er utdatert. vennligst bruk toneutligner i stedet.
+denne modulen er utdatert. vennligst bruk livlig-glideren i fargebalanse rgb-modulen i stedet.
+denne modulen vil bli fjernet i framtiden\nog finnes her kun for at du skal kunne skru den av\nog bruke den nye fargetilpasningsmodulen.
+denne modulen vil bli fjernet i framtiden\nog er her kun for at du skal kunne skru den av\nog bytte til den nye utligneren.
+denne hurtigtilgangswidgeten er deaktivert siden flere forekomster av denne modulen er aktive. Vennligst bruk hele modulen for å få tilgang til denne widgeten...
+tre eksponeringer
+tre ganger
+grenseverdi
+grenseverdi for å fjerne fargekanter, høyere verdi betyr mindre kantfjerning
+grenseverdi for kantsensitiv median.\nsett til 0.0 for å skru av.\nsett til 1.0 for i ignorere kanter
+grenseverdi for å aktivere økt skarphet
+småbildevisning
+småbildeoverlegg
+alternativer for småbildeoverlegg
+flislegging
+tid
+tidslinje
+tider
+nyanse
+balanse forskyvning
+balanse renhet
+tittel
+for å bruke disse kontrollene, velg lyskilden 'fra hvitbalansemodulen' i fargekalibrering,\nellers slå kromatisk tilpasning av der
+kontrast i tå
+kontrast i skyggene kan ikke tilføres fordi kurven har mistet 'S'-formen\npå grunn av de nåværende innstillingene for svart relativ eksponering, kontrast og balansepunkt.\nfor å gjeninnføre, gjør en av de følgende:\n   - øk kontrast\n   - reduser vippepunktmål ut\n   - reduser svart relativ eksponering\n   - reduser kurvens y gamma (i seksjonen for avanserte kurveparametre)\n\nåpne seksjonen 'vis kurve'for å se effekten av handlingene over.
+tå start
+bytt
+bytt blandingsrekkefølge
+av/på farger
+modus for dynamisk utvelgelse av/på
+av/på utvelgelsesmodus
+utvelgelse begrenset av/på
+bytt zoom-modus ved utvelgelse
+bytt visning av filbehandler
+fokusvisning av/på
+siste øyeblikksbilde av/på
+sanntidsvisning av/på
+maskevisualisering av/på
+skru av og på fargekontrollene
+skru av/på festet status i sekundært vindu
+av/på verktøy for å plukke middels lysstyrke i bildet
+verktøytips av/på
+av/på zoombart lysbord
+
+tonekurve
+tonekurve|tonetilpasning|lyssett|bakgrunnslys|skygger høylys
+toneutligner
+tonetilpasning
+tonetilpasningskurve
+metode for tonetilpasning
+tonetilpasning|kurve|visningstransform|kontrast|fargemetning|høylys
+tonetilpasning|visningstransform|skjermtransform
+tonekurve for L-kanal
+tonekurve for a-kanal
+tonekurve for b-kanal
+verktøy
+øverst
+toppmarg
+øverste glider angir hvor skala for sammenslåing begynner\nnederste glider angir antall skalaer\nprikk angir skala i bruk\nøverste linje angir at skalaen er synlig på nåværende zoom-nivå\nnederste linje angir at skalaen har figurer på seg
+øvre verktøylinje
+total rammebredde relativ til skjerm
+
+overgang
+transponer
+transversal kromatisk aberrasjon blå
+transversal kromatisk aberrasjon rød
+tverrgående
+tre
+triade
+trilineær
+forsøk å optimalisere innstillingene med litt gjetting.\ndette vil tilpasse luminansområdet til grensene for histogrammet.\nvirker bedre for landskap og motiver med jevnt lys,\nmen fungerer dårlig ved svake eller skarpe lysforhold.
+forsøk å optimalisere innstillingene med noen statistiske forutsetninger.\ndette vil tilpasse luminansområdet til grensene for histogrammet.\nvirker bedre for landskap og motiver med jevnt lys,\nmen fungerer dårlig ved svake eller skarpe lysforhold eller høy ISO.\nDette er ikke kunstig intelligens, bare vanlig gjetting.\ndet er viktig å forstå forutsetningene før du bruker den.
+juster korrigering av TCA blå
+juster korrigering av TCA rød
+juster vignetteringskorreksjon
+juster korrigering av kromatisk aberrasjon og forvrengning
+kunstlys
+to ganger
+skumring
+to eksponeringer
+
+algoritme brukt i uskarphet
+type støy
+bryt opp inngående profil
+ukomprimert
+angre
+fjern gruppering
+enhetlig
+uniformitet
+enhet
+ukjent
+uendrede grunnleggende primærfarger
+avmonter kamera
+uten navn
+ikke i bruk
+oppdater
+oppdater forhåndsinnstilling
+oppdater forhåndsinnstilling?
+oppgrader profilert transformasjon
+oppgrader algoritmen for variansstabilisering.\nden nye algoritmen utvider den gamle.\nden er mer fleksibel, men kan gi små\nforskjeller i bildene som allerede er prosessert.
+øvre grense
+oppskalering
+bruk egendefinerte verdier for middels grå
+bruk guidet filter
+bruk seneste algoritme
+brukes kun med et helt\nflatt motiv hvis du vil\nestimere støyvariansen.
+bruk systemets fontstørrelse
+brukes for å motvirke det guidede filterets gjennomsnittsberegninger\nog utvanne maskekontrasten rundt -4EV\ndette vil spre eksponeringshistogrammet over flere kanaler\nfor bedre kontroll med eksponeringskorreksjonen.
+brukes for å dra gjennomsnittlig maskeeksponering langs kanaler\nfor bedre kontroll med eksponeringskorreksjon med de tilgjengelige knutepunktene.
+bruker
+endret av bruker
+verktøymodul
+
+
+
+
+v3 er en avmetningsmetode fra darktable 3.0, samme som i fargebalanse.\nv4 er en nyere avmetningsmetode, basert på lysets spektrale renhet.
+
+
+v3.0 for RAW-bilder
+
+
+
+
+v5.0 for RAW-bilder
+
+
+valider
+verdi
+blå varians: 
+beregnet varians for blå kanal
+beregnet varians for grønn kanal
+beregnet varians for rød kanal
+grønn varians: 
+rød varians: 
+varierende
+vektoriser
+vektoriser det gjeldende bitkartet og opprett tilsvarende banemasker i maskebehandleren
+vektorskop
+vektorskop to-veis synk
+
+versjon
+versjon 1 (2020)
+versjon 2 (2021)
+versjon 3 (Apr 2021)
+versjon
+loddrett
+loddrett senter
+loddrette linjer
+loddrett forskyvning
+loddrett forskyvning for senter av effekten
+loddrett plassering
+loddrett
+veldig sterk kromatisk aberrasjon
+livlighet
+justering av livlighet
+vis hele sporet
+betraktningsgjenskinn
+bytte visning
+vignettering
+vignett|kromatisk aberrasjon|forvrengning
+vignett
+synlig
+synlig for
+visualiser endret resultat for den valgte fanen.\nrødt viser økte verdier, blå reduserte.
+visualiser klipte høylys med falske farger.\ndet effektive klippenivået avhenger også av rekonstruksjonsmetoden.
+visualiser segmenter som er vurdert å ha en god kandidat med falske farger.
+visualiser skjerpede områder
+visualiser de kombinerte segmentene med falske farger.
+visualiser den overveiende radiusen
+visualiser vektingsfunksjon på endret resultat og vis vektingskurve.\nrødt viser mulig endrede data, blåaktige deler vil ikke endres.
+forsinkelse mellom hvert bilde i lysbildeserie
+varm tone
+varmefilter
+antall vridninger|knutepunkter:
+vannmerke
+vannmerkefarge, nøkkelord:\n$(WATERMARK_COLOR)
+vannmerkedimensjoner som skal skaleres
+bølgeform
+småbølger
+småbølger auto
+småbølger: kun kroma
+vekting av skyggene over hele toneområdet
+vekting av høylysene over hele toneområdet
+hvilken eksponeringskorreksjon har faktisk blitt brukt
+når aktivert vil vektorskopets harmonioverlegg holdes synkronisert\nmed harmoniregelen og ankerfargekontrollene i modulen.\ndeaktiver for å justere modulen uten å forstyrre vektorskopvisningen og vice-versa.
+hvor i histogrammet måling skal gjøres for fjerning av blink. F. eks. er 50% middelverdi
+hvor eksponeringsnivået for bearbeidede bilder skal plasseres, angitt i EV under overeksponering.
+om eksponeringen skal justeres opp eller ned (-1: reduser høylys, +1: reduser skygger)
+hvilke korrigeringer som faktisk er utført
+hvilke korrigeringer skal foretas
+hvilke dimensjoner som skal brukes for å beregne størrelsen
+hvilket filter som skal brukes for uskarphet
+hvit
+hvitbalanse
+hvitbalanse deaktivert for kamera
+forholdstall for hvit ramme
+hvitt vippepunkt
+hvittnivå
+hvit percentil
+hvittnivå
+justering av hvittpunkt
+korreksjon av hvittnivå
+hvit relativ eksponering
+hvitbalanseadaptiv transform
+hvitt
+hel
+bredde
+bredden på området med fyll-lys, definert i soner
+diffusjonens vidde rundt den sentrale radien.\nhøye verdier diffuserer mange radier.\nlave verdier diffuserer nærmere den sentrale radien.\nhvis du vil fjerne uskarphet\nbør radien være rundt vidden av linseuskarpheten.
+bredden på lineærdelen midt på kurven,\njuster opp for å få mer kontrast og mindre avmetning i ekstreme luminanser,\nreduser ellers. ingen avmetning i latitude-området.\ningen effekt på midttoneområdet.
+bredden av lineærdelen midt i kurven\njuster opp for å få mer kontrast i ekstreme luminanser\ningen effekt på midttoneområdet.
+bredden på den jevne overgangen rundt det beskyttede senteret; bredere verdier gir en forsiktigere, mindre brå avrunding av beskyttelsen
+forholdet mellom bredde og høyde
+bredde/høyde-forhold
+arbeidsflyt: nybegynner
+arbeidsflyt: visningsreferert
+arbeidsflyt: scenereferert
+arbeidsprofil
+arbeidsområde
+pakk inn i gruppe
+skriv sidefiler
+
+forskyvning vannrett
+forskyvning loddrett
+gul
+gul forstørrerfiltrering, Kodak CC-enheter fra nøytral
+ja
+du bruker en gammel versjon av algoritmen.\nnår aktivert vil du ikke kunne\ngå tilbake til den gamle algoritmen.
+sonesystem
+
+zoom tett på
+zoom inn
+zoom sanntidsvisning
+maks zoom
+min zoom
+zoom ut
+
+tilbakefall
+
+
+venstre
+høyre
+lagring
+miniatyrbildesamling
+visninger
+skriv ut
+start samleeksport
+begynn eksport
+HSV farge
+HSV verdi
+Lab a-kanal
+Lab b-kanal
+Lab farge
+Lab lyshet
+RGB blå kanal
+RGB grønn kanal
+RGB rød kanal
+legg til
+adder
+gjennomsnitt
+kromatisitet
+farge
+fargejustering
+mørkne
+forskjell
+divider
+utelukkelse
+geometrisk gjennomsnitt
+hardt lys
+harmonisk gjennomsnitt
+fargetone
+lysne
+lyshet
+lineært lys
+multipliser
+
+normal begrenset
+overlegg
+nålelys
+skjerm
+mykt lys
+trekk fra
+livlig lys
+
+motsatt
+grå
+forsterkning
+
+løft
+forskyvning
+styrke
+stigning
+laster `%s'...
+grov
+basis
+farge
+korriger
+utgått
+effekt
+effekter
+gradering
+
+beskjær og skaler inndata
+enkoding for visning
+raw svart/hvit-punkt
+roter piksler
+skaler til endelig størrelse
+skaler piksler
+øk skarphet
+hvitbalanse
+fyll
+eksport
+
+
+
+
+
+
+
+
+aktiv
+etter redigering
+alle
+alltid
+analog
+analog komplementær
+automatisk
+linje
+bikubisk
+bilineær
+bunn
+sirkel
+
+kolonner
+komplementær
+antall
+mørkt
+standard
+visningsreferert (gammel)
+diade
+eksporter...
+falsk farge
+pass inn
+grå
+skjult
+
+vannrett
+importtidspunkt
+importer...
+tomme
+
+
+mye
+venstre
+linje
+lineær
+liste
+logaritmisk
+maks
+gjennomsnitt
+
+
+
+monokromatisk
+flere GPU'er
+smal
+aldri
+ingen
+
+av
+ved import
+bare lange oppføringer
+
+piksler
+høyre
+scenereferert (AgX)
+scenereferert (filmic)
+scenereferert (sigmoid)
+scenereferert (spektrafilm)
+følsom
+lite
+jevn
+splittbilde
+delt komplementær
+kvadratisk
+faner
+tetrade
+småbilde
+topp senter
+øvre venstre hjørne
+øvre høyre hjørne
+triade
+
+vektorskop
+loddrett
+svært rask GPU
+bølgeform
+
+fargemetning
+DIR-koblere
+avansert
+avanserte kurveparametre
+avanserte parametre
+etter tonetilpasning
+automatisk optimalisering
+balanse
+grunnleggende kurveparametre
+før tonetilpasning
+svart- og hvitt-punkt
+kjemi
+film
+filmbasens farge
+beskjær
+kurve
+egendefinert
+mål/visning
+diffusjon
+utstrekning av diffusjon
+retning
+filmens dynamiske spennvidde
+kantbehandling
+emulsjon
+eksponering
+filmaktig S-kurve
+filterinnstillinger
+filtrering
+fomatinnstillinger
+gjenskinn
+global forskyvning
+globale innstillinger
+handlinghalasjon
+økning av høylys
+høylys
+klipping i høylys
+høylysforsterkning
+høylysenes hvitbalanse
+høylys: forsterkning / stigning
+bildelayout
+inn
+eksponeringsområde inn
+lineær fargegradering
+live prøver
+logaritmisk formgiver
+utseende
+luminansområder
+innstillinger for forhåndsvisning av maske
+
+mellomtoner: gamma / styrke
+optimaliser automatisk
+utdata
+side
+perseptuell justering av lysstyrke
+perseptuell justering av fargemetning
+perspektiv
+plassering
+posisjon / form
+styrke
+forhåndsblink
+vis enkeltskala
+innstillinger for utskrift
+skriver
+egenskaper
+retusjeringsverktøy
+skannerens eksponeringsinnstilling
+spredning
+lyskildetemperatur
+skygger
+fargestikk i skygger
+løft skygger
+skygger: løft / forskyvning
+figurer
+skarphet
+hastighet (skjerpe ↔ diffusering)
+foto
+lagringsinnstillinger
+mål
+tekstur
+grenseverdi
+virtuelle papiregenskaper
+etterligning av print
+dekomponering av småbølger
+grupper
+
+svart
+blå
+grønn
+rød
+tommer
+skriv ut
+som fotografert
+kamerareferanse
+fra bildeutsnitt
+endret av bruker

@@ -33,10 +33,10 @@ abstract class P3cPickerScreens : ScreenshotBase() {
         return Offset(insetX + x, insetY + y)
     }
 
-    private fun waitUntil(what: String, cond: () -> Boolean) {
+    private fun waitUntil(what: String, detail: () -> String = { "" }, cond: () -> Boolean) {
         val end = System.currentTimeMillis() + 10_000
         while (!cond() && System.currentTimeMillis() < end) { compose.waitForIdle(); Thread.sleep(10) }
-        assertTrue("timed out: $what", cond())
+        assertTrue("timed out: $what ${detail()}", cond())
     }
 
     protected fun armedPoint(name: String) {
@@ -63,29 +63,37 @@ abstract class P3cPickerScreens : ScreenshotBase() {
         c.showPickedValues = true
         compose.onNodeWithContentDescription("colour picker: from image area").performClick()
         waitUntil("armed") { c.state.value.picker?.readout?.size == 3 }
-        // a drag on the photo away from the area's handles draws a new area... the first area covers the picture,
-        // so a drag inside it moves it; first make it smaller from its top left corner
+        // the first area covers the picture (2 %..98 %): a drag that starts inside it, away from its sides, draws a
+        // new area (as desktop darktable), not only one that starts outside it
         val p0 = c.state.value.picker!!.selection!!.area!!
-        val from = onPhoto(c, p0[0].toFloat() + 0.005f, p0[1].toFloat() + 0.005f)
-        val to = onPhoto(c, 0.55f, 0.45f)
+        assertTrue("starts inside", p0[0] < 0.3 && p0[1] < 0.3 && p0[2] > 0.6 && p0[3] > 0.55)
+        val from = onPhoto(c, 0.3f, 0.3f)
+        val to = onPhoto(c, 0.6f, 0.55f)
         compose.onNodeWithContentDescription("photo").performTouchInput {
             down(from)
             for (i in 1..8) moveTo(from + (to - from) * (i / 8f))
             up()
         }
-        waitUntil("resized") { c.state.value.picker?.selection?.area?.let { kotlin.math.abs(it[0] - 0.55) < 0.02 } == true }
-        // inside the area: it moves
+        waitUntil("new area 0.3,0.3..0.6,0.55", { "(now ${c.state.value.picker?.selection}, from $from to $to)" }) {
+            c.state.value.picker?.selection?.area?.let {
+                kotlin.math.abs(it[0] - 0.3) < 0.02 && kotlin.math.abs(it[1] - 0.3) < 0.02 &&
+                    kotlin.math.abs(it[2] - 0.6) < 0.02 &&
+                    // the tablet's last touch rows land a little short (0.53 seen), as Compose's injected moves end
+                    kotlin.math.abs(it[3] - 0.55) < 0.05
+            } == true
+        }
+        // its bottom right corner resizes it
         val a1 = c.state.value.picker!!.selection!!.area!!
-        val mid = onPhoto(c, ((a1[0] + a1[2]) / 2).toFloat(), ((a1[1] + a1[3]) / 2).toFloat())
-        val by = onPhoto(c, ((a1[0] + a1[2]) / 2).toFloat() - 0.1f, ((a1[1] + a1[3]) / 2).toFloat())
+        val corner = onPhoto(c, a1[2].toFloat(), a1[3].toFloat())
+        val by = onPhoto(c, a1[2].toFloat() + 0.1f, a1[3].toFloat() + 0.1f)
         compose.onNodeWithContentDescription("photo").performTouchInput {
-            down(mid)
-            for (i in 1..8) moveTo(mid + (by - mid) * (i / 8f))
+            down(corner)
+            for (i in 1..8) moveTo(corner + (by - corner) * (i / 8f))
             up()
         }
-        waitUntil("moved") { c.state.value.picker?.selection?.area?.let { kotlin.math.abs(it[0] - (a1[0] - 0.1)) < 0.02 } == true }
+        waitUntil("resized") { c.state.value.picker?.selection?.area?.let { kotlin.math.abs(it[2] - (a1[2] + 0.1)) < 0.02 } == true }
         val a2 = c.state.value.picker!!.selection!!.area!!
-        assertEquals("same width", a1[2] - a1[0], a2[2] - a2[0], 1e-3)
+        assertEquals("same left side", a1[0], a2[0], 1e-3)
         waitUntil("readout") { c.state.value.picker?.readout?.size == 3 }
         settle(c)
         assertNotNull(c.state.value.picker)

@@ -159,7 +159,8 @@ fun MasksTab(controller: DarkroomController, s: DarkroomState, ms: MasksState, m
     Column(modifier.fillMaxWidth().background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = sp.page, vertical = sp.s1)) {
         val inst = moduleOf(s, ms.key)
         if (inst == null) {
-            MasksList(controller, s, ms, ro)
+            // owner, 13 Dec 2026: simplified mode lists its own masks (made of labelled instances) and pins them as chips
+            if (controller.l1.prefs.value.simplified) SimpleMasksList(controller, s) else MasksList(controller, s, ms, ro)
         } else {
             Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).clickable(role = Role.Button) { masks.deselect() }
                 .semantics { contentDescription = "back to the masks" }, verticalAlignment = Alignment.CenterVertically) {

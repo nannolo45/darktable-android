@@ -13,12 +13,9 @@ fun Skin.text(): String = AppText.or(when (this) { Skin.DARKTABLE -> R.string.sk
 
 fun ThemeMode.text(): String = AppText.get(when (this) { ThemeMode.DARK -> R.string.theme_dark; ThemeMode.MID -> R.string.theme_mid; ThemeMode.LIGHT -> R.string.theme_light; ThemeMode.SYSTEM -> R.string.theme_system })
 
-fun AppLanguage.text(): String = when (this) {
-    // a language is named in itself, whatever the app shows
-    AppLanguage.SYSTEM -> AppText.get(R.string.language_system)
-    AppLanguage.ENGLISH -> "English"
-    AppLanguage.ITALIAN -> "Italiano"
-}
+fun AppLanguage.text(): String =
+    // a language is named in itself, as desktop names it ("Deutsch (de)", "English"), whatever the app shows
+    if (this == AppLanguage.SYSTEM) AppText.get(R.string.language_system) else name
 
 fun LongPressAction.text(): String = AppText.get(when (this) {
     LongPressAction.SELECT -> R.string.longpress_select; LongPressAction.QUICK -> R.string.longpress_quick; LongPressAction.ACTIONS -> R.string.longpress_actions
