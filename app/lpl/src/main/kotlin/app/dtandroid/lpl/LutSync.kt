@@ -111,6 +111,11 @@ data class LutView(
     val entries: Map<String, LutEntry> = emptyMap(),
     val error: String? = null,
     val checkedAt: Double = 0.0,
+    /**
+     * owner, 14 Dec 2026: files the phone would send that wait for the user's OK, because a sync found more than
+     * "ask before sending more than N files" of them (path, bytes); empty when nothing waits
+     */
+    val waiting: List<Pair<String, Long>> = emptyList(),
 )
 
 /**
@@ -127,6 +132,8 @@ class LutSync(
     private val autoSync: () -> Boolean,
     /** P6c: "Download LUT files from LightPhotoLibrary automatically" (off by default) */
     private val autoDownload: () -> Boolean = { false },
+    /** owner, 14 Dec 2026: "ask before sending more than N files"; a pass that would send more sends none until [sendWaiting] */
+    private val askAbove: () -> Int = { Int.MAX_VALUE },
     private val clock: () -> Double = { System.currentTimeMillis() / 1000.0 },
     private val trace: (String) -> Unit = {},
 ) {
@@ -141,6 +148,8 @@ class LutSync(
          * folder was choosable, which is the app's own folder
          */
         var root: String? = null,
+        /** the uploads the last pass held back for the user's OK (not kept on disk: the next pass finds them again) */
+        var waiting: List<Pair<String, Long>> = emptyList(),
     )
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -202,7 +211,7 @@ class LutSync(
      * changes and download LPL's (4.6), and report the list. Without the cap, nothing happens. Network failures are
      * kept in the view and thrown only to callers that want them ([throwing]).
      */
-    suspend fun pass(o: ServerOrigin, transfer: Boolean = autoSync(), throwing: Boolean = false): Unit = withContext(Dispatchers.IO) {
+    suspend fun pass(o: ServerOrigin, transfer: Boolean = autoSync(), throwing: Boolean = false, sendAll: Boolean = false): Unit = withContext(Dispatchers.IO) {
         if (!active(o) || servers.get(o) == null) { _views.update { it + (o to LutView(active = false)) }; return@withContext }
         lock(o).withLock {
             val b = book(o)
@@ -212,7 +221,7 @@ class LutSync(
                 for (e in list.files) b.server[e.path] = e
                 b.since = list.seq
                 b.checkedAt = clock()
-                if (transfer) exchange(o, b, c)
+                if (transfer) exchange(o, b, c, sendAll)
                 c.lutState(servers.installId, reportOf(b))
                 save(o, b)
                 publish(o, b)
@@ -248,6 +257,9 @@ class LutSync(
 
     suspend fun passAll(transfer: Boolean = autoSync()) { for (s in servers.list()) pass(s.origin, transfer) }
 
+    /** Owner, 14 Dec 2026: the user's OK to the files a pass held back ("send"): one pass that sends them all. */
+    suspend fun sendWaiting() { for (s in servers.list()) pass(s.origin, transfer = true, sendAll = true) }
+
     private val lastPoll = ConcurrentHashMap<ServerOrigin, Long>()
 
     /** At most once a minute per server while the app is open (as R11's poll). */
@@ -259,10 +271,15 @@ class LutSync(
     }
 
     /** The rules of 4.6 for every path the phone or LPL has. */
-    private fun exchange(o: ServerOrigin, b: Book, c: LplClient) {
+    private fun exchange(o: ServerOrigin, b: Book, c: LplClient, sendAll: Boolean = false) {
         val removed = folder.removed()
         val download = autoDownload()  // P6c: off = a pass downloads nothing
         val local = folder.files().filter { LutPaths.problem(it.path) == null }.map { it.path }.toSet()
+        // owner, 14 Dec 2026: more uploads than "ask before sending more than N files": none is sent until the user says so
+        val sends = local.filter { p -> uploads(b, p) }.sorted()
+        val hold = !sendAll && sends.size > askAbove()
+        b.waiting = if (hold) sends.map { it to (folder.fileOf(it)?.length() ?: 0L) } else emptyList()
+        if (hold) trace("luts: ${sends.size} files to send, more than ${askAbove()}: waiting for the user's OK")
         for (p in (local + b.server.keys).sorted()) {
             val s = b.server[p]?.takeIf { !it.deleted }
             val base = b.base[p]
@@ -278,6 +295,7 @@ class LutSync(
             val serverChange = s != null && s.sha256 != base
             if (localChange && serverChange && base != null) { conflict(b, p, s!!); continue }
             if (localChange) {
+                if (hold) continue
                 when (val r = c.lutPut(p, servers.installId, folder.fileOf(p)!!, l, base ?: "")) {
                     is LutPut.Stored -> { b.base[p] = l; stored(b, o, p, l, r.seq); trace("luts: sent $p") }
                     is LutPut.ChangedElsewhere -> r.current?.let { b.server[p] = it; conflict(b, p, it) }
@@ -285,6 +303,18 @@ class LutSync(
             }
             // P6c: a server change of a file the phone has and did not change is never taken by itself ("Update" asks)
         }
+    }
+
+    /** Whether [exchange] would upload [p] (a file of the folder): the same rules, without the network. */
+    private fun uploads(b: Book, p: String): Boolean {
+        val l = folder.hashOf(p) ?: return false
+        val s = b.server[p]?.takeIf { !it.deleted }
+        if (s != null && s.sha256 == l) return false
+        if (p in b.conflicts) return false
+        val base = b.base[p]
+        val localChange = base == null || l != base
+        val serverChange = s != null && s.sha256 != base
+        return localChange && !(serverChange && base != null)
     }
 
     /** What the server holds after this phone's upload (until the next list says more). */
@@ -344,7 +374,7 @@ class LutSync(
         _views.update {
             it + (o to LutView(true, states, b.conflicts.values.toList(),
                 b.server.values.filter { e -> !e.deleted }.map { e -> e.path }.toSet(),
-                b.server.filterValues { e -> !e.deleted }, error, b.checkedAt))
+                b.server.filterValues { e -> !e.deleted }, error, b.checkedAt, b.waiting.filter { (p, _) -> folder.has(p) }))
         }
     }
 
