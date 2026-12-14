@@ -152,6 +152,11 @@ data class L1Prefs(
     /** owner, 13 Dec 2026: the user's simplified layouts (the built-in one is not stored) and the one shown */
     val simpleLayouts: List<app.dtandroid.darkroom.simple.SimpleLayout> = emptyList(),
     val simpleLayout: String = app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
+    /**
+     * Owner, 13 Dec 2026: simplified masks not pinned as chips, by photo (its XMP path): a new mask is pinned, the
+     * masks tab unpins it. Kept here, not in the XMP: it only chooses what the panel shows.
+     */
+    val simpleMasksUnpinned: Map<String, List<String>> = emptyMap(),
 ) {
     /**
      * Brief P13b-1: whether the module groups sit beside the list, so that [groupsSide] shows: in the panels layout
@@ -196,6 +201,9 @@ data class L1Prefs(
                 simpleLayouts = (o["simple_layouts"] as? JsonArray)?.mapNotNull { app.dtandroid.darkroom.simple.SimpleLayouts.fromJson(it) }
                     ?.filter { it.name != app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME }?.distinctBy { it.name }.orEmpty(),
                 simpleLayout = str("simple_layout") ?: app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
+                simpleMasksUnpinned = (o["simple_masks_unpinned"] as? JsonObject)?.mapNotNull { (k, v) ->
+                    (v as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.takeIf { it.isNotEmpty() }?.let { k to it }
+                }?.toMap().orEmpty(),
             )
         }
     }
@@ -214,6 +222,7 @@ data class L1Prefs(
         put("simplified", simplified)
         put("simple_layouts", JsonArray(simpleLayouts.map { app.dtandroid.darkroom.simple.SimpleLayouts.toJson(it) }))
         put("simple_layout", simpleLayout)
+        putJsonObject("simple_masks_unpinned") { for ((k, v) in simpleMasksUnpinned) put(k, JsonArray(v.map { JsonPrimitive(it) })) }
     }.toString()
 }
 

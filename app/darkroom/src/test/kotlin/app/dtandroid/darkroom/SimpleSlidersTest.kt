@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
@@ -314,6 +315,72 @@ class SimpleSlidersTest {
         c.chooseComputed(m.key, film.controlId, pick)
         val m2 = c.simpleInput(c.state.value).first("spektrafilm")!!
         assertEquals(pick, film.current(m2.params))
+    }
+
+    @Test fun maskNamesAreLabelledInstancesWithAMask() {
+        val a = module("exposure", true, "exposure" to 0.0, priority = 1).copy(instanceName = "mask 1")
+        val b = module("colorbalancergb", true, "vibrance" to 0.3, priority = 1).copy(instanceName = "mask 1")
+        val t = module("bilat", true, "detail" to 0.2, priority = 1).copy(instanceName = SimpleSliders.TEXTURE_INSTANCE)
+        val plain = module("exposure", true, "exposure" to 0.7)
+        val modes = mapOf(a.key to "drawn", b.key to "drawn", t.key to "drawn", plain.key to "uniform")
+        val mods = listOf(plain, a, b, t)
+        assertEquals(listOf("mask 1"), app.dtandroid.darkroom.simple.SimpleMasks.names(mods, modes))
+        assertEquals(a, app.dtandroid.darkroom.simple.SimpleMasks.carrier(mods, modes, "mask 1"))
+        assertEquals("mask 2", app.dtandroid.darkroom.simple.SimpleMasks.nextName(mods))
+        // inside the mask: its own instances, stand-ins for the rest, exposure's neutral is 0 EV
+        val inside = app.dtandroid.darkroom.simple.SimpleMasks.scoped(mods + module("toneequal", false), "mask 1") { JsonObject(emptyMap()) }
+        val inp = SimpleInput(inside, maskModes = modes, scope = "mask 1")
+        near(30.0, SimpleSliders.byKey("vibrance").read(inp).value)
+        assertEquals(app.dtandroid.darkroom.simple.SimpleMasks.PHANTOM, inp.first("toneequal")!!.priority)
+        near(0.0, SimpleSliders.byKey("exposure").neutralIn(inp))
+        assertEquals(SimpleState.LOCKED, SimpleSliders.byKey("texture").read(inp).state)
+        assertEquals(SimpleSliders.NOTE_NOT_IN_MASK, SimpleSliders.byKey("temperature").read(inp).note)
+    }
+
+    @Test fun aSimplifiedMaskIsInstancesThatShareOneMask() = runBlocking<Unit> {
+        val c = controller()
+        c.simpleNewMask(app.dtandroid.darkroom.ShapeType.CIRCLE)
+        c.masks.cancelDraw()
+        val carrier = c.state.value.modules.single { it.op == "exposure" && it.instanceName == "mask 1" }
+        // a shape, as the masks tab draws it
+        c.engineChange { e ->
+            val id = e.maskCreate("circle", Json.parseToJsonElement("""{"center":[0.5,0.5],"radius":0.1,"border":0.05}""") as JsonObject)
+            e.maskAttach(carrier.op, carrier.priority, id)
+            e.historySeal()
+        }
+        assertEquals(listOf("mask 1"), c.simpleMasks(c.state.value))
+        assertEquals("mask 1", c.simpleInput(c.state.value).scope)
+        val cbWhole = c.state.value.modules.first { it.op == "colorbalancergb" }
+        val vib = SimpleSliders.byKey("vibrance")
+        c.simpleSet(vib, 30.0)
+        val cb = c.state.value.modules.single { it.op == "colorbalancergb" && it.instanceName == "mask 1" }
+        near(30.0, vib.read(c.simpleInput(c.state.value)).value, 1e-6)
+        assertEquals(cbWhole.params, c.state.value.modules.first { it.key == cbWhole.key }.params)
+        // the new instance's mask holds the carrier's mask group: one set of shapes for the whole mask
+        val forms = c.engineRead { it.masks() }
+        val root = forms.first { f -> f.usedBy.any { it.root && it.op == carrier.op && it.priority == carrier.priority } }
+        assertTrue(root.usedBy.any { it.op == "colorbalancergb" && it.priority == cb.priority })
+        // one undo step takes the instance away again
+        c.undo()
+        assertEquals(0, c.state.value.modules.count { it.op == "colorbalancergb" && it.instanceName == "mask 1" })
+        c.simpleSet(vib, 20.0)
+        // the masks tab pins and unpins: an unpinned mask has no chip unless the sliders are in it
+        assertTrue(c.simpleMaskPinned(c.state.value, "mask 1"))
+        c.toggleSimpleMaskPin("mask 1")
+        c.selectSimpleScope(null)
+        assertEquals(emptyList<String>(), c.simpleMaskChips(c.state.value))
+        assertEquals(listOf("mask 1"), c.simpleMasks(c.state.value))
+        c.toggleSimpleMaskPin("mask 1")
+        assertEquals(listOf("mask 1"), c.simpleMaskChips(c.state.value))
+        // rename: every instance of the mask, one undo step
+        c.selectSimpleScope("mask 1")
+        assertEquals(null, c.simpleRenameMask("mask 1", "sky"))
+        assertEquals(0, c.state.value.modules.count { it.instanceName == "mask 1" })
+        assertEquals(2, c.state.value.modules.count { it.instanceName == "sky" })
+        assertEquals("sky", c.simpleInput(c.state.value).scope)
+        c.simpleDeleteMask()
+        assertEquals(0, c.state.value.modules.count { it.instanceName == "sky" })
+        assertEquals(null, c.simpleInput(c.state.value).scope)
     }
 
     private fun named(c: DarkroomController, op: String, name: String) =

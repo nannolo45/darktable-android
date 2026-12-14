@@ -76,6 +76,12 @@ class SimpleInput(
     val maskModes: Map<InstanceKey, String> = emptyMap(),
     val colour: MixerColour = MixerColour.RED,
     val range: GradingRange = GradingRange.SHADOWS,
+    /**
+     * Owner, 13 Dec 2026: the mask the sliders work in (Lightroom's masks), null = the whole photo. [modules] then
+     * holds that mask's instances ([SimpleMasks.scoped]): each module's instance labelled with the mask's name, or a
+     * stand-in at its defaults ([SimpleMasks.PHANTOM]) that the first move makes into an instance with the mask.
+     */
+    val scope: String? = null,
 ) {
     /**
      * The module's first instance (the one desktop makes), or null when the pipe has none. The instances simplified
@@ -95,7 +101,7 @@ class SimpleInput(
     fun any(op: String): ModuleInstance? = modules.filter { it.op == op }.minByOrNull { it.priority }
 
     /** Whether [m] has a mask. Blending without one ("uniform": an opacity or a blend mode) is not a mask. */
-    fun masked(m: ModuleInstance): Boolean = maskModes[m.key].let { it != null && it != "off" && it != "uniform" }
+    fun masked(m: ModuleInstance): Boolean = scope == null && maskModes[m.key].let { it != null && it != "off" && it != "uniform" }
 }
 
 class SimpleSlider(
@@ -115,7 +121,12 @@ class SimpleSlider(
     val write: (SimpleInput, Double) -> List<SimpleWrite>,
     /** what a double tap writes, when it is not [neutral] (white balance: back to as shot) */
     val reset: ((SimpleInput) -> List<SimpleWrite>)? = null,
-)
+    /** the neutral value inside a mask, when it differs (exposure: 0 EV on top of the whole photo's) */
+    val scopeNeutral: Double? = null,
+) {
+    /** The value a double tap goes back to, for [inp]'s scope. */
+    fun neutralIn(inp: SimpleInput): Double = if (inp.scope != null) scopeNeutral ?: neutral else neutral
+}
 
 object SimpleSliders {
     const val NOTE_MASKED = "has a mask: edit it in full mode"
@@ -125,6 +136,7 @@ object SimpleSliders {
     const val NOTE_RANGE = "past the slider's range"
     const val NOTE_MISSING = "not available for this photo"
     const val NOTE_TUNED = "other settings changed in full mode"
+    const val NOTE_NOT_IN_MASK = "the whole photo only: not inside a mask"
     const val NOTE_FILM_GRAIN = "spektrafilm is on: its grain follows the film stock"
 
     /** Labels of the instances simplified mode makes for its own sliders (kept in the XMP as desktop's instance names). */
@@ -170,8 +182,9 @@ object SimpleSliders {
         digits: Int = 0, unit: String = "", amount: Boolean = false,
         tuned: ((ModuleInstance) -> Boolean)? = null,
         extra: ((ModuleInstance, Double) -> Map<String, JsonPrimitive>)? = null,
+        scopeNeutral: Double? = null,
     ): (Int) -> SimpleSlider = { id ->
-        SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit,
+        SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit, scopeNeutral = scopeNeutral,
             read = read@{ inp ->
                 val m = inp.first(op) ?: return@read locked(NOTE_MISSING)
                 if (inp.masked(m)) return@read SimpleValue(neutral, SimpleState.OFF, NOTE_MASKED_NEW)
@@ -222,6 +235,7 @@ object SimpleSliders {
     ): (Int) -> SimpleSlider = { id ->
         SimpleSlider(id, key, group, label, softMin, softMax, neutral,
             read = read@{ inp ->
+                if (inp.scope != null) return@read locked(NOTE_NOT_IN_MASK)
                 val m = inp.named(op, name) ?: return@read if (inp.any(op) == null) locked(NOTE_MISSING) else SimpleValue(neutral)
                 if (inp.masked(m)) return@read locked(NOTE_MASKED)
                 if (!m.enabled) return@read SimpleValue(neutral)
@@ -229,6 +243,7 @@ object SimpleSliders {
                 rangeChecked(toSlider(f), softMin, softMax)
             },
             write = write@{ inp, value ->
+                if (inp.scope != null) return@write emptyList()
                 val off = abs(value - neutral) < 1e-9
                 val values = mapOf(path to p(fromSlider(value).coerceIn(hard)))
                 val m = inp.named(op, name)
@@ -602,7 +617,7 @@ object SimpleSliders {
         SimpleSlider(id, b.key, b.group, b.label, b.softMin, b.softMax, b.neutral, b.digits, b.unit,
             read = { inp -> if (spektrafilmOn(inp) == null) b.read(inp) else f?.read(inp) ?: locked(NOTE_FILM_GRAIN) },
             write = { inp, v -> if (spektrafilmOn(inp) == null) b.write(inp, v) else f?.write(inp, v) ?: emptyList() },
-            reset = b.reset)
+            reset = b.reset, scopeNeutral = b.scopeNeutral)
     }
 
     // ------------------------------------------------------------------ the sliders, group by group
@@ -613,7 +628,7 @@ object SimpleSliders {
         // neutral = darktable's default for a raw in the scene-referred workflow (exposure.c reload_defaults: +0.7 EV),
         // so a double tap returns to the photo's default as the full module's slider does
         field("exposure", SimpleGroup.LIGHT, "exposure", "exposure", "exposure", -5.0, 5.0, 0.7, -18.0..18.0,
-            { it }, { it }, digits = 2, unit = " EV"),
+            { it }, { it }, digits = 2, unit = " EV", scopeNeutral = 0.0),
         contrast,
         tone("highlights", "highlights", 3),
         tone("shadows", "shadows", 1),
@@ -671,7 +686,14 @@ object SimpleSliders {
         filmGrain,
     )
 
-    val all: List<SimpleSlider> = builders.mapIndexed { i, b -> b(i) }
+    val all: List<SimpleSlider> = builders.mapIndexed { i, b -> inMask(b(i)) }
+
+    /** Inside a mask, a slider whose module is not offered there says so (the module is there for the whole photo). */
+    private fun inMask(sl: SimpleSlider): SimpleSlider = SimpleSlider(sl.id, sl.key, sl.group, sl.label, sl.softMin, sl.softMax, sl.neutral,
+        sl.digits, sl.unit, read = { inp ->
+            val v = sl.read(inp)
+            if (inp.scope != null && v.state == SimpleState.LOCKED && v.note == NOTE_MISSING) v.copy(note = NOTE_NOT_IN_MASK) else v
+        }, write = sl.write, reset = sl.reset, scopeNeutral = sl.scopeNeutral)
 
     fun of(group: SimpleGroup): List<SimpleSlider> = all.filter { it.group == group }
 
@@ -683,7 +705,7 @@ object SimpleSliders {
     /** Whether any of [sliders] is away from its neutral value (a simplified layout group's edit dot). */
     fun edited(sliders: List<SimpleSlider>, inp: SimpleInput): Boolean = sliders.filter { it.key != "temperature" }.any { sl ->
         val v = sl.read(inp)
-        v.state != SimpleState.LOCKED && v.state != SimpleState.OFF && abs(v.value - sl.neutral) > 0.5 * 10.0.pow(-sl.digits)
+        v.state != SimpleState.LOCKED && v.state != SimpleState.OFF && abs(v.value - sl.neutralIn(inp)) > 0.5 * 10.0.pow(-sl.digits)
     }
 }
 
