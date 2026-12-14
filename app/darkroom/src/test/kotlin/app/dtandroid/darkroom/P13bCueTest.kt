@@ -139,6 +139,10 @@ class P13bCueTest {
         assertEquals(clear, clearOfCard(clear, card))
         val tap = Offset(200f, 600f) to Offset(200f, 600f)
         assertEquals(tap, clearOfCard(tap, card))
+        // a tap under the card rests beside its element: right of it, or left when the right is off screen
+        val element = Rect(100f, 450f, 300f, 490f)
+        assertEquals(Offset(380f, 470f), clearOfCard(tap, card, element, Size(1000f, 2000f), 100f).second)
+        assertEquals(Offset(20f, 470f), clearOfCard(tap, card, element, Size(400f, 2000f), 100f).second)
         assertEquals(down, clearOfCard(down, null))
         // the arrow follows the path as drawn: up after the turn, not the cue's "down"
         val turned = clearOfCard(down, card)

@@ -211,14 +211,20 @@ internal fun cuePath(cue: TourCue, target: Rect, area: Size, finger: Float, dist
 }
 
 /**
- * A tour's move kept clear of its card: when the move would end under [card] (the finger hidden behind the text), the
- * same move is drawn the other way along its line (a split line or a module is dragged up as well as down; the sentence
- * says both). A tap or a move that ends outside the card is left as it is.
+ * A tour's finger kept clear of its card. A move that would end under [card] (the finger hidden behind the text) is
+ * drawn the other way along its line (a split line or a module is dragged up as well as down; the sentence says both).
+ * A tap that would rest under the card rests beside the element ([target], in [area]) instead, right of it or, when
+ * there is no room, left of it. Anything outside the card is left as it is.
  */
-internal fun clearOfCard(path: Pair<Offset, Offset>, card: Rect?): Pair<Offset, Offset> {
+internal fun clearOfCard(path: Pair<Offset, Offset>, card: Rect?, target: Rect? = null, area: Size = Size.Zero, finger: Float = 0f): Pair<Offset, Offset> {
     val (from, to) = path
-    if (card == null || from == to || !card.contains(to)) return path
-    return from to (from - (to - from))
+    if (card == null || !card.contains(to)) return path
+    if (from != to) return from to (from - (to - from))
+    if (target == null) return path
+    val right = target.right + finger * BESIDE
+    val x = if (right + finger / 2f <= area.width) right else target.left - finger * BESIDE
+    val rest = Offset(x, target.center.y)
+    return if (card.contains(rest)) path else rest to rest
 }
 
 /** how far beside an element's centre the finger rests, in finger sizes */
