@@ -214,6 +214,10 @@ internal fun androidx.compose.foundation.layout.BoxScope.SharedReview(vm: AppVie
 /** Brief P6b: Settings › LUT files, from the phone's LUT folder and the LUT exchange with LightPhotoLibrary. */
 @Composable
 fun LutFilesPage(vm: AppViewModel) = Page {
+    // owner, 13 Dec 2026: the LUT 3D root folder: the chosen one (null: the app's own) and why a folder is not used
+    val prefs by AppHost.settings.values.collectAsState()
+    val chosen = prefs.lutFolder
+    val folderProblem by AppLutFolder.problem.collectAsState()
     val luts = LplLocal.agent.luts
     val views by luts.views.collectAsState()
     val version by luts.folder.version.collectAsState()
@@ -231,7 +235,8 @@ fun LutFilesPage(vm: AppViewModel) = Page {
         .filter { app.dtandroid.sidecars.LutPaths.wanted(it) }.sorted().map { it to (view?.entries?.get(it)?.size ?: 0L) }
     app.dtandroid.darkroom.ui.LutFilesScreen(
         app.dtandroid.darkroom.ui.LutFilesUi(files, files.sumOf { it.size }, view?.states.orEmpty(), view?.conflicts.orEmpty(),
-            synced = view != null, autoSync = auto, autoDownload = download, missing = missing, error = view?.error, message = message, busy = busy),
+            synced = view != null, autoSync = auto, autoDownload = download, missing = missing, error = view?.error, message = message, busy = busy,
+            folder = chosen ?: luts.folder.root.path, folderDefault = chosen == null, folderProblem = folderProblem),
         onGet = { p -> busy = true; scope.launch { message = luts.fetch(p); busy = false } },
         onGetAll = { busy = true; scope.launch { message = luts.fetchAll(missing.map { it.first }); busy = false } },
         onAutoDownload = { on -> message = runCatching { LplLocal.agent.settings.setLutAutoDownload(on) }.exceptionOrNull()?.let { "the change could not be saved on this phone" } },
@@ -239,6 +244,9 @@ fun LutFilesPage(vm: AppViewModel) = Page {
         onResolve = { p, choice -> if (origin != null) { busy = true; scope.launch { message = luts.resolve(origin, p, choice); busy = false } } },
         onAdd = { AppHost.pickLuts?.invoke("") },
         onSync = { busy = true; scope.launch { runCatching { luts.passAll(transfer = true) }; busy = false } },
+        onChooseFolder = { AppHost.pickLutFolder?.invoke() },
+        onDefaultFolder = { AppLutFolder.backToDefault() },
+        onAllFilesAccess = { AppHost.askAllFiles?.invoke() },
         onBack = { vm.show(Screen.SETTINGS) },
     )
 }

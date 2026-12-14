@@ -48,7 +48,7 @@ object SnapshotRules {
     fun name(history: History, end: Int, modules: List<ModuleInstance>): String {
         if (end <= 0) return "original"
         val item = history.items.getOrNull(end - 1) ?: return "unknown"
-        val base = (modules.firstOrNull { it.op == item.op && it.priority == item.priority }?.name ?: item.name).let { app.dtandroid.schema.Dt10n.tr(it) }
+        val base = (modules.firstOrNull { it.op == item.op && it.priority == item.priority }?.name ?: item.name).let { app.dtandroid.schema.Dt10n.module(it) }
         return app.dtandroid.darkroom.ui.instanceLabel(item.instanceName).let { if (it.isEmpty()) base else "$base $it" }
     }
 

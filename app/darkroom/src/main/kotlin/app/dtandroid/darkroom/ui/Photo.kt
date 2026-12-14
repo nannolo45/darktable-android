@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.IntSize
 import app.dtandroid.darkroom.ShapeRotate
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.darkroom.PhotoLayer
 import app.dtandroid.darkroom.Viewport
 import app.dtandroid.darkroom.CropToolState
@@ -134,6 +135,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
     // brief P2f: the best picture already there, while the photo opens or renders
     val placeholderImage = s.placeholder
     val placeholder = remember(placeholderImage) { placeholderImage?.toImageBitmap() }
+    val loadingScreen = controller.desktopPrefs.loadingScreen
     val info = s.info
     // brief P3a: the crop tool's uncropped picture and its size (the frame's fractions refer to it)
     val tool = s.cropTool?.takeIf { !s.before && it.picture != null }
@@ -352,8 +354,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                 frame = true
                             }
                         }
-                        // brief P3c: with a picker armed, a touch on its area or point moves or resizes it; one
-                        // finger elsewhere draws a new area once it moves (or places a point when it only taps);
+                        // brief P3c: with a picker armed, a touch on its area's sides or corners resizes it, one on
+                        // its point moves it; one finger elsewhere, inside the area too, draws a new area once it
+                        // moves (or places a point when it only taps);
                         // a second finger before that is a pinch
                         // brief P3d: drawing a shape: the first finger draws, a second one turns the touch into a pinch
                         var draw = false
@@ -702,7 +705,7 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
                                     if (ch != null && ch.pressed) {
                                         pickMoved = (ch.position - down.position).getDistance()
                                         if (pickMoved > slop) {
-                                            // a drag away from the selection: a new area (a point for point pickers)
+                                            // a drag away from the area's sides and corners (inside it too): a new area (a point for point pickers)
                                             controller.pickerDragStart(PickerTool.GRAB_NONE, pickFrom.first, pickFrom.second)
                                             val (px, py) = picturePoint(ch.position)
                                             controller.pickerDragMove(px, py)
@@ -884,7 +887,9 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
             // brief X6: colour assessment's white frame in the grey surround
             if (assess) drawAssessmentFrame(left, top, imgW, imgH, assessFrame.toPx(), c.assessmentWhite)
             drawRect(c.photoBackground, Offset(left, top), Size(imgW, imgH))
-            val base = (if (tool != null) toolPicture else if (s.before) before else preview)?.bitmap ?: placeholder
+            // brief X8b: desktop's "show loading screen between images" (on): the darkroom's background while the photo
+            // opens, instead of its last picture or thumbnail
+            val base = (if (tool != null) toolPicture else if (s.before) before else preview)?.bitmap ?: placeholder?.takeIf { !loadingScreen }
             // brief P3a deliverable 4: while the rotation slider moves, the picture turns by the change (a positive
             // change of rotate and perspective's rotation turns the picture clockwise; see ashift.c's straightening)
             val turn = tool?.rotationLive?.let { (it - controller.rotationValue(s)).toFloat() } ?: 0f
@@ -1014,7 +1019,33 @@ fun PhotoView(controller: DarkroomController, s: DarkroomState, inset: Dp, twoFi
         // brief X6: the scope box and, while it is armed, the global colour picker's values
         if (tool == null) ScopeOverlay(controller)
         if (aidsOn) GlobalPickerBar(controller)
+        // brief X8b: desktop's image information line at the top of the photo's area (its top positions)
+        topInfoLine(s, controller.desktopPrefs)?.let { (text, at) ->
+            if (text.isNotEmpty()) DtText(text, DtTheme.type.small, c.textMuted,
+                Modifier.align(at).padding(DtTheme.space.s2).semantics { contentDescription = "image information line" })
+        }
+        // brief X8b: desktop's loading screen says which photo loads (views/darkroom.c: "loading `%s' ..." at 88 % height)
+        if (loadingScreen && s.loading && s.preview == null)
+            DtText(Dt10n.tr("loading `%s' ...").replace("%s", s.current?.fileName ?: ""), DtTheme.type.label, c.text,
+                Modifier.align(LOADING_TEXT_AT).semantics { contentDescription = "loading screen" })
     }
+}
+
+/** where desktop writes its loading text: centred, at 88 % of the height */
+private val LOADING_TEXT_AT = androidx.compose.ui.BiasAlignment(0f, 0.76f)
+
+/**
+ * Brief X8b: desktop's image information line when its position is one of the top ones: the text and where it sits over
+ * the photo's area; null for bottom and hidden (and while the crop tool speaks in the line under the photo).
+ */
+fun topInfoLine(s: DarkroomState, desktop: app.dtandroid.darkroom.DesktopPrefs): Pair<String, Alignment>? {
+    val at = when (desktop.infoPosition) {
+        app.dtandroid.darkroom.InfoLinePosition.TOP_LEFT -> Alignment.TopStart
+        app.dtandroid.darkroom.InfoLinePosition.TOP_RIGHT -> Alignment.TopEnd
+        app.dtandroid.darkroom.InfoLinePosition.TOP_CENTER -> Alignment.TopCenter
+        else -> return null
+    }
+    return app.dtandroid.darkroom.InfoPattern.expand(desktop.infoPattern, s.info, s.current?.rawPath) to at
 }
 
 /** Brief P3h: a side's name over the photo in the split view. */
@@ -1247,7 +1278,7 @@ fun ProgressLine(progress: Float, modifier: Modifier = Modifier) {
 
 /** Brief X8: desktop's image information line for the open photo ([app.dtandroid.darkroom.InfoPattern]). */
 fun infoLineText(s: DarkroomState, desktop: app.dtandroid.darkroom.DesktopPrefs): String =
-    if (desktop.infoPosition == app.dtandroid.darkroom.InfoLinePosition.HIDDEN) ""
+    if (desktop.infoPosition != app.dtandroid.darkroom.InfoLinePosition.BOTTOM) ""
     else app.dtandroid.darkroom.InfoPattern.expand(desktop.infoPattern, s.info, s.current?.rawPath)
 
 /** One line: exposure time, aperture, focal length, ISO, camera. */

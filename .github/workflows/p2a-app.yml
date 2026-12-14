@@ -121,16 +121,22 @@ jobs:
           python3 -I tools/schema-unbound-controls.py "scene-referred (sigmoid)" "modules: all" \
             --check docs/experiments/P2j-results/unbound-controls-modules-all.txt
 
-      - name: "Italian text (brief P9m) - darktable's table is upstream's po/it.po, every string has its translation"
-        timeout-minutes: 10
+      - name: "darktable's translations (briefs P9m, LANG) - schema/l10n is upstream's po/*.po at the pin; the app's own Italian is complete"
+        timeout-minutes: 15
         run: |
           set -o pipefail
           PIN=$(git ls-tree HEAD upstream/darktable | awk '{print $3}')
-          mkdir -p /tmp/p9m-po
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 120 \
-            -o /tmp/p9m-po/it.po "https://raw.githubusercontent.com/darktable-org/darktable/$PIN/po/it.po" \
-            || { echo "could not download po/it.po at $PIN"; exit 1; }
-          python3 -I tools/l10n/po-to-table.py --check /tmp/p9m-po/it.po schema/l10n/it.tsv
+          mkdir -p /tmp/lang-po
+          get() {
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 120 \
+              -o "/tmp/lang-po/$1" "https://raw.githubusercontent.com/darktable-org/darktable/$PIN/po/$1" \
+              || { echo "could not download po/$1 at $PIN"; exit 1; }
+          }
+          get LINGUAS
+          get darktable.pot
+          for l in $(grep -v '^#' /tmp/lang-po/LINGUAS); do get "$l.po"; done
+          python3 -I tools/l10n/test_dt_l10n.py
+          python3 -I tools/l10n/dt-l10n.py check /tmp/lang-po
           python3 -I tools/l10n/check-strings.py --self-test
           python3 -I tools/l10n/check-strings.py
 

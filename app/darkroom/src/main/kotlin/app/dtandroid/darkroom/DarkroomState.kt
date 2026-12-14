@@ -80,6 +80,8 @@ sealed interface Overlay {
     /** exact numeric entry for a slider */
     data class NumberEntry(val key: InstanceKey, val controlId: Int) : Overlay
     data class Rename(val key: InstanceKey) : Overlay
+    /** owner, 13 Dec 2026: rename a simplified mask (all its instances) */
+    data class SimpleMaskName(val name: String) : Overlay
     /** the layouts menu next to the group tabs: choose a layout, "manage module layouts…" */
     data object Layouts : Overlay
     /** the app's own photo menu ("more" in the top bar): export, save XMP, timings (brief P2b) */
@@ -169,6 +171,8 @@ data class DarkroomState(
     /** "manage module layouts" is open */
     val layoutEditor: Boolean = false,
     val expanded: InstanceKey? = null,
+    /** brief X8b: modules open besides [expanded] (desktop's "expand a single processing module at a time" off, or kept in other groups) */
+    val alsoOpen: Set<InstanceKey> = emptySet(),
     val view: BottomView = BottomView.MODULES,
     val overlay: Overlay? = null,
     /** last engine error, shown until the next action */
@@ -232,7 +236,14 @@ data class DarkroomState(
     /** Strip versions: the series index whose versions are shown in the filmstrip; null = none expanded */
     val stripExpanded: Int? = null,
     /** simplified mode (owner, 13 Dec 2026): the group shown, the colour mixer's colour and colour grading's range */
-    val simpleGroup: app.dtandroid.darkroom.simple.SimpleGroup = app.dtandroid.darkroom.simple.SimpleGroup.LIGHT,
+    /** the shown group of the simplified layout, by its place (light in the built-in layout) */
+    val simpleGroup: Int = 1,
+    /** owner, 13 Dec 2026: "manage simplified layouts" is open */
+    val simpleLayoutEditor: Boolean = false,
+    /** owner, 13 Dec 2026 (mockup M2): the mask the sliders work in (its name), null = the whole photo */
+    val simpleScope: String? = null,
+    /** the "+ mask" choices are open */
+    val simpleNewMask: Boolean = false,
     val simpleColour: app.dtandroid.darkroom.simple.MixerColour = app.dtandroid.darkroom.simple.MixerColour.RED,
     val simpleRange: app.dtandroid.darkroom.simple.GradingRange = app.dtandroid.darkroom.simple.GradingRange.SHADOWS,
 ) {

@@ -1246,8 +1246,16 @@ class Masks internal constructor(private val c: DarkroomController) {
         private val SCENE_MODES = listOf("normal", "average", "difference", "multiply", "divide", "addition", "subtract", "geometric_mean",
             "harmonic_mean", "rgb_red", "rgb_green", "rgb_blue", "lightness", "chromaticity")
 
-        /** a blend mode's name as the list shows it */
-        fun blendLabel(name: String) = name.replace('_', ' ')
+        /** brief LANG: desktop's names of the blend modes the engine names (dt_develop_blend_mode_names, develop/blend_gui.c) */
+        private val BLEND_NAMES = mapOf(
+            "normal_bounded" to "normal bounded", "geometric_mean" to "geometric mean", "harmonic_mean" to "harmonic mean",
+            "lab_lightness" to "Lab lightness", "lab_a" to "Lab a-channel", "lab_b" to "Lab b-channel", "lab_color" to "Lab color",
+            "rgb_red" to "RGB red channel", "rgb_green" to "RGB green channel", "rgb_blue" to "RGB blue channel",
+            "hsv_value" to "HSV value", "hsv_color" to "HSV color",
+        )
+
+        /** a blend mode's name as the list shows it: desktop's name, in darktable's translation (context "blendmode") */
+        fun blendLabel(name: String) = app.dtandroid.schema.Dt10n.blendMode(BLEND_NAMES[name] ?: name.replace('_', ' '))
 
         /** attaching [id] to the group [root] would make a cycle: [id] is [root] or holds it, through any groups */
         fun makesCycle(forms: List<MaskShape>, id: Int, root: Int): Boolean {

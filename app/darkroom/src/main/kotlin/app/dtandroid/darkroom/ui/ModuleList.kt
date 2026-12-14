@@ -95,7 +95,7 @@ private fun GroupFace(s: DarkroomState, tab: GroupTab, col: androidx.compose.ui.
         GroupTab.Active -> TabFace(DtIcon.Power, AppText.t("active"), "active modules", col)
         GroupTab.Quick -> TabFace(DtIcon.QuickAccess, AppText.t("quick"), "quick access panel", col)
         is GroupTab.Group -> s.layout.groups.getOrNull(tab.index)?.let { g ->
-            TabFace(groupIcon(g.icon), Dt10n.tr(g.name), "group ${g.name}", col)
+            TabFace(groupIcon(g.icon), Dt10n.group(g.name), "group ${g.name}", col)
         }
         GroupTab.AllModules -> Unit
     }
@@ -216,7 +216,9 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
     val mods = controller.visibleModules(s)
     val listState = rememberLazyListState()
     // bring a module that was just expanded to the top of the list
+    // (brief X8b: desktop's "scroll processing modules to the top when expanded", on by default)
     LaunchedEffect(s.expanded, s.group) {
+        if (!controller.desktopPrefs.scrollToModule) return@LaunchedEffect
         val i = mods.indexOfFirst { it.key == s.expanded }
         if (i >= 0) listState.animateScrollToItem(i + 1)
     }
@@ -256,7 +258,7 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
 private fun ModuleBlock(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, m: ModuleInstance, tablet: Boolean,
                         l1: Boolean = false, first: Boolean = false) {
     val schema = controller.schema.modules[m.op] ?: return
-    val open = s.expanded == m.key
+    val open = s.expanded == m.key || m.key in s.alsoOpen
     // brief PUI3a: in the l1 layout the headers fade while a slider is dragged
     val fade = dragFade() ?: 1f
     val faded = if (l1) Modifier.alpha(fade) else Modifier
@@ -298,7 +300,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
                 if (m.enabled) c.accentPower else c.textDisabled,
                 enabled = !s.readOnly,
                 keepTint = true,
-                onClick = { controller.launch { setEnabled(m.key, !m.enabled) } },
+                onClick = { controller.launch { setEnabledFromHeader(m.key, !m.enabled) } },
                 // brief P8d item 6: a generous target, so power and the header's other taps are not confused
                 modifier = Modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (m.enabled) "on" else "off" },
             )
@@ -313,7 +315,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
         ) {
             // owner (10 Dec 2026): the module's name is never squeezed by its label; the label takes what is left and is
             // shortened at its end (desktop's header: "name • label", the label ellipsized)
-            DtText(Dt10n.tr(m.name), DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim)
+            DtText(Dt10n.module(m.name), DtTheme.type.moduleName, if (m.enabled) c.textStrong else c.textDim)
             val label = instanceLabel(m.instanceName)
             if (label.isNotEmpty()) {
                 DtText("• $label", DtTheme.type.moduleName, c.textDim, Modifier.padding(start = DtTheme.space.s2).weight(1f, fill = false))
@@ -338,7 +340,7 @@ fun ModuleHeader(controller: DarkroomController, s: DarkroomState, m: ModuleInst
 private const val CHEVRON_OPEN = 180f
 private const val CHEVRON_CLOSED = -90f
 
-fun fullName(m: ModuleInstance) = instanceLabel(m.instanceName).let { if (it.isEmpty()) Dt10n.tr(m.name) else "${Dt10n.tr(m.name)} $it" }
+fun fullName(m: ModuleInstance) = instanceLabel(m.instanceName).let { if (it.isEmpty()) Dt10n.module(m.name) else "${Dt10n.module(m.name)} $it" }
 
 /**
  * A module instance's label as desktop shows it (develop/imageop.c `_iop_panel_name`): none for an empty name or "0";
@@ -440,7 +442,7 @@ private fun QuickHeader(controller: DarkroomController, s: DarkroomState, b: Dar
                 DtIcon.Power, (if (m.enabled) "Turn off " else "Turn on ") + b.moduleName,
                 if (m.enabled) c.accentPower else c.textDisabled,
                 enabled = !s.readOnly && !b.severalInstances, keepTint = true,
-                onClick = { controller.launch { setEnabled(m.key, !m.enabled) } },
+                onClick = { controller.launch { setEnabledFromHeader(m.key, !m.enabled) } },
                 // brief P8d item 6: a generous target, so power and the header's other taps are not confused
                 modifier = Modifier.size(DtTheme.sizes.touchLarge).semantics { stateDescription = if (m.enabled) "on" else "off" },
             )

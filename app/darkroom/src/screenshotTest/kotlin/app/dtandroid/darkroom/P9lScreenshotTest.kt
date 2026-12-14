@@ -73,8 +73,8 @@ class P9lScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithText("apply metadata").assertExists()
         compose.onNodeWithText("film roll name").assertExists()
         compose.onNodeWithText("keep original filename").assertExists()
-        // keep original filename is on: the pattern's field is not shown
-        compose.onNodeWithText("file naming pattern").assertDoesNotExist()
+        // brief X8b: keep original filename is off by default (desktop's session/use_filename): the pattern's field shows
+        compose.onNodeWithText("file naming pattern").assertExists()
         shot("phone-p9l-02-parameters-sheet")
     }
 
@@ -91,6 +91,11 @@ class P9lScreenshotTest : P8a2LighttableBase() {
         assertTrue(last!!.applyMetadata)
         for (f in listOf("title", "description", "creator", "publisher", "rights", "tags")) compose.onNodeWithText(f).assertExists()
         shot("phone-p9l-03-apply-metadata")
+        // brief X8b: off by default, as desktop's session/use_filename: the naming pattern shows until it is turned on
+        compose.onNodeWithText("file naming pattern").assertExists()
+        compose.onNodeWithText("keep original filename").tap()
+        assertEquals(true, last!!.keepOriginalName)
+        compose.onNodeWithText("file naming pattern").assertDoesNotExist()
         compose.onNodeWithText("keep original filename").tap()
         assertEquals(false, last!!.keepOriginalName)
         compose.onNodeWithText("file naming pattern").assertExists()

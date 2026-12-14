@@ -108,17 +108,20 @@ class P3cPickerTest {
         assertTrue(visible("DT_IOP_RGBLEVELS_INDEPENDENT_CHANNELS"))
     }
 
-    @Test fun aTouchOnTheAreaMovesOrResizesIt() {
+    @Test fun aTouchOnTheAreaSidesResizesItAndInsideDrawsANewOne() {
         val a = PickSelection.area(0.2, 0.2, 0.6, 0.6)
         val t = 0.05
-        assertEquals(PickerTool.GRAB_MOVE, PickerTool.hit(a, 0.4, 0.4, t, t))
+        // inside, away from the sides: nothing is taken, the drag draws a new area (as desktop darktable)
+        assertEquals(PickerTool.GRAB_NONE, PickerTool.hit(a, 0.4, 0.4, t, t))
+        assertEquals(PickerTool.GRAB_NONE, PickerTool.hit(a, 0.3, 0.5, t, t))
+        // a small area: the middle half of it still draws a new one, its sides resize
+        val small = PickSelection.area(0.5, 0.5, 0.52, 0.52)
+        assertEquals(PickerTool.GRAB_NONE, PickerTool.hit(small, 0.51, 0.51, t, t))
+        assertEquals(PickerTool.GRAB_LEFT, PickerTool.hit(small, 0.5, 0.51, t, t))
         assertEquals(PickerTool.GRAB_LEFT or PickerTool.GRAB_TOP, PickerTool.hit(a, 0.21, 0.19, t, t))
         assertEquals(PickerTool.GRAB_RIGHT, PickerTool.hit(a, 0.61, 0.4, t, t))
         assertEquals(PickerTool.GRAB_NONE, PickerTool.hit(a, 0.8, 0.8, t, t))
         assertEquals(PickerTool.GRAB_NONE, PickerTool.hit(null, 0.4, 0.4, t, t))
-        // moved: kept on the picture
-        val moved = PickerTool.drag(a, PickerTool.GRAB_MOVE, 0.4, 0.4, 0.9, 0.5)
-        assertEquals(listOf(0.6, 0.3, 1.0, 0.7), moved.area!!.map { Math.round(it * 1e9) / 1e9 })
         // resized from a corner past the opposite side: never smaller than MIN_SIZE
         val r = PickerTool.drag(a, PickerTool.GRAB_RIGHT or PickerTool.GRAB_BOTTOM, 0.6, 0.6, 0.0, 0.0)
         assertEquals(0.2 + PickerTool.MIN_SIZE, r.area!![2], 1e-12)

@@ -136,6 +136,11 @@ class LutSync(
         val server: MutableMap<String, LutEntry> = LinkedHashMap(),
         val conflicts: MutableMap<String, LutConflict> = LinkedHashMap(),
         var checkedAt: Double = 0.0,
+        /**
+         * owner, 13 Dec 2026: the LUT folder [base] describes (its absolute path); null in a book written before the
+         * folder was choosable, which is the app's own folder
+         */
+        var root: String? = null,
     )
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -155,12 +160,13 @@ class LutSync(
     // ---------------------------------------------------------------- the book on disk
 
     private fun file(o: ServerOrigin) = dir?.let { File(it, "${o.key}.json") }
-    private fun book(o: ServerOrigin): Book = books.getOrPut(o) { load(o) }
+    /** [o]'s book, made to describe the folder in use ([followFolder]) */
+    private fun book(o: ServerOrigin): Book = books.getOrPut(o) { load(o) }.also { followFolder(it) }
 
     private fun load(o: ServerOrigin): Book {
         val obj = file(o)?.let { readWhole(it) }?.let { runCatching { json.parseToJsonElement(it.decodeToString()) as JsonObject }.getOrNull() }
             ?: return Book()
-        val b = Book(since = obj["since"].long() ?: 0, checkedAt = obj["checked_at"].num() ?: 0.0)
+        val b = Book(since = obj["since"].long() ?: 0, checkedAt = obj["checked_at"].num() ?: 0.0, root = obj["root"].str())
         (obj["base"] as? JsonObject)?.forEach { (p, v) -> v.str()?.let { b.base[p] = it } }
         (obj["server"] as? JsonArray)?.forEach { e -> LutEntry.of(e)?.let { b.server[it.path] = it } }
         (obj["conflicts"] as? JsonArray)?.forEach { e ->
@@ -175,6 +181,7 @@ class LutSync(
         val f = file(o) ?: return
         val obj = buildJsonObject {
             put("format", 1); put("since", b.since); put("checked_at", b.checkedAt)
+            b.root?.let { put("root", it) }
             put("base", buildJsonObject { for ((p, h) in b.base) put(p, h) })
             put("server", JsonArray(b.server.values.map { it.toJson() }))
             put("conflicts", buildJsonArray {
@@ -217,6 +224,27 @@ class LutSync(
             }
         }
     }
+
+    /**
+     * Owner, 13 Dec 2026: the LUT folder can be another one now. What the book knew of the phone's files ([Book.base]:
+     * the last content both sides agreed on, and the open conflicts) belongs to the folder it was written for; in another
+     * folder it would read every missing file as "removed on the phone". So a book of another folder starts over: files
+     * the new folder has are compared with LPL's again (same content: synced; otherwise sent, as new files), files it
+     * lacks are LPL's only. LPL's list ([Book.server]) stays.
+     */
+    private fun followFolder(b: Book) {
+        val now = folder.root.absolutePath
+        val was = b.root ?: folder.defaultRoot.absolutePath
+        if (was != now) {
+            trace("luts: the LUT folder is $now now (was $was): its files are compared with LightPhotoLibrary again")
+            b.base.clear()
+            b.conflicts.clear()
+        }
+        b.root = now
+    }
+
+    /** The paths [o]'s book would compare against (for tests): the folder it describes and the files it has agreed on. */
+    fun bookOf(o: ServerOrigin): Pair<String?, Set<String>> = book(o).let { it.root to it.base.keys.toSet() }
 
     suspend fun passAll(transfer: Boolean = autoSync()) { for (s in servers.list()) pass(s.origin, transfer) }
 
@@ -271,7 +299,8 @@ class LutSync(
 
     /** The server's file of [p] over the local one (or into its empty place); base = its hash. */
     private fun download(c: LplClient, b: Book, p: String, s: LutEntry) {
-        val tmp = File.createTempFile("lut-", ".part", folder.root.parentFile ?: folder.root)
+        // inside the folder itself (the listing skips ".lut-" names): a chosen folder's parent may not be writable
+        val tmp = File.createTempFile(".lut-", ".part", folder.root.also { it.mkdirs() })
         try {
             val h = c.lutGet(p, tmp)
             if (h != s.sha256) { trace("luts: $p arrived with another hash than listed (changed meanwhile): taken at the next pass"); b.since = minOf(b.since, s.seq - 1); return }

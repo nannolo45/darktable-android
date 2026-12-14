@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.dtandroid.darkroom.AppLanguage
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.darkroom.AppPrefs
 import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.ExportSettings
@@ -81,6 +82,8 @@ data class SettingsUi(
     val aiBenchBusy: Boolean = false,
     /** brief P10b: settings › AI (null: the group is not shown) */
     val ai: AiUi? = null,
+    /** brief X8b: desktop's "show welcome screen on next run" (the setup shows at the next start); null: not offered */
+    val showWelcome: Boolean? = null,
 )
 
 /** Brief P8a: what the settings page's controls do; the app fills what it offers (an action left null is not shown). */
@@ -123,9 +126,13 @@ class SettingsActions(
     val ai: AiActions = AiActions(),
     /** brief P11e: darkroom & processing › "auto-apply pixel workflow defaults" chosen (the app stores it and tells darktable) */
     val onWorkflow: (String) -> Unit = {},
+    /** brief X8b: "show welcome screen on next run" switched (null: the row is not shown) */
+    val onShowWelcome: ((Boolean) -> Unit)? = null,
+    /** brief X8b: settings › editing › styles, presets & LUTs › "presets…" (desktop's preferences › presets; null: not shown) */
+    val onPresets: (() -> Unit)? = null,
 ) {
     /** brief P13a: whether settings › about has the tutorial section */
-    val hasTutorial: Boolean get() = onSetupAgain != null || onLighttableTour != null || onDarkroomTour != null
+    val hasTutorial: Boolean get() = onSetupAgain != null || onLighttableTour != null || onDarkroomTour != null || onShowWelcome != null
 }
 
 /** The groups of the settings page, in order (brief P8a). */
@@ -276,7 +283,10 @@ private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions
                       type: (SettingsText) -> Unit, openLpl: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s1, bottom = DtTheme.space.s2)) {
         when (g) {
-            SettingsGroup.INTERFACE -> InterfaceGroup(ui, actions, choose)
+            SettingsGroup.INTERFACE -> {
+                InterfaceGroup(ui, actions, choose)
+                DesktopLookSections(ui, actions, type) // brief X8b
+            }
             SettingsGroup.GESTURES -> GesturesGroup(ui, actions, choose)
             SettingsGroup.LIBRARY -> {
                 LibraryGroup(ui, actions, choose)
@@ -286,11 +296,12 @@ private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions
             SettingsGroup.PROCESSING -> {
                 WorkflowSection(ui, actions, choose)
                 ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
+                DesktopOpenclSection(ui, actions, choose) // brief X8b
                 DesktopEditingSections(ui, actions, choose, type) // brief X8
             }
             SettingsGroup.EXPORT -> ExportGroup(ui.export, actions, choose)
             SettingsGroup.STYLES -> StylesGroup(actions)
-            SettingsGroup.TUTORIAL -> TutorialGroup(actions)
+            SettingsGroup.TUTORIAL -> TutorialGroup(ui, actions)
             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
             SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge, openLpl)
             SettingsGroup.AI -> ui.ai?.let { ai -> DtSection(null) { DtSectionBody { AiSettingsGroup(ai, actions.ai) } } }
@@ -320,14 +331,18 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     // brief P12a: the theme (skin) and, apart from it, its variant (dark, mid grey, light, follow system)
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     DtSection(stringResource(R.string.settings_look), stringResource(R.string.settings_look_note)) {
-        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }, variant = ui.prefs.theme.variant(systemDark)) }
+        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }, variant = ui.prefs.theme.variant(systemDark),
+            desktopTheme = ui.prefs.desktopTheme) }
     }
-    DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_variant_note)) {
+    // owner, 13 Dec 2026: the variant row is the skin's own list: desktop's themes for "original darktable"
+    if (ui.prefs.skin.desktopThemes) DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_desktop_theme_note)) {
+        DtSectionBody { DesktopThemeChooser(ui.prefs.desktopTheme) { t -> a.onPrefs { it.copy(desktopTheme = t) } } }
+    } else DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_variant_note)) {
         DtSectionBody { ThemeChooser(ui.prefs.theme) { m -> a.onPrefs { it.copy(theme = m) } } }
     }
     // brief P9m: the language of the app and of darktable's own text
     DtSection(stringResource(R.string.settings_language), stringResource(R.string.settings_language_note)) {
-        DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
+        LanguageChooser(ui.prefs.language, a.onLanguage) { title, entries, now, pick -> choose(SettingsList(title, entries, now, pick)) }
     }
     // brief P8b: the modern darkroom's bottom bar
     if (DtTheme.l1.layout && ui.l1 != null) {
@@ -337,6 +352,15 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     }
     SelectionBarSections(ui, a)
     DtSection(stringResource(R.string.settings_module_layout), stringResource(R.string.settings_layouts_note)) {
+        // owner, 13 Dec 2026: darktable's modules or the simplified sliders; the layout name ▾ in the darkroom then lists
+        // only the layouts of that kind
+        if (ui.l1 != null) {
+            val modes = listOf(stringResource(R.string.setup_edit_modules), stringResource(R.string.setup_edit_simplified))
+            val chosen = if (ui.l1.simplified) 1 else 0
+            ChoiceRow(stringResource(R.string.setup_how_edit), modes[chosen], modes, chosen, choose) { i ->
+                a.onL1 { it.copy(simplified = i == 1) }
+            }
+        }
         DtSettingRow(stringResource(R.string.settings_manage_layouts), onClick = a.onLayouts)
         // owner, 10 Dec 2026: the darktable and sumi themes' module groups as tabs or a strip (modern and soft: "modules as"
         // in the darkroom bottom bar's settings)
@@ -555,6 +579,7 @@ private fun StylesGroup(a: SettingsActions) {
     DtSection(stringResource(R.string.group_styles), stringResource(R.string.settings_styles_note)) {
         DtSettingRow(stringResource(R.string.settings_import_styles), onClick = a.onImportStyles, icon = DtIcon.Styles)
         DtSettingRow(stringResource(R.string.settings_lut_files), onClick = a.onLuts)
+        a.onPresets?.let { DtSettingRow(stringResource(R.string.x8b_presets), onClick = it, sub = stringResource(R.string.x8b_presets_sub), icon = DtIcon.Presets) }
     }
 }
 
@@ -578,8 +603,12 @@ private fun bytes(b: Long) = when {
  * tour again.
  */
 @Composable
-private fun TutorialGroup(a: SettingsActions) {
+private fun TutorialGroup(ui: SettingsUi, a: SettingsActions) {
     DtSection(stringResource(R.string.settings_tutorial)) {
+        // brief X8b: desktop's "show welcome screen on next run" (preferences › miscellaneous)
+        val welcome = ui.showWelcome
+        val onWelcome = a.onShowWelcome
+        if (welcome != null && onWelcome != null) DtSwitchRow(stringResource(R.string.x8b_welcome), welcome, { onWelcome(!welcome) })
         a.onSetupAgain?.let { DtSettingRow(stringResource(R.string.settings_tutorial_setup), onClick = it, sub = stringResource(R.string.settings_tutorial_setup_note)) }
         a.onLighttableTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_lighttable), onClick = it, sub = stringResource(R.string.settings_tutorial_lighttable_note)) }
         a.onDarkroomTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_darkroom), onClick = it, sub = stringResource(R.string.settings_tutorial_darkroom_note)) }
@@ -633,20 +662,33 @@ fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandr
     }
 }
 
+/**
+ * Owner, 13 Dec 2026: the variants of the "original darktable" skin: desktop's themes by desktop's names (preferences ›
+ * general › theme), one to a row (the names are long), the chosen one in the accent.
+ */
+@Composable
+fun DesktopThemeChooser(chosen: app.dtandroid.ui.theme.DesktopTheme, onChoose: (app.dtandroid.ui.theme.DesktopTheme) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        for (t in app.dtandroid.ui.theme.DesktopTheme.entries)
+            DtChoice(t.label, if (t == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(t) }, Modifier.fillMaxWidth(),
+                description = "desktop theme ${t.key}")
+    }
+}
+
 /** the export profile's words (brief P9m; darktable's own "image settings" is translated, the colour spaces are names) */
 private fun profileText(p: ExportProfile): String = ExportChoices.profileLabel(p)
 
-/** Brief P9m: the phone's language, English or Italiano, the chosen one in the accent (as the theme's choice). */
+/**
+ * Briefs P9m, LANG: desktop's "interface language" (preferences › general): the phone's language, then every language
+ * desktop darktable has (English and its translations, desktop's names and order). One row; a tap opens the list
+ * through [open] (title, entries, chosen index, pick), as the other list settings do.
+ */
 @Composable
-fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit) {
-    // brief P11c: two a line, as the theme's choice (three side by side cut "phone's language" inside a settings card)
-    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        for (row in AppLanguage.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            for (l in row) DtChoice(l.text(), if (l == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(l) },
-                Modifier.weight(1f), description = "language ${l.key}")
-            if (row.size == 1) Box(Modifier.weight(1f))
-        }
-    }
+fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit, open: (String, List<String>, Int, (Int) -> Unit) -> Unit) {
+    val all = AppLanguage.entries
+    val title = Dt10n.tr("interface language")
+    DtSettingRow(title, chosen.text(), { open(title, all.map { it.text() }, all.indexOf(chosen)) { i -> onChoose(all[i]) } },
+        description = "language ${chosen.key}")
 }
 
 /**
@@ -734,6 +776,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
         add(s(R.string.settings_groups_side), s(R.string.settings_module_layout), look, keywords = s(R.string.settings_groups_side_keywords))
     add(s(R.string.settings_selection_bar), s(R.string.settings_selection_bar), look, keywords = s(R.string.settings_selection_keywords))
     add(s(R.string.settings_start_view), s(R.string.settings_lighttable), look)
+    desktopLookIndex(::add)
 
     val touch = SettingsCategory.TOUCH
     add(s(R.string.settings_long_press), s(R.string.gsec_touch_photo), touch, 0)
@@ -763,6 +806,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     val st = s(R.string.group_styles)
     add(s(R.string.settings_import_styles), st, ed, keywords = "dtstyle dtpreset")
     add(s(R.string.settings_lut_files), st, ed, keywords = "lut 3d")
+    add(s(R.string.x8b_presets), st, ed, keywords = "dtpreset")
 
     val ex = SettingsCategory.EXPORT
     val e = s(R.string.group_export)
@@ -789,6 +833,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
         add(s(R.string.settings_tutorial_setup), tut, ab, keywords = words)
         add(s(R.string.settings_tutorial_lighttable), tut, ab, keywords = words)
         add(s(R.string.settings_tutorial_darkroom), tut, ab, keywords = words)
+        add(s(R.string.x8b_welcome), tut, ab, keywords = words)
     }
     val sto = s(R.string.group_storage)
     add(s(R.string.settings_cache_row), sto, ab); add(s(R.string.settings_copied_row), sto, ab)

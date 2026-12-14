@@ -72,6 +72,6 @@ private fun darkroomTour(vm: AppViewModel, prefs: AppPrefs): Pair<TourContext, B
         l1Layout = DtTheme.l1.layout, groups = l1.groupsPlacement, modulesView = l1.modulesView, simplified = l1.simplified, bar = l1.bar,
         gestures = prefs.gestures, longPress = prefs.longPress,
     )
-    val clear = s.info != null && s.overlay == null && !s.layoutEditor && masks.draw == null && full == null && styles.previewing == null && !tags.open
+    val clear = s.info != null && s.overlay == null && !s.layoutEditor && !s.simpleLayoutEditor && masks.draw == null && full == null && styles.previewing == null && !tags.open
     return ctx to clear
 }

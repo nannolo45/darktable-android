@@ -21,12 +21,14 @@ import kotlin.math.pow
  */
 enum class SimpleGroup(val key: String, val label: String, val short: String, val icon: String, val modules: String) {
     WHITE_BALANCE("wb", "white balance", "WB", "groupWhiteBalance", "white balance · color calibration"),
-    LIGHT("light", "light", "light", "groupTone", "exposure · sigmoid, AgX or filmic rgb · tone equalizer"),
+    LIGHT("light", "light", "light", "groupTone", "exposure · sigmoid, AgX, filmic rgb or spektrafilm · tone equalizer"),
     PRESENCE("presence", "presence", "presence", "groupPresence", "local contrast · haze removal · color balance rgb"),
     MIXER("mixer", "color mixer", "mixer", "groupColor", "color equalizer"),
     GRADING("grading", "color grading", "grading", "groupGrading", "color balance rgb"),
     DETAIL("detail", "detail", "detail", "groupDetail", "sharpen · denoise (profiled)"),
     EFFECTS("effects", "effects", "effects", "groupEffect", "vignetting · grain"),
+    /** owner, 13 Dec 2026: shown only while spektrafilm is on ([SimpleSliders.filmShown]) */
+    FILM("film", "film", "film", "groupFilm", "spektrafilm"),
 }
 
 /**
@@ -74,13 +76,23 @@ class SimpleInput(
     val maskModes: Map<InstanceKey, String> = emptyMap(),
     val colour: MixerColour = MixerColour.RED,
     val range: GradingRange = GradingRange.SHADOWS,
+    /**
+     * Owner, 13 Dec 2026: the mask the sliders work in (Lightroom's masks), null = the whole photo. [modules] then
+     * holds that mask's instances ([SimpleMasks.scoped]): each module's instance labelled with the mask's name, or a
+     * stand-in at its defaults ([SimpleMasks.PHANTOM]) that the first move makes into an instance with the mask.
+     */
+    val scope: String? = null,
 ) {
     /**
      * The module's first instance (the one desktop makes), or null when the pipe has none. The instances simplified
      * mode makes for itself ([SimpleSliders.OWN_INSTANCES]) are left out: they belong to their own sliders.
      */
-    fun first(op: String): ModuleInstance? =
-        modules.filter { it.op == op && it.instanceName !in SimpleSliders.OWN_INSTANCES }.minByOrNull { it.priority }
+    fun first(op: String): ModuleInstance? {
+        val all = modules.filter { it.op == op && it.instanceName !in SimpleSliders.OWN_INSTANCES }.sortedBy { it.priority }
+        // owner, 13 Dec 2026: an instance with a mask (a local adjustment) is left alone: the first one without a mask
+        // is the slider's; only when every instance has a mask is the first one given (and the slider adds its own)
+        return all.firstOrNull { !masked(it) } ?: all.firstOrNull()
+    }
 
     /** The instance of [op] labelled [name] (an instance made by a simplified slider), or null. */
     fun named(op: String, name: String): ModuleInstance? = modules.filter { it.op == op && it.instanceName == name }.minByOrNull { it.priority }
@@ -88,7 +100,8 @@ class SimpleInput(
     /** Any instance of [op], to make a new one after. */
     fun any(op: String): ModuleInstance? = modules.filter { it.op == op }.minByOrNull { it.priority }
 
-    fun masked(m: ModuleInstance): Boolean = maskModes[m.key].let { it != null && it != "off" }
+    /** Whether [m] has a mask. Blending without one ("uniform": an opacity or a blend mode) is not a mask. */
+    fun masked(m: ModuleInstance): Boolean = scope == null && maskModes[m.key].let { it != null && it != "off" && it != "uniform" }
 }
 
 class SimpleSlider(
@@ -106,20 +119,33 @@ class SimpleSlider(
     val unit: String = "",
     val read: (SimpleInput) -> SimpleValue,
     val write: (SimpleInput, Double) -> List<SimpleWrite>,
-)
+    /** what a double tap writes, when it is not [neutral] (white balance: back to as shot) */
+    val reset: ((SimpleInput) -> List<SimpleWrite>)? = null,
+    /** the neutral value inside a mask, when it differs (exposure: 0 EV on top of the whole photo's) */
+    val scopeNeutral: Double? = null,
+) {
+    /** The value a double tap goes back to, for [inp]'s scope. */
+    fun neutralIn(inp: SimpleInput): Double = if (inp.scope != null) scopeNeutral ?: neutral else neutral
+}
 
 object SimpleSliders {
     const val NOTE_MASKED = "has a mask: edit it in full mode"
+    const val NOTE_MASKED_NEW = "the module has a mask, kept as it is: moving adds an instance without one"
     const val NOTE_OFF = "module off: moving switches it on"
     const val NOTE_CUSTOM_SHAPE = "custom (a preset or full mode): moving adds on top"
     const val NOTE_RANGE = "past the slider's range"
     const val NOTE_MISSING = "not available for this photo"
     const val NOTE_TUNED = "other settings changed in full mode"
+    const val NOTE_NOT_IN_MASK = "the whole photo only: not inside a mask"
+    const val NOTE_FILM_GRAIN = "spektrafilm is on: its grain follows the film stock"
 
     /** Labels of the instances simplified mode makes for its own sliders (kept in the XMP as desktop's instance names). */
     const val TEXTURE_INSTANCE = "texture"
     const val COLOR_NOISE_INSTANCE = "color noise"
     val OWN_INSTANCES = setOf(TEXTURE_INSTANCE, COLOR_NOISE_INSTANCE)
+
+    /** Label of the instance a slider adds when every instance of its module has a mask (found by [SimpleInput.first]). */
+    const val UNMASKED_INSTANCE = "simplified"
 
     private fun num(m: ModuleInstance, name: String): Double? = (m.params.paramAt(name) as? JsonPrimitive)?.doubleOrNull
 
@@ -156,11 +182,12 @@ object SimpleSliders {
         digits: Int = 0, unit: String = "", amount: Boolean = false,
         tuned: ((ModuleInstance) -> Boolean)? = null,
         extra: ((ModuleInstance, Double) -> Map<String, JsonPrimitive>)? = null,
+        scopeNeutral: Double? = null,
     ): (Int) -> SimpleSlider = { id ->
-        SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit,
+        SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit, scopeNeutral = scopeNeutral,
             read = read@{ inp ->
                 val m = inp.first(op) ?: return@read locked(NOTE_MISSING)
-                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                if (inp.masked(m)) return@read SimpleValue(neutral, SimpleState.OFF, NOTE_MASKED_NEW)
                 if (amount && !m.enabled) return@read SimpleValue(neutral)
                 val f = num(m, path) ?: return@read locked(NOTE_MISSING)
                 val v = toSlider(f)
@@ -173,7 +200,13 @@ object SimpleSliders {
             },
             write = write@{ inp, value ->
                 val m = inp.first(op) ?: return@write emptyList()
-                if (inp.masked(m)) return@write emptyList()
+                if (inp.masked(m)) {
+                    // every instance has a mask: they stay as they are, and the slider gets an instance of its own
+                    val f = fromSlider(value).coerceIn(hard)
+                    val off = amount && abs(value - neutral) < 1e-9
+                    return@write listOf(SimpleWrite.Instance(op, m.priority, UNMASKED_INSTANCE,
+                        mapOf(path to p(f)) + (extra?.invoke(m, f) ?: emptyMap()), on = !off))
+                }
                 if (amount && abs(value - neutral) < 1e-9) {
                     return@write if (m.enabled) listOf(SimpleWrite.Enable(op, m.priority, false)) else emptyList()
                 }
@@ -187,7 +220,8 @@ object SimpleSliders {
         key: String, group: SimpleGroup, label: String, softMin: Double, softMax: Double, neutral: Double,
         digits: Int = 0, unit: String = "",
         read: (SimpleInput) -> SimpleValue, write: (SimpleInput, Double) -> List<SimpleWrite>,
-    ): (Int) -> SimpleSlider = { id -> SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit, read, write) }
+        reset: ((SimpleInput) -> List<SimpleWrite>)? = null,
+    ): (Int) -> SimpleSlider = { id -> SimpleSlider(id, key, group, label, softMin, softMax, neutral, digits, unit, read, write, reset) }
 
     /**
      * A slider with an instance of its own, labelled [name]: local contrast as texture, denoise as colour noise. It
@@ -201,6 +235,7 @@ object SimpleSliders {
     ): (Int) -> SimpleSlider = { id ->
         SimpleSlider(id, key, group, label, softMin, softMax, neutral,
             read = read@{ inp ->
+                if (inp.scope != null) return@read locked(NOTE_NOT_IN_MASK)
                 val m = inp.named(op, name) ?: return@read if (inp.any(op) == null) locked(NOTE_MISSING) else SimpleValue(neutral)
                 if (inp.masked(m)) return@read locked(NOTE_MASKED)
                 if (!m.enabled) return@read SimpleValue(neutral)
@@ -208,6 +243,7 @@ object SimpleSliders {
                 rangeChecked(toSlider(f), softMin, softMax)
             },
             write = write@{ inp, value ->
+                if (inp.scope != null) return@write emptyList()
                 val off = abs(value - neutral) < 1e-9
                 val values = mapOf(path to p(fromSlider(value).coerceIn(hard)))
                 val m = inp.named(op, name)
@@ -235,12 +271,21 @@ object SimpleSliders {
         Mapper("filmicrgb", "contrast", 1.0, 0.0..5.0),
     )
 
+    /**
+     * Owner, 13 Dec 2026: spektrafilm (the film simulation, last in the pipe) makes the picture's tone when it is on, so
+     * contrast is its print contrast then (0.5 to 2, default 1), whatever else is on.
+     */
+    private val SPEKTRAFILM = Mapper("spektrafilm", "print_contrast", 1.0, 0.5..2.0)
+
+    private fun spektrafilmOn(inp: SimpleInput) = inp.first(SPEKTRAFILM.op)?.takeIf { it.enabled }
+
     private fun mapperOn(inp: SimpleInput): Pair<Mapper, ModuleInstance>? {
+        spektrafilmOn(inp)?.let { return SPEKTRAFILM to it }
         val on = MAPPERS.mapNotNull { mp -> inp.first(mp.op)?.takeIf { it.enabled }?.let { mp to it } }
         return on.singleOrNull()
     }
 
-    private fun mappersOn(inp: SimpleInput) = MAPPERS.count { mp -> inp.first(mp.op)?.enabled == true }
+    private fun mappersOn(inp: SimpleInput) = if (spektrafilmOn(inp) != null) 1 else MAPPERS.count { mp -> inp.first(mp.op)?.enabled == true }
 
     private val contrast = custom("contrast", SimpleGroup.LIGHT, "contrast", -100.0, 100.0, 0.0,
         read = read@{ inp ->
@@ -407,6 +452,18 @@ object SimpleSliders {
     private fun wbWrite(tm: ModuleInstance, t: Double, tint: Double): List<SimpleWrite> =
         listOf(SimpleWrite.Action(tm.op, tm.priority, "set_wb", JsonObject(mapOf("temperature" to p(t), "tint" to p(tint)))))
 
+    /**
+     * White balance's double tap (owner, 13 Dec 2026): back to as shot, the photo's own white balance, not a fixed
+     * temperature: colour calibration's illuminant "as shot in camera", or the white balance module's "as shot".
+     */
+    private fun wbReset(inp: SimpleInput): List<SimpleWrite> {
+        val cm = catActive(inp)
+        if (cm != null) return listOf(SimpleWrite.Params(cm.op, cm.priority, mapOf("illuminant" to JsonPrimitive("DT_ILLUMINANT_CAMERA"))))
+        val tm = inp.first("temperature") ?: return emptyList()
+        if (inp.masked(tm)) return emptyList()
+        return listOf(SimpleWrite.Action(tm.op, tm.priority, "apply_preset", JsonObject(mapOf("name" to JsonPrimitive("as shot")))))
+    }
+
     private val temperature = custom("temperature", SimpleGroup.WHITE_BALANCE, "temperature", 2000.0, 12000.0, 5000.0, unit = " K",
         read = read@{ inp ->
             val cm = catActive(inp)
@@ -425,7 +482,7 @@ object SimpleSliders {
             }
             val (tm, v) = wbValues(inp) ?: return@write emptyList()
             wbWrite(tm, value, v.second)
-        })
+        }, reset = ::wbReset)
 
     private val tint = custom("tint", SimpleGroup.WHITE_BALANCE, "tint", -100.0, 100.0, 0.0,
         read = read@{ inp ->
@@ -446,7 +503,7 @@ object SimpleSliders {
             }
             val (tm, v) = wbValues(inp) ?: return@write emptyList()
             wbWrite(tm, v.first, sliderToTint(value))
-        })
+        }, reset = ::wbReset)
 
     // ------------------------------------------------------------------ colour mixer (colour equalizer)
 
@@ -522,13 +579,56 @@ object SimpleSliders {
 
     fun grainScale(size: Double): Double = GRAIN_MIN * (GRAIN_MAX / GRAIN_MIN).pow(size / 100.0)
 
+    // ------------------------------------------------------------------ film: spektrafilm's own controls
+
+    /**
+     * Owner, 13 Dec 2026: a spektrafilm effect with its own switch ([onPath]) and strength ([amountPath], darktable's
+     * default 1): 0 switches the effect off, 50 is the default strength, 100 twice it.
+     */
+    private fun filmAmount(key: String, label: String, onPath: String, amountPath: String): (Int) -> SimpleSlider =
+        custom(key, SimpleGroup.FILM, label, 0.0, 100.0, 50.0,
+            read = read@{ inp ->
+                val m = inp.first(SPEKTRAFILM.op) ?: return@read locked(NOTE_MISSING)
+                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                val on = word(m, onPath)?.let { it == "true" || it == "1" } ?: true
+                val v = if (!on) 0.0 else 50.0 * (num(m, amountPath) ?: 1.0)
+                if (!m.enabled) SimpleValue(v, SimpleState.OFF, NOTE_OFF) else rangeChecked(v, 0.0, 100.0)
+            },
+            write = write@{ inp, value ->
+                val m = inp.first(SPEKTRAFILM.op) ?: return@write emptyList()
+                if (inp.masked(m)) return@write emptyList()
+                val values = if (value < 1e-9) mapOf(onPath to JsonPrimitive(false))
+                else mapOf(onPath to JsonPrimitive(true), amountPath to p((value / 50.0).coerceIn(0.0, 8.0)))
+                listOf(SimpleWrite.Params(m.op, m.priority, values))
+            })
+
+    private val filmGrain = filmAmount("film_grain", "film grain", "grain_on", "grain_amount")
+
+    /** Whether the film group is shown: spektrafilm is on. */
+    fun filmShown(inp: SimpleInput): Boolean = spektrafilmOn(inp) != null
+
+    /**
+     * Owner, 13 Dec 2026: while spektrafilm is on, the effects group's grain is spektrafilm's film grain (two grains
+     * would stack) and grain size is locked (spektrafilm's grain follows the film).
+     */
+    private fun onFilm(base: (Int) -> SimpleSlider, film: ((Int) -> SimpleSlider)?): (Int) -> SimpleSlider = { id ->
+        val b = base(id)
+        val f = film?.invoke(id)
+        SimpleSlider(id, b.key, b.group, b.label, b.softMin, b.softMax, b.neutral, b.digits, b.unit,
+            read = { inp -> if (spektrafilmOn(inp) == null) b.read(inp) else f?.read(inp) ?: locked(NOTE_FILM_GRAIN) },
+            write = { inp, v -> if (spektrafilmOn(inp) == null) b.write(inp, v) else f?.write(inp, v) ?: emptyList() },
+            reset = b.reset, scopeNeutral = b.scopeNeutral)
+    }
+
     // ------------------------------------------------------------------ the sliders, group by group
 
     private val builders: List<(Int) -> SimpleSlider> = listOf(
         temperature,
         tint,
-        field("exposure", SimpleGroup.LIGHT, "exposure", "exposure", "exposure", -5.0, 5.0, 0.0, -18.0..18.0,
-            { it }, { it }, digits = 2, unit = " EV"),
+        // neutral = darktable's default for a raw in the scene-referred workflow (exposure.c reload_defaults: +0.7 EV),
+        // so a double tap returns to the photo's default as the full module's slider does
+        field("exposure", SimpleGroup.LIGHT, "exposure", "exposure", "exposure", -5.0, 5.0, 0.7, -18.0..18.0,
+            { it }, { it }, digits = 2, unit = " EV", scopeNeutral = 0.0),
         contrast,
         tone("highlights", "highlights", 3),
         tone("shadows", "shadows", 1),
@@ -574,22 +674,38 @@ object SimpleSliders {
             { it / 1.6 }, { it * 1.6 }),
         field("vignette_feather", SimpleGroup.EFFECTS, "feather", "vignette", "falloff_scale", 0.0, 100.0, 50.0, 0.0..200.0,
             { it }, { it }),
-        field("grain", SimpleGroup.EFFECTS, "grain", "grain", "strength", 0.0, 100.0, 0.0, 0.0..100.0,
-            { it }, { it }, amount = true),
-        field("grain_size", SimpleGroup.EFFECTS, "grain size", "grain", "scale", 0.0, 100.0, grainSize(1600.0 / GRAIN_SCALE_FACTOR),
-            GRAIN_MIN..GRAIN_MAX, { grainSize(it) }, { grainScale(it) }),
+        onFilm(field("grain", SimpleGroup.EFFECTS, "grain", "grain", "strength", 0.0, 100.0, 0.0, 0.0..100.0,
+            { it }, { it }, amount = true), filmGrain),
+        onFilm(field("grain_size", SimpleGroup.EFFECTS, "grain size", "grain", "scale", 0.0, 100.0, grainSize(1600.0 / GRAIN_SCALE_FACTOR),
+            GRAIN_MIN..GRAIN_MAX, { grainSize(it) }, { grainScale(it) }), null),
+        // film (owner, 13 Dec 2026): spektrafilm's print exposure, halation and grain; the film stock is a list
+        // above them (SimplePanel), spektrafilm's own computed list
+        field("film_print_exposure", SimpleGroup.FILM, "print exposure", "spektrafilm", "print_exposure_ev", -3.0, 3.0, 0.0, -3.0..3.0,
+            { it }, { it }, digits = 2, unit = " EV"),
+        filmAmount("film_halation", "halation", "halation_on", "halation_amount"),
+        filmGrain,
     )
 
-    val all: List<SimpleSlider> = builders.mapIndexed { i, b -> b(i) }
+    val all: List<SimpleSlider> = builders.mapIndexed { i, b -> inMask(b(i)) }
+
+    /** Inside a mask, a slider whose module is not offered there says so (the module is there for the whole photo). */
+    private fun inMask(sl: SimpleSlider): SimpleSlider = SimpleSlider(sl.id, sl.key, sl.group, sl.label, sl.softMin, sl.softMax, sl.neutral,
+        sl.digits, sl.unit, read = { inp ->
+            val v = sl.read(inp)
+            if (inp.scope != null && v.state == SimpleState.LOCKED && v.note == NOTE_MISSING) v.copy(note = NOTE_NOT_IN_MASK) else v
+        }, write = sl.write, reset = sl.reset, scopeNeutral = sl.scopeNeutral)
 
     fun of(group: SimpleGroup): List<SimpleSlider> = all.filter { it.group == group }
 
     fun byKey(key: String): SimpleSlider = all.first { it.key == key }
 
     /** Whether any slider of [group] is away from its neutral value (the group's edit dot; temperature has no neutral value). */
-    fun edited(group: SimpleGroup, inp: SimpleInput): Boolean = of(group).filter { it.key != "temperature" }.any { sl ->
+    fun edited(group: SimpleGroup, inp: SimpleInput): Boolean = edited(of(group), inp)
+
+    /** Whether any of [sliders] is away from its neutral value (a simplified layout group's edit dot). */
+    fun edited(sliders: List<SimpleSlider>, inp: SimpleInput): Boolean = sliders.filter { it.key != "temperature" }.any { sl ->
         val v = sl.read(inp)
-        v.state != SimpleState.LOCKED && v.state != SimpleState.OFF && abs(v.value - sl.neutral) > 0.5 * 10.0.pow(-sl.digits)
+        v.state != SimpleState.LOCKED && v.state != SimpleState.OFF && abs(v.value - sl.neutralIn(inp)) > 0.5 * 10.0.pow(-sl.digits)
     }
 }
 

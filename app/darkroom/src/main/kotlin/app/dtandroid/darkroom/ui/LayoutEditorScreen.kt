@@ -89,7 +89,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
             ) {
                 Column(Modifier.widthIn(max = DtTheme.sizes.formMaxWidth).fillMaxWidth().padding(horizontal = sp.page, vertical = sp.s2)) {
                     // ---- preset
-                    Heading("preset")
+                    LayHeading("preset")
                     ListControl("layout", s.name, enabled = true) { ed.ask(Dialog.ChooseLayout) }
                     Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                         DtTextButton("remove", { ed.ask(Dialog.ConfirmDelete) }, Modifier.weight(1f), enabled = !ro)
@@ -101,22 +101,22 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                         DtTextButton(stringResource(R.string.lay_import), { files.pickImport() }, Modifier.weight(1f))
                         DtTextButton(stringResource(R.string.lay_export), { scope.launch { val (n, b) = ed.export(); files.export(n, b) } }, Modifier.weight(1f), enabled = !ro)
                     }
-                    if (ro) Note(stringResource(R.string.lay_builtin_note))
-                    s.message?.let { Note(it) }
+                    if (ro) LayNote(stringResource(R.string.lay_builtin_note))
+                    s.message?.let { LayNote(it) }
 
                     // ---- options
                     ToggleControl(Dt10n.tr("show search line"), s.layout.showSearch, !ro) { ed.setShowSearch(!s.layout.showSearch) }
                     ToggleControl(Dt10n.tr("show quick access panel"), s.layout.quickAccessShown, !ro) { ed.setQuickAccessShown(!s.layout.quickAccessShown) }
                     ToggleControl(stringResource(R.string.lay_show_all_hist), s.layout.fullActive, !ro) { ed.setFullActive(!s.layout.fullActive) }
                     ListControl("workflow", s.workflow, enabled = true) { ed.ask(Dialog.Workflow) }
-                    Note(stringResource(R.string.lay_workflow_note))
+                    LayNote(stringResource(R.string.lay_workflow_note))
 
                     // ---- quick access
                     if (s.layout.quickAccessShown || s.layout.quickAccess.isNotEmpty()) {
-                        HeadingWithButton(Dt10n.tr("quick access"), if (ro) null else (stringResource(R.string.lay_add_widget) to { ed.ask(Dialog.AddWidget) }))
-                        if (!s.layout.quickAccessShown) Note(stringResource(R.string.lay_qa_hidden))
+                        LayHeadingWithButton(Dt10n.tr("quick access"), if (ro) null else (stringResource(R.string.lay_add_widget) to { ed.ask(Dialog.AddWidget) }))
+                        if (!s.layout.quickAccessShown) LayNote(stringResource(R.string.lay_qa_hidden))
                         for (e in ed.quickEntries(s.layout)) {
-                            EntryRow(
+                            LayEntryRow(
                                 "${e.module?.name ?: e.op} · ${e.label}",
                                 if (e.mapped) null else stringResource(R.string.lay_not_available, e.reason ?: ""),
                                 if (ro) null else ({ ed.removeWidget(e.id) }), "remove this widget",
@@ -125,7 +125,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                     }
 
                     // ---- groups
-                    HeadingWithButton(Dt10n.tr("module groups"), if (ro) null else (stringResource(R.string.lay_add_group) to { ed.addGroup() }))
+                    LayHeadingWithButton(Dt10n.tr("module groups"), if (ro) null else (stringResource(R.string.lay_add_group) to { ed.addGroup() }))
                     s.layout.groups.forEachIndexed { i, g ->
                         Column(Modifier.fillMaxWidth().padding(top = sp.s2).background(c.panel)) {
                             Row(Modifier.fillMaxWidth().background(c.header), verticalAlignment = Alignment.CenterVertically) {
@@ -144,7 +144,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                             }
                             Column(Modifier.fillMaxWidth().padding(horizontal = sp.s2)) {
                                 for ((op, name) in ed.groupModules(i)) {
-                                    EntryRow(name ?: op, if (name == null) stringResource(R.string.lay_not_module) else null,
+                                    LayEntryRow(name ?: op, if (name == null) stringResource(R.string.lay_not_module) else null,
                                         if (ro) null else ({ ed.removeModule(i, op) }), "remove this module")
                                 }
                                 if (!ro) Box(
@@ -171,7 +171,7 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
 }
 
 @Composable
-private fun Heading(text: String) {
+internal fun LayHeading(text: String) {
     Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s4, bottom = DtTheme.space.s1)) {
         DtText(text, DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(bottom = DtTheme.space.hair))
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(DtTheme.colors.textDisabled))
@@ -179,18 +179,18 @@ private fun Heading(text: String) {
 }
 
 @Composable
-private fun HeadingWithButton(text: String, button: Pair<String, () -> Unit>?) {
+internal fun LayHeadingWithButton(text: String, button: Pair<String, () -> Unit>?) {
     Row(Modifier.fillMaxWidth().padding(top = DtTheme.space.s3), verticalAlignment = Alignment.Bottom) {
-        Box(Modifier.weight(1f)) { Heading(text) }
+        Box(Modifier.weight(1f)) { LayHeading(text) }
         if (button != null) DtIconButton(DtIcon.Add, button.first, DtTheme.colors.text, button.second)
     }
 }
 
 @Composable
-private fun Note(text: String) = DtNote(text, maxLines = 6) // brief P8k: the shared help note
+internal fun LayNote(text: String) = DtNote(text, maxLines = 6) // brief P8k: the shared help note
 
 @Composable
-private fun EntryRow(label: String, note: String?, onRemove: (() -> Unit)?, removeLabel: String) {
+internal fun LayEntryRow(label: String, note: String?, onRemove: (() -> Unit)?, removeLabel: String) {
     val c = DtTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.touch), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(vertical = DtTheme.space.s1)) {
@@ -248,32 +248,32 @@ private fun BoxScope.EditorDialogs(controller: DarkroomController, ed: LayoutEdi
         }
         is Dialog.AddModule -> {
             val all = ed.moduleCandidates(d.index)
-            PickerSheet(
+            LayPickerSheet(
                 stringResource(R.string.lay_add_module_to, s.layout.groups.getOrNull(d.index)?.name ?: "group"), close,
-                recommended = all.filter { it.recommended }.map { PickerItem(it.op, it.name, false) },
-                all = all.map { PickerItem(it.op, it.name, false) },
+                recommended = all.filter { it.recommended }.map { LayPickerItem(it.op, it.name, false) },
+                all = all.map { LayPickerItem(it.op, it.name, false) },
             ) { ed.addModule(d.index, it); ed.ask(null) }
         }
         Dialog.AddWidget -> {
             val present = s.layout.quickAccess.toSet()
             val all = ed.widgetCandidates()
-            PickerSheet(
+            LayPickerSheet(
                 stringResource(R.string.lay_qa_widgets), close,
-                recommended = all.filter { it.recommended }.map { PickerItem(it.id, it.label, it.id in present) },
-                all = all.map { PickerItem(it.id, it.label, it.id in present) },
+                recommended = all.filter { it.recommended }.map { LayPickerItem(it.id, it.label, it.id in present) },
+                all = all.map { LayPickerItem(it.id, it.label, it.id in present) },
             ) { id -> if (id in present) ed.removeWidget(id) else ed.addWidget(id) }
         }
     }
 }
 
-private data class PickerItem(val id: String, val label: String, val selected: Boolean)
+internal data class LayPickerItem(val id: String, val label: String, val selected: Boolean)
 
 /**
  * A long list to pick from, with a search field: desktop's popup menus ("add module",
  * "add widget") with their "recommended" part first and "all available modules" after.
  */
 @Composable
-private fun BoxScope.PickerSheet(title: String, onClose: () -> Unit, recommended: List<PickerItem>, all: List<PickerItem>, onPick: (String) -> Unit) {
+internal fun BoxScope.LayPickerSheet(title: String, onClose: () -> Unit, recommended: List<LayPickerItem>, all: List<LayPickerItem>, onPick: (String) -> Unit) {
     val c = DtTheme.colors
     var query by remember { mutableStateOf("") }
     Sheet(title, onClose, DtTheme.sizes.formMaxWidth, scroll = false) {
@@ -295,12 +295,12 @@ private fun BoxScope.PickerSheet(title: String, onClose: () -> Unit, recommended
         val rest = all.filter { q.isEmpty() || it.label.lowercase().contains(q) }
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = DtTheme.sizes.sheetMaxHeight)) {
             if (rec.isNotEmpty()) {
-                item { Heading("recommended") }
+                item { LayHeading("recommended") }
                 items(rec, key = { "r/" + it.id }) { SheetItem(it.label, enabled = true, selected = it.selected) { onPick(it.id) } }
-                item { Heading(stringResource(R.string.lay_all_modules)) }
+                item { LayHeading(stringResource(R.string.lay_all_modules)) }
             }
             items(rest, key = { "a/" + it.id }) { SheetItem(it.label, enabled = true, selected = it.selected) { onPick(it.id) } }
-            if (rest.isEmpty()) item { Note(stringResource(R.string.lay_nothing, query)) }
+            if (rest.isEmpty()) item { LayNote(stringResource(R.string.lay_nothing, query)) }
         }
     }
 }

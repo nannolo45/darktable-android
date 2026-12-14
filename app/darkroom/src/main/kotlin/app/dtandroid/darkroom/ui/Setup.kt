@@ -227,7 +227,7 @@ fun SetupScreen(ui: SetupUi, a: SetupActions, modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)
                     .padding(bottom = DtTheme.space.s3)) {
                     when (ui.step) {
-                        SetupStep.WELCOME -> WelcomeStep(ui, a)
+                        SetupStep.WELCOME -> WelcomeStep(ui, a) { list = it }
                         SetupStep.PHOTOS -> PhotosStep(ui, a)
                         SetupStep.STORAGE -> StorageStep(ui, a) { list = it }
                         SetupStep.THEME -> ThemeStep(ui, a)
@@ -263,12 +263,12 @@ fun SetupScreen(ui: SetupUi, a: SetupActions, modifier: Modifier = Modifier) {
 
 /** 2.1: what the app is, and the language. */
 @Composable
-private fun WelcomeStep(ui: SetupUi, a: SetupActions) {
+private fun WelcomeStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Unit) {
     Title(stringResource(R.string.firstrun_t0))
     Text(stringResource(R.string.firstrun_t0_a))
     Text(stringResource(R.string.firstrun_t0_b))
     DtSection(stringResource(R.string.settings_language)) {
-        DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
+        LanguageChooser(ui.prefs.language, a.onLanguage) { title, entries, now, pick -> choose(SetupList(title, entries, now, pick)) }
     }
 }
 
@@ -340,9 +340,12 @@ private fun ThemeStep(ui: SetupUi, a: SetupActions) {
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     Title(stringResource(R.string.firstrun_t2))
     DtSection(stringResource(R.string.settings_look), stringResource(R.string.setup_theme_note)) {
-        DtSectionBody { SkinChooser(ui.prefs.skin, { a.skin(it) }, variant = ui.prefs.theme.variant(systemDark)) }
+        DtSectionBody { SkinChooser(ui.prefs.skin, { a.skin(it) }, variant = ui.prefs.theme.variant(systemDark), desktopTheme = ui.prefs.desktopTheme) }
     }
-    DtSection(stringResource(R.string.settings_theme)) {
+    // owner, 13 Dec 2026: "original darktable" lists desktop's themes as its variants
+    if (ui.prefs.skin.desktopThemes) DtSection(stringResource(R.string.settings_theme)) {
+        DtSectionBody { DesktopThemeChooser(ui.prefs.desktopTheme) { t -> a.onPrefs { it.copy(desktopTheme = t) } } }
+    } else DtSection(stringResource(R.string.settings_theme)) {
         DtSectionBody { ThemeChooser(ui.prefs.theme) { a.theme(it) } }
     }
 }
@@ -490,7 +493,7 @@ private fun ReadyStep(ui: SetupUi, a: SetupActions) {
             createXmpText(p.desktop.createXmp) + " · " + stringResource(if (p.writeXmpNextToPhoto) R.string.setup_edits_next else R.string.setup_edits_inside),
             SetupStep.STORAGE, ui, a)
         Summary("exports", stringResource(R.string.setup_exports), exportFolderText(ui.export), SetupStep.STORAGE, ui, a)
-        Summary("theme", stringResource(R.string.settings_look), "${p.skin.text()} · ${p.theme.text()}", SetupStep.THEME, ui, a)
+        Summary("theme", stringResource(R.string.settings_look), "${p.skin.text()} · ${if (p.skin.desktopThemes) p.desktopTheme.label else p.theme.text()}", SetupStep.THEME, ui, a)
         val layout = if (DtTheme.l1.layout) stringResource(R.string.setup_modules_as) + " " + stringResource(when (ui.l1.modulesView) {
             L1ModulesView.LIST -> R.string.setup_view_list; L1ModulesView.GRID -> R.string.setup_view_grid; L1ModulesView.RAIL -> R.string.setup_view_rail
         }) else stringResource(if (ui.l1.groupsPlacement == GroupsPlacement.TABS) R.string.setup_groups_tabs else R.string.setup_groups_strip)

@@ -25,7 +25,7 @@ import app.dtandroid.engine.api.EngineStartOptions
 object ProcessingResources {
     /** The user's setting (Settings › processing › "processing memory"). */
     enum class Choice(val key: String, val label: String) {
-        NORMAL("normal", "normal"), MORE("more", "more"), LESS("less", "less");
+        NORMAL("normal", "default"), MORE("more", "large"), LESS("less", "small");
 
         companion object { fun fromKey(k: String?) = entries.firstOrNull { it.key == k } ?: NORMAL }
     }

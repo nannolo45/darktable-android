@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
@@ -105,6 +106,46 @@ class SimpleSlidersTest {
         assertTrue(c.write(SimpleInput(listOf(sig, agx)), 10.0).isEmpty())
     }
 
+    @Test fun contrastIsSpektrafilmsPrintContrastWhenItIsOn() {
+        val sf = module("spektrafilm", true, "print_contrast" to 1.0)
+        val sg = module("sigmoid", true, "middle_grey_contrast" to 1.5)
+        val ct = SimpleSliders.byKey("contrast")
+        val inp = SimpleInput(listOf(sg, sf))
+        near(0.0, ct.read(inp).value)
+        assertEquals(SimpleState.EXACT, ct.read(inp).state)
+        val w = ct.write(inp, 100.0).single() as SimpleWrite.Params
+        assertEquals("spektrafilm", w.op)
+        near(2.0, (w.values["print_contrast"] as JsonPrimitive).doubleOrNull!!)
+        // spektrafilm off: sigmoid again
+        assertEquals("sigmoid", (ct.write(SimpleInput(listOf(sg, sf.copy(enabled = false))), 50.0).single() as SimpleWrite.Params).op)
+    }
+
+    @Test fun filmGroupShowsWhileSpektrafilmIsOnAndDrivesItsControls() {
+        val sf = module("spektrafilm", true, "print_exposure_ev" to 0.5, "halation_on" to true, "halation_amount" to 1.0,
+            "grain_on" to true, "grain_amount" to 2.0)
+        val gr = module("grain", false, "strength" to 0.0, "scale" to 7.5)
+        val on = SimpleInput(listOf(sf, gr))
+        val off = SimpleInput(listOf(sf.copy(enabled = false), gr))
+        val layout = app.dtandroid.darkroom.simple.SimpleLayouts.builtin
+        val film = layout.groups.indexOfFirst { it.name == "film" }
+        assertTrue(film in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, on))
+        assertTrue(film !in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, off))
+        near(0.5, SimpleSliders.byKey("film_print_exposure").read(on).value)
+        near(50.0, SimpleSliders.byKey("film_halation").read(on).value)
+        near(100.0, SimpleSliders.byKey("film_grain").read(on).value)
+        // 0 switches halation off; 25 is half darktable's strength
+        assertEquals(JsonPrimitive(false), (SimpleSliders.byKey("film_halation").write(on, 0.0).single() as SimpleWrite.Params).values["halation_on"])
+        val h = SimpleSliders.byKey("film_halation").write(on, 25.0).single() as SimpleWrite.Params
+        near(0.5, (h.values["halation_amount"] as JsonPrimitive).doubleOrNull!!)
+        // the effects group's grain is spektrafilm's grain while it is on, grain size is locked
+        val g = SimpleSliders.byKey("grain")
+        near(100.0, g.read(on).value)
+        assertEquals("spektrafilm", (g.write(on, 40.0).single() as SimpleWrite.Params).op)
+        assertEquals(SimpleState.LOCKED, SimpleSliders.byKey("grain_size").read(on).state)
+        // spektrafilm off: the grain module again
+        assertEquals("grain", (g.write(off, 40.0).single() as SimpleWrite.Params).op)
+    }
+
     @Test fun amountModulesReadZeroWhenOffAndSwitchOffAtZero() {
         val cl = SimpleSliders.byKey("clarity")
         val off = module("bilat", false, "detail" to 0.25)
@@ -116,13 +157,43 @@ class SimpleSlidersTest {
         near(0.4, (w.values["detail"] as JsonPrimitive).doubleOrNull!!)
     }
 
-    @Test fun aMaskedInstanceIsLockedAndNeverWritten() {
+    @Test fun aMaskedInstanceIsLeftAloneAndTheSliderAddsItsOwn() {
         val cb = module("colorbalancergb", true, "vibrance" to 0.2)
-        val inp = SimpleInput(listOf(cb), maskModes = mapOf(InstanceKey("colorbalancergb", 0) to "drawn"))
+        val key = InstanceKey("colorbalancergb", 0)
+        val inp = SimpleInput(listOf(cb), maskModes = mapOf(key to "drawn"))
         val vib = SimpleSliders.byKey("vibrance")
-        assertEquals(SimpleState.LOCKED, vib.read(inp).state)
-        assertTrue(vib.write(inp, 50.0).isEmpty())
-        near(20.0, vib.read(SimpleInput(listOf(cb), maskModes = mapOf(InstanceKey("colorbalancergb", 0) to "off"))).value)
+        assertEquals(SimpleState.OFF, vib.read(inp).state)
+        val w = vib.write(inp, 50.0).single() as SimpleWrite.Instance
+        assertEquals(SimpleSliders.UNMASKED_INSTANCE, w.name)
+        near(0.5, (w.values["vibrance"] as JsonPrimitive).doubleOrNull!!)
+        // blending without a mask (opacity, blend mode) is not a mask
+        near(20.0, vib.read(SimpleInput(listOf(cb), maskModes = mapOf(key to "uniform"))).value)
+        assertTrue(vib.write(SimpleInput(listOf(cb), maskModes = mapOf(key to "uniform")), 50.0).single() is SimpleWrite.Params)
+        // an unmasked later instance is the slider's; the masked first one is never written
+        val cb1 = module("colorbalancergb", true, "vibrance" to -0.1, priority = 1)
+        val two = SimpleInput(listOf(cb, cb1), maskModes = mapOf(key to "drawn"))
+        near(-10.0, vib.read(two).value)
+        assertEquals(1, (vib.write(two, 30.0).single() as SimpleWrite.Params).priority)
+    }
+
+    @Test fun exposureWithAMaskAddsAnInstanceAsOneUndoStep() = runBlocking<Unit> {
+        val c = controller()
+        val ex = SimpleSliders.byKey("exposure")
+        val first = c.state.value.modules.first { it.op == "exposure" }
+        c.engineRead { e -> e.blendSet("exposure", first.priority, mapOf("masks" to JsonPrimitive("drawn"))) }
+        c.simpleSet(SimpleSliders.byKey("vibrance"), 10.0) // any change reads the modules and their masks again
+        assertEquals("drawn", c.state.value.maskModes[first.key])
+        assertEquals(SimpleState.OFF, ex.read(c.simpleInput(c.state.value)).state)
+        c.simpleSet(ex, 1.0)
+        val made = c.state.value.modules.filter { it.op == "exposure" && it.instanceName == SimpleSliders.UNMASKED_INSTANCE }
+        assertEquals(1, made.size)
+        near(1.0, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
+        assertEquals(first.params, c.state.value.modules.first { it.key == first.key }.params)
+        // a second move writes the same instance
+        c.simpleSet(ex, 0.5)
+        assertEquals(1, c.state.value.modules.count { it.op == "exposure" && it.instanceName == SimpleSliders.UNMASKED_INSTANCE })
+        c.undo(); c.undo()
+        assertEquals(0, c.state.value.modules.count { it.op == "exposure" && it.instanceName == SimpleSliders.UNMASKED_INSTANCE })
     }
 
     @Test fun mixerSlidersRoundTripOnTheChosenColour() {
@@ -169,6 +240,11 @@ class SimpleSlidersTest {
         assertEquals("set_wb", w.action)
         near(2.0.pow(-0.5), (w.args["tint"] as JsonPrimitive).doubleOrNull!!)
         near(5200.0, (w.args["temperature"] as JsonPrimitive).doubleOrNull!!)
+        // a double tap goes back to as shot, not to a fixed temperature
+        val r = SimpleSliders.byKey("temperature").reset!!(inp).single() as SimpleWrite.Action
+        assertEquals("apply_preset", r.action)
+        assertEquals("as shot", (r.args["name"] as JsonPrimitive).content)
+        assertEquals(r, SimpleSliders.byKey("tint").reset!!(inp).single())
     }
 
     @Test fun colorCalibrationIlluminantRoundTrip() {
@@ -186,6 +262,9 @@ class SimpleSlidersTest {
         near(30.0, tint.read(SimpleInput(listOf(tinted))).value, 0.5)
         near(4500.0, temp.read(SimpleInput(listOf(tinted))).value, 5.0)
         assertTrue(t0.isFinite())
+        // double tap: colour calibration's illuminant back to "as shot in camera"
+        val r = temp.reset!!(SimpleInput(listOf(tinted))).single() as SimpleWrite.Params
+        assertEquals("DT_ILLUMINANT_CAMERA", (r.values["illuminant"] as JsonPrimitive).content)
     }
 
     @Test fun grainSizeScaleRoundTrip() {
@@ -219,6 +298,89 @@ class SimpleSlidersTest {
         c.undo()
         near(0.0, hl.read(c.simpleInput(c.state.value)).value, 1e-4)
         near(1.25, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
+    }
+
+    @Test fun filmStockAndPrintExposureWriteSpektrafilm() = runBlocking<Unit> {
+        val c = controller()
+        assertTrue(!SimpleSliders.filmShown(c.simpleInput(c.state.value)))
+        c.simpleSet(SimpleSliders.byKey("film_print_exposure"), 1.0)
+        val inp = c.simpleInput(c.state.value)
+        assertTrue(SimpleSliders.filmShown(inp))
+        near(1.0, SimpleSliders.byKey("film_print_exposure").read(inp).value, 1e-6)
+        // the film stock list simplified mode shows is spektrafilm's own computed list
+        val m = inp.first("spektrafilm")!!
+        val film = c.schema.modules["spektrafilm"]!!.computed.values.filterIsInstance<app.dtandroid.schema.SpektrafilmStocks.Film>().single()
+        val entries = film.entries(m.params)
+        val pick = entries.indexOfLast { it.enabled && !it.section }
+        c.chooseComputed(m.key, film.controlId, pick)
+        val m2 = c.simpleInput(c.state.value).first("spektrafilm")!!
+        assertEquals(pick, film.current(m2.params))
+    }
+
+    @Test fun maskNamesAreLabelledInstancesWithAMask() {
+        val a = module("exposure", true, "exposure" to 0.0, priority = 1).copy(instanceName = "mask 1")
+        val b = module("colorbalancergb", true, "vibrance" to 0.3, priority = 1).copy(instanceName = "mask 1")
+        val t = module("bilat", true, "detail" to 0.2, priority = 1).copy(instanceName = SimpleSliders.TEXTURE_INSTANCE)
+        val plain = module("exposure", true, "exposure" to 0.7)
+        val modes = mapOf(a.key to "drawn", b.key to "drawn", t.key to "drawn", plain.key to "uniform")
+        val mods = listOf(plain, a, b, t)
+        assertEquals(listOf("mask 1"), app.dtandroid.darkroom.simple.SimpleMasks.names(mods, modes))
+        assertEquals(a, app.dtandroid.darkroom.simple.SimpleMasks.carrier(mods, modes, "mask 1"))
+        assertEquals("mask 2", app.dtandroid.darkroom.simple.SimpleMasks.nextName(mods))
+        // inside the mask: its own instances, stand-ins for the rest, exposure's neutral is 0 EV
+        val inside = app.dtandroid.darkroom.simple.SimpleMasks.scoped(mods + module("toneequal", false), "mask 1") { JsonObject(emptyMap()) }
+        val inp = SimpleInput(inside, maskModes = modes, scope = "mask 1")
+        near(30.0, SimpleSliders.byKey("vibrance").read(inp).value)
+        assertEquals(app.dtandroid.darkroom.simple.SimpleMasks.PHANTOM, inp.first("toneequal")!!.priority)
+        near(0.0, SimpleSliders.byKey("exposure").neutralIn(inp))
+        assertEquals(SimpleState.LOCKED, SimpleSliders.byKey("texture").read(inp).state)
+        assertEquals(SimpleSliders.NOTE_NOT_IN_MASK, SimpleSliders.byKey("temperature").read(inp).note)
+    }
+
+    @Test fun aSimplifiedMaskIsInstancesThatShareOneMask() = runBlocking<Unit> {
+        val c = controller()
+        c.simpleNewMask(app.dtandroid.darkroom.ShapeType.CIRCLE)
+        c.masks.cancelDraw()
+        val carrier = c.state.value.modules.single { it.op == "exposure" && it.instanceName == "mask 1" }
+        // a shape, as the masks tab draws it
+        c.engineChange { e ->
+            val id = e.maskCreate("circle", Json.parseToJsonElement("""{"center":[0.5,0.5],"radius":0.1,"border":0.05}""") as JsonObject)
+            e.maskAttach(carrier.op, carrier.priority, id)
+            e.historySeal()
+        }
+        assertEquals(listOf("mask 1"), c.simpleMasks(c.state.value))
+        assertEquals("mask 1", c.simpleInput(c.state.value).scope)
+        val cbWhole = c.state.value.modules.first { it.op == "colorbalancergb" }
+        val vib = SimpleSliders.byKey("vibrance")
+        c.simpleSet(vib, 30.0)
+        val cb = c.state.value.modules.single { it.op == "colorbalancergb" && it.instanceName == "mask 1" }
+        near(30.0, vib.read(c.simpleInput(c.state.value)).value, 1e-6)
+        assertEquals(cbWhole.params, c.state.value.modules.first { it.key == cbWhole.key }.params)
+        // the new instance's mask holds the carrier's mask group: one set of shapes for the whole mask
+        val forms = c.engineRead { it.masks() }
+        val root = forms.first { f -> f.usedBy.any { it.root && it.op == carrier.op && it.priority == carrier.priority } }
+        assertTrue(root.usedBy.any { it.op == "colorbalancergb" && it.priority == cb.priority })
+        // one undo step takes the instance away again
+        c.undo()
+        assertEquals(0, c.state.value.modules.count { it.op == "colorbalancergb" && it.instanceName == "mask 1" })
+        c.simpleSet(vib, 20.0)
+        // the masks tab pins and unpins: an unpinned mask has no chip unless the sliders are in it
+        assertTrue(c.simpleMaskPinned(c.state.value, "mask 1"))
+        c.toggleSimpleMaskPin("mask 1")
+        c.selectSimpleScope(null)
+        assertEquals(emptyList<String>(), c.simpleMaskChips(c.state.value))
+        assertEquals(listOf("mask 1"), c.simpleMasks(c.state.value))
+        c.toggleSimpleMaskPin("mask 1")
+        assertEquals(listOf("mask 1"), c.simpleMaskChips(c.state.value))
+        // rename: every instance of the mask, one undo step
+        c.selectSimpleScope("mask 1")
+        assertEquals(null, c.simpleRenameMask("mask 1", "sky"))
+        assertEquals(0, c.state.value.modules.count { it.instanceName == "mask 1" })
+        assertEquals(2, c.state.value.modules.count { it.instanceName == "sky" })
+        assertEquals("sky", c.simpleInput(c.state.value).scope)
+        c.simpleDeleteMask()
+        assertEquals(0, c.state.value.modules.count { it.instanceName == "sky" })
+        assertEquals(null, c.simpleInput(c.state.value).scope)
     }
 
     private fun named(c: DarkroomController, op: String, name: String) =
@@ -287,5 +449,65 @@ class SimpleSlidersTest {
         c.chooseLayout(c.state.value.layoutList.first().name)
         assertTrue(!c.l1.prefs.value.simplified)
         assertTrue(L1Prefs.fromJson(L1Prefs(simplified = true).toJson()).simplified)
+    }
+
+    // ------------------------------------------------------------------ simplified layouts (owner, 13 Dec 2026)
+
+    @Test fun builtinLayoutHasEverySliderOnce() {
+        val keys = app.dtandroid.darkroom.simple.SimpleLayouts.builtin.groups.flatMap { it.sliders }
+        assertEquals(SimpleSliders.all.map { it.key }.sorted(), keys.sorted())
+    }
+
+    @Test fun layoutsAreEditedSavedRenamedAndRemoved() {
+        val store = L1Store()
+        val ed = app.dtandroid.darkroom.simple.SimpleLayoutEditor(store)
+        ed.open()
+        assertTrue(ed.state.value.readOnly)
+        ed.removeGroup(0) // the built-in layout does not change
+        assertEquals(8, ed.state.value.layout.groups.size)
+        assertEquals(null, ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine"))
+        assertTrue(ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine") != null) // taken
+        ed.removeGroup(0)
+        ed.moveSlider(0, "contrast", up = true)
+        ed.addSlider(0, "vibrance")
+        ed.save()
+        val saved = store.prefs.value.simpleLayouts.single()
+        assertEquals("mine", saved.name)
+        assertEquals(listOf("contrast", "exposure"), saved.groups[0].sliders.take(2))
+        assertEquals("vibrance", saved.groups[0].sliders.last())
+        // shown, renamed (the choice follows), then removed (back to the built-in layout)
+        ed.setCurrent("mine")
+        assertEquals(null, ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.RENAME, "ours"))
+        assertEquals("ours", store.prefs.value.simpleLayout)
+        assertEquals("ours", ed.current().name)
+        ed.delete()
+        assertEquals(app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME, store.prefs.value.simpleLayout)
+        assertTrue(store.prefs.value.simpleLayouts.isEmpty())
+        // the last group cannot be removed
+        ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "one")
+        repeat(10) { ed.removeGroup(0) }
+        assertEquals(1, ed.state.value.layout.groups.size)
+    }
+
+    @Test fun layoutsSurviveTheSettingsFileAndExportImport() = runBlocking<Unit> {
+        val l = app.dtandroid.darkroom.simple.SimpleLayout("travel", listOf(
+            app.dtandroid.darkroom.simple.SimpleLayoutGroup("look", "groupTone", listOf("exposure", "texture", "future_slider"))))
+        val p = L1Prefs.fromJson(L1Prefs(simpleLayouts = listOf(l), simpleLayout = "travel").toJson())
+        assertEquals(listOf(l), p.simpleLayouts)
+        assertEquals("travel", p.simpleLayout)
+        // export and import through the module layout editor's import (the app shell's one picker)
+        val c = controller()
+        val bytes = app.dtandroid.darkroom.simple.SimpleLayouts.writeFile(l)
+        assertTrue(app.dtandroid.darkroom.simple.SimpleLayouts.isFile(bytes))
+        val out = c.layoutEditor.import(listOf("travel.simplified.json" to bytes, "junk.dtpreset" to "nothing".toByteArray()))
+        assertTrue(out.toString(), out.any { it.contains("imported \"travel\"") })
+        assertEquals(listOf(l), c.l1.prefs.value.simpleLayouts)
+        // the built-in name is refused
+        val builtin = app.dtandroid.darkroom.simple.SimpleLayouts.writeFile(l.copy(name = app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME))
+        assertTrue(c.simpleLayouts.import(listOf("b.simplified.json" to builtin)).single().contains("built-in"))
+        // chosen in the menu: simplified mode on that layout; an unknown slider key is skipped when shown
+        c.chooseSimpleLayout("travel")
+        assertTrue(c.l1.prefs.value.simplified)
+        assertEquals(listOf("exposure", "texture"), app.dtandroid.darkroom.simple.SimpleLayouts.sliders(c.simpleLayouts.current().groups[0]).map { it.key })
     }
 }

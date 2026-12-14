@@ -142,17 +142,25 @@ fun BoxScope.LplReviewOverlay(vm: AppViewModel) {}
 /** Settings › LUT files: the phone's LUT folder only (add, remove). */
 @Composable
 fun LutFilesPage(vm: AppViewModel) = Page {
+    // owner, 13 Dec 2026: the LUT 3D root folder: the chosen one (null: the app's own) and why a folder is not used
+    val prefs by AppHost.settings.values.collectAsState()
+    val chosen = prefs.lutFolder
+    val folderProblem by AppLutFolder.problem.collectAsState()
     val folder = NoLpl.luts.folder
     val version by folder.version.collectAsState()
     var message by remember { mutableStateOf<String?>(null) }
     var files by remember { mutableStateOf(emptyList<app.dtandroid.sidecars.LutFile>()) }
     LaunchedEffect(version) { files = withContext(Dispatchers.IO) { folder.files() } }
     app.dtandroid.darkroom.ui.LutFilesScreen(
-        app.dtandroid.darkroom.ui.LutFilesUi(files, files.sumOf { it.size }, message = message),
+        app.dtandroid.darkroom.ui.LutFilesUi(files, files.sumOf { it.size }, message = message,
+            folder = chosen ?: folder.root.path, folderDefault = chosen == null, folderProblem = folderProblem),
         onRemove = { p -> message = if (folder.remove(p)) "removed $p from this phone" else "$p could not be removed" },
         onResolve = { _, _ -> },
         onAdd = { AppHost.pickLuts?.invoke("") },
         onSync = {},
+        onChooseFolder = { AppHost.pickLutFolder?.invoke() },
+        onDefaultFolder = { AppLutFolder.backToDefault() },
+        onAllFilesAccess = { AppHost.askAllFiles?.invoke() },
         onBack = { vm.show(Screen.SETTINGS) },
     )
 }

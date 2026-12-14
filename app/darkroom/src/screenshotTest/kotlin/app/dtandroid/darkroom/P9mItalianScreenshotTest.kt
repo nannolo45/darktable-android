@@ -74,7 +74,9 @@ class P9mItalianScreenshotTest {
         compose.onNodeWithText("Impostazioni").assertExists()
         compose.onNodeWithText("Interfaccia").assertExists()
         compose.onNodeWithText("Lingua").assertExists()
-        compose.onNodeWithText("Italiano").assertExists()
+        // brief LANG: the language is one row (the list of desktop's languages opens from it); its value is the choice,
+        // the phone's language by default
+        compose.onNodeWithText("telefono").assertExists()
         compose.onNodeWithText("Cartelle").assertExists()
     }
 

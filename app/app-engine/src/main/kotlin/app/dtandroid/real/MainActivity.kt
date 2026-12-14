@@ -230,6 +230,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Owner, 13 Dec 2026: settings › LUT files › "choose folder…": the folder picker of "add folder"; the picked folder's
+     * path (as the library's folders) goes to [AppLutFolder], which keeps it or says why not.
+     */
+    private val pickLutFolder = registerForActivityResult(folderPicker) { uri ->
+        if (uri == null) return@registerForActivityResult
+        AppLutFolder.picked(treePath(uri))
+    }
+
     /** brief X7: ICC profiles (.icc, .icm) through Android's picker, copied into the engine's color/in or color/out */
     private var iccKind = "in"
     private val importIcc = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -239,6 +248,16 @@ class MainActivity : ComponentActivity() {
             // printer profiles with tables can be large: 32 MB
             val files = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> readPicked(uri, 32 * 1024 * 1024) } }
             vm.controller.icc.import(files, kind)
+        }
+    }
+
+    /** brief X8b: .dtpreset files for settings › presets' "import…" */
+    private val importPresets = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@registerForActivityResult
+        val work = cacheDir
+        AppEngine.scope.launch {
+            val files = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> readPicked(uri) } }
+            vm.controller.presetsManager.import(files, work)
         }
     }
 
@@ -342,6 +361,8 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         AppHost.askNotifications = null
         AppHost.pickLuts = null
+        AppHost.pickLutFolder = null
+        AppHost.askAllFiles = null
         vm.controller.icc.picker = null
         if (vm.controller.stylesPresets.saver === exportSaver) vm.controller.stylesPresets.saver = null
         super.onDestroy()
@@ -377,6 +398,9 @@ class MainActivity : ComponentActivity() {
         AppHost.askNotifications = { runOnUiThread { askNotificationsOnce() } }
         // brief P6b: "Add from phone…" in lut 3D's chooser and in Settings › LUT files
         AppHost.pickLuts = { sub -> runOnUiThread { lutSubfolder = sub; importLuts.launch(arrayOf("*/*")) } }
+        // owner, 13 Dec 2026: the LUT 3D root folder's picker and Android's "all files access" page, for settings › LUT files
+        AppHost.pickLutFolder = { runOnUiThread { pickLutFolder.launch(null) } }
+        AppHost.askAllFiles = { runOnUiThread { askAllFilesAccess() } }
         // brief X7: "add ICC profile…" in input and output colour profile
         vm.controller.icc.picker = { kind -> runOnUiThread { iccKind = kind; importIcc.launch(arrayOf("*/*")) } }
         // brief X5: exported styles and presets go through Android's save dialog / folder picker
@@ -426,8 +450,12 @@ class MainActivity : ComponentActivity() {
             val variant = prefs.theme.variant(systemDark = androidx.compose.foundation.isSystemInDarkTheme())
             // brief P11a: the darkroom's photo reads settings › gestures from its controller
             androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures; vm.controller.showPickedValues = prefs.pickerValues; vm.controller.desktopPrefs = prefs.desktop }
-            val tokens = remember(skin, variant) { DtTokens.load(skin, variant) }
-            DtTheme(tokens) {
+            // owner, 13 Dec 2026: the "original darktable" skin's variant is desktop's theme
+            val desktopTheme = prefs.desktopTheme
+            val tokens = remember(skin, variant, desktopTheme) { DtTokens.load(skin, variant, desktopTheme) }
+            // brief X8b: desktop's "use system font size" / "font size in points"
+            val fontScale = if (prefs.desktop.useSystemFont) null else app.dtandroid.darkroom.FontPoints.scale(false, prefs.desktop.fontSize, 1f)
+            DtTheme(tokens, fontScale) {
                 val status by AppEngine.status.collectAsState()
                 val screen by vm.screen.collectAsState()
                 val ready = status as? AppEngine.Status.Ready
@@ -466,6 +494,7 @@ class MainActivity : ComponentActivity() {
                         onAddFolder = { addFolder() }, onAllFilesAccess = { askAllFilesAccess() })
                     screen == Screen.LAYOUTS -> LayoutsPage(vm, layoutFiles)
                     screen == Screen.LUTS -> LutFilesPage(vm)
+                    screen == Screen.PRESETS -> PresetsPage(vm, onImport = { importPresets.launch(arrayOf("*/*")) })
                 }
                 // brief X4: the tag dictionary page, over the lighttable or the darkroom
                 val tags by AppTags.state.collectAsState()
@@ -499,6 +528,7 @@ class MainActivity : ComponentActivity() {
             }
             Screen.DARKROOM ->
                 if (vm.controller.state.value.layoutEditor) vm.controller.launch { closeLayoutEditor() }
+                else if (vm.controller.state.value.simpleLayoutEditor) vm.controller.closeSimpleLayoutEditor()
                 // brief P8b: the l1 darkroom's full photo returns to the panel's previous stop first
                 else if (vm.controller.l1Styles.cancelIfPreviewing()) Unit
                 else if (vm.controller.l1.back()) Unit
@@ -514,6 +544,13 @@ class MainActivity : ComponentActivity() {
             Screen.SERVER -> vm.show(vm.lpl.serverReturn)
             Screen.HANDOFF -> vm.lpl.cancelHandOff()
             Screen.LUTS -> vm.show(Screen.SETTINGS)
+            Screen.PRESETS -> vm.controller.presetsManager.let { pm ->
+                when {
+                    pm.state.value.deleting != null -> pm.askDelete(null)
+                    pm.state.value.editing != null -> pm.edit(null)
+                    else -> vm.show(Screen.SETTINGS)
+                }
+            }
         }
     }
 
@@ -556,6 +593,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // brief P8a: back from Android's "all files access" page: the settings show the new state
         vm.refreshAccess()
+        // owner, 13 Dec 2026: a chosen LUT folder that needed "all files access" is used once it is granted
+        AppLutFolder.apply()
         vm.lpl.refreshBattery()  // brief P3k: the settings line shows the state after a visit to the system's list
     }
 
