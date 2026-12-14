@@ -62,7 +62,6 @@ import org.robolectric.annotation.GraphicsMode
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.dtandroid.darkroom.ui.ChoiceState
 import app.dtandroid.darkroom.ui.LplLine
@@ -285,7 +284,11 @@ class P8dDarkroomScreenshotTest : PUI3aL1Screens() {
         waitUntil("mask shown") { c.state.value.showMask == exposure }
         compose.onNodeWithContentDescription("display mask of exposure").performClick()
         waitUntil("mask hidden") { c.state.value.showMask == null }
+        // owner, 14 Dec 2026: a tap opens the row (its shapes and "edit mask"); "edit mask" opens the detail
         compose.onNodeWithContentDescription("mask of exposure").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("mask of exposure, open").assertExists()
+        compose.onNodeWithText("edit mask").performClick()
         waitUntil("detail") { c.masks.state.value.key == exposure }
         compose.onNodeWithContentDescription("back to the masks").assertExists()
         settle(c)
