@@ -369,16 +369,21 @@ class PhoneScreenshots : ScreenshotBase() {
         }
         settle(c)
         val before = c.sliderValue(c.state.value, key, e, emptyMap()) ?: e.default
-        compose.onNodeWithContentDescription("increase").performClick()
-        settle(c)
-        compose.onNodeWithContentDescription("increase").performClick()
-        settle(c)
-        compose.onNodeWithContentDescription("decrease").performClick()
-        settle(c)
-        val want = app.dtandroid.schema.ValueFormat.stepped(e, before, 1)
-        val end = System.currentTimeMillis() + 10_000
-        while (kotlin.math.abs((c.sliderValue(c.state.value, key, e, emptyMap()) ?: e.default) - want) > 1e-6 && System.currentTimeMillis() < end) settle(c)
-        assertEquals("two steps up and one down", want, c.sliderValue(c.state.value, key, e, emptyMap()) ?: e.default, 1e-6)
+        val seen = ArrayList<String>()
+        fun now() = c.sliderValue(c.state.value, key, e, emptyMap()) ?: e.default
+        fun press(what: String, want: Double) {
+            compose.onNodeWithContentDescription(what).performClick()
+            val end = System.currentTimeMillis() + 10_000
+            do settle(c) while (kotlin.math.abs(now() - want) > 1e-6 && System.currentTimeMillis() < end)
+            seen += "$what -> ${now()} (live ${c.liveValues.value}, read-only ${c.state.value.readOnly}, field ${compose.onAllNodesWithText(app.dtandroid.schema.ValueFormat.numberText(e, now())).fetchSemanticsNodes().size})"
+        }
+        val up1 = app.dtandroid.schema.ValueFormat.stepped(e, before, 1)
+        val up2 = app.dtandroid.schema.ValueFormat.stepped(e, up1, 1)
+        val want = app.dtandroid.schema.ValueFormat.stepped(e, up2, -1)
+        press("increase", up1)
+        press("increase", up2)
+        press("decrease", want)
+        assertEquals("two steps up and one down from $before: $seen", want, now(), 1e-6)
         compose.onAllNodesWithText(app.dtandroid.schema.ValueFormat.numberText(e, want), substring = false).fetchSemanticsNodes().let {
             org.junit.Assert.assertTrue("the field shows the stepped value", it.isNotEmpty())
         }
