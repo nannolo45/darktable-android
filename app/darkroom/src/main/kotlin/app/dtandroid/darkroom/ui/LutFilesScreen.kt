@@ -230,7 +230,7 @@ private fun AskAboveRow(value: Int, onSet: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         DtText(label, DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 3)
         androidx.compose.foundation.layout.Box(Modifier.width(DtTheme.sizes.sliderRow * 2).height(DtTheme.sizes.sliderRow).background(c.sliderTrack)
-            .padding(horizontal = DtTheme.space.s3).semantics { contentDescription = label }, contentAlignment = Alignment.CenterStart) {
+            .padding(horizontal = DtTheme.space.s3), contentAlignment = Alignment.CenterStart) {
             androidx.compose.foundation.text.BasicTextField(
                 value = text,
                 onValueChange = { v ->
@@ -241,7 +241,8 @@ private fun AskAboveRow(value: Int, onSet: (Int) -> Unit) {
                 textStyle = DtTheme.type.body.copy(color = c.textBright),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(c.textBright),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
+                // on the field itself, so a screen reader (and the test) reaches the editable text
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
         }
     }
