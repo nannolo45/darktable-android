@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import app.dtandroid.darkroom.ui.ANSWER_AT
 import app.dtandroid.darkroom.ui.clearOfCard
+import app.dtandroid.darkroom.ui.pathStep
 import app.dtandroid.darkroom.ui.cuePath
 import app.dtandroid.darkroom.ui.fingerFrame
 import app.dtandroid.darkroom.ui.holdStage
@@ -139,5 +140,9 @@ class P13bCueTest {
         val tap = Offset(200f, 600f) to Offset(200f, 600f)
         assertEquals(tap, clearOfCard(tap, card))
         assertEquals(down, clearOfCard(down, null))
+        // the arrow follows the path as drawn: up after the turn, not the cue's "down"
+        val turned = clearOfCard(down, card)
+        assertEquals(Offset(0f, -1f), pathStep(turned.first, turned.second))
+        assertEquals(null, pathStep(tap.first, tap.second))
     }
 }

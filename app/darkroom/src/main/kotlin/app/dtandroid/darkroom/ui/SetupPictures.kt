@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -78,6 +77,7 @@ import app.dtandroid.library.folderTree
 import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
+import kotlin.math.atan2
 import kotlin.math.roundToInt
 
 /*
@@ -267,15 +267,29 @@ internal fun BoxScope.FingerMark(cue: TourCue, path: () -> Pair<Offset, Offset>?
             scaleX = s; scaleY = s
         }.border(rim, c.accent, CircleShape),
     )
-    // the direction, shown once the finger rests (and always in the result frame)
+    // the direction, shown once the finger rests (and always in the result frame); taken from the path, which a tour
+    // may turn the other way to keep it clear of its card
     if (cue.kind.moves) DtIconImage(DtIcon.ArrowRight, null, c.accent, size,
         Modifier.offset {
             val (from, to) = path() ?: return@offset IntOffset(-10_000, -10_000)
+            val d = pathStep(from, to) ?: step
             // behind the resting finger, on its path
-            val back = Offset(to.x - step.x * px * 1.1f, to.y - step.y * px * 1.1f)
+            val back = Offset(to.x - d.x * px * 1.1f, to.y - d.y * px * 1.1f)
             val mid = if ((back - from).getDistance() < px) to else back
             IntOffset((mid.x - px / 2f).roundToInt(), (mid.y - px / 2f).roundToInt())
-        }.graphicsLayer { alpha = ramp(progress.value, 0.66f, 0.8f) }.rotate(cue.dir.degrees()))
+        }.graphicsLayer {
+            alpha = ramp(progress.value, 0.66f, 0.8f)
+            val p = path()
+            val d = p?.let { pathStep(it.first, it.second) }
+            rotationZ = if (d == null) cue.dir.degrees() else Math.toDegrees(atan2(d.y.toDouble(), d.x.toDouble())).toFloat()
+        })
+}
+
+/** the unit step from [from] to [to], or null when they are the same point */
+internal fun pathStep(from: Offset, to: Offset): Offset? {
+    val v = to - from
+    val l = v.getDistance()
+    return if (l < 0.5f) null else Offset(v.x / l, v.y / l)
 }
 
 private const val PRESS_SHRINK = 0.2f
