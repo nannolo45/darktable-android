@@ -123,7 +123,8 @@ class MainActivity : ComponentActivity() {
         // back closes "manage module layouts" first (edits are kept, as on desktop)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (vm.controller.state.value.layoutEditor) vm.controller.launch { closeLayoutEditor() } else leave()
+                if (vm.controller.state.value.layoutEditor) vm.controller.launch { closeLayoutEditor() }
+                else if (vm.controller.state.value.simpleLayoutEditor) vm.controller.closeSimpleLayoutEditor() else leave()
             }
         })
         setContent {

@@ -258,7 +258,7 @@ fun SetupScreen(ui: SetupUi, a: SetupActions, modifier: Modifier = Modifier, dar
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)
                     .padding(bottom = DtTheme.space.s3)) {
                     when (ui.step) {
-                        SetupStep.WELCOME -> WelcomeStep(ui, a, pics)
+                        SetupStep.WELCOME -> WelcomeStep(ui, a, pics) { list = it }
                         SetupStep.PHOTOS -> PhotosStep(ui, a, pics)
                         SetupStep.STORAGE -> StorageStep(ui, a, pics) { list = it }
                         SetupStep.THEME -> ThemeStep(ui, a, pics)
@@ -295,7 +295,7 @@ fun SetupScreen(ui: SetupUi, a: SetupActions, modifier: Modifier = Modifier, dar
 
 /** 2.1: what the app is, a picture of its two views, and the language. */
 @Composable
-private fun WelcomeStep(ui: SetupUi, a: SetupActions, p: Pics) {
+private fun WelcomeStep(ui: SetupUi, a: SetupActions, p: Pics, choose: (SetupList) -> Unit) {
     Title(stringResource(R.string.firstrun_t0))
     Text(stringResource(R.string.firstrun_t0_a))
     // brief P13b-2: the lighttable ("all your photos") → a double tap on a photo → the darkroom ("edit one photo")
@@ -318,7 +318,7 @@ private fun WelcomeStep(ui: SetupUi, a: SetupActions, p: Pics) {
     }
     Text(stringResource(R.string.firstrun_t0_b))
     DtSection(stringResource(R.string.settings_language)) {
-        DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
+        LanguageChooser(ui.prefs.language, a.onLanguage) { title, entries, now, pick -> choose(SetupList(title, entries, now, pick)) }
     }
 }
 
@@ -438,7 +438,7 @@ private fun ThemeStep(ui: SetupUi, a: SetupActions, p: Pics) {
     val variant = ui.prefs.theme.variant(systemDark)
     Title(stringResource(R.string.firstrun_t2))
     // brief P13b-2: the darkroom and the lighttable in the chosen theme and variant (its own tokens), redrawn at a tap
-    val tokens = remember(ui.prefs.skin, variant) { DtTokens.load(ui.prefs.skin, variant) }
+    val tokens = remember(ui.prefs.skin, variant, ui.prefs.desktopTheme) { DtTokens.load(ui.prefs.skin, variant, ui.prefs.desktopTheme) }
     val w = DtTheme.sizes.pictureMain * PAIR_SHARE
     PictureRow {
         Captioned(w, stringResource(R.string.p13b_pic_your_darkroom)) {
@@ -449,9 +449,12 @@ private fun ThemeStep(ui: SetupUi, a: SetupActions, p: Pics) {
         }
     }
     DtSection(stringResource(R.string.settings_look), stringResource(R.string.setup_theme_note)) {
-        DtSectionBody { SkinChooser(ui.prefs.skin, { a.skin(it) }, variant = variant) }
+        DtSectionBody { SkinChooser(ui.prefs.skin, { a.skin(it) }, variant = variant, desktopTheme = ui.prefs.desktopTheme) }
     }
-    DtSection(stringResource(R.string.settings_theme)) {
+    // owner, 13 Dec 2026: "original darktable" lists desktop's themes as its variants
+    if (ui.prefs.skin.desktopThemes) DtSection(stringResource(R.string.settings_theme)) {
+        DtSectionBody { DesktopThemeChooser(ui.prefs.desktopTheme) { t -> a.onPrefs { it.copy(desktopTheme = t) } } }
+    } else DtSection(stringResource(R.string.settings_theme)) {
         DtSectionBody { ThemeChooser(ui.prefs.theme) { a.theme(it) } }
     }
 }
@@ -777,7 +780,7 @@ private fun ReadyStep(ui: SetupUi, a: SetupActions, p: Pics) {
             createXmpText(prefs.desktop.createXmp) + " · " + stringResource(if (prefs.writeXmpNextToPhoto) R.string.setup_edits_next else R.string.setup_edits_inside),
             SetupStep.STORAGE, ui, a)
         Summary("exports", stringResource(R.string.setup_exports), exportFolderText(ui.export), SetupStep.STORAGE, ui, a)
-        Summary("theme", stringResource(R.string.settings_look), "${prefs.skin.text()} · ${prefs.theme.text()}", SetupStep.THEME, ui, a)
+        Summary("theme", stringResource(R.string.settings_look), "${prefs.skin.text()} · ${if (prefs.skin.desktopThemes) prefs.desktopTheme.label else prefs.theme.text()}", SetupStep.THEME, ui, a)
         val layout = if (DtTheme.l1.layout) stringResource(R.string.setup_modules_as) + " " + stringResource(when (ui.l1.modulesView) {
             L1ModulesView.LIST -> R.string.setup_view_list; L1ModulesView.GRID -> R.string.setup_view_grid; L1ModulesView.RAIL -> R.string.setup_view_rail
         }) else stringResource(if (ui.l1.groupsPlacement == GroupsPlacement.TABS) R.string.setup_groups_tabs else R.string.setup_groups_strip)

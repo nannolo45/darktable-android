@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom
 
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.ui.theme.Skin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,16 @@ data class AppPrefs(
     val skin: Skin = Skin.DARKTABLE,
     /** brief P8d item 8: dark (default), light or as the system is set; for either skin */
     val theme: app.dtandroid.ui.theme.ThemeMode = app.dtandroid.ui.theme.ThemeMode.DARK,
+    /**
+     * owner, 13 Dec 2026: the variant of the "original darktable" skin: desktop's GTK theme (desktop's `ui_last/theme`);
+     * default desktop's, darktable-elegant-grey. Kept apart from [theme], so each skin keeps its own variant.
+     */
+    val desktopTheme: app.dtandroid.ui.theme.DesktopTheme = app.dtandroid.ui.theme.DesktopTheme.DEFAULT,
+    /**
+     * owner, 13 Dec 2026: the LUT 3D root folder (desktop's `plugins/darkroom/lut3d/def_path`), a real path; null = the
+     * app's own folder (the default). [LutRoot] decides which folder is used.
+     */
+    val lutFolder: String? = null,
     /** library: look for new and changed photos in the folders when the app opens; default on */
     val checkFoldersOnOpen: Boolean = true,
     /** library: the thumbnail cache's size limit, MB */
@@ -83,18 +94,33 @@ data class AppPrefs(
 }
 
 /**
- * Brief P9m: settings › interface › language. [key] is the stored value (and the setting's name in settings/app.json);
- * [code] the language tag it stands for (null: the phone's language). The name of a language is written in that
- * language (never translated), so it can be found whatever the app shows.
+ * Briefs P9m, LANG: settings › look › language: the phone's language, or one of the languages desktop darktable offers
+ * (preferences › general › interface language: English and its 37 translations, desktop's names and order). [key] is
+ * the stored value (settings/app.json `language`: "system", "en" for English, else darktable's code such as "de",
+ * "pt_BR", "sr@latin"); [code] the Android language tag it stands for (null: the phone's language); [dt] the code of
+ * darktable's table ([app.dtandroid.schema.Dt10n]); [name] desktop's name of the language, written in that language
+ * (never translated), so it can be found whatever the app shows.
  */
-enum class AppLanguage(val key: String, val code: String?) {
-    SYSTEM("system", null), ENGLISH("en", "en"), ITALIAN("it", "it");
+class AppLanguage private constructor(val key: String, val code: String?, val dt: String, val name: String) {
+    override fun equals(other: Any?) = other is AppLanguage && other.key == key
+    override fun hashCode() = key.hashCode()
+    override fun toString() = key
 
     companion object {
+        val SYSTEM = AppLanguage("system", null, "", "")
+
+        /** the phone's language first, then desktop's list */
+        val entries: List<AppLanguage> by lazy {
+            listOf(SYSTEM) + Dt10n.languages.map { l -> if (l.code == "C") AppLanguage("en", "en", "en", l.name) else AppLanguage(l.code, l.tag, l.code, l.name) }
+        }
+
+        val ENGLISH: AppLanguage get() = entries.firstOrNull { it.key == "en" } ?: AppLanguage("en", "en", "en", "English")
+        val ITALIAN: AppLanguage get() = entries.firstOrNull { it.key == "it" } ?: AppLanguage("it", "it", "it", "Italiano (it)")
+
         fun fromKey(k: String?): AppLanguage = entries.firstOrNull { it.key == k } ?: SYSTEM
 
-        /** The language of darktable's text ([app.dtandroid.schema.Dt10n]) for a language tag of the phone: "it" or English. */
-        fun supported(tag: String?): String = if (tag == "it") "it" else "en"
+        /** The language of darktable's text for a language tag of the phone (language only): a code of [Dt10n.LANGUAGES]. */
+        fun supported(tag: String?): String = Dt10n.resolve(tag, null, null)
     }
 }
 
@@ -153,6 +179,8 @@ class AppSettings(private val file: File?) {
             import = imp,
             skin = Skin.fromKey(str("interface")),
             theme = app.dtandroid.ui.theme.ThemeMode.fromKey(str("theme")),
+            desktopTheme = app.dtandroid.ui.theme.DesktopTheme.fromKey(str("desktop_theme")),
+            lutFolder = str("lut_folder")?.takeIf { it.startsWith("/") },
             checkFoldersOnOpen = bool("check_folders_on_open", true),
             thumbnailCacheMb = mb ?: AppPrefs.THUMBNAIL_CACHE_DEFAULT_MB,
             ignoreNonRaw = bool("ignore_non_raw", false),
@@ -188,6 +216,8 @@ class AppSettings(private val file: File?) {
             tmp.writeText(buildJsonObject {
                 put("interface", v.skin.key)
                 put("theme", v.theme.key)
+                put("desktop_theme", v.desktopTheme.key)
+                v.lutFolder?.let { put("lut_folder", it) }
                 put("check_folders_on_open", v.checkFoldersOnOpen)
                 put("thumbnail_cache_mb", v.thumbnailCacheMb)
                 put("ignore_non_raw", v.ignoreNonRaw)

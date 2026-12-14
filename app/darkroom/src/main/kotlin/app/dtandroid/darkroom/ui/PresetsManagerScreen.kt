@@ -81,7 +81,7 @@ fun PresetsManagerScreen(st: PresetsManager.State, a: PresetsManagerActions, mod
                     val byModule = shown.groupBy { it.op }
                     for ((_, list) in byModule) {
                         item(key = "m/" + list.first().op) {
-                            DtText(Dt10n.tr(list.first().module), DtTheme.type.label, c.textStrong,
+                            DtText(Dt10n.module(list.first().module), DtTheme.type.label, c.textStrong,
                                 Modifier.fillMaxWidth().background(c.header).padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1))
                         }
                         items(list, key = { "p/" + it.key }) { e -> PresetRow(e, a) }

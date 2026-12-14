@@ -20,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,15 +38,21 @@ import app.dtandroid.darkroom.GroupsSide
 import app.dtandroid.darkroom.InstanceKey
 import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.SIMPLE_KEY
+import app.dtandroid.darkroom.key
+import app.dtandroid.darkroom.ShapeType
 import app.dtandroid.darkroom.simple.GradingRange
 import app.dtandroid.darkroom.simple.MixerColour
 import app.dtandroid.darkroom.simple.SimpleGroup
 import app.dtandroid.darkroom.simple.SimpleInput
+import app.dtandroid.darkroom.simple.SimpleLayout
+import app.dtandroid.darkroom.simple.SimpleLayoutGroup
+import app.dtandroid.darkroom.simple.SimpleLayouts
 import app.dtandroid.darkroom.simple.SimpleSlider
 import app.dtandroid.darkroom.simple.SimpleSliders
 import app.dtandroid.darkroom.simple.SimpleState
 import app.dtandroid.schema.Binding
 import app.dtandroid.schema.Control
+import app.dtandroid.schema.SpektrafilmStocks
 import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
@@ -59,50 +67,59 @@ import app.dtandroid.ui.theme.DtTheme
 fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, strip: Boolean,
                     split: Modifier, modifier: Modifier = Modifier, side: GroupsSide = GroupsSide.LEFT) {
     val inp = controller.simpleInput(s)
+    // owner, 13 Dec 2026: the groups and sliders come from the chosen simplified layout
+    val prefs by controller.l1.prefs.collectAsState()
+    val layout = SimpleLayouts.current(prefs.simpleLayouts, prefs.simpleLayout)
+    // the film group only while spektrafilm is on: a hidden group's tab goes, and its selection falls on the first group
+    val shown = SimpleLayouts.shown(layout, inp)
+    val sel = s.simpleGroup.takeIf { it in shown } ?: shown.firstOrNull() ?: 0
     Column(modifier) {
-        if (!strip) SimpleTabRow(controller, s, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
-        SimpleNameRow(controller, s, split)
+        SimpleMaskRow(controller, s, inp, split)
+        if (!strip) SimpleTabRow(controller, layout, shown, sel, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
+        SimpleNameRow(controller, s, layout, split)
+        val group = layout.groups.getOrNull(sel)
         if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
             // brief P13b-1: the strip on the side chosen (left as before)
             val right = side == GroupsSide.RIGHT
-            if (!right) SimpleStrip(controller, s, inp, right)
-            SimpleSliderList(controller, s, inp, live, Modifier.weight(1f))
-            if (right) SimpleStrip(controller, s, inp, right)
-        } else SimpleSliderList(controller, s, inp, live, Modifier.weight(1f))
+            if (!right) SimpleStrip(controller, layout, shown, sel, inp, right)
+            SimpleSliderList(controller, s, group, inp, live, Modifier.weight(1f))
+            if (right) SimpleStrip(controller, layout, shown, sel, inp, right)
+        } else SimpleSliderList(controller, s, group, inp, live, Modifier.weight(1f))
     }
 }
 
 /** The groups as tabs (as the module group tabs: [DtTabRow] and [TabFace]). */
 @Composable
-private fun SimpleTabRow(controller: DarkroomController, s: DarkroomState, inp: SimpleInput, modifier: Modifier) {
-    DtTabRow(SimpleGroup.entries.toList(), s.simpleGroup, { controller.selectSimpleGroup(it) }, DtTheme.sizes.groupTabs, modifier) { g, sel ->
-        GroupWithDot(g, inp, if (sel) DtTheme.colors.textBright else DtTheme.colors.textDim)
+private fun SimpleTabRow(controller: DarkroomController, layout: SimpleLayout, shown: List<Int>, sel: Int, inp: SimpleInput, modifier: Modifier) {
+    DtTabRow(shown, sel, { controller.selectSimpleGroup(it) }, DtTheme.sizes.groupTabs, modifier) { i, on ->
+        GroupWithDot(layout.groups[i], inp, if (on) DtTheme.colors.textBright else DtTheme.colors.textDim)
     }
 }
 
 /** The groups as a narrow strip at the side (as the module groups' strip; [right]: it is on the right). */
 @Composable
-private fun SimpleStrip(controller: DarkroomController, s: DarkroomState, inp: SimpleInput, right: Boolean) {
+private fun SimpleStrip(controller: DarkroomController, layout: SimpleLayout, shown: List<Int>, sel: Int, inp: SimpleInput, right: Boolean) {
     val c = DtTheme.colors
     Column(Modifier.width(DtTheme.sizes.groupStrip).fillMaxHeight().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS).background(c.header).verticalScroll(rememberScrollState())) {
-        for (g in SimpleGroup.entries) {
-            val sel = g == s.simpleGroup
+        for (i in shown) {
+            val g = layout.groups[i]
+            val on = i == sel
             Box(
                 Modifier.fillMaxWidth().height(DtTheme.sizes.groupStripItem)
-                    .background(if (sel) c.bg else c.header)
-                    .activeTab(sel, vertical = true, atEnd = right)
-                    .clickable(role = Role.Tab) { controller.selectSimpleGroup(g) },
+                    .background(if (on) c.bg else c.header)
+                    .activeTab(on, vertical = true, atEnd = right)
+                    .clickable(role = Role.Tab) { controller.selectSimpleGroup(i) },
                 contentAlignment = Alignment.Center,
-            ) { GroupWithDot(g, inp, if (sel) c.textBright else c.textDim) }
+            ) { GroupWithDot(g, inp, if (on) c.textBright else c.textDim) }
         }
     }
 }
 
 @Composable
-private fun GroupWithDot(g: SimpleGroup, inp: SimpleInput, col: Color) {
-    val edited = SimpleSliders.edited(g, inp)
+private fun GroupWithDot(g: SimpleLayoutGroup, inp: SimpleInput, col: Color) {
+    val edited = SimpleSliders.edited(SimpleLayouts.sliders(g), inp)
     Box {
-        TabFace(DtIcon.byKey(g.icon) ?: DtIcon.GroupBasic, AppText.t(g.short), "group ${g.label}" + if (edited) ", has edits" else "", col)
+        TabFace(DtIcon.byKey(g.icon) ?: DtIcon.GroupBasic, AppText.t(SimpleLayouts.tabLabel(g)), "group ${g.name}" + if (edited) ", has edits" else "", col)
         if (edited) Box(
             Modifier.align(Alignment.TopEnd).offset(x = DtTheme.space.s1).size(DtTheme.sizes.labelDot)
                 .background(DtTheme.colors.textStrong, CircleShape),
@@ -110,33 +127,126 @@ private fun GroupWithDot(g: SimpleGroup, inp: SimpleInput, col: Color) {
     }
 }
 
+/**
+ * Owner, 13 Dec 2026 (mockup M2): where the sliders work: chips for the whole photo and each mask, "+ mask" with its
+ * kinds, and for a mask "edit mask" (the masks tab on the shapes) and "delete".
+ */
+@Composable
+private fun SimpleMaskRow(controller: DarkroomController, s: DarkroomState, inp: SimpleInput, split: Modifier) {
+    val c = DtTheme.colors
+    // the pinned masks (the masks tab lists them all and pins them)
+    val names = controller.simpleMaskChips(s)
+    Column(split.fillMaxWidth().background(c.header)) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.s2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DtTab(AppText.t("whole photo"), inp.scope == null, { controller.selectSimpleScope(null) })
+            for (n in names) DtTab(n, inp.scope == n, { controller.selectSimpleScope(n) })
+            DtTab("+ " + AppText.t("mask"), s.simpleNewMask, { controller.toggleSimpleNewMask() }, enabled = !s.readOnly)
+        }
+        if (s.simpleNewMask) NewSimpleMaskKinds(controller, Modifier.padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1))
+        val scope = inp.scope
+        if (scope != null) Row(
+            Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DtText(AppText.t("only inside the mask") + " · " + scope, DtTheme.type.small, c.textMuted, Modifier.weight(1f), maxLines = 1)
+            DtTextButton(AppText.t("edit mask"), { controller.launch { simpleEditMask() } }, compact = true)
+            DtTextButton(AppText.t("delete"), { controller.launch { simpleDeleteMask() } }, compact = true, enabled = !s.readOnly, destructive = true)
+        }
+    }
+}
+
+/** The kinds of a new simplified mask: brush, linear and radial gradient, and darktable's object shape when AI is set up. */
+@Composable
+internal fun NewSimpleMaskKinds(controller: DarkroomController, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+        DtTextButton(AppText.t("brush"), { controller.launch { simpleNewMask(ShapeType.BRUSH) } }, compact = true)
+        DtTextButton(AppText.t("linear gradient"), { controller.launch { simpleNewMask(ShapeType.GRADIENT) } }, compact = true)
+        DtTextButton(AppText.t("radial gradient"), { controller.launch { simpleNewMask(ShapeType.ELLIPSE) } }, compact = true)
+        if (controller.masks.objectAvailable()) DtTextButton(AppText.t("object"), { controller.launch { simpleNewMask(null) } }, compact = true)
+    }
+}
+
+/**
+ * Owner, 13 Dec 2026: the masks tab in simplified mode: every simplified mask of the photo, each pinned as a chip above
+ * the sliders or not, with its shapes (darktable's mask editor on the instance that holds them), rename and delete;
+ * the kinds of a new mask above.
+ */
+@Composable
+internal fun SimpleMasksList(controller: DarkroomController, s: DarkroomState) {
+    val c = DtTheme.colors
+    val sp = DtTheme.space
+    val ro = s.readOnly
+    DtText(AppText.t("new mask"), DtTheme.type.label, c.textMuted, Modifier.padding(top = sp.s1))
+    if (!ro) NewSimpleMaskKinds(controller, Modifier.padding(vertical = sp.s1))
+    val names = controller.simpleMasks(s)
+    if (names.isEmpty()) {
+        DtText(AppText.t("no masks in this edit yet"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s2))
+        return
+    }
+    DtText(AppText.t("pinned masks show as chips above the sliders"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 2)
+    for (n in names) {
+        val pinned = controller.simpleMaskPinned(s, n)
+        Column(Modifier.fillMaxWidth().padding(vertical = sp.s1)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).height(DtTheme.sizes.touch)
+                    .clickable(role = Role.Button) { controller.selectSimpleScope(n); controller.setView(app.dtandroid.darkroom.BottomView.MODULES) }
+                    .semantics { contentDescription = "work in mask $n" }, contentAlignment = Alignment.CenterStart) {
+                    DtText(n, DtTheme.type.body, if (n == s.simpleScope) c.textBright else c.textStrong, maxLines = 1)
+                }
+                DtTextButton(AppText.t(if (pinned) "pinned" else "pin"), { controller.toggleSimpleMaskPin(n) }, compact = true, selected = pinned)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
+                DtTextButton(AppText.t("edit mask"), { controller.launch { simpleEditMask(n) } }, compact = true)
+                DtTextButton(AppText.t("rename"), { controller.setOverlay(Overlay.SimpleMaskName(n)) }, compact = true, enabled = !ro)
+                DtTextButton(AppText.t("delete"), { controller.launch { simpleDeleteMask(n) } }, compact = true, enabled = !ro, destructive = true)
+            }
+        }
+    }
+}
+
 /** "simplified ▾": the module layouts menu, where the module layout's name is in the workspace. */
 @Composable
-private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, split: Modifier) {
+private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, layout: SimpleLayout, split: Modifier) {
     val c = DtTheme.colors
     Row(
         split.fillMaxWidth().height(DtTheme.sizes.touch).tourAnchor(TourAnchor.DR_LAYOUTS).background(c.bg)
             .clickable(role = Role.Button) { controller.setOverlay(if (s.overlay == Overlay.Layouts) null else Overlay.Layouts) }
-            .semantics { contentDescription = "module layouts: simplified" }
+            .semantics { contentDescription = "module layouts: " + if (layout.name == SimpleLayouts.BUILTIN_NAME) "simplified" else layout.name }
             .padding(start = DtTheme.space.page, end = DtTheme.space.s2),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DtText(AppText.t("simplified"), DtTheme.type.label, c.textStrong)
+        // the built-in layout reads "simplified" as before; a user layout shows its own name
+        DtText(if (layout.name == SimpleLayouts.BUILTIN_NAME) AppText.t("simplified") else layout.name, DtTheme.type.label, c.textStrong,
+            Modifier.weight(1f, fill = false), maxLines = 1)
         DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
     }
 }
 
 @Composable
-private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, inp: SimpleInput,
+private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, g: SimpleLayoutGroup?, inp: SimpleInput,
                              live: Map<Pair<InstanceKey, Int>, Double>, modifier: Modifier) {
     val c = DtTheme.colors
-    val g = s.simpleGroup
     Column(modifier.fillMaxHeight().tourAnchor(TourAnchor.DR_SLIDERS).background(c.panel).verticalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.page)) {
-        DtText(AppText.t(g.label), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s1))
-        if (g == SimpleGroup.MIXER) ColourChoice(controller, s)
-        if (g == SimpleGroup.GRADING) RangeChoice(controller, s)
-        for (sl in SimpleSliders.of(g)) SimpleSliderRow(controller, sl, inp, live)
-        DtText(AppText.t("darktable") + ": " + g.modules, DtTheme.type.small, c.textMuted,
+        if (g == null) return@Column
+        DtText(AppText.t(g.name), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s1))
+        var colours = false
+        var ranges = false
+        var film = false
+        for (sl in SimpleLayouts.sliders(g)) {
+            // spektrafilm's film stock list above the first film slider
+            if (sl.group == SimpleGroup.FILM && !film) { film = true; FilmStockChoice(controller, s, inp) }
+            // the colour mixer's colours and colour grading's ranges, above the first slider that needs them
+            if (sl.group == SimpleGroup.MIXER && !colours) { colours = true; ColourChoice(controller, s) }
+            if (sl.group == SimpleGroup.GRADING && sl.key != "grading_balance" && sl.key != "grading_blending" && !ranges) { ranges = true; RangeChoice(controller, s) }
+            SimpleSliderRow(controller, sl, inp, live)
+        }
+        if (g.sliders.isEmpty()) DtText(AppText.t("no sliders in this group: add them in manage simplified layouts"), DtTheme.type.small, c.textMuted,
+            Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
+        val mods = SimpleLayouts.modules(g)
+        if (mods.isNotEmpty()) DtText(AppText.t("darktable") + ": " + mods, DtTheme.type.small, c.textMuted,
             Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s4), maxLines = 3)
     }
 }
@@ -145,16 +255,17 @@ private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, i
 @Composable
 private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, inp: SimpleInput, live: Map<Pair<InstanceKey, Int>, Double>) {
     val c = DtTheme.colors
-    val v = sl.read(inp)
+    // inside a mask a module not made yet reads its defaults switched off: that is the mask's neutral, not "off"
+    val v = sl.read(inp).let { if (inp.scope != null && it.state == SimpleState.OFF) it.copy(state = SimpleState.EXACT, note = null) else it }
     val shown = live[SIMPLE_KEY to sl.id] ?: v.value
     SliderControl(
         label = AppText.t(sl.label),
-        slider = controlOf(sl),
+        slider = controlOf(sl, sl.neutralIn(inp)),
         value = shown,
         enabled = v.state != SimpleState.LOCKED,
         onDrag = { controller.simpleDrag(sl, it) },
         onDragEnd = { controller.simpleEndDrag(sl) },
-        onReset = { controller.launch { simpleSet(sl, sl.neutral) } },
+        onReset = { controller.launch { simpleReset(sl) } },
         onExact = {},
     )
     val note = v.note
@@ -173,12 +284,27 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
 }
 
 /** The simplified slider as a darktable slider description, so it is drawn and formatted as every other slider. */
-private fun controlOf(sl: SimpleSlider): Control.Slider = Control.Slider(
+private fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.Slider = Control.Slider(
     id = sl.id, label = sl.label, tooltip = null, hiddenByDefault = false, binding = Binding.None,
-    softMin = sl.softMin, softMax = sl.softMax, hardMin = sl.softMin, hardMax = sl.softMax, default = sl.neutral,
+    softMin = sl.softMin, softMax = sl.softMax, hardMin = sl.softMin, hardMax = sl.softMax, default = neutral,
     step = if (sl.digits == 0) 1.0 else Math.pow(10.0, -sl.digits.toDouble()), digits = sl.digits, factor = 1.0, offset = 0.0,
     format = sl.unit, textDefault = null, integer = false,
 )
+
+/**
+ * Owner, 13 Dec 2026: spektrafilm's film stock, as its module shows it (the list computed from the parameters and the
+ * data pack the app carries); choosing one writes what desktop's _film_changed writes, one history step.
+ */
+@Composable
+private fun FilmStockChoice(controller: DarkroomController, s: DarkroomState, inp: SimpleInput) {
+    val m = inp.first("spektrafilm") ?: return
+    val film = controller.schema.modules[m.op]?.computed?.values?.filterIsInstance<SpektrafilmStocks.Film>()?.firstOrNull() ?: return
+    val p = m.params
+    val text = film.current(p)?.let { film.entries(p).getOrNull(it)?.label } ?: ""
+    ListControl(AppText.t("film stock"), text, !s.readOnly && m.enabled && !inp.masked(m)) {
+        controller.setOverlay(Overlay.ListEntries(m.key, film.controlId))
+    }
+}
 
 /** The colour mixer's eight colours (the colour equalizer's nodes). */
 @Composable

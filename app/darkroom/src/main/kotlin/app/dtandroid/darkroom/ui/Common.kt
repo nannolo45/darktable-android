@@ -190,10 +190,11 @@ fun PanelHeading(text: String) {
  */
 @Composable
 fun SkinChooser(chosen: app.dtandroid.ui.theme.Skin, onChoose: (app.dtandroid.ui.theme.Skin) -> Unit, modifier: Modifier = Modifier,
-                variant: app.dtandroid.ui.theme.Variant = app.dtandroid.ui.theme.Variant.DARK) {
+                variant: app.dtandroid.ui.theme.Variant = app.dtandroid.ui.theme.Variant.DARK,
+                desktopTheme: app.dtandroid.ui.theme.DesktopTheme = app.dtandroid.ui.theme.DesktopTheme.DEFAULT) {
     Column(modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
         for (row in app.dtandroid.ui.theme.Skin.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            for (s in row) SkinCard(s, variant, s == chosen, { onChoose(s) }, Modifier.weight(1f))
+            for (s in row) SkinCard(s, variant, desktopTheme, s == chosen, { onChoose(s) }, Modifier.weight(1f))
             if (row.size == 1) Box(Modifier.weight(1f))
         }
     }
@@ -201,11 +202,11 @@ fun SkinChooser(chosen: app.dtandroid.ui.theme.Skin, onChoose: (app.dtandroid.ui
 
 /** Brief P12a: one theme's card: a strip of its colours, then its name in its title typeface. */
 @Composable
-private fun SkinCard(skin: app.dtandroid.ui.theme.Skin, variant: app.dtandroid.ui.theme.Variant, chosen: Boolean, onClick: () -> Unit,
+private fun SkinCard(skin: app.dtandroid.ui.theme.Skin, variant: app.dtandroid.ui.theme.Variant, desktopTheme: app.dtandroid.ui.theme.DesktopTheme, chosen: Boolean, onClick: () -> Unit,
                      modifier: Modifier = Modifier) {
     val c = DtTheme.colors
     // the card's colours are the theme's tokens, not literals: the same files the app loads when it is chosen
-    val t = remember(skin, variant) { app.dtandroid.ui.theme.DtTokens.load(skin, variant) }
+    val t = remember(skin, variant, desktopTheme) { app.dtandroid.ui.theme.DtTokens.load(skin, variant, desktopTheme) }
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
     Column(
         modifier.clip(shape)

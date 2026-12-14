@@ -209,7 +209,15 @@ data class ExportJob(
     val where: String? = null,
     /** X1: photos left out by "on conflict" (skip, overwrite if changed) */
     val skipped: Int = 0,
+    /** the sidecars (xmp paths) of the photos the job is for; empty: not known (shown for every photo) */
+    val photos: Set<String> = emptySet(),
 ) {
+    /**
+     * Whether the job belongs with [current]: one under way always shows; an ended one only for a photo it was for, so
+     * another photo opened afterwards does not say "exported" or "export again".
+     */
+    fun concerns(current: SeriesItem?): Boolean = running || photos.isEmpty() || current?.xmpPath in photos
+
     /** the whole job's share done */
     val overall: Float get() {
         val current = if (phase == ExportPhase.RUNNING) photoFraction else 0.0
@@ -383,14 +391,15 @@ class Exports internal constructor(private val c: DarkroomController) {
         }
         val series = st.series
         val home = st.index
+        val here = setOfNotNull(st.current?.xmpPath)
         if (s.target == ExportTarget.LPL) {
             val offer = d.lplOffer(st.current)
             if (offer is LplOffer.Unavailable) {
-                _job.value = ExportJob(ExportPhase.FAILED, s.target, 1, message = offer.reason)
+                _job.value = ExportJob(ExportPhase.FAILED, s.target, 1, message = offer.reason, photos = here)
                 return false
             }
             if (offer is LplOffer.Hidden) {
-                _job.value = ExportJob(ExportPhase.FAILED, s.target, 1, message = "LightPhotoLibrary is not available (settings › add-ons)")
+                _job.value = ExportJob(ExportPhase.FAILED, s.target, 1, message = "LightPhotoLibrary is not available (settings › add-ons)", photos = here)
                 return false
             }
         }
@@ -398,7 +407,8 @@ class Exports internal constructor(private val c: DarkroomController) {
         cancelled = false
         d.folder = s.folder
         _job.value = ExportJob(ExportPhase.RUNNING, s.target, indices.size, fileName = series.items.getOrNull(indices[0])?.fileName ?: "",
-            where = s.folder?.let { ExportNames.folderLabel(it) })
+            where = s.folder?.let { ExportNames.folderLabel(it) },
+            photos = indices.mapNotNull { series.items.getOrNull(it)?.xmpPath }.toSet().ifEmpty { here })
         if (indices.size > 1) c.launch { runSeries(s, d, indices.map { series.items[it] }) }
         else c.launch { runJob(s, d) }
         return true

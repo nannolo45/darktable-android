@@ -32,6 +32,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -265,12 +268,24 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             val cur = controller.sliderValue(s, o.key, c, emptyMap()) ?: c.default
             val lo = ValueFormat.numberText(c, minOf(c.hardMin, c.hardMax))
             val hi = ValueFormat.numberText(c, maxOf(c.hardMin, c.hardMax))
+            // owner, 13 Dec 2026: − and + step the value (the slider's step; held, they repeat, then go ten steps at a
+            // time), applied at once as a slider drag (one history item for each press), within the range; the last value
+            // stepped to is kept exactly, not as rounded text
+            var raw by remember(o) { mutableStateOf(cur) }
             TextEntrySheet(
                 title = "${c.label ?: ""}${c.format}",
                 hint = stringResource(R.string.sh_hint_range, lo, hi, c.format),
                 initial = ValueFormat.numberText(c, cur),
                 number = true,
                 onClose = close,
+                step = { text, by ->
+                    val base = if (text.trim() == ValueFormat.numberText(c, raw)) raw else ValueFormat.parse(c, text) ?: raw
+                    val v = ValueFormat.stepped(c, base, by)
+                    raw = v
+                    if (!s.readOnly) controller.drag(o.key, c.id, c.binding, v, c.integer)
+                    ValueFormat.numberText(c, v)
+                },
+                stepEnd = { if (!s.readOnly) controller.endDrag(o.key, c.id, c.binding, c.integer) },
             ) { text ->
                 val v = ValueFormat.parse(c, text)
                 if (v == null) AppText.get(R.string.sh_enter_number, lo, hi) else {
@@ -286,12 +301,22 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
         Overlay.Layouts -> Sheet(AppText.t("module layouts"), close, maxW) {
             // owner, 13 Dec 2026: simplified mode first (Lightroom-style sliders over the modules), then desktop's presets
             // menu next to the module groups: built-in layouts first, then the user's
-            val simplified = controller.l1.prefs.collectAsState().value.simplified
-            SheetItem(AppText.t("simplified"), enabled = true, selected = simplified) { controller.chooseSimplified() }
-            for (l in s.layoutList) {
-                SheetItem(l.name, enabled = true, selected = !simplified && l.name == s.layoutName) { controller.launch { chooseLayout(l.name) } }
+            val prefs = controller.l1.prefs.collectAsState().value
+            // owner, 13 Dec 2026: modules or simplified sliders is chosen in settings; this menu lists the layouts of the
+            // kind in use and manages them (import and export are in the manage screens)
+            if (prefs.simplified) {
+                val current = app.dtandroid.darkroom.simple.SimpleLayouts.current(prefs.simpleLayouts, prefs.simpleLayout).name
+                for (l in controller.simpleLayouts.layouts()) {
+                    val label = if (l.name == app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME) AppText.t("simplified") else l.name
+                    SheetItem(label, enabled = true, selected = l.name == current) { controller.chooseSimpleLayout(l.name) }
+                }
+                SheetItem(AppText.t("manage simplified layouts…"), enabled = true) { controller.openSimpleLayoutEditor() }
+            } else {
+                for (l in s.layoutList) {
+                    SheetItem(l.name, enabled = true, selected = l.name == s.layoutName) { controller.launch { chooseLayout(l.name) } }
+                }
+                SheetItem(AppText.t("manage module layouts…"), enabled = true) { controller.launch { openLayoutEditor() } }
             }
-            SheetItem(AppText.t("manage module layouts…"), enabled = true) { controller.launch { openLayoutEditor() } }
         }
         // brief P8b section 5: the l1 phone layout's ⋮ is the file menu, dropping from the top bar
         Overlay.HostMenu -> if (!tablet && DtTheme.l1.layout) L1FileMenuOverlay(controller, s, actions)
@@ -319,6 +344,12 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             }
             for (a in actions) SheetItem(a.label, a.enabled, icon = hostIcon(a.kind)) { controller.setOverlay(null); a.run() }
         }
+        is Overlay.SimpleMaskName -> {
+            TextEntrySheet(AppText.t("rename mask"), AppText.t("mask name"), o.name, number = false, onClose = close) { text ->
+                controller.launch { simpleRenameMask(o.name, text)?.let { why -> showMessage(why) } }
+                null
+            }
+        }
         is Overlay.Rename -> {
             val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority } ?: return
             TextEntrySheet(stringResource(R.string.sh_rename, fullName(m)), AppText.t("instance name"), m.instanceName, number = false, onClose = close) { text ->
@@ -329,10 +360,66 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
     }
 }
 
+/**
+ * A − or + button of the number entry: a tap is one step; held, it repeats after a moment, and after ten repeats it
+ * goes ten steps at a time ([onStep] gets the number of steps); [onEnd] when the finger lifts.
+ */
+@Composable
+private fun StepButton(label: String, description: String, modifier: Modifier, onEnd: () -> Unit, onStep: (Int) -> Unit) {
+    val c = DtTheme.colors
+    val current by rememberUpdatedState(onStep)
+    val end by rememberUpdatedState(onEnd)
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    // the steps taken while held; the tap on release adds none then
+    var repeated by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed) {
+        if (!pressed) {
+            // held, then the finger slid away (no tap on release): the drag still ends
+            if (repeated) { repeated = false; end() }
+            return@LaunchedEffect
+        }
+        repeated = false
+        delay(STEP_REPEAT_AFTER_MS)
+        var n = 0
+        while (true) {
+            repeated = true
+            current(if (n >= STEP_COARSE_AFTER) STEP_COARSE else 1)
+            n++
+            delay(STEP_REPEAT_EVERY_MS)
+        }
+    }
+    Box(
+        modifier
+            .height(DtTheme.sizes.button)
+            .clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
+            .background(if (pressed) c.selected else c.raised)
+            .clickable(interactionSource = source, indication = null, role = Role.Button) {
+                if (!repeated) current(1)
+                repeated = false
+                end()
+            }
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        DtText(label, DtTheme.type.title, if (pressed) c.textBright else c.textStrong)
+    }
+}
+
+private const val STEP_REPEAT_AFTER_MS = 400L
+private const val STEP_REPEAT_EVERY_MS = 80L
+private const val STEP_COARSE_AFTER = 10
+private const val STEP_COARSE = 10
+
 /** A sheet with one text field; [onSet] returns an error text or null when done; [extra]: more choices above "set". */
 @Composable
 internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: String, number: Boolean, onClose: () -> Unit,
-                                     extra: (@Composable () -> Unit)? = null, onSet: (String) -> String?) {
+                                     extra: (@Composable () -> Unit)? = null,
+                                     /** − / + buttons: the text after stepping [text] by a number of steps (negative: down) */
+                                     step: ((text: String, by: Int) -> String)? = null,
+                                     /** the finger lifts from − or + */
+                                     stepEnd: () -> Unit = {},
+                                     onSet: (String) -> String?) {
     val c = DtTheme.colors
     var text by remember { mutableStateOf(initial) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -354,6 +441,12 @@ internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: Strin
             )
         }
         DtText(error ?: hint, DtTheme.type.small, if (error != null) c.textStrong else c.textMuted, Modifier.padding(vertical = DtTheme.space.s2))
+        if (step != null) {
+            Row(Modifier.fillMaxWidth().padding(bottom = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+                StepButton("−", AppText.t("decrease"), Modifier.weight(1f), stepEnd) { n -> text = step(text, -n); error = null }
+                StepButton("+", AppText.t("increase"), Modifier.weight(1f), stepEnd) { n -> text = step(text, n); error = null }
+            }
+        }
         extra?.invoke()
         SheetItem("set", enabled = true) { error = onSet(text) }
     }

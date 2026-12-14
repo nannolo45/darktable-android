@@ -99,7 +99,17 @@ class LayoutEditor(
     }
 
     fun ask(d: Dialog?) = _state.update { it.copy(dialog = d, message = null) }
-    fun message(text: String?) = _state.update { it.copy(message = text) }
+    fun message(text: String?) {
+        if (simpleActive()) simple()?.message(text) else _state.update { it.copy(message = text) }
+    }
+
+    /**
+     * Owner, 13 Dec 2026: simplified layouts use the same import button and export messages as module layouts (the
+     * app shell knows one layout picker): [import] passes their files on, and messages go to their editor while it is
+     * open ([simpleActive]).
+     */
+    var simple: () -> app.dtandroid.darkroom.simple.SimpleLayoutEditor? = { null }
+    var simpleActive: () -> Boolean = { false }
 
     /** The name a layout dialog starts with: "new", "<name>_1" or the name itself (`_manage_editor_preset_action`). */
     fun defaultName(action: NameAction) = when (action) {
@@ -272,7 +282,17 @@ class LayoutEditor(
      * user layout of the same name, as on desktop; one named like a built-in layout is refused.
      * The last imported layout is then edited. Returns one line per file.
      */
-    suspend fun import(files: List<Pair<String, ByteArray>>): List<String> {
+    suspend fun import(all: List<Pair<String, ByteArray>>): List<String> {
+        val (simpleFiles, files) = all.partition { app.dtandroid.darkroom.simple.SimpleLayouts.isFile(it.second) }
+        val simpleOut = simple()?.takeIf { simpleFiles.isNotEmpty() }?.import(simpleFiles).orEmpty()
+        if (files.isEmpty() && simpleFiles.isNotEmpty()) {
+            if (!simpleActive()) _state.update { it.copy(message = simpleOut.joinToString("\n")) }
+            return simpleOut
+        }
+        return simpleOut + importPresets(files).also { if (simpleOut.isNotEmpty()) message((simpleOut + it).joinToString("\n")) }
+    }
+
+    private suspend fun importPresets(files: List<Pair<String, ByteArray>>): List<String> {
         save()
         val out = ArrayList<String>()
         var last: String? = null

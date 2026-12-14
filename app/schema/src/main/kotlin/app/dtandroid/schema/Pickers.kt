@@ -170,9 +170,10 @@ data class PickSelection(val area: List<Double>? = null, val point: List<Double>
 }
 
 /**
- * The picker's selection on the photo, as the crop frame's ([CropTool]): a tap places a point, a drag draws an area;
- * a drag that starts on the area (inside it or on a side or corner, within a touch target) moves or resizes it, one
- * that starts on the point moves the point. Coordinates are fractions of the picture shown.
+ * The picker's selection on the photo: a tap places a point, a drag draws an area, also one that starts inside the
+ * current area (as desktop darktable, where a drag anywhere draws a new box); a drag that starts on a side or corner
+ * of the area (within a touch target) resizes it, one that starts on the point moves the point. Coordinates are
+ * fractions of the picture shown.
  */
 object PickerTool {
     const val GRAB_NONE = 0
@@ -180,7 +181,6 @@ object PickerTool {
     const val GRAB_TOP = 2
     const val GRAB_RIGHT = 4
     const val GRAB_BOTTOM = 8
-    const val GRAB_MOVE = 16
     const val GRAB_POINT = 32
 
     /** the smallest area a resize leaves, as a fraction of the picture */
@@ -188,20 +188,19 @@ object PickerTool {
 
     /**
      * What a touch at ([x], [y]) takes hold of: a side or corner of the area within [tx] x [ty] (half a touch target
-     * each way), inside the area (move), the point within a touch target, or nothing (a new selection).
+     * each way), the point within a touch target, or nothing (a new selection, also inside the area).
      */
     fun hit(s: PickSelection?, x: Double, y: Double, tx: Double, ty: Double): Int {
         if (s == null) return GRAB_NONE
         s.point?.let { p -> return if (abs(x - p[0]) <= tx && abs(y - p[1]) <= ty) GRAB_POINT else GRAB_NONE }
         val (x0, y0, x1, y1) = s.area!!
         if (x < x0 - tx / 2 || x > x1 + tx / 2 || y < y0 - ty / 2 || y > y1 + ty / 2) return GRAB_NONE
-        // a small area keeps its inside for moving: the sides take only what is left
+        // a small area keeps its inside for drawing a new one: the sides take only what is left
         val hx = min(tx / 2, (x1 - x0) / 4)
         val hy = min(ty / 2, (y1 - y0) / 4)
         var g = 0
         if (abs(x - x0) <= hx) g = g or GRAB_LEFT else if (abs(x - x1) <= hx) g = g or GRAB_RIGHT
         if (abs(y - y0) <= hy) g = g or GRAB_TOP else if (abs(y - y1) <= hy) g = g or GRAB_BOTTOM
-        if (g == 0) g = if (x in x0..x1 && y in y0..y1) GRAB_MOVE else GRAB_NONE
         return g
     }
 
@@ -215,11 +214,6 @@ object PickerTool {
         }
         val a = start.area ?: return start
         var (x0, y0, x1, y1) = a
-        if (grab == GRAB_MOVE) {
-            val mx = dx.coerceIn(-x0, 1.0 - x1)
-            val my = dy.coerceIn(-y0, 1.0 - y1)
-            return PickSelection(area = listOf(x0 + mx, y0 + my, x1 + mx, y1 + my))
-        }
         if (grab and GRAB_LEFT != 0) x0 = (x0 + dx).coerceIn(0.0, x1 - MIN_SIZE)
         if (grab and GRAB_RIGHT != 0) x1 = (x1 + dx).coerceIn(x0 + MIN_SIZE, 1.0)
         if (grab and GRAB_TOP != 0) y0 = (y0 + dy).coerceIn(0.0, y1 - MIN_SIZE)

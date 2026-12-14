@@ -17,7 +17,8 @@ sharpen" and "show/hide deprecated modules": none of them is a preference of the
 darktableconfig.xml.in nor in the development manual's processing page); chromatic adaptation now follows "auto-apply
 pixel workflow defaults" (covered, P11e).
 
-Counts after the X8b recheck: **a** 42, **b** 5, **c** 75, **—** 12 (total 134). (X8: a 24, b 19, c 84, — 7.)
+Counts after the X8b recheck: **a** 42, **b** 5, **c** 75, **—** 12 (total 134). (X8: a 24, b 19, c 84, — 7.) After THEME-LUT
+(theme and LUT 3D root folder) and LANG (interface language): **a** 45, **—** 9.
 
 Brief X8b rechecked every row with a stricter rule: a phone control counts as matching (**b**) only if it offers the same
 choices as desktop with the same default; an on/off switch for a list, a merged switch or a fixed behaviour does not.
@@ -28,8 +29,8 @@ row is in docs/experiments/X8b-preferences-recheck-REPORT.md.
 
 | Option | Key | Default | Decision | Phone setting / reason |
 |---|---|---|---|---|
-| interface language |  | system | **—** | X8b: not matched: desktop offers the system language and 37 translations, the phone the system language, English and Italian (P9m). darktable's tables for every language would add ~16 MB (5 MB compressed) and the app's own text exists in English and Italian only; open question in X8b report |
-| theme |  | darktable-elegant-grey | **—** | X8b: not matched: desktop offers 10 GTK themes (darktable, darktable-elegant-grey/-darker/-darkest, -high-contrast …), the phone skins × dark / mid grey / light / follow system. Matching them needs new darker and high-contrast variants: an owner decision; open question in X8b report |
+| interface language |  | system | **a** | LANG: settings › look › language: the phone's language (default, as desktop's system default) and desktop's 37 translations plus English, desktop's names and order; darktable's own text from upstream's po files (schema/l10n, ~1 MB in the APK), the app's own text in English except Italian |
+| theme |  | darktable-elegant-grey | **a** | THEME-LUT (owner, 13 Dec 2026): settings › look › "original darktable" skin, whose variants are desktop's themes by name (darktable, darktable-elegant-dark, -darker, -grey, -highcontrast; the darktable-icons* ones add no colours), default darktable-elegant-grey; colours from data/themes/*.css (tools/theme/desktop-themes.py). The other skins keep dark / mid grey / light / follow system |
 | condensed module controls |  | off | **c** | desktop CSS density; the phone's spacing comes from the skin tokens |
 | rounded module headers |  | off | **c** | desktop CSS; the skins draw the headers |
 | focused module border |  | none | **c** | desktop CSS; the skins mark the open module |
@@ -134,7 +135,7 @@ row is in docs/experiments/X8b-preferences-recheck-REPORT.md.
 | always use LittleCMS 2 to apply output color profile | `plugins/lighttable/export/force_lcms2` | false | **a** | settings › editing › image processing (engine: dtb_conf_set) |
 | pixel interpolator (warp) | `plugins/lighttable/export/pixel_interpolator_warp` | bicubic | **a** | settings › editing › image processing (engine) |
 | pixel interpolator (scaling) | `plugins/lighttable/export/pixel_interpolator` | lanczos3 | **a** | settings › editing › image processing (engine) |
-| LUT 3D root folder | `plugins/darkroom/lut3d/def_path` | $(home) | **—** | X8b: not matched: desktop lets the user pick any folder; the phone's LUT folder is fixed inside the app because LightPhotoLibrary LUT sync and import write there (P6b). Choosing a folder needs a decision on how sync follows it; open question in X8b report |
+| LUT 3D root folder | `plugins/darkroom/lut3d/def_path` | $(home) | **a** | THEME-LUT (owner, 13 Dec 2026): settings › LUT files › LUT 3D root folder: choose folder… (a real path; shared storage needs all files access, else the app folder and copy LUT files in), back to the default (the app folder); LightPhotoLibrary LUT sync and Add from phone… write into the folder in use |
 | raster mask files root folder | `plugins/darkroom/segments/def_path` | $(home) | **c** | the external raster mask module has no phone panel yet (X7 gap); the folder comes with it |
 | auto-apply pixel workflow defaults | `plugins/darkroom/workflow` | scene-referred (sigmoid) | **b** | settings › editing › new edits › auto-apply pixel workflow defaults (P11e); X8b: same six choices, same default |
 | auto-apply per camera basecurve presets | `plugins/darkroom/basecurve/auto_apply_percamera_presets` | false | **a** | settings › editing › image processing (engine) |

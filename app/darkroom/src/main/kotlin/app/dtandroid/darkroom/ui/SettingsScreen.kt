@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.dtandroid.darkroom.AppLanguage
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.darkroom.AppPrefs
 import app.dtandroid.darkroom.AppText
 import app.dtandroid.darkroom.ExportSettings
@@ -330,14 +331,18 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     // brief P12a: the theme (skin) and, apart from it, its variant (dark, mid grey, light, follow system)
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     DtSection(stringResource(R.string.settings_look), stringResource(R.string.settings_look_note)) {
-        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }, variant = ui.prefs.theme.variant(systemDark)) }
+        DtSectionBody { SkinChooser(ui.prefs.skin, { s -> a.onPrefs { it.copy(skin = s) } }, variant = ui.prefs.theme.variant(systemDark),
+            desktopTheme = ui.prefs.desktopTheme) }
     }
-    DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_variant_note)) {
+    // owner, 13 Dec 2026: the variant row is the skin's own list: desktop's themes for "original darktable"
+    if (ui.prefs.skin.desktopThemes) DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_desktop_theme_note)) {
+        DtSectionBody { DesktopThemeChooser(ui.prefs.desktopTheme) { t -> a.onPrefs { it.copy(desktopTheme = t) } } }
+    } else DtSection(stringResource(R.string.settings_theme), stringResource(R.string.settings_variant_note)) {
         DtSectionBody { ThemeChooser(ui.prefs.theme) { m -> a.onPrefs { it.copy(theme = m) } } }
     }
     // brief P9m: the language of the app and of darktable's own text
     DtSection(stringResource(R.string.settings_language), stringResource(R.string.settings_language_note)) {
-        DtSectionBody { LanguageChooser(ui.prefs.language, a.onLanguage) }
+        LanguageChooser(ui.prefs.language, a.onLanguage) { title, entries, now, pick -> choose(SettingsList(title, entries, now, pick)) }
     }
     // brief P8b: the modern darkroom's bottom bar
     if (DtTheme.l1.layout && ui.l1 != null) {
@@ -347,6 +352,15 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     }
     SelectionBarSections(ui, a)
     DtSection(stringResource(R.string.settings_module_layout), stringResource(R.string.settings_layouts_note)) {
+        // owner, 13 Dec 2026: darktable's modules or the simplified sliders; the layout name ▾ in the darkroom then lists
+        // only the layouts of that kind
+        if (ui.l1 != null) {
+            val modes = listOf(stringResource(R.string.setup_edit_modules), stringResource(R.string.setup_edit_simplified))
+            val chosen = if (ui.l1.simplified) 1 else 0
+            ChoiceRow(stringResource(R.string.setup_how_edit), modes[chosen], modes, chosen, choose) { i ->
+                a.onL1 { it.copy(simplified = i == 1) }
+            }
+        }
         DtSettingRow(stringResource(R.string.settings_manage_layouts), onClick = a.onLayouts)
         // owner, 10 Dec 2026: the darktable and sumi themes' module groups as tabs or a strip (modern and soft: "modules as"
         // in the darkroom bottom bar's settings)
@@ -646,20 +660,33 @@ fun ThemeChooser(chosen: app.dtandroid.ui.theme.ThemeMode, onChoose: (app.dtandr
     }
 }
 
+/**
+ * Owner, 13 Dec 2026: the variants of the "original darktable" skin: desktop's themes by desktop's names (preferences ›
+ * general › theme), one to a row (the names are long), the chosen one in the accent.
+ */
+@Composable
+fun DesktopThemeChooser(chosen: app.dtandroid.ui.theme.DesktopTheme, onChoose: (app.dtandroid.ui.theme.DesktopTheme) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        for (t in app.dtandroid.ui.theme.DesktopTheme.entries)
+            DtChoice(t.label, if (t == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(t) }, Modifier.fillMaxWidth(),
+                description = "desktop theme ${t.key}")
+    }
+}
+
 /** the export profile's words (brief P9m; darktable's own "image settings" is translated, the colour spaces are names) */
 private fun profileText(p: ExportProfile): String = ExportChoices.profileLabel(p)
 
-/** Brief P9m: the phone's language, English or Italiano, the chosen one in the accent (as the theme's choice). */
+/**
+ * Briefs P9m, LANG: desktop's "interface language" (preferences › general): the phone's language, then every language
+ * desktop darktable has (English and its translations, desktop's names and order). One row; a tap opens the list
+ * through [open] (title, entries, chosen index, pick), as the other list settings do.
+ */
 @Composable
-fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit) {
-    // brief P11c: two a line, as the theme's choice (three side by side cut "phone's language" inside a settings card)
-    Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-        for (row in AppLanguage.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            for (l in row) DtChoice(l.text(), if (l == chosen) ChoiceState.ON else ChoiceState.OFF, { onChoose(l) },
-                Modifier.weight(1f), description = "language ${l.key}")
-            if (row.size == 1) Box(Modifier.weight(1f))
-        }
-    }
+fun LanguageChooser(chosen: AppLanguage, onChoose: (AppLanguage) -> Unit, open: (String, List<String>, Int, (Int) -> Unit) -> Unit) {
+    val all = AppLanguage.entries
+    val title = Dt10n.tr("interface language")
+    DtSettingRow(title, chosen.text(), { open(title, all.map { it.text() }, all.indexOf(chosen)) { i -> onChoose(all[i]) } },
+        description = "language ${chosen.key}")
 }
 
 /**

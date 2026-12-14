@@ -1,0 +1,3025 @@
+# hu 83b5a50fd3dcb363
+(ki)
+
+FÉ
+ és 
+
+
+
+
+
+
+„korrekció”: automatikusan beállítja az expozíciót úgy,\nhogy a bemeneti világosság a célra legyen leképezve.\n„mérés”: egyszerűen megmutatja, hogy az expozíciókompenzáció\nhogyan képezi le a bemeneti színt, így használható a cél meghatározására.
+„korrekció”: automatikusan igazítja a fényforrást úgy,\nhogy a bemeneti szín a célra legyen leképezve.\n„mérés”: egyszerűen megmutatja, hogyan képezi le a bemeneti színt a CAT,\nés használható a cél mintavételére.
+%+.1f FÉ
+%+.2f FÉ
+
+
+
+a „nem” hatással van a globális és a lokális kontrasztra (biztonságos, ha csak kontrasztot ad hozzá)\nAz „irányított szűrő” csak a globális kontrasztot befolyásolja, és megpróbálja megőrizni a lokális kontrasztot\nAz „átlagolt irányított szűrő” a „nem” és az „irányított szűrő” módszerek geometriai átlaga\nAz „EIGF” (expozíciótól független irányított szűrő) egy olyan irányított szűrő, amely független az expozíciótól, simítja az árnyékokat és csúcsfényeket (ellentétben az irányított szűrővel, amely kevésbé simítja a csúcsfényeket)\nAz „átlagolt EIGF” a „nem” és az „expozíciótól független irányított szűrő” módszerek geometriai átlaga
++0 FÉ
+-1 FÉ
+-2 FÉ
+-3 FÉ
+-4 FÉ
+-5 FÉ
+-6 FÉ
+-7 FÉ
+-8 FÉ
+0 letiltja a kvantálást.\nmagasabb értékek poszterizálják a fénysűrűség maszkot segítve az irányítást.\ndarabonként sima területet eredményez magas perem érték használatakor
+08 FÉ dinamikatartomány (általános)
+09 FÉ (low-key)
+
+10 FÉ (beltér)
+10 FÉ dinamikatartomány (általános)
+
+1024 px (nagyon lassú)
+11 FÉ (borús kültér)
+12 FÉ (kültér)
+12 FÉ dinamikatartomány (általános)
+128 px (lassú)
+13 FÉ (fényes kültér)
+14 FÉ (ellenfény)
+14 FÉ dinamikatartomány (általános)
+
+15 FÉ (naplemente)
+15:10 képeslap fekete
+15:10 képeslap fehér
+
+16 FÉ dinamikatartomány (általános)
+
+16-bites kimenet
+
+
+
+1. rendű anizotrópia
+1. rendű sebesség
+
+
+
+2048 px (őrjítően lassú)
+256 px (lassú)
+
+2. rendű anizotrópia
+2. rendű sebesség
+2× finomítás + mediánok
+
+
+
+
+3. rendű anizotrópia
+3. rendű sebesség
+3× medián
+
+4-utas
+4 kép US Letter papíron
+4096 px (őrjítően lassú)
+
+
+
+
+
+4. rendű anizotrópia
+4. rendű sebesség
+
+
+512 px (nagyon lassú)
+
+
+
+
+
+
+8-bites kimenet
+
+
+<változatlanul hagy>
+
+
+A (izzólámpa)
+
+
+ACES 100-nit jellegű
+MI
+
+AMaZE (kétszeres)
+
+Adobe RGB (kompatibilis)
+
+
+FF szürkeárnyalatosként
+
+B&W: vörössel
+B&W:bőrárnyalattal
+B1 (Kék 2733 K)
+B2 (Kék 2998 K)
+B3 (Kék 4103 K)
+B4 (Kék 5109 K)
+B5 (Kék 6598 K)
+BH1 (Kék-Vörös hibrid 2851 K)
+BRG (tesztelésre)
+a Bayer-érzékelő demosaicing-módszerei közül a PPG és az RCD gyorsak, az AMaZE és az LMMSE pedig lassúak.\naz LMMSE a legalkalmasabb a magas ISO-értékű képekhez.\na VNG4 ritka esetekben jól működik, elkerülve a labirintusszerű mintázatokat.\na kettős demosaicing-algoritmusok egy második lépésben egy VNG-változatot is beépítenek, ami megnöveli a feldolgozási időt.
+Bayer4 szenzor demozaik módszerek.
+
+
+
+
+
+
+
+
+
+
+
+D (nappali fény)
+D min kék komponens
+D min zöld komponens
+D min vörös komponens
+DCP mód
+
+
+
+
+
+
+
+
+E (egyenlő energia)
+
+EXIF-adat
+F (neon)
+F fényforrás
+F1 (Napfény 6430 K) – közepes CRI
+F10 (Hangolt RGB 5000 K) – alacsony CRI
+F11 (Hangolt RGB 4000 K) – alacsony CRI
+F12 (Hangolt RGB 3000 K) – alacsony CRI
+F2 (Hideg fehér 4230 K) – közepes CRI
+F3 (Fehér 3450 K) – közepes CRI
+F4 (Meleg fehér 2940 K) – közepes CRI
+F5 (Napfény 6350 K) – közepes CRI
+F6 (Lite White 4150 K) – közepes CRI
+F7 (D65 szimulátor 6500 K) – magas CRI
+F8 (D50 szimulátor 5000 K) – magas CRI
+F9 (Hideg fehér Deluxe 4150 K) – magas CRI
+Floyd-Steinberg 1 bites fekete-
+Floyd-Steinberg 1 bites RGB
+Floyd-Steinberg 16 bites RGB
+Floyd-Steinberg 2 bites RGB
+Floyd-Steinberg 2 bites szürke
+Floyd-Steinberg 4 bites RGB
+Floyd-Steinberg 4 bites szürke
+Floyd-Steinberg 6 bites szürke
+Floyd-Steinberg 8 bites RGB
+Floyd-Steinberg automata
+Fuji Astia emuláció
+Fuji Classic Chrome emuláció
+Fuji Monochrome emuláció
+Fuji Provia emuláció
+Fuji Velvia emuláció
+
+GPX-fájl nyomvonal szakaszok
+
+HDR helyi túnusleképezés
+
+
+
+
+HSL alap beállítás
+HSL fényesség
+
+HSV érték / RGB max
+
+
+
+
+
+v5 (2021)
+Kodachrome 64-szerű
+Kodak Portra 400-szerű
+
+
+éldetektáló L-különbség (a bilaterális szűrő tartomány szigmája)
+
+
+LED (LED fény)
+LED fényforrás
+
+LMMSE-finomítás
+LMMSE finomítási lépések. a medián lépések átlagolják a kimenetet,\na finomítás pedig némi újraszámítást végez a vörös és kék csatornákon
+
+a LUT gyökérkönyvtár nincs megadva
+
+Lab, független csatornák
+Lab, kapcsolt csatornák
+
+Lensfun adatbázis
+
+Markesteijn 1-menetes
+Markesteijn 3-menetes
+Markesteijn 3-menetes (kétszeres)
+Monokróm
+OpenCL gyors mód
+OpenCL ütemezési profil
+
+
+
+
+
+Planck-féle (feketetest)
+
+
+RCD (kétszeres)
+
+RGB átlag
+RGB euklideszi norma
+RGB euklideszi norma (elavult)
+RGB mértani közép
+RGB-parádé
+RGB hatványnorma
+RGB-arány
+RGB összeg
+RGB, független csatornák
+RGB, kapcsolt csatornák
+
+
+
+
+
+
+TCA és peremsötétedés
+TCA kék
+TCA felülbírálás
+TCA vörös
+
+TODO: oldalak
+Thoby halszem
+
+
+
+V1 (Ibolya 2724 K)
+V2 (Ibolya 4070 K)
+
+
+
+
+X-Trans szenzor demosaic módszer; a 3-menetes Markesteijn és a frekvenciaosztásos krominancia lassúak.\na kettős demosaic algoritmusok megduplázzák a feldolgozási időt.
+
+XYZ, kapcsolt csatornák
+
+Xrite/Calibrite ColorChecker 24, 2014 utáni
+
+
+_mégsem
+_felülírás
+_kihagyás
+
+ilyen néven már van tárolt beállítás!
+vízszintes tengely: bemenet, függőleges tengely: kimenet. az RGB csatornákkal dolgozik
+abszolút
+abszolút kolorimetrikus
+elfogadás
+a kiszámított profil elfogadása és beállítása a modulban
+fiókok
+beolvasás forrásnak
+beolvasás célnak
+művelet
+műveletek
+műveletek a kijelöltekkel
+elmosás eszköz aktiválása
+klónozó eszköz aktiválása
+a kék és vörös csatornák színeltolódásának korrigálása
+kitöltő eszköz aktiválása
+gyógyító eszköz aktiválása
+
+aktív modulok
+zajszűrés igazítása a fehéregyensúly \negyütthatójának megfelelően.\naz első példányon engedélyezve kell legyen\na jobb zajszűrés érdekében.\nle kell tiltani ha egy korábbi példány\na színkeverés móddal volt használva.
+adaptálás
+
+
+útvonal ecsettel
+kör létrehozása
+ellipszis létrehozása
+átmenet létrehozása
+
+modul hozzádaása
+modul hozzáadása a csoporthoz
+további képek hozzáadása
+zaj hozzáadása csúcsfényeknél
+zajt ad hozzá, hogy a rekonstruált területek vizuálisan beleolvadjanak\na zajos kép többi részébe. magas ISO-nál hasznos.
+ragyogás hozzáadása vagy elvétele egy abszolút mennyiséggel
+telítettség hozzáadása vagy elvétele egy abszolút mennyiséggel
+útvonal létrehozása
+
+minta hozzáadása
+véletlen mértékű zajt ad hozzá, elkerülendő a sávosodást
+statisztikai zajt add hozzá a rekonstruált csúcsfényhez.\nezzel segít elkerülni, hogy a csúcsfények túl simának tűnjenek,\nha a kép összességében zajos,\nígy jobban beleolvad a kép többi részébe.
+hozzáadás az adatbázishoz…
+widget hozzáadása
+a kép oldalarányának igazítása vízszintes és függőleges méretezéssel
+automatika paramétereinek hangolása
+
+
+
+
+pixeloldalarány szabályozása
+előnézeti szintek állítása
+csúcsfény telítettség korrekció
+árnyék telítettség korrekció
+
+az éleke egyenességét szabályozza\n0=tökéletes kör\n1=teljesen egyenes
+célszín Lab „L” csatornájának beállítása\naz alacsonyabb értékek sötétítik a célszínt, míg a magasabbak világosítják
+célszín Lab „a” csatornájának beállítása\naz alacsonyabb értékek a zöldek felé tolják el a célszínt, míg a magasabbak a bíbor felé
+célszín Lab „b” csatornájának beállítása\naz alacsonyabb értékek a kékek felé tolják el a célszínt, míg a magasabbak a sárgák felé
+célszín telítettségének beállítása\negyidejűleg állítja a célszín „a” és „b” csatornáját az Lab színtérben\naz alacsonyabb értékektől csökken, míg a magasabb értékektől nő a telítettség
+szabályozza a feketeszintet, hogy ne legyenek vágva a negatív RGB értékek.\nsoha ne használja ezt a több fekete sűrűség hozzáadására!\nha jól van beállítva, levágja a gamut fekete közeli színeit\naz RGB érték negatívba tolásával
+szabályozza a feketeszintet, hogy ne legyenek vágva a negatív RGB értékek.\nsoha ne használja ezt a több fekete sűrűség hozzáadására!\nha rosszul van beállítva, levágja a gamut fekete közeli színeit\naz RGB érték negatívba tolásával.
+igazítja a film átlátszó alapjának színét és árnyalatát.\naz érték függ a film anyagától, a film előhívása során\nkeletkező vegyi anyag párától és a scanner fehéregyensúlyától.
+
+expozíciókorrekció állítása
+
+állítsa be a semleges tónusnak megfelelően
+állítsa úgy, hogy illeszkedjen a tárgy átlagos fénysűrűségéhez
+állítsa a kép tárgya átlagos fénysűrűségének illesztéséhez.\naz itt beírt érték később 18,45%-ra lesz leképezve.\ncsökkentse az értéket az általános fényerő növeléséhez.
+állítsa úgy, hogy illeszkedjen a tárgy átlagos fénysűrűségéhez.\na szembefényes témák kivételével 18% körül kell legyen.
+a kép éles középpontjának beállítása
+beállítja a vágási értéket az automatikus expozíciószámításhoz
+finomhangoláshoz állítsa a szín fényességet. a törléssel is jól működik
+automatikusan beállítja a gammát, és megpróbálja biztosítani,\nhogy a görbe mindig S alakú maradjon (feltéve, hogy a kontraszt\nelég magas), így a lábujj és váll vezérlők hatékonyak maradnak.
+haladó
+speciális beállítások
+
+algoritmusok:
+képek igazítása a rácshoz
+igazítigazítás
+mind
+az összes RGB csatorna
+összes elérhető modul
+összes alsó
+mind, kivéve az elvetettek
+minden jog fenntartva
+összes felső
+túlméretezés engedélyezése
+módosított
+mérték
+a kék csatorna mennyisége a kimeneti csatornán
+a zöld csatorna mennyisége a kimeneti csatornán
+páraeltávolítás mértéke
+a középtónus eltérés mértéke fotópapír reakció modelltől. minél nagyobb az eltérés, annál erősebb a szemcsecsökkenés az árnyékokon és csúcsfényeken
+az utolsó lépésként hozzáadandó zaj mennyisége
+a vörös csatorna mennyisége a kimeneti csatornán
+további kézi vezérlésű optikai vignettálás korrekció
+a mozgás ívesítésének mértéke\na mozgás irányához képest
+analóg
+analóg komplementer
+elemzi a kép színárnyalatinak eloszlását, és automatikusan beállítja azt a harmóniaszabályt és\nhorgonyszínárnyalatot, amelyek a legjobban illeszkednek a kép meglévő színpalettájához.\n\naz algoritmus kiértékel minden szabály- és horgonykombinációt az előnézeti kép kromatikus\nsúlyozású hisztogramja alapján, majd kiválasztja azt a kombinációt,\namely a legtöbb kromatikus energiát lefedi – azaz a legkevesebb korrekciót igényli.\n\nvégül lecseréli az aktuális szabályt és a horgonyszínárnyalatot. a „húzás erőssége” beállítással szabályozhatja, hogy a palettán kívüli színeket milyen erősen vonzza az észlelt paletta.
+kép elemzése, mint forrás kép
+kép elemzése, mint cél kép
+horgonyárnyalat
+és
+szög
+bármely RGB csatorna
+blende
+hozzáfűzés
+hozzáfűzés az előzményekhez
+alkalmazás színtere
+alkalmaz
+GPX nyomvonalfájl alkalmazása…
+
+expozíció automatikus alkalmazása egy felhasználó által megadott terület alapján\nkattintson és húzza a kijelölést\njobb kattintással megszakíthatja
+expozíció automatikus alkalmazása a teljes kép alapján
+automatikus szintek alkalmazása
+szintek automatikus alkalmazása a felhasználó által meghatározott régió alapján\nkattintson és húzza a kijelölést\njobb kattintással megszakítható
+dátum/idő alkalmazása
+geokódolás alkalmazása
+lencseeltolási korrekció alkalmazása egy irányba
+metaadatok alkalmazása
+eltolás alkalmazása
+eltolás és geokódolás alkalmazása
+hozzávetőleges elveszett adatok a csak levágott photosite-okat tartalmazó régiókban; a hatás a szegmens méretétől és a szegély átmenetétől függ.\nválasszon egy szegmensméretre kihegyezett módot, vagy az általános módot, amely megpróbálja megtalálni a legjobb beállításokat minden szegmenshez.\na kicsi 25 pixelnél kisebb átmérőjű területeket jelent, a nagy pedig a 100-nál nagyobb mérethez a legjobb.\na lapos módok figyelmen kívül hagyják a keskeny, le vágatlan szerkezeteket (például elektromos vezetékeket), hogy a megőrizzék az újjáépített csúcsfényeket és elkerüljék az átmeneteket.
+közelített korrelált színhőmérséklet.\nez a fényforrás pontosan modellezhető a napfény spektrummal,\nígy a hőmérséklete releváns és sokatmondó a D-fényforrással.
+területi színleképezés
+területi expozícióleképezés
+terület mód
+mint a felvételen
+mint elsütésnél a fényképezőn
+címke törlése előtt kérdezzen
+felülírás módban kérdezzen mielőtt exportálna
+kérdezzen, mielőtt eltávolítja a képet az adatbázisból
+
+oldalarány
+oldalarányigazítás
+oldalarány
+a keretezett kép oldalarányának tájolása
+asztrofotó zajszűrés
+hozzárendel
+csökkenti a kék elsődleges szín tisztaságát
+csökkenti a zöld elsődleges szín tisztaságát
+csökkenti a vörös elsődleges szín tisztaságát
+autentikus kéknyomat
+autentikus platinotípia
+autentikus szépia
+automata
+
+keménység automatikus állítása
+automatikusan alkalmazott
+tárolt beállítás automatikus alkalmazása az illeszkedő képekre
+automatikus szintek
+
+automata régió
+automatikus méretezés
+szintek automatikus beállítása
+az átlagos expozíció automatikus állítása
+kontraszt automatikus állítása
+pixel-munkafolyamat alapértelmezéseinek automatikus alkalmazása
+auto-görgetés a kijelölt képre
+automata felismerés
+automata
+kromatikus aberráció automatikus korrigálása\ncsak három színcsatornás Bayer raw fájloknál
+automatikus körbevágás
+automata arány
+automatikus skálázás a rendelkezésre álló képméretre
+automatikus skálázás a rendelkezésre álló képméretre a Lensfun adatbázis alapján
+a kép vonalszerkezetének elemzése\nctrl+klikk: további élkiemelés\nshift+klikk: további részletkiemelés\nctrl+shift+klikk: a két módszer kombinálása
+vízszintes perspektívatorzítás automatikus korrigálása\nctrl+klikk: csak forgatással illeszt\nshift+klikk: csak lencseeltolással illeszt
+függőleges és vízszintes perspektívatorzítás automatikus korrigálása; forgatással, lencseeltolással (mindkét irányba) és nyírással illeszt\nctrl+klikk: csak forgatással illeszt\nshift+klikk: csak lencseeltolással illeszt\nctrl+shift+klikk: csak forgatással és lencseeltolással illeszt
+függőleges perspektívatorzítás automatikus korrigálása\nctrl+klikk: csak forgatással illeszt\nshift+klikk: csak lencseeltolással illeszt
+fekete szegélyek automatikus körbevágása
+automatikusan eltávolítja a fényképező expozíció eltolást\nhasznos, ha a képet jobbra exponálta.
+
+ősz
+RGB átlag
+delta E átlag
+átlagolt EIGF
+átlagolt irányított szűrő
+színeltolódás elkerülése
+
+
+háttérfolyamatok
+egyensúly
+a színek simítása és megőrzése közti egyensúly.\nmagasabb érték túllőhet a célon\nés az éleken vérzést okozhat.
+
+alap
+alapgörbe
+
+elsődleges színek alapja
+alaphelyzet
+alap igazítások
+alap csatornakeverő
+alap energia
+eltolás
+eltolás
+eltoláskorrekció
+bilaterális
+bilaterális szűrő
+bilaterális rács
+bitmélység
+fekete
+fekete-fehér
+fekete-fehér film
+feketeszint
+feketeszint 0
+feketeszint 1
+feketeszint 2
+feketeszint 3
+feketeszint-korrekció
+fekete százalék
+feketepont-kompenzáció
+
+
+fekete relatív expozíciója
+feketék
+fehérítő megkerülés
+keverés
+
+keverési mód
+blender-szerű
+bloom hatás
+bloom ↔ rekonstruálás
+kék
+kék LED megvilágítás javítása
+kék LED megvilágítás javítása (erős)
+kék csillapítás
+kék csatorna együttható
+kék árnyalata
+a kék elsődleges szín tisztasága
+kék tisztasága
+kék tisztaságnövelés
+kék fordított forgás
+kék elforgatás
+kékeltolás
+kék–sárga kontraszt
+kék-sárga eltolás
+az árnyékok kéksége
+elmos
+elmosási sugár
+elmosás típusa
+elmosás sugara
+elmosás
+homályosítás|elmosás|lencse|mozgás|bemozdulás|bemozdítás|blur|lens|motion
+feltűnő
+erősség
+gyorsítási tényező
+
+
+szegély
+szegélyszín
+szegély mérete
+keretek|vászon nagyítása|vászon kibővítése|borders|enlarge canvas|expand canvas
+mindkettő
+alsó
+alsó margó
+alsó eszköztár
+világos
+
+csak világosítás
+fényerő
+fényerő állítása
+az aluláteresztő szűrő fényerő állítása
+ragyogás
+
+
+
+gomb
+gombok
+
+kalibrálás
+kalibrálás színellenőrzővel
+fényképező
+fényképező modell
+fényképező referencia
+fényképezőstílusok
+fényképező időzónája
+módosítatlan képből nem hozható létre stílus
+mégsem
+jelöltek
+canon eos-szerű
+canon eos-szerű alternatív
+készítés dátuma
+rögzítés adatai
+kép(ek) készítése
+felvétel élesítése beállításai
+
+a felvétel élesítése funkció helyreállítja a fényképezőgépen belüli elmosódás\nmiatt elveszett részleteket, amelyeket diffrakció, antialias-szűrő\nvagy más gauss-típusú elmosódás okozhat
+készítés ideje
+kategória
+cenzúrázás
+középpont
+
+központosítás a kijelölt képhez
+központi pixel súlya
+központi sugár
+centripetális spline
+fényerő módosítása árnyalat szerint
+az egyes tárgyméretek színtelítettségének módosítása
+az egyes tárgyméretek élelmosásának módosítása\ncsak a fénysűrűség és krominancia görbék eredményén változtat
+keményebb vagy lágyabb árnyalati görbe
+árnyalat módosítása árnyalat szerint
+csúszkák gyorsbillentyű általi pontosságának módosítása
+az egyes tárgyméretek fényességének módosítása
+
+telítettség módosítása árnyalat szerint
+módosítsa a módszert, ha a görbén oszcillációt, vagy belső csúcsokat lát\n- a harmadfokú spline szép sima görbéket eredményez, de oszcillál, ha a pontok túl közel vannak\n- a centripetális jobb a belső csúcsok elkerülésében és a közeli pontok oszcillációjában, de kevésbé sima a görbéje\n- a monoton jobb a tisztán analitikus függvények pontosságához (log, gamma, exp)
+módosítsd a módszert, ha megfordult kontrasztot vagy kifakult feketéket látsz
+módosítás időbélyege
+módosítja a lokális kontrasztot
+módosítja a lokális kontraszt csúcsfényeit
+módosítja a lokális kontraszt árnyékait
+csatorna
+csatorna együtthatók
+csatornakeverő
+csatornakeverő|fehéregyensúly|monokróm|channel mixer|white balance|monochrome
+
+a más csatornák korrigálásához\nreferenciaként használt csatorna.\nhasználja a legélesebb csatornát,\nha néhány csatorna elmosott.\npróbálja meg váltani a csatornát,\nha elváltozásokat tapasztal.
+minta
+
+kimeneti delta E ellenőrzése
+pepita szín 1
+pepita szín 2
+négyzetek mérete
+csokoládébarna
+választhat lágyabb és erősebb hatás között
+válasszon a kapcsolt vagy a független csatornák közül.
+válassza ki, hogyan legyen skálázva a rátét\n• kép: rátét skálázása a teljes képhez képest\n• hosszabbik oldal: hosszabbik rátét oldal skálázása a kép hosszabbik oldala szerint\n\n• rövidebbik oldal: hosszabbik rátét oldal skálázása a kép rövidebbik oldala szerint\n• magasság: rátét magasságának skálázása a kép magassága szerint\n• speciális beállítások: a rátét és a kép dimenzióinak független kiválasztása
+válassza ki a vízjel skálázásának módját\n• kép: a vízjel skálázása a képhez képest\n• hosszabb szegély: a vízjel hosszabb oldalának skálázása a kép hosszabb oldalához képest\n• rövidebb szegély: a vízjel rövidebb oldalának skálázása a kép rövidebb oldalához képest\n• magasság: a vízjel magasságának skálázása a kép magasságához képest\n• speciális beállítások: a vízjel és a kép dimenzióinak független kiválasztása
+válassza ki, hogy melyik egységes színtérben legyen kiszámítva a telítettség
+kiválasztási kritérium megadása, ez lesz a grafikon vízszintes tengelye
+válassza ki a magasabb prioritással optimalizálandó színeket.\na semleges színek a legalacsonyabb átlagos delta E-t adják, de a maximum delta E magas\na telített színek adják a legalacsonyabb maximum delta E-t adják, de az átlagos delta E magas\na nincs egy kompromisszum a kettő között\na többi egy-egy speciális viselkedés az árnyalat védelme érdekében
+válassza ki a filmes spline csúcsfényeinek kívánt görbületét.\na kemény magas görbületet használ, ami több árnyalati összenyomást eredményez.\na lágy alacsony görbületet használ, ami kevesebb árnyalati összenyomást eredményez.
+válassza ki a filmes spline árnyékainak kívánt görbületét.\na kemény magas görbületet használ, ami több árnyalati összenyomást eredményez.\na lágy alacsony görbületet használ, ami kevesebb árnyalati összenyomást eredményez.
+válassza ki a fényforrás adaptálásának módszerét\nés a modul működésének színterét:\n• Lineáris Bradford (1985) az ICC v4 toolchainnel konzisztens.\n• CAT16 (2016) a legrobosztusabb és pontosabb.\n• Nem-lineáris Bradford (1985) az eredeti Bradford,\njobb eredményt adhat, mint a lineáris verzió, de megbízhatatlan.\n• az XYZ egy egyszerű skálázás a XYZ térben. Általában nem javasolt.\n• a „nincs” letiltja az adaptációt és RGB-ben működő feldolgozási sort használ.
+
+válassza ki a zaj statisztikai eloszlását.\nsegítségével megfelelhet a szenzor természetes zajmintázatának.
+válassza ki a mintájának a gyártóját és típusát
+fehéregyensúly beállítás kiválasztása
+krominancia
+a színkitevő krominanciája a középtónusokon
+a szín gain krominanciája a csúcsfényeken
+a szín gain krominanciája az árnyékokban
+a globális színeltolás krominanciája
+krominancia-almintavételezés
+kromatikus aberráció
+kromatikus adaptálási transzformáció
+
+
+tisztaság
+takarítás
+törlés
+beviteli mező törlés
+elrendezés törlése
+szöveg törlése
+kattintásra váltja a színmódokat a csúszkákon
+kattintson az elrendezés váltogatásához
+vágás
+csúcsfények vágása
+negatív RGB levágása a gamutról
+levágás előnézeti mód
+vágási küszöb
+klón
+felhős
+
+durva
+
+durvaság
+vezérlőelemek összecsukása
+gyűjteményszűrők
+gyűjtemények
+szín
+színes tárgyak erősítése
+színkiértékelés
+színkiértékelés második előnézet
+színegyensúly
+színegyensúly rgb
+színkalibráció
+színellenőrző folt
+színkontraszt
+színkontraszt erősítés
+szín vezérlőcsúszkák
+színkorrekció
+színrészletesség erősítés
+színdominancia
+szín kiegyenlítő
+színes film
+színharmóniák
+színharmonizáló
+színcímke
+
+színleképezés
+színmód
+filmanyag színe
+színpipetta
+elsődleges színek szabályozása
+színfeldolgozás
+színrekonstrukció
+az algoritmuson belül használt színreprezentáció.\naz RGB külön tartja az RGB-csatornákat,\nmíg az Y0U0V0 kombinálja a csatornákat,\nhogy külön zajszűrje a krominanciát és a fénysűrűséget.
+színtelítettség állítás
+az aluláteresztő szűrő színtelítettség állítása
+színséma
+színtudomány
+színsimítás
+színtér
+az alábbi beállítások alapjául szolgáló színtér elsődleges színek.\na „profil exportálása” a „kimeneti színprofil”-ban beállított profilt használja.
+színhőmérséklet (Kelvinben)
+a kép színárnyalata bíbortól (érték < 1) a zöldig (érték > 1)
+színátvitel
+színzónák
+színzónák|hsl|color zones
+szín szerinti osztályozási módszer
+színkiértékelés
+színesség
+színezés
+színcímkék
+színek
+színtér
+egyesítés
+morfológiai műveletekkel egyesíti a szorosan összefüggő vágott szakaszokat.\nez gyakran a sötét háttér előtti apró szakaszok jobb színrekonstrukciójához vezet.
+maszkok kombinálása
+összehasonlító
+expozícióeltolás kompenzálása
+csúcsfénymegőrzés kompenzálása
+középszürke kompenzálása
+kimeneti ICC-profil feketepont-kompenzálása
+komplementer
+teljesen visszaállítja a tisztaságot, visszavonja az összes forgatást,\nés elrejti az alábbi vezérlőket.\nvegye ki a pipát, ha vissza szeretné állítani a korábbi állapotot.
+kompozit
+kompozíció|növel|kiterjeszt|composition|expand|extend
+sűrítés
+előzmények tömörítése
+előzményverem tömörítése
+a hatás sűrítése az csúcsfényeken/árnyékokon,\nés a középtónusok megőrzése
+a hatás sűrítése az árnyékokon/csúcsfényeken,\nés a középtónusok megőrzése
+tömörítés
+tömörítési szint
+az alkalmazott görbe kompressziója\nimplicit módon meghatározza a támogatott bemeneti dinamikatartományt
+a cél kiszámítása a csatornakeverés figyelembe vételével.\nletiltva csak a CAT-t veszi figyelembe.
+variancia számítás
+kiszámított EK: 
+konkávság
+Lab értékek korlátozása az RGB színtér gamutjára
+egyenlő szegély
+kontraszt
+
+kontraszt – magas (gamma 2.2)
+kontraszt – magas (lineáris)
+kontraszt – köz (gamma 2.2)
+kontraszt – köz (lineáris)
+kontraszt állítása
+kontraszt és élesség
+kontrasztkiemelés
+kontraszt fényerő telítettség
+kontrasztkompresszió
+kontraszt equalizer
+kontraszt forgáspontja
+kontraszt szürke-forgáspontja
+kontraszt a csúcsfényeken
+a csúcsfények kontrasztja.\na magasabb értékek hosszabban tartják\na meredekséget szinte állandónak,\nviszont a fehér közelében hirtelenebb esést okoznak
+kontraszt az árnyékokon
+az árnyékok kontrasztja.\na magasabb értékek hosszabban tartják\na meredekséget szinte állandónak,\nviszont a feketék közelében hirtelenebb esést okoznak
+az aluláteresztő szűrő kontrasztja
+
+kontrasztérzékenység
+a dupla demozaik kontraszt küszöbértéke.\na magas frekvenciájú tartalomhoz állítsa 0.0-ra\na sík tartalomhoz állítsa 1.0-ra
+kontrasztos
+
+szabályozza a foltok célszínét\nrelatív – a célszín relatív a folt eredeti színéhez képest\nabszolút – a célszín egy abszolút Lab érték
+
+szabályozza az egyes harmónia-csomópontok vonzásának szögbeli hatótávolságát.\n\na vonzás Gauss-eloszlású: a csomópont közepén a legerősebb, és kifelé fokozatosan csökken.\na zónaszélesség lineárisan skálázza ennek a gauss-eloszlásnak a szórását.\n\nkeskeny (< 1): csak a csomópont közelében lévő színárnyalatokat vonzza – szelektív, precíz.\n  olyankor hasznos, ha a színek már közel harmonikusak, és csak enyhe korrekcióra szorulnak.\nalapértelmezett (1): az egyes csomópontok hatása a szomszédos csomópontok közötti\n  középpontban közel nullára csökken – tiszta elválasztás sima átmenetekkel.\nszéles (> 1): a vonzási zónák átfedik egymást – szélesebb, átfogóbb színárnyalat-eltolódás.\n  erősen diszharmonikus képek esetén hasznos, vagy ha festői hatást szeretnénk elérni.
+szabályozza a korrekciós mezőre alkalmazott simítás intenzitását.\n\n0: a simítás kikapcsolása (ajánlott) – az átmeneteket a színárnyalat-térben\n  sima interpolációval kezeli, így a kép részletei a lehető legnagyobb mértékben megmaradnak.\nalacsony értékek (0,1–0,5): finom térbeli átlagolás az árnyékokban lévő színzaj csökkentése érdekében.\nmagas értékek (> 1,0): széles körű térbeli keverés; lágy, festményszerű megjelenést eredményez,\n  de elmoshatja a színkorrekciót a kép szélein, ami némi vizuális elválasztást okozhat.
+a paraméterek automatikus beállításának módját szabályozza.\nnövelje, ha az árnyékok nincsenek eléggé zajszűrve,\nvagy ha a színzaj megmaradt.\nez akkor fordulhat elő, ha a kép alulexponált.
+hideg szűrő
+másolás
+másolás & importálás a fényképezőből
+másolás & importálás…
+előzmények másolása
+előzményrészek másolása
+másolás helyben
+metaadatok másolása
+másolás…
+fokozás a sarkokban
+korrigál
+korrigálja az elszíneződést az árnyékos részeken.\ncsökkentse, ha az árnyékok túl lilák.\nnövelje, ha az árnyékok túl zöldek.
+torzítások korrigálása, vagy kép torzítása
+csúcsfények korrigálása
+árnyékok korrigálása
+korrigálja az árnyékok elszíneződését, hogy a feketék\nvalóban akromatikusak legyenek. az érték beállítása a\ncsúcsfények világító fehéregyensúlya előtt segíteni fog\nvisszanyerni a globális fehéregyensúlyt egyes bonyolult esetekben.
+korrigálja a világító részek színét, hogy a fehérek\nvalóban akromatikusak legyenek. az érték beállítása az\nárnyékok elszíneződése után segíteni fog\nvisszanyerni a globális fehéregyensúlyt egyes bonyolult esetekben.
+korrigálja a feketék invertálás utáni sűrűségét,\nezzel szabályozza a globális kontrasztot, elkerülve az árnyékok levágását.
+korrigálja a scanner expozícióját az összes RGB cstornán\nmég az invertálás előtt, így a feketék nem lesznek sem levágva, sem túl halványak.
+korrigálja az invertálás utáni nyomtatási expozíciót,\nszabályozva a globális kontrasztot, elkerülve a csúcsfény vágást.
+korrekció
+korrekciós módszer
+korrekciós mód
+a használandó korrekciós mód.\nsegíthet az erősen sérült képeken\ntöbb példányt használva.\na sötétítés csak a kék színhibák\nkorrigálásában különösen hatékony.
+korrekciók
+korrekció kész: 
+darabszám
+létrehozás
+HDR készítés
+XMP-fájlok létrehozása
+hozzon létre egy görbét a kép egy területe alapján\nhúzással lapos, egyenes görbét készít\nctrl+húzással pozitív görbét készít\nshift+húzással negatív görbét készít
+görbe létrehozása
+másolat készítése
+új stílus létrehozása
+stílus készítése az előzményekből
+egyedi fájlnév létrehozása
+létrehozás…
+alkotó
+kivágás
+vágás és forgatás
+alsó vágás
+képkivágási szorzó
+a képérzékelő képkivágási szorzója. alapértelmezetten az EXIF szerinti, ha elérhető. a kézi beállítás gyakran szükséges
+bal vágás
+jobb vágás
+felső vágás
+köbös spline
+selejtező rátétek
+jelenlegi
+jelenlegi:
+görbület
+görbe
+„b” csatorna görbepontjai
+„L” csatorna görbepontjai
+„r” csatorna görbepontjai
+görbesimítás
+görbe y-tengelyének gammája
+
+egyéni
+egyéni vízszintes pozíció
+egyéni csomópont árnyalata
+egyéni rendezés
+egyéni függőleges pozíció
+egyéni…
+alakzatok kivágása az aktuális skáláról
+cián
+színharmóniák váltása
+modulcsoportok váltása
+modulok váltása
+rátétszínek lapozása
+vektorszkóp típusának váltása
+táv
+csillapítás
+a véletlen szórás csillapítási szintje
+sötét
+sötét csúcsfények
+sötétítés
+csak sötétítés
+sötétíti vagy világosítja a forgáspontot (lineáris kimeneti energia)
+sötétkamra
+
+
+darktable
+dátum
+dátum/idő
+dátum/idő eltolás
+dátum és idő
+nappalt éjre
+nappalt alkonyatra
+nappali látvány
+nappali fény
+döntse el, melyik rekonstrukciós stratégiát részesíti előnyben:\na filmre jellemző csúcsfény bloom\nvagy az kemény részletek visszaállítására tett kísérlet.\na 0% a kettő egyenlő arányú keveréke.\nnövelje, ha több részletet szeretne.\ncsökkentse, ha erősebb elmosást szeretne.
+döntse el, melyik rekonstrukciós stratégiát részesíti előnyben:\negy egyenletes színátmenettel történő restaurálását,\nvagy a texturált részletek visszaállítására tett kísérletet.\na 0% a kettő egyenlő arányú keveréke.\nnövelje, ha legalább egy RGB csatorna nincs levágva.\ncsökkentse, ha az összes RGB csatorna nagyobb területen le van vágva.
+döntse el, melyik rekonstrukciós stratégiát részesíti előnyben,\na monokróm csúcsfények visszaállítását,\nvagy a tarka csúcsfények visszaállítására tett kísérlet.\na 0% a kettő egyenlő arányú keveréke.\nnövelje, ha több színt szeretne.\ncsökkentse, ha bíborszínű, vagy gamuton kívüli csúcsfényeket lát.
+dekódolási sebesség
+ecset keménységének csökkentése
+ecset átlátszatlanságának csökkentése
+ecsetméret csökkentése
+csökkenti vagy növeli a kontrasztot és a fényerőt
+növeli vagy csökkenti a telítettséget
+mélyárnyékok
+mélyíti vagy emeli az árnyékokat
+alapértelmezett
+határozza meg az élekre vonatkozó eltérés büntetésének érzékenységét.\nnövelje, hogy több élt kizárjon a diffúzióból,\nha rojtok vagy fényudvarok jelennek meg.
+határozza meg az élerősítés és -büntetés közötti eltérési küszöböt.\ncsökkentse, ha azt szeretné, hogy a sima felületeken lévő képpontok töltődjenek,\nnövelje, ha zajt lát a sima felületeken, vagy\nha a sötét területek túl élesnek tűnnek a világos területekhez képest.
+meghatározza, hogy mi számítson középtónusnak. kisebb érték jobban összenyomja a dinamikatartományt (csökkenti az árnyékok és csúcsfények kontrasztját), magas érték erősebb helyi kontrasztot eredményez
+
+deflate előjelzővel
+kromatikus aberráció
+párátlanítás (erős, csak fénysűrűség)
+párátlanít|ködmentesít|ködtelenít|füst|szmog|dehaze|defog|smoke|smog
+törlés
+képterület törlése
+példány törlése
+pont törlése
+törli a tárolt beállítást?
+
+címke törlése
+tárolt beállítás törlése
+
+a demozaikolás csak színes raw képeken használható
+zajszűrés
+zajszűrés és élesítés
+zajszűrő (bilaterális)
+zajszűrés (nem helyi átlag)
+zajszűrés (profilozott)
+krominancia zajszűrése
+denzitás
+
+elavult
+globálisan telítetlenné teszi modul bemenetét.\n100% alá kell állítsa az értékét,\nha a színtelítettség megőrzése be van kapcsolva.
+telítetlenné teszi a modul kimenetét,\nkülönösen extrém fénysűrűségnél.\ncsökkentse, ha az árnyékok vagy csúcsfények túltelítettek.
+leírás
+cél
+eltávolít
+részletesség
+részletek
+részletek küszöbértéke
+észlelés 3 szomszéd alapján
+kidolgozási előzmény
+
+
+
+átlós vonalak
+rekonstrukció átmérője
+az elmosás átmérője a legnagyobb kép méretének százalékában.\nfigyelem: a paraméter nagy értékei lelassíthatják a sötétkamra\nelőnézetét profilozott zajszűrés használatakor.
+blendelamellák
+
+diffúzió vagy élesítés
+
+
+
+
+a magas frekvenciájú wavelet rétegek szóródási sebessége\na harmad rendű aniztrópia irányába (alább beállítva).\n\nnegatív értékek élesítenek,\npozitív értékek szórnak és elmosnak,\na nullának nincs hatása.
+a magas frekvenciájú wavelet rétegek szóródási sebessége\na negyed rendű aniztrópia irányába (alább beállítva).\n\nnegatív értékek élesítenek,\npozitív értékek szórnak és elmosnak,\na nullának nincs hatása.
+az alacsony frekvenciájú wavelet rétegek szóródási sebessége\naz első rendű aniztrópia irányába (alább beállítva).\n\nnegatív értékek élesítenek,\npozitív értékek szórnak és elmosnak,\na nullának nincs hatása.
+az alacsony frekvenciájú wavelet rétegek szóródási sebessége\na másod rendű aniztrópia irányába (alább beállítva).\n\nnegatív értékek élesítenek,\npozitív értékek szórnak és elmosnak,\na nullának nincs hatása.
+
+diffúzió|szórás|szóródás|dekonvolúció|elmosás|életlenítés|bemozdulás|élesítés|virul|tisztaság|festés|vízfesték|diffusion|deconvolution|blur|sharpening|bloom|clarity|dehaze|inpaint|watercolor
+irány
+az első rendű sebesség iránya (feljebb beállítva).\n\nnegatív értékkel szorosabban követi a gradienseket,\npozitív értékkel jobban elkerüli az éleket (izofotó vonalak),\nnulla érték mindkettőre egyenlően hat (izotróp).
+a másod rendű sebesség iránya (feljebb beállítva).\n\nnegatív értékkel szorosabban követi a gradienseket,\npozitív értékkel jobban elkerüli az éleket (izofotó vonalak),\nnulla érték mindkettőre egyenlően hat (izotróp).
+a harmad rendű sebesség iránya (feljebb beállítva).\n\nnegatív értékkel szorosabban követi a gradienseket,\npozitív értékkel jobban elkerüli az éleket (izofotó vonalak),\nnulla érték mindkettőre egyenlően hat (izotróp).
+a negyed rendű sebesség iránya (feljebb beállítva).\n\nnegatív értékkel szorosabban követi a gradienseket,\npozitív értékkel jobban elkerüli az éleket (izofotó vonalak),\nnulla érték mindkettőre egyenlően hat (izotróp).
+igazítások letiltása
+letiltja a tisztasági beállításokat és forgatásokat, és csak a görbét alkalmazza.\nne feledje, hogy ezek a beállítások jelentik az AgX lelkét,\nnélkülük az eredmény szinte mindig rosszabb lesz,\nkülönösen fényes, telített fényforrások (pl. LED-ek) esetén.\nfőként kísérletezésre szánt funkció.
+letiltva
+előzmények elvetése
+képernyő
+expozíciós maszk megjelenítése
+csúcsfény-rekonstrukciós maszk megjelenítése
+megjelenítő fénysűrűsége
+
+maszkok megjelenítése
+minták megjelenítése
+
+kijelölés megjelenítése
+wavelet skála megjelenítése
+egy sakktáblamintás csúcsfénymaszkot vetít rá a képre.\na kép még látható része (amelyet a maszk nem takar el) az a terület,\namelyre a többi fülön található csúcsfénycsúszkák hatással lesznek
+egy sakktáblamintás középtónus-maszkot vetít rá a képre.\na kép még látható része (amelyet a maszk nem takar el) az a terület,\namelyre a többi fülön található középtónus-csúszkák hatással lesznek
+egy sakktáblamintás árnyékmaszkot vetít rá a képre.\na kép még látható része (amelyet a maszk nem takar el) az a terület,\namelyre a többi fülön található árnyékcsúszkák hatással lesznek
+távolság
+tárgytávolság
+torzít
+torzítás
+torzítás és TCA
+torzítás és peremsötétedés
+szórás
+szétszórás vagy poszterizálás
+zajmoduláció
+szétszórás|poszterizálás|bitmélység csökkentése
+kész
+dupla kattintással alaphelyzetbe állítja a görbét
+
+
+
+a virtuális színszűrő húzással és egérgörgővel szabályozható
+a sávok mozgatásával változtathatók a fekete, szürke és fehér pontok. az L csatornával dolgozik.
+húzza a vonalat a tónusfelosztáshoz. a világos jelenti a csúcsfényeket, a sötét az árnyékokat. egérgörgővel állítható a telítettség.
+
+görbék rajzolása
+vonalak rajzolása
+pontok rajzolása
+
+legördülő
+legördülők
+
+kettős küszöbérték
+tompa
+duplikálás
+kép duplikálása
+szűz kép duplikálása
+példány duplikálása
+szűz kép duplikálása
+duplikátumok
+diád
+
+dinamikatartomány
+dinamikatartomány skálázása
+élkeresés sugara
+
+élérzékenység
+élküszöbszint
+élek
+élfinomítás/lágy perem
+szerkeszt
+szerkesztés terület alapján
+
+a görbe pontjainak szerkesztése terület alapján
+csomópontok szerkesztése, hozzáadása és törlése
+szerkesztés…
+szerkesztés
+hatás
+hatás sugara
+effektek
+magasság
+
+ICC profilok beágyazása
+beágyazott GainMap
+beágyazott metaadat
+smaragd
+smaragdzöld csatorna együttható
+csak szükséghelyzetre: a foltok keresési környezetének sugara. növelje a jobb zajszűrési teljesítményhez, viszont figyeljen a hosszú futásidőre! a nagy sugarak nagyon lassúak tudnak lenni. mi szóltunk
+engedélyez
+MI-képességek engedélyezése
+
+lemezháttértár a teljes előnézet gyorsítótárazásához
+bélyegkép-gyorsítótár engedélyezése a lemezen
+
+
+csúcsfény-rekonstrukció engedélyezése
+
+engedélyezze, hogy a megjelenés keménysége a jelenet fehér- és feketepontja alapján automatikusan állítódjon.\nezzel a középszürkék az identitásvonalon maradnak, lehetővé téve a gyors állítást.\ntiltsa le, ha kézzel szeretné állítani.
+engedélyezve az arányt automatikusan számolja a kép méretéből
+engedélyezze, ha egyéni középszürke értéket szeretne megadni.\nez általában nem javasolt.\nhelyette javítsa a globális expozíciót az expozíció modullal.\na sztenderd 18.45% középszürke használatához tiltsa le.
+engedélyezve
+kódolási erőfeszítés
+
+elfogytak a képek
+bővített színmátrix
+vászon növelése
+biztosítsa az eredeti színek megőrzését\nfelerősítheti a kromatikus aberrációt.\nezt a módot használva kézzel kell beállítania a telítettséget.
+biztosítja az eredeti színek megőrzését\nfelerősítheti a kromatikus aberrációt és a kromatikus zajt,\nezért ne feledje azokat máshol megfelelően korrigálni.
+
+ekvidisztáns
+egyenlő szögű
+megegyezik az analóg technológia papír érzékenységével.\nnövelve a csúcsfények fényesebbek és kevésbé összenyomottak lesznek.\ncsökkentve elnyomja a csúcsfényeket.
+töröl
+a választott szín részleteit vagy kitöltését törli
+hiba
+példák
+képek kizárása
+
+exkluzív
+kilépés a jelenlegi elrendezésből
+kilépés a diavetítésből
+egyszerre csak egy feldolgozó modul lehet nyitva
+egyszerre egy segédmodul legyen nyitva
+modul kinyitása ha aktív, és becsukása ha le van tiltva
+kibontott színellenőrző
+exponenciális (2-es alapú)
+exportálás
+profil exportálása
+exportálás ideje
+exportálás időbélyege
+exportálás…
+expozíció
+expozícióeltolás
+expozíciós program
+expozíciótartomány
+expozícióeltolás
+bővített rátét egér fölé vivésre
+külső rasztermaszkok
+extrém lokális kontraszt
+extrém fénysűrűség-telítettség
+extrém telítettség
+rekeszérték (blende)
+
+faktor
+kék gain/lejtés mértéke
+kék gamma/energia mértéke
+kék emelés/eltolás mértéke
+gain/lejtés mértéke
+gamma/energia mértéke
+zöld gain/lejtés mértéke
+zöld gamma/energia mértéke
+zöld emelés/eltolás mértéke
+emelés/eltolás mértéke
+vörös gain/lejtés mértéke
+vörös gamma/energia mértéke
+vörös emelés/eltolás mértéke
+
+kifakult
+esés sugara
+esés kezdete
+tartalékok
+hamisszínes
+család
+
+perem vezérlés
+perem sugár
+a helyi részletek mérete (a bilaterális szűrő térbeli szigmája)
+fájlformátum
+fájlnévminta
+fájl a lemezen
+fájlnév
+fájlnévminta
+fájlok
+kitölt
+kitöltési szín: 
+derítőfény
+kitöltési mód
+derítőfény 0,25 FÉ, 4 zónával
+árnyékkitöltés -0,25 FÉ, 4 zónával
+
+
+
+filmanyag
+film tulajdonságai
+filmtekercs
+
+film
+filmszerű
+filmes rgb
+filmtekercs
+filmszalag
+filmszalag és idővonal
+invertálás|negatív|scannel|szken|beolvas|digitalizál|film|invert|negative|scan
+szűrő
+szűrő diffúzió
+
+stílusnevek szűrése
+a lágyításhoz használt szűrő. a bilaterális átmenet nélküli
+szűrt képek
+
+
+fényképező keresés
+objektív keresés
+finom
+
+fényképező fehéregyensúly beállításának finomhangolása
+finomhangolás
+finomhangolás
+finomhangolás
+zajszűrési erősség finomhangolása
+finomhangolja az árnyékok zajszűrését.\ncsökkentse a kép sötét részeinek\nagresszívebb zajszűréséhez.
+első
+halszem
+illeszkedés
+teljes hisztogram kitöltése és az átlagos fénysűrűség középpontosítása
+ötször
+hibák javítása az Anscombe-transzformációban\nmelyek wavelet módban a zöld csatorna\nalulsimítottságát eredményezték, kombinálva \na fehéregyensúly együtthatóinak rossz használatával,\nés a nem helyi átlag normalizálásban található hibával, \nami megnövelt foltméretnél alulsimítottságot eredményez.\naz opciót engedélyezve megváltozik a kapott zajszűrés.\negyszer engedélyezve többet nem tud\nvisszaváltani a régi algoritmusra.
+különféle hibák javítása az algoritmusban
+jelzők
+vaku
+laposmező-korrekció
+lapos általános
+lapos nagy szakaszok
+lapos kis szakaszok
+tükrözés
+kivágás vízszintes–függőleges irányának megfordítása
+vízszintes tükrözés
+élőkép tükrözése vízszintesen
+függőleges tükrözés
+neon
+gyújtótávolság
+gyújtótávolság (mm)
+az objektív gyújtótávolsága. alapértelmezetten az EXIF szerinti, ha elérhető
+fókusz
+tárgytávolság
+köd
+könyvtár
+könyvtárak
+lombozatszínek
+
+betűtípus
+betűméret pontban
+
+formátum
+képlet
+
+négyszer
+keret vonalszíne
+keretvonal eltolása
+keretvonal vastagsága
+
+keretezés
+szabadkézi
+frekvenciaosztásos krominancia
+a képterületről
+
+fujifilm-szerű
+forgáspont
+teljes
+teljes és helyi átlag
+teljes átlag
+teljes gamut
+elérési út
+teljes képernyős előnézet
+teljes képernyő
+tovább növeli az élesítés sugarát a kép sarkaiban.\na kép éles középpontját nem érinti
+a nagy dinamikatartomány összenyomásának érdekében párszor egyesíti a képet saját magával. használat előtt exponáljon a csúcsfényekre.
+fúzió
+
+csúcsfény
+
+
+
+gamma 1.0 (lineáris)
+
+
+gamma exponenciális tényező
+
+
+gamut ellenőrzés
+gamut vágás
+gamutkompresszió
+gauss-szűrő
+általános
+általános film
+
+
+geotagek
+geotaggelés
+
+globális átlag (gyors)
+globális ragyogás
+globális krominancia
+globális osztályozás
+globális fénysűrűségeltolás
+globális telítettség
+globális tónustérképezés
+globális vibrancia
+aranymetszés
+aranymetszés (összes segédvonal)
+aranymetszés szakaszok
+aranymetszés spirál
+aranymetszés spirál szakaszok
+
+osztályozás
+fokozatosan sűríti a tükröződő csúcsfényeket ezen az értéken túl,\nhogy elkerülje a levágást, miközben az expozíciót a középtónus felé tolja.\nez némileg reprodukálja a matt papír viselkedését.
+denzitásátmenet
+szemcsézés
+
+
+
+grafikon
+grafika
+szürke
+szürke százalék
+szürke ↔ színes részletek
+zöld
+zöld és kék
+zöld csillapítás
+zöld csatorna együttható
+zöld csatornák illesztési módszere. csak bizonyos régebbi érzékelőkre vonatkozik
+zöld árnyalata
+a zöld elsődleges szín tisztasága
+zöld tisztasága
+zöld tisztaságnövelés
+zöld fordított forgás
+zöld elforgatás
+zöld–bíbor kontraszt
+zöld–bíbor eltolás
+rács
+csoportosít
+csoport ikon
+csoport id
+csoport név
+
+csoport méret szorzó
+csoportosítás
+vezérlő
+segédvonalak
+irányított szűrő
+irányított Laplace
+
+
+
+
+
+
+
+kemény
+keménység
+átmenet keménysége:\n0% = lágy, 100% = kemény
+harmonikus háromszögek
+harmóniaszabály
+harmóniaszabály, amely meghatározza, hogy mely árnyalatokat kell harmonikusnak tekinteni.\n\nmonokróm: egyetlen árnyalatcsalád – csak egy csomópont.\nanalóg: három szomszédos árnyalat 30°-os távolságra egymástól – naturalisztikus, összefüggő.\nanalóg komplementer: analóg hármas, plusz a komplementere – gazdag, de kiegyensúlyozott.\nkomplementer: két, egymással szemben lévő árnyalat a színkeréken – nagy kontraszt, élénk.\nosztott komplementer: egy árnyalat és a komplementerét szegélyező két árnyalat – élénk, de kevésbé éles.\ndiád: két árnyalat egymástól 60°-ra – lágy kontraszt.\ntriád: három árnyalat 120 fokonként egyenlő távolságban – kiegyensúlyozott, színes.\ntetrád: négy árnyalat, két komplementerpárban, 60°-os távolságra – összetett, visszafogottságot igényel.\nnégyzet: négy árnyalat 90 fokonként egyenlő távolságban – erős és változatos.\negyéni: mind a négy harmónia-csomópont árnyalata külön definiálható.
+páraeltávolító
+fejléc
+gyógyít
+magasság
+súgó
+elrejtés
+beépített tárolt beállítások elrejtése a feldolgozó moduloknál
+hisztogram elrejtése
+navigációs bélyegkép elrejtése
+előnézet elrejtése
+hierarchikus címkék
+magas minőségű feldolgozás
+magas minőségű újramintavételezés
+
+csúcsfénysűrítés
+csúcsfénykompresszió állítása
+csúcsfény-rekonstrukció
+csúcsfény-rekonstrukciós módszer
+csúcsfények
+csúcsfény színkorrekciója
+csúcsfényleesés
+csúcsfénytelítettség keverése
+felüláteresztő
+emlékeztető
+hisztogram
+hisztogram-kiegyenlítés
+hisztogram profil
+előzmények
+előzményverem
+
+vízszintes
+vízszintes középpont
+vízszintes vonalak
+vízszintes eltolás
+az effekt középpontjának vízszintes eltolása
+vízszintes pozíció
+vízszintesen
+a hotpixel korrekció csak raw képeken működik.
+hotpixelek
+hogyan legyenek a klaszterek leképezve. alacsony értékek: színközelségen alapulva, magas érték: színdominancián alapulva
+térbeli kiterjedésben milyen messze keressen helyettesítő színeket
+fénysűrűség kiterjedésben milyen messze keressen helyettesítő színeket
+színsimító középértéklépések demosaic szűrés után
+hány blendével legyenek eltolva egymástól az egyes expozíciók
+kék elmosásának mértéke
+zöld elmosásának mértéke
+vörös elmosásának mértéke
+mennyivel legyen lefelé megnagyítva a vászon az eredeti képmagasság százalékában
+mennyivel legyen balra megnagyítva a vászon az eredeti képszélesség százalékában
+mennyivel legyen jobbra megnagyítva a vászon az eredeti képszélesség százalékában
+mennyivel legyen felfelé megnagyítva a vászon az eredeti képmagasság százalékában
+csúcsfények megőrzésének mértéke
+fényerő simítás mértéke
+színek simításának mértéke
+mennyire kímélje meg az árnyékokat és csúcsfényeket
+
+milyen erősen húzódnak a harmónián kívüli színárnyalatok a legközelebbi harmónia-csomópont felé.\n\n0: nincs hatás – a színek változatlanok maradnak.\nalacsony értékek (0,1–0,3): finom eltolás, a színek a paletta felé hajlanak anélkül,\n  hogy elveszítenék eredeti karakterüket.\nmagas értékek (0,7–1,0): agresszív korrekció, a legtöbb színárnyalat észrevehetően\n  konvergál a harmónia-csomópontokhoz.\n\naz eltolódást az egyes pixelek krominanciája súlyozza:\na teljesen telítetlen pixeleket (szürkéket) ez a beállítás soha nem érinti.
+árnyalat
+árnyalat 1
+árnyalat 2
+árnyalat 3
+árnyalat 4
+árnyalatelemzés sugara
+árnyalat görbe
+a színkitevő árnyalata a középtónusokon
+a szín gain árnyalata a csúcsfényeken
+a szín gain árnyalata az árnyékokban
+a globális színeltolás árnyalata
+a harmónia-csomópont árnyalata (0°–360°).\ncsak ”egyéni” harmóniamódban aktív.\nhasználja a színmintavevőt, hogy mintát vegyen a kép kívánatos árnyalatából.
+árnyalateltolás
+
+
+mikor és hogy preferálja az egyes helyettesítő színeket
+ha engedélyezve van, a zajszűréshez használt ISO-t\ncsökkenti a fényképező által a\nHDR / csúcsfénymegőrzés / dinamikatartomány / HLG-tónus\nmódokban alkalmazott, rejtett expozíció-eltolásának tényezőjével.
+automatára állítva az a és b görbék hatástalanok, nem is jelennek meg. az egyes pixelek krominancia értékei (a és b) ilyenkor az L görbe alapján lesznek beállítva. az automata XYZ hasonló, de a telítettség változásait XYZ térben alkalmazza.
+fényforrás
+világító kék nyereség
+világító zöld nyereség
+világító vörös nyereség
+kép
+előző kép
+következő kép
+képmagasság
+képfajta
+kép id
+információk a képről
+képmód
+képfeldolgozás
+képméretarány
+kép méretezése
+kép beállítások
+képszélesség
+képek
+importálás
+importálási feladat
+átveszi a vektorszkópban jelenleg megjelenített harmóniaszabályt és horgonyszínt.\na hisztogram panelt is vektorszkóp nézetre váltja, ha az még nem aktív.
+importálás ideje
+importálás időbélyege
+importálás…
+importálva: elmúlt 24 óra
+importálva: elmúlt 30 nap
+hüvelyk
+inkluzív
+ecset keménységének növelése
+ecset átlátszatlanságának növelése
+ecsetméret növelése
+színesség globális növelése változatlan fénysűrűség mellett
+színesség növelése változatlan fénysűrűség mellett, főleg a csúcsfényeken
+színesség növelése változatlan fénysűrűség mellett, főleg a középtónusokon
+színesség növelése változatlan fénysűrűség mellett, főleg az árnyékokon
+színesség növelése főleg az alacsony krominanciájú színeken
+az erősebb korrigáláshoz növelje
+növelje, ha a bíbor csúcsfények nem lettek tökéletesen korrigálva\nminden egyes újabb iteráció teljesítményvesztéssel jár.
+növelje, ha a bíbor csúcsfények nem lettek tökéletesen korrigálva\naz érvényes és a levágott területek között egyenetlen határokat hozhat létre.
+csökkenti vagy növeli a fényerőt
+a ragyogás növelése vagy csökkentése arányosan az eredeti pixel ragyogáshoz képest
+a telítettség növelése vagy csökkentése arányosan az eredeti pixel telítettséghez képest
+növeli vagy csökkenti a kiszámított dinamikatartományt\nakkor hasznos, ha a zaj torzítja a mérést
+a számított dinamikatartomány növelése vagy csökkentése.\na „szintek automatikus hangolásával” összefüggésben hasznos.
+növeli vagy csökkenti a legmagasabb frekvenciák élességét.\nbloom effektus után a részletek megtartására használható,\nönálló élesítéshez állítsa a sebességet negatív értékekre.
+kontraszt növelése konstans kromacitás mellett
+növeli a folt középső pixelének súlyát\na foltok összehasonlításakor.\na részletek visszanyerésére használható,\nha a folt mérete egész nagy.
+növelje, hogy a színek közelebb kerüljenek az eredetihez
+növelje a nagyobb méretű levágott területek korrigálásához.\na nagy értékek jelentős teljesítményvesztést okoznak
+növelje a kék csúcsfények gyorsabb deszaturálásához
+növelje a zöld csúcsfények gyorsabb deszaturálásához
+növelje a vörös csúcsfények gyorsabb deszaturálásához
+beltéri fényes
+beltéri sötét
+beltéri félhomály
+
+kezdeti értékelés
+kezdeti beállítás
+egy kilapult szín befestése
+csúcsfények befestése
+ellentétes befestése
+bemenet
+bemenet B
+bemenet G
+bemenet R
+bemenet az elmosás után
+bemenet az elmosás előtt
+bemeneti elmosási sugár
+bemeneti színprofil
+bemeneti profil
+bemeneti telítettség
+szándék
+interfész
+a felület nyelve
+
+
+interpoláció
+interpolációs módszer
+érvénytelenített
+invertálás
+
+maszk invertálása
+
+
+kijelölés megfordítása
+fénysűrűségek izolálása
+it8 bőrárnyalat
+elem
+futtatási iterációk száma, alapértelmezetten kétszer
+iterációk
+a jó minőségű rekonstruálás iterációi
+visszatérés az előző gyűjteményhez
+ugrás a filmtekercshez
+megtart
+eredeti fájlnév megtartása
+tartsa a forgáspontot az átlón
+trapéztorzítás
+kodak easyshare-szerű
+konica minolta-szerű
+címke
+fekvő
+nagy
+nagy szakaszok
+hosszabb szegély
+hosszabb képszegély
+legnagyobb terület
+utoljára módosított elrendezés
+szélesség
+levendula
+réteg|rakás|rátét|fedés|átfed|borít|layer|stack|overlay
+elhagy
+bal
+bal margó
+elavult
+régebbi equalizer
+leica-szerű
+milyen hosszan tartsa egyenesen a görbét a forgáspont fölött.\ntönkreteheti a csúcsfényeket
+milyen hosszan tartsa egyenesen a görbét a forgáspont alatt.\ntönkreteheti az árnyékokat
+objektív
+lencsekorrekció
+lencse homálytalanítás: közepes
+objektívfüggőség
+lencsemodell
+a perspektívakorrekcióhoz használt lencsemodell: általános, vagy gyújtótávolság alapú
+lencseeltolás (vízszintes)
+lencseeltolás (függőleges)
+hisztogramkiegyenlítés szintje
+szintek
+emelés
+gamma|emelés|erő|fényelés|színosztályozás|kontraszt|telítettség|árnyalat|lift gamma gain|cdl|color grading|contrast|saturation|hue
+lift, gamma, gain (ProPhotoRGB)
+
+
+világos árnyékok
+világosítás
+fényesség
+szín fényereje
+fényesség zónák\naz egérgörgővel változtatható a zónák száma\nbal kattintás egy szegélyen jelölő készítéshez\njobb kattintás egy jelölő törléséhez
+átvilágító
+
+páraeltávolító korlátozása egy megadott térbeli mélységig
+vonal
+lineáris
+lineáris (gamma 1.0)
+lineáris Bradford (ICC v4)
+lineáris ProPhoto RGB
+lineáris Rec2020 RGB
+lineáris Rec709 RGB
+lineáris XYZ
+lineáris infravörös BGR
+lineáris rész
+lineáris régió
+linearitás
+vonalak
+cseppfolyósítás
+kísérőfájl betöltése…
+
+helyi átlag
+helyi átlag (lassú)
+lokális kontraszt
+lokális kontraszt maszk
+
+helyi másolat
+helyi laplace-szűrő
+zárolás
+
+
+logaritmikus (kettes alapú)
+logaritmikus
+
+hosszabb
+hosszúság
+kinézet
+frissült XMP fájlok keresése indításnál
+veszteségmentes
+veszteséges
+alacsonyabb
+alsó küszöb
+alacsonyabb hotpixel küszöbszint
+kevés fény látvány
+aluláteresztő
+fénysűrűség
+fénysűrűség
+Y fénysűrűség
+fénysűrűség becslő
+fénysűrűség kitevője a középtónusokon
+fénysűrűség gain a csúcsfényeken
+fénysűrűség gain az árnyékokban
+fénysűrűség maszkolási küszöbértéke
+a tiszta fekete kimenet fénysűrűsége, ez 0% kell legyen\nkivéve ha fakó kinézetet szeretne
+a tiszta fehér fénysűrűsége, ami 100% kell legyen\nkivéve ha fakó kinézetet szeretne
+csak fénysűrűség
+
+
+bíbor
+
+Magic Lantern alapértelmezések
+fő
+fő kinézet és a görbe beállításai
+a diffúzió fő mértéke.\nnulla hatására a diffúzió a finom részletekre erősebben hat.\nnullától eltérő érték határozza meg az erősebben szórandó részletek méretét.\nhomálytalanításhoz és zajtalanításhoz állítsa nullára.\nnövelje, hogy inkább a lokális kontrasztra hasson.
+optimalizálás némi találgatással
+hatás erősítése vagy gyengítése
+gyártó
+modulelrendezések kezelése
+kézi
+manuális perspektíva
+peremsötétedés manuális korrigálása
+manuálisan állítja a vágási küszöböt, amelyet többnyire a bíbor csúcsfények ellen használnak\nhasználható a „Laplace”, „ellentétes befestése” és „szakaszolás” módok finomhangolására,\nkülönösen, ha a fényképező fehérpontja nem megfelelő.
+manuális perspektíva téglalap megadás
+manuális szerkezeti vonal rajzolás
+térkép
+térképbeállítások
+térképforrás
+leképezés
+margók
+javított pixelek megjelölése
+jelölés mozaikszűrő mintával
+jelölés egy színnel
+jelölő
+jelölő magassága
+jelölő szélessége
+maszk
+
+maszk kontraszt
+maszk kontrasztkompenzációja
+
+maszk expozíciókompenzációja
+maszk kezelő
+maszk középszürke-forgáspontja
+maszk átlátszatlansága
+maszk kvantálása
+maszkolás
+maszkok
+
+master tisztaságnövelés
+master forgásirányváltás
+zöldek egyeztetése
+
+RGB maximum
+max kép
+
+
+
+delta E maximum
+a film maximális sűrűsége, ami megfelel az invertálás utáni fehérnek.\naz érték függ a film specifikációjától, az előhívási folyamattól,\na jelenet dinamikatartományától és a scanner expozíciós beállításaitól.
+középérték
+mérés
+mértékegység
+média
+medián
+
+emlék
+összevonás
+egyesítés innen:
+metaadat
+metaadat szerkesztő
+vonalzó
+fénymérési mód
+módszer
+színmegőrzés módszere:\n- globális átlag: gyors, erős nagyításon kicsit hibás előnézetet eredményezhet; a helyi átlaghoz képest néha túlzottan megőrzi a telítettséget, vagy nem tömörít eléggé\n- helyi átlag: lassabb, mert a közeli pixeleket referenciaként használva jobban megőrzi a telítettséget, mint a globális átlag, így figyelembe tudja venni a telítetlenséget, ha szükséges\n- statikus: gyors, csak egy statikus küszöböt használ
+a kontraszt alkalmazásakor használt színmegőrző módszer
+a zajszűrés magjában használt eljárás.\na nem-helyi középérték a fényesség keverésében teljesít jobban,\na waveletek a színzaj csökkentésben
+középtónusok
+középtónuseltolás
+középszürke
+középszürke állítása
+középszürke-fénysűrűség
+középszürke-fénysűrűség
+a cél megjelenítő vagy színtér középszürke értéke.\nne állítsa el hacsak nem tudja mit csinál.
+
+középtónus-tartomány
+
+min kép csoportonként
+
+kép tükrözése vízszintesen és/vagy függőlegesen
+keverés
+forrás fényesség értékének keverése
+
+mód
+modell
+modellek
+módok
+módosított
+módosítók
+modul
+modulcsoportok
+modulsorrend
+modulcsoportok
+modulok
+modulok: összes
+modulok: elavult
+
+
+monokróm
+monokróm
+monokróm szenzor demozaik módszerek.
+monoton spline
+több iteráció erősíti a hatást, de lassítja a modult.\nez hasonló, mint amikor több időt hagyunk a diffúziós reakciónak.\nha élesítést vagy befestést tervez,\na több iteráció segíti a rekonstrukciót.
+mozgás
+bemozdult elmosódás
+fényképező csatolása
+mozgatás
+mozgatás le
+fókuszpont közelebbre (nagy lépés)
+fókuszpont közelebbre (kis lépés)
+fókuszpont távolabbra (nagy lépés)
+fókuszpont távolabbra (kis lépés)
+
+mozgatás fel
+áthelyezés…
+név
+elnevezési szabályok
+keresés szűkítése
+természetes bőrárnyalat
+navigáció
+negadoktor
+
+
+semleges restaurálás
+természetes
+semleges színek védelme
+semleges színek
+természetes szürke
+színek semlegesítése
+új
+új képterület
+új példány
+új helyszín
+új tárolt beállítás
+új szabály
+új rendezés
+legújabb
+következő
+éjszaka
+éjszakai utca
+éjszakai sötét utca
+éjszakai utcai lámpa
+éjszakai látvány
+nikon-szerű
+nikon-szerű alternatív
+nem
+a monokróm képeknél nincs csúcsfény-rekonstrukció
+
+nincs rátét
+nincs forgatás
+csomópontok helye
+csomópont telítettsége
+csomópontok
+
+zajszint
+
+zajküszöbszint
+zajos
+nokia-szerű
+nemlineáris Bradford
+nem-helyi átlag
+nem-helyi átlag, auto
+nem-raw
+nincs
+nincs (kerülőút)
+
+RGB norma
+normál
+csatornák normalizálása
+nem alkalmazható
+nem érhető el
+nem értékelt
+csak értékeletlen
+címkézetlen
+jegyzetek
+most
+az aktív harmónia-csomópontok száma egyéni módban (2-4).\na csomópontok számozása fentről kezdődik.\naz inaktív csomópontok el vannak rejtve.
+klaszterek száma
+a kép elemzéséhez használt klaszterek száma. az érték módosításakor a klaszterek alaphelyzetbe állnak
+az alkalmazandó irányított szűrő meneteinek száma.\nsegít a szűrőnek szórni az éleken a sebesség árán
+a középszürke és tiszta fekete közti blendék száma\nez megfelel a helyszínen egy fénymérő által mutatott értéknek
+a középszürke és tiszta fekete közti blendék száma.\nez megfelel egy fénymérő által a helyszínen mutatott értéknek.\nnövelje a nagyobb kontrasztért.\ncsökkentse a sötét területek részleteinek visszaállításához.
+a középszürke és tiszta fehér közti blendék száma.\nez megfelel egy fénymérő által a helyszínen mutatott értéknek.\nállítsa be, hogy elkerülje a levágást
+a tiszta fekete és tiszta fehér közti blendék száma\nez megfelel a helyszínen egy fénymérő által mutatott értéknek
+vonások száma:
+ki
+eltolás
+a keretvonal eltolása a kép szélhez képest
+teljesítménygörbe eltolása|fényelés|színáarnylás|kontrasz|krominancia csúcsfények|árnyalat|vibrancia|telítettség|offset power slope|cdl|color grading|contrast|chroma_highlights|hue|vibrance|saturation
+
+régi lokális kontraszt
+olympus-szerű
+olympus-szerű alternatív
+hierarchia kihagyása
+be
+ütközés esetén
+be-ki
+egyszer
+csak TCA (transzverzális kromatikus aberráció)
+csak kék
+csak a jelenlegi csoportban csukjon össze modulokat
+csak torzítás
+csak zöld
+csak manuális peremsötétedés
+csak vörös
+ez a tárolt beállítás csak az illeszkedő képeknél jelenjen meg
+csak peremsötétedés
+átlátszatlanság
+működési mód
+operátor
+optimalizálás erre
+fénysűrűség optimalizálása
+RGB görbék optimalizálása és elszíneződés csökkentése
+optimalizált
+opcionális korrekció a csatornánkénti feldolgozási\nmódszerrel bekerült árnyalati elcsavarodásra.
+opciók
+vagy
+narancs
+0. rendű
+1. rendű
+2. rendű
+orientáció
+a mozgási útvonal iránya
+eredeti
+eredeti dátum/idő
+eredeti formátum
+eredeti kép
+ortografikus
+többi
+kimenet
+kimenet B
+kimenet G
+kimenet R
+kimenet az elmosás után
+kimenet az elmosás előtt
+kimeneti elmosási sugár
+kimenet fényerő
+kimeneti színprofil
+kimenet színesség
+kimenet szürke
+kimeneti szándék
+kimeneti telítettség
+
+tisztaság globális növelése
+globális visszaforgatási arány
+túlexponált
+rávetítés
+rátét szín
+méretezendő rátét dimenzió
+rávetítési mód
+rátét blokk egér fölé vivésre
+rátét egér fölé vivésre
+mai dátum felülírása
+felülírás
+felülírás ha változott
+felülírja a tárolt beállítást?
+felülírja a stílust?
+oldalbeállítások
+lap orientáció
+panasonic-szerű
+panelek
+panoráma
+tanulmány
+papír fekete (denzitás korrekció)
+papír fényesség (tükröződő csúcsfények)
+papír érzékenység (gamma)
+papírméret
+paraméterek
+
+szülő album
+átmenő
+átmenő (monokróm)
+jelszó
+beilleszt
+kivágott alakzatok beillesztése az aktuális skálára
+előzmények beillesztése
+előzményrészek beillesztése
+metaadatok beillesztése
+pasztellek
+folt
+foltméret
+foltméret
+útvonal
+a hatványfüggvény normalizálására szolgáló szürke fénysűrűség csúcsértéke
+a hatványfüggvény normalizálására szolgáló fehér fénysűrűség csúcsértéke
+pentax-szerű
+csatornánként
+százalék alul
+százalék balra
+százalék jobbra
+százalék felül
+százalék
+perceptuális
+állandó bővített rátét
+állandó rátét
+állandó rátét, egér fölé vivésre kibővítve
+perspektíva
+fotó
+photosite szín (hibakeresés)
+GUI szín mintavételezése a képről\nctrl+klikk vagy jobb klikk a terület kijelöléshez
+feketepont mintavétele a képről
+szegélyszín mintavétel a képről
+
+
+színmintavétel
+színmintavétel a képről
+filmanyag színének mintavételezése a képről
+színmintavétel a kitöltéshez
+kitöltési színmintavétel a képről
+keretszín mintavétele a képről
+árnyalati mintát vesz a képről, és megjeleníti\nctrl+klikkel terület jelölhető ki
+árnyalat mintavételezése a képről.\nctrl+kattintással terület jelölhető ki
+világító szín mintavétele a képől
+középszürke mintavétele a képről
+ellentétes szín mintavételezése képről\nctrl+klikk a választott szín mintavételezéséhez
+
+árnyékok színének mintavétele a képről
+feketepont mintavétele
+fehérpont mintavétele
+fehérpont mintavétele a képről
+pipetta
+mintavevők
+kép
+kitűzés a második ablakra
+relatív expozíció forgáspontja
+cél kimenet forgáspontja
+pixelméretarány
+pixeltípus
+pixelesítési sugár
+
+ezen küszöbszint feletti fényességű pixelek lesznek korrigálva
+adja meg a tárolt beállítás nevét
+adjon nevet a stílusnak
+pontok
+poisson
+polárszűrő
+álló
+képinformációs sáv pozíciója
+a középszürke referencia pozíciója a maszkoláshoz
+
+
+a pozitív értékek biztosítják, hogy a telítettség a teljes tartományban változatlan maradjon.\na negatív értékek változatlan színárnyalat és fényerősség mellett fehérítik a csúcsfényeket.\na nulla a két stratégia egyenlő arányú keveréke.
+pozitív értékek progresszívebb tónusátvitelt eredményeznek,\nde a görbe néhány beállításnál elkezdhet oszcillálni.\nnegatív értékek kiküszöbölik az oszcillációt és erőteljesebben viselkednek,\nde brutális tónusátvitelt és a lokális kontraszt károsodását okozhatják.
+
+csatornánként 2 szint poszterizálása
+csatornánként 3 szint poszterizálása
+csatornánként 4 szint poszterizálása
+csatornánként 5 szint poszterizálása
+csatornánként 6 szint poszterizálása
+csatornánként 7 szint poszterizálása
+csatornánként 8 szint poszterizálása
+energia
+a cél megjelenítő vagy színtér átviteli függvényének\nenergiája vagy gamma értéke.\nne állítsa el hacsak nem tudja mit csinál.
+
+precedencia
+a perem pontossága:\nmagasabb érték az élek szorosabb követésére kényszeríti a maszkot\nde kiolthatja a simítás hatását.\nalacsonyabb érték simább átmenetet és jobb simítást ad\nde pontatlanabb élkövetést és holdudvarhatást eredményezhet
+
+beállítások
+preferált
+
+
+
+
+színesség megőrzése
+színek megőrzése
+részletek megőrzése
+árnyalat megőrzése
+árnyékok megőrzése
+színesség megőrzése
+megőrzött fájlnév
+tárolt beállítás
+tárolt beállítások
+megnyomás
+előnézet
+
+képek előnézete
+
+nézze meg a maszk előnézetét és válassza ki azt a becslési módot,\nami magasabb kontrasztot ad a világosítandó és égetendő területek között
+
+
+
+előnézet zoom 100%
+előnézet zoom képernyőhöz igazítása
+előző
+elsődleges színek
+az alábbi szabályzások alapjául szolgáló elsődleges színek\na „munkaprofil” a „bemeneti színprofil” profilját használja
+nyomtatás
+
+
+
+
+
+
+nyomtatási expozíció szabályozás
+
+
+
+
+
+nyomtatási magasság
+
+nyomtatási tulajdonságok
+nyomtatási beállítások
+nyomtatás ideje
+nyomtatás időbélyege
+nyomtatási szélesség
+nyomtató
+privát
+privát címkék
+
+feldolgozási mód
+feldolgozás
+feldolgozó modul
+
+
+profil
+szórásnégyzet (variancia) stabilizáláshoz használt profil
+profilok
+profil|fényelés|színosztályzás|profile|lut|color grading
+
+
+
+
+
+
+kiadó
+húzás erőssége
+húzás szélessége
+lila
+lila & zöld
+
+
+piramis
+minőség
+gyors elérés
+gyors elérés panel
+tárolt beállítások gyors elérése
+stílusok gyors elérése
+kilépés
+
+
+sugár
+színhiba keresésének sugara
+a pixelezés utáni gauss-elmosás sugara
+a pixelezés előtti gauss-elmosás sugara
+a gauss/bilaterális elmosás sugara
+a köztes pixelezés sugara
+a hasonlóság kereséshez használt folt mérete
+a foltok illeszkedésének sugara.\nnövelje, hogy több keménységet kapjon az éleken és jobb zajszűrést a lágy területeken.\nha a részletek túlsimítódnak, csökkentse az értéket és növelje a központi pixel súly csúszkát.
+a kiválasztott elmosás típus sugara
+korrigálatlan középpont sugara
+sugárfesztáv
+emelje a fakóbb kinézethez
+véletlenszerű
+tartomány
+tartománykiterjedés
+értékelés tartománya
+rasztermaszk
+raszter: maszk
+értékelés
+egy képet kétszer értékelve egy csillagra ne nullázza le az értékelést
+értékelés
+
+a raw fekete-/fehérpont korrekció\ncsak az azt igénylő szenzoroknál működik.
+raw kromatikus aberráció
+raw zajszűrés
+a raw zajszűrés csak raw képeken működik.
+raw laposmező-korrekció a lencse árnyékolásának kompenzálására
+raw túlexponált
+expozíció kiolvasása
+expozíció kiolvasása metaadatokból és az expozíció modulból
+csak olvasható grafikon, használja a lenti paramétereket a pontok állítására
+újraépítés
+
+nemrég használt gyűjtemények
+újraszámítás
+a profil újraszámítása
+rekonstruálás
+szín rekonstruálása
+rekonstruálás LCh modellben
+tisztaság visszaállítása
+visszanyer valamennyit az eredeti tisztaságból a beszabályzás után
+
+
+téglalap
+egyenes vonalú
+alkönyvtárak rekurzívan
+vörös
+vörös & kék
+vörös és kék
+vörös és zöld
+vörös csillapítás
+vörös csatorna együttható
+vörös szűrő
+vörös árnyalata
+a vörös elsődleges szín tisztasága
+vörös tisztasága
+vörös tisztaságnövelés
+vörös fordított forgás
+vörös elforgatás
+vörös szem csökkentése
+újra
+utolsó címke ismétlése
+csökkentse a foltok átmérőjét több vagy kevesebb központi rész kiválasztásához.\nhasznos ha a perspektívakorrekció hanyag vagy\na foltok kerete árnyékot vet a folt széleire.
+kép referencia-dimenziója, melyhez méretezni kell a rátétet
+a kép referenciadimenziója, amitől függően a vízjel méretezve lesz
+finomítás & mediánok
+maszkhatár finomítása
+vágás|levágás|kivágás|torzítás|crop|reframe|distortion
+kivágás|levágás|perspektíva|trapéztorzítás|torzítás|reframe|perspective|keystone|distortion
+EXIF frissítése
+
+beviteli eszközök újrainicializálása
+elvet
+elvetettek
+csak az elvetettek
+relatív
+relatív kolorimetrikus
+relatív expozíció a középszürke felett (fehérpont)
+relatív expozíció a középszürke alatt (feketepont)
+újrafényelés: kitöltés
+eltávolítás
+csoport eltávolítása
+eltávolítja a stílust?
+
+modul eltávolítása
+widget eltávolítása
+átnevezés
+megjelenítési szándék
+
+előzmények lecserélése
+visszaállítás
+első kép eltolásának visszaállítása
+
+elsődleges színek visszaállítása
+elsődleges színek visszaállítása egy előre definiált beállításra
+forgatás visszaállítása
+visszaállítja a kék tisztaságát, főként a középtónusokban és az árnyékokban
+visszaállítja a zöld tisztaságát, főként a középtónusokban és az árnyékokban
+visszaállítja a vörös tisztaságát, főként a középtónusokban és az árnyékokban
+
+korlátozza a hatást az árnyalaton és a telítettségen alapuló irányított szűrő használatával
+szkóp korlátozása
+helyi másolat szinkronizálása
+retusálás
+összes megfordítása
+leképezés előtti elsődleges színek megfordítása
+visszaállítja a kékek színeltolódását
+visszaállítja a zöldek színeltolódását
+visszaállítja a vörösek színeltolódását
+rgb görbe
+rgb szintek
+RGB elsődleges színek
+ricoh-szerű
+jobb
+jobb margó
+jobb gombot lenyomva húzzon egy egyenes vonalat a képen
+jogok
+forgatás -90°
+forgatás 180°
+forgatás 90 fokkal balra
+forgatás 90 fokkal jobbra
+forgatás 90°
+az összes árnyalat elforgatása egy szöggel, ugyanaz mint a fénysűrűség
+forgatás és perspektíva
+forgatás 90 fokkal
+forgatás -90 fokkal
+forgatás 180 fokkal
+kép forgatása\njobb klikk és húzás a képen vízszintes vagy függőleges vonal alapján forgat
+képek forgatása
+kijelölt képek forgatása 90 fokkal balra
+kijelölt képek forgatása 90 fokkal jobbra
+elforgatja a kék elsődleges színt
+elforgatja a zöld elsődleges színt
+elforgatja a vörös elsődleges színt
+forgatás
+szűrő forgatása -180 foktól 180 fokig
+forgatás|fordítás|tükrözés|rotation|flip|mirror
+forgatás|trapéztorzítás|torzítás|kivágás|levágás|vágás|keretezés|rotation|keystone|distortion|crop|reframe
+szabályok
+harmadolóvonalak
+autófókusz futtatása
+extra kromacitás rekonstrukciós köröket futtat.\ntöbb iteráció több színterjedést jelent a szomszédoktól.\nígy lassabb lesz, de hozadéka több természetes csúcsfény.\nugyancsak segít egyes bonyolult, bíbor csúcsfényű esetekben.
+iteratív megközelítésben fut,\ntöbb rádiusszal.\njavítja az eredményt erősen\nszínhibás képeken, de a többi\nképen túl egyenletes színeket\neredményezhet.
+
+sRGB (web színek)
+biztonságos
+biztonsági tényező
+feldolgozási sorral azonos (D50)
+
+samsung-szerű
+
+telített színek
+telítettség
+színtelítettség állítása
+telítettség algoritmusa
+színtelítettség-korrekció a színegyensúly után
+színtelítettség-korrekció a színegyensúly előtt
+
+telítettség képlete
+a szín telítettségi szorzója a harmónia-csomópont közelében lévő színek esetében.\n100% = változatlan. 100% alatt csökken a telítettség; 100% felett nő a telítettség.\na hatás a pixelnek a csomóponttól való távolsága szerint súlyozódik,\nés figyelembe veszi a „semleges színárnyalat védelme” beállítást.
+csak telítettség
+telítettségi küszöbérték
+
+skálázás
+skálázás finomhangolása
+grafikon skálája
+skálázási refeferencia
+jelölő skálázása ehhez
+skálázódás ehhez
+skálák:
+scanner expozícióeltolása
+
+
+
+
+
+
+
+
+
+
+szóródás
+a szomszédság szóródása, amin belül a foltokat keresi.\nnövelje a durva szemcséjű zaj jobb szűréséhez.\nnem befolyásolja a futásidőt.
+látvány
+látványvonatkozású alapértelmezett
+hatókör
+szkópok
+
+
+script oldalanként
+frissítendő scriptek
+görgetés
+görgetés lefelé
+széles görgetés lefelé
+görgetés balra
+széles görgetés balra
+feldolgozómodulok kinyitásakor görgetés a tetejére
+görgetés jobbra
+széles görgetés jobbra
+görgetés felfelé
+széles görgetés felfelé
+segédmodulok kinyitásakor görgetés a tetejére
+keresés
+modulok keresése
+modulok keresése név vagy címke szerint
+csak keresés
+keresési sugár
+második
+második ablak
+biztonság
+szakaszolás alapú
+kijelölés
+
+válassza ki, hogy min alapuljon a korrekciós mód\na) a Lensfun projekt által biztosított adatok és algoritmusok\nb) a fényképező és a szoftvergyártó által biztosított beágyazott metaadat
+válasszon egy png (haldclut), egy cube vagy egy 3dl fájlt. VIGYÁZAT: a 3D LUT könyvtár beállításokban/feldolgozásnál be kell egyen állítva a LUT fájl kiválasztása előtt
+összes kijelölése
+szegélyszín kiválasztása
+x tengely
+kitöltési szín választása
+filmtekercs kijelölése
+keret vonalszínének kiválasztása
+képek kiválasztása
+szakaszelemzés után választott befestés.\nnövelje a szakaszelemzés során talált jelöltek előnyben részesítése érdekében, ellenkező esetben a csökkentése befestést jelent.
+kijelölés megszüntetése
+egy kép kijelölése
+
+válasszon oldalarányt\n(jobb kattintással a csúszkán megadhatja w:h formában)
+a derítőfény központjának megadása\nctrl+klikk a terület kijelölése
+válassza ki a megnövel vászon színét
+válasszon színteret, amiben a LUT alkalmazva lesz
+válassza ki a virtuális papír érzékenységét, ami ebben az esetben\nmegegyezik a gammával. kompenzálja a film D max értékét és\nvisszaállítja a kontrasztot. használjon magas érzékenységet magas D maxhoz.
+válassza ki a vízszintes elhelyezést arányát a tetejéhez képest\n(jobb kattintással a csúszkán megadhatja x:sz formában)
+árnyalat kiválasztása
+árnyalat telítettség meghatározása
+árnyalat telítettség meghatározása
+válasszon interpolációs módszert
+válassza ki a telítettséget
+telítettség tónus kiválasztása
+telítettség árnyék tónus meghatározása
+telítettség tónusának kiválasztása
+válassza ki a függőleges elhelyezést arányát a bal oldalához képest\n(jobb kattintással a csúszkán megadhatja y:m formában)
+kép kijelölt állapotának változtatása
+módosítatlanok kijelölése
+vízjel színének kiválasztása
+válassza ki, hogy az útvonal melyik részét szeretné használni,\nezzel aszimmetrikussá téve az útvonalat
+kiválasztott
+szelektív fényelés
+szelektív másolás…
+szelektív beillesztés…
+szépia
+szerver
+munkamenet
+beállít
+mennyivel legyen elforgatva az alakzat a középpontja körül
+a fekete és fehér relatív expozíciójának beállítása a kijelölt terület alapján
+az effekt erősségének beállítása iterációk által
+fentiek alapján
+paraméterek beállítása az elsődleges színek módosításainak teljes\nvisszavonásához, de a további szerkesztés engedélyezéséhez
+perspektíva korrekció beállítása
+beállítja az irányított szűrőhöz használt paraméterek sugarát
+az irányított szűrő krominanciaelemzésének (árnyalat) sugara.\nnövelje, ha az árnyalat lokális varianciája magas, vagy erős a színzaj.
+tartomány beállítása
+beállítja az irányított szűrő telítettségi kontrasztját.\n - növelje a telítettségek közti kemény átmenetek érdekében, ami nagyobb kontrasztot eredményez\n - csökkentse a lágyabb átmenetek érdekében
+beállítja az irányított szűrő telítettségi küszöbértékét.\n - csökkentse az alacsonyabb színértékű területek módosításához\n - növelje a nagyobb színértékű területekre korlátozáshoz\n   növeli a kontrasztot és elkerüli a fényerő változását az alacsony színértékű területeken
+méret beállítása
+beállítja a csak levágott photosite-okat tartalmazó régiók újraépítésének erősségét.
+oldalarány beállítása\na lista rendezett a négyzetesebbektől kevésbé négyzetesek felé\nha kézzel szeretne oldalarányt megadni, nyissa le a listát és gépelje be az arányt x:y formában vagy tizedes törtként
+adjon meg egyéni oldalarányt\n(jobb klikkel megadhatja sz:m formában)
+expozícióigazítás beállítása a kijelölt terület alapján
+beállítja azt az expozíciós küszöbszintet, ahonnan \na levágott csúcsfények rekonstruálódnak.\naz értékek relatívak a jelenet fehérpontjához képest.\n0 FÉ azt jelenti, hogy a küszöbszint megegyezik a jelent fehérpontjával.\ncsökkentve nagyobb terület kerül bele,\nnövelve több területet zár ki.
+globális telítettség beállítása
+
+átlátszatlanságot állít a kiválasztott alakzaton
+beállítja forgáspont bemeneti expozícióját (FÉ-ben) a középszürkéhez viszonyítva
+fehéregyensúly beállítása: mint elsütésnél
+fehéregyensúly beállítása: fényképező referencia pontja\na legtöbb esetben ez D65 kell legyen
+fehéregyensúly beállítása: terület alapján felismert
+fehéregyensúly beállítása: felhasználó által módosított
+beállítások
+árnyékos
+árnyékok
+árnyékok és csúcsfények
+árnyékok kék eltolása
+árnyék színkorrekciója
+árnyékleesés
+árnyékok zöld eltolása
+árnyékok vörös eltolása
+árnyék ↔ csúcsfény egyensúly
+árnyék/csúcsfény egyensúly
+forma
+formatényező\n0: téglalap\n1: kör vagy ellipszis\n2: gyémánt
+kiválasztott alakzat:
+alakzatok
+alakzatok:
+éles középpont
+élesítés
+a legfinomabb részletek élesítése
+élesség
+élesség|keménység|akutancia|lokális kontraszt|helyi kontraszt|tisztaság|sharpness|acutance|local contrast|clarity
+nyírás
+kép nyírása az egyik átló mentén
+megóvja az alacsony telítettségű (deszaturált) színeket a színárnyalat-korrekciótól.\n\n0: nincs védelem –  a szürkék, a bőr fényes részei és a tompított árnyalatok egyaránt eltolódnak.\nalacsony értékek (0,1–0,3): csak a szinte semleges szürkék maradnak ki; a pasztell színekre továbbra is hatással van a korrekció.\nközepes értékek (0,4–0,6): a tompított és pasztell színek egyre inkább megmaradnak.\nmagas értékek (0,7–1,0): csak az élénk, telített színeket korrigálja; minden más\n  közel marad az eredeti színárnyalatához.\n\na súlyozás sima és hiperbolikus. nincs éles határ. a védelem fokozatosan\nnövekszik nullától, és a csúszka reakciója egyenletesen oszlik el a tartományon belül.
+
+a kékek eltolása a bíbor vagy cián felé
+a zöldek eltolása a cián vagy sárga felé
+eltolja a csomópontokat alacsonyabb vagy magasabb árnyalat irányába
+a vörösek eltolása a sárga vagy bíbor felé
+eltolja a kék elsődleges színeket a bíbor (+) vagy cián (-) felé
+a kompressziót az árnyékok vagy csúcsfények fél tolja el.\nnegatív értékek az árnyékok kontrasztját növelik.\npozitív értékek a csúcsfények kontrasztját növelik.\na másik végén a kontraszt csökkenése tapasztalható.
+eltolja a zöld elsődleges színeket a cián (+) vagy sárga (-) felé
+eltolja a vörös elsődleges színeket a sárga (+) vagy bíbor(-) felé
+fehérpont eltolás
+eltolja a görbe y tengelye mentén a forgáspont ábrázolását\n(de a kimeneti energiáját nem).\na forgáspont körüli közvetlen kontraszt nem változik,\nde az árnyékok és a csúcsfények igen, amit esetleg ellensúlyozni\nkell a kontraszt csúszkával vagy a lábujj / váll vezérlőkkel.
+a csillag alak felé tolódik el, ahogy az érték közelíti a lamellák - 1-et
+gyorsbillentyűk
+rövidebb
+váll energiája
+a váll energiája nem alkalmazható, mert a görbe elvesztette „S” alakját\na fehér relatív expozíciója, a kontraszt és a forgáspont jelenlegi beállításai miatt.\naz újbóli engedélyezéshez hajtsa végre az alábbiak egyikét:\n – növelje a kontrasztot\n – növelje a forgáspont célértékét\n – növelje a fehér relatív expozícióját\n – növelje a görbe y-gamma értékét (a speciális görbeparamétereknél)\n\nnyissa meg a „görbe megjelenítése” szakaszt a fenti beállítások ellenőrzéséhez.
+váll kezdete
+mutat
+térkép fölötti kezelőszervek
+gyorsbillentyű ablak megjelenítése
+összes mutatása
+az aktív csoport összes előzmény moduljának megjelenítése
+alakzatok megjelenítése és szerkesztése
+a jelenlegi skála alakzatainak megjelenítése és szerkesztése
+az alkalmazott optikai peremsötétedés-korrekciós maszk megjelenítése
+szín megjelenítése
+görbe megjelenítése
+rajzolt maszkok megjelenítése
+segédvonalak megjelenítése
+infók megjelenítése
+töltésjelző képernyő megjelenítése képváltások között
+maszkindikátor megjelenítése a modulfejlécekben
+gyors elérés panel megjelenítése
+keresősáv megjelenítése
+megmutatja a már rekonstruált adatokhoz hozzáadott hatást.
+indítóképernyő megjelenítése a következő indításkor
+
+összekevert
+egymás mellett
+szigmoid
+Kodachrome-hoz hasonló
+Kodak Ektar-hoz hasonló
+Kodak Portra-hoz hasonló
+egyszerű
+egyszerű tónusgörbe
+méret
+megőrzendő elemek mérete
+a szegély mérete a kiválasztott alap százalékában
+a keret vonal mérete a legkisebb szegélyvastagság arányában
+
+ferdeség
+bőr- és talajszínek
+kihagyás
+ég- és vízszínek
+csúszka
+csúszkák
+csúsztatja a kiterjedést a lejtő mentén,\nhogy több teret adjon az árnyékoknak és csúcsfényeknek.\nhasználja, ha több részletre van szüksége\na hisztogram egyik szélénél.
+diavetítés
+lejtés
+a görbe lineáris részének lejtése\nfőként a középtónusokat érinti
+a forgáspont körüli lineáris szakasz meredeksége
+lejtés, eltolás, energia (ProPhotoRGB)
+lassítás
+
+kicsi
+kis szakaszok
+rövidebb szegély
+rövidebb képszegély
+simított
+simítás
+lágyítási átmérő
+pillanatképek
+lágy
+lágyítás
+lágyítja az átmenetet a levágott csúcsfények és az érvényes pixelek között.\ncsökkentve az átmenet keményebb és élesebb lesz,\nnövelve az átmenet lágyabb és elmosottabb lesz.
+lágyítás ezzel
+
+
+softproof profil
+
+sony alpha-szerű
+rendezés
+beépített tárolt beállítások rendezése
+rendezés
+rendezés iránya
+sorrend
+forrás
+forrás klaszterek:
+forráskeverés
+térbeli
+térbeli kiterjedés
+gauss-szűrő térbeli kiterjedése
+az homálytalanítás térbeli kiterjedése
+
+specifikus
+
+tükröződések
+gyorsítás
+
+spline-kezelés
+felosztás
+osztott komplementer
+vonal felosztása
+frekvenciaelosztás|gyógyítás|javítás|klónozás|bélyeg|homályosítás|elmosás|életlenítés|kitöltés|waveletek|folteltávolító|split-frequency|healing|cloning|stamp|blur|fill|wavelets|spot removal
+tónusfelosztás
+tónusfelosztás kékeszöld-narancs (1. példa)
+tónusfelosztás kékeszöld-narancs (2. példa)
+folt szín
+folteltávolító
+
+négyzetes
+szokásos
+standard színmátrix
+
+indítás és leállítás
+kijelölés kezdete
+statikus küszöb (gyors)
+statisztika
+állapot
+meredekség
+az Lab a* görbéjének meredeksége\nalacsonyabb érték telítetlenné teszi a zöldeket és bíborokat, míg a nagyobb telíti
+az Lab b* görbéjének meredeksége\nalacsonyabb érték telítetlenné teszi a kékeket és sárgákat, míg a nagyobb telíti
+a sugáron kívüli korrekciós hatás meredekséges
+vissza lépés
+előre lépés
+sztereografikus
+
+kijelölés vége
+tárolás
+eltárol
+maszkok tárolása
+erősség
+fényerő effekt erőssége
+telítettség effekt erőssége
+hotpixel korrekció erőssége
+effekt erőssége
+élesítés erőssége
+erős
+szerkezet
+struktúra ↔ textúra
+stílus
+stílusok
+felosztások
+
+javaslat
+
+
+RGB összeg
+
+felületi elmosódás
+G és B felcserélése
+R és B felcserélése
+hisztogram skálázásának váltása
+szkóp irányának váltása
+vektorszkóp skálázásának váltása
+nézetek váltása
+
+
+szimmetrikusan növeli vagy csökkenti a kiszámított dinamikatartományt.\nextrém fénysűrűségnél biztonságos keretet tud adni.
+kijelölés szinkronizálása
+szinonímák
+fülek
+címke
+címkézett
+címkézés
+címkék
+
+csatornakeverés figyelembe vétele
+pillanatkép készítése
+készítve: elmúlt 24 óra
+készítve: elmúlt 30 nap
+cél
+cél fekete
+cél: fekete fénysűrűség
+cél klaszterek:
+cél szín
+cél gamma
+cél geometria
+célszint
+cél: középszürke
+célhely
+cél fehér
+cél: fehér fénysűrűség
+pávakék & narancs
+technikai
+hőmérséklet
+keverő maszk ideiglenes kikapcsolása
+átmenetileg kikapcsolja az alakzatokat
+távirányított felvétel
+
+tetrád
+tetraéderes
+szöveg
+szöveg betűtípus, címkék:\n$(WATERMARK_FONT_FAMILY)\n$(WATERMARK_FONT_STYLE)\n$(WATERMARK_FONT_WEIGHT)
+szöveg, címke: $(WATERMARK_TEXT)\núj sor beillesztése: $(NL)
+a vibrancia mértéke
+a kiválasztott régió átlagos fénysűrűsége alapján lesz\nbeállítva a középszürkéhez viszonyított forgáspont
+a kiválasztott régió átlagos fénysűrűsége alapján lesz\nbeállítva a középszürkéhez viszonyított forgáspont,\nés a kimenet az alapértelmezett középszürkéről-középszürkére\nleképezés alapján lesz beállítva
+a tónusfelosztás középpontjának egyensúlya
+a tónustérképező eltolása a linearitást szabályozza, magasabb érték több fekete részletet eredményez
+a fekete fénysűrűsége a cél megjelenítőn vagy nyomaton.\nhasználható kreatív céllal fakó kinézet elérésére.
+az alsó margó nem fedhet át a felső margóval
+elmosás fényereje
+a felüláteresztő szűrő kontrasztja
+a delta E a CIE 2000 képletet használja
+a szűrő denzitása fényértékben
+a leképezés utáni kívánt célszín
+a leképezés utáni kívánt expozíciós cél
+a fájl útvonala (relatív a LUT könyvtárhoz képest) a képpel együtt van mentve (és nem magával a LUT-adattal)
+derítőfény ereje fényértékben
+ez a szűrő lokális kontraszt fokozásra való. a bilaterális szűrő gyorsabb, de szélsőséges beállításoknál fura éleket hoz létre.
+a globális tónustérképezés operátora
+szemcseméret (film ISO)
+más árnyalat tónusokkal szemben előnyben részesítendő árnyalat tónus
+a bemeneti szín, amit le kell képezni a célra
+a bal margó nem fedhet át a jobb margóval
+a lencsefüggő korrekció szintje. maximumra állítva teljesen lencsefüggő, nullára véve általános
+az effekt keverése
+a rátét átlátszatlansága
+vízjel átlátszatlansága
+a harmónia elsődleges „kulcs” árnyalata – az első csomópont, amelyből az összes többi származik.\n\nhúzza a csúszkát, vagy használja a színmintavevőt (pipetta), hogy\nközvetlenül a kép egy domináns színárnyalatból vegyen mintát.\n\na fennmaradó harmónia-csomópontokat a rendszer automatikusan kiszámítja ebből\na színárnyalatból és a kiválasztott szabályból.\n\ntipp: válasszon egy bőrszínt, az eget vagy más domináns témaszínt a paletta horgonypontjaként.
+a peremsötétedési sugár esésének vége
+a peremsötétedési sugár esésének kezdete
+
+a jobb margó nem fedhet át a bal margóval
+rátét elforgatása
+vízjel elforgatása
+elmosás telítettsége
+rátét méretezése
+vízjel méretezése
+
+a felüláteresztő szűrő élessége
+bloom hatás mérete
+elmosás mérete
+szemcsézettség erőssége
+bloom hatás erőssége
+a telítettség kiemelés erőssége
+a tónustérképező cél fénye, cd/m²-ben megadva
+fény küszöbszintje
+a felső margó nem fedhet át az alsó margóval
+
+a manuálisan vagy a pipetta segítségével beállított fehér szint korlátozza a fényerő korrekcióját\nhogy a meghatározott szint alatt maradjon. az alapértelmezett beállítás a legtöbb képhez megfelelő.
+a fehér fénysűrűsége a cél megjelenítőn vagy nyomaton.\nhasználható kreatív céllal fakó kinézet elérésére, vagy a fehérek korábbi levágására.
+téma
+ezek az LCh koordináták a CIE Lab 1976 koordinátákból vannak kiszámítva
+
+
+ez a helyszíni fényforrás színe a kromatikus adaptálás előtt.\nezt a színt változtatja az adaptálás tiszta fehérré.
+ez a modul nem működik monokróm RAW fájlokkal
+ez a modul elavult. jobb, ha helyette a színleképezés modult használja.
+ez a modul elavult. jobb, ha helyette a kontraszt equalizer modult használja.
+ez a modul elavult. jobb, ha helyette a filmes rgb modult használja.
+ez a modul elavult. jobb, ha helyette az új lokális kontraszt modult használja.
+ez a modul elavult. kérem, használja helyette az RGB színegyensúly modult.
+ez a modul elavult. használja helyette az RGB szintek modult.
+az a modul elavult. kérem, használja helyette a színkalibráció modult.
+ez a modul elavult. használja helyette a kivágás, orientáció, vagy forgatás és perspektíva modulokat.
+ez a modul elavult. kérem, használja helyette a filmes rgb modult.
+ez a modul elavult. kérem, használja helyette a lokális kontraszt, vagy tónus equalizer modult.
+ez a modul elavult. kérem, használja helyette a negadoktor modult.
+ez a modul elavult. kérem használja helyette a gyors elérés panelt.
+ez a modul elavult. használja helyette a retusálás modult.
+ez a modul elavult. kérem, használja helyette a tónus equalizer modult.
+ez a modul elavult. kérem, használja helyette a vibrancia csúszkát a színegyensúly rgb modulban.
+az a modul a jövőben el lesz távolítva\nés csak azért jelenik itt meg, hogy ki tudja kapcsolni\nés áttérhessen az új színleképző modulra.
+az a modul a jövőben el lesz távolítva\nés csak azért jelenik itt meg, hogy ki tudja kapcsolni\nés áttérhessen az új equalizerre.
+ez a widget le van tiltva, mivel a modulból több példány is van. Kérem használja a teljes modult a widget eléréséhez…
+három expozíció
+háromszor
+küszöb
+színhiba javítás küszöbszintje. magasabb érték kisebb javítást eredményez
+az élfigyelő középérték-küszöbszintje.\n0.0 állásban kikapcsolva\n1.0 állásban élek figyelmen kívül hagyása
+élesítés küszöbértéke
+bélyegkép megjelenítés
+bélyegkép rátétek
+bélyegkép rátét beállítások
+csempézés
+idő
+idővonal
+idők
+színezet
+színezet árnyalata
+színezet tisztasága
+cím
+
+lábujj energiája
+a lábujj energiája nem alkalmazható, mert a görbe elvesztette „S” alakját\na fehér relatív expozíciója, a kontraszt és a forgáspont jelenlegi beállításai miatt.\naz újbóli engedélyezéshez hajtsa végre az alábbiak egyikét:\n – növelje a kontrasztot\n – csökkentse a forgáspont célértékét\n – csökkentse a fekete relatív expozícióját (negatívabbá tétel)\n – csökkentse a görbe y-gamma értékét (a speciális görbeparamétereknél)\n\nnyissa meg a „görbe megjelenítése” szakaszt a fenti beállítások ellenőrzéséhez.
+lábujj kezdete
+átvált
+keverési sorrend váltása
+színek átkapcsolása
+selejtező dinamikus mód váltása
+selejtező mód váltása
+megkötött selejtező mód váltása
+selejtező zoom mód váltása
+fájlkezelő elrendezés váltása
+fókuszkiemelés váltása
+utolsó pillanatkép váltása
+élőkép váltása
+maszk vizualizálásának váltása
+szín vezérlők ki/be kapcsolása
+kitűzött állapot váltása a második ablakban
+fényesség középérték képmintavevő eszköz ki/be kapcsolása
+buboréksúgó láthatóságának váltása
+nagyítható átvilágítóasztal elrendezés váltása
+tónus
+tónusgörbe
+tónus görbe|árnyalat görbe|tónusleképezés|újrafényelés|háttérfény|árnyékok csúcsfénye|tone curve|tone mapping|relight|background light|shadows highlights
+tónus equalizer
+tónusleképezés
+tónusleképezési görbe
+tónusleképezés módszere
+tónusleképezés|tónustérkép|görbe|nézettranszformáció|kontraszt|szaturáció|telítettség|csúcsfények|tone mapping|curve|view transform|contrast|saturation|highlights
+tónusleképezés|tónustérkép|nézettranszformáció
+„L” csatorna tónusgörbéje
+„a” csatorna tónusgörbéje
+„b” csatorna tónusgörbéje
+eszközök
+felső
+felső margó
+a felső csúszka állítja, honnan kezdődjön a skála egyesítés\naz alsó csúszka állítja a skálák számát\na pont mutatja az aktuális skálát\na felső vonal jelzi, hogy a skála látható-e az aktuális zoom szinten\naz alsó vonal jelzi, hogy a skálán van-e alakzat
+felső eszköztár
+a teljes szegélyszélesség a kijelzőhöz viszonyítva
+transzformáció
+átmenet
+transzponálás
+transzverzális kromatikus aberráció – kék
+transzverzális kromatikus aberráció – vörös
+átlós
+fa
+triád
+trilineáris
+megpróbálja optimalizálni a beállításokat némi találgatással.\nilleszti a fénysűrűség tartományt a hisztogram határain belülre.\njobban működik tájképeknél és egyenletesen megvilágított képeknél,\nde megbukik a high-key és low-key fotókon.
+megpróbálja optimalizálni a beállításokat némi statisztikai feltételezéssel.\nilleszti a fénysűrűség tartományt a hisztogram határain belülre.\njobban működik tájképeknél és egyenletesen megvilágított képeknél,\nde megbukik a high-key, low-key és magas ISO-jú fotókon.\nez egyáltalán nem mesterséges intelligencia, csak egy szimpla találgatás.\na használata előtt győződjön meg arról, hogy megérti ezeket feltételezéseket.
+kék TCA korrigálásának finomhangolása
+vörös TCA korrigálásának finomhangolása
+peremsötétedés korrigálásának finomhangolása
+torzítás és kromatikus aberráció korrigálásának finomhangolása
+izzólámpa
+kétszer
+alkonyat
+két expozíció
+típus
+az elmosás algoritmusának típusa
+zaj típusa
+bemeneti színprofil gyógyítása
+tömörítetlen
+visszavonás
+csoportbontás
+egyforma
+
+
+ismeretlen
+elsődleges színek módosítatlan alapja
+fényképező leválasztása
+névtelen
+nem használt
+frissítés
+tárolt beállítás frissítése
+frissíti a tárolt beállítást?
+profilozott transzformáció frissítése
+a variancia stabilizáló algoritmus frissítése.\naz új algoritmus kiterjeszti a jelenlegit.\nsokkal rugalmasabb, de a már feldolgozott\nképeken kisebb eltéréseket eredményezhet.
+felső küszöb
+felskálázás
+egyéni középszürke értékek
+irányított szűrő használata
+legújabb algoritmus használata
+csak teljesen egységes\nképnél használja, ha\nzaj varianciát szeretne becsülni.
+a rendszer betűméretének használata
+használja az irányított szűrő átlagoló hatásának ellensúlyozására\nés tágítja a kontrasztot -4 FÉ körül.\nez lehetővé teszi az expozíciós hisztogram kiterjedését több csatorna fölött\naz expozíció korrekció jobb kontrollálhatósága érdekében.
+ezzel csúsztathatja a maszk átlagos expozícióját a csatornák mentén,\na rendelkezésre álló csomópontokkal az expozíció korrekció jobb szabályozása érdekében.
+felhasználó
+felhasználó által módosított
+segéd modul
+
+
+
+
+v3 a darktable 3.0 deszaturációs módszere, hasonló mint a színegyensúly.\nv4 egy újabb, a fény spektrális tisztaságán alapuló deszaturációs módszer.
+
+
+v3.0 RAW bemenethez
+
+
+
+
+v5.0 RAW bemenethez
+
+
+érvényesítés
+érték
+kék variancia: 
+kék csatornán számított variancia
+zöld csatornán számított variancia
+vörös csatornán számított variancia
+zöld variancia: 
+vörös variancia: 
+különféle
+vektorizálás
+vektorizálja az aktuális bitmapet, és útvonalmaszkokat hoz létre hozzá a maszkkezelőben
+vektorszkóp
+vektorszkóp kétirányú szinkron
+
+verzió
+1. verzió (2020)
+2. verzió (2021)
+3. verzió (2021 ápr.)
+verziónév
+függőleges
+függőleges középpont
+függőleges vonalak
+függőleges eltolás
+az effekt középpontjának függőleges eltolása
+függőleges pozíció
+függőlegesen
+nagyon nagy kromatikus aberráció
+vibrancia
+vibrancia állítása
+teljes nyomvonal megtekintése
+
+nézetváltó
+peremsötétedés
+peremsötétedés|vignettálás|kromatikus aberráció|torzítás|vignette|chromatic aberrations|distortion
+peremsötétedés
+látható
+látható számukra
+vizualizálja a kiválasztott fül módosított kimenetét.\na vörös a növelt, a kék a csökkentett értéket mutatja.
+a levágott csúcsfényeket hamis színes megjelenítésben ábrázolja.\na hatékony vágási szint a rekonstrukciós módszertől is függ.
+hamis színes megjelenítésben ábrázolja a jó jelöltnek tekintett szakaszokat.
+élesített területek megjelenítése
+hamis színes megjelenítésben ábrázolja az egyesített szakaszokat.
+az összesített sugár megjelenítése
+vizualizálja a súlyozó függvényt a módosított kimeneten és ábrázolja a súlyozó görbét.\nvörös mutatja a várhatóan módosuló adatot, míg a kékes részek nem fognak változni.
+várakozási idő a diavetítés egyes képei között
+meleg tónus
+meleg szűrő
+deformálás|csomópont szám:
+vízjel
+vízjel színe, címke:\n$(WATERMARK_COLOR)
+a vízjel skálázandó dimenziója
+hullámforma
+waveletek
+waveletek, auto
+waveletek: csak krominancia
+az árnyékok súlya a teljes tónustartományon belül
+a csúcsfények súlya a teljes tónustartományon belül
+a jelenleg használatban lévő expozíciókompenzáció
+ha engedélyezve van, a vektorszkóp harmóniafedvénye szinkronban\nlesz tartva a modul harmóniaszabályával és horgonyárnyalatával.\ntiltsa le, ha a modul beállítását a vektorszkóp megjelenítésének\nzavarása nélkül szeretné végezni, és fordítva.
+villódzásmentesítéshez a hisztogram melyik részén történjen a mérés. 50% a középérték
+hol helyezkedjen el a feldolgozott képek  expozíciós szintje, FÉ a túlexponálás alatt.
+felfelé vagy lefelé tolja el az expozíciót (-1: visszaveszi a csúcsfényeket, +1 csökkenti az árnyékokat)
+mely korrekciók lettek elvégezve
+mik legyenek korrigálva
+a méret számításához melyik dimenzióját használja
+melyik szűrőt használjuk az elmosáshoz
+fehér
+fehéregyensúly
+fehéregyensúly letiltva ennél a kameránál
+fehér szegély aránya
+fehérforgáspont
+fehér szint
+fehér százalék
+fehérpont
+fehérpont szabályozása
+
+fehér relatív expozíciója
+fehéregyensúlyhoz igazodó transzformáció
+fehérek
+teljes
+szélesség
+a derítőfény területe zónákban megadva
+a diffúzió szélessége a központi sugár körül.\na magas értékek nagyobb sugarú sávban szórnak.\naz alacsony értékek a központi sugárhoz közelebb szórnak.\nha elmosódásmentesítést tervez,\na sugárnak a lencseelmosódás mérete körülinek kell lennie.
+a lineáris tartomány szélessége a görbe közepén.\nnövelje, hogy nagyobb kontrasztot és kisebb deszaturációt érjen el extrém fénysűrűség esetén,\nellenkező esetben csökkentse. nem történik deszaturáció a szélességi tartományban.\nnincs hatása a középtónusokra.
+linearitási tartomány szélessége a görbe közepén.\nnövelje a nagyobb kontraszthoz szélsőséges fénysűrűségeknél.\nnincs hatással a középtónusokra.
+
+szélesség/magasság arány
+szélesség/magasság arány
+munkafolyamat: kezdő
+munkafolyamat: képernyővonatkozású
+munkafolyamat: látványvonatkozású
+munkaprofil
+
+
+kísérőfájlok írása
+×
+x eltolás
+y eltolás
+sárga
+
+igen
+ön az algoritmus egy régebbi verzióját használja.\nha engedélyezi, többé nem fog tudni\nvisszatérni a régi algoritmushoz.
+zónarendszer
+nagyítás
+zoom: közelkép
+nagyítás
+élőkép nagyítása
+legnagyobb nagyítás
+legkisebb nagyítás
+kicsinyítés
+
+tartalékok
+formátum
+globális
+bal
+jobb
+tárolás
+bélyegképasztal
+nézetek
+
+kötegelt exportálás indítása
+exportálás megkezdése
+HSV szín
+HSV érték
+Lab a-csatorna
+Lab b-csatorna
+Lab szín
+Lab fényesség
+RGB kék csatorna
+RGB zöld csatorna
+RGB vörös csatorna
+hozzáadás
+hozzáadás
+átlagolás
+kromacitás
+szín
+színigazítás
+sötétítés
+különbség
+osztás
+kivonás
+mértani közép
+kemény fény
+harmonikus közép
+árnyalat
+világosítás
+fényesség
+lineáris világosítás
+többszörözés
+normál
+normál határolt
+átfedés
+tűfény
+vetítés
+lágy fény
+kivonás
+élénk fény
+normál
+fordított
+szürke
+
+
+emelés
+eltolás
+energia
+lejtés
+„%s” betöltése…
+durva
+alap
+szín
+korrekció
+elavult
+effekt
+effektek
+osztályozás
+tónus
+
+kijelző kódolás
+raw fekete/fehérpont
+pixelforgatás
+méretezés végleges méretre
+pixelméretezés
+élesítés
+fehéregyensúly
+kitöltés
+exportálás
+
+
+
+
+
+
+RGB-parádé
+
+aktív
+szerkesztés után
+mind
+mindig
+analóg
+analóg komplementer
+automatikus
+oszlop
+kettős köbös
+bilineáris
+alul
+kör
+
+oszlopok
+komplementer
+darabszám
+sötét
+alapértelmezett
+látványvonatkozású (örökölt)
+diád
+exportálás…
+hamis színes
+illeszkedés
+szürke
+rejtett
+hisztogram
+vízszintes
+importálás ideje
+importálás…
+hüvelyk
+lánczos2
+lánczos3
+nagy
+bal
+vonal
+lineáris
+lista
+logaritmikus
+
+középérték
+közepes
+
+
+monokróm
+több GPU
+keskeny
+soha
+nincs
+normál
+ki
+importálásnál
+csak a nagy elemeké
+parádé
+
+jobb
+látványvonatkozású (AgX)
+látványvonatkozású (filmes)
+látványvonatkozású (szigmoid)
+
+nagybetűérzékeny
+kicsi
+átmenet
+osztott nézet
+osztott komplementer
+négyzet
+fülek
+tetrád
+bélyegkép
+középen fent
+bal fent
+jobb fent
+triád
+
+vektorszkóp
+függőleges
+nagyon gyors GPU
+hullámforma
+szűrő
+telítettség
+
+
+görbe speciális paraméterei
+speciális paraméterek
+tónusleképezés után
+automata otimalizálók
+egyensúly
+görbe alapvető paraméterei
+tónusleképezés előtt
+
+
+
+filmanyag színe
+kivágás
+görbe
+
+cél/kijelző
+
+diffúzió térbelisége
+irány
+film dinamikatartománya
+élkezelés
+
+
+filmes S-görbe
+
+
+formátum beállításai
+
+globális eltolás
+globális beállítások
+
+
+csúcsfények
+csúcsfényvágás
+csúcsfények gainje
+csúcsfények fehéregyensúlya
+csúcsfények: gain / lejtés
+képelrendezés
+bemenet
+bemenet expozíciótartománya
+lineáris krominancia-osztályozás
+élő minták
+logaritmikus formáló
+kinézet
+fénysűrűség-tartományok
+maszk előnézeti beállításai
+
+középtónusok: gamma / energia
+automatikus optimalizálás
+
+oldal
+észlelési ragyogás osztályozás
+észlelési telítettség osztályozás
+perspektíva
+elhelyezés
+pozíció / forma
+energia
+
+egyetlen skála előnézete
+nyomtatási beállítások
+nyomtató
+tulajdonságok
+retusáló eszközök
+scanner expozíciós beállításai
+
+jelenet fényforrásának hőmérséklete
+árnyékok
+árnyékok elszíneződése
+árnyékok emelése
+árnyékok: emelés / eltolás
+alakzatok
+
+sebesség (élesít ↔ szétszór)
+
+tárolási beállítások
+cél
+
+küszöbérték
+virtuális papír tulajdonságai
+virtuális nyomtatás emulálása
+wavelet dekompozíció
+csoportosítás
+P
+fekete
+kék
+zöld
+vörös
+″
+nyomtatás
+mint a felvételen
+fényképező referencia
+a képterületről
+felhasználó által módosított

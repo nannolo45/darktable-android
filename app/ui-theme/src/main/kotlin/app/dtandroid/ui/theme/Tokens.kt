@@ -462,10 +462,18 @@ class DtTokens(source: TokenSource) {
             load(skin, if (light) Variant.LIGHT else Variant.DARK, overrideJson, loader)
 
         /** Brief P12a: a skin in one of its variants (the variant's file of the skin goes on top, before an override). */
-        fun load(skin: Skin, variant: Variant, overrideJson: String? = null, loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens {
+        fun load(skin: Skin, variant: Variant, overrideJson: String? = null, loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens =
+            load(skin, variant, DesktopTheme.DEFAULT, overrideJson, loader)
+
+        /**
+         * Owner, 13 Dec 2026: a skin in its variant; the "original darktable" skin takes [desktopTheme] (desktop's GTK
+         * theme) as its variant instead, and the other skins ignore it.
+         */
+        fun load(skin: Skin, variant: Variant, desktopTheme: DesktopTheme, overrideJson: String? = null,
+                 loader: ClassLoader = DtTokens::class.java.classLoader): DtTokens {
             val base = loader.getResourceAsStream("dtandroid/theme/tokens.json")?.use { it.readBytes().decodeToString() }
                 ?: throw TokenException("tokens.json is not packed into the app")
-            val layers = (skin.files + listOfNotNull(skin.variantFile(variant))).map { f ->
+            val layers = skin.layers(variant, desktopTheme).map { f ->
                 loader.getResourceAsStream("dtandroid/theme/$f")?.use { it.readBytes().decodeToString() }
                     ?: throw TokenException("$f is not packed into the app")
             } + listOfNotNull(overrideJson)
@@ -483,18 +491,60 @@ class DtTokens(source: TokenSource) {
  * mockups: "sumi" (ink on washi, thin icons, Shippori Mincho and Zen Kaku Gothic New, darktable's panels layout) and
  * "soft" (tonal peach, large radii, bold icons, Plus Jakarta Sans, the modern phone darkroom).
  */
-enum class Skin(val key: String, val files: List<String>, val lightFile: String, val midFile: String, val label: String) {
+enum class Skin(val key: String, val files: List<String>, val lightFile: String?, val midFile: String?, val label: String) {
     DARKTABLE("darktable", emptyList(), "light-tokens.json", "mid-tokens.json", "darktable"),
     MODERN("modern", listOf("modern-tokens.json", "l1-tokens.json"), "modern-light-tokens.json", "modern-mid-tokens.json", "modern"),
     SUMI("sumi", listOf("sumi-tokens.json"), "sumi-light-tokens.json", "sumi-mid-tokens.json", "sumi"),
-    SOFT("soft", listOf("modern-tokens.json", "l1-tokens.json", "soft-tokens.json"), "soft-light-tokens.json", "soft-mid-tokens.json", "soft");
+    SOFT("soft", listOf("modern-tokens.json", "l1-tokens.json", "soft-tokens.json"), "soft-light-tokens.json", "soft-mid-tokens.json", "soft"),
+    /**
+     * Owner, 13 Dec 2026 (X8b question 2): desktop darktable's own themes bundled as one skin, darktable's panels layout.
+     * Its variants are [DesktopTheme]s (desktop's preferences › general › theme), not dark / mid grey / light.
+     */
+    ORIGINAL("original", emptyList(), null, null, "original darktable");
+
+    /** whether the variants of this skin are desktop's themes ([DesktopTheme]) instead of [Variant]s */
+    val desktopThemes: Boolean get() = this == ORIGINAL
 
     /** brief P12a: the file of a variant on top of [files] (none: the dark variant is [files] themselves) */
     fun variantFile(v: Variant): String? = when (v) { Variant.DARK -> null; Variant.MID -> midFile; Variant.LIGHT -> lightFile }
 
+    /** the token files on top of tokens.json, in order: the skin's, then its variant's (or its desktop theme's) */
+    fun layers(v: Variant, theme: DesktopTheme = DesktopTheme.DEFAULT): List<String> =
+        files + listOfNotNull(if (desktopThemes) theme.file else variantFile(v))
+
     companion object {
         /** stored values: the keys; brief P8d: "l1" (the phone darkroom's first name) is modern too */
-        fun fromKey(k: String?): Skin = when (k) { "modern", "l1" -> MODERN; "sumi" -> SUMI; "soft" -> SOFT; else -> DARKTABLE }
+        fun fromKey(k: String?): Skin = when (k) { "modern", "l1" -> MODERN; "sumi" -> SUMI; "soft" -> SOFT; "original" -> ORIGINAL; else -> DARKTABLE }
+    }
+}
+
+/**
+ * Owner, 13 Dec 2026: the variants of the "original darktable" skin: desktop's GTK themes at the pinned commit
+ * (data/themes, one .css file each), named as desktop's preferences › general › theme names them. [file] is written from the CSS by
+ * tools/theme/desktop-themes.py. Desktop's five darktable-icons* themes are these colours with the module group tabs
+ * drawn as icons; they add no colours, so a stored icons theme opens its colour twin ([fromKey]). Desktop's default is
+ * darktable-elegant-grey.
+ */
+enum class DesktopTheme(val key: String, val file: String) {
+    DARKTABLE("darktable", "original-classic-tokens.json"),
+    ELEGANT_DARK("darktable-elegant-dark", "original-elegant-dark-tokens.json"),
+    ELEGANT_DARKER("darktable-elegant-darker", "original-elegant-darker-tokens.json"),
+    ELEGANT_GREY("darktable-elegant-grey", "original-elegant-grey-tokens.json"),
+    ELEGANT_HIGHCONTRAST("darktable-elegant-highcontrast", "original-elegant-highcontrast-tokens.json");
+
+    /** desktop shows the theme's file name; so does the app, in every language */
+    val label: String get() = key
+
+    companion object {
+        val DEFAULT = ELEGANT_GREY
+
+        /** a stored value or a desktop darktablerc `ui_last/theme`; unknown: desktop's default */
+        fun fromKey(k: String?): DesktopTheme {
+            entries.firstOrNull { it.key == k }?.let { return it }
+            if (k == "darktable-icons") return DARKTABLE
+            if (k != null && k.startsWith("darktable-icons-")) return entries.firstOrNull { it.key == "darktable-elegant-" + k.removePrefix("darktable-icons-") } ?: DEFAULT
+            return DEFAULT
+        }
     }
 }
 

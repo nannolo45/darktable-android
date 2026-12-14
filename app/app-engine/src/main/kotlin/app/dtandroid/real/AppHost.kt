@@ -68,6 +68,8 @@ object AppHost {
         // network folders: a placeholder photo is downloaded before the engine reads it
         RawAccess.prepare = { p: String -> NetFolders.prepare(p) }
         runCatching { Lpl.host.init() }
+        // owner, 13 Dec 2026: the LUT 3D root folder chosen in settings › LUT files (default: the app's own)
+        runCatching { AppLutFolder.start() }
     }
 
     /** brief P4a: the local crash log (Settings › About › crash log); nothing in it is sent anywhere */
@@ -81,6 +83,10 @@ object AppHost {
 
     /** Brief P6b: Android's file picker for LUT files, set by the activity; the subfolder of the LUT folder to fill. */
     @Volatile var pickLuts: ((String) -> Unit)? = null
+
+    /** owner, 13 Dec 2026: the folder picker for the LUT 3D root folder, and Android's "all files access" page, set by the activity */
+    @Volatile var pickLutFolder: (() -> Unit)? = null
+    @Volatile var askAllFiles: (() -> Unit)? = null
 
     private var schemaValue: UiSchema? = null
 

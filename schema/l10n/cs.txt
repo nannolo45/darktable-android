@@ -1,0 +1,3025 @@
+# cs 83b5a50fd3dcb363
+ (vyp)
+
+
+ a 
+
+
+
+
+
+
+"korekce" automaticky upraví expozici\ntak, že vstupní světlost je mapována na cíl.\n"měření" jednoduše ukazuje, jak je vstupní barva mapována\nkompenzaci expozice a lze ji použít k definování cíle.
+„korekce“ automaticky upraví zdroj světla\ntak, aby vstupní barva byla mapována na cíl.\n„měření“ jednoduše ukazuje, jak CAT mapuje vstupní barvu\na lze jej použít k vzorkování cíle.
+
+
+
+
+
+„ne“ ovlivňuje globální a místní kontrast (bezpečné, pokud přidáte pouze kontrast)\n„řízený filtr“ ovlivňuje pouze globální kontrast a snaží se zachovat místní kontrast\n„průměrovaný řízený filtr“ je geometrický průměr metod „ne“ a „řízený filtr“.\n„EIGF“ (naváděný filtr nezávislý na expozici) je naváděný filtr, který je nezávislý na expozici, vyhlazuje stíny a světla stejným způsobem (na rozdíl od naváděného filtru, který vyhlazuje méně světla)\n„průměrný EIGF“ je geometrický průměr metod „ne“ a „na expozici nezávislý řízený filtr“
+
+
+
+
+
+
+
+
+
+0 deaktivuje kvantizaci.\nvyšší hodnoty posterizují masku jasu a pomáhají tak navádění\npři použití vysokých hodnot prolínání vytváří celistvé hladké plochy
+Dynamický rozsah 08 EV (obecný)
+
+
+10 EV (uvnitř)
+Dynamický rozsah 10 EV (obecný)
+
+1024 px (velmi pomalé)
+11 EV (venku, šero)
+12 EV (venku)
+Dynamický rozsah 12 EV (obecný)
+128 px (pomalé)
+13 EV (venku, jasný)
+14 EV (podsvícení)
+Dynamický rozsah 14 EV (obecný)
+
+15 EV (západ slunce)
+15:10 černá pohlednice
+15:10 bílá pohlednice
+
+Dynamický rozsah 16 EV (obecný)
+
+16-bitový výstup
+
+
+
+anizotropie 1. řádu
+rychlost 1. řádu
+
+
+
+2048 px (šíleně pomalé)
+256 px (pomalé)
+
+anizotropie 2. řádu
+rychlost 2. řádu
+2x upřesnění + mediány
+
+
+
+
+anizotropie 3. řádu
+rychlost 3. řádu
+3x medián
+
+čtyřsměrný grading
+4 obrázky na 8,5"x11"
+4096 px (šíleně pomalé)
+
+
+
+
+
+anizotropie 4. řádu
+rchlost 4. řádu
+
+
+512 px (velmi pomalé)
+
+
+
+
+
+
+8-bitový výstup
+
+
+<zachovat>
+
+
+A (žárovka)
+
+
+ACES jako 100 nitů
+
+
+AMaZE (duální)
+
+Adobe RGB (kompatabilní)
+
+
+černobíle jako odstíny šedi
+
+B&W: s červenou
+B&W: s odstíny pleti
+B1 (Modrá 2733 K)
+B2 (Modrá 2998 K)
+B3 (Modrá 4103 K)
+B4 (Modrá 5109 K)
+B5 (Modrá 6598 K)
+BH1 (Modrá-Červená hybrid 2851 K)
+BRG (pro testování)
+Bayerova metoda demosaicing senzoru, PPG a RCD jsou rychlé, AMaZE a LMMSE pomalé.\nLMMSE je nejvhodnější pro snímky s vysokým ISO.\nVNG4 je dobré ve vzácných případech vyhnout se bludným vzorům.\nduální demosaicery prodlužují dobu zpracování smícháním varianty VNG ve druhém průchodu.
+Metody demosaicingu senzorů Bayer4.
+
+
+
+
+
+
+
+
+
+
+
+D (denní světlo)
+D min modrá složka
+D min zelená složka
+D min červená složka
+DCP režim
+
+
+
+
+
+
+
+Zobrazit P3 RGB
+
+
+
+F (fluorescenční)
+F zdroj
+F1 (Denní světlo 6430 K) – střední CRI
+F10 (Vyladěné RGB 5000 K) – nízké CRI
+F11 (Vyladěné RGB 4000 K) – nízké CRI
+F12 (Vyladěné RGB 3000 K) – nízké CRI
+F2 (Studená bílá 4230 K) – střední CRI
+F3 (Bílá 3450 K) – střední CRI
+F4 (Teplá bílá 2940 K) – střední CRI
+F5 (Denní světlo 6350 K) – střední CRI
+F6 (Lehká bílá 4150 K) – střední CRI
+F7 (D65 simulátor 6500 K) – vysoké CRI
+F8 (D50 simulátor 5000 K) – vysoké CRI
+F9 (Studená bílá deluxe 4150 K) – vysoké CRI
+Floyd-Steinberg 1-bit černobílá
+
+Floyd-Steinberg 16-bitů RGB
+
+Floyd-Steinberg 2-bit šedá
+
+Floyd-Steinberg 4-bity šedá
+Floyd-Steinberg 6-bitů šedá
+Floyd-Steinberg 8-bitů RGB
+
+Emulace Fuji Astia
+Emulace Fuji Classic Chrome
+Emulace Fuji Monochrome
+Emulace Fuji Provia
+Emulace Fuji Velvia
+
+Segmenty stopy souboru GPX
+
+HDR místní mapování tónů
+
+
+
+
+Základní nastavení HSL
+HSL světlost
+
+Hodnota HSV / RGB max
+
+
+
+
+
+
+Jako Kodachrome 64
+Jako Kodak Portra 400
+
+
+L rozdíl pro detekci hran (rozsah sigma bilaterálního filtru)
+
+
+LED (LED světlo)
+LED zdroj
+
+LMMSE vylepšení
+Kroky upřesnění LMMSE. střední kroky průměrují výstup,\nUpřesnit přidává přepočet červených a modrých kanálů
+3D LUD
+kořenová složka pro LUT není definována
+
+Lab, nezávislé kanály
+Lab, propojené kanály
+Legální
+databáze Lensfun
+Dopis
+Markesteijn 1 průběh
+Markesteijn 3 průběhy
+Markesteijn 3-průchodový (duální)
+Černobílý
+Rychlý režim OpenCL
+plánovací profil OpenCL
+
+
+
+
+
+Planckian (černé tělo)
+
+
+RCD (duální)
+
+RGB průměr
+RGB euklidovská norma
+RGB euklidovská norma (starší)
+RGB geometrický průměr
+RGB histogram
+RGB norma výkonu
+poměr RGB
+RGB součet
+RGB, nezávislé kanály
+RGB, propojené kanály
+
+
+
+
+
+
+TCA a vinětace
+TCA modrá
+TCA manuální kompenzace
+TCA červená
+
+TODO: stránky
+Thoby rybí oko
+
+
+
+V1 (Fialová 2724 K)
+V2 (Fialová 4070 K)
+
+
+ČB
+
+Metoda demosaicingu pro X-Trans senzory.\n3-průchodový Markesteijn a frekvenční chroma (FDC) jsou pomalé.\nDuální demosaicing má delší dobu zpracování kvůli druhému průchodu metodou VNG.
+
+XYZ, propojené kanály
+Xrite ColorChecker 24 před rokem 2014
+Xrite/Calibrite ColorChecker 24 (rok 2014 a novější)
+
+
+_zrušit
+_přepsat
+_přeskočit
+
+preset s tímto názvem již existuje!
+úsečka: vstup, pořadnice: výstup. funguje na kanálech RGB
+absolutní
+absolutní kolorimetrické
+akceptovat
+přijmout vypočítaný profil a nastavit jej v modulu
+uživatelé
+získat jako zdroj
+získat jako cíl
+akce
+akce
+akce nad výběrem
+aktivovat nástroj rozostření
+aktivovat klonovací nástroj
+aktivujte korekci barevného posunu pro modré a červené kanály
+aktivovat nástroj výplně
+aktivovat léčebný nástroj
+
+aktivní moduly
+přizpůsobte odšumování podle koeficientů\nvyvážení bílé. \nměl by být povolen v první instanci\npro lepší odstranění šumu. \nměla by být zakázána, pokud byla \ns režimem prolínání barev použita dřívější instance.
+adaptace
+
+
+přidat tah štětcem
+přidat kruh
+přidat elipsu
+přidat gradient
+
+přidat modul
+přidat modul do skupiny
+přidat další obrázky
+přidat šum ve světlech
+přidat šum, aby se vizuálně smíchaly rekonstruované oblasti\ndo zbytku zašuměného obrazu. Užitečné při vysokém ISO.
+přidat nebo ubrat živost o absolutní hodnotu
+přidat nebo odebrat sytost o absolutní hodnotu
+přidat cestu
+
+přidat vzorek
+přidat určitou úroveň náhodného šumu, aby se zabránilo pruhování
+přidejte statistický šum do rekonstruovaných světlých partií.\ntím se zabrání tomu, aby světlé partie vypadaly příliš hladce,\nkdyž je obraz celkově zašuměný,\ntakže splývají se zbytkem obrazu.
+přidat do knihovny...
+přidat widget
+upravit poměr stran obrázku horizontálním a vertikálním škálováním
+upravit parametry automatického nastavení
+
+
+
+
+upravit poměr stran pixelů
+upravit úrovně náhledu
+upravit sytost světel
+upravit sytost stínů
+
+upravte přímost hran z 0=dokonalý kruh\nna 1=zcela rovný
+upravit cílovou barvu Lab kanálu 'L'\nnižší hodnoty ztmaví cílovou barvu, zatímco vyšší ji zesvětlí
+upravit cílovou barvu Lab kanálu 'a'\nnižší hodnoty posouvají cílovou barvu směrem k zelené, zatímco vyšší posunují barvu k purpurové
+upravit cílovou barvu Lab kanálu 'b'\nnižší hodnoty posunou cílovou barvu směrem k modré, zatímco vyšší hodnoty posunou barvu směrem ke žluté
+upravit cílovou sytost barev\nsoučasně upravuje kanály 'a' a 'b' cílové barvy v prostoru Lab\nnižší hodnoty stupnice směrem k nižší sytosti, zatímco vyšší stupnice směrem k vyšší sytosti
+upravte úroveň černé, abyste odřízli záporné hodnoty RGB.\nnikdy byste jej neměli používat k přidání větší hustoty v černé!\nje-li špatně nastaven, ořízne téměř černé barvy mimo rozsah\nposunutím hodnot RGB do záporů
+upravte úroveň černé, abyste odřízli záporné hodnoty RGB.\nnikdy byste jej neměli používat k přidání větší hustoty v černé!\nje-li špatně nastaven, ořízne téměř černé barvy mimo rozsah\nposunutím hodnot RGB do záporů.
+upravte barvu a odstín průhledné základny filmu.\ntato hodnota závisí na materiálu filmu,\nchemická mlha produkovaná při vyvolávání filmu,\na vyvážení bílé skeneru.
+
+upravit korekci expozice
+
+upravit tak, aby odpovídal neutrálnímu tónu
+upravit tak, aby odpovídala průměrnému jasu objektu
+upravit tak, aby odpovídala průměrné svítivosti objektu na snímku.\nzde zadaná hodnota bude poté přemapována na 18,45 %.\nsnížením hodnoty zvýšíte celkový jas.
+upravit tak, aby odpovídala průměrnému jasu objektu.\ns výjimkou situací s protisvětlem by to mělo být přibližně 18 %.
+nastavte ostrost středu obrázku
+upraví hodnotu oříznutí pro automatický výpočet expozice
+upraví jas barev pro jemné doladění. funguje i s mazáním
+automaticky upravuje gama a snaží se zajistit, \naby křivka vždy zůstala ve tvaru S (za předpokladu, že kontrast \nje dostatečně vysoký), aby ovládání prstů a ramen zůstalo efektivní.
+pokročilý
+rozšířené možnosti
+
+algoritmy:
+zarovnat obrázky k mřížce
+zarovnání
+vše
+všechny RGB kanály
+všechny dostupné moduly
+vše dole
+vše kromě odmítnutých
+všechna práva vyhrazena
+vše nahoře
+povolit upscaling
+změněno
+množství
+množství modrého kanálu ve výstupním kanálu
+množství zeleného kanálu ve výstupním kanálu
+snížení množství zákalu
+míra zkreslení středních tónů z modelování odezvy fotografického papíru. čím větší je vychýlení, tím výraznější vypadávání zrna ve stínech a světlech
+množství šumu, které je třeba přidat na konci
+množství červeného kanálu ve výstupním kanálu
+množství použité optické korekce vinětace
+množství zakřivení pohybu vzhledem\nk jeho celkové orientaci
+analogický
+analogicky komplementární
+analyzovat rozložení odstínů v obrázku a automaticky navrhnout pravidlo harmonie\na základní odstín, které nejlépe odpovídají jeho existující barevné paletě.\n\ndetekce porovná každou kombinaci pravidla a základu s chromaticky váženým\nhistogramem náhledového obrázku a poté vybere kombinaci, která již pokrývá\nnejvíce chromatické energie – tj. vyžaduje nejmenší korekci.\n\nvýsledek nahradí aktuální pravidlo a základní odstín. pomocí síly přitažení ovládáte,\njak silně jsou zbývající barvy mimo paletu přitaženy k detekované paletě.
+analyzovat tento obrázek jako zdrojový obrázek
+analyzovat tento obrázek jako cílový obrázek
+hlavní odstín
+a (and)
+úhel
+jakýkoli RGB kanál
+clona
+připojit
+připojit historii
+barevný prostor aplikace
+použít
+použít soubor trasy GPX...
+
+použít automatickou expozici na základě oblasti definované uživatelem\nkliknutím a tažením nakreslit oblast\nkliknutím pravým tlačítkem zrušit
+použijte automatickou expozici na základě celého snímku
+použít automatické úrovně
+použít automatické úrovně na základě oblasti definované uživatelem\nkliknutím a tažením nakreslete oblast\nkliknutím pravým tlačítkem zrušíte
+použít datum/čas
+použít geografickou polohu
+použijte korekci posunu čočky v jednom směru
+aplikovat metadata
+použít offset
+použít posun a geografickou polohu
+přibližná ztracená data v oblastech se všemi oříznutými fotolokacemi, efekt závisí na velikosti segmentu a přechodech ohraničení.\nvyberte režim vyladěný pro velikost segmentu nebo obecný režim, který se snaží najít nejlepší nastavení pro každý segment.\nmalý znamená oblasti s průměrem menším než 25 pixelů, velký je nejlepší pro větší než 100.\nploché režimy ignorují úzké neoříznuté struktury (jako jsou siločáry), aby zůstala světla přestavěná a aby se zabránilo přechodům.
+přibližná korelovaná barevná teplota.\ntento osvětlovací prostředek lze přesně modelovat spektrem denního světla,\ntakže jeho teplota je relevantní a smysluplná s D iluminantem.
+barevné mapování oblasti
+mapování plošné expozice
+oblastní mód
+jako snímek
+jako snímek z fotoaparátu
+zeptat se před smazáním tagu
+zeptat se před exportem v režimu přepisování
+zeptat se před vymazáním obrázku z knihovny
+
+poměr
+upravit poměr
+poměr stran
+orientace poměru stran obrázku včetně okraje
+odšumění astrofoto
+připnout
+zeslabit čistotu modré primární složky
+zeslabit čistotu zelené primární složky
+zeslabit čistotu červené primární složky
+autentická kyanotypie
+autentická platinotypie
+autentická sépie
+
+
+automatické nastavení tvrdosti
+automaticky použito
+automaticky použít tento preset na odpovídající snímky
+automatické úrovně
+
+automatický region
+automatické měřítko
+automatické nastavení úrovní
+automaticky přizpůsobit průměrnou expozici
+automaticky přizpůsobit kontrast
+výchozí workflow
+automatické rolování na vybraný obrázek
+autodetekce
+automatický
+automatická korekce chromatické aberace\npouze pro RAW soubory s tříkanálovou Bayerovou maskou
+automatické ořezávání
+automatický poměr
+automatické měřítko na dostupnou velikost obrázku
+automatické měřítko na dostupnou velikost obrázku díky datům Lensfun
+automaticky analyzovat liniovou strukturu v obraze\nCtrl+klik pro další vylepšení hran\nShift+klik pro další vylepšení detailů\nCtrl+Shift+klik pro kombinaci obou metod
+automaticky koriguje zkreslení horizontální perspektivy\nCtrl+klik přizpůsobíte pouze rotaci\nShift+klik přizpůsobíte pouze posun objektivu
+automaticky koriguje vertikální a horizontální perspektivní zkreslení; rotace lícování, posun objektivu v obou směrech a střih\nCtrl+klik přizpůsobí pouze rotaci\nShift+klik přizpůsobí pouze posun objektivu\nCtrl+Shift+klik přizpůsobí pouze rotaci a posun objektivu
+automaticky koriguje vertikální perspektivní zkreslení\nCtrl+klik přizpůsobíte pouze rotaci\nShift+klik přizpůsobíte pouze posun objektivu
+automaticky oříznout, aby se zabránilo černým okrajům
+automaticky odstraní zkreslení expozice fotoaparátu\nto je užitečné, pokud exponujete obrázek vpravo.
+
+podzim
+průměr RGB
+průměrná délta E
+zprůměrovaný EIGF
+průměrovaný řízený filtr
+vyhnout se barevnému posunu
+
+
+práce na pozadí
+vyvážení
+rovnováha mezi vyhlazujícími barvami\na jejich zachování.\nvysoké hodnoty mohou vést k přepalům\na okrajům.
+
+základní
+základní křivka
+
+základní primárky
+základní
+základní úpravy
+základní kanálový směšovač
+základní výkon
+základ
+posun
+barevná korekce stínů
+oboustranný
+oboystranný filtr
+dvoustranná mřížka
+bitová hloubka
+černá
+černá a bílá
+černobílý film
+úroveň černé
+úroveň černé 0
+úroveň černé 1
+úroveň černé 2
+úroveň černé 3
+korekce úrovně černé
+černý percentil
+kompenzace černého bodu
+
+
+relativní expozice černá
+černá
+
+míchání
+
+režim míchání
+jako v Blenderu
+zasněný vzhled
+zasněný vzhled ↔ rekonstruovat
+modrá
+oprava modrého LED světla
+oprava modrého LED světla (silná)
+utlumení modré
+koeficient modrého kanálu
+modrý odstín
+modrá primární čistota
+čistota modré
+zesílení čistoty modré
+zvrácení rotace modré
+rotace modré
+posun modlé
+kontrast modrá-žlutá
+modro-žlutý offset
+modrost ve stínech
+rozostřit
+rádius rozostření
+typ rozostření
+poloměr rozostření
+rozostření
+rozostření|objektiv|pohyb
+tučný
+zesílení
+faktor zesílení
+
+
+okraj
+barva okraje
+šířka rámečku
+okraje|zvětšit plátno|rozšířit plátno
+oba
+dole
+spodní okraj
+spodní panel nástrojů
+jas
+
+pouze zesvětlit
+jas
+nastavení jasu
+nastavení jasu dolní propusti
+jas
+
+
+
+tlačítko
+tlačítka
+
+kalibrovat
+kalibrovat pomocí kapátka
+fotoaparát
+model fotoaparátu
+reference fotoaparátu
+styly fotoaparátu
+časové pásmo fotoaparátu
+nelze vytvořit styl z nezměněného obrazu
+zrušit
+kandidující
+jako canon eos
+jako canon eos alternativní
+datum zachycení snímku
+zachytit detaily
+získat obrázek(zky)
+ovládání capture sharpen
+
+funkce Capture Sharpen obnovuje detaily ztracené v důsledku rozmazání ve fotoaparátu, \nkteré může být způsobeno difrakcí, anti-aliasingovým filtrem nebo jinými \nzdroji gaussovského rozmazání
+čas zachycení snímku
+kategorie
+cenzurovat
+střed
+
+střed vybraného obrázku
+středová váha bodu
+středový poloměr
+dostředivá křivka
+změnit odstín jasu
+změnit sytost barev při každé velikosti prvku
+změňte okrajové halo při každé velikosti prvku\nzmění pouze výsledky karet luma a chroma
+změna pro ostřejší nebo měkčí křivku odstínu
+změnit odstín podle odstínu
+změnit klávesovou zkratku přesnosti posuvníku
+změnit světlost při každé velikosti prvku
+
+změnit odstín sytosti
+změňte tuto metodu, pokud v křivce vidíte oscilace nebo hrbolky\n- kubický spline je lepší pro vytváření hladkých křivek, ale osciluje, když jsou uzly příliš blízko\n- dostředivé je lepší vyhnout se hrbolkům a oscilacím s blízkými uzly, ale je méně hladké\n- monotónní je lepší pro přesnost čistě analytických funkcí (log, gama, exp)
+změňte tuto metodu, pokud vidíte obrácený kontrast nebo vybledlé černé
+čas změny
+mění místní kontrast
+mění místní kontrast světel
+mění místní kontrast stínů
+kanál
+koeficienty kanálů
+kanálový směšovač
+kanálový směšovač|vyvážení bílé|jednobarevné
+
+kanál použitý jako referenční pro\nopravu ostatních kanálů.\npoužijte nejostřejší kanál, pokud jsou\nněkteré kanály rozmazané.\nzkuste změnit průvodce kanálem, pokud\nobsahuje artefakty.
+graf
+
+zkontrolovat výstupní délta E
+barva šachovnice 1
+barva šachovnice 2
+velikost šachovnice
+čokoládově hnědá
+vyberte si mezi jemnějším nebo silnějším efektem
+vybrat mezi propojenými a nezávislými kanály.
+vyberte, jak změnit měřítko překryvné vrstvy\n• obrázek: překrytí měřítka vzhledem k celému obrázku\n• větší okraj: měřítko většího okraje překryvu vzhledem k většímu okraji obrázku\n• menší okraj: měřítko většího okraje překrytí vzhledem k menšímu okraji obrázku\n• výška: měřítko výšky překrytí na výšku obrázku\n• pokročilé možnosti: vyberte rozměry překrytí a obrázku nezávisle
+vyberte, jak změnit měřítko vodoznaku\n• obrázek: měřítko vodoznaku vzhledem k celému obrázku\n• větší okraj: měřítko většího okraje vodoznaku vzhledem k většímu okraji obrázku\n• menší okraj: měřítko většího okraje vodoznaku vzhledem k menšímu okraji obrázku\n• výška: měřítko výšky vodoznaku na výšku obrázku\n• Pokročilé možnosti: nezávisle vyberte rozměry vodoznaku a obrázku
+cyberte, ve kterém jednotném barevném prostoru se saturace vypočítá
+zvolte kritérium výběru, bude v grafu úsečka
+vyberte barvy, které budou optimalizovány s vyšší prioritou.\nneutrální barvy dávají nejnižší průměrnou delta E, ale vysokou maximální delta E\nsyté barvy dávají nejnižší maximální delta E, ale vysoký průměr delta E\nžádný je kompromisem mezi oběma\nostatní jsou speciální chování k ochraně některých odstínů
+zvolte požadované zakřivení filmové křivky ve světlech.\ntvrdá využívá vysoké zakřivení, což má za následek větší tonální kompresi.\nměkká využívá nízké zakřivení, což má za následek menší tonální kompresi.
+zvolte požadované zakřivení filmové křivky ve stínech.\ntvrdá využívá vysoké zakřivení, což má za následek větší tonální kompresi.\nměkká využívá nízké zakřivení, což má za následek menší tonální kompresi.
+zvolte metodu přizpůsobení světla\na barevný prostor, ve kterém modul pracuje:\n• Linear Bradford (1985) je konzistentní s ICC v4 toolchain.\n• CAT16 (2016) je robustnější a přesnější.\n• Nelineární Bradford (1985) je původní Bradford,\nmůže poskytovat lepší výsledky než lineární verze, ale je nespolehlivá.\n• XYZ je jednoduché škálování v prostoru XYZ. Obecně se to nedoporučuje.\n• none deaktivuje jakoukoli adaptaci a používá průběžné pracovní RGB.
+
+zvolte statistické rozložení šumu.\nto je užitečné pro přizpůsobení přirozenému vzoru šumu snímače.
+vyberte dodavatele a typ grafu
+zvolte nastavení vyvážení bílé
+
+sytost barev ve středních tónech
+sytost barev ve světlech
+sytost barev ve stínech
+sytost globální korekce odstínu
+
+chromatické aberace
+chromatická adaptační transformace
+
+
+jasnost
+úklid
+vymazat
+vymazat záznam
+vymazat rozložení
+vymazat text
+kliknutím přepnete barevný režim na posuvnících
+klik pro přepínání rozvržení
+střih
+vystřihnout světla
+vystřihnout negativní RGB z rozsahu
+režim náhledu oříznutí
+práh oříznutí
+klonovat
+oblačno
+
+hrubý
+
+hrubost
+sbalovací ovládací prvky
+filtry kolekce
+kolekce
+barva
+posílení barevných artefaktů
+režim kontroly barev
+režim kontroly barev (druhé okno)
+barevné vyvážení
+vyvážení barev rgb
+kalibrace barev
+záplata kontroly barvy
+barevný kontrast
+zesílení barevného kontrastu
+posuvníky ovládání barev
+barevné korekce
+zvýraznění barevných detailů
+barevná dominance
+barevný ekvalizér
+barevný film
+barevné harmonie
+harmonizátor barev
+barevná značka
+barevná vyhledávací tabulka
+mapování barev
+barevný režim
+barva filmového materiálu
+kapátko
+nastavení barevných primárek
+zpracování barev
+rekonstrukce barev
+barevná reprezentace použitá v rámci algoritmu.\nRGB udržuje kanály RGB oddělené,\nzatímco Y0U0V0 kombinuje kanály do\nodšumění chroma a luma odděleně.
+nastavení sytosti barev
+sytost barev dolní propusti
+barevné schéma
+věda o barvách
+vyhlazení barev
+barevný prostor
+primární barvy barevného prostoru, které se mají použít jako základ pro níže uvedené úpravy.\n„Exportní profil“ používá profil nastavený v „Výstupní barevný profil“.
+barevná teplota (v Kelvinech)
+barevný odstín obrázku, od purpurové (hodnota < 1) po zelenou (hodnota > 1)
+přenos barev
+barevné zóny
+barevné zóny|hsl
+barevné korekce metoda mapování
+režim kontroly barev
+barevnost
+obarvení
+barevné značení
+barvy
+barevný prostor
+kombinovat
+kombinovat úzce související oříznuté segmenty pomocí morfologických operací.\nto často vede k lepší rekonstrukci barev pro malé segmenty před tmavým pozadím.
+kombinovat masky
+srovnávač
+kompenzace zkreslení expozice
+kompenzovat rekonstrukci světel
+kompenzovat střední šedou
+kompenzovat černý bod výstupního profilu ICC
+doplňkový
+zcela obnoví nastavení čistoty, vrátí všechny úpravy odstínů a skryje\novladače níže. vypněte pro návrat k předchozímu stavu.
+kompozitní
+složit|rozšířit|prodloužit
+komprimovat
+komprimovat historii
+komprimovat historii
+komprimovat efekt na světla/stíny a\nzachovat střední tóny
+komprimovat efekt na stíny/světly a\nzachovat střední tóny
+komprese
+úroveň komprese
+komprimace aplikované křivky\nimplicitně definuje podporovaný vstupní dynamický rozsah
+vypočítat cíl s ohledem na smíchání kanálu.\npokud je deaktivován, zvažuje se pouze CAT.
+vypočítat rozptyl
+vypočítané EC: 
+vydutost
+omezit hodnoty Lab na rozsah barevného prostoru RGB
+konstantní okraj
+kontrast
+
+kontrast - vysoký (gamma 2.2)
+kontrast - vysoký (lineární)
+kontrast - střední (gamma 2.2)
+kontrast - střední (lineární)
+úprava kontrastu
+kontrast a ostrost
+zesílení kontrastu
+kontrast jas sytost
+komprese kontrastu
+ekvalizér kontrastu
+referenční úroveň kontrastu
+střední šedá
+kontrast ve světlech
+kontrast ve světlech\nvyšší hodnoty udržují sklon téměř konstantní po delší dobu,\nza cenu prudšího poklesu v blízkosti bílé
+kontrast ve stínech
+kontrast ve stínech\nvyšší hodnoty udržují sklon téměř konstantní po delší dobu,\nza cenu prudšího poklesu poblíž černé
+kontrast dolní propusti
+
+citlivost na kontrast
+kontrastní práh pro duální demosaiku.\nnastavte na 0,0 pro vysokofrekvenční obsah\nnastavit na 1,0 pro plochý obsah
+kontrastní
+
+ovládat cílovou barvu záplat\nrelativní - cílová barva je relativní vzhledem k původní barvě záplaty\nabsolutní - cílová barva je absolutní hodnota Lab
+
+řídí úhlový dosah přitažlivosti každého harmonického uzlu.\n\npřitažlivost je gaussovská – nejsilnější ve středu uzlu a plynule se zužuje směrem ven.\nšířka zóny lineárně škáluje směrodatnou odchylku této gaussovské funkce.\n\núzká (< 1): vytahují se pouze odstíny velmi blízko uzlu – selektivní, přesné.\n užitečné, když jsou barvy již téměř harmonické a potřebují pouze jemnou korekci.\nvýchozí (1): vliv každého uzlu se zužuje téměř na nulu ve středu mezi \n  sousedními uzly – čisté oddělení s plynulými přechody.\nširoká (> 1): překrytí přitažlivých zón – širší, globálnější posun odstínu.\n užitečné pro silně disharmonické obrázky nebo když je požadován malířský vzhled.
+řídí intenzitu vyhlazování aplikovaného na korekční pole.\n\n0: vypnout vyhlazování (doporučeno) – přechody jsou zpracovávány hladkou interpolací v\n prostoru odstínu, čímž se zachovává maximální množství detailů obrazu.\nnízké hodnoty (0,1–0,5): jemné prostorové průměrování pro snížení barevného šumu ve stínech.\nvysoké hodnoty (> 1,0): široké prostorové prolnutí; vytváří jemný, malířský vzhled, ale může\n rozmazat přechody napříč okraji obrazu a způsobit určité vizuální oddělení.
+řídí způsob automatického nastavení parametrů.\nzvyšte, pokud stíny nejsou dostatečně odšumovány\nnebo pokud přetrvává chromatický šum.\nk tomu může dojít, pokud je váš snímek podexponovaný.
+chladící filtr
+kopírovat
+kopírovat a import z fotoaparátu
+kopírování a import...
+kopírovat historii
+kopírovat části historie
+místní kopie
+kopírovat metadata
+kopie...
+zesílení v rozích
+opravit
+správná barva vržená ve stínech.\nsnížit, pokud jsou stíny příliš fialové.\nzvýšit, pokud jsou stíny příliš zelené.
+opravit deformace nebo je použít
+opravit světla
+opravit stíny
+opravte barvy vržené ve stínech tak, aby byly černé\nskutečně achromatický. Nastavení této hodnoty předem\nzvýraznění osvětlení pomůže vyvážení bílé\nobnovení globálního vyvážení bílé v obtížných případech.
+opravte barvu osvětlení tak, aby byly bílé\nskutečně achromatický. Nastavení této hodnoty po\npomůže barevnému nádechu stínů\nobnovení globálního vyvážení bílé v obtížných případech.
+opravit hustotu černé po inverzi,\nupravit globální kontrast a zároveň se vyhnout ořezání stínů.
+opravte expozici skeneru pro všechny kanály RGB,\npřed inverzí, takže černá není ani ořezaná, ani příliš bledá.
+upravte expozici tisku po převrácení\nglobální kontrast a vyvarujte se oříznutí světel.
+korekce
+korekční metoda
+režim korekce
+korekční režim pro použití.\nmůže pomoci s více\npřípady pro velmi poškozené\nobrázky.\nztmavit je zvláště\nefektivní pro korekci modré\nchromatické aberace.
+korekce
+provedené opravy: 
+počet
+vytvořit
+vytvořit HDR
+vytvořit XMP soubory
+vytvořte křivku založenou na oblasti z obrázku\ntažením vytvořte plochou křivku\nCtrl+tažením vytvoříte kladnou křivku\nShift+tažením vytvoříte zápornou křivku
+vytvořit křivku
+vytvořit duplikát
+vytvořit nový styl
+vytvořit styl z historie
+vytvořit unikátní název
+vytvořit...
+tvůrce
+oříznutí
+oříznout a otočit
+oříznout dole
+crop faktor
+crop faktor snímače fotoaparátu, výchozí hodnota nastavená z EXIF dat, pokud jsou k dispozici, často je vyžadováno ruční nastavení
+oříznout vlevo
+oříznout vpravo
+oříznout nahoře
+kubická křivka
+překryvy v režimu výběru snímků
+aktuální
+aktuální:
+zakřivení
+křivka
+uzly křivky kanálu b
+uzly křivky kanálu g
+uzly křivky kanálu r
+vyhlazení křivky
+gamma křivky Y
+
+uživatelský
+vlastní horizontální poloha
+vlastní odstín uzlu
+uživatelské třídění
+vlastní vertikální poloha
+vlastní...
+vyjmout tvary z aktuálního měřítka
+tyrkisová
+cyklus harmonie barev
+cyklování mezi skupinami modulů
+procházení moduly
+přepínat barvu překryvu
+typy cyklových vektorskopů
+
+tlumení
+úroveň tlumení náhodného rozkladu
+tmavý
+tmavá světla
+ztmavit
+pouze ztmavit
+ztmavit nebo zesvětlit střed (lineární výstupní hodnota)
+editor
+
+
+
+datum
+datum/čas
+posun data/času
+datum čas
+americká noc
+soumrak za denního světla
+denní vidění
+denní světlo
+rozhodněte, kterou strategii obnovy upřednostníte,\nvzhled jako film\nnebo obnovit ostré detaily.\n0 % je stejná kombinace obou.\nzvyšte, pokud chcete více podrobností.\nsnižte, chcete-li více rozostřit.
+rozhodněte, kterou strategii obnovy upřednostníte,\nmalování hladkého barevného přechodu\nnebo se snaží obnovit texturované detaily.\n0 % je stejná kombinace obou.\nzvyšte, pokud alespoň jeden kanál RGB není oříznut.\nsnižte, pokud jsou všechny kanály RGB oříznuty na velkých plochách.
+rozhodněte, kterou strategii obnovy upřednostníte,\nobnovení monochromatických odlesků\nnebo obnovení barevných odlesků.\n0 % je stejná kombinace obou.\nzvyšte, pokud chcete více barvy.\nsnižte, pokud vidíte purpurová světla, nebo světla mimo gamut.
+rychlost dekódování
+snížit tvrdost štětce
+snížit neprůhlednost štětce
+snížit velikost štětce
+sníží nebo zvýší kontrast a jas
+sníží nebo zvýší saturaci
+hluboké stíny
+prohloubí nebo prosvětlí stíny
+výchozí
+definovat citlivost penalizace rozptylu pro hrany.\nzvětšit, aby bylo vyloučeno více hran z difúze,\npokud se objeví třepení nebo halo.
+definovat práh rozptylu mezi zesílením hrany a penalizací.\nsnížit, pokud chcete, aby se pixely na hladkých površích zvýšily,\nzvýšit, pokud se na hladkých površích objevuje šum nebo\npokud se tmavé oblasti zdají přeostřené ve srovnání se světlými oblastmi.
+definuje, co se počítá jako střední tóny. nižší pro lepší kompresi dynamického rozsahu (snížení kontrastu stínů a světel), zvýšení pro silnější místní kontrast
+
+deflate s predikcí
+odtřepení
+odmlžení (sílné, pouze jas)
+opar|odmlžovat|kouř|smog
+vymazat
+odstranit oblast obrázku
+odstranit instanci
+vymazat uzel
+vymazat preset?
+
+vymazat tag
+smazat preset
+demosaicing
+demosaicing se používá pouze pro barevné RAW obrázky
+odšumění
+odšumění & doostření
+odšumění (oboustranný filtr)
+odšumění (nemístní prostředky)
+odšumění (profilované)
+odšumění chroma
+hustota
+
+zastaralé
+globálně odsycuje vstup modulu.\nmusíte tuto hodnotu nastavit pod 100 %\npokud je povoleno zachování chrominance.
+odsycuje výstup modulu\nkonkrétně při extrémních jasech.\nsnížit, pokud jsou stíny a/nebo světla přesycené.
+popis
+cíl
+odepnout
+
+detaily
+práh úrovně detailů
+detekovat podle 3 sousedních
+historie úprav
+
+
+
+diagonální metoda
+průměr rekonstrukce
+průměr rozostření v procentech největší velikosti obrázku\nvarování: velké hodnoty tohoto parametru mohou způsobit vznik temné komory\nnáhled mnohem pomalejší, pokud je použit profil odšumění.
+počet lamel
+
+rozptýlit nebo zostřit
+
+
+
+
+rychlost difúze vysokofrekvenčních vlnkových vrstev\nve směru anizotropie třetího řádu (níže).\n\nzáporné hodnoty zaostřují\npozitivní hodnoty rozptylují a rozmazávají,\nnula nedělá nic.
+rychlost difúze vysokofrekvenčních vlnkových vrstev\nve směru anizotropie 4. řádu (nastaveno níže).\n\nzáporné hodnoty zaostřují\npozitivní hodnoty rozptylují a rozmazávají,\nnula nedělá nic.
+rychlost difúze nízkofrekvenčních vlnkových vrstev\nve směru anizotropie 1. řádu (níže).\n\nzáporné hodnoty zaostřují\npozitivní hodnoty rozptylují a rozmazávají,\nnula nedělá nic.
+rychlost difúze nízkofrekvenčních vlnkových vrstev\nve směru anizotropie 2. řádu (níže).\n\nzáporné hodnoty zaostřují\npozitivní hodnoty rozptylují a rozmazávají,\nnula nedělá nic.
+
+diffusion|deconvolution|blur|sharpening|bloom|clarity|dehaze|inpaint|watercolor|difuze|dekonvoluce|rozmazání|ostření|záře|odmlžení|odšumění|vodovky
+směr
+směr rychlosti 1. řádu (nastavený výše).\n\nzáporné hodnoty sledují gradienty těsněji,\nkladné hodnoty se spíše vyhýbají hranám (izofotům)\nnula ovlivňuje oba stejně (izotropní).
+směr rychlosti 2. řádu (nastavený výše).\n\nzáporné hodnoty sledují gradienty těsněji,\nkladné hodnoty se spíše vyhýbají hranám (izofotům)\nnula ovlivňuje oba stejně (izotropní).
+směr rychlosti 3. řádu (nastavený výše).\n\nzáporné hodnoty sledují gradienty těsněji,\nkladné hodnoty se spíše vyhýbají hranám (izofotům)\nnula ovlivňuje oba stejně (izotropní).
+směr rychlosti 4. řádu (nastavený výše).\n\nzáporné hodnoty sledují gradienty těsněji,\nkladné hodnoty se spíše vyhýbají hranám (izofotům)\nnula ovlivňuje oba stejně (izotropní).
+vypnout úpravy
+zakažte úpravy čistoty a rotace, aplikujte pouze křivku.\nupozorňujeme, že tyto úpravy jsou srdcem AgX,\nbez nich budou výsledky téměř vždy horší,\nzejména u jasných, sytých světel (např. LED).\nurčeno hlavně k experimentování.
+zakázáno
+zahodit historii
+displej
+zobrazit expoziční masku
+zobrazit masku rekonstrukce světel
+jas zobrazení
+
+zobrazit masky
+zobrazit vzorky
+
+výběr zobrazení
+zobrazení vlnkové stupnice
+zobrazuje masku světel, překrytou jako šachovnicová tabulka\nstále viditelná oblast obrazu (nezakrytá maskou) je oblast\nkterou ovlivní posuvníky zvýraznění na ostatních kartách
+zobrazuje masku středních tónů, překrytou jako šachovnice\nstále viditelná oblast obrazu (nezakrytá maskou) je oblast\nkterou ovlivní posuvníky středních tónů na ostatních kartách
+zobrazuje masku stínů, překrytou jako šachovnice\nstále viditelná oblast obrázku (nezakrytá maskou) je oblast\nkterá bude ovlivněna posuvníky stínů na ostatních kartách
+vzdálenost
+vzdálenost k předmětu
+zkreslit
+zkreslení
+zkreslení a TCA
+zkreslení a vinětace
+zrno
+dithering, nebo posterizace
+zrnění
+dithering|posterizace|redukce bitové hloubky
+hotovo
+dvojitým kliknutím obnovíte křivku
+
+
+
+tažením a rolováním kolečka myši upravte virtuální barevný filtr
+přetažením úchytů nastavte černé, šedé a bílé body. funguje na L kanálu.
+přetáhněte čáru pro rozdělené tónování. světlý znamená světla, tmavý stíny. použijte kolečko myši pro změnu sytosti.
+
+kreslit křivky
+kreslit čáry
+kreslit body
+
+rozevírací seznam
+rozbalovací nabídky
+
+duální práh
+nudný
+duplikovat
+duplikovat obrázek
+panenský duplikát obrázku
+duplicitní instance
+panenský duplikát
+duplikáty
+dyáda
+
+dynamický rozsah
+škálování dynamického rozsahu
+rádius detekce hran
+
+citlivost hran
+práh hran
+hrany
+ladění detekce hran
+upravit
+upravit podle oblasti
+
+upravit uzly křivky podle oblasti
+upravovat, přidávat a mazat uzly
+upravit...
+editace
+efekt
+rádius účinku
+efekty
+nadmořská výška
+
+vestavěné ICC profily
+vestavěná GainMap
+vložená metadata
+smaragdová
+koeficient smaragdového kanálu
+pouze nouzové použití: rádius okolí pro vyhledávání záplat. zvyšte výkon pro lepší potlačení šumu, ale dlouhou doby běhu! velké poloměry mohou být velmi pomalé. byl jsi varován
+povolit
+povolit funkce AI
+
+povolit backend disku pro plnou mezipaměť náhledu
+povolit backend disku pro mezipaměť miniatur
+
+
+povolit rekonstrukci světel
+
+umožňují automatické nastavení tvrdosti vzhledu v závislosti na bílých a černých bodech scény.\ntoto zachovává střední šedou na linii identity a zlepšuje rychlé ladění.\ndeaktivujte, pokud chcete ruční ovládání.
+povolit, aby se poměr automaticky řídil velikostí obrázku
+povolit zadávání vlastních středně šedých hodnot.\nto se obecně nedoporučuje.\nmísto toho opravte globální expozici v modulu expozice.\ndeaktivovat použití standardních 18,45 % střední šedé.
+povoleno
+kódovací úsilí
+konec
+konec obrázků
+rozšířená barevná matice
+zvětšit plátno
+zajistit zachování původní barvy.\nmůže posílit chromatické aberace.\npři použití tohoto režimu musíte ručně doladit sytost.
+zajistit zachování původních barev.\nmůže posílit chromatické aberace a chroma šum,\ntakže se ujistěte, že jsou správně opraveny jinde.
+
+pravoúhlá
+rovnovážný úhel
+ekvivalentní jakost papíru v analogu.\nzvýšit, aby byly jasnější a méně komprimované.\nsnížit na ztlumení zvýraznění.
+vymazat
+vymazat detail nebo výplně zvolenou barvou
+chyba
+ukázky
+vyloučit obrázky
+
+exkluzivně
+opustit aktuální rozložení
+ukončit promítání
+rozbalit jeden kreativní modul najednou
+rozbalit jeden nástrojový modul najednou
+rozbalit modul, když je aktivován, sbalit, když je zakázán
+rozšířený kalibrační terč
+exponenciální (základ 2)
+
+exportní profil
+exportovat čas
+čas exportu
+
+expozice
+zkreslení expozice
+expoziční program
+rozsah expozice
+posun expozice
+rozšířené překryvy při najetí myší
+externí rastrové masky
+extrémní lokální kontrast
+extrémní nasycení jasu
+extrémní sytost
+clonové číslo (clona)
+
+faktor
+faktor modré pro zisk/sklon
+faktor modré pro gama/výkon
+faktor modré pro zdvih/offset
+faktor zisku/sklonu
+faktor gama/výkon
+faktor zelené pro zisk/sklon
+faktor zelené pro gama/výkon
+faktor zelené pro zdvih/offset
+faktor zdvihu/offsetu
+faktor červené pro zisk/sklon
+faktor červené pro gama/výkon
+faktor červené pro zdvih/offset
+
+vybledlé
+poloměr spádu
+začátek spádu
+zálohy
+nepravá barva
+rodina
+
+vodítko hran masky
+poloměr ohraničení
+velikost funkce místních detailů (prostorové sigma bilaterálního filtru)
+formát souboru
+maska pojmenování souboru
+soubor na disku
+jméno souboru
+maska pojmenování souboru
+soubory
+vyplnit
+barva výplně: 
+vyplnit světlo
+režim vyplnění
+vyplnit-světlo 0,25EV se 4 zónami
+vyplnit-stín  -0.25EV se 4 zónami
+
+
+
+filmový materiál
+vlastnosti filmu
+filmový pás
+
+filmová zásoba
+filmový
+filmové rgb
+filmový pás
+filmový pás
+panely/filmový pás a časová osa
+film|invertovat|negativní|skenovat
+filtr
+rozptyl filtru
+
+filtrovat názvy stylů
+filtr pro změkčení. oboustranný se vyhýbá halo efektu
+filtr obrázků
+
+
+najít fotoaparát
+najít objektiv
+jemný
+
+jemné doladění vyvážení bílé ve fotoaparátu
+jemné doladění
+jemné ladění
+jemné doladění
+jemně doladit sílu potlačení šumu
+jemné doladění odšumování stínů.\nsnížit k odšumování agresivněji\ntmavé oblasti obrazu.
+první
+rybí oko
+přizpůsobit
+přizpůsobte celý histogram a vycentrujte průměr luma
+pětkrát
+oprava chyb ve výsledné transformaci Anscombe\nv podhlazení zeleného kanálu v\nvlnkový režim v kombinaci se špatnou manipulací\nkoeficientů vyvážení bílé a chyba\nnelokální znamená normalizaci, která má za následek\nnedostatečné vyhlazení při zvětšení velikosti náplasti.\npovolením této možnosti se změní potlačení šumu\ndostaneš. jakmile bude povoleno, nebudete moci\nvrátit se ke starému algoritmu.
+opravit různé chyby v algoritmu
+příznaky
+blesk
+korekce plochých polí
+plochý generický
+plochý velké segmenty
+plochý malé segmenty
+převrátit
+převrátit orientaci oříznutí mezi vodorovnou a svislou
+překlopit vodorovně
+horizontálně převrátit živý náhled
+převrátit vertikálně
+fluorescenční
+ohnisková vzdálenost
+ohnisková vzdálenost (mm)
+ohnisková vzdálenost objektivu, výchozí hodnota nastavená z EXIF dat, pokud jsou k dispozici
+ostření
+zaostřovací vzdálenost
+mlha
+složka
+složky
+barvy listů
+
+písmo
+velikost písma v bodech
+
+formát
+vzorec
+
+čtyřikrát
+barva čáry rámečku
+posun čáry rámečku
+šířka čáry rámečku
+
+rámování
+volná ruka
+frekvenční chroma (FDC)
+z oblasti obrázku
+
+jako fujifilm
+opěrný bod
+plný
+plný a místní průměr
+úplný průměr
+plný rozsah
+celá cesta
+plný náhled
+celá obrazovka
+dále zvětšete poloměr ostření v rozích obrazu,\nostrý střed obrazu nebude ovlivněn
+spojte tento obraz několikrát se sebou nahoru/dolů, aby se komprimoval vysoký dynamický rozsah. před použitím exponujte pro odlesky.
+fúze
+
+zesílení
+
+
+
+gamma 1.0 (lineární)
+
+
+gama exponenciální faktor
+
+
+kontrola rozsahu
+ořez rozsahu
+komprese rozsahu
+
+obecný
+obecný film
+
+
+geo tagy
+
+
+globální průměr (rychlý)
+globální jas
+globální chroma
+globální grading
+globální posun luminance
+globální sytost
+globální mapa tónů
+globální živost
+zlatý řez
+zlatá střední cesta (všichni průvodci)
+zlaté řezy
+zlatá spirála
+sekce spirálové zlaté řezy
+
+korekce
+postupně komprimujte zrcadlová světla za tuto hodnotu\nabyste se vyhnuli oříznutí při posunutí expozice pro střední tóny.\nto poněkud reprodukuje chování matného papíru.
+odstupňovaná hustota
+zrno
+
+
+
+graf
+grafika
+šedá
+šedý percentil
+šedá ↔ barevné detaily
+zelená
+zelená a modrá
+utlumení zelené
+koeficient zeleného kanálu
+metoda shody zelených kanálů. platí pouze pro některé staré senzory
+zelený odstín
+zelená primární čistota
+čistota zelené
+zesílení čistoty zelené
+zvrácení rotace zelené
+rotace zelené
+kontrast zelená-purpurová
+zeleno-purpurový offset
+mříž
+skupina
+ikona skupiny
+id skupiny
+název skupiny
+
+faktor velikosti skupiny
+seskupování
+průvodce
+vodící čary
+řízený filtr
+vodící čáry
+
+
+
+
+
+
+
+tvrdý
+tvrdost
+tvrdost stupnice:\n0 % = měkká, 100 % = tvrdá
+harmonické trojúhelníky
+pravidlo harmonie
+pravidlo harmonie, které definuje, které odstíny jsou považovány za „harmonické“.\n\nmonochromatický: jedna rodina odstínů – pouze jeden uzel.\nanalogický: tři sousední odstíny vzdálené od sebe 30° – naturalistický, soudržný.\nanalogický komplementární: analogická triáda plus její doplněk – bohatý, ale vyvážený.\nkomplementární: dva odstíny protilehlé na kruhu – vysoký kontrast, zářivý.\nrozdělený komplementární: jeden odstín a dva odstíny lemující jeho doplněk – živý, ale méně výrazný.\ndyáda: dva odstíny oddělené 60° – jemný kontrast.\ntriada: tři odstíny rovnoměrně rozmístěné 120° – vyvážené, barevné.\ntetraedra: čtyři odstíny ve dvou komplementárních párech vzdálených 60° – komplexní, vyžaduje zdrženlivost.\nčtverec: čtyři odstíny rovnoměrně rozmístěné 90° – silný a rozmanitý.\nvlastní: definovat všechny čtyři odstíny harmonického uzlu nezávisle.
+odstranění oparu
+hlavička
+vyléčit
+výška
+pomoc
+skrýt
+skrýt vestavěné presety pro kreativní moduly
+skrýt histogram
+skrýt navigaci náhledů
+skrýt náhled
+hierarchické tagy
+vysoce kvalitní zpracování
+vysoce kvalitní převzorkování
+
+komprese světel
+nastavení komprese světel
+rekonstrukce světel
+meotoda rekonstrukce světel
+světla
+úprava barev světla
+spád světel
+zvýrazní mix saturace
+horní propust
+napovídač
+
+vyrovnání histogramu
+profil histogramu
+historie
+historie úprav
+domů
+horizontální
+horizontální střed
+horizontální čáry
+horizontální posun
+horizontální posunutí středu efektu
+horizontální pozice
+horizontálně
+korekce vadných pixelů.\nfunguje pouze pro RAW obrázky.
+horké pixely
+jak se klastry mapují. nízké hodnoty: založené na blízkosti barev, vysoké hodnoty: založené na barevné dominanci
+jak daleko hledat náhradní barvy v prostorových rozměrech
+jak daleko hledat náhradní barvy v dimenzi jasu
+kolik středních kroků vyhlazení barev po demosaicing
+o kolik zastávek posunout jednotlivé expozice od sebe
+jak moc rozmazat modrou
+jak moc rozmazat zelenou
+jak moc rozmazat červenou
+o kolik zvětšit plátno dolů v procentech původní výšky obrazu
+o kolik zvětšit plátno doleva v procentech původní šířky obrázku
+o kolik zvětšit plátno doprava jako procento původní šířky obrázku
+o kolik zvětšit plátno nahoru v procentech původní výšky obrazu
+jak moc zachovat světla
+jak moc vyhladit jas
+jak moc vyhlazovat barvy
+jak moc ušetřit světla a stíny
+
+jak silně jsou neharmonické odstíny přitahovány k nejbližšímu harmonickému uzlu.\n\n0: žádný efekt – barvy zůstávají nezměněny.\n\nnízké hodnoty (0,1–0,3): jemné posunutí, barvy se přiklánějí k paletě, aniž by ztratily svůj původní charakter.\n\nvysoké hodnoty (0,7–1,0): agresivní korekce, většina odstínů znatelně konverguje k harmonickým uzlům.\n\nposun je vážen chromatičností každého pixelu: plně desaturované pixely (šedé)\nnejsou nikdy ovlivněny bez ohledu na toto nastavení.
+odstín
+
+
+
+
+rádius analýzy odstínu
+křivka odstínu
+odstín barevného exponentu ve středních tónech
+odstín barevného zisku ve světlech
+odstín barevného zisku ve stínech
+odstín globálního barevného posunu
+odstín tohoto harmonického uzlu (0°–360°).\naktivní pouze v režimu „vlastní“ harmonie.\npoužijte nástroj pro výběr barvy k nahlédnutí do požadovaného odstínu z obrázku.
+posun odstínu
+
+
+zda a jak dát přednost konkrétním náhradním barvám
+pokud je povoleno, hodnota ISO používaná pro stanovení míry odšumění\nje redukována o skrytý posun expozice u fotografií zachycených v režimech\npracujících s vyšším dynamickým rozsahem.
+pokud je nastaveno na auto, křivky a a b nemají žádný vliv a nezobrazují se. hodnoty sytosti (a a b) každého pixelu jsou poté upraveny na základě dat L křivky. auto XYZ je podobné, ale aplikuje změny sytosti v prostoru XYZ.
+zdroj světla
+zisk modrého světla
+zisk zeleného světla
+zisk červeného světla
+obrázek
+obrázek vzad
+obrázek vpřed
+výška obrázku
+nápověda k obrázku
+id obrázku
+informace o obrázku
+režim obrázku
+zpracování obrázku
+měřítko obrázku
+škálování obrazu
+nastavení obrázku
+šířka obrázku
+obrázky
+
+importní úloha
+importovat pravidlo harmonie a základní odstín aktuálně zobrazené ve vektorskopu.\ntaké přepne panel histogramu do zobrazení vektorskopu, pokud již není aktivní.
+čas importu
+čas importu
+
+importováno: posledních 24 hod
+importováno: posledních 30 dní
+palce
+inkluzivně
+zvýšit tvrdost štětce
+zvýšit neprůhlednost štětce
+zvýšit velikost štětce
+zvýšit barevnost při stejném jasu, globálně
+zvýšit barevnost při stejném jasu, většinou ve světlech
+zvýšit barevnost při stejném jasu, většinou ve středních tónech
+zvýšit barevnost při stejném jasu, většinou ve stínech
+zvýšit barevnost, zejména u barev s nízkou sytostí
+zvýšit pro silnější korekci
+zvyšuj, dokud se purpurová světla úplně neopraví\nkaždé další opakování snižuje výkonnost.
+zvýšit, pokud purpurová světla nejsou plně opravena.\nto může způsobit nehladké hranice mezi platnými a oříznutými oblastmi.
+sníží nebo zvýší jas
+zvýšit nebo snížit jas úměrně k původnímu jasu pixelu
+zvýšit nebo snížit sytost proporcionálně k původní sytosti pixelů
+zvýšit nebo snížit vypočítaný dynamický rozsah\nto je užitečné, když šum zkresluje měření
+zvýšit nebo snížit vypočítaný dynamický rozsah.\nužitečné ve spojení s „úrovněmi automatického ladění“.
+zvýšit nebo snížit ostrost nejvyšších frekvencí.\nlze použít k zachování detailů po odkvětu,\npro samostatné ostření nastavte rychlost na záporné hodnoty.
+přidat nebo ubrat kontrast o absolutní hodnotu
+zvýšit váhu centrálního bodu\nnáplasti v porovnání náplastí.\nužitečné pro obnovení detailů pokud je velikost\nopravy docela velká.
+zvýšit pro přiblížení odstínů k originálu
+zvyšuj pro opravu větších oříznutých oblastí.\nvelké hodnoty přinášejí obrovské výkonnostní pokuty
+zvyšte pro rychlejší desaturaci modré ve světlech
+zvyšte pro rychlejší desaturaci zelené ve světlech
+zvyšte pro rychlejší desaturaci červené ve světlech
+vnitřní světlý
+vnitřní tmavý
+vnitřní tlumený
+
+výchozí hodnocení
+výchozí nastavení
+namalovat plochou barvu
+malovat světla
+malovat proti
+vstup
+vstupní B
+vstupní G
+vstupní R
+vstup po rozostření
+vstup před rozostřením
+rádius rozostření vstupu
+vstupní barevný profil
+vstupní profil
+vstupní sytost
+záměr
+rozhraní
+jazyk rozhraní
+
+
+interpolace
+metoda interpolace
+zneplatněn
+invertovat
+
+invertovat masku
+
+
+invertovat výběr
+izolace jasů
+it8 odstínů pleti
+položka
+iterace běží, výchozí hodnota je dvakrát
+iterace
+iterace vysoce kvalitní rekonstrukce
+jdi zpět na předešlou kolekci
+přepnout na filmový pás
+zachovat
+zachovat původní název souboru
+ponechat střed na diagonále
+základní kámen
+jako kodak easyshare
+jako konica minolta
+štítek
+krajina (na šířku)
+velký
+velké segmenty
+větší okraj
+větší okraj obrázku
+největší oblast
+poslední upravené rozložení
+zeměpisná šířka
+levandulová
+vrstva|vodoznak|překrytí
+opustit
+levý
+levý okraj
+starší
+starší ekvalizér
+jako leica
+délka pro udržení lineární křivky nad pivotem.\nmůže oříznout zvýraznění
+délka pro udržení lineární křivky pod pivotem.\nmůže rozdrtit stíny
+objektiv
+korekce objektivu
+deblur objektivu | střední
+závisí na objektivu
+model objektivu
+model objektivu korekce perspektivy: obecný nebo podle ohniskové vzdálenosti
+posun objektivu (horizontální)
+posun objektivu (vertikální)
+úroveň vyrovnání histogramu
+úrovně
+projasnění
+zvýšit gama zisk|cdl|barevné korekce|kontrast|sytost|odstín
+zvednutí, gama, zisk (ProPhoto RGB)
+zvednutí, gama, zisk (sRGB)
+
+světlé stíny
+zesvětlit
+světlost
+světlost barvy
+zóny světlosti\npomocí rolovacího kolečka myši změňte počet zón\nklik levým tlačítkem myši na ohraničení vytvoří značku\nklik pravým tlačítkem myši na značku ji smaže
+katalog
+
+omezit odstraňování zákalu až do určité prostorové hloubky
+čára
+lineární
+lineární (gamma 1.0)
+lineární Bradford (ICC v4)
+lineární ProPhoto RGB
+lineární Rec2020 RGB
+lineární Rec709 RGB
+lineární XYZ
+lineární infračervené BGR
+lineární část
+lineární oblast
+linearita
+čáry
+zkapalnit
+načíst pomocný soubor...
+
+místní průměr
+místní průměr (pomalý)
+místní kontrast
+maska lokálního kontrastu
+
+místní kopie
+místní lalacian filtr
+zámek
+
+
+logaritmus (základ 2)
+logaritmický
+
+delší
+zeměpisná délka
+vzhled
+při spuštění vyhledat aktualizované soubory XMP
+bezztrátová
+ztrátová
+dolní
+dolní hranice
+spodní práh pro horké pixely
+vidění při slabém světle
+dolní propust
+
+jas
+jas Y
+odhad jasu
+úroveň jasu ve středních tónech
+úroveň jasu ve světlech
+úroveň jasu ve stínech
+práh maskování jasu
+jas výstupu čistě černá, měl by být 0 %\nkromě případů, kdy chcete vybledlý vzhled
+svítivost výstupu čistě bílá, měla by být 100%\nkromě případů, kdy chcete vybledlý vzhled
+pouze jas
+
+
+purpurová
+
+výchozí nastavení magic lantern
+hlavní
+hlavní nastavení vzhledu a křivky
+hlavní měřítko difúze.\nnula způsobuje, že difúze působí na nejjemnější detaily silněji.\nnenulová definuje velikost detailů, které mají být silně rozptýleny.\npro odstranění rozmazání a odstranění šumu nastavte na nulu.\nzvýšit, aby místo toho působil na lokální kontrast.
+provést optimalizaci s trochou hádání
+zvolit účinek silnější nebo slabší
+výrobce
+spravovat rozložení modulů
+ruční
+manuální perspektiva
+ruční korekce vinětace
+ručně upravit práh oříznutí, který se většinou používá proti purpurovým světlům.\nmůžete to použít pro ladění režimů 'laplacia', 'inpaint opposed' nebo 'segmentace',\nzvláště pokud je vyvážení bílé od kamery nesprávné.
+ručně definovat perspektivní obdélník
+ručně nakreslete čáry struktury
+mapa
+nastavení mapy
+zdroj mapy
+mapování
+okraje
+označit opravené pixely
+označte barvou CFA
+označit plnou barvou
+popisovač
+výška značky
+šířka značky
+maska
+
+kontrast masky
+kompenzace kontrastu masky
+
+kompenzace expozice masky
+správce masek
+střední šedá
+neprůhlednost masky
+kvantizace masky
+maskování
+masky
+hlavní
+celkové zesílení čistoty
+celkové obrácení rotace
+porovnání zelených
+
+
+maximum obrázků
+
+
+
+maximální délta E
+maximální hustota filmu, odpovídající bílé po inverzi.\ntato hodnota závisí na specifikacích filmu, procesu vyvolávání,\ndynamický rozsah scény a nastavení expozice skeneru.
+střední
+měření
+jednotka měření
+média
+medián
+
+paměť
+spojit
+sloučit z:
+
+editor metadat
+měření
+režim měření
+metoda
+způsob ochrany barev:\n  - globální průměr: rychle, může ukazovat mírně nesprávné náhledy při velkém zvětšení; může někdy chránit sytost příliš nebo příliš nízko ve srovnání s místním průměrem\n  - místní průměr: pomalejší, může chránit sytost lépe než globální průměr použitím blízkých pixelů jako barevné reference, takže v případě potřeby může stále umožnit větší odsycení\n  - statický: rychlý, používá pouze práh jako statický limit
+metoda pro zachování barev při použití kontrastu
+metoda použitá v odšumovacím jádru.\nnelokální prostředky fungují nejlépe pro redukci černobílého šumu,\nvlnkový rozklad funguje nejlépe pro redukci barevného šumu
+střední tóny
+posun středních tónů
+střední šedá
+úprava střední šedé
+středně šedá luma
+středně šedý jas
+střední hodnota šedé cílového zobrazení nebo barevného prostoru.\nnikdy byste se toho neměli dotýkat, pokud nevíte, co děláte.
+
+rozsah středních tónů
+
+minimum obrázků ve skupině
+
+zrcadlový obraz vodorovně a/nebo svisle
+
+smíšená hodnota zdroje světla
+
+režim
+
+modely
+režimy
+změněno
+modifikátory
+modul
+skupiny modulů
+třídění modulů
+skupiny modulů
+moduly
+moduly: vše
+moduly: zastaralé
+
+
+monochromatický
+černobílý
+metody demosaicingu monochromatických senzorů.
+monotónní spline
+více iterací zesiluje efekt, ale modul je pomalejší.\nto je analogické s poskytnutím více času difúzní reakci.\npokud plánujete ostření nebo malování,\nvíce iterací pomáhá rekonstrukci.
+pohyb
+rozmazání pohybem
+připojit fotoaparát
+přesun
+přesun níž
+ostření - přiblížit (velké kroky)
+ostření - přiblížit (malé kroky)
+ostření - oddálit (velké kroky)
+ostření - oddálit (malé kroky)
+
+přesun výš
+přesun...
+název
+pravidla pojmenování
+zúžit vyhledávání
+přirozené tóny pleti
+navigace
+filmové negativy
+
+
+neurální obnova
+neutrální
+neutrální ochranu barev
+neutrální barvy
+neutrální šedá
+neutralizovat barvy
+nová
+nová oblast obrázku
+nová instance
+nová lokace
+nový preset
+nové pravidlo
+nové třídění
+nejnovější
+další
+noc
+noční ulice
+temná noční ulice
+osvětlená noční ulice
+noční vidění
+jako nikon
+jako nikon alternativní
+ne
+nelze opravit světla v monochromatických obrázcích
+
+žádné překryvy
+bez rotace
+umístění uzlu
+saturace uzlu
+uzly
+
+úrověň šumu
+
+práh šumu
+zašuměný
+jako nokia
+nelineární Bradford
+nelokální prostředky
+nelokální prostředky auto
+ne-RAW
+žádná
+není (bypass)
+
+norma RGB
+normální
+normalizovat kanály
+nelze použít
+nedostupné
+nehodnoceno
+pouze nehodnocené
+neotagováno
+poznámky
+nyní
+počet aktivních harmonických uzlů ve vlastním režimu (2–4).\nuzly jsou číslovány shora; neaktivní uzly jsou skryté.
+počet skupin
+počet skupin k nalezení na obrázku. změna hodnoty resetuje všechny skupiny
+počet průchodů řízeného filtru, který se má použít\npomáhá rozptylovat okraje filtru na úkor rychlosti
+počet zastávek mezi středně šedou a čistě černou\ntoto je údaj, který by vám expozimetr poskytl na scéně
+počet zastávek mezi středně šedou a čistě černou.\ntoto je údaj, který by vám na scéně poskytl expozimetr.\nzvýšením získáte větší kontrast.\nsnížením obnovíte více detailů ve slabém osvětlení.
+počet zastávek mezi středně šedou a čistě bílou.\ntoto je údaj, který by vám na scéně poskytl expozimetr.\nupravit tak, aby nedocházelo k ořezávání světel
+počet zastávek mezi čistě černou a čistě bílou\ntoto je údaj, který by vám expozimetr poskytl na scéně
+počet tahů:
+vyp
+
+odsazení čáry rámečku od okraje obrázku
+posun síly sklonu|cdl|grading barev|kontrast|chroma_světel|odstín|živost|saturace
+
+původní lokální kontrast
+jako olympus
+jako olympus alternativní
+vynechat hierarchii
+zap
+při konfliktu
+zap-vyp
+jednou
+pouze TCA
+jen modrá
+sbalit pouze moduly v aktuální skupině
+pouze zkreslení
+jen zelená
+pouze ruční vinětace
+jen červená
+zobrazit tento preset pouze pro odpovídající obrázky
+pouze vinětace
+neprůhlednost
+operační mód
+operátor
+optimalizovat pro
+optimalizovat luma
+optimalizujte křivky RGB pro odstranění barevných nádechů
+optimalizované
+volitelná korekce zkroucení odstínu zavedená\nmetoda zpracování podle kanálu.
+nastavení
+nebo
+oranžová
+pořadí 0
+pořadí 1
+pořadí 2
+orientace
+orientace pohybu cesty
+originál
+původní datum/čas
+původní formát
+původní obrázek
+ortografická
+ostatní
+výstup
+výstupní B
+výstupní G
+výstupní R
+výstup po rozostření
+výstup před rozostřením
+rádius rozostření výstupu
+výstupní jas
+výstupní barevný profil
+výstupní barevnost
+výstupní šedá
+výstupní záměr
+výstupní sytost
+
+celkové zesílení čistoty
+celkový poměr odrotace
+přeexponovaný
+překrytí
+barva překrytí
+překryvný rozměr v měřítku
+překryvný režim
+blok překryvu při najetí myši
+překryvy při najetí myší
+přepsat dnešní datum
+přepsat
+v případě změny přepsat
+nahradit preset?
+nahradit styl?
+strana
+orientace stránky
+jako panasonic
+panely
+panoramatická
+papír
+černý papír (korekce hustoty)
+lesk papíru (zrcadlové odlesky)
+třída papíru (gama)
+velikost papíru
+parametery
+
+nadřazené album
+průchod
+žádný demosaicing (černobíle)
+heslo
+vložit
+vložit vyříznuté tvary do aktuálního měřítka
+vložit historii
+vložit části historie
+aplikovat metadata
+pastelové barvy
+
+škálování záplaty
+velikost záplaty
+cesta
+špičková hodnota jasu šedé použitá k normalizaci výkonové funkce
+špičková hodnota bílého jasu použitá k normalizaci výkonové funkce
+jako pentax
+kanál po kanálu
+procent dole
+procent vlevo
+procent vpravo
+procent nahoře
+percentil
+percepční
+trvalé rozšířené překryvy
+trvalé překryvy
+trvalé překryvy rozšířené při najetí myší
+perspektiva
+fotografie
+žádný demosaicing (pro účely ladění)
+vybere barvu z obrázku.\nctrl+klik nebo kliknutím pravým tlačítkem vyberte oblast
+vybrat černý bod z obrázku
+vyberte barvu okraje z obrázku
+
+
+nabrat barvu
+vybrat barvu z obrázku
+vybrat barvu filmového materiálu z obrázku
+nabrat barvu výplně
+vybrat barvu výplně z obrázku
+vyberte barvu čáry rámečku z obrázku
+vyberte odstín z obrázku a vizualizujte jej\nCtrl+kliknutím vyberte oblast
+vybrat odstín z obrázku.\nctrl+kliknutím vyberte oblast
+vyberte barvu světla z obrázku
+vyberte z obrázku středně šedý bod
+vybrat opačnou barvu z obrázku\nctrl+kliknutí pro výběr vybrané barvy
+
+vybrat barvu stínů z obrázku
+vybrat černý bod
+vybrat bílý bod
+vyberte z obrázku bílý bod
+kapátko
+kapátka
+obrázek
+připnuto ve druhém okně
+relativní expozice středu
+cílová hodnota výstupu středu
+poměr stran pixelů
+typ pixelu
+rádius pixelizace
+
+body s hodnotami světlosti nad tímto prahem jsou opraveny
+prosím zadejte název presetu
+prosím zadejte název stylu
+body
+poissonovský
+polarizační filtr
+portrét (na výšku)
+pozice informačního řádku o obrázku
+poloha střední šedé pro maskování
+
+
+kladné hodnoty zajišťují, že saturace zůstane nezměněna v celém rozsahu.\nzáporné hodnoty odbarví světla při konstantním odstínu a jasu.\nnula je stejná kombinace obou strategií.
+kladné hodnoty způsobí progresivnější přechody tónů\nale křivka může v některých nastaveních oscilovat.\nzáporné hodnoty zabrání oscilacím a budou se chovat robustněji\nale může způsobit brutální přechody tónů a poškodit lokální kontrast.
+
+posterizovat 2 úrovně na kanál
+posterizovat 3 úrovně na kanál
+posterizovat 4 úrovně na kanál
+posterizovat 5 úrovní na kanál
+posterizovat 6 úrovní na kanál
+posterizovat 7 úrovní na kanál
+posterizovat 8 úrovní na kanál
+střední tóny
+výkon nebo gama přenosové funkce\ndispleje nebo barevného prostoru.\nnikdy byste se toho neměli dotýkat, pokud nevíte, co děláte.
+
+přednost
+přesnost vodítka masky:\nvyšší hodnoty nutí masku, aby blíže sledovala okraje\nale může zrušit účinek vyhlazení\nnižší hodnoty poskytují hladší přechody a lepší vyhlazení\nale může to vést k nepřesnému sledování hran a efektu záře
+
+nastavení
+přednostně
+
+
+
+
+zachovat chrominanci
+zachovat barvy
+zachovat detaily
+zachovat odstín
+zachovat stíny
+zachovat chrominanci
+zachovaný název souboru
+
+presety
+stisk
+náhled
+
+náhled obrázků
+
+zobrazte náhled masky a vyberte odhad, který vám poskytne\nvyšší kontrast mezi oblastmi, kterým se má vyhýbat, a oblastmi, které se mají vypálit
+
+
+
+náhled zoom 100%
+náhled přizpůsobit velikost
+předešlý
+primárky
+primárních prvků, které se mají použít jako základ pro níže uvedené úpravy\n„pracovní profil“ používá profil nastavený v „profilu vstupní barvy“
+tisk
+
+
+
+
+
+
+úprava expozice tisku
+
+
+
+
+
+výška tisku
+
+vlastnosti tisku
+nastavení tisku
+čas tisku
+čas tisku
+šířka tisku
+tiskárna
+soukromý
+soukromé tagy
+
+režim zpracování
+zpracování
+kreativní modul
+
+
+profil
+profil používaný pro stabilizaci rozptylu
+barevné profily
+profil|lut|korekce barev
+
+
+
+
+
+
+vydavatel
+síla tahu
+šířka tahu
+fialová
+fialová a zelená
+
+
+pyramida
+kvalita
+rychlý přístup
+panel rychlého přístupu
+rychlý přístup do presetů
+rychlý přístup ke stylům
+konec
+
+
+poloměr
+poloměr pro detekci třepení
+poloměr gaussovského rozostření po pixelizaci
+poloměr gaussovského rozostření před pixelizací
+poloměr gaussovského/bilaterálního rozostření
+poloměr mezilehlé pixelizace
+poloměr záplat, aby se shodovaly
+poloměr záplat, aby se shodovaly.\nzvýšení pro větší ostrost na silných hranách a lepší potlačení šumu v hladkých oblastech.\npokud jsou detaily příliš vyhlazené, snižte tuto hodnotu nebo zvyšte středový posuvník váhy bodů.
+poloměr vybraného typu rozostření
+poloměr nekorigovaného středu
+poloměr rozsahu
+zvyště pro vybledlý vzhled
+náhodně
+rozsah
+rozšíření rozsahu
+rozsah hodnocení
+rastrová maska
+rastr|maska
+hodnocení
+hodnocení obrázku jednou hvězdičkou dvakrát nevynuluje hodnocení
+hodnocení
+
+korekce raw černého/bílého bodu \nfunguje pouze pro senzory, které ji potřebují.
+raw chromatická aberace
+odšumění raw
+raw odšumění.\nfunguje pouze pro RAW obrázky.
+korekce raw pro kompenzaci stínování objektivu
+přeexponovaný raw
+vyčíst expozici
+přečíst expozici z metadat obrázku a modulu expozice
+graf pouze pro čtení, použijte níže uvedené parametry k nastavení uzlů
+znovu sestavit
+
+nedávno použité kolekce
+přepočítat
+přepočítat profil
+rekonstruovat
+rekonstruovat barvu
+rekonstruovat v LCh
+obnovit čistotu
+obnovit část původní čistoty po vložení
+
+
+obdélník
+přímočará
+procházet složku rekurzivně
+červená
+červená a modrá
+červená a modrá
+červená a zelená
+utlumení červené
+koeficient červeného kanálu
+červený filtr
+červený odstín
+červená primární čistota
+čistota červené
+zesílení čistoty červené
+zvrácení rotace červené
+rotace červené
+redukce červených očí
+znovu
+znovu poslední tag
+zmenšete poloměr záplat, abyste vybrali víceméně centrální část.\nužitečné, když je korekce perspektivy nedbalá nebo\nrám záplat vrhá stíny na okraje záplaty.
+referenční rozměr obrázku, podle kterého se měří překrytí
+referenční rozměr obrázku, podle kterého se měří vodoznak
+upřesnit & mediány
+zpřesnit hranici masky
+přerámovat|zkreslit
+přerámovat|perspektiva|keystone|zkreslit
+obnovit EXIF
+
+reinicializace vstupních zařízení
+odmítnout
+odmítnuto
+pouze odmítnuté
+relativní
+relativní kolorimetrické
+relativní expozice nad střední šedou (bílý bod)
+relativní expozice pod střední šedou (černý bod)
+obnova světla: vyplnit
+odstranit
+odstranit skupinu
+odstranit styl?
+
+odstranit tento modul
+odstranit tento widget
+přejmenovat
+vykreslovací záměr
+
+nahradit historii
+
+resetovat offset prvního obrázku
+
+reset primárek
+reset primárek podle předdefinované konfigurace
+reset rotace
+obnovit čistotu modré (hlavně ve středech a stínech)
+obnovit čistotu zelené (hlavně ve středech a stínech)
+obnovit čistotu červené (hlavně ve středech a stínech)
+
+omezit efekt použitím řízeného filtru založeného na odstínu a sytosti
+omezit rozsah
+znovu synchronizovat místní kopii
+retušovat
+zvrátit
+reverzní primární mapování
+obrácení barevného posunu v modré barvě
+obrácení barevného posunu v zelené barvě
+obrácení barevného posunu v červené barvě
+rgb křivka
+úrovně rgb
+rgb primárky
+jako ricoh
+pravý
+pravý okraj
+klik pravým tlačítkem a přetažením čáry na obrázku přetáhněte rovnou čáru
+práva
+otočit o -90°
+otočit o 180°
+otočit o 90 stupňů proti směru hodinových ručiček
+otočit o 90 stupňů po směru hodinových ručiček
+otočit o 90°
+otočit všechny odstíny o úhel, při stejném jasu
+rotace a perspektiva
+otočit o 90 stupňů
+otočit o -90 stupňů
+otočit o 180 stupňů
+otočit obrázek\nklik pravým tlačítkem a tažení definujte vodorovnou nebo svislou čáru kreslením na obrázek
+otáčet obrázky
+otočit vybrané snímky o 90 stupňů proti směru hodinových ručiček
+otočit vybrané snímky o 90 stupňů po směru hodinových ručiček
+rotace modrý primár
+rotace zelený primár
+rotace červený primár
+rotace
+otočení filtru -180 až 180 stupňů
+rotace|překlopení|zrcadlo
+rotace|základní kámen|zkreslení|oříznutí|přerámování
+pravidla
+pravidla třetin
+spustit automatické ostření
+spustit extra průchody rekonstrukce barevnosti.\nvíce iterací znamená větší šíření barev ze sousedství.\nto bude pomalejší, ale přinese to neutrálnější zvýraznění.\npomáhá také při obtížných případech purpurových odlesků.
+používá iterativní přístup\ns několika poloměry.\nzlepšuje výsledky na snímcích\ns velmi velkou chromatikou\naberací, ale může vyhlazovat\nbarvy příliš na jiných\nsnímcích.
+
+sRGB (bezpečný pro WWW)
+bezpečný
+bezpečnostní faktor
+stejné jako ve frontě (D50)
+
+jako samsung
+
+syté barvy
+sytost
+úprava sytosti
+algoritmus sytosti
+korekce sytosti po vyvážení barev
+korekce sytosti před vyvážením barev
+
+saturační vzorec
+násobitel sytosti pro barvy v blízkosti tohoto harmonického uzlu.\n100 % = beze změny. pod 100 % se sytost snižuje; nad 100 % se sytost zvyšuje.\nefekt je vážen blízkostí pixelu k tomuto uzlu \na respektuje nastavení „ochrany neutrálního odstínu“.
+pouze sytost
+práh nasycení
+
+měřítko
+jemné doladění měřítka
+měřítko pro graf
+odkaz na značku stupnice
+upravit měřítko na
+měřítko zapnuto
+měřítka:
+posunutí expozice skenu
+
+
+
+
+
+
+
+
+
+
+rozptylování
+rozptýlení po okolí k hledání záplat.\nzvýšení pro lepší redukci hrubozrnného šumu.\nnemá vliv na dobu provádění.
+scéna
+výchozí pro scene-referred workflow
+rozsah
+rozsahy
+
+
+počet skriptů na stránku
+skripty k aktualizaci
+posun
+posun dolů
+rolujte dolů
+rolujte doleva
+rolujte doleva
+po rozbalení zobrazit modul navrchu
+rolujte doprava
+rolujte doprava
+posun nahoru
+posun nahoru široce
+po rozbalení posunout obslužné moduly nahoru
+hledat
+hledat moduly
+hledat moduly podle názvu nebo tagu
+pouze hledat
+rádius vyhledávání
+druhý
+druhé okno
+zabezpečení
+na základě segmentace
+výběr
+
+vyberte režim korekce buď na základě\n  a) data a algoritmy poskytované projektem Lensfun\n  b) vložená metadata poskytnutá fotoaparátem nebo dodavatelem softwaru
+vyberte soubor png (haldclut), krychli nebo 3dl POZOR: Před výběrem souboru LUT je nutné nastavit složku 3D LUT v předvolbách/zpracování
+vybrat vše
+vyberte barvu okraje
+vybrat podle
+vyberte barvu výplně
+vybrat filmový pás
+vyberte barvu čáry rámečku
+vybrat obrázky
+vyberte malbu po segmentační analýze.\nzvýšení ve prospěch kandidátů nalezených v segmentační analýze, snížení pro opačné prostředky v malbě.
+zrušit výběr
+vybrat jeden obrázek
+
+vyberte poměr stran\n(klikněte pravým tlačítkem myši na posuvník níže a zadejte vlastní poměr š/v)
+vyberte střed výplňového světla\nCtrl+klik vyberte oblast
+vyberte barvu zvětšeného plátna
+vyberte barevný prostor, ve kterém se má LUT použít
+vyberte třídu virtuálního papíru, která ve skutečnosti je\nekvivalentní aplikaci gama. kompenzuje film D max\na obnoví kontrast. použijte vysokou třídu pro vysoké D max.
+vyberte poměr horizontální polohy vzhledem k horní části\n(klikněte pravým tlačítkem myši na posuvník níže a zadejte vlastní poměr x:š)
+vyberte odstín
+vyberte tón odstínu
+vyberte barevný tón filtru
+vyberte metodu interpolace
+vyberte sytost
+vyberte sytost filtru
+vyberte sytost tónu stínů
+vyberte tón sytosti
+vyberte poměr vertikální polohy vzhledem k levé straně\n(klikněte pravým tlačítkem myši na posuvník níže a zadejte vlastní poměr y:v)
+přepnout výběr obrázku
+vybrat nedotčené
+vyberte barvu vodoznaku
+vybrat, kterou část cesty použít, a \numožnit tak, aby se cesta stala asymetrickou
+vybrané
+selektivní grading barev
+selektivní výběr...
+selektivní vložení...
+sépie
+
+sezení
+nastav
+jak moc se má tvar otočit okolo svého středu
+nastavení relativní expozice v černé a bílé barvě s využitím vybrané oblasti
+nastavit sílu efektu po iteracích
+zvrátit a pokračovat
+nastavit parametry pro úplné obrácení úprav primárních barev,\nale povolit následné úpravy
+nastavte korekci perspektivy pro váš obrázek
+nastavit poloměr použitých parametrů pro řízený filtr
+nastavit poloměr řízené analýzy sytosti filtru (odstín).\nzvýšit, pokud je velký místní rozptyl odstínu nebo silný chroma šum.
+nastavit rozsah
+nastavte kontrast sytosti pro řízený filtr.\n - zvýšení pro upřednostnění ostrých přechodů mezi sytostmi vedoucí k vyššímu kontrastu\n - snížení pro plynulejší přechody
+nastavte práh saturace pro řízený filtr.\n - snížit, abyste umožnili změny v oblastech s nízkou barevností\n - zvýšit pro omezení změn na vyšší barevnost\n zvyšuje kontrast a zabraňuje změnám jasu v oblastech s nízkou barevností
+nastavit velikost
+nastavte sílu přestavby v regionech se všemi oříznutými fotomísty.
+nastavit poměr stran\nseznam je seřazen: od nejvíce čtveratých po nejméně\npro zadání vlastního poměru stran otevřete rozbalovací seznam a zadejte poměr ve formátu x:y nebo v desítkové soustavě
+nastavit vlastní poměr stran\n(kliknutím pravým tlačítkem myši zadáte číslo nebo poměr š:v)
+nastavte úpravu expozice pomocí vybrané oblasti
+nastavit práh expozice, při kterém\nse oříznutá světla rekonstruují.\nhodnoty jsou relativní k bílému bodu scény.\n0 EV znamená, že práh je stejný jako bílý bod scény.\nsnížit, aby se zahrnulo více oblastí,\nzvýšit pro vyloučení více oblastí.
+nastavit globální sytost
+
+nastavte neprůhlednost na vybraném tvaru
+nastavit vstupní expozici pivotu v EV vzhledem ke střední šedé
+nastavte vyvážení bílé podle snímku
+nastavte vyvážení bílé na referenční bod fotoaparátu\nve většině případů by to mělo být D65
+nastavte vyvážení bílé na detekci z oblasti
+nastavit vyvážení bílé na uživatelsky definovanou
+nastavení
+stín
+stíny
+stíny a světla
+stíny modrý posun
+úprava barev stínů
+spád stínů
+stíny zelený posun
+stíny červený posun
+vyvážení stíny ↔ světla
+vyvážení stínů/světel
+tvar
+typ tvaru\n0 vytvoří obdélník\n1 vytvoří kružnici nebo elipsu\n2 vytvoří diamant
+vybraný tvar:
+tvary
+tvary:
+ostrý střed
+doostření
+zaostřit nejjemnější detaily
+ostrost
+ostrost|akutnost|místní kontrast|jasnost
+stříhat
+zkosit obraz podél jedné úhlopříčky
+chrání barvy s nízkou chromatičností (desaturované) před korekcí odstínu.\n\n0: žádná ochrana – šedé, světlé tóny pleti a tlumené tóny jsou posunuty.\nnízké hodnoty (0,1–0,3): vyloučeny jsou pouze téměř neutrální šedé; pastelové barvy jsou stále ovlivněny.\nstřední hodnoty (0,4–0,6): tlumené a pastelové barvy jsou stále více ušetřeny.\nvysoké hodnoty (0,7–1,0): korekce probíhá pouze u živých, sytých barev; vše ostatní je ponecháno blízko původního odstínu.\n\nváhování je plynulé a hyperbolické – nedochází k žádnému tvrdému omezení. Ochrana roste\npostupně od nuly a odezva posuvníku je rovnoměrně rozložena v celém rozsahu.
+
+posun modré směrem k purpurové nebo azurové
+posun zelené směrem k azurové nebo žluté
+posun uzlů do nižšího nebo vyššího odstínu
+posun červené směrem ke žluté nebo purpurové
+posun modré směrem k purpurové (+) nebo azurové (-)
+posuňte kompresi směrem ke stínům nebo světlům.\nzáporné hodnoty zvyšují kontrast ve stínech.\nkladné hodnoty zvyšují kontrast ve světlech.\nna opačném konci dojde ke snížení kontrastu.
+posun zelené směrem k azurové (+) nebo žluté (-)
+posun červené směrem ke žluté (+) nebo purpurové (-)
+posun bílého bodu
+posouvá reprezentaci (ale nikoli výstupní výkon) pivotu\npodél osy y křivky.\nokamžitý kontrast kolem pivotu není ovlivněn,\nale stíny a světla ano; možná budete muset tento kontrast upravit\nposuvníkem kontrastu nebo ovládacími prvky pro prsty/ramena.
+s blížící se hodnotou blades-1 se mění tvar směrem k hvězdě
+zkratky
+kratší
+strmost ramene křivky
+sílu v rameni křivky nelze použít, protože křivka ztratila svůj tvar „S“.\nkvůli aktuálnímu nastavení pro bílou relativní expozici, kontrast a pivot.\npro opětovné povolení proveďte jednu z následujících akcí:\n - zvýšit kontrast\n - zvýšit výstup cíle pivotu\n - zvýšit relativní expozici bílé\n - zvýšení křivky y gama (v sekci pokročilé parametry křivky)\n\notevřete sekci „zobrazit křivku“, abyste viděli účinky výše uvedených nastavení.
+počátek ramene křivky
+zobrazit
+zobrazit OSD
+zobrazit okno klávesových zkratek
+zobrazit vše
+zobrazit všechny historické moduly v aktivní skupině
+zobrazovat a upravovat tvary
+zobrazit a upravit tvary v aktuálním měřítku
+zobrazit použitou masku pro korekci optické vinětace
+zobrazit barvu
+zobrazit křivku
+ukázat nakreslené masky
+zobrazit vodítka
+zobrazit informace
+zobrazit obrazovku načítání mezi obrázky
+zobrazit indikátor masky v záhlaví modulu
+zobrazit panel rychlého přístupu
+zobrazit řádek pro vyhledávání
+ukázat efekt, který je přidán k již rekonstruovaným datům.
+zobrazit uvítací obrazovku při příštím spuštění
+
+náhodně
+vedle sebe
+sigmoida
+podobné na Kodachrome
+podobné na Kodak Ektar
+podobné na Kodak Portra
+jednoduchý
+jednoduchá tónová křivka
+velikost
+velikost prvků k zachování
+velikost rámečku v procentech zvoleného základu
+tloušťka čáry rámečku v procentech minimální šířky ohraničení
+
+sklon
+barvy kůže a půdy
+přeskočit
+barvy oblohy a vody
+posuvník
+posuvníky
+posouvá zeměpisnou šířku po svahu\naby bylo více prostoru pro stíny nebo světla.\npoužijte jej, pokud potřebujete chránit detaily\nna jednom konci histogramu.
+
+sklon
+sklon lineární části křivky\npostihuje převážně střední tóny
+sklon lineárního řezu kolem středového bodu
+sklon, offset, výkon (ProPhoto RGB)
+zpomalit
+
+malý
+malé segmenty
+menší okraj
+menší okraj obrázku
+vyhlazený
+vyhlazování
+průměr vyhlazování
+varianty
+měkký
+změkčit
+změkčit přechod mezi oříznutými zvýrazněními a platnými body.\nsnížit, aby byl přechod těžší a ostřejší,\nzvýšit, aby byl přechod měkčí a rozmazanější.
+změkčit s
+softproof náhled
+
+softproof profil
+
+jako sony alpha
+třídit
+nejprve řadit vestavěné presety
+třídit podle
+směr řazení
+pořadí řazení
+zdroj
+zdrojové clustery:
+zdrojový mix
+prostorový
+prostorový rozsah
+gaussuv prostorový rozsah
+prostorový rozsah rozostření
+
+specifický
+
+zrcadla
+zrychlit
+
+zpracování dělené čáry
+rozdělit
+rozdělit komplementární
+dělená čára
+dělená frekvence|léčení|klonování|razítko|rozmazání|výplň|vlnkový rozklad|odstranění skvrn
+dělené tónování
+dělené tónování šedo-oranžová (1. instance)
+rozdělené tónování šedo-oranžová (2. instance)
+přímá barva
+odstranění skvrn
+
+čtverec
+
+standardní barevná matice
+
+start a stop
+start výběru
+statický práh (rychlý)
+statistika
+
+strmost
+strmost křivky a* v Lab\nnižší hodnoty odsycují zelené a purpurové, zatímco vyšší je sytí
+strmost křivky b* v Lab\nnižší hodnoty odsycují modré a žluté, zatímco vyšší je sytí
+strmost korekčního účinku mimo rádius
+krok zpět
+krok vpřed
+stereografická
+
+konec výběru
+úložiště
+uložit
+ukládat masky
+síla
+síla účinku na jas
+síla účinku na sytost
+síla korekce horkých pixelů
+síla efektu
+síla ostření
+silný
+struktura
+struktura ↔ textura
+styl
+styly
+pododdělení
+
+návrh
+
+
+součet RGB
+
+povrchové rozostření
+vyměnit G a B
+vyměnit R a B
+přepnout zvětšení histogramu
+přepnout orientaci scope
+přepnout měřítko vektoroskopu
+přepnout pohledy
+
+
+symetricky zvýšit nebo snížit vypočítaný dynamický rozsah.\nužitečné pro poskytnutí bezpečnostní rezervy extrémním jasům.
+synchronizovat výběr
+synonyma
+záložky
+
+otagováno
+tagování
+tagy
+
+brát v úvahu míchání kanálů
+vytvoř variantu
+získáno: posledních 24 hodin
+získáno: posledních 30 dní
+cíl
+cílová černá
+cílový černý jas
+cílové klustery:
+cílová barva
+cílová gama
+cílová geometrie
+cílová úroveň
+cíl středně šedá
+cílové úložiště
+cílová bílá
+cílová bílá svítivost
+tyrkysová a pomerančová
+technický
+teplota
+dočasně vypnout masku
+dočasně vypnout tvary
+tethered snímek
+
+tetráda
+čtyřstěnný
+
+písmo textu, tagy:\n$(WATERMARK_FONT_FAMILY)\n$(WATERMARK_FONT_STYLE)\n$(WATERMARK_FONT_WEIGHT)
+textový řetězec, tag: $(WATERMARK_TEXT)\npoužijte $(NL) pro zalomení řádky
+množství živosti
+průměrný jas vybrané oblasti bude použit k \nnastavení pivotu vzhledem ke střední šedé
+průměrný jas vybrané oblasti bude použit k \nnastavení pivotu vzhledem ke střední šedé\na výstup bude upraven na základě výchozího\nmapování střední šedé na střední šedou
+rovnováha středu rozděleného tónování
+zkreslení pro tonemapper řídí linearitu, čím vyšší, tím více detailů v černé
+černý jas cílového displeje nebo tisku.\nlze kreativně použít pro vybledlý vzhled.
+spodní okraj se nemůže překrývat s horním okrajem
+jas rozostření
+kontrast horní propusti
+delta E používá vzorec CIE 2000
+hustota v EV pro filtr
+požadovaná cílová barva po mapování
+požadovaná cílová expozice po mapování
+cesta k souboru (vzhledem ke složce LUT) je uložena s obrázkem (a nikoli samotnými daty LUT)
+výplňové světlo v EV
+filtr používaný pro místní zvýšení kontrastu. oboustranný je rychlejší, ale může vést k artefaktům kolem okrajů při extrémním nastavení.
+globální operátor tónové mapy
+velikost zrna (~ISO filmu)
+tón odstínu, který bude upřednostněn před ostatními
+vstupní barva, která by měla být mapována na cíl
+levý okraj se nemůže překrývat s pravým okrajem
+úroveň korekce závislé na objektivu, nastavena na maximum pro plnou závislost na objektivu, nastavena na nulu pro obecný případ
+mix efektů
+neprůhlednost překryvu
+neprůhlednost vodoznaku
+primární „klíčový“ odstín harmonie – první uzel, ze kterého jsou odvozeny všechny ostatní.\n\npřetáhněte posuvník nebo použijte nástroj pro výběr barev (kapátko) k přímému nabrání dominantního odstínu\nz obrázku. Zbývající harmonické uzly se automaticky vypočítají z tohoto odstínu\na vybraného pravidla.\n\ntip: vyberte tón pleti, oblohu nebo jinou dominantní barvu objektu pro základ palety.
+poloměr stupnice vinětace pro konec poklesu
+poloměr stupnice vinětace pro začátek poklesu
+
+pravý okraj se nemůže překrývat s levým okrajem
+rotace překryvu
+rotace vodoznaku
+sytost rozostření
+měřítko překrytí
+měřítko vodoznaku
+
+ostrost horní propusti
+velikost zasnění
+velikost rozostření
+síla aplikovaného zrna
+síla zasnění
+síla zvýšení sytosti
+cílové světlo pro tonemapper specifikované jako cd/m2
+práh světla
+horní okraj se nesmí překrývat se spodním okrajem
+
+úroveň bílé nastavená ručně nebo pomocí výběru omezuje korekce jasu\nzůstat pod definovanou úrovní. výchozí je pro většinu obrázků v pořádku.
+bílý jas cílového displeje nebo tisku.\nlze kreativně použít pro vybledlý vzhled nebo dřívější přepal bílé.
+téma vzhledu
+tyto souřadnice LCh jsou vypočítány ze souřadnic CIE Lab 1976
+
+
+toto je barva osvětlení scény před chromatickou adaptací\ntato barva se adaptací změní na čistě bílou.
+tento modul nepracuje s monochromatickými RAW soubory
+tento modul je zastaralý. raději použijte modul mapování barev.
+tento modul je zastaralý. raději použijte modul ekvalizér kontrastu.
+tento modul je zastaralý. raději místo toho použijte filmový rgb modul.
+tento modul je zastaralý. raději použijte nový modul lokální kontrast.
+tento modul je zastaralý. místo toho použijte modul RGB pro vyvážení barev.
+tento modul je zastaralý. místo toho použijte modul úrovní RGB.
+tento modul je zastaralý. místo toho použijte modul pro kalibraci barev.
+tento modul je zastaralý. místo toho použijte moduly oříznutí, orientace a/nebo otočení a perspektivy.
+tento modul je zastaralý. místo toho použijte filmový rgb modul.
+tento modul je zastaralý. místo toho použijte modul lokální kontrast nebo tónový ekvalizér.
+tento modul je zastaralý. místo toho použijte modul filmové negativy.
+tento modul je zastaralý. místo toho použijte panel rychlého přístupu.
+tento modul je zastaralý. použijte prosím modul retuš.
+tento modul je zastaralý. místo toho použijte modul tónový ekvalizér.
+tento modul je zastaralý. místo toho použijte posuvník živosti v modulu vyvážení barev rgb.
+tento modul bude v budoucnu odstraněn\na je zde pouze proto, abyste jej mohli vypnout\na přejděte na nový modul mapování barev.
+tento modul bude v budoucnu odstraněn\na je zde pouze proto, abyste jej mohli vypnout\na přejděte na nový ekvalizér.
+tento widget pro rychlý přístup je deaktivován, protože je přítomno více instancí tohoto modulu. Pro přístup k tomuto widgetu použijte prosím celý modul...
+tři expozice
+třikrát
+práh
+práh pro odtřepení, vyšší hodnoty znamenají menší odtřepení
+práh pro medián uvědomující si hrany.\npro vypnutí nastavte na 0,0\nnastavte na 1.0 pro ignorování hran
+prahová hodnota pro aktivaci doostření
+zobrazení náhledu
+překrytí miniatur
+možnosti překrytí miniatur
+dlaždicování
+čas
+časová osa
+časy
+odstín
+nádech odstínu
+čistota odstínu
+nadpis
+
+strmost paty křivky
+toe power nelze použít, protože křivka ztratila tvar „S“ kvůli \naktuálnímu nastavení relativní expozice bílé, kontrastu a pivotu.\nchcete-li ji znovu povolit, proveďte jednu z následujících akcí:\n- zvyšte kontrast\n- snižte výstup cíle pivotu\n- snižte relativní expozici černé (vytvořte negativnější efekt)\n- snižte gama křivky Y (v sekci pokročilých parametrů křivky)\n\notevřete sekci „zobrazit křivku“ a podívejte se na účinky výše uvedených nastavení.
+počátek paty křivky
+přepnout
+přepnout pořadí míchání
+přepnout barvy
+přepnout dynamický režim výběru snímků
+přepnout režim výběru snímků
+přepnout omezený režim výběru snímků
+přepnout režim přiblížení v režimu výběru snímků
+přepnout rozložení správce souborů
+přepnout ladění zaostření
+přepni poslední variantu
+přepnout živý náhled
+přepnout vizualizaci masky
+zapnout nebo vypnout ovládání barev
+přepnout připnutý stav v druhém okně
+přepínací nástroj pro výběr střední světlosti obrázku
+přepnout zobrazení tipů
+přepnout rozvržení se zoomovatelným katalogem
+tón
+tónová křivka
+křivka tónu|mapování tónů|přesvícení|světlo pozadí|stíny světla
+tónový ekvalizér
+mapování tónů
+křivka mapování tónů
+metoda mapování tónů
+mapování tónů|křivka|transformace pohledu|kontrast|sytost|světla
+mapování tónů|ukázat transformaci|zobrazit transformaci
+tónová křivka pro kanál L
+tónová křivka pro kanál a
+tónová křivka pro kanál b
+nástroje
+horní
+horní okraj
+horní posuvník nastavuje, kde začínají měřítka sloučení\nspodní posuvník upravuje počet měřítek\ntečka označuje aktuální měřítko\nhorní řádek označuje, že měřítko je viditelné při aktuální úrovni přiblížení\nspodní řádek označuje, že na stupnici jsou tvary
+horní panel nástrojů
+celková šířka okraje vzhledem k obrazovce
+transformace
+přechod
+překlopit diagonálně
+příčná chromatická aberace modrá
+příčná chromatická aberace červená
+překlopit diagonálně a otočit
+strom
+triáda
+trilineární
+zkuste optimalizovat nastavení s trochou odhadu.\ntím se rozsah jasu vejde do hranic histogramu.\ngunguje lépe pro krajinu a rovnoměrně osvětlené snímky,\nale selhává pro high-key a low-key.
+zkuste optimalizovat nastavení s pomocí statistických předpokladů.\ntoto nastavení zajistí, že rozsah jasu bude v rámci histogramu.\nfunguje lépe pro krajinu a rovnoměrně osvětlené snímky,\nale selhává pro snímky s vysokými tóny, nízkými tóny a vysokým ISO.\nnejedná se o umělou inteligenci, ale o jednoduchý odhad.\npřed použitím se ujistěte, že rozumíte jejím předpokladům.
+dolaďte korekci TCA modré
+dolaďte korekci na červenou TCA
+upravit korekci vinětace
+dolaďte korekci deformace a chromatické aberace
+wolfram
+dvakrát
+soumrak
+dvě expozice
+typ
+zadejte pro algoritmus rozostření
+druh šumu
+zrušit vstupní profil
+nekomprimováno
+zpět
+zrušit seskupení
+jednotný
+
+
+neznámý
+neupravené základní primárky
+odpojit fotoaparát
+bezejmenný
+nepoužito
+aktualizovat
+aktualizovat preset
+aktualizovat preset?
+upgradovat profilovanou transformaci
+upgradovat algoritmus stabilizace rozptylu.\nnový algoritmus rozšiřuje stávající.\nje pružnější, ale mohl by dát malý\nrozdíl v již zpracovaných snímcích.
+horní práh
+
+použijte vlastní hodnoty střední šedé
+použijte řízený filtr
+použít nejnovější algoritmus
+používat pouze s dokonale\njednotným obrázkem, pokud chcete\nodhadnout rozptyl šumu.
+použít systémovou velikost písma
+použijte to k potlačení průměrovacího efektu filtru s naváděním\na roztažení kontrastu masky kolem -4EV\nto umožňuje rozložit histogram expozice na více kanálů\npro lepší kontrolu nad korekcí expozice.
+použijte toto k posunutí průměrné expozice masky podél kanálů\npro lepší kontrolu korekce expozice s dostupnými uzly.
+uživatel
+uživatelsky definovaný
+modul nástrojů
+
+
+
+
+v3 je metoda desaturace darktable 3.0, stejně jako vyvážení barev.\nv4 je novější desaturační metoda, založená na spektrální čistotě světla.
+
+
+v3.0 (RAW vstup)
+
+
+
+
+v5.0 (RAW vstup)
+
+
+ověřit
+hodnota
+rozptyl modré: 
+rozptyl vypočítaný na modrém kanálu
+rozptyl vypočítaný na zeleném kanálu
+rozptyl vypočítaný na červeném kanálu
+rozptyl zelené: 
+rozptyl červené: 
+různý
+vektorizovat
+vektorizovat aktuální bitmapu a vytvořit odpovídající masky cest ve správci masek
+vektoroskop
+vectorscope obousměrná synchronizace
+
+verze
+verze 1 (2020)
+verze 2 (2021)
+verze 3 (Apr 2021)
+název verze
+vertikální
+vertikální střed
+vertikální čáry
+vertikální posun
+vertikální posunutí středu efektu
+vertikální poloha
+vertikálně
+velmi výrazná chromatická aberace
+živost
+nastavení živosti
+zobrazit celou trasu
+
+přepínač pohledu
+vinětace
+vinětace|chromatické aberace|zkreslení
+vinětace
+zobrazeno
+viditelné pro
+vizualizujte změněný výstup pro vybranou záložku.\nčervená barva zobrazuje zvýšené hodnoty, modrá snížené.
+vizualizovat oříznutá světla v nepravých barvách.\nefektivní úroveň oříznutí také závisí na metodě rekonstrukce.
+vizualizujte segmenty, které jsou považovány za vhodného kandidáta, v nepravých barvách.
+zobrazit zaostřená místa
+vizualizovat kombinované segmenty v nepravých barvách.
+zobrazit celkový rádius
+vizualizovat váhovou funkci na změněném výstupu a zobrazit váhovou křivku.\nčervená ukazuje možná změněná data, namodralé části se nezmění.
+čekací doba mezi jednotlivými obrázky v prezentaci
+teplý tón
+ohřívací filtr
+zvlnění|počet uzlů:
+vodoznak
+barva vodoznaku, tag:\n$ (WATERMARK_COLOR)
+rozměr vodoznaku v měřítku
+průběh
+vlnkový rozklad
+vlnkový rozklad (auto)
+vlnkový rozklad: pouze chroma
+váha stínů v celém tonálním rozsahu
+váha světel v celém tonálním rozsahu
+jaká korekce expozice byla skutečně použita
+pokud je tato možnost povolena, harmonické překrytí vektoroskopu je synchronizováno s \npravidlem harmonie a ovládacími prvky základního odstínu v modulu.\npokud chcete modul upravit bez narušení zobrazení vektoroskopu, vypněte tuto možnost.
+kde v histogramu měřit pro odklonění. Např. 50 % je medián
+kam umístit úroveň expozice pro zpracované snímky, EV pod přeexponováním.
+zda posunout expozici nahoru nebo dolů (-1: snížení zvýraznění, +1: snížení stínů)
+jaké opravy byly skutečně provedeny
+jaké opravy použít
+jaký rozměr použít pro výpočet velikosti
+jaký filtr použít pro rozmazání
+bílá
+vyvážení bílé
+vyvážení bílé je pro fotoaparát zakázáno
+poměr bílého okraje
+referenční úroveň bílé
+úroveň bílé
+bílý percentil
+bílý bod
+úprava bílého bodu
+
+relativní expozice bílá
+adaptivní transformace vyvážení bílé
+bílá
+celý
+šířka
+šířka oblasti výplně definované v zónách
+šířka difuze kolem centrálního poloměru.\nvysoké hodnoty se šíří na velkém pásmu poloměrů.\nnízké hodnoty difundují blíže ke středovému poloměru.\npokud plánujete rozmazání,\npoloměr by měl být kolem šířky rozostření objektivu.
+šířka lineární domény uprostřed křivky,\nzvýšením získáte větší kontrast a menší desaturaci při extrémních jasech,\njinak snížit. v rozsahu zeměpisné šířky nedochází k žádné desaturaci.\nnemá to žádný vliv na střední tóny.
+šířka lineární domény uprostřed křivky.\nzvýšením získáte větší kontrast při extrémních jasech.\nnemá to žádný vliv na střední tóny.
+
+poměr šířky k výšce
+poměr šířky a výšky
+workflow: začátečník
+
+
+pracovní profil
+
+
+zapsat pomocné soubory
+
+posun x
+posun y
+žlutá
+
+ano
+používáte starou verzi algoritmu.\njakmile bude povoleno, nebudete se moci\nvrátit se ke starému algoritmu.
+zónový systém
+zvětšení
+přiblížit
+přiblížit
+zvětšit živý náhled
+maximální zvětšení
+minimální zvětšení
+oddálit
+
+zálohy
+formát
+globální
+levý
+pravý
+úložiště
+tabulka náhledů
+pohledy
+
+spustit dávkový export
+spustit export
+HSV barva
+HSV hodnota
+Lab kanál a
+Lab kanál b
+Lab barva
+Lab světlost
+RGB modrý kanál
+RGB zelený kanál
+RGB červený kanál
+přidat
+přičíst
+průměr
+chromatičnost
+barva
+úprava barvy
+ztmavit
+rozdíl
+podíl
+vyloučení
+geometrický průměr
+tvrdé světlo
+harmonický průměr
+odstín
+zesvětlit
+světlost
+lieární světlo
+násobek
+normální
+normální ohraničené
+překryv
+bodové světlo
+stínítko
+měkké světlo
+odečíst
+jasné světlo
+normální
+opačný
+šedá
+zesílení
+
+zvednout
+
+výkon
+sklon
+načítám `%s' ...
+hrubý
+základní
+barva
+opravit
+zastaralé
+efekt
+efekty
+korekce
+tón
+
+zobrazit kódování
+raw černý/bílý bod
+rotace bodů
+škálovat do konečné velikosti
+škálovat body
+doostření
+vyvážení bílé
+vyplnit
+
+
+
+
+
+
+
+RGB histogram
+
+aktivní
+po úpravě
+vše
+vždy
+analogický
+analogicky komplementární
+
+kostička
+bicubická
+bilineární
+dole
+kruh
+
+sloupce
+doplňkový
+počet
+tmavý
+výchozí
+display-referred (starší)
+dyáda
+
+nepravá barva
+vyplnit
+šedá
+skrytý
+
+horizontální
+čas importu
+
+
+
+
+velký
+levý
+čára
+lineární
+seznam
+logaritmický
+
+střední
+střední
+
+
+monochromatický
+více GPU
+úzký (omezený)
+nikdy
+žádný
+normální
+vyp
+po importu
+pouze velké položky
+průvod
+
+pravý
+
+scene-referred (filmová křivka)
+scene-referred (sigmoida)
+
+citlivý
+malý
+plynulé
+rozdělit
+rozdělit komplementární
+čtverec
+záložky
+tetráda
+náhled
+nahoře uprostřed
+nahoře vlevo
+nahoře vpravo
+triáda
+
+vektoroskop
+vertikální
+velmi rychlý GPU
+průběh
+filtr
+sytost
+
+
+rozšířené parametry křivky
+rozšířené parametry
+po mapování tónů
+automatické optimalizace
+vyvážení
+základní parametry křivky
+před mapováním tónů
+
+
+
+barva podkladu filmu
+oříznutí
+křivka
+
+cíl/zobrazení
+
+difúzní prostorovost
+směr
+dynamický rozsah filmu
+správa hran
+
+
+filmová S křivka
+
+
+nastavení formátu
+
+globální offset
+globální nastavení
+
+
+světla
+ořez zvýraznění
+světla
+vyvážení bílé ve světlech
+zdůraznění: zisk / sklon
+dispozice obrázku
+vstup
+vstupní rozsah expozice
+lineární grading chromy
+živé vzorky
+logaritmický tvarovač
+vzhled
+rozsahy jasu
+nastavení náhledu masky
+hlavní
+střední tóny: gama / výkon
+automaticky optimalizovat
+
+strana
+percepční grading jasu
+percepční grading sytosti
+perspektivní
+rozmístění
+pozice / forma
+střední tóny
+
+náhled jedné stupnice
+nastavení tisku
+tiskárna
+vlastnosti
+retušovací nástroje
+nastavení expozice skeneru
+
+teplota osvětlení scény
+stíny
+barevný nádech stínů
+stíny
+stíny: zvýšení / posun
+tvary
+
+rychlost (zostřit ↔ difuzně)
+
+nastavení úložiště
+cíl
+
+práh
+vlastnosti virtuálního papíru
+emulace virtuálního tisku
+rozklad vlnek
+skupina
+
+černá
+modrá
+zelená
+červená
+palec
+tisk
+jako snímek
+podle fotoaparátu
+z část obrázku
+uživatelsky definovaný
