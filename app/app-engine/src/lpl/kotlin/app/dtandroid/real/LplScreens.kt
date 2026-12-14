@@ -231,12 +231,14 @@ fun LutFilesPage(vm: AppViewModel) = Page {
     val view = origin?.let { views[it] }
     val auto by LplLocal.agent.settings.autoSync.collectAsState()
     val download by LplLocal.agent.settings.lutAutoDownload.collectAsState()
+    val askAbove by LplLocal.agent.settings.askAbove.collectAsState()
     val missing = view?.states.orEmpty().filterValues { it == app.dtandroid.sidecars.LutSyncState.ONLY_LPL }.keys
         .filter { app.dtandroid.sidecars.LutPaths.wanted(it) }.sorted().map { it to (view?.entries?.get(it)?.size ?: 0L) }
     app.dtandroid.darkroom.ui.LutFilesScreen(
         app.dtandroid.darkroom.ui.LutFilesUi(files, files.sumOf { it.size }, view?.states.orEmpty(), view?.conflicts.orEmpty(),
             synced = view != null, autoSync = auto, autoDownload = download, missing = missing, error = view?.error, message = message, busy = busy,
-            folder = chosen ?: luts.folder.root.path, folderDefault = chosen == null, folderProblem = folderProblem),
+            folder = chosen ?: luts.folder.root.path, folderDefault = chosen == null, folderProblem = folderProblem,
+            askAbove = askAbove, waiting = view?.waiting.orEmpty()),
         onGet = { p -> busy = true; scope.launch { message = luts.fetch(p); busy = false } },
         onGetAll = { busy = true; scope.launch { message = luts.fetchAll(missing.map { it.first }); busy = false } },
         onAutoDownload = { on -> message = runCatching { LplLocal.agent.settings.setLutAutoDownload(on) }.exceptionOrNull()?.let { "the change could not be saved on this phone" } },
@@ -248,6 +250,8 @@ fun LutFilesPage(vm: AppViewModel) = Page {
         onDefaultFolder = { AppLutFolder.backToDefault() },
         onAllFilesAccess = { AppHost.askAllFiles?.invoke() },
         onBack = { vm.show(Screen.SETTINGS) },
+        onSendWaiting = { busy = true; scope.launch { runCatching { luts.sendWaiting() }; busy = false } },
+        onAskAbove = { n -> message = runCatching { LplLocal.agent.settings.setAskAbove(n) }.exceptionOrNull()?.let { "the change could not be saved on this phone" } },
     )
 }
 
@@ -258,9 +262,15 @@ fun LutFilesPage(vm: AppViewModel) = Page {
 @Composable
 fun lplSharedBanner(vm: AppViewModel): (@Composable () -> Unit)? {
     val sharedViews by LplLocal.agent.shared.views.collectAsState()
+    // owner, 14 Dec 2026: LUT files held back for the user's OK ("ask before sending more than N files"): Review opens LUT files
+    val lutViews by LplLocal.agent.luts.views.collectAsState()
+    val lutWaiting = lutViews.values.firstOrNull { it.active && it.waiting.isNotEmpty() }?.waiting?.size ?: 0
     val b = LplLocal.servers.list().firstNotNullOfOrNull { srv ->
         sharedViews[srv.origin]?.takeIf { it.active }?.let { v -> SharedUi.banner(v)?.let { Triple(srv.origin, it, v.waiting.isNotEmpty()) } }
-    } ?: return null
+    } ?: return if (lutWaiting == 0) null else ({
+        SharedBanner(androidx.compose.ui.res.stringResource(app.dtandroid.darkroom.R.string.lut_wait_banner, lutWaiting),
+            onReview = { vm.show(Screen.LUTS) })
+    })
     val (o, text, waiting) = b
     return {
         // brief P6j: while an update runs, the banner shows its progress (Review opens the sheet with it)

@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -47,6 +49,9 @@ data class LutFilesUi(
     val folder: String = "",
     val folderDefault: Boolean = true,
     val folderProblem: app.dtandroid.darkroom.LutRootProblem? = null,
+    /** owner, 14 Dec 2026: "ask before sending more than N files", and the files a sync held back for the user's OK (path, bytes) */
+    val askAbove: Int = 10,
+    val waiting: List<Pair<String, Long>> = emptyList(),
 )
 
 private fun mb(b: Long) = String.format(Locale.ROOT, "%.1f MB", b / 1e6)
@@ -71,6 +76,9 @@ fun LutFilesScreen(
     onChooseFolder: () -> Unit = {},
     onDefaultFolder: () -> Unit = {},
     onAllFilesAccess: () -> Unit = {},
+    /** owner, 14 Dec 2026: "send them" for the held-back files, and a new "ask before sending more than N files" */
+    onSendWaiting: () -> Unit = {},
+    onAskAbove: (Int) -> Unit = {},
 ) {
     val sp = DtTheme.space
     val c = DtTheme.colors
@@ -102,6 +110,8 @@ fun LutFilesScreen(
                     else stringResource(R.string.lut_dl_off),
                     DtTheme.type.label, c.textMuted, maxLines = 4)
             }
+            if (ui.synced && ui.waiting.isNotEmpty()) WaitingBlock(ui, onSendWaiting)
+            if (ui.synced) AskAboveRow(ui.askAbove, onAskAbove)
             ui.error?.let { DtText(stringResource(R.string.lut_last_sync, it), DtTheme.type.label, c.textBright, maxLines = 3) }
             ui.message?.let { DtText(it, DtTheme.type.label, c.textMuted, maxLines = 3) }
             DtTextButton(stringResource(R.string.lut_add_phone), onAdd, Modifier.fillMaxWidth())
@@ -192,6 +202,47 @@ private fun LutFolderBlock(ui: LutFilesUi, onChoose: () -> Unit, onDefault: () -
             if (p == app.dtandroid.darkroom.LutRootProblem.NEEDS_ACCESS) DtTextButton(stringResource(R.string.lut_folder_access), onAccess, Modifier.fillMaxWidth())
             if (!ui.folderDefault) DtTextButton(stringResource(R.string.lut_folder_use_app), onDefault, Modifier.fillMaxWidth())
             DtTextButton(stringResource(R.string.lut_folder_copy_in), onCopyIn, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/**
+ * Owner, 14 Dec 2026: a sync found more files to send than "ask before sending more than N files" (a big folder just
+ * chosen): none was sent. How many, how big, and "send them"; until then each sync holds them again.
+ */
+@Composable
+private fun WaitingBlock(ui: LutFilesUi, onSend: () -> Unit) {
+    val c = DtTheme.colors
+    Column(Modifier.fillMaxWidth().background(c.panel).padding(DtTheme.space.s2).semantics { contentDescription = "LUT files waiting ${ui.waiting.size}" },
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        DtText(stringResource(R.string.lut_wait_title, ui.waiting.size, mb(ui.waiting.sumOf { it.second })), DtTheme.type.body, c.textStrong, maxLines = 3)
+        DtText(stringResource(R.string.lut_wait_note, ui.askAbove), DtTheme.type.label, c.textMuted, maxLines = 4)
+        DtTextButton(stringResource(R.string.lut_wait_send, ui.waiting.size), onSend, Modifier.fillMaxWidth(), enabled = !ui.busy)
+    }
+}
+
+/** Owner, 14 Dec 2026: "ask before sending more than [N] files" (1 to 999, default 10), typed as a number. */
+@Composable
+private fun AskAboveRow(value: Int, onSet: (Int) -> Unit) {
+    val c = DtTheme.colors
+    val label = stringResource(R.string.lut_ask_above)
+    var text by remember(value) { mutableStateOf(value.toString()) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+        DtText(label, DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 3)
+        androidx.compose.foundation.layout.Box(Modifier.width(DtTheme.sizes.sliderRow * 2).height(DtTheme.sizes.sliderRow).background(c.sliderTrack)
+            .padding(horizontal = DtTheme.space.s3).semantics { contentDescription = label }, contentAlignment = Alignment.CenterStart) {
+            androidx.compose.foundation.text.BasicTextField(
+                value = text,
+                onValueChange = { v ->
+                    text = v.filter { it.isDigit() }.take(3)
+                    text.toIntOrNull()?.takeIf { it >= 1 }?.let(onSet)
+                },
+                singleLine = true,
+                textStyle = DtTheme.type.body.copy(color = c.textBright),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.textBright),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

@@ -27,6 +27,8 @@ class SyncSettings(private val file: File?) {
     private val obj0 = loadObject()
     private val _autoSync = MutableStateFlow(obj0?.get("auto_sync").bool() ?: true)
     private val _lutDownload = MutableStateFlow(obj0?.get("lut_auto_download").bool() ?: false)
+    private val _askAbove = MutableStateFlow(
+        (obj0?.get("ask_above_files") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()?.coerceIn(ASK_MIN, ASK_MAX) ?: ASK_DEFAULT)
 
     /** "sync automatically": true unless the user switched it off. */
     val autoSync: StateFlow<Boolean> = _autoSync.asStateFlow()
@@ -34,15 +36,21 @@ class SyncSettings(private val file: File?) {
     /** P6c: "Download LUT files from LightPhotoLibrary automatically": false unless the user switched it on. */
     val lutAutoDownload: StateFlow<Boolean> = _lutDownload.asStateFlow()
 
+    /**
+     * Owner, 14 Dec 2026: "ask before sending more than N files" to LightPhotoLibrary (default 10). When an automatic
+     * sync would send more LUT files than this (a big folder just chosen), it sends none and waits for the user's OK.
+     */
+    val askAbove: StateFlow<Int> = _askAbove.asStateFlow()
+
     private fun loadObject(): JsonObject? {
         val f = file ?: return null
         return readWhole(f)?.let { runCatching { json.parseToJsonElement(it.decodeToString()) as JsonObject }.getOrNull() }
     }
 
-    private fun store(auto: Boolean, lut: Boolean) {
+    private fun store(auto: Boolean, lut: Boolean, ask: Int = _askAbove.value) {
         file?.let { f ->
             f.parentFile?.mkdirs()
-            atomicWrite(f, buildJsonObject { put("auto_sync", auto); put("lut_auto_download", lut) }.toString().toByteArray())
+            atomicWrite(f, buildJsonObject { put("auto_sync", auto); put("lut_auto_download", lut); put("ask_above_files", ask) }.toString().toByteArray())
         }
     }
 
@@ -60,8 +68,20 @@ class SyncSettings(private val file: File?) {
         _lutDownload.value = on
     }
 
+    /** Set "ask before sending more than N files" ([ASK_MIN]..[ASK_MAX]). Throws [java.io.IOException] when it cannot be stored. */
+    @Synchronized
+    fun setAskAbove(n: Int) {
+        val v = n.coerceIn(ASK_MIN, ASK_MAX)
+        store(_autoSync.value, _lutDownload.value, v)
+        _askAbove.value = v
+    }
+
     companion object {
         fun inMemory() = SyncSettings(null)
+
+        const val ASK_DEFAULT = 10
+        const val ASK_MIN = 1
+        const val ASK_MAX = 999
 
         /** What the list's header and the heartbeat's message say while the switch is off. */
         const val OFF_TEXT = "automatic sync is off"

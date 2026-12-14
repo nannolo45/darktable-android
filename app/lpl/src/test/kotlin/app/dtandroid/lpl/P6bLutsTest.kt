@@ -312,6 +312,55 @@ class P6bLutsTest {
         assertFalse(again.autoSync.value)
     }
 
+    // owner, 14 Dec 2026: "ask before sending more than N files" (default 10)
+    private fun cube(i: Int) = String(cubeA).replace("\"a\"", "\"n$i\"").toByteArray()
+
+    @Test fun moreFilesThanTheLimitWaitForTheUsersOk() = runBlocking {
+        val d = Device(); d.start()
+        assertEquals(10, d.settings.askAbove.value)
+        for (i in 1..11) d.add("big/f$i.cube", cube(i))
+        stub.luts.put("pc-1", "pc/warm.cube", cubeB, sha(cubeB), null)
+        val pc = stub.luts.puts.size
+        d.pass()
+        assertEquals(pc, stub.luts.puts.size)  // nothing of the phone's was sent
+        assertEquals(11, d.view.waiting.size)
+        assertTrue(d.folder.has("pc/warm.cube"))  // downloads go on
+        d.pass()  // "sync now" asks again too
+        assertEquals(11, d.view.waiting.size)
+        assertEquals(pc, stub.luts.puts.size)
+        d.luts.sendWaiting()  // "send them"
+        assertEquals(pc + 11, stub.luts.puts.size)
+        assertTrue(d.view.waiting.isEmpty())
+        assertEquals(LutSyncState.SYNCED, d.view.states["big/f11.cube"])
+    }
+
+    @Test fun upToTheLimitIsSentWithoutAsking() = runBlocking {
+        val d = Device(); d.start()
+        d.settings.setAskAbove(3)
+        for (i in 1..3) d.add("f$i.cube", cube(i))
+        d.pass()
+        assertEquals(3, stub.luts.puts.size)
+        assertTrue(d.view.waiting.isEmpty())
+        for (i in 4..7) d.add("f$i.cube", cube(i))
+        d.pass()
+        assertEquals(3, stub.luts.puts.size)
+        assertEquals(listOf("f4.cube", "f5.cube", "f6.cube", "f7.cube"), d.view.waiting.map { it.first })
+        d.settings.setAskAbove(4)  // a higher limit: sent by the next sync
+        d.pass()
+        assertEquals(7, stub.luts.puts.size)
+    }
+
+    @Test fun theLimitIsKeptInTheSettingsFile() {
+        val f = File(tmp.root, "lpl/settings.json")
+        val s = SyncSettings(f)
+        assertEquals(10, s.askAbove.value)
+        s.setAskAbove(25)
+        s.setLutAutoDownload(true)
+        assertEquals(25, SyncSettings(f).askAbove.value)
+        s.setAskAbove(0)
+        assertEquals(1, SyncSettings(f).askAbove.value)
+    }
+
     @Test fun anOlderServerIsLeftAlone() = runBlocking {
         stub.r19 = false
         val d = Device(); d.start()
