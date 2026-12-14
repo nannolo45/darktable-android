@@ -32,13 +32,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.role
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -360,37 +356,44 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
 
 /**
  * A − or + button of the number entry: a tap is one step; held, it repeats after a moment, and after ten repeats it
- * goes ten steps at a time ([onStep] gets the number of steps).
+ * goes ten steps at a time ([onStep] gets the number of steps); [onEnd] when the finger lifts.
  */
 @Composable
 private fun StepButton(label: String, description: String, modifier: Modifier, onEnd: () -> Unit, onStep: (Int) -> Unit) {
     val c = DtTheme.colors
     val current by rememberUpdatedState(onStep)
     val end by rememberUpdatedState(onEnd)
-    var pressed by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    // the steps taken while held; the tap on release adds none then
+    var repeated by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed) {
+        if (!pressed) {
+            // held, then the finger slid away (no tap on release): the drag still ends
+            if (repeated) { repeated = false; end() }
+            return@LaunchedEffect
+        }
+        repeated = false
+        delay(STEP_REPEAT_AFTER_MS)
+        var n = 0
+        while (true) {
+            repeated = true
+            current(if (n >= STEP_COARSE_AFTER) STEP_COARSE else 1)
+            n++
+            delay(STEP_REPEAT_EVERY_MS)
+        }
+    }
     Box(
         modifier
             .height(DtTheme.sizes.button)
             .clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
             .background(if (pressed) c.selected else c.raised)
-            .semantics { contentDescription = description; role = Role.Button }
-            .pointerInput(Unit) {
-                detectTapGestures(onPress = {
-                    pressed = true
-                    current(1)
-                    val repeat = scope.launch {
-                        delay(STEP_REPEAT_AFTER_MS)
-                        var n = 0
-                        while (true) {
-                            current(if (n >= STEP_COARSE_AFTER) STEP_COARSE else 1)
-                            n++
-                            delay(STEP_REPEAT_EVERY_MS)
-                        }
-                    }
-                    try { tryAwaitRelease() } finally { repeat.cancel(); pressed = false; end() }
-                })
-            },
+            .clickable(interactionSource = source, indication = null, role = Role.Button) {
+                if (!repeated) current(1)
+                repeated = false
+                end()
+            }
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         DtText(label, DtTheme.type.title, if (pressed) c.textBright else c.textStrong)
