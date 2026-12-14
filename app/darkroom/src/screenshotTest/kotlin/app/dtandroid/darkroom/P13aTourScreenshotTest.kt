@@ -3,6 +3,7 @@ package app.dtandroid.darkroom
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,6 +29,7 @@ import app.dtandroid.darkroom.ui.DarkroomScreen
 import app.dtandroid.darkroom.ui.LighttableActions
 import app.dtandroid.darkroom.ui.LighttableScreen
 import app.dtandroid.darkroom.ui.LighttableUi
+import app.dtandroid.darkroom.ui.LocalTutorialMotion
 import app.dtandroid.darkroom.ui.TourHost
 import app.dtandroid.darkroom.ui.TourState
 import app.dtandroid.darkroom.ui.key
@@ -144,11 +146,12 @@ abstract class P13aLighttableTourBase : P8a2LighttableBase() {
                        running: () -> Boolean = { true }, variant: app.dtandroid.ui.theme.Variant = app.dtandroid.ui.theme.Variant.DARK): TourState {
         val state = TourState()
         compose.setContent {
-            DtTheme(DtTokens.load(skin, variant)) {
+            // brief P13b-2: motion off, so each stop's cue shows its result frame (the finger at rest, the arrow)
+            DtTheme(DtTokens.load(skin, variant)) { CompositionLocalProvider(LocalTutorialMotion provides false) {
                 TourHost(state, if (running()) TourView.LIGHTTABLE else null, true, ctx, onEnd = { v, m -> probe.ended = v to m }) {
                     LighttableScreen(ui(), actions) { r, m -> Box(m.background(if (r.version > 0) DtTheme.colors.surround else DtTheme.colors.sliderTrack)) }
                 }
-            }
+            } }
         }
         compose.waitForIdle()
         return state
@@ -421,11 +424,11 @@ abstract class P13aDarkroomTourBase : ScreenshotBase() {
         context = TourContext(l1Layout = l1Skin(skin), groups = p.groupsPlacement, modulesView = p.modulesView, simplified = p.simplified, bar = p.bar, gestures = gestures)
         val state = TourState()
         compose.setContent {
-            DtTheme(DtTokens.load(skin, variant)) {
+            DtTheme(DtTokens.load(skin, variant)) { CompositionLocalProvider(LocalTutorialMotion provides false) {
                 TourHost(state, TourView.DARKROOM, true, context, onEnd = { v, m -> probe.ended = v to m }) {
                     DarkroomScreen(c, onBack = {}, onDone = {}, layout = layout)
                 }
-            }
+            } }
         }
         settle(c)
         return state

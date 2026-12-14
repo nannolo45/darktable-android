@@ -2,6 +2,11 @@
 package app.dtandroid.darkroom.ui
 
 import android.content.res.Resources
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +32,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -37,6 +43,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
@@ -205,11 +212,12 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
     val z = DtTheme.sizes
     val density = LocalDensity.current
     var origin by remember { mutableStateOf(Offset.Zero) }
+    var area by remember { mutableStateOf(Size.Zero) }
     val target = inRoot?.translate(-origin.x, -origin.y)
     // the dimmed screen with the element left clear; it takes every touch, so nothing under the tour is tapped
     Box(
         Modifier.matchParentSize()
-            .onGloballyPositioned { origin = it.positionInRoot() }
+            .onGloballyPositioned { origin = it.positionInRoot(); area = Size(it.size.width.toFloat(), it.size.height.toFloat()) }
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
             .drawBehind {
                 val t = target
@@ -223,12 +231,33 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
             }
             .semantics { contentDescription = "tour of the ${if (state.view == TourView.DARKROOM) "darkroom" else "lighttable"}" },
     )
+    // brief P13b-2: the outline pulses gently so the eye finds it (motion off: it stays)
+    val pulse = if (LocalTutorialMotion.current) rememberInfiniteTransition(label = "tour highlight")
+        .animateFloat(1f, PULSE_LOW, infiniteRepeatable(tween(PULSE_MS), RepeatMode.Reverse), label = "pulse")
+        else rememberUpdatedState(1f)
     if (target != null) Box(
         Modifier.offset { IntOffset(target.left.roundToInt(), target.top.roundToInt()) }
             .size(with(density) { target.width.toDp() }, with(density) { target.height.toDp() })
+            .graphicsLayer { alpha = pulse.value }
             .border(z.selectRim, c.accent, RoundedCornerShape(z.radiusControl))
             .semantics { contentDescription = "tour highlight ${stop.anchor}" },
     )
+    // brief P13b-2: the stop's gesture shown on the real screen over its element (the same context as its sentence),
+    // never ending under the card
+    var cardRect by remember { mutableStateOf<Rect?>(null) }
+    val cue = remember(stop, ctx) { stop.cue(ctx) }
+    if (cue != null && target != null) {
+        val progress = pictureProgress(null, true)
+        val finger = with(density) { z.touch.toPx() }
+        val distance = with(density) { (z.gestureSwipe * CUE_SWIPE).toPx() }
+        val inset = with(density) { z.edgeSwipeInset.toPx() }
+        val bar = with(density) { z.bottomTabs.toPx() }
+        FingerMark(cue, {
+            if (area == Size.Zero) null
+            else clearOfCard(cuePath(cue, target, area, finger, distance, inset, bar), cardRect?.translate(-origin.x, -origin.y), target, area, finger)
+        }, progress, z.touch,
+            description = "tour cue ${cue.kind.name.lowercase()} ${cue.dir.name.lowercase()}")
+    }
     // the card, inside the system bars: below or above the element, else beside it
     var cardOrigin by remember { mutableStateOf(Offset.Zero) }
     val cardTarget = inRoot?.translate(-cardOrigin.x, -cardOrigin.y)
@@ -236,7 +265,7 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
     val gap = with(density) { DtTheme.space.s2.roundToPx() }
     val widest = with(density) { z.drawerWidth.roundToPx() }
     Layout(
-        content = { TourCard(stop, ctx, i + 1, shown.size, state) },
+        content = { Box(Modifier.onGloballyPositioned { cardRect = it.boundsInRoot() }) { TourCard(stop, ctx, i + 1, shown.size, state) } },
         modifier = Modifier.matchParentSize().windowInsetsPadding(WindowInsets.safeDrawing).onGloballyPositioned { cardOrigin = it.positionInRoot() },
     ) { measurables, constraints ->
         val w = constraints.maxWidth
@@ -315,6 +344,11 @@ private fun TourCard(stop: TourStop, ctx: TourContext, number: Int, count: Int, 
         }
     }
 }
+
+/** brief P13b-2: the highlight's pulse (its outline's lowest opacity, one way's time) and how far a cue's swipe goes, in swipes */
+private const val PULSE_LOW = 0.45f
+private const val PULSE_MS = 900
+private const val CUE_SWIPE = 1.5f
 
 /** how far a title and one line of a stop may wrap on a narrow phone before they are cut */
 private const val TITLE_LINES = 2

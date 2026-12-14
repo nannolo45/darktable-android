@@ -38,7 +38,10 @@ fun TourLayer(vm: AppViewModel, screen: Screen, ready: Boolean, content: @Compos
         TourView.DARKROOM -> darkroomTour(vm, prefs)
         null -> TourContext() to false
     }
-    TourHost(vm.tour, view, canStart, tour, onEnd = { v, mark -> store.set(v.part, mark) }, content = content)
+    // brief P13b-2: the cues move unless the system's "remove animations" is on
+    androidx.compose.runtime.CompositionLocalProvider(app.dtandroid.darkroom.ui.LocalTutorialMotion provides app.dtandroid.darkroom.ui.rememberSystemMotion()) {
+        TourHost(vm.tour, view, canStart, tour, onEnd = { v, mark -> store.set(v.part, mark) }, content = content)
+    }
 }
 
 /** The lighttable's tour: what its stops depend on, and whether it may start (no panel, preview or tag page is open). */

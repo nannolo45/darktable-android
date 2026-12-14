@@ -51,11 +51,14 @@ internal fun setupSample(skin: Skin = Skin.DARKTABLE) = SetupUi(
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-port-xhdpi")
 class P8a2FirstRunScreenshotTest {
     @get:Rule val compose = createComposeRule()
+    @get:Rule val tmp = org.junit.rules.TemporaryFolder()
     private val outDir = File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots").apply { mkdirs() }
 
+    /** brief P13b-2: with the pictures' darkroom on the stand-in engine, motion off */
     private fun shot(tokens: DtTokens, name: String, ui: SetupUi, a: SetupActions = SetupActions()) {
-        compose.setContent { DtTheme(tokens) { SetupScreen(ui, a) } }
-        compose.waitForIdle()
+        val dr = TestSetup.controller(tmp.root).first
+        compose.setContent { DtTheme(tokens) { StillSetup(ui, a, dr) } }
+        compose.settleSetup(dr)
         compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)
     }
 
@@ -72,7 +75,8 @@ class P8a2FirstRunScreenshotTest {
     @Test fun themeDarktable() = step(Skin.DARKTABLE, SetupStep.THEME)
     @Test fun layoutDarktable() = step(Skin.DARKTABLE, SetupStep.LAYOUT)
     @Test fun workflowDarktable() = step(Skin.DARKTABLE, SetupStep.WORKFLOW)
-    @Test fun gesturesDarktable() = step(Skin.DARKTABLE, SetupStep.GESTURES)
+    @Test fun holdDarktable() = step(Skin.DARKTABLE, SetupStep.HOLD)
+    @Test fun swipesDarktable() = step(Skin.DARKTABLE, SetupStep.SWIPES)
     @Test fun extrasDarktable() = step(Skin.DARKTABLE, SetupStep.EXTRAS)
     @Test fun readyDarktable() = step(Skin.DARKTABLE, SetupStep.READY)
     @Test fun welcomeModern() = step(Skin.MODERN, SetupStep.WELCOME)
@@ -81,18 +85,28 @@ class P8a2FirstRunScreenshotTest {
     @Test fun themeModern() = step(Skin.MODERN, SetupStep.THEME)
     @Test fun layoutModern() = step(Skin.MODERN, SetupStep.LAYOUT)
     @Test fun workflowModern() = step(Skin.MODERN, SetupStep.WORKFLOW)
-    @Test fun gesturesModern() = step(Skin.MODERN, SetupStep.GESTURES)
+    @Test fun holdModern() = step(Skin.MODERN, SetupStep.HOLD)
+    @Test fun swipesModern() = step(Skin.MODERN, SetupStep.SWIPES)
     @Test fun extrasModern() = step(Skin.MODERN, SetupStep.EXTRAS)
     @Test fun readyModern() = step(Skin.MODERN, SetupStep.READY)
     // step 3 differs by the theme's layout: the panels' module groups (darktable, sumi), the phone darkroom's views (modern, soft)
     @Test fun layoutSumi() = step(Skin.SUMI, SetupStep.LAYOUT)
     @Test fun layoutSoft() = step(Skin.SOFT, SetupStep.LAYOUT)
-    // owner, 13 Dec 2026: the gestures step rewritten to say what it does (seen in sumi on the phone), and the colour space on "extras"
-    @Test fun gesturesSumi() {
-        step(Skin.SUMI, SetupStep.GESTURES)
+    // owner, 13 Dec 2026: the gestures step rewritten to say what it does (seen in sumi on the phone), and the colour space on "extras";
+    // brief P13b-2: in two steps, each choice with its animated picture
+    @Test fun holdSumi() {
+        step(Skin.SUMI, SetupStep.HOLD)
         compose.onNodeWithText("holding a finger on a photo").assertExists()
+        for (lp in LongPressAction.entries) compose.onNodeWithContentDescription("picture long press ${lp.key}", substring = true, useUnmergedTree = true).assertExists()
+    }
+    @Test fun swipesSumi() {
+        step(Skin.SUMI, SetupStep.SWIPES)
+        compose.onNodeWithText("opening a side panel").assertExists()
         compose.onNodeWithText("closing a side panel").performScrollTo().assertExists()
         compose.onNodeWithText("swipes that already work").performScrollTo().assertExists()
+        // one picture per action a gesture does (the defaults: every action of the summary has one)
+        for (line in app.dtandroid.darkroom.ui.gestureSummary(Gestures()).filter { it.gestures.isNotEmpty() })
+            compose.onNodeWithContentDescription("picture gesture ${line.view.key} ${line.action.key}", useUnmergedTree = true).assertExists()
     }
     @Test fun extrasSumi() {
         step(Skin.SUMI, SetupStep.EXTRAS)
@@ -148,7 +162,7 @@ class P8a2FirstRunScreenshotTest {
         val a = setupActionsOn(AppSettings(null), L1Store(), tutorial, SetupActions(onStep = { ui = ui.copy(step = it) }, onFinish = { finished = it }))
         compose.setContent { DtTheme(DtTokens.load()) { SetupScreen(ui, a) } }
         val steps = SetupStep.list()
-        assertEquals(9, steps.size)
+        assertEquals(10, steps.size)
         compose.onNodeWithText("back").assertDoesNotExist() // the first step: system back leaves the app
         for (s in steps.drop(1)) {
             compose.onNodeWithText("next").performClick(); compose.waitForIdle()
@@ -160,15 +174,15 @@ class P8a2FirstRunScreenshotTest {
             compose.onNodeWithText("back").performClick(); compose.waitForIdle()
             assertEquals(s, ui.step)
         }
-        compose.onNodeWithText("step 1 of 8").assertExists()
+        compose.onNodeWithText("step 1 of 9").assertExists()
         assertTrue("nothing written half way", tutorial.state.value.setupDue)
         repeat(steps.size - 1) { compose.onNodeWithText("next").performClick(); compose.waitForIdle() }
         assertEquals(SetupStep.READY, ui.step)
         // a row of the summary goes back to its step
         compose.onNodeWithContentDescription("summary workflow").performScrollTo().performClick(); compose.waitForIdle()
         assertEquals(SetupStep.WORKFLOW, ui.step)
-        compose.onNodeWithText("step 6 of 8").assertExists()
-        repeat(3) { compose.onNodeWithText("next").performClick(); compose.waitForIdle() }
+        compose.onNodeWithText("step 6 of 9").assertExists()
+        repeat(4) { compose.onNodeWithText("next").performClick(); compose.waitForIdle() }
         compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-p13a-setup-walk-ready.png").path)
         compose.onNodeWithText("show me around").performClick(); compose.waitForIdle()
         assertEquals(true, finished)
@@ -214,7 +228,7 @@ class P8a2FirstRunScreenshotTest {
         assertEquals(app.dtandroid.ui.theme.ThemeMode.LIGHT, settings.values.value.theme)
 
         ui = ui.copy(step = SetupStep.LAYOUT); compose.waitForIdle()
-        compose.onNodeWithContentDescription("module groups strip").performClick()
+        compose.onNodeWithContentDescription("module groups strip").performScrollTo().performClick()
         assertEquals(GroupsPlacement.STRIP, l1.prefs.value.groupsPlacement)
         compose.onNodeWithContentDescription("edit with simplified sliders").performScrollTo().performClick()
         assertTrue(l1.prefs.value.simplified)
@@ -224,9 +238,10 @@ class P8a2FirstRunScreenshotTest {
         assertEquals(PixelWorkflow.FILMIC, settings.values.value.workflow)
         assertEquals(PixelWorkflow.FILMIC, told)
 
-        ui = ui.copy(step = SetupStep.GESTURES); compose.waitForIdle()
+        ui = ui.copy(step = SetupStep.HOLD); compose.waitForIdle()
         compose.onNodeWithContentDescription("long press quick").performScrollTo().performClick()
         assertEquals(LongPressAction.QUICK, settings.values.value.longPress)
+        ui = ui.copy(step = SetupStep.SWIPES); compose.waitForIdle()
         compose.onNodeWithContentDescription("panel close same").performScrollTo().performClick()
         assertEquals(PanelClose.SAME, settings.values.value.gestures.close)
 

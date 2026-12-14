@@ -76,3 +76,6 @@ P12d added, from dtgtk/paint.c: `autoLevels.svg` (retouch "auto levels", dtgtk_c
 `waveletScale.svg` (retouch "display wavelet scale", dtgtk_cairo_paint_display_wavelet_scale, its "off" drawing).
 The modules' own "display mask" buttons and quads (tone equalizer, saturation curve, filmic, color zones,
 highlights, demosaic, color balance rgb) use `showMask.svg` (dtgtk_cairo_paint_showmask), as desktop.
+
+Brief P13b-2 added `arrowRight.svg`: the direction of a swipe or drag in the setup's pictures and the tours' cues
+(turned for left, up and down).
