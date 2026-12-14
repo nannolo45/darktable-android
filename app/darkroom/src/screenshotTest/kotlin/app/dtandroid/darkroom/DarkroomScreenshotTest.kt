@@ -25,6 +25,7 @@ import app.dtandroid.ui.theme.Skin
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -388,6 +389,39 @@ class PhoneScreenshots : ScreenshotBase() {
             org.junit.Assert.assertTrue("the field shows the stepped value", it.isNotEmpty())
         }
         capture("phone-11b-exact-entry-steps")
+    }
+
+    /** owner, 14 Dec 2026: held, + repeats; once the finger lifts (or the touch is cancelled) it stops at once */
+    @Test
+    fun exactEntryHoldStopsOnRelease() {
+        val key = InstanceKey("exposure", 0)
+        val e = TestSetup.schema.modules.getValue("exposure").allControls().filterIsInstance<Control.Slider>().first { it.label == "exposure" }
+        val c = show {
+            toggleExpanded(key)
+            setOverlay(Overlay.NumberEntry(key, e.id))
+        }
+        settle(c)
+        fun now() = c.sliderValue(c.state.value, key, e, emptyMap()) ?: e.default
+        fun settled(): Double {
+            var last = Double.NaN
+            val end = System.currentTimeMillis() + 10_000
+            while (System.currentTimeMillis() < end) { settle(c); val v = now(); if (v == last && c.liveValues.value.isEmpty()) break; last = v }
+            return now()
+        }
+        val before = now()
+        for (cancel in listOf(false, true)) {
+            val from = settled()
+            compose.onNodeWithContentDescription("increase").performTouchInput { down(center) }
+            compose.mainClock.advanceTimeBy(1000)
+            compose.onNodeWithContentDescription("increase").performTouchInput { if (cancel) cancel() else up() }
+            val held = settled()
+            assertTrue("held (cancel $cancel): it repeated, $from -> $held", held > app.dtandroid.schema.ValueFormat.stepped(e, from, 2) - 1e-9)
+            // nothing goes on after the finger is gone
+            repeat(5) { compose.mainClock.advanceTimeBy(1000); settle(c) }
+            assertEquals("stopped after the release (cancel $cancel)", held, now(), 1e-9)
+            assertTrue("the drag ended (cancel $cancel)", c.liveValues.value.isEmpty())
+        }
+        assertTrue(now() > before)
     }
 
     /** owner, 13 Dec 2026: a tap on the info line folds it, the last edit line and the filmstrip away; a tap brings them back */
