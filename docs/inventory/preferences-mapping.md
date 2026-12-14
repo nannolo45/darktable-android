@@ -18,7 +18,8 @@ darktableconfig.xml.in nor in the development manual's processing page); chromat
 pixel workflow defaults" (covered, P11e).
 
 Counts after the X8b recheck: **a** 42, **b** 5, **c** 75, **—** 12 (total 134). (X8: a 24, b 19, c 84, — 7.) After THEME-LUT
-(theme and LUT 3D root folder) and LANG (interface language): **a** 45, **—** 9.
+(theme and LUT 3D root folder), LANG (interface language) and ai-tab-parity (the 6.12 AI row split into its 13 options):
+**a** 54, **b** 6, **c** 77, **—** 9 (total 146).
 
 Brief X8b rechecked every row with a stricter rule: a phone control counts as matching (**b**) only if it offers the same
 choices as desktop with the same default; an on/off switch for a list, a merged switch or a fixed behaviour does not.
@@ -224,7 +225,19 @@ row is in docs/experiments/X8b-preferences-recheck-REPORT.md.
 | 6.9 shortcuts tab |  | — | **c** | keyboard, mouse, MIDI and gamepad shortcuts; settings › touch holds the phone's gestures |
 | 6.10 presets tab |  | — | **a** | X8b: settings › editing › styles, presets & LUTs › presets…: every module's presets on one page with desktop's columns (model, maker, lens, ISO, exposure, aperture, focal length, auto), search, import… / export…, edit preset and delete for user presets |
 | 6.11 Lua options |  | — | **c** | no Lua in the phone engine |
-| 6.12 AI tab |  | — | **—** | X8b: not matched: settings › AI (P10b) has enable, mobile data, per-model download and delete; desktop's auto check for updates, check for updates, import from file, repositories and per-model enabled are missing, and its execution providers (CUDA, ROCm, …) do not exist on Android; open question in X8b report |
+| 6.12 AI: enable AI features | `plugins/ai/enabled` | false | **b** | settings › AI › enable AI features (P10b), off by default as desktop |
+| 6.12 AI: automatically check for model updates | `plugins/ai/auto_check_updates` | true | **a** | ai-tab-parity: settings › AI › general; on: every repository is asked once per app start (only on Wi-Fi unless "download over mobile data"), quietly, as desktop's automatic check |
+| 6.12 AI: AI acceleration | `plugins/ai/provider` | auto | **a** | ai-tab-parity: choices auto / CPU, the entries desktop's combo shows on this platform (`dt_ai_providers_bundled`); sent to darktable (`dtb_conf_set`, C88). CUDA, MIGraphX, OpenVINO, CoreML, DirectML do not exist on Android; ONNX Runtime's XNNPACK and NNAPI are not in darktable's provider table (and P10a measured XNNPACK slower than CPU, NNAPI failing) |
+| 6.12 AI: ONNX Runtime library (path, browse, detect) | `plugins/ai/ort_library_path` |  | **c** | shown as "bundled (CPU only)": the app carries its own library; loading another library with GPU support does not apply on Android |
+| 6.12 AI: GPU device for CUDA / MIGraphX / DirectML | `plugins/ai/cuda_device_id`, `migraphx_device_id`, `dml_device_id` | 0 | **c** | those providers do not exist on Android |
+| 6.12 AI: repositories (manage repositories…: list, add, remove) | `plugins/ai/repository`, `plugins/ai/third_party_repositories` | darktable-org/darktable-ai, none | **a** | ai-tab-parity: settings › AI › repositories: the official repository first and not removable, add… (owner/repo; checked against the repository's model list, then desktop's "add this repository?" question), remove |
+| 6.12 AI: check for updates (and its result: update available / update required, update now / later) |  | — | **a** | ai-tab-parity: asks every repository (releases-index.json, versions.json as desktop); the models' status shows "update available" / "update required"; desktop's result dialog is a card with later / update now |
+| 6.12 AI: download / update default |  | — | **a** | ai-tab-parity: every default catalog model not on disk or outdated, one after the other (upscale left out: not built on phones) |
+| 6.12 AI: download / update selected, delete selected |  | — | **a** | each model row has download / update / cancel / delete (phone: one row at a time instead of check boxes) |
+| 6.12 AI: import from file… | | — | **a** | ai-tab-parity: Android's file picker, a .dtmodel installed with darktable's installer; shown with source "imported from file" |
+| 6.12 AI: install from repository… | | — | **a** | ai-tab-parity: the chosen repository's models beyond the catalog (desktop's rule), with version, size, licence, status, install / update; desktop's "replace installed model?" question |
+| 6.12 AI: model list columns: name, source, version, task, status, default, enabled | `plugins/ai/models/active/<task>` | darktable's default model | **a** | ai-tab-parity: each row shows them; "enabled" is desktop's (one model per task, or none), sent to darktable and read by its object mask, raw denoise and denoise (C88); the app's features follow it |
+| 6.12 AI: model details (click for model card) |  | — | **—** | not done: the phone shows name, task, size, licence; desktop's card (scope, author, source, paper, training data, notes) needs a bridge call for config.json |
 | show mask indicator in module headers (not in the dialog in this darktable) | `darkroom/ui/show_mask_indicator` | true | **a** | settings › editing › modules (named by the X8 gap list) |
 | import: initial rating | `ui_last/import_initial_rating` | 1 | **b** | lighttable › import › parameters… › initial rating (P9l); X8b: 0 to 5, default 1, as desktop |
 | import: ignore EXIF rating | `ui_last/ignore_exif_rating` | false | **—** | not done: the phone's library index never reads EXIF ratings (it starts photos at the initial rating), so the switch would only reach the engine and make index and sidecar disagree; open question in the report |

@@ -72,8 +72,9 @@ object AiJobs {
     fun neuralUi(act: List<LibraryImage>): NeuralRestoreUi? {
         val p = AppHost.settings.values.value
         if (!p.aiEnabled) return null
-        val rawModel = AiModels.installed("rawdenoise-nind")
-        val dnModel = AiModels.installed("denoise-nind")
+        // brief ai-tab-parity: desktop's per-model "enabled": the model darktable uses for the task, if any
+        val rawModel = AiModels.taskReady("rawdenoise")
+        val dnModel = AiModels.taskReady("denoise")
         val raws = act.count { RawFormats.isRaw(it.fileName) }
         val mp = act.sumOf { (it.width ?: 0).toLong() * (it.height ?: 0) } / 1e6
         return NeuralRestoreUi(

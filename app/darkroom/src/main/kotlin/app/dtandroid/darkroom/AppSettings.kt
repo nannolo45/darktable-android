@@ -57,6 +57,8 @@ data class AppPrefs(
     val aiEnabled: Boolean = false,
     /** brief P10b: model downloads also over mobile data; off: Wi-Fi (or another unmetered network) only */
     val aiMobileData: Boolean = false,
+    /** brief ai-tab-parity: the rest of desktop's preferences › AI (update checks, repositories, per-task models, provider) */
+    val ai: AiPrefs = AiPrefs(),
     /** brief P9m: the language of the app (and of darktable's own text): the phone's, or one chosen here; default: the phone's */
     val language: AppLanguage = AppLanguage.SYSTEM,
     /** brief P11a: settings › gestures: what each navigation gesture does in the lighttable and the darkroom */
@@ -190,6 +192,7 @@ class AppSettings(private val file: File?) {
             longPress = LongPressAction.fromKey(str("lighttable_long_press")),
             aiEnabled = bool("ai_enabled", false),
             aiMobileData = bool("ai_mobile_data", false),
+            ai = AiPrefs.fromJson(o["ai_prefs"] as? JsonObject),
             pickerValues = bool("picker_values", false),
             pickWithPfm = bool("pick_folders_with_pfm", true),
             desktop = DesktopPrefs.fromJson(o["desktop_prefs"] as? JsonObject).let { d ->
@@ -241,6 +244,7 @@ class AppSettings(private val file: File?) {
                 put("lighttable_long_press", v.longPress.key)
                 put("ai_enabled", v.aiEnabled)
                 put("ai_mobile_data", v.aiMobileData)
+                put("ai_prefs", v.ai.toJson())
                 put("picker_values", v.pickerValues)
                 put("pick_folders_with_pfm", v.pickWithPfm)
                 put("language", v.language.key)

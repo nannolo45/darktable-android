@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- brief ai-tab-parity: settings › AI as desktop's preferences › AI. values/ is English, values-it/ Italian. -->
+<resources>
+    <string name="ait_general">general</string>
+    <string name="ait_auto_check">automatically check for model updates</string>
+    <string name="ait_auto_check_sub">contact the model repositories to look for newer versions of the installed models (at every start of the app). When off, updates are only looked for when you press \"check for updates\".</string>
+    <string name="ait_mobile_data_sub">Off: downloads, update checks and repository lists only over Wi-Fi or another unmetered network.</string>
+    <string name="ait_provider">AI acceleration</string>
+    <string name="ait_provider_auto">auto</string>
+    <string name="ait_provider_cpu">CPU</string>
+    <string name="ait_provider_note">On a phone darktable runs its models on the processor, so auto and CPU work the same. Desktop\'s CUDA, MIGraphX, OpenVINO, CoreML and DirectML do not exist on Android. The engine\'s ONNX Runtime also has XNNPACK and NNAPI, but darktable\'s list of providers does not include them (P10a: XNNPACK was slower than CPU on every model, NNAPI failed on every model).</string>
+    <string name="ait_ort">ONNX Runtime library</string>
+    <string name="ait_ort_value">bundled (CPU only)</string>
+    <string name="ait_ort_note">Not applicable on a phone: desktop can load another ONNX Runtime library with GPU support and choose the GPU; the app carries its own library and Android has none of those GPU libraries.</string>
+    <string name="ait_status_downloaded">downloaded</string>
+    <string name="ait_status_update_available">update available</string>
+    <string name="ait_status_update_required">update required</string>
+    <string name="ait_status_not_downloaded">not downloaded</string>
+    <string name="ait_version">version %1$s</string>
+    <string name="ait_source">source: %1$s</string>
+    <string name="ait_default">default model for its task</string>
+    <string name="ait_enabled">enabled</string>
+    <string name="ait_update">update</string>
+    <string name="ait_download_default">download / update default</string>
+    <string name="ait_download_default_sub">download or update all default models</string>
+    <string name="ait_check">check for updates</string>
+    <string name="ait_check_sub">look for newer versions of the installed models</string>
+    <string name="ait_checking">checking…</string>
+    <string name="ait_import">import from file…</string>
+    <string name="ait_import_sub">install a model from a local .dtmodel file</string>
+    <string name="ait_from_repo">install from repository…</string>
+    <string name="ait_from_repo_sub">browse every model the configured repository offers for this version of darktable</string>
+    <string name="ait_later">later</string>
+    <string name="ait_cancel">cancel</string>
+    <string name="ait_repo_section">install models from repository</string>
+    <string name="ait_repository">repository</string>
+    <string name="ait_retrieving">retrieving the list of models…</string>
+    <string name="ait_nothing">nothing to install from here</string>
+    <string name="ait_install">install</string>
+    <string name="ait_close">close</string>
+    <string name="ait_repos">repositories</string>
+    <string name="ait_repos_note">Add or remove the repositories models can be installed from. Additional repositories are not maintained or reviewed by the darktable project; a model installed from one replaces any installed model of the same name.</string>
+    <string name="ait_official">the official repository</string>
+    <string name="ait_add_repo">add…</string>
+    <string name="ait_add_repo_title">repository (owner/repo)</string>
+    <string name="ait_remove">remove</string>
+</resources>

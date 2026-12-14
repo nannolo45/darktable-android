@@ -167,10 +167,56 @@ int dtb_ai_info(char **json)
     json_builder_add_boolean_value(b, m->is_default);
     json_builder_set_member_name(b, "installed");
     json_builder_add_boolean_value(b, m->status == DT_AI_MODEL_DOWNLOADED || m->status == DT_AI_MODEL_UPDATE_AVAILABLE);
+    // brief ai-tab-parity: what desktop's model list shows (gui/preferences_ai.c _refresh_model_list)
+    const gboolean on_disk = m->status == DT_AI_MODEL_DOWNLOADED || m->status == DT_AI_MODEL_UPDATE_AVAILABLE
+                             || m->status == DT_AI_MODEL_UPDATE_REQUIRED;
+    json_builder_set_member_name(b, "name");
+    json_builder_add_string_value(b, m->name ? m->name : (m->id ? m->id : ""));
+    json_builder_set_member_name(b, "version");
+    if(on_disk) json_builder_add_string_value(b, m->version && m->version[0] ? m->version : "0.0");
+    else json_builder_add_null_value(b);
+    json_builder_set_member_name(b, "min_version");
+    if(m->min_version) json_builder_add_string_value(b, m->min_version); else json_builder_add_null_value(b);
+    json_builder_set_member_name(b, "status");
+    json_builder_add_string_value(b, m->status == DT_AI_MODEL_UPDATE_REQUIRED ? "update_required"
+                                     : m->status == DT_AI_MODEL_UPDATE_AVAILABLE ? "update_available"
+                                     : on_disk ? "downloaded" : "not_downloaded");
+    json_builder_set_member_name(b, "from_catalog");
+    json_builder_add_boolean_value(b, m->from_catalog);
+    json_builder_set_member_name(b, "origin");
+    if(m->from_file) json_builder_add_string_value(b, "file");
+    else if(m->repository) json_builder_add_string_value(b, m->repository);
+    else json_builder_add_null_value(b);
+    json_builder_set_member_name(b, "active");
+    gboolean active = FALSE;
+    if(m->task && m->task[0])
+    {
+      char *a = dt_ai_models_get_active_for_task(m->task);
+      active = a && m->id && !strcmp(a, m->id);
+      g_free(a);
+    }
+    json_builder_add_boolean_value(b, active);
     json_builder_end_object(b);
     dt_ai_model_free(m);
   }
   json_builder_end_array(b);
+  // brief ai-tab-parity: desktop's per-model "enabled" is one model per task (plugins/ai/models/active/<task>)
+  json_builder_set_member_name(b, "active");
+  json_builder_begin_object(b);
+  static const char *const tasks[] = { "mask", "denoise", "rawdenoise", "upscale" };
+  for(size_t t = 0; t < G_N_ELEMENTS(tasks); t++)
+  {
+    char *a = dt_ai_models_get_active_for_task(tasks[t]);
+    json_builder_set_member_name(b, tasks[t]);
+    json_builder_add_string_value(b, a ? a : "");
+    g_free(a);
+  }
+  json_builder_end_object(b);
+  json_builder_set_member_name(b, "repository");
+  const char *official = dt_ai_models_official_repository();
+  if(official) json_builder_add_string_value(b, official); else json_builder_add_null_value(b);
+  json_builder_set_member_name(b, "provider");
+  json_builder_add_string_value(b, dt_conf_get_string_const("plugins/ai/provider"));
   json_builder_end_object(b);
   *json = dtb__json_finish(b);
   return DTB_OK;
