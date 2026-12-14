@@ -1857,8 +1857,8 @@ class DarkroomController(
     // As desktop's color_picker_proxy.c: a picker belongs to a control (the schema marks them, the override files say
     // what each does, [PickerSpec]); one is armed at a time, for the module whose panel is open. Arming switches the
     // module on and picks at once, with the picker's last selection or desktop's first one (a point in the middle,
-    // or the area 2 %..98 %), as desktop does; a tap places a point, a drag draws an area, a drag on the selection
-    // moves or resizes it; each lifted finger picks again. The selection is kept in original-image coordinates
+    // or the area 2 %..98 %), as desktop does; a tap places a point, a drag draws an area (inside the current one too, as
+    // desktop), a drag on the area's sides or corners resizes it, on the point moves it; each lifted finger picks again. The selection is kept in original-image coordinates
     // (coords_transform), so a change of the edit's geometry keeps it on the same part of the picture.
 
     /** Each picker's last selection in original-image coordinates (corners of an area, or the point), by control. */

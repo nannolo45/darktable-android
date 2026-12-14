@@ -204,7 +204,7 @@ class P3cPickerTest {
 
     // ------------------------------------------------------------------ gestures
 
-    @Test fun aTapPlacesAPointADragDrawsAnAreaAndTheAreaMovesAndResizes() = runBlocking {
+    @Test fun aTapPlacesAPointADragDrawsAnAreaInsideTheAreaTooAndTheAreaResizes() = runBlocking {
         val (c, e) = controller()
         arm(c, curve, 6) // "show color": point and area, values only
         assertEquals(PickSelection.DEFAULT_POINT, c.state.value.picker!!.selection)
@@ -222,13 +222,15 @@ class P3cPickerTest {
         waitFor("area picked") { e.picks.lastOrNull()?.second?.area != null }
         close(c.state.value.picker!!.selection!!.area, listOf(0.1, 0.1, 0.4, 0.5), 1e-6)
         assertEquals(3, run { waitFor("readout of an area") { c.state.value.picker!!.readout.size == 3 }; c.state.value.picker!!.readout.size })
-        // a finger inside the area moves it
+        // a drag that starts inside the area draws a new one (as desktop darktable)
         val grab = c.pickerHit(0.25f, 0.3f, 0.02f, 0.02f)
-        assertEquals(PickerTool.GRAB_MOVE, grab)
-        c.pickerDragStart(grab, 0.25f, 0.3f)
-        c.pickerDragMove(0.35f, 0.35f)
+        assertEquals(PickerTool.GRAB_NONE, grab)
+        c.pickerDragStart(grab, 0.2f, 0.15f)
+        c.pickerDragMove(0.3f, 0.3f)
+        c.pickerDragMove(0.5f, 0.55f)
         c.pickerDragEnd()
         close(c.state.value.picker!!.selection!!.area, listOf(0.2, 0.15, 0.5, 0.55), 1e-6)
+        waitFor("picked the new area") { e.picks.lastOrNull()?.second?.area?.let { it[2] in 0.4999..0.5001 } == true }
         // its bottom right corner resizes it
         val corner = c.pickerHit(0.5f, 0.55f, 0.02f, 0.02f)
         assertEquals(PickerTool.GRAB_RIGHT or PickerTool.GRAB_BOTTOM, corner)
