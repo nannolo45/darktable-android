@@ -14,3 +14,4 @@ sharpening, noise reduction). Light, colour mixer, colour grading and effects re
 Brief X9 added `play.svg` and `pause.svg` (slideshow start / stop), `stepForward.svg` and `stepBack.svg` (slideshow steps),
 `mapPin.svg` (the map view, a place) and `print.svg` (a printer: the print view).
 The simplified film group (13 Dec 2026, shown while spektrafilm is on) added `groupFilm.svg` (a film frame in the group circle).
+Simplified masks list (14 Dec 2026) added `dragHandle.svg` (three lines: drag the row to reorder).

@@ -2,6 +2,10 @@
 package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -142,7 +146,9 @@ private fun SimpleMaskRow(controller: DarkroomController, s: DarkroomState, inp:
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DtTab(AppText.t("whole photo"), inp.scope == null, { controller.selectSimpleScope(null) })
-            for (n in names) DtTab(n, inp.scope == n, { controller.selectSimpleScope(n) })
+            // owner, 14 Dec 2026: each mask framed by a thin border, so the masks are told apart at a glance
+            for (n in names) DtTab(n, inp.scope == n, { controller.selectSimpleScope(n) },
+                Modifier.padding(horizontal = DtTheme.space.s1 / 2).border(DtTheme.sizes.border, DtTheme.colors.border, RoundedCornerShape(DtTheme.sizes.radiusControl)))
             DtTab("+ " + AppText.t("mask"), s.simpleNewMask, { controller.toggleSimpleNewMask() }, enabled = !s.readOnly)
         }
         if (s.simpleNewMask) NewSimpleMaskKinds(controller, Modifier.padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1))
@@ -172,7 +178,8 @@ internal fun NewSimpleMaskKinds(controller: DarkroomController, modifier: Modifi
 /**
  * Owner, 13 Dec 2026: the masks tab in simplified mode: every simplified mask of the photo, each pinned as a chip above
  * the sliders or not, with its shapes (darktable's mask editor on the instance that holds them), rename and delete;
- * the kinds of a new mask above.
+ * the kinds of a new mask above. Owner, 14 Dec 2026: one compact row per mask that opens on a tap, and a grip to drag
+ * the masks into the order the list and the chips show.
  */
 @Composable
 internal fun SimpleMasksList(controller: DarkroomController, s: DarkroomState) {
@@ -187,18 +194,37 @@ internal fun SimpleMasksList(controller: DarkroomController, s: DarkroomState) {
         return
     }
     DtText(AppText.t("pinned masks show as chips above the sliders"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 2)
+    var open by remember { mutableStateOf<String?>(null) }
+    val drag = rememberRowDrag()
     for (n in names) {
         val pinned = controller.simpleMaskPinned(s, n)
-        Column(Modifier.fillMaxWidth().padding(vertical = sp.s1)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f).height(DtTheme.sizes.touch)
-                    .clickable(role = Role.Button) { controller.selectSimpleScope(n); controller.setView(app.dtandroid.darkroom.BottomView.MODULES) }
-                    .semantics { contentDescription = "work in mask $n" }, contentAlignment = Alignment.CenterStart) {
-                    DtText(n, DtTheme.type.body, if (n == s.simpleScope) c.textBright else c.textStrong, maxLines = 1)
-                }
-                DtTextButton(AppText.t(if (pinned) "pinned" else "pin"), { controller.toggleSimpleMaskPin(n) }, compact = true, selected = pinned)
+        val expanded = open == n
+        Column(
+            Modifier.fillMaxWidth().dragged(drag, n)
+                .background(if (drag.held == n || expanded) c.header else c.panel)
+                .border(DtTheme.sizes.border, c.border)
+        ) {
+            Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch), verticalAlignment = Alignment.CenterVertically) {
+                // the grip: drag up or down to move the mask
+                DragGrip(drag, n, names, "drag to reorder $n", onStart = { open = null }) { to -> controller.moveSimpleMask(n, to) }
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button) { open = if (expanded) null else n }
+                        .semantics { contentDescription = "mask $n" + if (expanded) ", open" else "" },
+                    contentAlignment = Alignment.CenterStart,
+                ) { DtText(n, DtTheme.type.body, if (n == s.simpleScope) c.textBright else c.textStrong, maxLines = 1) }
+                Box(
+                    Modifier.fillMaxHeight().clickable(role = Role.Switch) { controller.toggleSimpleMaskPin(n) }
+                        .semantics { contentDescription = if (pinned) "pinned as a chip" else "not pinned" }
+                        .padding(horizontal = sp.s2),
+                    contentAlignment = Alignment.Center,
+                ) { DtText(AppText.t(if (pinned) "pinned" else "pin"), DtTheme.type.small, if (pinned) c.accentTab else c.textMuted) }
+                DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon, Modifier.padding(end = sp.s2))
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
+            if (expanded) Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = sp.s2, end = sp.s2, bottom = sp.s2),
+                horizontalArrangement = Arrangement.spacedBy(sp.s1),
+            ) {
+                DtTextButton(AppText.t("use"), { controller.selectSimpleScope(n); controller.setView(app.dtandroid.darkroom.BottomView.MODULES) }, compact = true)
                 DtTextButton(AppText.t("edit mask"), { controller.launch { simpleEditMask(n) } }, compact = true)
                 DtTextButton(AppText.t("rename"), { controller.setOverlay(Overlay.SimpleMaskName(n)) }, compact = true, enabled = !ro)
                 DtTextButton(AppText.t("delete"), { controller.launch { simpleDeleteMask(n) } }, compact = true, enabled = !ro, destructive = true)
@@ -266,7 +292,8 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
         onDrag = { controller.simpleDrag(sl, it) },
         onDragEnd = { controller.simpleEndDrag(sl) },
         onReset = { controller.launch { simpleReset(sl) } },
-        onExact = {},
+        // owner, 14 Dec 2026: a long press types the value, as on the modules' sliders
+        onExact = { if (v.state != SimpleState.LOCKED) controller.setOverlay(Overlay.SimpleNumberEntry(sl.id)) },
     )
     val note = v.note
     if (v.state != SimpleState.EXACT && note != null) {
@@ -284,7 +311,7 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
 }
 
 /** The simplified slider as a darktable slider description, so it is drawn and formatted as every other slider. */
-private fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.Slider = Control.Slider(
+internal fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.Slider = Control.Slider(
     id = sl.id, label = sl.label, tooltip = null, hiddenByDefault = false, binding = Binding.None,
     softMin = sl.softMin, softMax = sl.softMax, hardMin = sl.softMin, hardMax = sl.softMax, default = neutral,
     step = if (sl.digits == 0) 1.0 else Math.pow(10.0, -sl.digits.toDouble()), digits = sl.digits, factor = 1.0, offset = 0.0,

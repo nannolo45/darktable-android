@@ -383,6 +383,21 @@ class SimpleSlidersTest {
         assertEquals(null, c.simpleInput(c.state.value).scope)
     }
 
+    @Test fun masksAreDraggedIntoAnOrderTheChipsFollow() = runBlocking<Unit> {
+        val c = controller()
+        c.simpleNewMask(app.dtandroid.darkroom.ShapeType.CIRCLE); c.masks.cancelDraw()
+        c.simpleNewMask(app.dtandroid.darkroom.ShapeType.CIRCLE); c.masks.cancelDraw()
+        val before = c.simpleMasks(c.state.value)
+        assertEquals(setOf("mask 1", "mask 2"), before.toSet())
+        c.moveSimpleMask(before[1], 0)
+        val after = c.simpleMasks(c.state.value)
+        assertEquals(listOf(before[1], before[0]), after)
+        assertEquals(after, c.simpleMaskChips(c.state.value))
+        // a renamed mask keeps its place
+        assertEquals(null, c.simpleRenameMask(after[0], "sky"))
+        assertEquals(listOf("sky", after[1]), c.simpleMasks(c.state.value))
+    }
+
     private fun named(c: DarkroomController, op: String, name: String) =
         c.state.value.modules.filter { it.op == op && it.instanceName == name }
 

@@ -2817,9 +2817,43 @@ class DarkroomController(
     // ------------------------------------------------------------------ simplified masks (owner, 13 Dec 2026; mockup M2)
 
     /** The masks of the edit, as the chips above the sliders show them. */
-    fun simpleMasks(s: DarkroomState): List<String> = SimpleMasks.names(s.modules, s.maskModes)
+    fun simpleMasks(s: DarkroomState): List<String> {
+        val names = SimpleMasks.names(s.modules, s.maskModes)
+        // owner, 14 Dec 2026: in the order the masks tab gave them; masks not placed yet after them, in pipe order
+        val order = photoKey(s)?.let { l1.prefs.value.simpleMaskOrder[it] }.orEmpty().filter { it in names }
+        return order + names.filter { it !in order }
+    }
+
+    /** Owner, 14 Dec 2026: the modules with a mask in the masks tab, in the order dragged there for the photo. */
+    fun moduleMaskOrder(s: DarkroomState, listed: List<app.dtandroid.engine.api.ModuleInstance>): List<app.dtandroid.engine.api.ModuleInstance> {
+        val ids = photoKey(s)?.let { l1.prefs.value.simpleMaskOrder[MODULE_MASKS + it] }.orEmpty()
+        val byId = listed.associateBy { "${it.op}/${it.priority}" }
+        val first = ids.mapNotNull { byId[it] }
+        return first + listed.filter { it !in first }
+    }
+
+    fun moveModuleMask(s: DarkroomState, listed: List<app.dtandroid.engine.api.ModuleInstance>, key: InstanceKey, to: Int) {
+        val photo = photoKey(s) ?: return
+        val now = moduleMaskOrder(s, listed).map { "${it.op}/${it.priority}" }.toMutableList()
+        val id = "${key.op}/${key.priority}"
+        if (!now.remove(id)) return
+        now.add(to.coerceIn(0, now.size), id)
+        l1.update { it.copy(simpleMaskOrder = it.simpleMaskOrder + ((MODULE_MASKS + photo) to now)) }
+    }
+
+    /** Mask [name] dragged to place [to] of the list (owner, 14 Dec 2026: "easily organizable"). */
+    fun moveSimpleMask(name: String, to: Int) {
+        val key = photoKey() ?: return
+        val now = simpleMasks(_state.value).toMutableList()
+        if (!now.remove(name)) return
+        now.add(to.coerceIn(0, now.size), name)
+        l1.update { it.copy(simpleMaskOrder = it.simpleMaskOrder + (key to now)) }
+    }
 
     private fun photoKey(s: DarkroomState = _state.value): String? = s.current?.xmpPath
+
+    /** The order of modules mode's masks is kept beside simplified mode's, under the photo's key with this mark. */
+    private val MODULE_MASKS = "modules:"
 
     /** Whether mask [name] shows as a chip (the masks tab pins and unpins). */
     fun simpleMaskPinned(s: DarkroomState, name: String): Boolean =
@@ -2853,7 +2887,9 @@ class DarkroomController(
         val key = photoKey()
         if (key != null) l1.update { p ->
             val un = p.simpleMasksUnpinned[key].orEmpty()
-            if (old in un) p.copy(simpleMasksUnpinned = p.simpleMasksUnpinned + (key to (un - old + name))) else p
+            val order = p.simpleMaskOrder[key].orEmpty()
+            p.copy(simpleMasksUnpinned = if (old in un) p.simpleMasksUnpinned + (key to (un - old + name)) else p.simpleMasksUnpinned,
+                simpleMaskOrder = if (old in order) p.simpleMaskOrder + (key to order.map { if (it == old) name else it }) else p.simpleMaskOrder)
         }
         _state.update { if (it.simpleScope == old) it.copy(simpleScope = name, overlay = null) else it.copy(overlay = null) }
         return null

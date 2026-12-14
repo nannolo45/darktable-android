@@ -302,6 +302,38 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
                 }
             }
         }
+        is Overlay.SimpleNumberEntry -> {
+            // owner, 14 Dec 2026: a simplified slider typed in, with − and + as the modules' sliders have them
+            val sl = app.dtandroid.darkroom.simple.SimpleSliders.all.getOrNull(o.sliderId) ?: return
+            val inp = controller.simpleInput(s)
+            val c = controlOf(sl, sl.neutralIn(inp))
+            val cur = sl.read(inp).value
+            val lo = ValueFormat.numberText(c, c.hardMin)
+            val hi = ValueFormat.numberText(c, c.hardMax)
+            var raw by remember(o) { mutableStateOf(cur) }
+            TextEntrySheet(
+                title = "${AppText.t(sl.label)}${c.format}",
+                hint = stringResource(R.string.sh_hint_range, lo, hi, c.format),
+                initial = ValueFormat.numberText(c, cur),
+                number = true,
+                onClose = close,
+                step = { text, by ->
+                    val base = if (text.trim() == ValueFormat.numberText(c, raw)) raw else ValueFormat.parse(c, text) ?: raw
+                    val v = ValueFormat.stepped(c, base, by)
+                    raw = v
+                    if (!s.readOnly) controller.simpleDrag(sl, v)
+                    ValueFormat.numberText(c, v)
+                },
+                stepEnd = { if (!s.readOnly) controller.simpleEndDrag(sl) },
+            ) { text ->
+                val v = ValueFormat.parse(c, text)
+                if (v == null) AppText.get(R.string.sh_enter_number, lo, hi) else {
+                    controller.setOverlay(null)
+                    if (!s.readOnly) controller.launch { simpleSet(sl, v) }
+                    null
+                }
+            }
+        }
         // brief X6: the view sheet and the global colour picker (ViewAidsSheets.kt)
         Overlay.ViewAids -> ViewAidsSheet(controller, close, maxW)
         Overlay.ColorPicker -> ColorPickerSheet(controller, close, maxW)
