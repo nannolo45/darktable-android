@@ -34,6 +34,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -373,20 +380,36 @@ private fun StepButton(label: String, description: String, modifier: Modifier, o
     val pressed by source.collectIsPressedAsState()
     // the steps taken while held; the tap on release adds none then
     var repeated by remember { mutableStateOf(false) }
-    LaunchedEffect(pressed) {
-        if (!pressed) {
-            // held, then the finger slid away (no tap on release): the drag still ends
-            if (repeated) { repeated = false; end() }
-            return@LaunchedEffect
-        }
-        repeated = false
-        delay(STEP_REPEAT_AFTER_MS)
-        var n = 0
-        while (true) {
-            repeated = true
-            current(if (n >= STEP_COARSE_AFTER) STEP_COARSE else 1)
-            n++
-            delay(STEP_REPEAT_EVERY_MS)
+    val scope = rememberCoroutineScope()
+    // owner, 14 Dec 2026: the repeat got stuck at times (it ran on the button's pressed state, which can miss its
+    // release); it now belongs to the gesture itself: watched on the initial pass (the tap still goes to clickable), it
+    // stops in `finally` when the last finger lifts, the touch is cancelled or the button leaves the screen
+    val hold = Modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            repeated = false
+            val repeat = scope.launch {
+                delay(STEP_REPEAT_AFTER_MS)
+                var n = 0
+                while (isActive) {
+                    repeated = true
+                    current(if (n >= STEP_COARSE_AFTER) STEP_COARSE else 1)
+                    n++
+                    delay(STEP_REPEAT_EVERY_MS)
+                }
+            }
+            try {
+                do {
+                    val ev = awaitPointerEvent(PointerEventPass.Initial)
+                } while (ev.changes.any { it.pressed })
+            } finally {
+                repeat.cancel()
+                // held and then cancelled (no tap on release): the drag still ends; after a tap the click has ended it
+                if (repeated) scope.launch {
+                    delay(STEP_END_CHECK_MS)
+                    if (repeated) { repeated = false; end() }
+                }
+            }
         }
     }
     Box(
@@ -394,6 +417,7 @@ private fun StepButton(label: String, description: String, modifier: Modifier, o
             .height(DtTheme.sizes.button)
             .clip(RoundedCornerShape(DtTheme.sizes.radiusControl))
             .background(if (pressed) c.selected else c.raised)
+            .then(hold)
             .clickable(interactionSource = source, indication = null, role = Role.Button) {
                 if (!repeated) current(1)
                 repeated = false
@@ -410,6 +434,8 @@ private const val STEP_REPEAT_AFTER_MS = 400L
 private const val STEP_REPEAT_EVERY_MS = 80L
 private const val STEP_COARSE_AFTER = 10
 private const val STEP_COARSE = 10
+/** after a held press ends without a tap (cancelled): when the drag is ended, once a tap would have been seen */
+private const val STEP_END_CHECK_MS = 100L
 
 /** A sheet with one text field; [onSet] returns an error text or null when done; [extra]: more choices above "set". */
 @Composable
