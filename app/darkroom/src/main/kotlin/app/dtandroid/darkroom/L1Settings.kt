@@ -157,6 +157,8 @@ data class L1Prefs(
      * masks tab unpins it. Kept here, not in the XMP: it only chooses what the panel shows.
      */
     val simpleMasksUnpinned: Map<String, List<String>> = emptyMap(),
+    /** owner, 14 Dec 2026: the order of a photo's masks in the masks tab (and the simplified chips), by its XMP path */
+    val simpleMaskOrder: Map<String, List<String>> = emptyMap(),
     /**
      * owner, 13 Dec 2026: the phone darkroom's info line, last edit line and filmstrip under the photo folded away (one
      * tap on the info line folds them, one on the slim bar left brings them back)

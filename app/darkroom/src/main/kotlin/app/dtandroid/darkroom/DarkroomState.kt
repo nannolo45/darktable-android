@@ -82,6 +82,8 @@ sealed interface Overlay {
     data class Rename(val key: InstanceKey) : Overlay
     /** owner, 13 Dec 2026: rename a simplified mask (all its instances) */
     data class SimpleMaskName(val name: String) : Overlay
+    /** owner, 14 Dec 2026: a simplified slider's typed value (long press), by its id */
+    data class SimpleNumberEntry(val sliderId: Int) : Overlay
     /** the layouts menu next to the group tabs: choose a layout, "manage module layouts…" */
     data object Layouts : Overlay
     /** the app's own photo menu ("more" in the top bar): export, save XMP, timings (brief P2b) */

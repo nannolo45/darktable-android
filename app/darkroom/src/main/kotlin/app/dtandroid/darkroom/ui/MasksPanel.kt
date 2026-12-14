@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -199,34 +200,50 @@ private fun MasksList(controller: DarkroomController, s: DarkroomState, ms: Mask
         .semantics { contentDescription = "new mask" }, enabled = !ro)
     val listed = s.modules.filter { it.supportsBlending && listedMask(s.maskModes[it.key]) }
     if (listed.isEmpty()) { Note(AppText.t("no masks in this edit yet")); return }
+    // owner, 14 Dec 2026: one compact row per mask, framed, that opens on a tap (its shapes and "edit mask"), and a
+    // grip to drag the masks into the order the list keeps for the photo
     var open by remember { mutableStateOf(emptySet<InstanceKey>()) }
-    for (m in listed) {
+    val drag = rememberRowDrag()
+    val ordered = controller.moduleMaskOrder(s, listed)
+    val ids = ordered.map { "${it.op}/${it.priority}" }
+    for (m in ordered) {
+        val id = "${m.op}/${m.priority}"
         val shapes = ms.forms.filter { !it.isGroup && m.key in it.users }
         val unfolded = m.key in open
         val shown = s.showMask == m.key
-        Row(
-            Modifier.fillMaxWidth().height(DtTheme.sizes.touchLarge).clickable(role = Role.Button) { controller.launch { masks.select(m.key) } }
-                .semantics { contentDescription = "mask of ${fullName(m)}" },
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s1),
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = sp.hair).dragged(drag, id)
+                .background(if (drag.held == id || unfolded) c.header else c.panel)
+                .border(DtTheme.sizes.border, c.border)
         ) {
-            DtIconButton(DtIcon.ChevronDown, if (unfolded) "fold shapes of ${fullName(m)}" else "unfold shapes of ${fullName(m)}", c.textMuted,
-                { open = if (unfolded) open - m.key else open + m.key }, if (unfolded) Modifier else Modifier.rotate(-90f), enabled = shapes.isNotEmpty())
-            Column(Modifier.weight(1f)) {
-                DtText(fullName(m), DtTheme.type.label, c.textStrong)
-                DtText((MaskMode.of(s.maskModes[m.key] ?: "")?.label ?: "") + " · " + AppText.pluralOr(R.plurals.msk_n_shapes, shapes.size, "%d shape", "%d shapes"),
-                    DtTheme.type.small, c.textMuted)
+            Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch), verticalAlignment = Alignment.CenterVertically) {
+                DragGrip(drag, id, ids, "drag to reorder the mask of ${fullName(m)}", onStart = { open = emptySet() }) { to ->
+                    controller.moveModuleMask(s, listed, m.key, to)
+                }
+                Row(
+                    Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button) { open = if (unfolded) open - m.key else open + m.key }
+                        .semantics { contentDescription = "mask of ${fullName(m)}" + if (unfolded) ", open" else "" },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    DtText(fullName(m), DtTheme.type.label, c.textStrong, Modifier.weight(1f, fill = false), maxLines = 1)
+                    DtText(" · " + (MaskMode.of(s.maskModes[m.key] ?: "")?.label ?: "") + " · " +
+                        AppText.pluralOr(R.plurals.msk_n_shapes, shapes.size, "%d shape", "%d shapes"), DtTheme.type.small, c.textMuted, maxLines = 1)
+                }
+                DtIconButton(DtIcon.Eye, "display mask of ${fullName(m)}", if (shown) c.accent else c.textMuted, {
+                    if (shown) controller.setShowMask(null)
+                    else if (m.enabled && Masks.displayable(s.maskModes[m.key])) controller.setShowMask(m.key)
+                }, Modifier.semantics { stateDescription = if (shown) "mask shown" else "mask hidden" }, enabled = m.enabled, keepTint = true)
             }
-            DtIconButton(DtIcon.Eye, "display mask of ${fullName(m)}", if (shown) c.accent else c.textMuted, {
-                if (shown) controller.setShowMask(null)
-                else if (m.enabled && Masks.displayable(s.maskModes[m.key])) controller.setShowMask(m.key)
-            }, Modifier.semantics { stateDescription = if (shown) "mask shown" else "mask hidden" }, enabled = m.enabled, keepTint = true)
+            if (unfolded) {
+                for (f in shapes) Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).padding(start = DtTheme.sizes.touch),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
+                    DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon)
+                    DtText(Masks.shapeLabel(f), DtTheme.type.small, c.text)
+                }
+                DtTextButton(AppText.t("edit mask"), { controller.launch { masks.select(m.key) } },
+                    Modifier.padding(start = DtTheme.sizes.touch, bottom = sp.s2), compact = true)
+            }
         }
-        if (unfolded) for (f in shapes) Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).padding(start = DtTheme.sizes.touch),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
-            DtIconImage(shapeIcon(f.type), null, c.text, DtTheme.sizes.icon)
-            DtText(Masks.shapeLabel(f), DtTheme.type.small, c.text)
-        }
-        Divider()
     }
 }
 

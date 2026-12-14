@@ -2,16 +2,10 @@
 package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.zIndex
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -201,43 +195,18 @@ internal fun SimpleMasksList(controller: DarkroomController, s: DarkroomState) {
     }
     DtText(AppText.t("pinned masks show as chips above the sliders"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.s1), maxLines = 2)
     var open by remember { mutableStateOf<String?>(null) }
-    // the drag: the mask held and how far the finger went since its last step (a step = one compact row)
-    var held by remember { mutableStateOf<String?>(null) }
-    var moved by remember { mutableStateOf(0f) }
-    val stepPx = with(LocalDensity.current) { (DtTheme.sizes.touch + DtTheme.sizes.border).toPx() }
-    val latest by rememberUpdatedState(names)
+    val drag = rememberRowDrag()
     for (n in names) {
         val pinned = controller.simpleMaskPinned(s, n)
         val expanded = open == n
-        val dragging = held == n
         Column(
-            Modifier.fillMaxWidth()
-                .graphicsLayer { translationY = if (dragging) moved else 0f }
-                .zIndex(if (dragging) 1f else 0f)
-                .background(if (dragging || expanded) c.header else c.panel)
+            Modifier.fillMaxWidth().dragged(drag, n)
+                .background(if (drag.held == n || expanded) c.header else c.panel)
                 .border(DtTheme.sizes.border, c.border)
         ) {
             Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch), verticalAlignment = Alignment.CenterVertically) {
                 // the grip: drag up or down to move the mask
-                Box(
-                    Modifier.size(DtTheme.sizes.touch)
-                        .pointerInput(n) {
-                            detectDragGestures(
-                                onDragStart = { held = n; moved = 0f; open = null },
-                                onDragEnd = { held = null; moved = 0f },
-                                onDragCancel = { held = null; moved = 0f },
-                                onDrag = { ch, d ->
-                                    ch.consume()
-                                    moved += d.y
-                                    val i = latest.indexOf(n)
-                                    if (moved > stepPx / 2 && i < latest.size - 1) { controller.moveSimpleMask(n, i + 1); moved -= stepPx }
-                                    else if (moved < -stepPx / 2 && i > 0) { controller.moveSimpleMask(n, i - 1); moved += stepPx }
-                                },
-                            )
-                        }
-                        .semantics { contentDescription = "drag to reorder $n" },
-                    contentAlignment = Alignment.Center,
-                ) { DtIconImage(DtIcon.DragHandle, null, c.textMuted, DtTheme.sizes.icon) }
+                DragGrip(drag, n, names, "drag to reorder $n", onStart = { open = null }) { to -> controller.moveSimpleMask(n, to) }
                 Box(
                     Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button) { open = if (expanded) null else n }
                         .semantics { contentDescription = "mask $n" + if (expanded) ", open" else "" },
@@ -323,7 +292,8 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
         onDrag = { controller.simpleDrag(sl, it) },
         onDragEnd = { controller.simpleEndDrag(sl) },
         onReset = { controller.launch { simpleReset(sl) } },
-        onExact = {},
+        // owner, 14 Dec 2026: a long press types the value, as on the modules' sliders
+        onExact = { if (v.state != SimpleState.LOCKED) controller.setOverlay(Overlay.SimpleNumberEntry(sl.id)) },
     )
     val note = v.note
     if (v.state != SimpleState.EXACT && note != null) {
@@ -341,7 +311,7 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
 }
 
 /** The simplified slider as a darktable slider description, so it is drawn and formatted as every other slider. */
-private fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.Slider = Control.Slider(
+internal fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.Slider = Control.Slider(
     id = sl.id, label = sl.label, tooltip = null, hiddenByDefault = false, binding = Binding.None,
     softMin = sl.softMin, softMax = sl.softMax, hardMin = sl.softMin, hardMax = sl.softMax, default = neutral,
     step = if (sl.digits == 0) 1.0 else Math.pow(10.0, -sl.digits.toDouble()), digits = sl.digits, factor = 1.0, offset = 0.0,
