@@ -2817,7 +2817,21 @@ class DarkroomController(
     // ------------------------------------------------------------------ simplified masks (owner, 13 Dec 2026; mockup M2)
 
     /** The masks of the edit, as the chips above the sliders show them. */
-    fun simpleMasks(s: DarkroomState): List<String> = SimpleMasks.names(s.modules, s.maskModes)
+    fun simpleMasks(s: DarkroomState): List<String> {
+        val names = SimpleMasks.names(s.modules, s.maskModes)
+        // owner, 14 Dec 2026: in the order the masks tab gave them; masks not placed yet after them, in pipe order
+        val order = photoKey(s)?.let { l1.prefs.value.simpleMaskOrder[it] }.orEmpty().filter { it in names }
+        return order + names.filter { it !in order }
+    }
+
+    /** Mask [name] dragged to place [to] of the list (owner, 14 Dec 2026: "easily organizable"). */
+    fun moveSimpleMask(name: String, to: Int) {
+        val key = photoKey() ?: return
+        val now = simpleMasks(_state.value).toMutableList()
+        if (!now.remove(name)) return
+        now.add(to.coerceIn(0, now.size), name)
+        l1.update { it.copy(simpleMaskOrder = it.simpleMaskOrder + (key to now)) }
+    }
 
     private fun photoKey(s: DarkroomState = _state.value): String? = s.current?.xmpPath
 
@@ -2853,7 +2867,9 @@ class DarkroomController(
         val key = photoKey()
         if (key != null) l1.update { p ->
             val un = p.simpleMasksUnpinned[key].orEmpty()
-            if (old in un) p.copy(simpleMasksUnpinned = p.simpleMasksUnpinned + (key to (un - old + name))) else p
+            val order = p.simpleMaskOrder[key].orEmpty()
+            p.copy(simpleMasksUnpinned = if (old in un) p.simpleMasksUnpinned + (key to (un - old + name)) else p.simpleMasksUnpinned,
+                simpleMaskOrder = if (old in order) p.simpleMaskOrder + (key to order.map { if (it == old) name else it }) else p.simpleMaskOrder)
         }
         _state.update { if (it.simpleScope == old) it.copy(simpleScope = name, overlay = null) else it.copy(overlay = null) }
         return null

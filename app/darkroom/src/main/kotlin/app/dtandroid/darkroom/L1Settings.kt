@@ -183,6 +183,11 @@ data class L1Prefs(
     }
 
     companion object {
+        /** A JSON object of string lists (by photo), empty lists left out. */
+        private fun lists(e: kotlinx.serialization.json.JsonElement?): Map<String, List<String>> = (e as? JsonObject)?.mapNotNull { (k, v) ->
+            (v as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.takeIf { it.isNotEmpty() }?.let { k to it }
+        }?.toMap().orEmpty()
+
         fun fromJson(text: String?): L1Prefs {
             val o = text?.let { t -> runCatching { Json.parseToJsonElement(t) as JsonObject }.getOrNull() } ?: return L1Prefs()
             fun str(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
@@ -206,9 +211,8 @@ data class L1Prefs(
                 simpleLayouts = (o["simple_layouts"] as? JsonArray)?.mapNotNull { app.dtandroid.darkroom.simple.SimpleLayouts.fromJson(it) }
                     ?.filter { it.name != app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME }?.distinctBy { it.name }.orEmpty(),
                 simpleLayout = str("simple_layout") ?: app.dtandroid.darkroom.simple.SimpleLayouts.BUILTIN_NAME,
-                simpleMasksUnpinned = (o["simple_masks_unpinned"] as? JsonObject)?.mapNotNull { (k, v) ->
-                    (v as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.takeIf { it.isNotEmpty() }?.let { k to it }
-                }?.toMap().orEmpty(),
+                simpleMasksUnpinned = lists(o["simple_masks_unpinned"]),
+                simpleMaskOrder = lists(o["simple_mask_order"]),
                 underPhotoFolded = bool("under_photo_folded", false),
             )
         }
@@ -229,6 +233,7 @@ data class L1Prefs(
         put("simple_layouts", JsonArray(simpleLayouts.map { app.dtandroid.darkroom.simple.SimpleLayouts.toJson(it) }))
         put("simple_layout", simpleLayout)
         putJsonObject("simple_masks_unpinned") { for ((k, v) in simpleMasksUnpinned) put(k, JsonArray(v.map { JsonPrimitive(it) })) }
+        putJsonObject("simple_mask_order") { for ((k, v) in simpleMaskOrder) put(k, JsonArray(v.map { JsonPrimitive(it) })) }
         put("under_photo_folded", underPhotoFolded)
     }.toString()
 }
