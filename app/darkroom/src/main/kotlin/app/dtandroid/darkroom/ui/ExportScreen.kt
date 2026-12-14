@@ -198,9 +198,11 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                     ListControl(stringResource(R.string.x1_metadata), metadataSummary(set.metadataFlags), !running) { meta = true }
                 }
             }
-            job?.let { j -> ExportProgressLines(j, onCancel = { ex.cancel() }) }
+            // P13: an ended job of another photo is not shown here (nor "export again")
+            val shown = job?.takeIf { it.concerns(s.current) }
+            shown?.let { j -> ExportProgressLines(j, onCancel = { ex.cancel() }) }
             val count = if (set.scope == ExportScope.SERIES && seriesSize > 1) seriesSize else 1
-            val ended = job?.let { !it.running } == true
+            val ended = shown?.let { !it.running } == true
             val label = when {
                 running -> stringResource(R.string.exp_running)
                 ended -> stringResource(R.string.exp_again)
@@ -266,7 +268,7 @@ fun ExportProgressLines(j: ExportJob, onCancel: () -> Unit) {
 fun ExportIndicator(controller: DarkroomController, s: DarkroomState, compact: Boolean = false) {
     val job by controller.exports.job.collectAsState()
     val j = job
-    if (j != null && s.overlay != Overlay.Export) {
+    if (j != null && s.overlay != Overlay.Export && j.concerns(s.current)) {
         val c = DtTheme.colors
         Column(
             Modifier.width(IntrinsicSize.Max).height(DtTheme.sizes.touch)

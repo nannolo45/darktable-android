@@ -157,6 +157,11 @@ data class L1Prefs(
      * masks tab unpins it. Kept here, not in the XMP: it only chooses what the panel shows.
      */
     val simpleMasksUnpinned: Map<String, List<String>> = emptyMap(),
+    /**
+     * owner, 13 Dec 2026: the phone darkroom's info line, last edit line and filmstrip under the photo folded away (one
+     * tap on the info line folds them, one on the slim bar left brings them back)
+     */
+    val underPhotoFolded: Boolean = false,
 ) {
     /**
      * Brief P13b-1: whether the module groups sit beside the list, so that [groupsSide] shows: in the panels layout
@@ -204,6 +209,7 @@ data class L1Prefs(
                 simpleMasksUnpinned = (o["simple_masks_unpinned"] as? JsonObject)?.mapNotNull { (k, v) ->
                     (v as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.takeIf { it.isNotEmpty() }?.let { k to it }
                 }?.toMap().orEmpty(),
+                underPhotoFolded = bool("under_photo_folded", false),
             )
         }
     }
@@ -223,6 +229,7 @@ data class L1Prefs(
         put("simple_layouts", JsonArray(simpleLayouts.map { app.dtandroid.darkroom.simple.SimpleLayouts.toJson(it) }))
         put("simple_layout", simpleLayout)
         putJsonObject("simple_masks_unpinned") { for ((k, v) in simpleMasksUnpinned) put(k, JsonArray(v.map { JsonPrimitive(it) })) }
+        put("under_photo_folded", underPhotoFolded)
     }.toString()
 }
 

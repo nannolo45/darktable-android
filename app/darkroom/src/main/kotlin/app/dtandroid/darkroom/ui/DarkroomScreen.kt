@@ -115,6 +115,9 @@ fun DarkroomScreen(
 
 // ----------------------------------------------------------------------- phone
 
+/** the info line's chevron points up: a tap folds the area under the photo away */
+private const val FOLD_UP_DEGREES = 180f
+
 @Composable
 private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, onBack: () -> Unit, onDone: () -> Unit, menu: Boolean) {
     // owner, 9 Dec 2026 (as LightPhotoLibrary's phone app): a swipe up or down on the info line or the module group tabs
@@ -133,11 +136,38 @@ private fun PhoneLayout(controller: DarkroomController, s: DarkroomState, live: 
         Column(Modifier.fillMaxSize()) {
             PhoneTopBar(controller, s, onBack, onDone, menu)
             PhotoView(controller, s, DtTheme.space.s2, twoFingerUndo = true, Modifier.fillMaxWidth().height(shown.coerceIn(minH, maxH)).tourAnchor(TourAnchor.DR_PHOTO))
-            Box(split.tourAnchor(TourAnchor.DR_SPLIT).semantics { contentDescription = "drag up or down to resize the photo" }) { InfoLine(s, controller.showPickedValues, controller.desktopPrefs) }
+            // owner, 13 Dec 2026: a tap on the info line folds it, the last edit line and the filmstrip away (kept in the
+            // l1 settings); a tap on the slim bar left in their place brings them back. The crop tool's and the colour
+            // picker's lines stay: they belong to the tool in use
+            val under by controller.l1.prefs.collectAsState()
+            val folded = under.underPhotoFolded
+            val fold = { controller.l1.update { it.copy(underPhotoFolded = !it.underPhotoFolded) } }
+            val toolLine = s.cropTool != null || pickerLine(s, controller.showPickedValues)
+            if (folded && !toolLine) {
+                Box(
+                    split.tourAnchor(TourAnchor.DR_SPLIT).fillMaxWidth().height(DtTheme.sizes.icon)
+                        .clickable(role = Role.Button, onClickLabel = AppText.t("show the info and filmstrip")) { fold() }
+                        .semantics { contentDescription = AppText.t("show the info and filmstrip") },
+                    contentAlignment = Alignment.Center,
+                ) { DtIconImage(DtIcon.ChevronDown, null, DtTheme.colors.textMuted, DtTheme.sizes.icon) }
+            } else {
+                Box(
+                    split.tourAnchor(TourAnchor.DR_SPLIT)
+                        .clickable(enabled = !toolLine, role = Role.Button, onClickLabel = AppText.t("fold away the info and filmstrip")) { fold() }
+                        .semantics { contentDescription = "drag up or down to resize the photo" },
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    InfoLine(s, controller.showPickedValues, controller.desktopPrefs)
+                    if (!toolLine) DtIconImage(DtIcon.ChevronDown, null, DtTheme.colors.textMuted, DtTheme.sizes.icon,
+                        Modifier.padding(end = DtTheme.space.page).rotate(FOLD_UP_DEGREES))
+                }
+            }
             // brief P3a deliverable 4: rotation and straighten while the crop tool is open
             CropRotationRow(controller, s)
-            LastEditLine(s)
-            if (s.filmstrip) Filmstrip(controller, s, DtTheme.sizes.filmstripPhone, DtTheme.sizes.thumbPhoneWidth, DtTheme.sizes.thumbPhoneHeight, centered = false)
+            if (!folded) {
+                LastEditLine(s)
+                if (s.filmstrip) Filmstrip(controller, s, DtTheme.sizes.filmstripPhone, DtTheme.sizes.thumbPhoneWidth, DtTheme.sizes.thumbPhoneHeight, centered = false)
+            }
             Notices(s)
             // brief P3d: while a shape is drawn the tool panel replaces the bottom panel and its tabs
             val ms by controller.masks.state.collectAsState()
