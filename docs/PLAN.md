@@ -287,6 +287,8 @@ Owner's decisions: 3.9; mockups approved 24 Nov 2026 (PCs update from LPL's Devi
 
 **Web UI.** Devices tab: per device a line "n styles, presets, layouts waiting" and, opened, the waiting list (checkboxes; conflicts with mine / theirs / keep both; deletions with delete here / keep), "Update <device>" with the note that darktable must be closed for it to be applied; a "Shared through LPL" overview (item, kind, last change by and when, which devices have it). Settings: "Same item changed on two devices: ask me / newest wins" for PCs.
 
+**Agreed 19 Dec 2026 (Tom): devices follow LPL's copy.** LPL's setting `sharedAuto` (in the `settings` preference; on unless set to false). While it is on: `GET /api/shared` adds `"auto": true`; every device's policy is `newest`; a PC that heartbeats with `shared` and has new or changed items waiting gets a `shared-update` job for them (payload `"auto": true`; none while one is queued or held, none for 10 minutes after one failed); the phone app takes new and changed items in by itself during a pass (when "sync automatically" is on). Deletions are still only offered (Devices page, review sheet). Off: as above, Update by hand.
+
 ### 4.6 LUT folder (R19, brief P6b, specified 26 Nov 2026)
 Owner's decision (26 Nov 2026): LUT 3D files come from either place, a folder on the phone and the PCs' darktable LUT folder, carried by LPL. Opt-in like R11: a device adds `"luts"` to heartbeat `caps` (the PC agent always; the phone once the server has listed it in `server_caps`, as with `shared`), the server lists `"luts"` in `server_caps` to a device that announces caps. A device or server without it behaves as before.
 
