@@ -517,6 +517,18 @@ class SharedSync(
                 if (sent) sendState(b, c, agent)
                 save(o, b)
                 publish(o, b)
+                // LPL's copy is followed (Tom, 19 Dec 2026): new and changed items come in by themselves, as if Update
+                // had been pressed for them; deletions, conflicts and unusable items stay in the review sheet
+                if (list.auto && autoSync() && b.job == null) {
+                    val take = rows(b).filter { it.change == SharedRow.Change.NEW || it.change == SharedRow.Change.CHANGED }.map { it.meta.id }
+                    if (take.isNotEmpty()) {
+                        trace("shared: following LPL, taking in ${take.size} new or changed")
+                        b.job = UpdateJob().also { it.add(SharedChoices(take = take.toSet())) }
+                        save(o, b)
+                        publish(o, b)
+                        runJob(o, b, port)
+                    }
+                }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 save(o, b)
