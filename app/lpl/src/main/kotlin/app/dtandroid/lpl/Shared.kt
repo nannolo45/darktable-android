@@ -97,8 +97,11 @@ data class SharedConflict(val itemId: Long, val changedAt: Double, val deleted: 
     }
 }
 
-/** The answer to `GET /api/shared`. */
-class SharedList(val seq: Long, val items: List<SharedMeta>, val conflicts: List<SharedConflict>)
+/**
+ * The answer to `GET /api/shared`. [auto]: LPL's setting "devices follow LPL's copy" (Tom, 19 Dec 2026): new and changed
+ * items are taken in without the review sheet; deletions are still offered there. False from a server without it.
+ */
+class SharedList(val seq: Long, val items: List<SharedMeta>, val conflicts: List<SharedConflict>, val auto: Boolean = false)
 
 /** What a PUT or DELETE came to. */
 sealed interface SharedWrite {
@@ -124,7 +127,8 @@ private fun q(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
 fun LplClient.sharedList(agent: String, since: Long): SharedList {
     val o = callJson("GET", "/api/shared?agent=${q(agent)}&since=$since")
     val items = o["items"].arr() ?: throw LplException(LplFailure.BAD_ANSWER, "GET /api/shared: no item list")
-    return SharedList(o["seq"].long() ?: since, items.mapNotNull { SharedMeta.fromJson(it) }, o["conflicts"].arr().orEmpty().mapNotNull { SharedConflict.fromJson(it) })
+    return SharedList(o["seq"].long() ?: since, items.mapNotNull { SharedMeta.fromJson(it) }, o["conflicts"].arr().orEmpty().mapNotNull { SharedConflict.fromJson(it) },
+        auto = o["auto"].bool() == true)
 }
 
 /** `GET /api/shared/{id}`: the meta and the body of the current revision. */

@@ -137,6 +137,37 @@ class P3lSharedTest {
 
     // ------------------------------------------------------------------ the cases of deliverable 5
 
+    @Test fun followingLplTakesInNewAndChangedButStillOffersDeletions() = runBlocking<Unit> {
+        // Tom, 19 Dec 2026: every device follows LPL's copy; a removal is still asked
+        stub.shared.auto = true
+        val a = Device("Phone A")
+        a.start()
+        pcPut(preset("gone"), 0)
+        a.pass()
+        assertTrue("taken in by itself", a.port.items.keys.any { it.name == "gone" })
+        pcPut(style("film", "sigmoid"), 0)
+        pcPut(preset("gone", exposure = "00000040"), 1)
+        a.pass()
+        assertTrue(a.port.items.keys.any { it.name == "film" })
+        assertEquals("00000040", ((a.port.items.entries.first { it.key.name == "gone" }.value["row"] as JsonObject)["op_params"] as JsonPrimitive).content)
+        assertTrue("nothing left to review", a.view.rows.none { it.waits })
+        val id = stub.shared.itemNamed("gone")!!.id
+        val r = stub.shared.delete("pc-1", id, stub.shared.item(id)!!.rev, now)
+        assertEquals(200, r.first)
+        a.pass()
+        assertTrue("a deletion is not applied by itself", a.port.items.keys.any { it.name == "gone" })
+        assertEquals(SharedRow.Change.DELETED, a.row("gone")!!.change)
+    }
+
+    @Test fun withoutAutoNothingIsTakenInUntilUpdate() = runBlocking<Unit> {
+        val a = Device("Phone A")
+        a.start()
+        pcPut(preset("warm"), 0)
+        a.pass()
+        assertFalse(a.port.items.keys.any { it.name == "warm" })
+        assertEquals(SharedRow.Change.NEW, a.row("warm")!!.change)
+    }
+
     @Test fun firstSyncWithIdenticalItemsOnBothSidesGivesNoConflict() = runBlocking<Unit> {
         pcPut(preset("warm"), 0); pcPut(style("bw", "colorbalancergb", "sigmoid"), 0)
         stub.shared.log.clear()

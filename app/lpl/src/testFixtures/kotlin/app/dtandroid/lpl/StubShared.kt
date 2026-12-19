@@ -45,9 +45,13 @@ class StubShared(private val deviceName: (String) -> String) {
     @Synchronized fun item(id: Long) = items.firstOrNull { it.id == id }
     @Synchronized fun itemNamed(name: String) = items.firstOrNull { it.name == name }
 
+    /** LPL's "devices follow LPL's copy" (19 Dec 2026): sent as `auto` in the list when true */
+    @Volatile var auto = false
+
     @Synchronized
     fun list(agent: String, since: Long): JsonObject = buildJsonObject {
         put("seq", seq)
+        if (auto) put("auto", true)
         put("items", JsonArray(items.filter { it.seq > since }.map { meta(it) }))
         put("conflicts", JsonArray(candidates.values.filter { it.agent == agent }.map { c ->
             buildJsonObject { put("item_id", c.itemId); put("changed_at", c.changedAt); put("deleted", c.hash == null) }
