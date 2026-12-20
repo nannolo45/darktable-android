@@ -239,10 +239,20 @@ fun Modifier.activeTab(active: Boolean, vertical: Boolean = false, atEnd: Boolea
     if (!active) return this
     val color = DtTheme.colors.accentTab
     val px = DtTheme.sizes.tabIndicator
+    // brief P12c: the instant skin marks the open tab with the rainbow stripe, five equal bands along the same line
+    val stripe = if (DtTheme.shapes.tabStripe) DtTheme.colors.stripe else null
     return this.semantics { selected = true }.drawBehind {
         val w = px.toPx()
-        if (vertical) drawRect(color, Offset(if (atEnd) size.width - w else 0f, 0f), Size(w, size.height))
-        else drawRect(color, Offset(0f, size.height - w), Size(size.width, w))
+        if (stripe == null) {
+            if (vertical) drawRect(color, Offset(if (atEnd) size.width - w else 0f, 0f), Size(w, size.height))
+            else drawRect(color, Offset(0f, size.height - w), Size(size.width, w))
+        } else {
+            val n = stripe.size
+            stripe.forEachIndexed { i, col ->
+                if (vertical) drawRect(col, Offset(if (atEnd) size.width - w else 0f, size.height * i / n), Size(w, size.height / n))
+                else drawRect(col, Offset(size.width * i / n, size.height - w), Size(size.width / n, w))
+            }
+        }
     }
 }
 
