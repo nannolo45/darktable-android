@@ -129,37 +129,37 @@ internal fun AiSettingsGroup(ui: AiUi, a: AiActions, choose: (SettingsList) -> U
     Column(pad) {
         ToggleControl(stringResource(R.string.ai_enable), ui.enabled, true) { a.onEnabled(!ui.enabled) }
     }
-    DtNote(stringResource(R.string.ai_enable_note), pad)
+    DtInfoNote(stringResource(R.string.ai_enable_note), pad)
     if (!ui.enabled) return
     Column(pad) {
         ToggleControl(stringResource(R.string.ait_auto_check), ui.autoCheck, true) { a.onAutoCheck(!ui.autoCheck) }
     }
-    DtNote(stringResource(R.string.ait_auto_check_sub), pad)
+    DtInfoNote(stringResource(R.string.ait_auto_check_sub), pad)
     Column(pad) {
         ToggleControl(stringResource(R.string.ai_mobile_data), ui.mobileData, true) { a.onMobileData(!ui.mobileData) }
     }
-    DtNote(stringResource(R.string.ait_mobile_data_sub), pad)
+    DtInfoNote(stringResource(R.string.ait_mobile_data_sub), pad)
     val providerTitle = stringResource(R.string.ait_provider)
     val providers = listOf("auto", "CPU")
     val providerLabels = listOf(stringResource(R.string.ait_provider_auto), stringResource(R.string.ait_provider_cpu))
     DtSettingRow(providerTitle, providerLabels.getOrElse(providers.indexOf(ui.provider)) { ui.provider }, {
         choose(SettingsList(providerTitle, providerLabels, providers.indexOf(ui.provider)) { i -> a.onProvider(providers[i]) })
     }, description = "AI acceleration")
-    DtNote(stringResource(R.string.ait_provider_note), pad)
+    DtInfoNote(stringResource(R.string.ait_provider_note), pad)
     DtSettingRow(stringResource(R.string.ait_ort), stringResource(R.string.ait_ort_value), description = "ONNX Runtime library")
-    DtNote(stringResource(R.string.ait_ort_note), pad)
+    DtInfoNote(stringResource(R.string.ait_ort_note), pad)
     ui.message?.let { DtText(it, DtTheme.type.small, c.textStrong, pad.padding(vertical = DtTheme.space.hair).semantics { contentDescription = "AI message" }, maxLines = 3) }
     ui.question?.let { q -> QuestionCard(q, a) }
     DtSubHeading(stringResource(R.string.ai_models), pad)
     for (m in ui.models) ModelLine(m, a)
-    DtSettingRow(stringResource(R.string.ait_download_default), onClick = a.onDownloadDefault, sub = stringResource(R.string.ait_download_default_sub),
+    DtSettingRow(stringResource(R.string.ait_download_default), onClick = a.onDownloadDefault,
         description = "AI download default")
     DtSettingRow(stringResource(R.string.ait_check), if (ui.checking) stringResource(R.string.ait_checking) else null, a.onCheckUpdates,
-        sub = stringResource(R.string.ait_check_sub), enabled = !ui.checking, description = "AI check for updates")
-    DtSettingRow(stringResource(R.string.ait_import), onClick = a.onImport, sub = stringResource(R.string.ait_import_sub), description = "AI import from file")
+        enabled = !ui.checking, description = "AI check for updates")
+    DtSettingRow(stringResource(R.string.ait_import), onClick = a.onImport, description = "AI import from file")
     DtSettingRow(stringResource(R.string.ait_from_repo), onClick = { a.onBrowse(ui.browse?.repository ?: ui.repositories.first().name) },
-        sub = stringResource(R.string.ait_from_repo_sub), description = "AI install from repository")
-    DtNote(stringResource(R.string.ai_models_note), pad)
+        description = "AI install from repository")
+    DtInfoNote(stringResource(R.string.ai_models_note), pad)
     ui.browse?.let { b -> BrowseSection(b, ui.repositories, a, choose) }
     DtSubHeading(stringResource(R.string.ait_repos), pad)
     for (r in ui.repositories) {
@@ -171,7 +171,7 @@ internal fun AiSettingsGroup(ui: AiUi, a: AiActions, choose: (SettingsList) -> U
     val addTitle = stringResource(R.string.ait_add_repo_title)
     DtSettingRow(stringResource(R.string.ait_add_repo), onClick = { type(SettingsText(addTitle, "") { a.onAddRepository(it.trim()) }) },
         description = "AI add repository")
-    DtNote(stringResource(R.string.ait_repos_note), pad)
+    DtInfoNote(stringResource(R.string.ait_repos_note), pad)
 }
 
 @Composable

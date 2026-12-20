@@ -595,7 +595,7 @@ private fun StylesGroup(a: SettingsActions) {
     DtSection(stringResource(R.string.group_styles), stringResource(R.string.settings_styles_note)) {
         DtSettingRow(stringResource(R.string.settings_import_styles), onClick = a.onImportStyles, icon = DtIcon.Styles)
         DtSettingRow(stringResource(R.string.settings_lut_files), onClick = a.onLuts)
-        a.onPresets?.let { DtSettingRow(stringResource(R.string.x8b_presets), onClick = it, sub = stringResource(R.string.x8b_presets_sub), icon = DtIcon.Presets) }
+        a.onPresets?.let { DtSettingRow(stringResource(R.string.x8b_presets), onClick = it, icon = DtIcon.Presets) }
     }
 }
 
@@ -625,10 +625,10 @@ private fun TutorialGroup(ui: SettingsUi, a: SettingsActions) {
         val welcome = ui.showWelcome
         val onWelcome = a.onShowWelcome
         if (welcome != null && onWelcome != null) DtSwitchRow(stringResource(R.string.x8b_welcome), welcome, { onWelcome(!welcome) })
-        a.onSetupAgain?.let { DtSettingRow(stringResource(R.string.settings_tutorial_setup), onClick = it, sub = stringResource(R.string.settings_tutorial_setup_note)) }
-        a.onLighttableTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_lighttable), onClick = it, sub = stringResource(R.string.settings_tutorial_lighttable_note)) }
+        a.onSetupAgain?.let { DtSettingRow(stringResource(R.string.settings_tutorial_setup), onClick = it) }
+        a.onLighttableTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_lighttable), onClick = it) }
         a.onDarkroomTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_darkroom), onClick = it, sub = stringResource(R.string.settings_tutorial_darkroom_note)) }
-        a.onFirstSteps?.let { DtSettingRow(stringResource(R.string.settings_tutorial_first_steps), onClick = it, sub = stringResource(R.string.settings_tutorial_first_steps_note)) }
+        a.onFirstSteps?.let { DtSettingRow(stringResource(R.string.settings_tutorial_first_steps), onClick = it) }
     }
 }
 
@@ -648,7 +648,7 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
     // brief P10a: darktable's AI features, a measurement only (no interface for them yet)
     a.onAiBench?.let { run ->
         DtSection(AppText.t("AI benchmark (experimental)"),
-            AppText.t("Measures darktable's AI features on this phone: object mask, denoise, upscale, raw denoise. The first run gets darktable's four default models (about 340 MB) into the app's storage. It takes several minutes and the phone may get warm.")) {
+            AppText.t("Times darktable's AI features on this phone. The first run downloads about 340 MB of models and takes several minutes.")) {
             DtSettingRow(AppText.t("run AI benchmark"), onClick = run, enabled = !ui.aiBenchBusy)
             DtSettingRow(AppText.t("copy result"), onClick = a.onCopyAiBench, enabled = ui.aiBench != null && !ui.aiBenchBusy)
             ui.aiBench?.let {
@@ -665,7 +665,7 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
 private fun UpdatesSection(u: UpdateUi, a: UpdateActions) {
     DtSection(stringResource(R.string.update_group), stringResource(R.string.update_note)) {
         DtSwitchRow(stringResource(R.string.update_auto), u.auto, { a.onAuto(!u.auto) })
-        DtSettingRow(stringResource(R.string.update_check), u.status, onClick = a.onCheck, enabled = !u.busy, sub = u.build,
+        DtSettingRow(stringResource(R.string.update_check), u.status, onClick = a.onCheck, enabled = !u.busy,
             description = "check for updates")
         if (u.canInstall) DtSettingRow(stringResource(R.string.update_install), onClick = a.onInstall, enabled = !u.busy,
             description = "install update")

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +41,8 @@ import app.dtandroid.ui.theme.DtTheme
  *   - [DtSwitchRow]: a name and a switch;
  *   - any control that needs more room (a segmented choice, a slider) inside [DtSectionBody] padding.
  * Rows are separated by a hairline (the card's rows are spaced by the border's width over the border colour).
+ * Owner, 20 Dec 2026: too much text in the settings. Inside the settings (where [LocalSettingsNav] is given) a section's
+ * note is tucked behind an "i" by its title ([DtInfoNote] where it has none): a tap on the title or the "i" shows it.
  */
 
 /** A section: [title] (accent, small; null: none), the card of [content] rows, then [footer] (muted, small). */
@@ -51,8 +55,19 @@ fun DtSection(title: String?, footer: String? = null, modifier: Modifier = Modif
     val marked = title != null && nav?.highlight == title
     val bring = androidx.compose.runtime.remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     if (marked) androidx.compose.runtime.LaunchedEffect(title) { kotlinx.coroutines.delay(SECTION_JUMP_MS); bring.bringIntoView() }
+    val tuck = nav != null && footer != null
+    var noteOpen by androidx.compose.runtime.saveable.rememberSaveable(footer) { androidx.compose.runtime.mutableStateOf(false) }
     Column(modifier.fillMaxWidth().bringIntoViewRequester(bring).padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
-        title?.let {
+        if (title != null && tuck) Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button) { noteOpen = !noteOpen }
+                .semantics { contentDescription = "$title, ${if (noteOpen) "hide" else "show"} note" }
+                .padding(start = DtTheme.space.s1, bottom = DtTheme.space.s1),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+        ) {
+            DtText(title, DtTheme.type.small, c.accent, Modifier.weight(1f, fill = false).semantics { heading() }, maxLines = 2)
+            DtIconImage(DtIcon.Info, null, if (noteOpen) c.accent else c.textMuted, DtTheme.sizes.icon)
+        } else title?.let {
             DtText(it, DtTheme.type.small, c.accent, Modifier.padding(start = DtTheme.space.s1, bottom = DtTheme.space.s1).semantics { heading() }, maxLines = 2)
         }
         Column(
@@ -62,9 +77,33 @@ fun DtSection(title: String?, footer: String? = null, modifier: Modifier = Modif
             verticalArrangement = Arrangement.spacedBy(DtTheme.sizes.border),
             content = content,
         )
-        footer?.let {
-            DtText(it, DtTheme.type.small, c.textMuted, Modifier.padding(start = DtTheme.space.s1, end = DtTheme.space.s1, top = DtTheme.space.s1), maxLines = 12)
+        when {
+            footer == null -> {}
+            !tuck -> DtText(footer, DtTheme.type.small, c.textMuted, Modifier.padding(start = DtTheme.space.s1, end = DtTheme.space.s1, top = DtTheme.space.s1), maxLines = 12)
+            title == null -> DtInfoNote(footer, Modifier.padding(top = DtTheme.space.hair))
+            noteOpen -> DtText(footer, DtTheme.type.small, c.textMuted, Modifier.padding(start = DtTheme.space.s1, end = DtTheme.space.s1, top = DtTheme.space.s1), maxLines = 12)
         }
+    }
+}
+
+/**
+ * Owner, 20 Dec 2026: a help note tucked behind a small "i" (muted; accent while open); a tap shows the [text] beside it,
+ * another hides it again. For notes that belong to no titled section.
+ */
+@Composable
+fun DtInfoNote(text: String, modifier: Modifier = Modifier) {
+    val c = DtTheme.colors
+    var open by androidx.compose.runtime.saveable.rememberSaveable(text) { androidx.compose.runtime.mutableStateOf(false) }
+    Row(
+        modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }
+            .semantics { contentDescription = if (open) "hide note" else "show note" }
+            .heightIn(min = DtTheme.sizes.button)
+            .padding(horizontal = DtTheme.space.s1, vertical = DtTheme.space.s1),
+        verticalAlignment = if (open) Alignment.Top else Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
+    ) {
+        DtIconImage(DtIcon.Info, null, if (open) c.accent else c.textMuted, DtTheme.sizes.icon)
+        if (open) DtText(text, DtTheme.type.small, c.textMuted, Modifier.weight(1f), maxLines = 12)
     }
 }
 
