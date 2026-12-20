@@ -73,7 +73,8 @@ internal fun L1TopBar(controller: DarkroomController, s: DarkroomState, fade: Fl
             }
         }
         Spacer(Modifier.weight(1f))
-        DtIconButton(DtIcon.Undo, "undo", c.textBright, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } })
+        DtIconButton(DtIcon.Undo, "undo", c.textBright, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } },
+            modifier = Modifier.tourAnchor(TourAnchor.DR_UNDO)) // brief P13c-2: the walk's undo stop
         // the existing before/after
         // brief P3h: with snapshots taken, the split view with the newest one; without, "before" as until now
         val comparing = s.before || s.snapshots.selected != null

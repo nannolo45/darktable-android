@@ -184,7 +184,8 @@ private fun SwipeDir.degrees(): Float = when (this) { SwipeDir.DOWN -> 90f; Swip
  * a drag runs [distance] along its direction, beside the centre. Edge swipes start at the screen's edge ([inset] in),
  * swipes across a bar at the bar ([bottomBar] for the bottom one), two-finger swipes over the middle of [area].
  */
-internal fun cuePath(cue: TourCue, target: Rect, area: Size, finger: Float, distance: Float, inset: Float, bottomBar: Float): Pair<Offset, Offset> {
+internal fun cuePath(cue: TourCue, target: Rect, area: Size, finger: Float, distance: Float, inset: Float, bottomBar: Float,
+                      onTarget: Boolean = false): Pair<Offset, Offset> {
     val step = cue.dir.step()
     // two fingers sit side by side across the move: further away, so neither hides the element
     val beside = finger * (if (cue.kind.fingers == 2) BESIDE_TWO else BESIDE)
@@ -199,7 +200,12 @@ internal fun cuePath(cue: TourCue, target: Rect, area: Size, finger: Float, dist
         else -> target.center
     }
     if (!cue.kind.moves) {
-        val rest = Offset(centre.x, centre.y + beside)
+        // P13c (owner's screenshots): on the real screen a tap rests on its element's lower right corner, so the ring
+        // overlaps the element (never the neighbouring button below it) and still leaves its centre in sight; in a small
+        // picture it rests below the element
+        val rest = if (onTarget && cue.gesture == null && cue.kind.fingers == 1)
+            Offset((target.center.x + finger * ON_TARGET).coerceAtMost(area.width - finger / 2f), (target.center.y + finger * ON_TARGET).coerceAtMost(area.height - finger / 2f))
+            else Offset(centre.x, centre.y + beside)
         return rest to rest
     }
     // beside the line through the centre: below a horizontal move, to the right of a vertical one
@@ -229,6 +235,8 @@ internal fun clearOfCard(path: Pair<Offset, Offset>, card: Rect?, target: Rect? 
 
 /** how far beside an element's centre the finger rests, in finger sizes */
 private const val BESIDE = 0.8f
+/** how far right and down of an element's centre a tour's tap rests, in finger sizes (more than half: the centre stays in sight) */
+private const val ON_TARGET = 0.6f
 private const val BESIDE_TWO = 1.5f
 
 /**

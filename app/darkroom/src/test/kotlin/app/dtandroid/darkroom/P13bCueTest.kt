@@ -92,6 +92,20 @@ class P13bCueTest {
         assertEquals(1f, mid.press)
     }
 
+    /** P13c: on the real screen a one-finger tap, double tap or hold rests on its (small) element's corner, not on the next button */
+    @Test fun aTourTapRestsOnItsElement() {
+        val area = Size(1000f, 2000f)
+        val small = Rect(20f, 20f, 120f, 120f)
+        for (cue in listOf(TourCue(CueKind.TAP), TourCue(CueKind.DOUBLE_TAP), TourCue(CueKind.HOLD))) {
+            val (from, rest) = cuePath(cue, small, area, 88f, 200f, 48f, 96f, onTarget = true)
+            assertEquals(from, rest)
+            // the ring (radius 44) overlaps the element and leaves its centre in sight
+            val nx = rest.x.coerceIn(small.left, small.right); val ny = rest.y.coerceIn(small.top, small.bottom)
+            assertTrue("$cue touches its element: $rest", (rest.x - nx) * (rest.x - nx) + (rest.y - ny) * (rest.y - ny) < 44f * 44f)
+            assertFalse("$cue hides the centre: $rest", Rect(rest.x - 44f, rest.y - 44f, rest.x + 44f, rest.y + 44f).contains(small.center))
+        }
+    }
+
     @Test fun aCueNeverHidesTheCentreOfItsElement() {
         val area = Size(1000f, 2000f)
         val target = Rect(400f, 900f, 600f, 1000f)

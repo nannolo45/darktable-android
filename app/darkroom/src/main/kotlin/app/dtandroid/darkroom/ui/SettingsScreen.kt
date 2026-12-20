@@ -112,6 +112,8 @@ class SettingsActions(
     /** brief P13a: "show the lighttable tour" and "show the darkroom tour" (null: not shown) */
     val onLighttableTour: (() -> Unit)? = null,
     val onDarkroomTour: (() -> Unit)? = null,
+    /** brief P13c-2: "show the first steps card" (null: not shown) */
+    val onFirstSteps: (() -> Unit)? = null,
     val onServer: (String) -> Unit = {},
     val onAddServer: () -> Unit = {},
     val onAutoSync: (Boolean) -> Unit = {},
@@ -146,7 +148,7 @@ class SettingsActions(
     val update: UpdateActions = UpdateActions(),
 ) {
     /** brief P13a: whether settings › about has the tutorial section */
-    val hasTutorial: Boolean get() = onSetupAgain != null || onLighttableTour != null || onDarkroomTour != null || onShowWelcome != null
+    val hasTutorial: Boolean get() = onSetupAgain != null || onLighttableTour != null || onDarkroomTour != null || onShowWelcome != null || onFirstSteps != null
 }
 
 /** The groups of the settings page, in order (brief P8a). */
@@ -626,6 +628,7 @@ private fun TutorialGroup(ui: SettingsUi, a: SettingsActions) {
         a.onSetupAgain?.let { DtSettingRow(stringResource(R.string.settings_tutorial_setup), onClick = it, sub = stringResource(R.string.settings_tutorial_setup_note)) }
         a.onLighttableTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_lighttable), onClick = it, sub = stringResource(R.string.settings_tutorial_lighttable_note)) }
         a.onDarkroomTour?.let { DtSettingRow(stringResource(R.string.settings_tutorial_darkroom), onClick = it, sub = stringResource(R.string.settings_tutorial_darkroom_note)) }
+        a.onFirstSteps?.let { DtSettingRow(stringResource(R.string.settings_tutorial_first_steps), onClick = it, sub = stringResource(R.string.settings_tutorial_first_steps_note)) }
     }
 }
 
@@ -860,6 +863,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
         add(s(R.string.settings_tutorial_setup), tut, ab, keywords = words)
         add(s(R.string.settings_tutorial_lighttable), tut, ab, keywords = words)
         add(s(R.string.settings_tutorial_darkroom), tut, ab, keywords = words)
+        add(s(R.string.settings_tutorial_first_steps), tut, ab, keywords = words)
         add(s(R.string.x8b_welcome), tut, ab, keywords = words)
     }
     val sto = s(R.string.group_storage)

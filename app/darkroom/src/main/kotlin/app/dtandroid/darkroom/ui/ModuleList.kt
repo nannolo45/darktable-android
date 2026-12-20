@@ -245,7 +245,9 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
             }
             items(mods, key = { "${it.op}/${it.priority}" }) { m ->
                 // brief P13a: the tour's "a module" stop points at the first header
-                Box(Modifier.draggedDim(drag, m.key)) { ModuleBlock(controller, s, live, m, tablet, l1, first = m.key == mods.firstOrNull()?.key) }
+                // brief P13c-2: the walk's "move a slider" points at exposure (its first instance)
+                Box(Modifier.draggedDim(drag, m.key)) { ModuleBlock(controller, s, live, m, tablet, l1, first = m.key == mods.firstOrNull()?.key,
+                    exposure = m.key == mods.firstOrNull { it.op == EXPOSURE_OP }?.key) }
             }
         }
         item { Spacer(Modifier.height(DtTheme.space.s4)) }
@@ -256,13 +258,13 @@ fun ModuleList(controller: DarkroomController, s: DarkroomState, live: Map<Pair<
 
 @Composable
 private fun ModuleBlock(controller: DarkroomController, s: DarkroomState, live: Map<Pair<InstanceKey, Int>, Double>, m: ModuleInstance, tablet: Boolean,
-                        l1: Boolean = false, first: Boolean = false) {
+                        l1: Boolean = false, first: Boolean = false, exposure: Boolean = false) {
     val schema = controller.schema.modules[m.op] ?: return
     val open = s.expanded == m.key || m.key in s.alsoOpen
     // brief PUI3a: in the l1 layout the headers fade while a slider is dragged
     val fade = dragFade() ?: 1f
     val faded = if (l1) Modifier.alpha(fade) else Modifier
-    Column(Modifier.fillMaxWidth().padding(bottom = DtTheme.sizes.moduleGap)) {
+    Column((if (exposure) Modifier.tourAnchor(TourAnchor.DR_EXPOSURE) else Modifier).fillMaxWidth().padding(bottom = DtTheme.sizes.moduleGap)) {
         // brief PUI2a: the modern skin has no gap but a hairline between modules (tokens)
         if (DtTheme.sizes.moduleSeparator > DtTheme.space.none) Box(faded.fillMaxWidth().height(DtTheme.sizes.moduleSeparator).background(DtTheme.colors.border))
         // brief PUI3a: in "active" an l1 row opens its module in its group
@@ -459,3 +461,6 @@ private fun QuickHeader(controller: DarkroomController, s: DarkroomState, b: Dar
         }
     }
 }
+
+/** brief P13c-2: the module the walk's "move a slider" stop points at */
+internal const val EXPOSURE_OP = "exposure"

@@ -423,7 +423,8 @@ private fun TabletTopBar(controller: DarkroomController, s: DarkroomState, onBac
             }
         }
         ExportIndicator(controller, s) // brief P3g
-        DtIconButton(DtIcon.Undo, "undo", c.textStrong, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } })
+        DtIconButton(DtIcon.Undo, "undo", c.textStrong, enabled = s.undo.canUndo, onClick = { controller.launch { undo() } },
+            modifier = Modifier.tourAnchor(TourAnchor.DR_UNDO)) // brief P13c-2: the walk's undo stop
         DtIconButton(DtIcon.Redo, "redo", c.textStrong, enabled = s.undo.canRedo, onClick = { controller.launch { redo() } })
         VersionsChip(controller, s) // brief P3f
         OriginalShown(controller, s)

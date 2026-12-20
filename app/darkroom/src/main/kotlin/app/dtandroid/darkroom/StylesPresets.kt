@@ -244,6 +244,8 @@ interface FileSaver {
 data class StylePreview(val style: String, val photo: String, val image: app.dtandroid.engine.api.RenderedImage?, val busy: Boolean, val note: String? = null)
 
 data class StylesPresetsState(
+    /** brief P13c-2: how many times a style was applied to the open photo this run (the first steps card watches it) */
+    val applied: Int = 0,
     /** the styles as last read from the engine; null until read (brief P3b: cached, read again after a change) */
     val styles: List<Style>? = null,
     /** how long the last styles() took, ms (shown nowhere; for the tests and the report) */
@@ -373,12 +375,13 @@ class StylesPresets internal constructor(private val c: DarkroomController) {
         if (error != null) { _state.update { it.copy(note = error) }; return false }
         savePrefs { p -> p.copy(mode = mode, recent = (listOf(name) + (p.recent - name)).take(StylePrefs.RECENT)) }
         c.showMessage("applied style `${DtNames.display(name)}' on current image")
-        _state.update { it.copy(note = "applied in ${if (mode == StyleMode.APPEND) "append" else "overwrite"} mode: undo takes it back in one step") }
+        _state.update { it.copy(note = "applied in ${if (mode == StyleMode.APPEND) "append" else "overwrite"} mode: undo takes it back in one step", applied = it.applied + 1) }
         return true
     }
 
     /** Brief P8b: [name] was applied another way (the l1 preview bar): remembered as [applyStyle] remembers it. */
     internal fun noteApplied(name: String, mode: StyleMode) {
+        _state.update { it.copy(applied = it.applied + 1) }
         savePrefs { p -> p.copy(mode = mode, recent = (listOf(name) + (p.recent - name)).take(StylePrefs.RECENT)) }
     }
 

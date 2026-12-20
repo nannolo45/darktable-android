@@ -284,7 +284,8 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
     // inside a mask a module not made yet reads its defaults switched off: that is the mask's neutral, not "off"
     val v = sl.read(inp).let { if (inp.scope != null && it.state == SimpleState.OFF) it.copy(state = SimpleState.EXACT, note = null) else it }
     val shown = live[SIMPLE_KEY to sl.id] ?: v.value
-    SliderControl(
+    // brief P13c-2: the walk's "move a slider" points at the exposure slider (the box adds nothing to the others)
+    Box(if (sl.key == EXPOSURE_OP) Modifier.tourAnchor(TourAnchor.DR_EXPOSURE) else Modifier) { SliderControl(
         label = AppText.t(sl.label),
         slider = controlOf(sl, sl.neutralIn(inp)),
         value = shown,
@@ -294,7 +295,7 @@ private fun SimpleSliderRow(controller: DarkroomController, sl: SimpleSlider, in
         onReset = { controller.launch { simpleReset(sl) } },
         // owner, 14 Dec 2026: a long press types the value, as on the modules' sliders
         onExact = { if (v.state != SimpleState.LOCKED) controller.setOverlay(Overlay.SimpleNumberEntry(sl.id)) },
-    )
+    ) }
     val note = v.note
     if (v.state != SimpleState.EXACT && note != null) {
         val word = when (v.state) {
