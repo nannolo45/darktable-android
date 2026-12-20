@@ -37,20 +37,21 @@ class AppUpdateScreenshotTest {
     private val outDir = File(System.getProperty("dta.screenshots") ?: "build/outputs/screenshots").apply { mkdirs() }
     private val calls = mutableListOf<String>()
     private val actions = SettingsActions(update = UpdateActions(onAuto = { calls += "auto $it" }, onCheck = { calls += "check" },
-        onInstall = { calls += "install" }))
+        onInstall = { calls += "install" }, onOverlay = { calls += "overlay" }))
 
     @Test fun updateSectionOffersTheNewBuild() {
         val ui = SettingsUi(appVersion = "dt-android-a0bf132e5ea5", engineVersion = "5.7.0", allFilesAccess = true,
             update = UpdateUi(auto = true, build = "this build: a0bf132e5ea5",
-                status = "new build of 2026-12-20: In-app updates from GitHub (57 MB)", canInstall = true))
+                status = "new build of 2026-12-20: In-app updates from GitHub (57 MB)", canInstall = true, overlay = false))
         compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(ui, actions, nav = SettingsNav(SettingsCategory.ABOUT)) } }
         compose.waitForIdle()
-        compose.onNodeWithText("download and install").performScrollTo()
+        compose.onNodeWithText("show over other apps").performScrollTo()
         compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-update-01-settings-offer.png").path)
         compose.onNodeWithText("check when the app opens").performClick()
         compose.onNodeWithText("check now").performClick()
         compose.onNodeWithText("download and install").performClick()
-        assertEquals(listOf("auto false", "check", "install"), calls)
+        compose.onNodeWithText("show over other apps").performClick()
+        assertEquals(listOf("auto false", "check", "install", "overlay"), calls)
     }
 
     @Test fun upToDateHasNoInstallRow() {
@@ -61,6 +62,8 @@ class AppUpdateScreenshotTest {
         compose.onNodeWithText("up to date").performScrollTo()
         compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-update-02-settings-up-to-date.png").path)
         assertEquals(0, compose.onAllNodesWithText("download and install").fetchSemanticsNodes().size)
+        // no overlay value: the row is not shown
+        assertEquals(0, compose.onAllNodesWithText("show over other apps").fetchSemanticsNodes().size)
     }
 
     @Test fun banner() {

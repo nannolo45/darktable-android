@@ -27,6 +27,9 @@
          without a question when dt-android itself installed the app it updates -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- owner, 20 Dec 2026: "display over other apps", asked only from settings › about › app updates: Android then lets
+         the app open the installer's question from the background and reopen itself after an update -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- folder picking with PFM (the owner's file manager): Android 11 and later show an app another app may open only
          when it is named here (see PickFolder) -->

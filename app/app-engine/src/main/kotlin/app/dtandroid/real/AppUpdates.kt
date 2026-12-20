@@ -56,6 +56,10 @@ object AppUpdates {
         val waitingForPermission: Boolean = false,
         /** the banner over the lighttable (an offer the check when the app opened found, not dismissed) */
         val banner: Boolean = false,
+        /** downloaded while the app was in the background: the install starts when the app is back (or from the notice) */
+        val readyToInstall: Boolean = false,
+        /** counts the activity's returns, so the settings read Android's permissions again */
+        val resumes: Int = 0,
     ) {
         val busy: Boolean get() = checking || percent != null || installing
     }
@@ -69,6 +73,12 @@ object AppUpdates {
     const val ACTION_STATUS = "app.dtandroid.real.UPDATE_STATUS"
     private const val CHANNEL = "updates"
     private const val NOTIFICATION_ID = 4311
+
+    /** set by MainActivity (onStart / onStop): Android lets the app open a window only while it is in the foreground */
+    @Volatile var foreground: Boolean = false
+
+    /** the installer's question that came while the app was in the background (shown when the app is back) */
+    @Volatile private var pendingConfirm: Intent? = null
 
     private val s = MutableStateFlow(State())
     val state: StateFlow<State> = s
@@ -103,7 +113,23 @@ object AppUpdates {
             st.upToDate -> AppText.get(R.string.update_up_to_date)
             else -> null
         }
-        return UpdateUi(auto(ctx), buildLine, status, st.busy, canInstall = st.offer != null)
+        return UpdateUi(auto(ctx), buildLine, status, st.busy, canInstall = st.offer != null, overlay = overlay(ctx))
+    }
+
+    /**
+     * Owner, 20 Dec 2026: Android's "display over other apps" for dt-android. With it Android lets the app open a window
+     * from the background (the installer's question when a download ends while another app is open, the app itself
+     * after an update); without it the question waits for the app to come back and a notification says so.
+     */
+    fun overlay(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
+
+    private fun mayOpenWindows(ctx: Context): Boolean = foreground || overlay(ctx)
+
+    /** "show over other apps" tapped: Android's page for it (both ways: the owner switches it there). */
+    fun openOverlaySettings(activity: Activity) {
+        runCatching {
+            activity.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${activity.packageName}")))
+        }
     }
 
     fun offerText(o: AppUpdate.Offer): String = AppText.get(R.string.update_available, AppUpdate.day(o.date), o.title)
@@ -182,6 +208,8 @@ object AppUpdates {
         val o = s.value.offer ?: return
         if (s.value.busy) return
         val app = activity.applicationContext
+        // already downloaded (while the app was away): straight to the installer
+        if (s.value.readyToInstall && apkFile(app).isFile) { s.update { it.copy(banner = false) }; installOrAsk(app); return }
         s.update { it.copy(banner = false, error = null, percent = 0, waitingForPermission = false) }
         AppEngine.scope.launch(Dispatchers.IO) {
             val file = apkFile(app)
@@ -197,7 +225,13 @@ object AppUpdates {
                 return@launch
             }
             s.update { it.copy(percent = null) }
-            activity.runOnUiThread { installOrAsk(activity) }
+            // owner, 20 Dec 2026: a download that ended while the app was in the background did nothing until "install"
+            // was tapped again: now the install goes on at once when Android allows a window, else when the app is back
+            if (mayOpenWindows(app)) installOrAsk(app)
+            else {
+                s.update { it.copy(readyToInstall = true) }
+                notice(app, R.string.update_ready_notice)
+            }
         }
     }
 
@@ -238,25 +272,77 @@ object AppUpdates {
     }
 
     /** Android's "install unknown apps" for dt-android first (once), then the package installer. */
-    private fun installOrAsk(activity: Activity) {
-        if (!activity.packageManager.canRequestPackageInstalls()) {
+    private fun installOrAsk(ctx: Context) {
+        val app = ctx.applicationContext
+        s.update { it.copy(readyToInstall = false) }
+        if (!app.packageManager.canRequestPackageInstalls()) {
             s.update { it.copy(waitingForPermission = true) }
             runCatching {
-                activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
+                app.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${app.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }.onFailure { e -> s.update { it.copy(waitingForPermission = false, error = AppText.get(R.string.update_install_failed, e.message ?: e)) } }
             return
         }
         s.update { it.copy(waitingForPermission = false, installing = true) }
         AppEngine.scope.launch(Dispatchers.IO) {
-            runCatching { session(activity.applicationContext, apkFile(activity)) }.onFailure { e -> failed(e.message ?: e.toString()) }
+            runCatching { session(app, apkFile(app)) }.onFailure { e -> failed(e.message ?: e.toString()) }
         }
     }
 
-    /** The activity is back (from Android's permission page): the install waiting for it goes on, or stops. */
+    /**
+     * The activity is back: the installer's question that came while it was away shows now; a download that ended
+     * while it was away installs; after Android's permission page the install waiting for it goes on, or stops.
+     */
     fun resumed(activity: Activity) {
+        s.update { it.copy(resumes = it.resumes + 1) }
+        cancelNotice(activity)
+        pendingConfirm?.let { confirm ->
+            pendingConfirm = null
+            runCatching { activity.startActivity(confirm) }.onFailure { e -> ended(activity, e.message ?: e.toString()) }
+            return
+        }
+        if (s.value.readyToInstall) {
+            if (apkFile(activity).isFile) installOrAsk(activity) else s.update { it.copy(readyToInstall = false) }
+            return
+        }
         if (!s.value.waitingForPermission) return
         if (activity.packageManager.canRequestPackageInstalls() && apkFile(activity).isFile) installOrAsk(activity)
         else s.update { it.copy(waitingForPermission = false) }
+    }
+
+    /** the installer asks the owner to confirm: shown now when Android allows a window, else when the app is back */
+    internal fun confirm(ctx: Context, intent: Intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (mayOpenWindows(ctx) && runCatching { ctx.startActivity(intent) }.isSuccess) return
+        pendingConfirm = intent
+        notice(ctx, R.string.update_ready_notice)
+    }
+
+    private fun channel(ctx: Context): NotificationManager {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(CHANNEL) == null)
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, AppText.get(R.string.update_group), NotificationManager.IMPORTANCE_HIGH))
+        return nm
+    }
+
+    /** a notification that opens the app (where the waiting step goes on) */
+    private fun notice(ctx: Context, text: Int) {
+        runCatching {
+            val nm = channel(ctx)
+            val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            nm.notify(NOTIFICATION_ID, Notification.Builder(ctx, CHANNEL)
+                .setSmallIcon(ctx.applicationInfo.icon)
+                .setContentTitle("dt-android")
+                .setContentText(AppText.get(text))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build())
+        }
+    }
+
+    private fun cancelNotice(ctx: Context) {
+        runCatching { ctx.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID) }
     }
 
     private fun session(ctx: Context, file: File) {
@@ -291,29 +377,18 @@ object AppUpdates {
     }
 
     /**
-     * Android installed the update and ended the app (the old process): a notification opens the new one. Only after
-     * an update this app started (not after one installed by hand).
+     * Android installed the update and ended the app (the old process). Owner, 20 Dec 2026: the app reopens by itself
+     * when Android allows it a window from the background ("show over other apps"); else a notification opens it. Only
+     * after an update this app started (not after one installed by hand).
      */
     internal fun replaced(ctx: Context) {
         val p = prefs(ctx)
         if (!p.getBoolean("updating", false)) return
         p.edit().putBoolean("updating", false).remove("dismissed").apply()
         apkFile(ctx).delete()
-        runCatching {
-            val nm = ctx.getSystemService(NotificationManager::class.java)
-            if (nm.getNotificationChannel(CHANNEL) == null)
-                nm.createNotificationChannel(NotificationChannel(CHANNEL, AppText.get(R.string.update_group), NotificationManager.IMPORTANCE_DEFAULT))
-            val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val version = versionName(ctx)?.let { AppUpdate.build(it)?.sha12 ?: it } ?: ""
-            nm.notify(NOTIFICATION_ID, Notification.Builder(ctx, CHANNEL)
-                .setSmallIcon(ctx.applicationInfo.icon)
-                .setContentTitle("dt-android")
-                .setContentText(AppText.get(R.string.update_this_build, version))
-                .setContentIntent(open)
-                .setAutoCancel(true)
-                .build())
-        }
+        val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (overlay(ctx) && runCatching { ctx.startActivity(open) }.isSuccess) return
+        notice(ctx, R.string.update_done_notice)
     }
 }
 
@@ -328,8 +403,7 @@ class UpdateReceiver : BroadcastReceiver() {
                     intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                 else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
                 if (confirm == null) { AppUpdates.ended(ctx, "status $status"); return }
-                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { ctx.startActivity(confirm) }.onFailure { e -> AppUpdates.ended(ctx, e.message ?: e.toString()) }
+                AppUpdates.confirm(ctx, confirm)
             }
             PackageInstaller.STATUS_SUCCESS -> AppUpdates.ended(ctx, null)
             PackageInstaller.STATUS_FAILURE_ABORTED -> AppUpdates.ended(ctx, null)

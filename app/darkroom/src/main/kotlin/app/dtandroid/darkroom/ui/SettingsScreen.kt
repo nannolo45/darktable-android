@@ -93,10 +93,13 @@ data class SettingsUi(
  * found (or the download's progress), [canInstall] whether "download and install" is offered, [busy] while working.
  */
 data class UpdateUi(val auto: Boolean = true, val build: String = "", val status: String? = null, val busy: Boolean = false,
-                    val canInstall: Boolean = false)
+                    val canInstall: Boolean = false,
+                    /** owner, 20 Dec 2026: Android's "display over other apps" for dt-android (null: the row is not shown) */
+                    val overlay: Boolean? = null)
 
 /** Owner, 20 Dec 2026: what the app updates section's rows do. */
-class UpdateActions(val onAuto: (Boolean) -> Unit = {}, val onCheck: () -> Unit = {}, val onInstall: () -> Unit = {})
+class UpdateActions(val onAuto: (Boolean) -> Unit = {}, val onCheck: () -> Unit = {}, val onInstall: () -> Unit = {},
+                    val onOverlay: () -> Unit = {})
 
 /** Brief P8a: what the settings page's controls do; the app fills what it offers (an action left null is not shown). */
 class SettingsActions(
@@ -669,6 +672,10 @@ private fun UpdatesSection(u: UpdateUi, a: UpdateActions) {
             description = "check for updates")
         if (u.canInstall) DtSettingRow(stringResource(R.string.update_install), onClick = a.onInstall, enabled = !u.busy,
             description = "install update")
+        // owner, 20 Dec 2026: with it, the install question shows while another app is open and the app reopens after updating
+        u.overlay?.let { on ->
+            DtSwitchRow(stringResource(R.string.update_overlay), on, a.onOverlay, sub = stringResource(R.string.update_overlay_note))
+        }
     }
 }
 
