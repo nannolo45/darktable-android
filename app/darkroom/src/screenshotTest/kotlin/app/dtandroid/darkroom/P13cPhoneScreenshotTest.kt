@@ -147,7 +147,7 @@ class P13cPhoneScreenshotTest {
         var step: SetupStep? = null
         compose.setContent { DtTheme(DtTokens.load()) { StillSetup(phoneUi(PhoneCase.ON).copy(step = SetupStep.READY), SetupActions(onStep = { step = it })) } }
         compose.settleSetup(null)
-        compose.onNodeWithText("default · GPU on · 1 GB").performScrollTo().assertExists()
+        compose.onNodeWithText("memory default · GPU on · thumbnails 1 GB").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("summary phone").performClick(); compose.waitForIdle()
         assertEquals(SetupStep.PHONE, step)
         compose.onRoot().captureRoboImage(File(out, "a-p13c-ready-phone-row.png").path)
