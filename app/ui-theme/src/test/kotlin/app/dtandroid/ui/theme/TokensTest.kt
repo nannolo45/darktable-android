@@ -104,8 +104,8 @@ class TokensTest {
         assertEquals(Color(0xFF1E1E1E), t.colors.panel)
         assertEquals(Color(0xFF262626), t.colors.raised)
         assertEquals(Color(0xFF333333), t.colors.border)
-        assertEquals(Color(0xFFD08A3C), t.colors.accent)
-        assertEquals(Color(0xFFD08A3C), t.colors.sliderFill)
+        assertEquals(Color(0xFFD9BEA0), t.colors.accent) // brief P12c: the softer accent
+        assertEquals(Color(0xFFD9BEA0), t.colors.sliderFill)
         assertEquals(10.dp, t.sizes.radiusControl) // brief P8k
         assertEquals(16.dp, t.sizes.radiusSheet)
         assertEquals(4.dp, t.sizes.sliderTrack)
