@@ -22,3 +22,10 @@ typeface and the touches are what tells them apart; give the existing themes the
 ## Reproduce
 `python3 -I tools/app/ui-contrast.py --check`, `python3 -I tools/l10n/check-strings.py`, p2a-app (TokensTest,
 P12aThemesScreenshotTest renders every theme and variant), apk-only.
+
+## Softer accents (owner, same evening)
+"For all the themes, move the accent colours towards more pastel / desaturated ones": every skin with a coloured
+accent (modern, sumi, soft, film box, instant, grade; darktable's is grey, original darktable follows desktop) has its
+accent, and the curve, band and node colours that used it, softened: dark variants lighter and at most 55 % HSL
+saturation, mid and light at 60 % of their saturation, each then darkened or lightened just enough to keep 4.5:1 on
+page, panel, header and raised (`ui-contrast.py --check`). The instant stripe is softened the same way.
