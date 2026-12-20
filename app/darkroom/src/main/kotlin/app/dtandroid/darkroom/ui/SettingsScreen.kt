@@ -84,7 +84,19 @@ data class SettingsUi(
     val ai: AiUi? = null,
     /** brief X8b: desktop's "show welcome screen on next run" (the setup shows at the next start); null: not offered */
     val showWelcome: Boolean? = null,
+    /** owner, 20 Dec 2026: settings › about › app updates (null: the section is not shown) */
+    val update: UpdateUi? = null,
 )
+
+/**
+ * Owner, 20 Dec 2026: the app updates section: [auto] the daily check when the app opens, [status] what the last check
+ * found (or the download's progress), [canInstall] whether "download and install" is offered, [busy] while working.
+ */
+data class UpdateUi(val auto: Boolean = true, val build: String = "", val status: String? = null, val busy: Boolean = false,
+                    val canInstall: Boolean = false)
+
+/** Owner, 20 Dec 2026: what the app updates section's rows do. */
+class UpdateActions(val onAuto: (Boolean) -> Unit = {}, val onCheck: () -> Unit = {}, val onInstall: () -> Unit = {})
 
 /** Brief P8a: what the settings page's controls do; the app fills what it offers (an action left null is not shown). */
 class SettingsActions(
@@ -130,6 +142,8 @@ class SettingsActions(
     val onShowWelcome: ((Boolean) -> Unit)? = null,
     /** brief X8b: settings › editing › styles, presets & LUTs › "presets…" (desktop's preferences › presets; null: not shown) */
     val onPresets: (() -> Unit)? = null,
+    /** owner, 20 Dec 2026: settings › about › app updates */
+    val update: UpdateActions = UpdateActions(),
 ) {
     /** brief P13a: whether settings › about has the tutorial section */
     val hasTutorial: Boolean get() = onSetupAgain != null || onLighttableTour != null || onDarkroomTour != null || onShowWelcome != null
@@ -623,6 +637,7 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
         // brief P13b-3: the setup's tone mapper pictures (CC0 asks for no credit; given all the same)
         DtSettingRow(stringResource(R.string.about_sample_photos))
     }
+    ui.update?.let { UpdatesSection(it, a.update) }
     DtSection(null, stringResource(R.string.settings_problem_note)) {
         DtSettingRow(stringResource(R.string.settings_problem_report), onClick = a.onProblemReport)
         DtSettingRow(stringResource(R.string.settings_crash_log), onClick = a.onCrashLog)
@@ -639,6 +654,18 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
                 }
             }
         }
+    }
+}
+
+/** Owner, 20 Dec 2026: settings › about › app updates: new builds from the project's GitHub releases. */
+@Composable
+private fun UpdatesSection(u: UpdateUi, a: UpdateActions) {
+    DtSection(stringResource(R.string.update_group), stringResource(R.string.update_note)) {
+        DtSwitchRow(stringResource(R.string.update_auto), u.auto, { a.onAuto(!u.auto) })
+        DtSettingRow(stringResource(R.string.update_check), u.status, onClick = a.onCheck, enabled = !u.busy, sub = u.build,
+            description = "check for updates")
+        if (u.canInstall) DtSettingRow(stringResource(R.string.update_install), onClick = a.onInstall, enabled = !u.busy,
+            description = "install update")
     }
 }
 
@@ -839,6 +866,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     add(s(R.string.settings_cache_row), sto, ab); add(s(R.string.settings_copied_row), sto, ab)
     add(s(R.string.settings_problem_report), null, ab, keywords = "log"); add(s(R.string.settings_crash_log), null, ab, keywords = "log")
     add("dt-android", s(R.string.group_about), ab, keywords = "version")
+    if (ui.update != null) add(s(R.string.update_check), s(R.string.update_group), ab, keywords = "update version github apk")
     return out
 }
 

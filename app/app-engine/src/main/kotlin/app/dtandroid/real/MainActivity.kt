@@ -472,11 +472,20 @@ class MainActivity : ComponentActivity() {
                     onDispose { if (ready != null) vm.controller.exports.pickFolder = null }
                 }
                 val jobsLine = ready != null && screen != Screen.GRID && screen != Screen.CRASH_LOG && jobs.isNotEmpty()
+                // owner, 20 Dec 2026: a newer build on GitHub (the check when the app opened), over the lighttable
+                val updates by AppUpdates.state.collectAsState()
+                val updateOffer = updates.offer
+                val updateLine = ready != null && screen == Screen.GRID && updates.banner && updateOffer != null
+                val topLine = jobsLine || updateLine
                 androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize()) {
                 if (jobsLine) app.dtandroid.darkroom.ui.JobsStrip(jobs,
                     androidx.compose.ui.Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars))
+                if (updateLine && updateOffer != null) app.dtandroid.darkroom.ui.UpdateBanner(AppUpdates.bannerText(updateOffer),
+                    onInstall = { AppUpdates.install(this@MainActivity) }, onLater = { AppUpdates.later(this@MainActivity) },
+                    modifier = if (jobsLine) androidx.compose.ui.Modifier
+                        else androidx.compose.ui.Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars))
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f).fillMaxWidth()
-                    .then(if (jobsLine) androidx.compose.ui.Modifier.consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                    .then(if (topLine) androidx.compose.ui.Modifier.consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.statusBars)
                         else androidx.compose.ui.Modifier)) {
                 // brief P13a part B: the guided tours, over the lighttable and the darkroom
                 TourLayer(vm, screen, ready != null) {
@@ -593,6 +602,8 @@ class MainActivity : ComponentActivity() {
         AppHost.foreground()
         // brief P2g: the CPUs the app may use change with its state; pin again (through the engine's queue)
         AppEngine.onForeground()
+        // owner, 20 Dec 2026: a newer build on GitHub (at most every few hours, when switched on in settings › about)
+        AppUpdates.checkIfDue(this)
     }
 
     override fun onResume() {
@@ -602,6 +613,7 @@ class MainActivity : ComponentActivity() {
         // owner, 13 Dec 2026: a chosen LUT folder that needed "all files access" is used once it is granted
         AppLutFolder.apply()
         vm.lpl.refreshBattery()  // brief P3k: the settings line shows the state after a visit to the system's list
+        AppUpdates.resumed(this)  // owner, 20 Dec 2026: back from "install unknown apps": the update goes on
     }
 
     override fun onPause() {

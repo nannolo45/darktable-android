@@ -127,6 +127,8 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     val autoSync by Lpl.host.autoSync.collectAsState()
     val aiBench by AiBench.ui.collectAsState() // brief P10a
     val aiModels by AiModels.changes.collectAsState() // brief P10b
+    val updates by AppUpdates.state.collectAsState() // owner, 20 Dec 2026: app updates from GitHub
+    var updateTick by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { AiModels.refresh() }
     val lplStatus by Lpl.host.status.collectAsState()
     // brief X8b: desktop's "show welcome screen on next run" is the setup's tutorial mark
@@ -152,6 +154,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             aiBench = aiBench.text, aiBenchBusy = aiBench.busy,
             ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData, prefs.ai) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) },
             showWelcome = tutorialState.setupDue,
+            update = remember(updates, updateTick) { AppUpdates.ui(context, updates) },
         ),
         app.dtandroid.darkroom.ui.SettingsActions(
             onBack = { vm.closeSettings() },
@@ -188,6 +191,12 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
             onLuts = { vm.show(Screen.LUTS) },
             // brief X8b: desktop's preferences › presets tab
             onPresets = { vm.show(Screen.PRESETS) },
+            // owner, 20 Dec 2026: settings › about › app updates
+            update = app.dtandroid.darkroom.ui.UpdateActions(
+                onAuto = { on -> AppUpdates.setAuto(context, on); updateTick++ },
+                onCheck = { AppUpdates.check(context) },
+                onInstall = { (context as? android.app.Activity)?.let { AppUpdates.install(it) } },
+            ),
             onShowWelcome = { on ->
                 tryStore {
                     if (on) tutorial.clear(app.dtandroid.darkroom.TutorialPart.SETUP)
