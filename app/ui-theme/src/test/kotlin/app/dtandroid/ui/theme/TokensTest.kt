@@ -104,8 +104,8 @@ class TokensTest {
         assertEquals(Color(0xFF1E1E1E), t.colors.panel)
         assertEquals(Color(0xFF262626), t.colors.raised)
         assertEquals(Color(0xFF333333), t.colors.border)
-        assertEquals(Color(0xFFD08A3C), t.colors.accent)
-        assertEquals(Color(0xFFD08A3C), t.colors.sliderFill)
+        assertEquals(Color(0xFFD9BEA0), t.colors.accent) // brief P12c: the softer accent
+        assertEquals(Color(0xFFD9BEA0), t.colors.sliderFill)
         assertEquals(10.dp, t.sizes.radiusControl) // brief P8k
         assertEquals(16.dp, t.sizes.radiusSheet)
         assertEquals(4.dp, t.sizes.sliderTrack)
@@ -177,7 +177,7 @@ class TokensTest {
     fun skinKeysRoundTrip() {
         for (s in Skin.entries) assertEquals(s, Skin.fromKey(s.key))
         assertEquals(Skin.MODERN, Skin.fromKey("l1"))
-        assertEquals(listOf("darktable", "modern", "sumi", "soft", "original"), Skin.entries.map { it.key })
+        assertEquals(listOf("darktable", "modern", "sumi", "soft", "original", "filmbox", "instant", "grade"), Skin.entries.map { it.key })
         try { DtTokens.load("""{"shape.darkroom": "tabs"}"""); fail() } catch (e: TokenException) { /* expected */ }
     }
 
@@ -199,6 +199,8 @@ class TokensTest {
             for (s in listOf(t.sizes.button, t.sizes.row, t.sizes.moduleHeader, t.sizes.sheetHeader, t.sizes.touch, t.l1.backRow, t.l1.historyRow))
                 assertTrue("$name $s", s >= 44.dp)
             assertTrue(name, t.sizes.radiusMark <= t.sizes.radiusControl)
+            // brief P12c consistency pass: a skin has one control radius; panel buttons are controls too
+            assertEquals(name, t.sizes.radiusControl, t.sizes.radiusPanelButton)
             checkContrast(t)
         }
     }
@@ -317,5 +319,33 @@ class TokensTest {
         for (m in ThemeMode.entries) assertEquals(m, ThemeMode.fromKey(m.key))
         // the older two-argument load is the dark or light variant
         assertEquals(DtTokens.load(Skin.SUMI, Variant.LIGHT).colors.bg, DtTokens.load(Skin.SUMI, light = true).colors.bg)
+    }
+
+    /**
+     * Brief P12c: the round-3 skins. Their neutral grey (mid) variants share the same greys, with no colour cast, so only
+     * the typeface and the small touches tell them apart; each skin turns on its own touches.
+     */
+    @Test
+    fun roundThreeSkins() {
+        val skins = listOf(Skin.FILMBOX, Skin.INSTANT, Skin.GRADE)
+        for (s in skins) assertEquals(s, Skin.fromKey(s.key))
+        val mids = skins.map { DtTokens.load(it, Variant.MID).colors }
+        for (m in mids) {
+            for (g in listOf(m.bg, m.panel, m.header, m.raised, m.border, m.moduleHeader, m.selected, m.thumbCell))
+                assertTrue("neutral grey", g.red == g.green && g.green == g.blue)
+            assertEquals(mids[0].bg, m.bg)
+            assertEquals(mids[0].panel, m.panel)
+            assertEquals(mids[0].text, m.text)
+        }
+        val fonts = skins.map { DtTokens.load(it).shapes.let { sh -> sh.fontBody to sh.fontDisplay } }
+        assertEquals("each skin its own typefaces", 3, fonts.toSet().size)
+        assertEquals("instant", DtTokens.load(Skin.INSTANT).shapes.thumbFrame)
+        assertTrue(DtTokens.load(Skin.INSTANT).shapes.tabStripe)
+        assertEquals("gel", DtTokens.load(Skin.GRADE).shapes.thumbFrame)
+        assertTrue(DtTokens.load(Skin.GRADE).shapes.sliderRamp)
+        // the older skins keep the plain look
+        for (s in listOf(Skin.DARKTABLE, Skin.MODERN, Skin.SUMI, Skin.SOFT)) with(DtTokens.load(s).shapes) {
+            assertEquals("none", thumbFrame); assertTrue(!tabStripe); assertTrue(!sliderRamp)
+        }
     }
 }

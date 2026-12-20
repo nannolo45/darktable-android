@@ -126,6 +126,14 @@ class DtColors(t: TokenSource) {
     /** brief P8e item 3: the tile of the photo open in the darkroom when it is not the selection (lighter than [thumbCell]) */
     val thumbCellDarkroom = t.color("color.thumbCellDarkroom")
 
+    /** brief P12c: the instant frame around a lighttable photo and its handwritten caption (`shape.thumbFrame` instant) */
+    val thumbFrame = t.color("color.thumbFrame")
+    val thumbFrameInk = t.color("color.thumbFrameInk")
+    /** brief P12c: the rainbow stripe's five colours (`shape.tabIndicator` stripe) */
+    val stripe: List<Color> = (1..5).map { t.color("color.stripe$it") }
+    /** brief P12c: the grade ramp, soft to hard (`shape.sliderFill` ramp, `shape.thumbFrame` gel: a rating 0..5 as its grade) */
+    val grade: List<Color> = (0..5).map { t.color("color.grade$it") }
+
     /** darktable's label number (0 red .. 4 purple) as its colour */
     fun label(n: Int) = when (n) { 0 -> labelRed; 1 -> labelYellow; 2 -> labelGreen; 3 -> labelBlue; else -> labelPurple }
 }
@@ -339,13 +347,24 @@ class DtShapes(t: TokenSource) {
     /** brief P12a: the typeface of body text and labels, and of titles and module names: `system` or a packed font */
     val fontBody: String = t.choice("font.body", FONTS)
     val fontDisplay: String = t.choice("font.display", FONTS)
+    /** brief P12c: the typeface of the instant frame's handwritten caption */
+    val fontCaption: String = t.choice("font.caption", FONTS)
+    /** brief P12c: `none`, `instant` or `gel`: how a lighttable photo's tile is dressed */
+    val thumbFrame: String = t.choice("shape.thumbFrame", THUMB_FRAMES)
+    /** brief P12c: the open tab's mark is the rainbow stripe instead of the accent line */
+    val tabStripe = t.choice("shape.tabIndicator", TAB_INDICATORS) == "stripe"
+    /** brief P12c: a plain slider's fill is the grade ramp instead of `color.sliderFill` */
+    val sliderRamp = t.choice("shape.sliderFill", SLIDER_FILLS) == "ramp"
 
     companion object {
+        val THUMB_FRAMES = setOf("none", "instant", "gel")
+        val TAB_INDICATORS = setOf("line", "stripe")
+        val SLIDER_FILLS = setOf("plain", "ramp")
         val SLIDER_THUMBS = setOf("marker", "round")
         val VALUE_FIGURES = setOf("proportional", "tabular")
         val ICON_WEIGHTS = setOf("regular", "thin", "bold")
         /** brief P12a: the typefaces packed into ui-theme (res/font, SIL Open Font License, see fonts/README.md) */
-        val FONTS = setOf("system", "shipporiMincho", "zenKakuGothic", "plusJakarta")
+        val FONTS = setOf("system", "shipporiMincho", "zenKakuGothic", "plusJakarta", "libreFranklin", "nunitoSans", "figtree", "newsreader", "caveat")
     }
 }
 
@@ -500,7 +519,19 @@ enum class Skin(val key: String, val files: List<String>, val lightFile: String?
      * Owner, 13 Dec 2026 (X8b question 2): desktop darktable's own themes bundled as one skin, darktable's panels layout.
      * Its variants are [DesktopTheme]s (desktop's preferences › general › theme), not dark / mid grey / light.
      */
-    ORIGINAL("original", emptyList(), null, null, "original darktable");
+    ORIGINAL("original", emptyList(), null, null, "original darktable"),
+    /**
+     * Brief P12c, from round 3 of the theme mockups (one named object each, calm and plain, the object only in small
+     * touches), darktable's panels layout; each has a neutral grey variant whose greys are the same in all three, so
+     * only the typeface and the touches tell them apart. "film box" (the Kodak Tri-X 400 box): warm paper greys, its
+     * yellow as the one accent, square corners, Libre Franklin. "instant" (Polaroid 600 film): lighttable photos in
+     * instant frames with a handwritten caption, the rainbow stripe under the open tab, Nunito Sans. "grade" (Ilford
+     * Multigrade filters): slider fills in the yellow-to-magenta grade ramp, a see-through gel tag in the grade of a
+     * photo's rating, Newsreader titles over Figtree.
+     */
+    FILMBOX("filmbox", listOf("filmbox-tokens.json"), "filmbox-light-tokens.json", "filmbox-mid-tokens.json", "film box"),
+    INSTANT("instant", listOf("instant-tokens.json"), "instant-light-tokens.json", "instant-mid-tokens.json", "instant"),
+    GRADE("grade", listOf("grade-tokens.json"), "grade-light-tokens.json", "grade-mid-tokens.json", "grade");
 
     /** whether the variants of this skin are desktop's themes ([DesktopTheme]) instead of [Variant]s */
     val desktopThemes: Boolean get() = this == ORIGINAL
@@ -514,7 +545,7 @@ enum class Skin(val key: String, val files: List<String>, val lightFile: String?
 
     companion object {
         /** stored values: the keys; brief P8d: "l1" (the phone darkroom's first name) is modern too */
-        fun fromKey(k: String?): Skin = when (k) { "modern", "l1" -> MODERN; "sumi" -> SUMI; "soft" -> SOFT; "original" -> ORIGINAL; else -> DARKTABLE }
+        fun fromKey(k: String?): Skin = when (k) { "modern", "l1" -> MODERN; "sumi" -> SUMI; "soft" -> SOFT; "original" -> ORIGINAL; "filmbox" -> FILMBOX; "instant" -> INSTANT; "grade" -> GRADE; else -> DARKTABLE }
     }
 }
 

@@ -21,6 +21,12 @@ fun dtFontFamily(key: String): FontFamily = when (key) {
     "zenKakuGothic" -> FontFamily(Font(R.font.zen_kaku_gothic_new_400, FontWeight.Normal), Font(R.font.zen_kaku_gothic_new_500, FontWeight.Medium))
     "plusJakarta" -> FontFamily(Font(R.font.plus_jakarta_sans_400, FontWeight.Normal), Font(R.font.plus_jakarta_sans_600, FontWeight.SemiBold),
         Font(R.font.plus_jakarta_sans_800, FontWeight.ExtraBold))
+    // brief P12c: the round-3 skins' typefaces (fonts/README.md)
+    "libreFranklin" -> FontFamily(Font(R.font.libre_franklin_400, FontWeight.Normal), Font(R.font.libre_franklin_500, FontWeight.Medium))
+    "nunitoSans" -> FontFamily(Font(R.font.nunito_sans_400, FontWeight.Normal), Font(R.font.nunito_sans_500, FontWeight.Medium))
+    "figtree" -> FontFamily(Font(R.font.figtree_400, FontWeight.Normal), Font(R.font.figtree_500, FontWeight.Medium))
+    "newsreader" -> FontFamily(Font(R.font.newsreader_500, FontWeight.Normal), Font(R.font.newsreader_500, FontWeight.Medium))
+    "caveat" -> FontFamily(Font(R.font.caveat_500, FontWeight.Normal), Font(R.font.caveat_500, FontWeight.Medium))
     else -> FontFamily.Default
 }
 
@@ -53,6 +59,8 @@ class DtTextStyles(t: DtTokens) {
     val number = label.copy(fontFamily = FontFamily.Monospace)
     /** module names in the module headers (brief PUI2a: its own size token) */
     val moduleName = base(t.text.moduleName, displayFamily)
+    /** brief P12c: the instant frame's handwritten caption: body size (a script face reads small), the caption typeface */
+    val caption = base(t.text.body, dtFontFamily(t.shapes.fontCaption))
     /** slider values: tabular figures when the skin asks for them (brief PUI2a) */
     val value = if (t.shapes.tabularValues) label.copy(fontFeatureSettings = "tnum") else label
 }

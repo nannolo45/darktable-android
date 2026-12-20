@@ -68,6 +68,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import app.dtandroid.ui.theme.SliderGradient
 
 /** What the generated controls need from the screen. */
@@ -422,6 +423,12 @@ fun SliderControl(
                             },
                         )
                     }
+                } else if (DtTheme.shapes.sliderRamp && enabled) {
+                    // brief P12c: the grade skin fills a plain slider with the grade ramp laid across the whole track
+                    val ramp = DtTheme.colors.grade
+                    Box(Modifier.fillMaxWidth(fraction).height(z.sliderTrack).drawBehind {
+                        drawRect(Brush.horizontalGradient(ramp, startX = 0f, endX = maxOf(1f, size.width / maxOf(fraction, 0.001f))))
+                    })
                 } else {
                     Box(Modifier.fillMaxWidth(fraction).height(z.sliderTrack).background(if (enabled) c.sliderFill else c.header))
                 }
