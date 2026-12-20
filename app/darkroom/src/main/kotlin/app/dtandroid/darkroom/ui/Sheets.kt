@@ -302,6 +302,7 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
                 }
             }
         }
+        Overlay.EditModeInfo -> EditModeInfoSheet(close, maxW)
         is Overlay.SimpleNumberEntry -> {
             // owner, 14 Dec 2026: a simplified slider typed in, with − and + as the modules' sliders have them
             val sl = app.dtandroid.darkroom.simple.SimpleSliders.all.getOrNull(o.sliderId) ?: return

@@ -115,8 +115,13 @@ fun PhoneWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<P
     Column(modifier) {
         val name: @Composable (Modifier) -> Unit = { m -> WorkspaceName(controller, s, split.then(m)) }
         if (!strip) GroupTabRow(controller, s, split.fillMaxWidth().tourAnchor(TourAnchor.DR_GROUPS))
-        if (s.layout.showSearch) SearchLine(controller, s, leading = name)
-        else Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(DtTheme.colors.bg), verticalAlignment = Alignment.CenterVertically) { name(Modifier) }
+        // owner, 20 Dec 2026: the modules | sliders switch at the end of the line, where it is seen
+        if (s.layout.showSearch) SearchLine(controller, s, leading = name, trailing = { EditModeSwitch(controller, simplified = false) })
+        else Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(DtTheme.colors.bg), verticalAlignment = Alignment.CenterVertically) {
+            name(Modifier.weight(1f, fill = false))
+            Spacer(Modifier.weight(1f))
+            EditModeSwitch(controller, simplified = false)
+        }
         if (strip) Row(Modifier.weight(1f).fillMaxWidth()) {
             // brief P13b-1: the strip on the side chosen (left as before)
             val right = side == GroupsSide.RIGHT
@@ -179,7 +184,8 @@ internal fun TabFace(icon: DtIcon, name: String, description: String, col: andro
 
 /** "search modules by name or tag": shown when the layout has "show search line" on. */
 @Composable
-internal fun SearchLine(controller: DarkroomController, s: DarkroomState, leading: (@Composable (Modifier) -> Unit)? = null) {
+internal fun SearchLine(controller: DarkroomController, s: DarkroomState, leading: (@Composable (Modifier) -> Unit)? = null,
+                        trailing: (@Composable () -> Unit)? = null) {
     val c = DtTheme.colors
     Row(
         Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(c.bg).padding(start = if (leading == null) DtTheme.space.page else DtTheme.space.none),
@@ -201,6 +207,7 @@ internal fun SearchLine(controller: DarkroomController, s: DarkroomState, leadin
             )
         }
         if (s.search.isNotEmpty()) DtIconButton(DtIcon.Close, "clear text", c.text, onClick = { controller.setSearch("") })
+        trailing?.invoke()
     }
     Divider()
 }

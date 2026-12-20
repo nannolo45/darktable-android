@@ -47,12 +47,13 @@ object SimpleLayouts {
     fun tabLabel(g: SimpleLayoutGroup): String = SimpleGroup.entries.firstOrNull { it.label == g.name }?.short ?: g.name
 
     /**
-     * Owner, 13 Dec 2026: the groups shown, by index: a group whose sliders are all film sliders is shown only while
-     * spektrafilm is on.
+     * The groups shown, by index. Owner, 20 Dec 2026: the film group is always there on the whole photo (with
+     * spektrafilm's switch, so it can be turned on from the sliders); inside a mask a group of only film sliders goes,
+     * as spektrafilm works on the whole photo.
      */
     fun shown(l: SimpleLayout, inp: SimpleInput): List<Int> = l.groups.indices.filter { i ->
         val sl = sliders(l.groups[i])
-        sl.isEmpty() || sl.any { it.group != SimpleGroup.FILM } || SimpleSliders.filmShown(inp)
+        sl.isEmpty() || sl.any { it.group != SimpleGroup.FILM } || inp.scope == null
     }
 
     /** The sliders of [g] that exist (a file from a later version may name others). */

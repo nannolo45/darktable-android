@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -248,6 +249,8 @@ private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, layo
         DtText(if (layout.name == SimpleLayouts.BUILTIN_NAME) AppText.t("simplified") else layout.name, DtTheme.type.label, c.textStrong,
             Modifier.weight(1f, fill = false), maxLines = 1)
         DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
+        Spacer(Modifier.weight(1f))
+        EditModeSwitch(controller, simplified = true)
     }
 }
 
@@ -326,10 +329,14 @@ internal fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.
 @Composable
 private fun FilmStockChoice(controller: DarkroomController, s: DarkroomState, inp: SimpleInput) {
     val m = inp.first("spektrafilm") ?: return
+    // owner, 20 Dec 2026: spektrafilm switched on and off from the sliders (one history step), as its module's power button
+    ToggleControl(AppText.t("spektrafilm (film simulation)"), m.enabled, enabled = !s.readOnly && !inp.masked(m)) {
+        controller.launch { simpleSwitchModule(m.key, !m.enabled) }
+    }
     val film = controller.schema.modules[m.op]?.computed?.values?.filterIsInstance<SpektrafilmStocks.Film>()?.firstOrNull() ?: return
     val p = m.params
     val text = film.current(p)?.let { film.entries(p).getOrNull(it)?.label } ?: ""
-    ListControl(AppText.t("film stock"), text, !s.readOnly && m.enabled && !inp.masked(m)) {
+    ListControl(AppText.t("film stock"), text, !s.readOnly && !inp.masked(m)) {
         controller.setOverlay(Overlay.ListEntries(m.key, film.controlId))
     }
 }

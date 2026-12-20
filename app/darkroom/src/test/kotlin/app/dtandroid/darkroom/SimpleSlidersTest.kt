@@ -129,7 +129,9 @@ class SimpleSlidersTest {
         val layout = app.dtandroid.darkroom.simple.SimpleLayouts.builtin
         val film = layout.groups.indexOfFirst { it.name == "film" }
         assertTrue(film in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, on))
-        assertTrue(film !in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, off))
+        // owner, 20 Dec 2026: shown while spektrafilm is off too (its switch is there); not inside a mask
+        assertTrue(film in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, off))
+        assertTrue(film !in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, SimpleInput(listOf(sf, gr), scope = "mask 1")))
         near(0.5, SimpleSliders.byKey("film_print_exposure").read(on).value)
         near(50.0, SimpleSliders.byKey("film_halation").read(on).value)
         near(100.0, SimpleSliders.byKey("film_grain").read(on).value)
@@ -298,6 +300,20 @@ class SimpleSlidersTest {
         c.undo()
         near(0.0, hl.read(c.simpleInput(c.state.value)).value, 1e-4)
         near(1.25, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
+    }
+
+    @Test fun spektrafilmIsSwitchedOnFromTheSliders() = runBlocking<Unit> {
+        val c = controller()
+        val m = c.state.value.modules.first { it.op == "spektrafilm" }
+        val n0 = c.state.value.history.items.size
+        c.simpleSwitchModule(m.key, true)
+        assertTrue(SimpleSliders.filmShown(c.simpleInput(c.state.value)))
+        assertEquals(n0 + 1, c.state.value.history.items.size)
+        c.undo()
+        assertTrue(!SimpleSliders.filmShown(c.simpleInput(c.state.value)))
+        // the darktable modules | sliders switch is the settings' choice
+        c.setSimplified(true); assertTrue(c.l1.prefs.value.simplified)
+        c.setSimplified(false); assertTrue(!c.l1.prefs.value.simplified)
     }
 
     @Test fun filmStockAndPrintExposureWriteSpektrafilm() = runBlocking<Unit> {
