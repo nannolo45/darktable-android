@@ -291,7 +291,7 @@ jobs:
               # plus the one AndroidX adds); anything else fails the step. Adding a permission means editing this line.
               # brief P8a: all files access, for library folders read in place (asked with an explanation in settings)
               # owner, 20 Dec 2026: installing the app's own update from GitHub (AppUpdates)
-              allowed='android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|RECEIVE_BOOT_COMPLETED|FOREGROUND_SERVICE|FOREGROUND_SERVICE_DATA_SYNC|POST_NOTIFICATIONS|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION)|app\.dtandroid\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+              allowed='android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|RECEIVE_BOOT_COMPLETED|FOREGROUND_SERVICE|FOREGROUND_SERVICE_DATA_SYNC|POST_NOTIFICATIONS|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION|SYSTEM_ALERT_WINDOW)|app\.dtandroid\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
               extra=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$a" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" \
                 | grep -vxE "$allowed" || true)
               if [ -n "$extra" ]; then echo "unexpected permissions: $extra"; exit 1; fi

@@ -200,6 +200,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
                 onAuto = { on -> AppUpdates.setAuto(context, on); updateTick++ },
                 onCheck = { AppUpdates.check(context) },
                 onInstall = { (context as? android.app.Activity)?.let { AppUpdates.install(it) } },
+                onOverlay = { (context as? android.app.Activity)?.let { AppUpdates.openOverlaySettings(it) } },
             ),
             onShowWelcome = { on ->
                 tryStore {

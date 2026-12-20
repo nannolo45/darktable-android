@@ -603,6 +603,7 @@ class MainActivity : ComponentActivity() {
         // brief P2g: the CPUs the app may use change with its state; pin again (through the engine's queue)
         AppEngine.onForeground()
         // owner, 20 Dec 2026: a newer build on GitHub (at most every few hours, when switched on in settings › about)
+        AppUpdates.foreground = true
         AppUpdates.checkIfDue(this)
     }
 
@@ -628,6 +629,7 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         vm.saveNow()
         AppHost.background()
+        AppUpdates.foreground = false
     }
 
     /** Brief P8h item 6, P9a: the darkroom's LightPhotoLibrary entries show only for its photos, with the bridge on. */
