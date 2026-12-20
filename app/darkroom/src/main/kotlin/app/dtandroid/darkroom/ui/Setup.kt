@@ -74,6 +74,10 @@ import app.dtandroid.darkroom.ProvideAppText
 import app.dtandroid.darkroom.R
 import app.dtandroid.darkroom.TutorialStore
 import app.dtandroid.darkroom.text
+import app.dtandroid.darkroom.speed.Advice
+import app.dtandroid.darkroom.speed.PhoneAdvice
+import app.dtandroid.darkroom.speed.PhoneProfile
+import app.dtandroid.darkroom.speed.ProcessingResources
 import app.dtandroid.engine.api.ExportFormat
 import app.dtandroid.engine.api.PixelWorkflow
 import app.dtandroid.ui.icons.DtIcon
@@ -84,7 +88,7 @@ import app.dtandroid.ui.theme.Skin
 import app.dtandroid.ui.theme.ThemeMode
 
 /*
- * Brief P13a part A: the setup shown at the first start (and to whoever never went through it): nine steps of choices
+ * Brief P13a part A: the setup shown at the first start (and to whoever never went through it): ten steps (brief P13c-1: "your phone")
  * (brief P13b-2: the touch step split in two) and a closing "ready" page. It is another face of the settings: every choice is stored the moment it is made, through
  * the stores the settings page uses, so nothing is applied at the end. It replaces brief P8a-2's four-step first run.
  * The model ([SetupStep], [SetupUi], [SetupActions], [gestureSummary]) is plain Kotlin; [SetupScreen] draws it.
@@ -93,10 +97,11 @@ import app.dtandroid.ui.theme.ThemeMode
 /**
  * The setup's pages, in order (owner, 13 Dec 2026: the theme early, so step 2, and the layout that follows from it step 3).
  * Brief P13b-2: touch in two pages, [HOLD] (holding a finger on a photo) and [SWIPES] (the side panels and the swipes).
+ * Brief P13c-1: [PHONE] ("your phone") at step 4, so the GPU test it can start runs while the person goes on.
  * [READY] closes the setup and is not counted in "step n of N".
  */
 enum class SetupStep(val key: String) {
-    WELCOME("welcome"), THEME("theme"), LAYOUT("layout"), PHOTOS("photos"), STORAGE("storage"), WORKFLOW("workflow"),
+    WELCOME("welcome"), THEME("theme"), LAYOUT("layout"), PHONE("phone"), PHOTOS("photos"), STORAGE("storage"), WORKFLOW("workflow"),
     HOLD("hold"), SWIPES("swipes"), EXTRAS("extras"), READY("ready");
 
     companion object {
@@ -112,8 +117,19 @@ enum class SetupStep(val key: String) {
 /** The parts of a step that depend on the build: LightPhotoLibrary's server (the photos step), the AI switch (step 8). */
 enum class SetupPart { LPL_SERVER, AI }
 
-/** Step 8's line on the GPU: its state only (the switch stays in settings › darkroom & processing). */
-enum class SetupGpu { ON, OFF, UNAVAILABLE }
+/** The GPU's state as the setup says it (the "your phone" step and the ready page's summary). */
+enum class SetupGpu {
+    ON, OFF, UNAVAILABLE;
+
+    companion object {
+        /** brief P13c-1: no OpenCL library on the phone is "not available"; else the processing settings' switch */
+        fun of(phone: PhoneProfile?, processing: ProcessingUi): SetupGpu = when {
+            phone != null && !phone.gpuDriver -> UNAVAILABLE
+            processing.gpu -> ON
+            else -> OFF
+        }
+    }
+}
 
 /** What the setup shows: the page and the present values of every setting it offers. */
 data class SetupUi(
@@ -133,7 +149,14 @@ data class SetupUi(
     val canPickExportFolder: Boolean = true,
     /** where photos copied into the app are kept (shown, not chosen) */
     val copyFolder: String? = null,
+    /** brief P13c-1: what the app read from the phone (null while it is being read) */
+    val phone: PhoneProfile? = null,
+    /** brief P13c-1: the processing settings and the GPU's state: memory, the GPU test's progress and its result */
+    val processing: ProcessingUi = ProcessingUi(),
 ) {
+    /** brief P13c-1: the "your phone" step's recommendations (none until the phone was read) */
+    val advice: List<Advice> get() = phone?.let { PhoneAdvice.recommend(it, prefs, processing) } ?: emptyList()
+
     /** this build's pages; the photos step's LightPhotoLibrary part and step 8's AI switch are [parts], not pages */
     val steps: List<SetupStep> get() = SetupStep.list()
 
@@ -169,6 +192,10 @@ class SetupActions(
     /** the export folder: true opens Android's folder picker, false goes back to Pictures/darktable */
     val onExportFolder: (Boolean) -> Unit = {},
     val onAi: (Boolean) -> Unit = {},
+    /** brief P13c-1: darktable resources (settings › editing), used at the next start */
+    val onMemory: (ProcessingResources.Choice) -> Unit = {},
+    /** brief P13c-1: switch the GPU on through its check, as settings' switch does (test photo fetch included) */
+    val onGpuTest: () -> Unit = {},
 ) {
     fun includeSubfolders(on: Boolean) = onPrefs { it.copy(includeSubfolders = on) }
     fun rawOnly(on: Boolean) = onPrefs { it.copy(ignoreNonRaw = on) }
@@ -186,6 +213,15 @@ class SetupActions(
     fun exportQuality(q: Int) = onExport { it.withQuality(q) }
     fun exportSize(s: ExportSize) = onExport { it.withSize(s) }
     fun exportProfile(p: app.dtandroid.engine.api.ExportProfile) = onExport { it.copy(profile = p) }
+
+    /** brief P13c-1: "use the recommended settings": every recommendation not yet followed, at once */
+    fun useRecommended(advice: List<Advice>) {
+        for (x in advice.filterNot { it.matches }) when (x) {
+            is Advice.Memory -> onMemory(x.recommended)
+            is Advice.ThumbnailCache -> thumbnailCache(x.recommendedMb)
+            is Advice.Gpu -> onGpuTest()
+        }
+    }
 }
 
 /**
@@ -209,6 +245,8 @@ fun setupActionsOn(settings: AppSettings, l1: L1Store, tutorial: TutorialStore, 
     onServer = host.onServer,
     onExportFolder = host.onExportFolder,
     onAi = host.onAi,
+    onMemory = host.onMemory,
+    onGpuTest = host.onGpuTest,
 )
 
 /** One line of the swipes step's "swipes that already work": the gestures that do [action] in [view] as they are set (none: a button does it). */
@@ -224,14 +262,14 @@ fun gestureSummary(g: Gestures): List<GestureLine> = listOf(
     NavView.DARKROOM to NavAction.UNDO,
 ).map { (view, action) -> GestureLine(view, action, NavGesture.of(view).filter { g.action(view, it) == action }) }
 
-private class SetupList(val title: String, val entries: List<String>, val chosen: Int, val choose: (Int) -> Unit)
+internal class SetupList(val title: String, val entries: List<String>, val chosen: Int, val choose: (Int) -> Unit)
 
 
 /**
  * Brief P13b-2: what the pictures of a page need: the stand-in darkroom (null until it is ready: its pictures show the
  * empty phone), the sample photos' thumbnails, and [fixed], a progress the tests hold every picture at (null: they loop).
  */
-private class Pics(val darkroom: DarkroomController?, val thumbs: Map<Int, ImageBitmap>, val fixed: Float?)
+internal class Pics(val darkroom: DarkroomController?, val thumbs: Map<Int, ImageBitmap>, val fixed: Float?)
 
 /**
  * The setup. [darkroom]: a darkroom on the stand-in engine for the pictures (never the real engine; the host makes it);
@@ -263,6 +301,7 @@ fun SetupScreen(ui: SetupUi, a: SetupActions, modifier: Modifier = Modifier, dar
                         SetupStep.STORAGE -> StorageStep(ui, a, pics) { list = it }
                         SetupStep.THEME -> ThemeStep(ui, a, pics)
                         SetupStep.LAYOUT -> LayoutStep(ui, a, pics)
+                        SetupStep.PHONE -> PhoneStep(ui, a) { list = it }
                         SetupStep.WORKFLOW -> WorkflowStep(ui, a)
                         SetupStep.HOLD -> HoldStep(ui, a, pics)
                         SetupStep.SWIPES -> SwipesStep(ui, a, pics)
@@ -720,7 +759,7 @@ private fun GestureCard(line: GestureLine, p: Pics, l1: L1Prefs) {
 }
 
 
-/** 2.8: the AI switch (where settings show the AI group), the export's format, quality and size, the GPU's state. */
+/** 2.8: the AI switch (where settings show the AI group), the export's format, quality and size (brief P13c-1: the GPU is on "your phone"). */
 @Composable
 private fun ExtrasStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Unit) {
     Title(stringResource(R.string.setup_extras_title))
@@ -757,11 +796,7 @@ private fun ExtrasStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Unit
             choose(SetupList(title, profiles.map { ExportChoices.profileLabel(it) }, profiles.indexOf(ui.export.profile)) { i -> a.exportProfile(profiles[i]) })
         }, description = "export colour profile")
     }
-    DtSection(stringResource(R.string.setup_gpu), stringResource(R.string.setup_gpu_note, SettingsCategory.EDITING.text())) {
-        DtSettingRow(stringResource(R.string.setup_gpu), stringResource(when (ui.gpu) {
-            SetupGpu.ON -> R.string.setup_gpu_on; SetupGpu.OFF -> R.string.setup_gpu_off; SetupGpu.UNAVAILABLE -> R.string.setup_gpu_unavailable
-        }), sub = stringResource(R.string.p13b_gpu_what))
-    }
+    // brief P13c-1: the GPU moved to the "your phone" step
 }
 
 /** 2.9: what was chosen, with "your darkroom" beside it; a row goes back to its step. The two closing buttons are in the footer. */
@@ -792,6 +827,8 @@ private fun ReadyStep(ui: SetupUi, a: SetupActions, p: Pics) {
             stringResource(if (ui.l1.simplified) R.string.setup_edit_simplified else R.string.setup_edit_modules), SetupStep.LAYOUT, ui, a)
         Summary("workflow", stringResource(R.string.setup_sum_workflow), prefs.workflow, SetupStep.WORKFLOW, ui, a)
         Summary("touch", stringResource(R.string.p13b_sum_touch), prefs.longPress.text() + " · " + prefs.gestures.close.text(), SetupStep.HOLD, ui, a)
+        // brief P13c-1: memory choice · GPU state · thumbnail cache size
+        Summary("phone", stringResource(R.string.phone_sum), phoneSummary(ui), SetupStep.PHONE, ui, a)
     }
 }
 
@@ -811,7 +848,8 @@ private fun Later(ui: SetupUi) {
             SetupStep.STORAGE -> listOf(SettingsCategory.LIBRARY, SettingsCategory.EXPORT, about)
             SetupStep.WORKFLOW -> listOf(SettingsCategory.EDITING)
             SetupStep.HOLD, SetupStep.SWIPES -> listOf(SettingsCategory.TOUCH)
-            else -> listOfNotNull(SettingsCategory.AI.takeIf { SetupPart.AI in ui.parts }, SettingsCategory.EXPORT, SettingsCategory.EDITING)
+            SetupStep.PHONE -> listOf(SettingsCategory.EDITING, SettingsCategory.LIBRARY)
+            else -> listOfNotNull(SettingsCategory.AI.takeIf { SetupPart.AI in ui.parts }, SettingsCategory.EXPORT)
         }
         val paths = ArrayList<String>()
         for (cat in cats) paths += stringResource(R.string.setup_settings_path, cat.text())
@@ -823,6 +861,13 @@ private fun Later(ui: SetupUi) {
 }
 
 // ------------------------------------------------------------------ the pieces
+
+/** brief P13c-1: the page's title and a paragraph, for pages kept in their own files */
+@Composable
+internal fun SetupTitle(text: String) = Title(text)
+
+@Composable
+internal fun SetupParagraph(text: String) = Text(text)
 
 @Composable
 private fun Title(text: String) = DtText(text, DtTheme.type.title, DtTheme.colors.textStrong,

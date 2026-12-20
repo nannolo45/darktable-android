@@ -33,12 +33,17 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** The setup's state for the screenshots: two folders, access given, the values of a fresh install. */
+/** brief P13c-1: a 12 GB phone with a GPU driver, 48 GB free (the "your phone" step's sample) */
+internal val samplePhone = app.dtandroid.darkroom.speed.PhoneProfile(totalRam = 11_600_000_000L, cores = 8, abi = "arm64-v8a", soc = "SM8550",
+    freeBytes = 48L shl 30, smallestWidthDp = 390, powerSave = false, gpuDriver = true)
+
+/** The setup's state for the screenshots: two folders, access given, the values of a fresh install, a 12 GB phone. */
 internal fun setupSample(skin: Skin = Skin.DARKTABLE) = SetupUi(
     prefs = AppPrefs(skin = skin),
     folders = listOf(FolderLine("/storage/emulated/0/DCIM/Camera", 1284), FolderLine("/storage/emulated/0/Pictures/raw", 1)),
     allFilesAccess = true,
     copyFolder = "/data/user/0/app.dtandroid/files/work",
+    phone = samplePhone,
 )
 
 /**
@@ -77,6 +82,7 @@ class P8a2FirstRunScreenshotTest {
     @Test fun workflowDarktable() = step(Skin.DARKTABLE, SetupStep.WORKFLOW)
     @Test fun holdDarktable() = step(Skin.DARKTABLE, SetupStep.HOLD)
     @Test fun swipesDarktable() = step(Skin.DARKTABLE, SetupStep.SWIPES)
+    @Test fun phoneDarktable() = step(Skin.DARKTABLE, SetupStep.PHONE)
     @Test fun extrasDarktable() = step(Skin.DARKTABLE, SetupStep.EXTRAS)
     @Test fun readyDarktable() = step(Skin.DARKTABLE, SetupStep.READY)
     @Test fun welcomeModern() = step(Skin.MODERN, SetupStep.WELCOME)
@@ -87,6 +93,7 @@ class P8a2FirstRunScreenshotTest {
     @Test fun workflowModern() = step(Skin.MODERN, SetupStep.WORKFLOW)
     @Test fun holdModern() = step(Skin.MODERN, SetupStep.HOLD)
     @Test fun swipesModern() = step(Skin.MODERN, SetupStep.SWIPES)
+    @Test fun phoneModern() = step(Skin.MODERN, SetupStep.PHONE)
     @Test fun extrasModern() = step(Skin.MODERN, SetupStep.EXTRAS)
     @Test fun readyModern() = step(Skin.MODERN, SetupStep.READY)
     // step 3 differs by the theme's layout: the panels' module groups (darktable, sumi), the phone darkroom's views (modern, soft)
@@ -133,7 +140,7 @@ class P8a2FirstRunScreenshotTest {
         onAllNodes(androidx.compose.ui.test.hasContentDescription(d)).fetchSemanticsNodes().size
 
     @Test fun withoutAllFilesAccess() {
-        shot(DtTokens.load(), "phone-darktable-p13a-setup-4-photos-no-access", SetupUi(step = SetupStep.PHOTOS))
+        shot(DtTokens.load(), "phone-darktable-p13a-setup-5-photos-no-access", SetupUi(step = SetupStep.PHOTOS))
         compose.onNodeWithText("allow all files access…").assertExists()
         compose.onNodeWithText("add folder…").assertExists()
         compose.onNodeWithText("I also use LightPhotoLibrary…").performScrollTo().assertExists()
@@ -142,16 +149,17 @@ class P8a2FirstRunScreenshotTest {
     @Test fun storageWithAChosenExportFolder() {
         val ui = setupSample().copy(step = SetupStep.STORAGE, prefs = AppPrefs(desktop = DesktopPrefs(createXmp = CreateXmp.NEVER)),
             export = ExportSettings(folder = "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FExports"))
-        shot(DtTokens.load(), "phone-darktable-p13a-setup-5-storage-chosen", ui)
+        shot(DtTokens.load(), "phone-darktable-p13a-setup-6-storage-chosen", ui)
         compose.onNodeWithText("DCIM/Exports").assertExists()
         compose.onNodeWithText("inside the app only").assertExists()
         compose.onNodeWithText("use Pictures/darktable").assertExists()
     }
 
     @Test fun extrasWithoutAiAndWithTheGpuOn() {
-        shot(DtTokens.load(), "phone-darktable-p13a-setup-8-extras-no-ai", setupSample().copy(step = SetupStep.EXTRAS, aiOffered = false, gpu = SetupGpu.ON))
+        shot(DtTokens.load(), "phone-darktable-p13a-setup-10-extras-no-ai", setupSample().copy(step = SetupStep.EXTRAS, aiOffered = false, gpu = SetupGpu.ON))
         compose.onNodeWithText("enable AI features").assertDoesNotExist()
-        compose.onNodeWithText("on").assertExists()
+        // brief P13c-1: the GPU moved to "your phone"
+        compose.onNodeWithText("GPU processing").assertDoesNotExist()
     }
 
     /** next through every step, back to the first, forward again, "show me around": only that writes the store */
@@ -162,7 +170,7 @@ class P8a2FirstRunScreenshotTest {
         val a = setupActionsOn(AppSettings(null), L1Store(), tutorial, SetupActions(onStep = { ui = ui.copy(step = it) }, onFinish = { finished = it }))
         compose.setContent { DtTheme(DtTokens.load()) { SetupScreen(ui, a) } }
         val steps = SetupStep.list()
-        assertEquals(10, steps.size)
+        assertEquals(11, steps.size)
         compose.onNodeWithText("back").assertDoesNotExist() // the first step: system back leaves the app
         for (s in steps.drop(1)) {
             compose.onNodeWithText("next").performClick(); compose.waitForIdle()
@@ -174,14 +182,14 @@ class P8a2FirstRunScreenshotTest {
             compose.onNodeWithText("back").performClick(); compose.waitForIdle()
             assertEquals(s, ui.step)
         }
-        compose.onNodeWithText("step 1 of 9").assertExists()
+        compose.onNodeWithText("step 1 of 10").assertExists()
         assertTrue("nothing written half way", tutorial.state.value.setupDue)
         repeat(steps.size - 1) { compose.onNodeWithText("next").performClick(); compose.waitForIdle() }
         assertEquals(SetupStep.READY, ui.step)
         // a row of the summary goes back to its step
         compose.onNodeWithContentDescription("summary workflow").performScrollTo().performClick(); compose.waitForIdle()
         assertEquals(SetupStep.WORKFLOW, ui.step)
-        compose.onNodeWithText("step 6 of 9").assertExists()
+        compose.onNodeWithText("step 7 of 10").assertExists()
         repeat(4) { compose.onNodeWithText("next").performClick(); compose.waitForIdle() }
         compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-p13a-setup-walk-ready.png").path)
         compose.onNodeWithText("show me around").performClick(); compose.waitForIdle()

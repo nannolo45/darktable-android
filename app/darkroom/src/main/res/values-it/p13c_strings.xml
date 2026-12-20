@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Brief P13c-1: il passo "il tuo telefono" della configurazione. -->
+<resources>
+    <string name="phone_title">il tuo telefono</string>
+    <string name="phone_intro">L\'app ha esaminato questo telefono e suggerisce le impostazioni adatte. Le sezioni segnate \"scelta\" si possono cambiare qui (o più tardi nelle impostazioni); quelle segnate \"informazione\" dicono solo cosa è stato trovato.</string>
+    <string name="phone_reading">Lettura del telefono…</string>
+    <string name="phone_kind_choice">%1$s · scelta</string>
+    <string name="phone_kind_info">%1$s · informazione</string>
+    <string name="phone_kind_test">%1$s · una prova</string>
+    <string name="phone_recommended_ok">consigliato ✓</string>
+    <string name="phone_recommended">consigliato: %1$s</string>
+
+    <string name="phone_memory">memoria</string>
+    <string name="phone_memory_bar">Questo telefono ha %2$s di memoria; darktable può usarne circa %1$s per le modifiche.</string>
+    <string name="phone_memory_next_start">Vale dal prossimo avvio dell\'app, come nelle impostazioni.</string>
+    <string name="phone_memory_why_small">Questo telefono ha poca memoria: \"Minime\" lascia spazio ad Android e alle altre app, così Android chiude l\'app meno spesso. Le esportazioni grandi richiedono un po\' più di tempo.</string>
+    <string name="phone_memory_why_default">\"Predefinite\" va bene per questo telefono: abbastanza memoria per modificare, mentre Android e le altre app tengono la loro. \"Massime\" è più veloce nel passare avanti e indietro in una serie, ma Android può chiudere l\'app prima.</string>
+
+    <string name="phone_gpu">GPU</string>
+    <string name="phone_gpu_test">prova la GPU</string>
+    <string name="phone_gpu_again">prova di nuovo</string>
+    <string name="phone_gpu_testing">prova della GPU in corso…</string>
+    <string name="phone_gpu_why_none">Su questo telefono non è stato trovato un driver per la GPU (OpenCL). darktable modifica con il processore, come su un computer senza scheda grafica: tutto funziona, solo alcuni moduli sono più lenti.</string>
+    <string name="phone_gpu_why_test">È stato trovato un driver per la GPU. La prova scarica una foto di prova da 16 MB, la elabora sulla GPU e sul processore e tiene la GPU attiva solo se le due immagini coincidono e la GPU non è più lenta. Dura circa un minuto; nel frattempo puoi continuare la configurazione.</string>
+    <string name="phone_gpu_why_testing">La prova continua mentre vai avanti con la configurazione; il risultato compare qui e nell\'ultima pagina.</string>
+    <string name="phone_gpu_why_on">La prova è riuscita: darktable elabora sulla GPU.</string>
+    <string name="phone_gpu_why_slower">Nella prova la GPU è stata più lenta del processore, quindi resta disattivata. In impostazioni › %1$s puoi comunque attivarla.</string>
+    <string name="phone_gpu_why_off">La GPU resta disattivata; darktable modifica con il processore. Il motivo è indicato sopra.</string>
+
+    <string name="phone_storage">spazio</string>
+    <string name="phone_storage_bar">%1$s liberi sul telefono; le miniature possono occuparne fino a %2$s.</string>
+    <string name="phone_cache_why_1024">Molto spazio: 1 GB tiene le miniature di una grande libreria, così lo scorrimento non le aspetta mai.</string>
+    <string name="phone_cache_why_512">Spazio sufficiente per il valore predefinito, 512 MB.</string>
+    <string name="phone_cache_why_256">Il telefono si sta riempiendo: 256 MB lasciano spazio a foto ed esportazioni.</string>
+    <string name="phone_cache_why_128">Il telefono è quasi pieno: 128 MB, la cache più piccola; le miniature vengono rifatte più spesso.</string>
+
+    <string name="phone_processor">processore</string>
+    <string name="phone_cores">%1$d core</string>
+    <string name="phone_processor_note">darktable usa tutti i core per le elaborazioni e le esportazioni. Niente da scegliere.</string>
+    <string name="phone_screen">schermo</string>
+    <string name="phone_screen_phone">disposizione per telefono</string>
+    <string name="phone_screen_tablet">disposizione per tablet quando lo schermo è abbastanza largo</string>
+    <string name="phone_screen_note">Larghezza minima %1$d dp. L\'app sceglie da sola la disposizione (la camera oscura per tablet quando c\'è spazio). Niente da scegliere.</string>
+    <string name="phone_battery">risparmio energetico</string>
+    <string name="phone_battery_on">attivo</string>
+    <string name="phone_battery_note">Le elaborazioni sono più lente mentre il risparmio energetico è attivo. Niente da cambiare nell\'app.</string>
+    <string name="phone_access_note">Serve per modificare le foto dove sono, accanto ai loro file XMP.</string>
+
+    <string name="phone_use_recommended">usa le impostazioni consigliate</string>
+    <string name="phone_all_recommended">tutte le impostazioni sono come consigliato ✓</string>
+    <string name="phone_use_recommended_note">Cambia: %1$s</string>
+    <string name="phone_sum">telefono</string>
+    <string name="phone_sum_gpu">GPU %1$s</string>
+</resources>

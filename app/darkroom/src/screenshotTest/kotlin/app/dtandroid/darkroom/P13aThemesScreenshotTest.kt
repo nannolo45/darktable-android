@@ -49,7 +49,7 @@ class P13aThemesSetupTest {
         compose.settleSetup(dr)
         compose.onNodeWithContentDescription("setup step ${SetupStep.LAYOUT.key}").assertExists()
         compose.onRoot().captureRoboImage(File(outDir, "phone-${tag(skin, v)}-p13a-themes-setup-layout.png").path)
-        for (s in listOf(SetupStep.HOLD, SetupStep.SWIPES)) {
+        for (s in listOf(SetupStep.PHONE, SetupStep.HOLD, SetupStep.SWIPES)) {
             ui = ui.copy(step = s)
             compose.settleSetup(dr)
             compose.onNodeWithContentDescription("setup step ${s.key}").assertExists()

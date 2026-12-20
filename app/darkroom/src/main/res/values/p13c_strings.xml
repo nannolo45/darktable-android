@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Brief P13c-1: the setup's "your phone" step: what the phone has, what it means for editing, what the app recommends. -->
+<resources>
+    <string name="phone_title">your phone</string>
+    <string name="phone_intro">The app looked at this phone and suggests the settings that suit it. Sections marked \"choice\" can be changed here (or later in settings); sections marked \"information\" only say what was found.</string>
+    <string name="phone_reading">Reading the phone…</string>
+    <string name="phone_kind_choice">%1$s · choice</string>
+    <string name="phone_kind_info">%1$s · information</string>
+    <string name="phone_kind_test">%1$s · a test</string>
+    <string name="phone_recommended_ok">recommended ✓</string>
+    <string name="phone_recommended">recommended: %1$s</string>
+
+    <string name="phone_memory">memory</string>
+    <string name="phone_memory_bar">This phone has %2$s of memory; darktable may use about %1$s of it for editing.</string>
+    <string name="phone_memory_next_start">Applies at the next start of the app, as in settings.</string>
+    <string name="phone_memory_why_small">This phone has little memory: \"small\" leaves room for Android and other apps, so Android stops the app less often. Big exports take a little longer.</string>
+    <string name="phone_memory_why_default">\"default\" suits this phone: enough memory for editing while Android and other apps keep theirs. \"large\" is faster going back and forth in a series, but Android may stop the app sooner.</string>
+
+    <string name="phone_gpu">GPU</string>
+    <string name="phone_gpu_test">test the GPU</string>
+    <string name="phone_gpu_again">test again</string>
+    <string name="phone_gpu_testing">testing the GPU…</string>
+    <string name="phone_gpu_why_none">No GPU driver (OpenCL) was found on this phone. darktable edits on the processor, as on a computer without a graphics card: everything works, only some modules are slower.</string>
+    <string name="phone_gpu_why_test">A GPU driver was found. The test fetches a 16 MB test photo, renders it on the GPU and on the processor and keeps the GPU on only if the two pictures agree and the GPU is not slower. It takes about a minute; you can go on with the setup meanwhile.</string>
+    <string name="phone_gpu_why_testing">The test goes on while you go on with the setup; its result shows here and on the last page.</string>
+    <string name="phone_gpu_why_on">The test passed: darktable renders on the GPU.</string>
+    <string name="phone_gpu_why_slower">The GPU was slower than the processor in the test, so it stays off. Settings › %1$s can still switch it on anyway.</string>
+    <string name="phone_gpu_why_off">The GPU stays off; darktable edits on the processor. The reason is above.</string>
+
+    <string name="phone_storage">storage</string>
+    <string name="phone_storage_bar">%1$s free on the phone; the thumbnails may take up to %2$s of it.</string>
+    <string name="phone_cache_why_1024">Plenty of room: 1 GB keeps the thumbnails of a big library, so scrolling never waits for them.</string>
+    <string name="phone_cache_why_512">Enough room for the default, 512 MB.</string>
+    <string name="phone_cache_why_256">The phone is getting full: 256 MB keeps space for photos and exports.</string>
+    <string name="phone_cache_why_128">The phone is nearly full: 128 MB, the smallest cache; thumbnails are made again more often.</string>
+
+    <string name="phone_processor">processor</string>
+    <string name="phone_cores">%1$d cores</string>
+    <string name="phone_processor_note">darktable uses every core for renders and exports. Nothing to choose.</string>
+    <string name="phone_screen">screen</string>
+    <string name="phone_screen_phone">phone layout</string>
+    <string name="phone_screen_tablet">tablet layout when the screen is wide enough</string>
+    <string name="phone_screen_note">Smallest width %1$d dp. The app picks the layout by itself (the tablet darkroom when there is room). Nothing to choose.</string>
+    <string name="phone_battery">battery saver</string>
+    <string name="phone_battery_on">on</string>
+    <string name="phone_battery_note">Renders are slower while battery saver is on. Nothing to change in the app.</string>
+    <string name="phone_access_note">Needed to edit photos where they are, next to their XMP files.</string>
+
+    <string name="phone_use_recommended">use the recommended settings</string>
+    <string name="phone_all_recommended">every setting is as recommended ✓</string>
+    <string name="phone_use_recommended_note">Changes: %1$s</string>
+    <string name="phone_sum">phone</string>
+    <string name="phone_sum_gpu">GPU %1$s</string>
+</resources>
