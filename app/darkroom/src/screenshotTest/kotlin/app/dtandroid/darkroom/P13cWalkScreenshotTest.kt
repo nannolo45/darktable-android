@@ -115,7 +115,7 @@ class P13cLighttableWalkTest : P13cLighttableWalkBase() {
         goTo(state, WalkStops.OPEN)
         waits()
         assertEquals(TourAnchor.LT_PHOTO, probe.highlighted())
-        probe.shot("phone-${skin.key}-p13c-walk-lt-open")
+        probe.shot("a-p13c2-phone-${skin.key}-p13c-walk-lt-open")
     }
 
     @Test fun openAPhotoDarktable() = openStop(Skin.DARKTABLE)
@@ -156,7 +156,7 @@ class P13cLighttableWalkTest : P13cLighttableWalkBase() {
         waits()
         assertEquals(TourAnchor.LT_LEFT, probe.highlighted())
         compose.onNodeWithText("try it with a sample photo").assertExists()
-        probe.shot("phone-${skin.key}${if (variant == Variant.DARK) "" else "-" + variant.name.lowercase()}-p13c-walk-lt-add")
+        probe.shot("a-p13c2-phone-${skin.key}${if (variant == Variant.DARK) "" else "-" + variant.name.lowercase()}-p13c-walk-lt-add")
     }
 
     @Test fun noPhotosDarktable() {
@@ -176,14 +176,14 @@ class P13cLighttableWalkTest : P13cLighttableWalkBase() {
         compose.onNodeWithContentDescription("try it with a sample photo").performClick()
         compose.waitForIdle()
         assertEquals("no second fetch while one runs", 0, fetched)
-        probe.shot("phone-darktable-p13c-walk-lt-add-fetching")
+        probe.shot("a-p13c2-phone-darktable-p13c-walk-lt-add-fetching")
     }
 
     @Test fun theSamplePhotoFailed() {
         show(Skin.MODERN, empty(), TourContext(walk = true, hasPhotos = false),
             sample = TourSample(error = "The sample photo could not be fetched: no network") { fetched++ })
         compose.onNodeWithText("The sample photo could not be fetched: no network").assertExists()
-        probe.shot("phone-modern-p13c-walk-lt-add-failed")
+        probe.shot("a-p13c2-phone-modern-p13c-walk-lt-add-failed")
     }
 }
 
@@ -233,7 +233,7 @@ abstract class P13cDarkroomWalkBase : ScreenshotBase() {
             if (id == WalkStops.TRY) probe.highlight()?.let { h ->
                 assertTrue("$skin: exposure is brought into view ($h)", h.height >= with(compose.density) { 32.dp.toPx() })
             }
-            probe.shot("phone-${skin.key}-p13c-walk-$name-${id.substringAfter('.').replace('.', '-')}")
+            probe.shot("a-p13c2-phone-${skin.key}-p13c-walk-$name-${id.substringAfter('.').replace('.', '-')}")
         }
         return seen
     }
@@ -268,27 +268,27 @@ class P13cDarkroomWalkTest : P13cDarkroomWalkBase() {
         goTo(state, WalkStops.TRY)
         assertEquals(TourAnchor.DR_EXPOSURE, probe.highlighted())
         compose.onNodeWithText("Drag the exposure slider: the photo gets brighter or darker.").assertExists()
-        probe.shot("phone-darktable-p13c-walk-dr-simplified-try")
+        probe.shot("a-p13c2-phone-darktable-p13c-walk-dr-simplified-try")
     }
 
     @Test fun simplifiedSliderModern() {
         val state = walk(Skin.MODERN) { chooseSimplified() }
         goTo(state, WalkStops.TRY)
         assertEquals(TourAnchor.DR_EXPOSURE, probe.highlighted())
-        probe.shot("phone-modern-p13c-walk-dr-simplified-try")
+        probe.shot("a-p13c2-phone-modern-p13c-walk-dr-simplified-try")
     }
 
     @Test fun simplifiedSliderSumi() {
         val state = walk(Skin.SUMI) { chooseSimplified() }
         goTo(state, WalkStops.TRY)
         assertEquals(TourAnchor.DR_EXPOSURE, probe.highlighted())
-        probe.shot("phone-sumi-p13c-walk-dr-simplified-try")
+        probe.shot("a-p13c2-phone-sumi-p13c-walk-dr-simplified-try")
     }
 
     @Test fun exportStopLightVariant() {
         val state = walk(Skin.DARKTABLE, Variant.LIGHT)
         goTo(state, WalkStops.EXPORT)
-        probe.shot("phone-darktable-light-p13c-walk-dr-export")
+        probe.shot("a-p13c2-phone-darktable-light-p13c-walk-dr-export")
     }
 
     @Test fun theWalkWaitsForTheEditAndLeavesTheModulesUsable() {
@@ -333,7 +333,7 @@ class P13cDarkroomWalkItalianTest : P13cDarkroomWalkBase() {
         val state = walk(skin, setup = setup)
         val cut = ArrayList<String>()
         val got = probe.walk(state, { settle(controller) }) { n, id ->
-            if (id in WalkStops.waits) probe.shot("phone-it-${skin.key}-p13c-walk-$name-${"%02d".format(n)}-${id.substringAfter('.').replace('.', '-')}")
+            if (id in WalkStops.waits) probe.shot("a-p13c2-phone-it-${skin.key}-p13c-walk-$name-${"%02d".format(n)}-${id.substringAfter('.').replace('.', '-')}")
             cut += probe.cutOffOnCard().map { "$id: $it" }
         }
         File(shots, "it-overflow-p13c-walk-$name-${skin.key}.txt").writeText(cut.joinToString("\n", postfix = "\n"))
@@ -357,12 +357,12 @@ class P13cLighttableWalkItalianTest : P13cLighttableWalkBase() {
         val state = show(Skin.SUMI, empty(), TourContext(walk = true, hasPhotos = false))
         assertEquals(WalkStops.ADD, probe.stop())
         val cut = probe.cutOffOnCard()
-        probe.shot("phone-it-sumi-p13c-walk-lt-add")
+        probe.shot("a-p13c2-phone-it-sumi-p13c-walk-lt-add")
         compose.onNodeWithText("prova con una foto di esempio").assertExists()
         assertTrue("cut-off text in Italian: $cut", cut.isEmpty())
         goTo(state, WalkStops.OPEN)
         assertTrue(probe.cutOffOnCard().isEmpty())
-        probe.shot("phone-it-sumi-p13c-walk-lt-open")
+        probe.shot("a-p13c2-phone-it-sumi-p13c-walk-lt-open")
     }
 }
 
@@ -400,7 +400,7 @@ class P13cCardsTest : P13cCardsBase() {
         compose.onNodeWithText("first steps · 0 of 5").assertExists()
         compose.onNodeWithText("darkroom › ⋮ › show original").assertExists()
         assertEquals(emptyList<String>(), ticked())
-        shot("phone-darktable-p13c-first-steps-0")
+        shot("a-p13c2-phone-darktable-p13c-first-steps-0")
     }
 
     @Test fun firstStepsTwoDoneModern() {
@@ -409,20 +409,20 @@ class P13cCardsTest : P13cCardsBase() {
         // the phone darkroom's own buttons
         compose.onNodeWithText("darkroom › the compare button at the top").assertExists()
         assertEquals(listOf("open", "edit"), ticked())
-        shot("phone-modern-p13c-first-steps-2")
+        shot("a-p13c2-phone-modern-p13c-first-steps-2")
     }
 
     @Test fun firstStepsAllDoneSumi() {
         show(Skin.SUMI, FirstStep.entries.toSet())
         compose.onNodeWithText("first steps · 5 of 5").assertExists()
         assertEquals(FirstStep.entries.map { it.key }, ticked())
-        shot("phone-sumi-p13c-first-steps-5")
+        shot("a-p13c2-phone-sumi-p13c-first-steps-5")
     }
 
     @Test fun firstStepsLightAndHide() {
         var hidden = 0
         show(Skin.DARKTABLE, setOf(FirstStep.EXPORT, FirstStep.STYLE), variant = Variant.LIGHT, onHide = { hidden++ })
-        shot("phone-darktable-light-p13c-first-steps-2")
+        shot("a-p13c2-phone-darktable-light-p13c-first-steps-2")
         compose.onNodeWithText("hide").performClick()
         assertEquals(1, hidden)
     }
@@ -433,7 +433,7 @@ class P13cCardsTest : P13cCardsBase() {
         compose.waitForIdle()
         assertEquals(0, compose.onAllNodes(hasContentDescription("first step open")).fetchSemanticsNodes().size)
         compose.onNodeWithText("first steps · 1 of 5").assertExists()
-        shot("phone-sumi-p13c-first-steps-folded")
+        shot("a-p13c2-phone-sumi-p13c-first-steps-folded")
     }
 
     private fun closing(skin: Skin) {
@@ -441,7 +441,7 @@ class P13cCardsTest : P13cCardsBase() {
         show(skin, emptySet(), closing = true, onDone = { done++ })
         compose.onNodeWithText("you’re set").assertExists()
         compose.onNodeWithText("settings › storage & about › tutorial runs the setup again or shows a single tour.").assertExists()
-        shot("phone-${skin.key}-p13c-walk-closing")
+        shot("a-p13c2-phone-${skin.key}-p13c-walk-closing")
         // the screen under it takes no touch; its button ends the walk
         compose.onNodeWithText("finish").performClick()
         assertEquals(1, done)
@@ -464,7 +464,7 @@ class P13cCardsItalianTest : P13cCardsBase() {
         compose.onNodeWithText("primi passi · 2 di 5").assertExists()
         compose.onNodeWithText("sei pronto").assertExists()
         val cut = cutOffUnder(compose, "first steps card") + cutOffUnder(compose, "walk closing card")
-        shot("phone-it-modern-p13c-walk-closing")
+        shot("a-p13c2-phone-it-modern-p13c-walk-closing")
         assertTrue("cut-off text in Italian: $cut", cut.isEmpty())
     }
 }
