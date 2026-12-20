@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -75,10 +74,11 @@ fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<
     // owner, 13 Dec 2026: the groups and sliders come from the chosen simplified layout
     val prefs by controller.l1.prefs.collectAsState()
     val layout = SimpleLayouts.current(prefs.simpleLayouts, prefs.simpleLayout)
-    // the film group only while spektrafilm is on: a hidden group's tab goes, and its selection falls on the first group
+    // a hidden group's tab goes (the film group inside a mask), and its selection falls on the first group
     val shown = SimpleLayouts.shown(layout, inp)
     val sel = s.simpleGroup.takeIf { it in shown } ?: shown.firstOrNull() ?: 0
     Column(modifier) {
+        EditModeRow(controller, simplified = true)
         SimpleMaskRow(controller, s, inp, split)
         if (!strip) SimpleTabRow(controller, layout, shown, sel, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
         SimpleNameRow(controller, s, layout, split)
@@ -249,8 +249,6 @@ private fun SimpleNameRow(controller: DarkroomController, s: DarkroomState, layo
         DtText(if (layout.name == SimpleLayouts.BUILTIN_NAME) AppText.t("simplified") else layout.name, DtTheme.type.label, c.textStrong,
             Modifier.weight(1f, fill = false), maxLines = 1)
         DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
-        Spacer(Modifier.weight(1f))
-        EditModeSwitch(controller, simplified = true)
     }
 }
 

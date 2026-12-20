@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,9 +26,23 @@ import app.dtandroid.ui.icons.DtIcon
 import app.dtandroid.ui.theme.DtTheme
 
 /**
- * Owner, 20 Dec 2026: darktable's modules or the simplified sliders, chosen where it is seen (the end of the workspace
- * line, in both modes) and explained behind the (i). The same choice as settings › module layout › how you edit.
+ * Owner, 20 Dec 2026: "edit with  modules | sliders  (i)", a slim line of its own at the top of the module panel, in
+ * both modes, so the choice is seen (the same as settings › module layout › how you edit).
  */
+@Composable
+fun EditModeRow(controller: DarkroomController, simplified: Boolean) {
+    val c = DtTheme.colors
+    Row(
+        Modifier.fillMaxWidth().height(DtTheme.sizes.button).background(c.header).padding(start = DtTheme.space.page),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DtText(stringResource(R.string.edit_mode_with), DtTheme.type.small, c.textMuted, Modifier.weight(1f), maxLines = 1)
+        EditModeSwitch(controller, simplified)
+    }
+    Divider()
+}
+
+/** darktable's modules or the simplified sliders, and the (i) that explains them. */
 @Composable
 fun EditModeSwitch(controller: DarkroomController, simplified: Boolean, modifier: Modifier = Modifier) {
     val c = DtTheme.colors

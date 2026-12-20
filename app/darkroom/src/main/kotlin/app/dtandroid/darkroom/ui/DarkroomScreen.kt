@@ -384,6 +384,7 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
                         SimpleWorkspace(controller, s, live, strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
                             split = Modifier, modifier = Modifier.weight(1f), side = l1Prefs.groupsSide)
                     } else {
+                        EditModeRow(controller, simplified = false)
                         GroupTabs(controller, s)
                         ModuleList(controller, s, live, tablet = true, modifier = Modifier.weight(1f))
                     }
