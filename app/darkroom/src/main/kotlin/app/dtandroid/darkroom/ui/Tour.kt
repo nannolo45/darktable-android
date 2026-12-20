@@ -327,7 +327,7 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
         val bar = with(density) { z.bottomTabs.toPx() }
         FingerMark(cue, {
             if (area == Size.Zero) null
-            else clearOfCard(cuePath(cue, target, area, finger, distance, inset, bar), cardRect?.translate(-origin.x, -origin.y), target, area, finger)
+            else clearOfCard(cuePath(cue, target, area, finger, distance, inset, bar, onTarget = true), cardRect?.translate(-origin.x, -origin.y), target, area, finger)
         }, progress, z.touch,
             description = "tour cue ${cue.kind.name.lowercase()} ${cue.dir.name.lowercase()}")
     }
