@@ -7,7 +7,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,6 +90,8 @@ import kotlin.math.roundToInt
 /** Where the elements a tour points at are, in the root's pixels; only what is on screen now is in [bounds]. */
 class TourAnchors {
     val bounds = mutableStateMapOf<String, Rect>()
+    /** brief P13c-2: the element of the action stop shown: it is scrolled into view (a module low in its list) */
+    var focus by mutableStateOf<String?>(null)
 }
 
 /** The running tour's anchors; null while no tour runs (then [tourAnchor] does nothing at all). */
@@ -98,11 +103,16 @@ val LocalTourAnchors = staticCompositionLocalOf<TourAnchors?> { null }
  * While one runs, the element's bounds (clipped to what shows) are kept in [LocalTourAnchors]; an element that is
  * scrolled away or leaves the screen is taken out.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Modifier.tourAnchor(id: String): Modifier {
     val anchors = LocalTourAnchors.current ?: return this
     DisposableEffect(anchors, id) { onDispose { anchors.bounds.remove(id) } }
-    return this.onGloballyPositioned { lc ->
+    // brief P13c-2: an action stop's element is brought into view, so the person sees what to do
+    val requester = remember { BringIntoViewRequester() }
+    val focused = anchors.focus == id
+    LaunchedEffect(focused) { if (focused) runCatching { requester.bringIntoView() } }
+    return this.bringIntoViewRequester(requester).onGloballyPositioned { lc ->
         val r = if (lc.isAttached) lc.boundsInRoot() else Rect.Zero
         if (r.width > 0f && r.height > 0f) { if (anchors.bounds[id] != r) anchors.bounds[id] = r }
         else if (anchors.bounds.containsKey(id)) anchors.bounds.remove(id)
@@ -262,6 +272,7 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
     val keepAt = found == null && wanted != null && stops.any { it.id == wanted }
     SideEffect { state.showing(i, shown, keepAt) }
     val stop = shown[i]
+    SideEffect { anchors.focus = if (stop.action) stop.anchor else null }
     // brief P13c-2: an action stop leaves the screen to the person: while something is open over it (a panel, the export
     // screen, a menu) the tour waits unseen
     val paused = stop.action && !clear

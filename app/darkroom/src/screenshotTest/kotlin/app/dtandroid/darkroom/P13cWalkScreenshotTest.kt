@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.darkroom.ui.DarkroomScreen
 import app.dtandroid.darkroom.ui.FirstStepsCard
@@ -228,6 +229,10 @@ abstract class P13cDarkroomWalkBase : ScreenshotBase() {
         for (id in listOf(WalkStops.TRY, WalkStops.UNDO, WalkStops.EXPORT, WalkStops.BACK)) {
             goTo(state, id)
             seen[id] = probe.highlighted()
+            // the element to use is in view, not a sliver at the edge of its list
+            if (id == WalkStops.TRY) probe.highlight()?.let { h ->
+                assertTrue("$skin: exposure is brought into view ($h)", h.height >= with(compose.density) { 32.dp.toPx() })
+            }
             probe.shot("phone-${skin.key}-p13c-walk-$name-${id.substringAfter('.').replace('.', '-')}")
         }
         return seen
