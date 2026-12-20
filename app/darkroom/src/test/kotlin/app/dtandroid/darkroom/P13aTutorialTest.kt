@@ -123,21 +123,24 @@ class P13aTutorialTest {
     // ------------------------------------------------------------------ the step list
 
     @Test
-    fun nineNumberedStepsAndReadyWithAndWithoutTheAddOns() {
-        // brief P13b-2: touch in two steps, holding a photo and the side panels with the swipes
-        val expected = listOf(SetupStep.WELCOME, SetupStep.THEME, SetupStep.LAYOUT, SetupStep.PHOTOS, SetupStep.STORAGE, SetupStep.WORKFLOW,
+    fun tenNumberedStepsAndReadyWithAndWithoutTheAddOns() {
+        // brief P13b-2: touch in two steps, holding a photo and the side panels with the swipes; brief P13c-1: "your phone" at 4
+        val expected = listOf(SetupStep.WELCOME, SetupStep.THEME, SetupStep.LAYOUT, SetupStep.PHONE, SetupStep.PHOTOS, SetupStep.STORAGE, SetupStep.WORKFLOW,
             SetupStep.HOLD, SetupStep.SWIPES, SetupStep.EXTRAS, SetupStep.READY)
         for (lpl in listOf(true, false)) for (ai in listOf(true, false)) {
             val ui = SetupUi(lplIncluded = lpl, aiOffered = ai)
             // the build changes parts of steps 4 and 8, never the list
             assertEquals(expected, ui.steps)
-            assertEquals(9, ui.count)
+            assertEquals(10, ui.count)
             assertEquals(setOfNotNull(SetupPart.LPL_SERVER.takeIf { lpl }, SetupPart.AI.takeIf { ai }), ui.parts)
         }
         assertEquals(1, SetupUi().number)
-        assertEquals(9, SetupUi(step = SetupStep.EXTRAS).number)
-        assertEquals(7, SetupUi(step = SetupStep.HOLD).number)
-        assertEquals(8, SetupUi(step = SetupStep.SWIPES).number)
+        assertEquals(4, SetupUi(step = SetupStep.PHONE).number)
+        assertEquals(10, SetupUi(step = SetupStep.EXTRAS).number)
+        assertEquals(8, SetupUi(step = SetupStep.HOLD).number)
+        assertEquals(9, SetupUi(step = SetupStep.SWIPES).number)
+        assertEquals(SetupStep.PHONE, SetupStep.next(expected, SetupStep.LAYOUT))
+        assertEquals(SetupStep.PHOTOS, SetupStep.next(expected, SetupStep.PHONE))
         assertEquals(SetupStep.THEME, SetupStep.next(expected, SetupStep.WELCOME))
         assertEquals(SetupStep.READY, SetupStep.next(expected, SetupStep.READY))
         assertEquals(SetupStep.EXTRAS, SetupStep.previous(expected, SetupStep.READY))

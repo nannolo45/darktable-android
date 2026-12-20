@@ -180,6 +180,25 @@ object Processing {
     }
 
     /**
+     * Brief P13c-1: the setup's "test the GPU": [setGpu] on, once darktable has started (the setup may show before it
+     * is ready); the wait shows as the test's first step. Runs on in the background while the setup goes on.
+     */
+    fun testGpu(controller: DarkroomController, appVersion: String? = null) {
+        if (_ui.value.busy || settings.values.value.gpu) return
+        _ui.update { it.copy(gpuBusy = "starting darktable") }
+        AppEngine.scope.launch {
+            val ready = AppHost.engineReady()
+            _ui.update { it.copy(gpuBusy = null) }
+            if (ready == null) {
+                settings.update { it.copy(gpuNote = "GPU off: darktable did not start, so the GPU could not be tested") }
+                refresh()
+                return@launch
+            }
+            setGpu(true, controller, appVersion)
+        }
+    }
+
+    /**
      * Brief P4e: the user's second confirmation after the GPU check found the GPU slower than the CPU: OpenCL on anyway
      * (the pictures agreed, or the check would have said so instead).
      */

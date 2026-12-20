@@ -37,6 +37,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.dtandroid.darkroom.SeriesItem
+import app.dtandroid.darkroom.speed.PhoneProfile
+import app.dtandroid.darkroom.ui.SetupStep
 import app.dtandroid.engine.api.PasteMode
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -317,7 +319,15 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
             // the export's folder picker is the activity's (MainActivity sets it while the engine is ready)
             onExportFolder = { pick -> if (pick) vm.controller.exports.pickFolder?.invoke() else vm.controller.exports.setFolder(null) },
             onAi = { on -> runCatching { AiModels.setEnabled(on) } },
+            // brief P13c-1: the "your phone" step: darktable resources (next start) and the GPU test, as settings run them
+            onMemory = { Processing.setMemory(it) },
+            onGpuTest = { Processing.testGpu(vm.controller, AppHost.appVersion()) },
         ))
+    }
+    // brief P13c-1: the phone, read off the main thread when the setup opens and again on "your phone" (battery saver may change)
+    LaunchedEffect(Unit) { Processing.init(context); Processing.show() }
+    val phone by androidx.compose.runtime.produceState<PhoneProfile?>(null, step == SetupStep.PHONE) {
+        value = withContext(Dispatchers.IO) { runCatching { PhoneProbe.read(context) }.getOrNull() } ?: value
     }
     // brief P13b-2: the darkroom of the setup's pictures, on the stand-in engine (never the real one), made once in the
     // background while the setup shows; its pictures show an empty phone until it is ready
@@ -340,8 +350,10 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
             hasServer = Lpl.host.hasServer(),
             lplIncluded = Lpl.included,
             aiOffered = ai.built,
-            // the engine reports the GPU as on or off; "not available" is not known here
-            gpu = if (processing.gpu) app.dtandroid.darkroom.ui.SetupGpu.ON else app.dtandroid.darkroom.ui.SetupGpu.OFF,
+            // brief P13c-1: "not available" when the phone has no OpenCL library
+            gpu = app.dtandroid.darkroom.ui.SetupGpu.of(phone, processing),
+            phone = phone,
+            processing = processing,
             canPickExportFolder = vm.controller.exports.pickFolder != null,
             copyFolder = vm.work.dir.path,
         ),
