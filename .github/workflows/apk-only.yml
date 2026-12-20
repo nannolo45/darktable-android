@@ -6,7 +6,8 @@ name: apk-only
 
 on:
   push:
-    branches: [strip-versions-picker]
+    # owner, 20 Dec 2026: every commit on main gets its APK release, which the app offers as its update (AppUpdates)
+    branches: [main, strip-versions-picker]
   workflow_dispatch:
     inputs:
       no_ai:
