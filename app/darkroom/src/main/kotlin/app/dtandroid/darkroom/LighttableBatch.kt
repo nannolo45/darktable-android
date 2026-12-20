@@ -35,7 +35,7 @@ class LighttableBatch internal constructor(private val c: DarkroomController) {
 
     /** darktable's "apply" of the styles module on the selection. */
     fun applyStyle(items: List<SeriesItem>, name: String, mode: StyleMode, after: (List<SeriesItem>) -> Unit = {}) =
-        run("style ${DtNames.display(name)}", items, after) { e, it -> e.styleApply(name, mode); e.xmpWrite(it.xmpPath) }
+        run(STYLE_JOB + DtNames.display(name), items, after) { e, it -> e.styleApply(name, mode); e.xmpWrite(it.xmpPath) }
 
     /** darktable's "compress history" of the history stack module. */
     fun compress(items: List<SeriesItem>, after: (List<SeriesItem>) -> Unit = {}) =
@@ -100,5 +100,8 @@ class LighttableBatch internal constructor(private val c: DarkroomController) {
 
     companion object {
         const val READ_ONLY = "edited with a newer darktable or an unknown module: its sidecar is not changed here"
+
+        /** brief P13c-2: how a style job's name starts (the first steps card ticks "apply a style" when one ends) */
+        const val STYLE_JOB = "style "
     }
 }

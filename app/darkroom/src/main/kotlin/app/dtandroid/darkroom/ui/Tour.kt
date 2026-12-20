@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -62,10 +64,12 @@ import app.dtandroid.darkroom.ProvideAppText
 import app.dtandroid.darkroom.R
 import app.dtandroid.darkroom.TourArg
 import app.dtandroid.darkroom.TourContext
+import app.dtandroid.darkroom.TourEvent
 import app.dtandroid.darkroom.TourLine
 import app.dtandroid.darkroom.TourStop
 import app.dtandroid.darkroom.TourView
 import app.dtandroid.darkroom.TutorialMark
+import app.dtandroid.darkroom.WalkStops
 import app.dtandroid.darkroom.text
 import app.dtandroid.darkroom.tourStops
 import app.dtandroid.ui.theme.DtTheme
@@ -108,38 +112,69 @@ fun Modifier.tourAnchor(id: String): Modifier {
 /**
  * The tour that runs, if any, and the stop it is at. Kept by the app outside the composition so the system's back key
  * can step it ([back]). [TourHost] starts and stops it; ending it ([next] on the last stop, [skip], [back] on the first)
- * tells [onEnd], which writes the tutorial's store.
+ * tells [onEnd], which writes the tutorial's store. Brief P13c-2: [at] is the id of the stop shown, so a list of stops
+ * that changes under it (photos came into the library) keeps the person where they are, and a tour left in the middle
+ * starts there again; [report] advances an action stop that waits for what happened.
  */
 class TourState {
     var view by mutableStateOf<TourView?>(null)
         private set
     var index by mutableStateOf(0)
         private set
+    /** brief P13c-2: the id of the stop shown (or to show first) */
+    var at by mutableStateOf<String?>(null)
+        private set
+    /** brief P13c-2: an action stop while something is open over its screen: nothing of the tour shows */
+    var paused by mutableStateOf(false)
+        internal set
 
     /** how many stops show now (the overlay sets it): stops whose element is not on screen are left out */
     internal var shown = 0
+    private var shownIds: List<String> = emptyList()
+    /** the stop shown now (the overlay sets it) */
+    internal var current: TourStop? = null
+        private set
     internal var onEnd: ((TourView, TutorialMark) -> Unit)? = null
 
     val running: Boolean get() = view != null
 
-    internal fun start(v: TourView) { if (view != v) { view = v; index = 0; shown = 0 } }
+    internal fun start(v: TourView, from: String? = null) { if (view != v) { view = v; index = 0; at = from; shown = 0 } }
 
-    /** The tour goes away without being finished or skipped (its screen was left): it starts again from its first stop. */
-    fun stop() { view = null; index = 0; shown = 0 }
+    /** The tour goes away without being finished or skipped (its screen was left); brief P13c-2: the app keeps [at]. */
+    fun stop() { view = null; index = 0; at = null; shown = 0; shownIds = emptyList(); current = null; paused = false }
 
-    fun next() { if (index >= shown - 1) end(TutorialMark.DONE) else index++ }
+    /** The overlay shows [stops] and the one at [i]; [keepAt]: the stop asked for is not on screen yet, it stays asked for. */
+    internal fun showing(i: Int, stops: List<TourStop>, keepAt: Boolean) {
+        shown = stops.size
+        shownIds = stops.map { it.id }
+        current = stops[i]
+        index = i
+        if (!keepAt) at = stops[i].id
+    }
 
-    fun previous() { if (index > 0) index-- }
+    fun next() { if (index >= shown - 1) end(TutorialMark.DONE) else { index++; at = shownIds.getOrNull(index) } }
+
+    fun previous() { if (index > 0) { index--; at = shownIds.getOrNull(index) } }
 
     fun skip() = end(TutorialMark.SKIPPED)
 
     /**
+     * Brief P13c-2: [e] happened in the app. When the stop shown waits for it, the tour goes on (or ends with its last
+     * stop) and this is true; else nothing changes.
+     */
+    fun report(e: TourEvent): Boolean {
+        if (view == null || current?.waitFor != e) return false
+        next()
+        return true
+    }
+
+    /**
      * The system's back key: one stop back, on the first stop the tour is skipped. False when no tour shows (back then
-     * does what it does without a tour).
+     * does what it does without a tour), also while an action stop waits paused under something open.
      */
     fun back(): Boolean {
-        if (view == null || shown == 0) return false
-        if (index > 0) index-- else end(TutorialMark.SKIPPED)
+        if (view == null || shown == 0 || paused) return false
+        if (index > 0) previous() else end(TutorialMark.SKIPPED)
         return true
     }
 
@@ -149,6 +184,12 @@ class TourState {
         onEnd?.invoke(v, mark)
     }
 }
+
+/**
+ * Brief P13c-2: the walk's "try it with a sample photo" on its "no photos yet" stop: [busy] (a progress line while it is
+ * fetched), [error] (why it failed), [onFetch] (fetch it, check it and add it to the library).
+ */
+data class TourSample(val busy: String? = null, val error: String? = null, val onFetch: () -> Unit)
 
 /**
  * The screens ([content]) with the tour over them. [view]: the tour that is due on the screen shown now (null: none);
@@ -164,13 +205,21 @@ fun TourHost(
     context: TourContext,
     onEnd: (TourView, TutorialMark) -> Unit,
     modifier: Modifier = Modifier,
+    /** brief P13c-2: the stop a tour was left at (it starts there), and each stop shown (the app keeps it) */
+    resumeAt: (TourView) -> String? = { null },
+    onAt: (TourView, String) -> Unit = { _, _ -> },
+    /** brief P13c-2: the walk's sample photo (null: not offered) */
+    sample: TourSample? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     SideEffect { state.onEnd = onEnd }
     LaunchedEffect(view, canStart) {
         if (state.view != null && state.view != view) state.stop()
-        if (view != null && canStart) state.start(view)
+        if (view != null && canStart) state.start(view, resumeAt(view))
     }
+    val shownView = state.view
+    val shownAt = state.at
+    LaunchedEffect(shownView, shownAt) { if (shownView != null && shownAt != null) onAt(shownView, shownAt) }
     val anchors = remember { TourAnchors() }
     val active = state.view
     // the room the screens lay themselves out in (inside the system bars), to pick their layout as they do
@@ -190,23 +239,34 @@ fun TourHost(
                 }
                 val ctx = context.copy(tablet = tablet)
                 val stops = remember(active, ctx) { tourStops(active, ctx) }
-                TourOverlay(state, stops, ctx, anchors)
+                TourOverlay(state, stops, ctx, anchors, canStart, sample)
             }
         }
     }
 }
 
 /** The stops of [stops] that show now: their element is on screen, or they are shown without one. */
-internal fun stopsShown(stops: List<TourStop>, anchors: Set<String>): List<TourStop> = stops.filter { it.floating || it.anchor in anchors }
+internal fun stopsShown(stops: List<TourStop>, anchors: Set<String>): List<TourStop> = stops.filter { it.floating || it.action || it.anchor in anchors }
 
 @Composable
-private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: TourContext, anchors: TourAnchors) {
-    val shown = stopsShown(stops, anchors.bounds.keys)
-    SideEffect { state.shown = shown.size }
-    // nothing to point at (the screen is not laid out yet): nothing is drawn and no touch is taken
-    if (shown.isEmpty()) return
-    val i = state.index.coerceIn(0, shown.lastIndex)
+private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: TourContext, anchors: TourAnchors, clear: Boolean, sample: TourSample?) {
+    // nothing to point at (the screen is not laid out yet): nothing is drawn and no touch is taken. Brief P13c-2: the
+    // action stops, which show without their element, wait for the screen too, so the tour starts where it should
+    val shown = if (anchors.bounds.isEmpty()) emptyList() else stopsShown(stops, anchors.bounds.keys)
+    if (shown.isEmpty()) { SideEffect { state.shown = 0 }; return }
+    // brief P13c-2: the stop asked for by its id (a list that changed, a tour resumed); while it is in the tour but its
+    // element is not on screen yet, the stop at the index shows and the one asked for stays asked for
+    val wanted = state.at
+    val found = wanted?.let { id -> shown.indexOfFirst { it.id == id }.takeIf { it >= 0 } }
+    val i = found ?: state.index.coerceIn(0, shown.lastIndex)
+    val keepAt = found == null && wanted != null && stops.any { it.id == wanted }
+    SideEffect { state.showing(i, shown, keepAt) }
     val stop = shown[i]
+    // brief P13c-2: an action stop leaves the screen to the person: while something is open over it (a panel, the export
+    // screen, a menu) the tour waits unseen
+    val paused = stop.action && !clear
+    SideEffect { state.paused = paused }
+    if (paused) return
     val inRoot = anchors.bounds[stop.anchor]
     val c = DtTheme.colors
     val z = DtTheme.sizes
@@ -214,11 +274,13 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
     var origin by remember { mutableStateOf(Offset.Zero) }
     var area by remember { mutableStateOf(Size.Zero) }
     val target = inRoot?.translate(-origin.x, -origin.y)
-    // the dimmed screen with the element left clear; it takes every touch, so nothing under the tour is tapped
+    // the dimmed screen with the element left clear; it takes every touch, so nothing under the tour is tapped. Brief
+    // P13c-2: an action stop has neither: the person does the thing on the real screen; only the card takes touches
+    val dim = !stop.action
     Box(
         Modifier.matchParentSize()
             .onGloballyPositioned { origin = it.positionInRoot(); area = Size(it.size.width.toFloat(), it.size.height.toFloat()) }
-            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
+            .then(if (!dim) Modifier else Modifier.pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }
             .drawBehind {
                 val t = target
                 if (t == null) drawRect(c.scrim)
@@ -228,7 +290,7 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
                     drawRect(c.scrim, Offset(0f, t.top), Size(t.left.coerceAtLeast(0f), t.height))
                     drawRect(c.scrim, Offset(t.right, t.top), Size((size.width - t.right).coerceAtLeast(0f), t.height))
                 }
-            }
+            })
             .semantics { contentDescription = "tour of the ${if (state.view == TourView.DARKROOM) "darkroom" else "lighttable"}" },
     )
     // brief P13b-2: the outline pulses gently so the eye finds it (motion off: it stays)
@@ -265,7 +327,10 @@ private fun BoxScope.TourOverlay(state: TourState, stops: List<TourStop>, ctx: T
     val gap = with(density) { DtTheme.space.s2.roundToPx() }
     val widest = with(density) { z.drawerWidth.roundToPx() }
     Layout(
-        content = { Box(Modifier.onGloballyPositioned { cardRect = it.boundsInRoot() }) { TourCard(stop, ctx, i + 1, shown.size, state) } },
+        content = { Box(Modifier.onGloballyPositioned { cardRect = it.boundsInRoot() }
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }) {
+            TourCard(stop, ctx, i + 1, shown.size, state, if (stop.id == WalkStops.ADD) sample else null)
+        } },
         modifier = Modifier.matchParentSize().windowInsetsPadding(WindowInsets.safeDrawing).onGloballyPositioned { cardOrigin = it.positionInRoot() },
     ) { measurables, constraints ->
         val w = constraints.maxWidth
@@ -318,14 +383,17 @@ fun TourLine.resolve(r: Resources): String {
 }
 
 @Composable
-private fun TourCard(stop: TourStop, ctx: TourContext, number: Int, count: Int, state: TourState) {
+private fun TourCard(stop: TourStop, ctx: TourContext, number: Int, count: Int, state: TourState, sample: TourSample?) {
     val c = DtTheme.colors
     val sp = DtTheme.space
     val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
     val r = LocalContext.current.resources
     val body = remember(stop, ctx) { stop.body(ctx) }
+    // brief P13c-2: the card scrolls when its text is taller than the room (a long sentence in Italian on a small phone):
+    // no line of it is ever cut
     Column(
         Modifier.clip(shape).background(c.panel).border(DtTheme.sizes.border, c.border, shape)
+            .verticalScroll(rememberScrollState())
             .padding(start = sp.s3, end = sp.s3, top = sp.s1, bottom = sp.s2)
             .semantics { contentDescription = "tour stop ${stop.id}" },
         verticalArrangement = Arrangement.spacedBy(sp.s1),
@@ -336,11 +404,21 @@ private fun TourCard(stop: TourStop, ctx: TourContext, number: Int, count: Int, 
             DtTextButton(stringResource(R.string.setup_skip_tour), { state.skip() }, compact = true)
         }
         DtText(stringResource(stop.title), DtTheme.type.title, c.textStrong, maxLines = TITLE_LINES)
-        for (line in body.lines) DtText(line.resolve(r), DtTheme.type.label, c.text, maxLines = BODY_LINES)
+        for (line in body.lines) DtText(line.resolve(r), DtTheme.type.label, c.text, maxLines = Int.MAX_VALUE)
+        // brief P13c-2: the walk's sample photo, on the "no photos yet" stop
+        if (sample != null) {
+            DtTextButton(stringResource(R.string.walk_sample), sample.onFetch, enabled = sample.busy == null,
+                modifier = Modifier.semantics { contentDescription = "try it with a sample photo" })
+            DtText(sample.busy ?: sample.error ?: stringResource(R.string.walk_sample_note), DtTheme.type.small,
+                if (sample.error != null) c.textStrong else c.textMuted, maxLines = Int.MAX_VALUE)
+        }
         Row(Modifier.fillMaxWidth().padding(top = sp.s1), verticalAlignment = Alignment.CenterVertically) {
             if (number > 1) DtTextButton(stringResource(R.string.firstrun_back), { state.previous() })
             Spacer(Modifier.weight(1f))
-            DtTextButton(stringResource(if (number == count) R.string.tour_finish else R.string.firstrun_next), { state.next() }, selected = true)
+            // brief P13c-2: an action stop waits for the person; "next" only where doing it is optional
+            if (stop.action && !stop.optional) DtText(stringResource(R.string.walk_your_turn), DtTheme.type.label, c.accent,
+                Modifier.semantics { contentDescription = "tour waits" })
+            else DtTextButton(stringResource(if (number == count) R.string.tour_finish else R.string.firstrun_next), { state.next() }, selected = true)
         }
     }
 }
@@ -350,6 +428,5 @@ private const val PULSE_LOW = 0.45f
 private const val PULSE_MS = 900
 private const val CUE_SWIPE = 1.5f
 
-/** how far a title and one line of a stop may wrap on a narrow phone before they are cut */
+/** how far a title may wrap on a narrow phone before it is cut (brief P13c-2: a stop's lines are never cut) */
 private const val TITLE_LINES = 2
-private const val BODY_LINES = 6

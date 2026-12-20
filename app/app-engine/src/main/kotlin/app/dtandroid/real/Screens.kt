@@ -179,6 +179,8 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
                 FirstRun.store(AppHost.app).clear(app.dtandroid.darkroom.TutorialPart.TOUR_DARKROOM)
                 message = AppText.get(app.dtandroid.darkroom.R.string.settings_tutorial_darkroom_note)
             },
+            // brief P13c-2: the first steps card again, on the lighttable
+            onFirstSteps = { FirstRun.store(AppHost.app).showFirstSteps(true); vm.openGrid() },
             onServer = { key -> vm.lpl.openServerFromSettings(key) },
             onAddServer = { vm.lpl.openServerFromSettings(null) },
             onAutoSync = { vm.lpl.setAutoSync(it) },

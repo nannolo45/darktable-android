@@ -19,10 +19,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.fillMaxSize
 import app.dtandroid.darkroom.ui.CopyPasteOverlaysFor
+import app.dtandroid.darkroom.ui.FirstStepsCard
 import app.dtandroid.darkroom.ui.LighttableActions
 import app.dtandroid.darkroom.ui.LighttableScreen
 import app.dtandroid.darkroom.ui.LighttableUi
 import app.dtandroid.darkroom.ui.key
+import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.engine.api.PasteMode
 import app.dtandroid.library.Collection
 import app.dtandroid.library.CollectionKind
@@ -123,6 +125,17 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     }
     // brief P3l / P6j: the shared styles banner and its review sheet (LightPhotoLibrary's own screens)
     val sharedBanner = if (!bridge) null else lplSharedBanner(vm)
+    // brief P13c-2: the first steps card under the header, after the setup, until hidden or all done
+    val tutorialStore = remember { FirstRun.store(AppHost.app) }
+    val tutorial by tutorialStore.state.collectAsState()
+    val l1Layout = DtTheme.l1.layout
+    val firstSteps: (@Composable () -> Unit)? = if (!tutorial.firstStepsShown) null
+        else ({ FirstStepsCard(tutorial.firstSteps, l1Layout, onHide = { tutorialStore.showFirstSteps(false) }) })
+    val topBanner: (@Composable () -> Unit)? = when {
+        sharedBanner == null -> firstSteps
+        firstSteps == null -> sharedBanner
+        else -> ({ sharedBanner(); firstSteps() })
+    }
     val reveal by vm.revealDarkroom.collectAsState()
     val prefs by AppHost.settings.values.collectAsState()
     val jobs = rememberBackgroundJobs(vm, prefs.lplProgressInLighttable)
@@ -376,7 +389,7 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
             onCopyGeo = { r -> X9Host.copyGeo(r) },
             onPasteGeo = { list, g -> X9Host.setGeo(list, g) },
         ),
-    ), gridState = grid, banner = sharedBanner, fullPicture = { r, m -> FullPicture(r, m) }) { r, m ->
+    ), gridState = grid, banner = topBanner, fullPicture = { r, m -> FullPicture(r, m) }) { r, m ->
         var bmp by remember(r.key, r.xmpMtime) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(r.key, r.xmpMtime) {
             // brief P9d: an edited photo's placeholder (the camera's preview, shown while the engine starts) is replaced by the render of its edit

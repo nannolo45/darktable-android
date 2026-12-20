@@ -11,9 +11,9 @@ import app.dtandroid.darkroom.ui.SettingsCategory
  * the overlay (ui/Tour.kt) leaves out a stop whose element is not on screen.
  */
 
-/** Which screen a tour runs over; [part] is its key in the tutorial's store. */
-enum class TourView(val part: TutorialPart) {
-    LIGHTTABLE(TutorialPart.TOUR_LIGHTTABLE), DARKROOM(TutorialPart.TOUR_DARKROOM)
+/** Which screen a tour runs over; [part] is its key in the tutorial's store, [key] its name under `stop_at` (brief P13c-2). */
+enum class TourView(val part: TutorialPart, val key: String) {
+    LIGHTTABLE(TutorialPart.TOUR_LIGHTTABLE, "lighttable"), DARKROOM(TutorialPart.TOUR_DARKROOM, "darkroom")
 }
 
 /**
@@ -35,6 +35,8 @@ data class TourContext(
     val lplBridge: Boolean = false,
     val hasPhotos: Boolean = true,
     val customSort: Boolean = false,
+    /** brief P13c-2: the walk after the setup's "show me around": the tours end with action stops ([walkStops]) */
+    val walk: Boolean = false,
 )
 
 /** An argument of a [TourLine]: turned into text where the line is shown, in the language in use. */
@@ -81,7 +83,15 @@ data class TourText(val lines: List<TourLine>) {
  * (a finger mark that taps, holds, swipes or drags), built from the same context as the text; null: none.
  */
 data class TourStop(val id: String, val anchor: String, val title: Int, val floating: Boolean = false,
-                    val cue: (TourContext) -> TourCue? = { null }, val body: (TourContext) -> TourText)
+                    val cue: (TourContext) -> TourCue? = { null }, val body: (TourContext) -> TourText,
+                    /**
+                     * Brief P13c-2: an action stop waits for the person to do this ([TourEvent], reported by the app) in
+                     * place of a "next" button; [optional]: it shows "next" as well. An action stop shows also while its
+                     * element is not on screen (a card without a highlight), and leaves the screen usable around its card.
+                     */
+                    val waitFor: TourEvent? = null, val optional: Boolean = false) {
+    val action: Boolean get() = waitFor != null
+}
 
 /** Brief P13b-2: what a finger does in a picture or a tour cue. */
 enum class CueKind {
@@ -149,6 +159,11 @@ object TourAnchor {
     /** the tablet's left panel (history, masks) */
     const val DR_TABLET_LEFT = "dr.tablet.left"
 
+    /** brief P13c-2: the exposure module (header and, when open, its sliders), or simplified mode's exposure slider */
+    const val DR_EXPOSURE = "dr.exposure"
+    /** brief P13c-2: the undo button of the phone darkroom's top bar and of the tablet's */
+    const val DR_UNDO = "dr.undo"
+
     /** a tab of the phone darkroom's bottom bar */
     fun tab(t: L1Tab) = "dr.tab.${t.key}"
 }
@@ -164,13 +179,16 @@ fun TourContext.gestureFor(view: NavView, action: NavAction): NavGesture? =
  * The stops of [view]'s tour for [ctx], in order. Pure: which stops, in which order and with which sentences depends
  * only on [ctx]; whether each stop's element is on screen is the overlay's question.
  */
-fun tourStops(view: TourView, ctx: TourContext): List<TourStop> = when (view) {
-    TourView.LIGHTTABLE -> lighttableStops(ctx)
-    TourView.DARKROOM -> when {
-        ctx.tablet -> tabletDarkroomStops(ctx)
-        ctx.l1Layout -> l1DarkroomStops(ctx)
-        else -> panelsDarkroomStops(ctx)
+fun tourStops(view: TourView, ctx: TourContext): List<TourStop> {
+    val stops = when (view) {
+        TourView.LIGHTTABLE -> lighttableStops(ctx)
+        TourView.DARKROOM -> when {
+            ctx.tablet -> tabletDarkroomStops(ctx)
+            ctx.l1Layout -> l1DarkroomStops(ctx)
+            else -> panelsDarkroomStops(ctx)
+        }
     }
+    return if (ctx.walk) walkStops(view, ctx, stops) else stops
 }
 
 private fun stop(id: String, anchor: String, title: Int, floating: Boolean = false, cue: (TourContext) -> TourCue? = { null },
@@ -366,5 +384,81 @@ private fun tabletDarkroomStops(ctx: TourContext): List<TourStop> = buildList {
         })
         add(searchStop())
         add(moduleListStop())
+    }
+}
+
+// ------------------------------------------------------------------ the walk after the setup (brief P13c-2)
+
+private fun action(id: String, anchor: String, title: Int, cue: (TourContext) -> TourCue?, body: (TourContext) -> TourText) =
+    TourStop(id, anchor, title, floating = false, cue = cue, body = body, waitFor = WalkStops.waits.getValue(id), optional = id in WalkStops.optional)
+
+/**
+ * The walk's stops of [view] around the tour's own [stops]. The lighttable: without photos it starts with the way to add
+ * some (in place of the "no photos yet" stop), and it ends with "open a photo". The darkroom: its tour, then move a
+ * slider, undo, export (in every layout) and back to the lighttable, which replaces the tour's own "leave" and export
+ * stops.
+ */
+private fun walkStops(view: TourView, ctx: TourContext, stops: List<TourStop>): List<TourStop> = when (view) {
+    TourView.LIGHTTABLE -> buildList {
+        if (!ctx.hasPhotos) add(action(WalkStops.ADD, TourAnchor.LT_LEFT, R.string.tour_lt_empty_title, { c -> if (c.tablet) null else TourCue(CueKind.TAP) }) {
+            TourText(line(R.string.walk_add_1), line(R.string.walk_add_2))
+        })
+        addAll(stops.filter { it.id != "lt.empty" })
+        // the double tap is not one of settings › gestures: it always opens (Lighttable.kt), whatever is set
+        add(action(WalkStops.OPEN, TourAnchor.LT_PHOTO, R.string.walk_open_title, { TourCue(CueKind.DOUBLE_TAP) }) {
+            TourText(line(R.string.walk_open_1), line(R.string.walk_open_2))
+        })
+    }
+    TourView.DARKROOM -> buildList {
+        addAll(stops.filter { it.id != "dr.leave" && it.id != "dr.export" })
+        // move a slider: exposure (its module, or simplified mode's slider)
+        add(action(WalkStops.TRY, TourAnchor.DR_EXPOSURE, R.string.walk_try_title,
+            { c -> if (c.simplified) TourCue(CueKind.DRAG, SwipeDir.RIGHT) else TourCue(CueKind.TAP) }) { c ->
+            TourText(line(if (c.simplified) R.string.walk_try_simple else R.string.walk_try_modules), line(R.string.walk_try_2))
+        })
+        add(undoStop(ctx))
+        // export: the phone darkroom's button; the photo menu in the panels and on the tablet
+        val button = ctx.l1Layout && !ctx.tablet
+        add(action(WalkStops.EXPORT, if (button) TourAnchor.DR_EXPORT else TourAnchor.DR_MENU, R.string.walk_export_title, tap) {
+            TourText(line(if (button) R.string.walk_export_button else R.string.walk_export_menu), line(R.string.walk_export_next))
+        })
+        add(action(WalkStops.BACK, TourAnchor.DR_LEAVE, R.string.tour_dr_leave_title, { c -> leaveCue(c) }) { c ->
+            val g = darkroomGesture(c, NavAction.SWITCH_VIEW)
+            TourText(
+                when {
+                    c.l1Layout && !c.tablet -> g?.let { line(R.string.tour_dr_leave_back_g, TourArg.Gesture(it)) } ?: line(R.string.tour_dr_leave_back)
+                    else -> g?.let { line(R.string.tour_dr_leave_switch_g, TourArg.Gesture(it)) } ?: line(R.string.tour_dr_leave_switch)
+                },
+                line(R.string.tour_dr_leave_saved),
+            )
+        })
+    }
+}
+
+/**
+ * Undo: the top bar's button in the phone darkroom and on the tablet; in the panels the gesture on the photo as set, else
+ * the history tab's button. The sentence names what the cue shows.
+ */
+private fun undoStop(ctx: TourContext): TourStop {
+    val g = darkroomGesture(ctx, NavAction.UNDO)
+    val button = ctx.l1Layout || ctx.tablet
+    val anchor = when {
+        button -> TourAnchor.DR_UNDO
+        g != null -> TourAnchor.DR_PHOTO
+        else -> TourAnchor.DR_TABS
+    }
+    return action(WalkStops.UNDO, anchor, R.string.walk_undo_title, { c ->
+        val gg = darkroomGesture(c, NavAction.UNDO)
+        if (c.l1Layout || c.tablet || gg == null) TourCue(CueKind.TAP) else gg.cue()
+    }) { c ->
+        val gg = darkroomGesture(c, NavAction.UNDO)
+        TourText(
+            when {
+                c.l1Layout || c.tablet -> line(R.string.walk_undo_button)
+                gg != null -> line(R.string.walk_undo_gesture, TourArg.Gesture(gg))
+                else -> line(R.string.walk_undo_history)
+            },
+            line(R.string.walk_undo_next),
+        )
     }
 }

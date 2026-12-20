@@ -53,6 +53,7 @@ import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.key
 import app.dtandroid.darkroom.ui.DtIconButton
 import app.dtandroid.darkroom.ui.DtText
+import app.dtandroid.darkroom.ui.EXPOSURE_OP
 import app.dtandroid.darkroom.ui.ModuleList
 import app.dtandroid.darkroom.ui.SearchLine
 import app.dtandroid.darkroom.ui.fullName
@@ -217,7 +218,8 @@ private fun ModuleTiles(controller: DarkroomController, s: DarkroomState, modifi
         if (mods.isEmpty()) DtText("No module in this group.", DtTheme.type.label, DtTheme.colors.textMuted, Modifier.padding(DtTheme.space.s3))
         for (row in mods.chunked(cols)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
             // brief P13a: the tour's "a module" stop points at the first tile
-            for (m in row) ModuleTile(controller, s, m, if (m === mods.first()) Modifier.weight(1f).tourAnchor(TourAnchor.DR_MODULE) else Modifier.weight(1f))
+            for (m in row) ModuleTile(controller, s, m, (if (m === mods.first()) Modifier.weight(1f).tourAnchor(TourAnchor.DR_MODULE) else Modifier.weight(1f))
+                .then(if (m === mods.firstOrNull { it.op == EXPOSURE_OP }) Modifier.tourAnchor(TourAnchor.DR_EXPOSURE) else Modifier))
             repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
         }
         Spacer(Modifier.height(DtTheme.space.s3))
@@ -278,6 +280,7 @@ private fun ModuleRows(controller: DarkroomController, s: DarkroomState, modifie
             val on = m.enabled
             Row(
                 (if (m === mods.first()) Modifier.tourAnchor(TourAnchor.DR_MODULE) else Modifier)
+                    .then(if (m === mods.firstOrNull { it.op == EXPOSURE_OP }) Modifier.tourAnchor(TourAnchor.DR_EXPOSURE) else Modifier)
                     .fillMaxWidth().height(DtTheme.sizes.touchLarge).moduleTouch(controller, s, m).padding(end = DtTheme.space.s2),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),

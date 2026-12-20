@@ -311,7 +311,7 @@ class P13aLighttableTourTest : P13aLighttableTourBase() {
             for (l1 in listOf(false, true)) for (s in listOf(false, true)) for (g in GroupsPlacement.entries) for (v in L1ModulesView.entries) for (t in listOf(false, true))
                 add(TourContext(l1Layout = l1, simplified = s, groups = g, modulesView = v, tablet = t))
             add(TourContext(hasPhotos = false)); add(TourContext(lplBridge = true)); add(TourContext(customSort = true))
-        }
+        }.let { c -> c + c.map { it.copy(walk = true) } } // brief P13c-2: the walk's stops too
         for (ctx in contexts) for (view in TourView.entries) for (stop in tourStops(view, ctx)) {
             assertTrue(r.getString(stop.title).isNotBlank())
             for (line in stop.body(ctx).lines) {
