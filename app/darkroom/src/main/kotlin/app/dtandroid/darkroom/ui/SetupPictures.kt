@@ -200,9 +200,11 @@ internal fun cuePath(cue: TourCue, target: Rect, area: Size, finger: Float, dist
         else -> target.center
     }
     if (!cue.kind.moves) {
-        // P13c (owner's screenshots): on the real screen a tap rests on its element, a little down and right of its centre
-        // as a fingertip would, so it never sits on the neighbouring button; in a small picture it rests below the element
-        val rest = if (onTarget && cue.gesture == null && cue.kind.fingers == 1) target.center + Offset(finger * ON_TARGET, finger * ON_TARGET)
+        // P13c (owner's screenshots): on the real screen a tap rests on its element's lower right corner, so the ring
+        // overlaps the element (never the neighbouring button below it) and still leaves its centre in sight; in a small
+        // picture it rests below the element
+        val rest = if (onTarget && cue.gesture == null && cue.kind.fingers == 1)
+            Offset((target.center.x + finger * ON_TARGET).coerceAtMost(area.width - finger / 2f), (target.center.y + finger * ON_TARGET).coerceAtMost(area.height - finger / 2f))
             else Offset(centre.x, centre.y + beside)
         return rest to rest
     }
@@ -233,8 +235,8 @@ internal fun clearOfCard(path: Pair<Offset, Offset>, card: Rect?, target: Rect? 
 
 /** how far beside an element's centre the finger rests, in finger sizes */
 private const val BESIDE = 0.8f
-/** how far from an element's centre a tour's tap rests, in finger sizes */
-private const val ON_TARGET = 0.15f
+/** how far right and down of an element's centre a tour's tap rests, in finger sizes (more than half: the centre stays in sight) */
+private const val ON_TARGET = 0.6f
 private const val BESIDE_TWO = 1.5f
 
 /**
