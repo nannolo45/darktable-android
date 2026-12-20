@@ -123,6 +123,8 @@ private fun ModulesHeader(controller: DarkroomController, s: DarkroomState, view
             DtText(s.layoutName, DtTheme.type.label, c.textStrong)
             DtIconImage(DtIcon.ChevronDown, null, c.textMuted, DtTheme.sizes.icon)
         }
+        // owner, 20 Dec 2026: modules | sliders and its (i), in the header's free end
+        app.dtandroid.darkroom.ui.EditModeSwitch(controller, simplified = false)
         // brief P8d item 9: list / grid / rail is chosen in settings › interface (not here)
     }
 }

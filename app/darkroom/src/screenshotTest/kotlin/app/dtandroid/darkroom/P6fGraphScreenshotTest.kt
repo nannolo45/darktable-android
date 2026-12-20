@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.darkroom.ui.graph.BandHost
@@ -181,6 +182,9 @@ abstract class P6fGraphScreens : ScreenshotBase() {
         val c2 = show(tokens = tokens) { setEnabled(rgb, true); toggleExpanded(rgb) }
         settle(c2)
         val items1 = c2.state.value.history.items.size
+        // the graph scrolled wholly into the module list's view (the panel's lines above push it down)
+        runCatching { compose.onNodeWithContentDescription("curve graph").performScrollTo() }
+        settle(c2)
         compose.onNodeWithContentDescription("curve graph").performTouchInput {
             // in the upper part of the graph: the phone shows only its top above the tab bar (as P3e's touch test)
             down(0, at(0.45, 0.85)); down(1, at(0.55, 0.85))

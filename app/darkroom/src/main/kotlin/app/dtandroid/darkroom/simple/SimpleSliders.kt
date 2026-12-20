@@ -27,7 +27,7 @@ enum class SimpleGroup(val key: String, val label: String, val short: String, va
     GRADING("grading", "color grading", "grading", "groupGrading", "color balance rgb"),
     DETAIL("detail", "detail", "detail", "groupDetail", "sharpen · denoise (profiled)"),
     EFFECTS("effects", "effects", "effects", "groupEffect", "vignetting · grain"),
-    /** owner, 13 Dec 2026: shown only while spektrafilm is on ([SimpleSliders.filmShown]) */
+    /** owner, 13 Dec 2026: spektrafilm's controls; 20 Dec 2026: always shown, with spektrafilm's switch on top */
     FILM("film", "film", "film", "groupFilm", "spektrafilm"),
 }
 

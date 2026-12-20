@@ -74,10 +74,11 @@ fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<
     // owner, 13 Dec 2026: the groups and sliders come from the chosen simplified layout
     val prefs by controller.l1.prefs.collectAsState()
     val layout = SimpleLayouts.current(prefs.simpleLayouts, prefs.simpleLayout)
-    // the film group only while spektrafilm is on: a hidden group's tab goes, and its selection falls on the first group
+    // a hidden group's tab goes (the film group inside a mask), and its selection falls on the first group
     val shown = SimpleLayouts.shown(layout, inp)
     val sel = s.simpleGroup.takeIf { it in shown } ?: shown.firstOrNull() ?: 0
     Column(modifier) {
+        EditModeRow(controller, simplified = true)
         SimpleMaskRow(controller, s, inp, split)
         if (!strip) SimpleTabRow(controller, layout, shown, sel, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
         SimpleNameRow(controller, s, layout, split)
@@ -326,10 +327,14 @@ internal fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.
 @Composable
 private fun FilmStockChoice(controller: DarkroomController, s: DarkroomState, inp: SimpleInput) {
     val m = inp.first("spektrafilm") ?: return
+    // owner, 20 Dec 2026: spektrafilm switched on and off from the sliders (one history step), as its module's power button
+    ToggleControl(AppText.t("spektrafilm (film simulation)"), m.enabled, enabled = !s.readOnly && !inp.masked(m)) {
+        controller.launch { simpleSwitchModule(m.key, !m.enabled) }
+    }
     val film = controller.schema.modules[m.op]?.computed?.values?.filterIsInstance<SpektrafilmStocks.Film>()?.firstOrNull() ?: return
     val p = m.params
     val text = film.current(p)?.let { film.entries(p).getOrNull(it)?.label } ?: ""
-    ListControl(AppText.t("film stock"), text, !s.readOnly && m.enabled && !inp.masked(m)) {
+    ListControl(AppText.t("film stock"), text, !s.readOnly && !inp.masked(m)) {
         controller.setOverlay(Overlay.ListEntries(m.key, film.controlId))
     }
 }

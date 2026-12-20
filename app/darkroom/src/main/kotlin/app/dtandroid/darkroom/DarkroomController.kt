@@ -2953,6 +2953,20 @@ class DarkroomController(
         pickerOutOfSight()
     }
 
+    /** Owner, 20 Dec 2026: the modules | sliders switch of the darkroom (the same choice as settings › how you edit). */
+    fun setSimplified(on: Boolean) {
+        if (on) { chooseSimplified(); return }
+        l1.update { it.copy(simplified = false) }
+        _state.update { it.copy(overlay = null) }
+        pickerOutOfSight()
+    }
+
+    /** A module switched on or off from simplified mode (spektrafilm's switch in the film group): one history step. */
+    suspend fun simpleSwitchModule(key: InstanceKey, on: Boolean) = change {
+        engine.setEnabled(key.op, key.priority, on)
+        engine.historySeal()
+    }
+
     fun selectSimpleGroup(index: Int) = _state.update { it.copy(simpleGroup = index, overlay = null) }
 
     /** Simplified layouts (owner, 13 Dec 2026): kept with the l1 choices, edited as module layouts are. */

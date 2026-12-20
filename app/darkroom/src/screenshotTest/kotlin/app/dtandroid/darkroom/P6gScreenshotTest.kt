@@ -4,6 +4,7 @@ package app.dtandroid.darkroom
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import app.dtandroid.darkroom.ui.DarkroomLayout
 import app.dtandroid.darkroom.ui.graph.GraphViews
@@ -96,6 +97,9 @@ abstract class P6gScreens : ScreenshotBase() {
         val c = show(tokens = tokens) { setEnabled(rgb, true); toggleExpanded(rgb) }
         settle(c)
         val items0 = c.state.value.history.items.size
+        // the graph scrolled wholly into the module list's view (the panel's lines above push it down)
+        runCatching { compose.onNodeWithContentDescription("curve graph").performScrollTo() }
+        settle(c)
         compose.onNodeWithContentDescription("curve graph").performTouchInput {
             down(0, at(0.45, 0.85)); down(1, at(0.55, 0.85))
             for (i in 1..8) { moveTo(0, at(0.45 - 0.03 * i, 0.85)); moveTo(1, at(0.55 + 0.03 * i, 0.85)) }

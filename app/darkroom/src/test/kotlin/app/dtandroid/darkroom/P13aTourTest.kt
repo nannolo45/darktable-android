@@ -16,8 +16,8 @@ class P13aTourTest {
     private fun stop(view: TourView, ctx: TourContext, id: String) = tourStops(view, ctx).first { it.id == id }
     private fun text(view: TourView, ctx: TourContext, id: String) = stop(view, ctx, id).body(ctx)
 
-    private val panelsCommon = listOf("dr.photo", "dr.menu", "dr.leave", "dr.tabs")
-    private val l1Common = listOf("dr.photo", "dr.compare", "dr.menu", "dr.export", "dr.leave", "dr.bar", "dr.handle")
+    private val panelsCommon = listOf("dr.photo", "dr.menu", "dr.leave", "dr.tabs", "dr.edit.mode")
+    private val l1Common = listOf("dr.photo", "dr.compare", "dr.menu", "dr.export", "dr.leave", "dr.bar", "dr.handle", "dr.edit.mode")
     private val simplified = listOf("dr.simple.groups", "dr.layouts", "dr.simple", "dr.simple.more")
     private val modules = listOf("dr.layouts", "dr.search", "dr.module")
 
@@ -111,10 +111,10 @@ class P13aTourTest {
 
     @Test
     fun theTabletLayoutIsTheSameInEveryTheme() {
-        val want = listOf("dr.photo", "dr.menu", "dr.leave", "dr.tablet.left", "dr.groups", "dr.search", "dr.module")
+        val want = listOf("dr.photo", "dr.menu", "dr.leave", "dr.tablet.left", "dr.edit.mode", "dr.groups", "dr.search", "dr.module")
         assertEquals(want, ids(TourView.DARKROOM, TourContext(tablet = true, l1Layout = false)))
         assertEquals(want, ids(TourView.DARKROOM, TourContext(tablet = true, l1Layout = true)))
-        assertEquals(listOf("dr.photo", "dr.menu", "dr.leave", "dr.tablet.left") + simplified,
+        assertEquals(listOf("dr.photo", "dr.menu", "dr.leave", "dr.tablet.left", "dr.edit.mode") + simplified,
             ids(TourView.DARKROOM, TourContext(tablet = true, simplified = true)))
         // the tablet's photo takes no navigation gesture: the tour names the buttons, whatever is set
         val ctx = TourContext(tablet = true)
