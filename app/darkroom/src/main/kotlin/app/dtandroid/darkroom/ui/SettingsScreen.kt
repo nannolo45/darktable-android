@@ -158,7 +158,9 @@ class SettingsActions(
 enum class SettingsGroup(val label: String) {
     INTERFACE("interface"), GESTURES("gestures"), LIBRARY("library"), LPL("LightPhotoLibrary"), PROCESSING("darkroom & processing"),
     EXPORT("export"), STYLES("styles, presets & LUTs"),
-    /** brief P13a: the setup and the guided tours again; first on the page "storage & about" */
+    /** owner, 20 Dec 2026: new builds from GitHub, at the very top of the page "storage & about" */
+    UPDATES("app updates"),
+    /** brief P13a: the setup and the guided tours again; first on the page "storage & about" after app updates */
     TUTORIAL("tutorial"),
     STORAGE("storage"), ADDONS("add-ons"), AI("AI"), ABOUT("about");
 
@@ -166,7 +168,7 @@ enum class SettingsGroup(val label: String) {
     fun text(): String = AppText.get(when (this) {
         INTERFACE -> R.string.group_interface; GESTURES -> R.string.group_gestures; LIBRARY -> R.string.group_library; LPL -> R.string.group_lpl
         PROCESSING -> R.string.group_processing; EXPORT -> R.string.group_export; STYLES -> R.string.group_styles
-        TUTORIAL -> R.string.settings_tutorial
+        UPDATES -> R.string.update_group; TUTORIAL -> R.string.settings_tutorial
         STORAGE -> R.string.group_storage; ADDONS -> R.string.group_addons; AI -> R.string.group_ai; ABOUT -> R.string.group_about
     })
 }
@@ -188,7 +190,7 @@ enum class SettingsCategory(val key: String, val icon: DtIcon, val groups: List<
     EXPORT("export", DtIcon.Export, listOf(SettingsGroup.EXPORT)),
     CONNECT("connect", DtIcon.Sync, listOf(SettingsGroup.ADDONS, SettingsGroup.LPL)),
     AI("ai", DtIcon.Wand, listOf(SettingsGroup.AI)),
-    ABOUT("about", DtIcon.Info, listOf(SettingsGroup.TUTORIAL, SettingsGroup.STORAGE, SettingsGroup.ABOUT));
+    ABOUT("about", DtIcon.Info, listOf(SettingsGroup.UPDATES, SettingsGroup.TUTORIAL, SettingsGroup.STORAGE, SettingsGroup.ABOUT));
 
     fun text(): String = AppText.get(when (this) {
         LOOK -> R.string.cat_look; TOUCH -> R.string.cat_touch; LIBRARY -> R.string.cat_library; EDITING -> R.string.cat_editing
@@ -246,7 +248,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     // brief P8h item 6: LightPhotoLibrary's settings only while its bridge add-on is on; brief P10b: AI where offered
     // brief P13a: the tutorial's section where the app offers it
     fun shown(g: SettingsGroup) = !(g == SettingsGroup.LPL && !bridge) && !(g == SettingsGroup.AI && ui.ai == null) &&
-        !(g == SettingsGroup.TUTORIAL && !actions.hasTutorial)
+        !(g == SettingsGroup.TUTORIAL && !actions.hasTutorial) && !(g == SettingsGroup.UPDATES && ui.update == null)
     val page = if (initiallyOpen == null) nav.page?.takeIf { p -> p.groups.any { shown(it) } } else null
     androidx.compose.runtime.CompositionLocalProvider(LocalSettingsNav provides nav) {
     Box(modifier.fillMaxSize().background(c.bg)) {
@@ -320,6 +322,7 @@ private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions
             }
             SettingsGroup.EXPORT -> ExportGroup(ui.export, actions, choose)
             SettingsGroup.STYLES -> StylesGroup(actions)
+            SettingsGroup.UPDATES -> ui.update?.let { UpdatesSection(it, actions.update) }
             SettingsGroup.TUTORIAL -> TutorialGroup(ui, actions)
             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
             SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge, openLpl)
@@ -643,7 +646,6 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
         // brief P13b-3: the setup's tone mapper pictures (CC0 asks for no credit; given all the same)
         DtSettingRow(stringResource(R.string.about_sample_photos))
     }
-    ui.update?.let { UpdatesSection(it, a.update) }
     DtSection(null, stringResource(R.string.settings_problem_note)) {
         DtSettingRow(stringResource(R.string.settings_problem_report), onClick = a.onProblemReport)
         DtSettingRow(stringResource(R.string.settings_crash_log), onClick = a.onCrashLog)
@@ -668,10 +670,11 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
 private fun UpdatesSection(u: UpdateUi, a: UpdateActions) {
     DtSection(stringResource(R.string.update_group), stringResource(R.string.update_note)) {
         DtSwitchRow(stringResource(R.string.update_auto), u.auto, { a.onAuto(!u.auto) })
+        // owner, 20 Dec 2026: "check now" with a clear icon (refresh, in the accent) instead of the plain chevron
         DtSettingRow(stringResource(R.string.update_check), u.status, onClick = a.onCheck, enabled = !u.busy,
-            description = "check for updates")
+            description = "check for updates", icon = DtIcon.Refresh, trailing = {})
         if (u.canInstall) DtSettingRow(stringResource(R.string.update_install), onClick = a.onInstall, enabled = !u.busy,
-            description = "install update")
+            description = "install update", icon = DtIcon.SolidArrowDown, trailing = {})
         // owner, 20 Dec 2026: with it, the install question shows while another app is open and the app reopens after updating
         u.overlay?.let { on ->
             DtSwitchRow(stringResource(R.string.update_overlay), on, a.onOverlay, sub = stringResource(R.string.update_overlay_note))
