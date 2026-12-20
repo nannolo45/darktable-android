@@ -1316,9 +1316,15 @@ private fun Cell(r: LibraryImage, ui: LighttableUi, a: LighttableActions, thumbn
             .photoClicks(r, ui, a, quick).selectionRim(selected).padding(DtTheme.sizes.thumbGap),
     ) {
         if (ui.showOverlays) Badges(r, ui, Modifier.fillMaxWidth().height(DtTheme.sizes.cellOverlay))
+        val frame = DtTheme.shapes.thumbFrame
         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().alpha(if (r.rating < 0) DtTheme.alpha.rejected else 1f)
             .semantics { contentDescription = "image area ${r.fileName}" }, contentAlignment = Alignment.Center) {
-            thumbnail(r, Modifier.fillMaxSize())
+            if (frame == "instant") InstantFrame(r) { thumbnail(r, it) } else thumbnail(r, Modifier.fillMaxSize())
+            // brief P12c: the grade skin's gel: a see-through tag in the grade colour of the rating (0 stars: grade 00)
+            if (frame == "gel" && r.rating >= 0) Box(Modifier.align(Alignment.TopStart).padding(DtTheme.space.hair).size(DtTheme.space.s4)
+                .clip(RoundedCornerShape(DtTheme.sizes.radiusMark))
+                .background(c.grade[r.rating.coerceIn(0, c.grade.size - 1)].copy(alpha = GEL_ALPHA))
+                .semantics { contentDescription = "grade ${r.rating} of ${r.fileName}" })
             if (selected && ui.sel.multiActive) CheckCircle(Modifier.align(Alignment.TopEnd).padding(DtTheme.space.hair))
             // brief P11h (owner): the photo open in the darkroom says so on its tile, unlike a selected one
             if (r.key == ui.darkroomKey) DarkroomBadge(Modifier.align(Alignment.BottomStart).padding(DtTheme.space.hair))
@@ -1330,6 +1336,24 @@ private fun Cell(r: LibraryImage, ui: LighttableUi, a: LighttableActions, thumbn
             for (n in 0..4) if (r.colorLabels and (1 shl n) != 0)
                 Box(Modifier.padding(start = DtTheme.space.hair).size(DtTheme.sizes.labelDot).clip(CircleShape).background(c.label(n)))
         }
+    }
+}
+
+/** Brief P12c: how much of the grade colour a gel tag lets through (the photo shows under it) */
+private const val GEL_ALPHA = 0.75f
+
+/**
+ * Brief P12c, the instant skin: the photo in an instant-film frame (`color.thumbFrame`): a narrow edge on three sides and
+ * the wide bottom edge with the file's name handwritten (`type.caption`, `color.thumbFrameInk`).
+ */
+@Composable
+private fun InstantFrame(r: LibraryImage, picture: @Composable (Modifier) -> Unit) {
+    val c = DtTheme.colors
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(DtTheme.sizes.radiusMark)).background(c.thumbFrame)
+        .padding(start = DtTheme.space.s1, top = DtTheme.space.s1, end = DtTheme.space.s1)) {
+        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) { picture(Modifier.fillMaxSize()) }
+        DtText(r.fileName.substringBeforeLast('.'), DtTheme.type.caption, c.thumbFrameInk,
+            Modifier.fillMaxWidth().height(DtTheme.space.s5).padding(horizontal = DtTheme.space.hair), maxLines = 1)
     }
 }
 
