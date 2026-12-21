@@ -86,12 +86,14 @@ fun PrintScreen(ui: PrintUi, a: PrintActions, modifier: Modifier = Modifier, thu
     val set: (PrintSettings) -> Unit = a.onSettings
     Box(modifier.fillMaxSize().background(c.bg).windowInsetsPadding(WindowInsets.safeDrawing)) {
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().height(DtTheme.sizes.lighttableHeader).padding(horizontal = DtTheme.space.s1),
-                verticalAlignment = Alignment.CenterVertically) {
-                DtIconButton(DtIcon.Close, "close print", c.text, a.onClose)
-                DtText(Dt10n.tr("print settings"), DtTheme.type.title, c.textStrong, Modifier.weight(1f))
-                DtText(if (ui.photos.size == 1) ui.photos[0].fileName else stringResource(R.string.x9_print_pages, ui.photos.size),
-                    DtTheme.type.small, c.textMuted, Modifier.widthIn(max = DtTheme.sizes.tabletRightPanel), middle = true)
+            // owner, 21 Dec 2026: the same top bar as export and every other page (back arrow, title, the photo under it)
+            DtTopBar {
+                DtIconButton(DtIcon.Back, "close print", c.text, a.onClose, iconSize = DtTheme.sizes.iconLarge)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+                    DtText(Dt10n.tr("print settings"), DtTheme.type.title, c.textStrong)
+                    DtText(if (ui.photos.size == 1) ui.photos[0].fileName else stringResource(R.string.x9_print_pages, ui.photos.size),
+                        DtTheme.type.small, c.textMuted, middle = true)
+                }
             }
             Divider()
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {

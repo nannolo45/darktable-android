@@ -320,12 +320,13 @@ private fun PresetRow(p: Preset, r: TreeRow.Leaf, enabled: Boolean, onApply: () 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(DtTheme.sizes.iconLarge)) {
-                if (p.active == true) DtIconImage(DtIcon.Check, null, c.textBright, DtTheme.sizes.icon)
+                // owner, 21 Dec 2026: the current one as in every list: accent and a check
+                if (p.active == true) DtIconImage(DtIcon.Check, null, c.accent, DtTheme.sizes.icon)
             }
             Column(Modifier.weight(1f).padding(start = DtTheme.space.s1)) {
                 DtText(r.label, DtTheme.type.body, when {
                     !p.usable -> c.textDisabled
-                    p.active == true -> c.textBright
+                    p.active == true -> c.accent
                     !enabled -> c.textDim
                     else -> c.textStrong
                 })
