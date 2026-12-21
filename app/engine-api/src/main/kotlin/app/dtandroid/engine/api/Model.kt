@@ -411,7 +411,11 @@ class RenderedImage(val width: Int, val height: Int, val rgba: ByteArray) {
     }
 }
 
-enum class ExportFormat(val json: String) { JPEG("jpeg"), PNG("png"), TIFF("tiff"), WEBP("webp") }
+enum class ExportFormat(val json: String) {
+    JPEG("jpeg"), PNG("png"), TIFF("tiff"), WEBP("webp"),
+    /** built into the engine since darktable 5.8.0 (PR 149) */
+    AVIF("avif"), JXL("jxl"), EXR("exr"), J2K("j2k"),
+}
 
 enum class ExportProfile(val json: String) {
     SRGB("srgb"), ADOBERGB("adobergb"), DISPLAYP3("displayp3"), IMAGE("image"),
@@ -474,6 +478,14 @@ data class ExportOptions(
     val webpLossless: Boolean? = null,
     /** 0 default, 1 picture, 2 photo, 3 graphic */
     val webpHint: Int? = null,
+    /** 16-bit TIFF / JPEG XL samples as half floats (desktop's "pixel type") */
+    val tiffFloat: Boolean? = null,
+    val avifLossless: Boolean? = null,
+    /** JPEG XL encoding effort 1..9 (darktable's default 7) */
+    val jxlEffort: Int? = null,
+    val jxlFloat: Boolean? = null,
+    /** EXR compression 0 none .. 9 DWAB (darktable's default 4, PIZ) */
+    val exrCompression: Int? = null,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("format", format.json)
@@ -496,6 +508,11 @@ data class ExportOptions(
         tiffGrayscale?.let { put("tiff_grayscale", it) }
         webpLossless?.let { put("webp_lossless", it) }
         webpHint?.let { put("webp_hint", it) }
+        tiffFloat?.let { put("tiff_float", it) }
+        avifLossless?.let { put("avif_lossless", it) }
+        jxlEffort?.let { put("jxl_effort", it) }
+        jxlFloat?.let { put("jxl_float", it) }
+        exrCompression?.let { put("exr_compression", it) }
     }
 
     companion object {
@@ -527,6 +544,11 @@ data class ExportOptions(
                 tiffGrayscale = bool("tiff_grayscale"),
                 webpLossless = bool("webp_lossless"),
                 webpHint = o.intOrNull("webp_hint"),
+                tiffFloat = bool("tiff_float"),
+                avifLossless = bool("avif_lossless"),
+                jxlEffort = o.intOrNull("jxl_effort"),
+                jxlFloat = bool("jxl_float"),
+                exrCompression = o.intOrNull("exr_compression"),
             )
         }
     }

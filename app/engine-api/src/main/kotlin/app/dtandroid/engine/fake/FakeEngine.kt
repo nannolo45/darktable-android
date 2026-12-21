@@ -716,6 +716,18 @@ class FakeEngine(
                 put("pivot", JsonArray(listOf(JsonPrimitive(0.606), JsonPrimitive(0.459))))
                 put("toe_warning_end", JsonNull); put("shoulder_warning_start", JsonNull)
             }
+            // 5.8 parity: filmic rgb's curve for the graph; the stand-in answers a fixed S-curve, white end out of range
+            "filmicrgb" to "curve" -> buildJsonObject {
+                put("points", JsonArray((0..255).map { k ->
+                    val x = Math.pow(k / 255.0, 2.4)
+                    val y = 1.0 / (1.0 + kotlin.math.exp(-9.0 * (x - 0.55)))
+                    JsonArray(listOf(JsonPrimitive(x), JsonPrimitive(y.coerceIn(0.0, 1.0)), JsonPrimitive(x > 0.97)))
+                }))
+                put("nodes", JsonArray(listOf(0.0 to 0.0, 0.4 to 0.25, 0.55 to 0.5, 0.7 to 0.75, 1.0 to 1.0).map { (x, y) ->
+                    JsonArray(listOf(JsonPrimitive(x), JsonPrimitive(y))) }))
+                put("latitude", JsonArray(listOf(JsonPrimitive(0.4), JsonPrimitive(0.7))))
+                put("contrast_clamped", false)
+            }
             "channelmixerrgb" to "checker_list" -> buildJsonObject {
                 put("charts", JsonArray(listOf("Xrite ColorChecker 24 before 2014", "Xrite ColorChecker 24 after 2014",
                     "Datacolor SpyderCheckr 24", "Datacolor SpyderCheckr 48", "Datacolor SpyderCheckr Photo").map { n ->
@@ -808,6 +820,33 @@ class FakeEngine(
                     put("target", if ((f and 2) != 0) side(listOf("#4060b0", "#5078c0", "#6090d0", "#406080")) else JsonNull)
                     put("source_remembered", false)
                 }
+            }
+            // 5.8 parity: the vectorscope link; the stand-in takes RYB degrees as anchor_hue × 360 (the engine uses the
+            // module's own tables: C90)
+            "colorharmonizer" to "to_vectorscope" -> {
+                val p = s.live()[op to priority]!!.params
+                val names = listOf("DT_COLORHARMONIZER_MONOCHROMATIC", "DT_COLORHARMONIZER_ANALOGOUS", "DT_COLORHARMONIZER_ANALOGOUS_COMPLEMENTARY",
+                    "DT_COLORHARMONIZER_COMPLEMENTARY", "DT_COLORHARMONIZER_SPLIT_COMPLEMENTARY", "DT_COLORHARMONIZER_DYAD",
+                    "DT_COLORHARMONIZER_TRIAD", "DT_COLORHARMONIZER_TETRAD", "DT_COLORHARMONIZER_SQUARE")
+                val rule = names.indexOf((p["rule"] as? JsonPrimitive)?.content)
+                val anchor = (p["anchor_hue"] as? JsonPrimitive)?.doubleOrNull ?: 0.0
+                buildJsonObject {
+                    put("harmony", if (rule < 0) 0 else rule + 1)
+                    put("rotation", if (rule < 0) 0 else Math.round(anchor * 360.0).toInt() % 360)
+                    put("custom_angles", JsonArray(emptyList()))
+                }
+            }
+            "colorharmonizer" to "from_vectorscope" -> {
+                requireWritable()
+                val type = (args["harmony"] as? JsonPrimitive)?.intOrNull ?: fail(EngineError.ARG, "from_vectorscope needs harmony and rotation")
+                val rot = (args["rotation"] as? JsonPrimitive)?.intOrNull ?: fail(EngineError.ARG, "from_vectorscope needs harmony and rotation")
+                if (type !in 1..9) fail(EngineError.RANGE, "harmony $type: the vectorscope shows no harmony rule (1..9)")
+                if (rot !in 0..359) fail(EngineError.RANGE, "rotation $rot outside 0..359")
+                val names = listOf("DT_COLORHARMONIZER_MONOCHROMATIC", "DT_COLORHARMONIZER_ANALOGOUS", "DT_COLORHARMONIZER_ANALOGOUS_COMPLEMENTARY",
+                    "DT_COLORHARMONIZER_COMPLEMENTARY", "DT_COLORHARMONIZER_SPLIT_COMPLEMENTARY", "DT_COLORHARMONIZER_DYAD",
+                    "DT_COLORHARMONIZER_TRIAD", "DT_COLORHARMONIZER_TETRAD", "DT_COLORHARMONIZER_SQUARE")
+                s.setParams(op, priority, mapOf("rule" to JsonPrimitive(names[type - 1]), "anchor_hue" to JsonPrimitive(rot / 360.0)), merge = false)
+                buildJsonObject { put("values", buildJsonObject { put("anchor_hue", rot / 360.0) }); put("rule", type - 1); put("changed", true) }
             }
             // brief P9c: the graph actions, from the stand-in's picture (FakeGraphHistograms); a module that is off
             // has no histogram (the engine runs it on the module's input), "auto" on it only switches it on

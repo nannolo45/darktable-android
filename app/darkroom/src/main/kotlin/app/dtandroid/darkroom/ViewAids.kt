@@ -179,6 +179,8 @@ data class ViewAidsPrefs(
     val harmony: Harmony = Harmony.NONE,
     val harmonyWidth: HarmonyWidth = HarmonyWidth.NORMAL,
     val harmonyRotation: Int = 0,
+    /** colour harmonizer's "vectorscope two-way sync" (plugins/darkroom/colorharmonizer/sync_to_vectorscope, default off) */
+    val harmonizerSync: Boolean = false,
     /** where the scope box sits: fractions of the free room left/right and top/bottom (1, 0: top right) */
     val scopeX: Double = 1.0,
     val scopeY: Double = 0.0,
@@ -207,7 +209,7 @@ data class ViewAidsPrefs(
         put("flip", flip.key); put("overlay_color", overlayColor.key); put("contrast", contrast)
         put("scope_on", scopeOn); put("scope_mode", scopeMode.key); put("scope_log", scopeLog); put("wave_vertical", waveVertical)
         put("vector_type", vectorType.key); put("vector_log", vectorLog); put("harmony", harmony.key); put("harmony_width", harmonyWidth.key)
-        put("harmony_rotation", harmonyRotation); put("scope_x", scopeX); put("scope_y", scopeY)
+        put("harmony_rotation", harmonyRotation); put("harmonizer_sync", harmonizerSync); put("scope_x", scopeX); put("scope_y", scopeY)
         put("focus_peaking", focusPeaking); put("assessment", assessment)
         put("picker_mode", pickerMode.key); put("picker_stat", pickerStat.key); put("show_samples", showSamples)
     }.toString()
@@ -235,6 +237,7 @@ data class ViewAidsPrefs(
                 vectorType = VectorType.of(str("vector_type")) ?: d.vectorType, vectorLog = bool("vector_log", d.vectorLog),
                 harmony = Harmony.of(str("harmony")) ?: d.harmony, harmonyWidth = HarmonyWidth.of(str("harmony_width")) ?: d.harmonyWidth,
                 harmonyRotation = int("harmony_rotation", d.harmonyRotation, 0, 359),
+                harmonizerSync = bool("harmonizer_sync", d.harmonizerSync),
                 scopeX = num("scope_x", d.scopeX, 0.0, 1.0), scopeY = num("scope_y", d.scopeY, 0.0, 1.0),
                 focusPeaking = bool("focus_peaking", d.focusPeaking), assessment = bool("assessment", d.assessment),
                 pickerMode = PickerMode.of(str("picker_mode")) ?: d.pickerMode, pickerStat = PickerStat.of(str("picker_stat")) ?: d.pickerStat,

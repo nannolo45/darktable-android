@@ -60,6 +60,7 @@
  *   x5styles, x5presets         C74, C75: X5, see dtb_test_x5.c
  *   x6display                   C76: X6, see dtb_test_x6.c
  *   x9datetime                  C84: X9, see dtb_test_x9.c
+ *   x58raster                   C93: darktable 5.8 external raster masks, see dtb_test_x58.c
  *   stylecancel                 C60: P8b, a style tried on in a cancelled history group leaves no trace
  *   p9cgraphs                   C61: P9c, see dtb_test_p9c.c
  *   p10aai                      C62: P10a, see dtb_test_p10a.c
@@ -67,6 +68,8 @@
  *   p11eworkflow                C67: P11e, see dtb_test_p11e.c
  *   x8conf                      C82: X8, see dtb_test_x8.c
  *   x8bopencl                   C86: X8b, see dtb_test_x8b.c
+ *   x10filmic                   C89: 5.8 parity, see dtb_test_x10.c
+ *   x10harmony                  C90: 5.8 parity, see dtb_test_x10h.c
  *   aitab                       C88: ai-tab-parity, see dtb_test_aitab.c
  *   memory                         C34: P4a, see dtb_test_p4a.c
  *   exportprog                     C27: P3g export progress and cancel, see dtb_test_p3g.c
@@ -2307,6 +2310,15 @@ static int cmd_output(const char *raw, const char *xmp, const char *outdir)
     // webp only where darktable was built with libwebp (its plugin file
     // exists); otherwise the specification asks for ARG with a message
     { "e.webp", "{\"format\": \"webp\", \"quality\": 90, \"max_width\": 800, \"max_height\": 800}", -100 },
+    // the formats built into the phone's engine since darktable 5.8.0 (PR 149), same rule (-101..-104)
+    { "e_10.avif", "{\"format\": \"avif\", \"bit_depth\": 10, \"quality\": 80, \"max_width\": 400, \"max_height\": 400}", -101 },
+    { "e_ll.avif", "{\"format\": \"avif\", \"avif_lossless\": true, \"max_width\": 200, \"max_height\": 200}", -101 },
+    { "e_16f.jxl", "{\"format\": \"jxl\", \"bit_depth\": 16, \"jxl_float\": true, \"jxl_effort\": 3, \"max_width\": 400, \"max_height\": 400}", -102 },
+    { "e_16.exr", "{\"format\": \"exr\", \"bit_depth\": 16, \"exr_compression\": 3, \"max_width\": 400, \"max_height\": 400}", -103 },
+    { "e.jp2", "{\"format\": \"j2k\", \"quality\": 90, \"max_width\": 400, \"max_height\": 400}", -104 },
+    { "e_16f.tif", "{\"format\": \"tiff\", \"bit_depth\": 16, \"tiff_float\": true, \"max_width\": 400, \"max_height\": 400}", DTB_OK },
+    { "bad_exr8.exr", "{\"format\": \"exr\", \"bit_depth\": 8}", DTB_E_ARG },
+    { "bad_effort.jxl", "{\"format\": \"jxl\", \"jxl_effort\": 10}", DTB_E_RANGE },
     { "e_adobe.jpg", "{\"profile\": \"adobergb\", \"max_width\": 800, \"max_height\": 800}", DTB_OK },
     { "e_p3.jpg", "{\"profile\": \"displayp3\", \"max_width\": 800, \"max_height\": 800}", DTB_OK },
     { "e_srgb.jpg", "{\"profile\": \"srgb\", \"max_width\": 800, \"max_height\": 800, \"high_quality\": false}", DTB_OK },
@@ -2333,9 +2345,19 @@ static int cmd_output(const char *raw, const char *xmp, const char *outdir)
   const int webp_expect = g_file_test(webp_plugin, G_FILE_TEST_EXISTS) ? DTB_OK : DTB_E_ARG;
   fprintf(stdout, "RESULT webp format plugin %s\n", webp_expect == DTB_OK ? "built" : "not built: ARG expected");
   g_free(webp_plugin);
+  static const char *more_plugins[] = { "libavif.so", "libjpegxl.so", "libexr.so", "libj2k.so" };
+  int more_expect[4];
+  for(int k = 0; k < 4; k++)
+  {
+    gchar *pl = g_build_filename(getenv("DT_PREFIX"), "lib/darktable/plugins/imageio/format", more_plugins[k], NULL);
+    more_expect[k] = g_file_test(pl, G_FILE_TEST_EXISTS) ? DTB_OK : DTB_E_ARG;
+    fprintf(stdout, "RESULT %s format plugin %s\n", more_plugins[k], more_expect[k] == DTB_OK ? "built" : "not built: ARG expected");
+    g_free(pl);
+  }
   for(size_t i = 0; i < sizeof(ex) / sizeof(ex[0]); i++)
   {
     if(ex[i].expect == -100) ex[i].expect = webp_expect;
+    if(ex[i].expect <= -101 && ex[i].expect >= -104) ex[i].expect = more_expect[-101 - ex[i].expect];
     char *p = path_join(outdir, ex[i].name);
     unlink(p);
     const int r = dtb_export(p, ex[i].opts);
@@ -3430,6 +3452,7 @@ static int cmd_cpus(const char *workdir)
 #include "dtb_test_x7.c"
 #include "dtb_test_colormapping.c"
 #include "dtb_test_x9.c"
+#include "dtb_test_x58.c"
 #include "dtb_test_p9c.c"
 #include "dtb_test_p10a.c"
 #include "dtb_test_p10b.c"
@@ -3437,6 +3460,8 @@ static int cmd_cpus(const char *workdir)
 #include "dtb_test_x8.c"
 #include "dtb_test_x8b.c"
 #include "dtb_test_aitab.c"
+#include "dtb_test_x10.c"
+#include "dtb_test_x10h.c"
 
 int main(int argc, char **argv)
 {
@@ -3480,7 +3505,7 @@ int main(int argc, char **argv)
   else if(argc == 6)
   {
     static const struct { const char *name; int (*f)(const char *, const char *, const char *); } cmds[] = {
-      { "x8conf", cmd_x8conf }, { "x8bopencl", cmd_x8bopencl }, { "aitab", cmd_aitab },
+      { "x8conf", cmd_x8conf }, { "x8bopencl", cmd_x8bopencl }, { "aitab", cmd_aitab }, { "x10filmic", cmd_x10filmic }, { "x10harmony", cmd_x10harmony },
       { "param", cmd_param }, { "instances", cmd_instances }, { "history", cmd_history },
       { "region", cmd_region }, { "guard", cmd_guard }, { "timing", cmd_timing },
       { "cancel", cmd_cancel }, { "mask", cmd_mask }, { "extras", cmd_extras },
@@ -3497,6 +3522,7 @@ int main(int argc, char **argv)
       { "x7icc", cmd_x7icc },
       { "cmclusters", cmd_cmclusters },
       { "x9datetime", cmd_x9datetime },
+      { "x58raster", cmd_x58raster },
     };
     for(size_t i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++)
       if(!strcmp(cmd, cmds[i].name)) r = cmds[i].f(argv[3], argv[4], argv[5]);

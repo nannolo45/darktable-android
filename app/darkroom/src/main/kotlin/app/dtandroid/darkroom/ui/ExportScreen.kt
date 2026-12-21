@@ -162,8 +162,10 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
                         list = ExportList(Dt10n.tr("file format"), formats.map { ExportSettings.formatLabel(it) }, formats.indexOf(set.format)) { i -> ex.set { it.withFormat(formats[i]) } }
                     }
                     val depths = ExportSettings.bitDepths(set.format)
-                    if (depths.size > 1) ListControl(Dt10n.tr("bit depth"), "${set.bitDepth} bit", !running) {
-                        list = ExportList(Dt10n.tr("bit depth"), depths.map { "$it bit" }, depths.indexOf(set.bitDepth)) { i -> ex.set { it.copy(bitDepth = depths[i]) } }
+                    if (depths.size > 1) ListControl(Dt10n.tr("bit depth"), ExportSettings.bitDepthLabel(set.format, set.bitDepth), !running) {
+                        list = ExportList(Dt10n.tr("bit depth"), depths.map { ExportSettings.bitDepthLabel(set.format, it) }, depths.indexOf(set.bitDepth)) { i ->
+                            ex.set { it.copy(bitDepth = depths[i]) }
+                        }
                     }
                     FormatOptions(set, !running, { list = it }) { f -> ex.set(f) }
                 }
@@ -334,6 +336,16 @@ private fun BoxScope.NameSheet(pattern: String, current: app.dtandroid.darkroom.
 
 private val pngSlider = intSlider("compression", 0, 9, ExportSettings.PNG_COMPRESSION_DEFAULT)
 private val tiffLevelSlider = intSlider("compression level", 1, 9, ExportSettings.TIFF_LEVEL_DEFAULT)
+private val jxlEffortSlider = intSlider("encoding effort", 1, 9, ExportSettings.JXL_EFFORT_DEFAULT)
+
+/** desktop's "pixel type" for 16-bit TIFF and JPEG XL (tiff.c, jxl.c): unsigned integers or half floats */
+@Composable
+private fun PixelType(isFloat: Boolean, enabled: Boolean, open: (ExportList) -> Unit, set: (Boolean) -> Unit) {
+    val types = ExportChoices.pixelTypeLabels()
+    ListControl(stringResource(R.string.x1_pixel_type), types[if (isFloat) 1 else 0], enabled) {
+        open(ExportList(AppText.or(R.string.x1_pixel_type, "pixel type"), types, if (isFloat) 1 else 0) { i -> set(i == 1) })
+    }
+}
 
 private fun intSlider(label: String, min: Int, max: Int, default: Int) = Control.Slider(
     id = -3, label = label, tooltip = null, hiddenByDefault = false, binding = Binding.None,
@@ -385,8 +397,32 @@ private fun FormatOptions(set: ExportSettings, enabled: Boolean, open: (ExportLi
             if (set.tiffCompression != 0) IntSlider(stringResource(R.string.x1_compression_level), tiffLevelSlider, set.tiffCompressionLevel, enabled) { v ->
                 change { it.copy(tiffCompressionLevel = v) }
             }
+            if (set.floatChoice) PixelType(set.tiffFloat, enabled, open) { f -> change { it.copy(tiffFloat = f) } }
             ToggleControl(stringResource(R.string.x1_grayscale), set.tiffGrayscale, enabled) { change { it.copy(tiffGrayscale = !it.tiffGrayscale) } }
         }
+        // avif.c: compression type (lossy by default) and quality for lossy
+        ExportFormat.AVIF -> {
+            val comps = listOf(AppText.or(R.string.x1_lossless, "lossless"), AppText.or(R.string.x1_lossy, "lossy"))
+            ListControl(stringResource(R.string.x1_compression), comps[if (set.avifLossless) 0 else 1], enabled) {
+                open(ExportList(AppText.or(R.string.x1_compression, "compression"), comps, if (set.avifLossless) 0 else 1) { i -> change { it.copy(avifLossless = i == 0) } })
+            }
+            if (!set.avifLossless) QualitySlider(set.quality, enabled) { q -> change { it.withQuality(q) } }
+        }
+        // jxl.c: pixel type (16 bit), quality (100 is lossless), encoding effort
+        ExportFormat.JXL -> {
+            if (set.floatChoice) PixelType(set.jxlFloat, enabled, open) { f -> change { it.copy(jxlFloat = f) } }
+            QualitySlider(set.quality, enabled) { q -> change { it.withQuality(q) } }
+            IntSlider(stringResource(R.string.x1_effort), jxlEffortSlider, set.jxlEffort, enabled) { v -> change { it.copy(jxlEffort = v) } }
+        }
+        // exr.cc: compression, PIZ by default
+        ExportFormat.EXR -> {
+            val comps = ExportChoices.exrCompressionLabels()
+            ListControl(stringResource(R.string.x1_compression), comps[set.exrCompression.coerceIn(0, 9)], enabled) {
+                open(ExportList(AppText.or(R.string.x1_compression, "compression"), comps, set.exrCompression) { i -> change { it.copy(exrCompression = i) } })
+            }
+        }
+        // j2k.c: quality (the DCP presets are for cinema servers, left out)
+        ExportFormat.J2K -> QualitySlider(set.quality, enabled) { q -> change { it.withQuality(q) } }
         ExportFormat.WEBP -> {
             val comps = listOf(AppText.or(R.string.x1_lossy, "lossy"), AppText.or(R.string.x1_lossless, "lossless"))
             ListControl(stringResource(R.string.x1_compression), comps[if (set.webpLossless) 1 else 0], enabled) {

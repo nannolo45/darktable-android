@@ -137,6 +137,12 @@ object ExportChoices {
     fun tiffCompressionLabels() = listOf(AppText.or(R.string.x1_uncompressed, "uncompressed"), AppText.or(R.string.x1_deflate, "deflate"),
         AppText.or(R.string.x1_deflate_predictor, "deflate with predictor"))
 
+    /** 16-bit pixel type of TIFF and JPEG XL (tiff.c, jxl.c) */
+    fun pixelTypeLabels() = listOf(AppText.or(R.string.x1_uint, "unsigned integers"), AppText.or(R.string.x1_float, "floating point"))
+
+    /** EXR compression (exr.cc), 0..9; the method names are not translated on desktop either */
+    fun exrCompressionLabels() = listOf(AppText.or(R.string.x1_uncompressed, "uncompressed"), "RLE", "ZIPS", "ZIP", "PIZ", "PXR24", "B44", "B44A", "DWAA", "DWAB")
+
     /** WebP image hint (webp.c), 0..3 */
     fun webpHintLabels() = listOf(AppText.or(R.string.x1_hint_default, "default"), AppText.or(R.string.x1_hint_picture, "picture"),
         AppText.or(R.string.x1_hint_photo, "photo"), AppText.or(R.string.x1_hint_graphic, "graphic"))

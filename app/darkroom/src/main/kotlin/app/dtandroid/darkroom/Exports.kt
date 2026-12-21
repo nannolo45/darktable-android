@@ -97,16 +97,34 @@ data class ExportSettings(
     /** X1: WebP lossless (default lossy) and image hint 0 default .. 3 graphic */
     val webpLossless: Boolean = false,
     val webpHint: Int = 0,
+    /** 16-bit TIFF and JPEG XL as half floats (desktop's "pixel type": floating point; default unsigned integers) */
+    val tiffFloat: Boolean = false,
+    val jxlFloat: Boolean = false,
+    /** AVIF lossless (default lossy); JPEG XL encoding effort 1..9 (7); EXR compression 0..9 (4, PIZ) */
+    val avifLossless: Boolean = false,
+    val jxlEffort: Int = JXL_EFFORT_DEFAULT,
+    val exrCompression: Int = EXR_COMPRESSION_DEFAULT,
     /** X1: "this device": what happens when the folder holds a file of the same name */
     val onConflict: ExportConflict = ExportConflict.UNIQUE,
 ) {
-    val lossy: Boolean get() = format == ExportFormat.JPEG || (format == ExportFormat.WEBP && !webpLossless)
+    /** the format has a quality slider in this setting */
+    val lossy: Boolean get() = when (format) {
+        ExportFormat.JPEG, ExportFormat.JXL, ExportFormat.J2K -> true
+        ExportFormat.WEBP -> !webpLossless
+        ExportFormat.AVIF -> !avifLossless
+        ExportFormat.PNG, ExportFormat.TIFF, ExportFormat.EXR -> false
+    }
+    /** the format modules' extension() (imageio/format/<name>.c) */
     val extension: String get() = when (format) {
         ExportFormat.JPEG -> "jpg"; ExportFormat.PNG -> "png"; ExportFormat.TIFF -> "tif"; ExportFormat.WEBP -> "webp"
+        ExportFormat.AVIF -> "avif"; ExportFormat.JXL -> "jxl"; ExportFormat.EXR -> "exr"; ExportFormat.J2K -> "jp2"
     }
     val mime: String get() = when (format) {
         ExportFormat.JPEG -> "image/jpeg"; ExportFormat.PNG -> "image/png"; ExportFormat.TIFF -> "image/tiff"; ExportFormat.WEBP -> "image/webp"
+        ExportFormat.AVIF -> "image/avif"; ExportFormat.JXL -> "image/jxl"; ExportFormat.EXR -> "image/x-exr"; ExportFormat.J2K -> "image/jp2"
     }
+    /** 16-bit samples can be written as half floats (TIFF, JPEG XL) */
+    val floatChoice: Boolean get() = bitDepth == 16 && (format == ExportFormat.TIFF || format == ExportFormat.JXL)
 
     /** the quick choice this size is, if any (original, long edge 2048 / 3840) */
     val size: ExportSize? get() =
@@ -139,6 +157,11 @@ data class ExportSettings(
             tiffGrayscale = true.takeIf { format == ExportFormat.TIFF && tiffGrayscale },
             webpLossless = true.takeIf { format == ExportFormat.WEBP && webpLossless },
             webpHint = webpHint.takeIf { format == ExportFormat.WEBP && it != 0 },
+            tiffFloat = true.takeIf { format == ExportFormat.TIFF && bitDepth == 16 && tiffFloat },
+            avifLossless = true.takeIf { format == ExportFormat.AVIF && avifLossless },
+            jxlEffort = jxlEffort.takeIf { format == ExportFormat.JXL && it != JXL_EFFORT_DEFAULT },
+            jxlFloat = true.takeIf { format == ExportFormat.JXL && bitDepth == 16 && jxlFloat },
+            exrCompression = exrCompression.takeIf { format == ExportFormat.EXR && it != EXR_COMPRESSION_DEFAULT },
         )
     }
 
@@ -159,7 +182,7 @@ data class ExportSettings(
     fun withQuality(q: Int) = copy(quality = q.coerceIn(QUALITY_MIN, QUALITY_MAX))
 
     /** another format: the bit depth falls back to 8 where the format cannot hold it */
-    fun withFormat(f: ExportFormat) = copy(format = f, bitDepth = if (bitDepth in bitDepths(f)) bitDepth else 8)
+    fun withFormat(f: ExportFormat) = copy(format = f, bitDepth = if (bitDepth in bitDepths(f)) bitDepth else defaultBitDepth(f))
 
     companion object {
         const val QUALITY_MIN = 5
@@ -171,13 +194,28 @@ data class ExportSettings(
         const val TIFF_LEVEL_DEFAULT = 6
         const val PERCENT_MIN = 1
         const val PERCENT_MAX = 1000
+        const val JXL_EFFORT_DEFAULT = 7
+        const val EXR_COMPRESSION_DEFAULT = 4
+        /** darktableconfig.xml.in's bpp enums; JPEG 2000 always writes 12 bits (j2k.c), shown as no choice */
         fun bitDepths(f: ExportFormat): List<Int> = when (f) {
-            ExportFormat.JPEG, ExportFormat.WEBP -> listOf(8)
+            ExportFormat.JPEG, ExportFormat.WEBP, ExportFormat.J2K -> listOf(8)
             ExportFormat.PNG -> listOf(8, 16)
             ExportFormat.TIFF -> listOf(8, 16, 32)
+            ExportFormat.AVIF -> listOf(8, 10, 12)
+            ExportFormat.JXL -> listOf(8, 10, 12, 16, 32)
+            ExportFormat.EXR -> listOf(16, 32)
+        }
+        /** darktable's default bit depth of the format (EXR 32-bit float, else 8) */
+        fun defaultBitDepth(f: ExportFormat) = if (f == ExportFormat.EXR) 32 else 8
+        /** the bit depth list's text: 32 bit is always float, EXR's 16 bit is half float (desktop's labels) */
+        fun bitDepthLabel(f: ExportFormat, b: Int) = when {
+            b == 32 -> "32 bit (float)"
+            b == 16 && f == ExportFormat.EXR -> "16 bit (float)"
+            else -> "$b bit"
         }
         fun formatLabel(f: ExportFormat) = when (f) {
             ExportFormat.JPEG -> "JPEG"; ExportFormat.PNG -> "PNG"; ExportFormat.TIFF -> "TIFF"; ExportFormat.WEBP -> "WebP"
+            ExportFormat.AVIF -> "AVIF"; ExportFormat.JXL -> "JPEG XL"; ExportFormat.EXR -> "OpenEXR"; ExportFormat.J2K -> "JPEG 2000 (12-bit)"
         }
         fun profileLabel(p: ExportProfile) = ExportChoices.profileLabel(p)
     }
@@ -746,6 +784,11 @@ object ExportDefaults {
         bool("tiff_grayscale")?.let { s = s.copy(tiffGrayscale = it) }
         bool("webp_lossless")?.let { s = s.copy(webpLossless = it) }
         int("webp_hint")?.takeIf { it in 0..3 }?.let { s = s.copy(webpHint = it) }
+        bool("tiff_float")?.let { s = s.copy(tiffFloat = it) }
+        bool("jxl_float")?.let { s = s.copy(jxlFloat = it) }
+        bool("avif_lossless")?.let { s = s.copy(avifLossless = it) }
+        int("jxl_effort")?.takeIf { it in 1..9 }?.let { s = s.copy(jxlEffort = it) }
+        int("exr_compression")?.takeIf { it in 0..9 }?.let { s = s.copy(exrCompression = it) }
         ExportConflict.entries.firstOrNull { it.name == str("on_conflict") }?.let { s = s.copy(onConflict = it) }
         return s
     }
@@ -782,6 +825,11 @@ object ExportDefaults {
             put("tiff_grayscale", kotlinx.serialization.json.JsonPrimitive(s.tiffGrayscale))
             put("webp_lossless", kotlinx.serialization.json.JsonPrimitive(s.webpLossless))
             put("webp_hint", kotlinx.serialization.json.JsonPrimitive(s.webpHint))
+            put("tiff_float", kotlinx.serialization.json.JsonPrimitive(s.tiffFloat))
+            put("jxl_float", kotlinx.serialization.json.JsonPrimitive(s.jxlFloat))
+            put("avif_lossless", kotlinx.serialization.json.JsonPrimitive(s.avifLossless))
+            put("jxl_effort", kotlinx.serialization.json.JsonPrimitive(s.jxlEffort))
+            put("exr_compression", kotlinx.serialization.json.JsonPrimitive(s.exrCompression))
             put("on_conflict", kotlinx.serialization.json.JsonPrimitive(s.onConflict.name))
         }.toString()
         val tmp = java.io.File(f.path + ".tmp")

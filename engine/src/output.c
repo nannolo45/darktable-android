@@ -282,6 +282,8 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
                                    "scale", "dpi", "intent", "style", "style_append", "metadata_flags",
                                    "jpeg_subsample", "png_compression", "tiff_compression",
                                    "tiff_compression_level", "tiff_grayscale", "webp_lossless", "webp_hint",
+                                   // formats built in since darktable 5.8.0 (PR 149)
+                                   "tiff_float", "avif_lossless", "jxl_effort", "jxl_float", "exr_compression",
                                    NULL };
     GList *members = json_object_get_members(o);
     for(GList *k = members; k; k = g_list_next(k))
@@ -323,6 +325,11 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
   const int tiff_gray = o && json_object_has_member(o, "tiff_grayscale") ? _opt_bool(o, "tiff_grayscale", FALSE, &err) : -1;
   const int webp_lossless = o && json_object_has_member(o, "webp_lossless") ? _opt_bool(o, "webp_lossless", FALSE, &err) : -1;
   const int webp_hint = _opt_int(o, "webp_hint", -1, &err);
+  const int tiff_float = o && json_object_has_member(o, "tiff_float") ? _opt_bool(o, "tiff_float", FALSE, &err) : -1;
+  const int avif_lossless = o && json_object_has_member(o, "avif_lossless") ? _opt_bool(o, "avif_lossless", FALSE, &err) : -1;
+  const int jxl_effort = _opt_int(o, "jxl_effort", -1, &err);
+  const int jxl_float = o && json_object_has_member(o, "jxl_float") ? _opt_bool(o, "jxl_float", FALSE, &err) : -1;
+  const int exr_comp = _opt_int(o, "exr_compression", -1, &err);
   if(!err && (max_w < 0 || max_h < 0)) err = dtb__err(DTB_E_RANGE, "max_width and max_height must be >= 0");
   if(!err && is_scaling && !(scale > 0.0 && scale <= 100.0)) err = dtb__err(DTB_E_RANGE, "scale %g outside (0, 100]", scale);
   if(!err && dpi != -1 && (dpi < 1 || dpi > 9600)) err = dtb__err(DTB_E_RANGE, "dpi %d outside 1..9600", dpi);
@@ -331,6 +338,8 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
   if(!err && tiff_comp != -1 && (tiff_comp < 0 || tiff_comp > 2)) err = dtb__err(DTB_E_RANGE, "tiff_compression %d outside 0..2", tiff_comp);
   if(!err && tiff_level != -1 && (tiff_level < 1 || tiff_level > 9)) err = dtb__err(DTB_E_RANGE, "tiff_compression_level %d outside 1..9", tiff_level);
   if(!err && webp_hint != -1 && (webp_hint < 0 || webp_hint > 3)) err = dtb__err(DTB_E_RANGE, "webp_hint %d outside 0..3", webp_hint);
+  if(!err && jxl_effort != -1 && (jxl_effort < 1 || jxl_effort > 9)) err = dtb__err(DTB_E_RANGE, "jxl_effort %d outside 1..9", jxl_effort);
+  if(!err && exr_comp != -1 && (exr_comp < 0 || exr_comp > 9)) err = dtb__err(DTB_E_RANGE, "exr_compression %d outside 0..9", exr_comp);
   if(!err && meta_flags != -1 && meta_flags < 0) err = dtb__err(DTB_E_RANGE, "metadata_flags must be >= 0");
   if(!err && style[0] && strlen(style) >= sizeof(((dt_imageio_module_data_t *)0)->style))
     err = dtb__err(DTB_E_RANGE, "style name too long");
@@ -356,6 +365,11 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
     else if(!strcmp(fmt, "png")) { fmt_name = "png"; bpp_ok = bpp == 8 || bpp == 16; }
     else if(!strcmp(fmt, "tiff")) { fmt_name = "tiff"; bpp_ok = bpp == 8 || bpp == 16 || bpp == 32; }
     else if(!strcmp(fmt, "webp")) { fmt_name = "webp"; bpp_ok = bpp == 8; has_quality = TRUE; }
+    // imageio/format/avif.c, jxl.c, exr.cc, j2k.c (j2k always writes 12 bits: bit_depth 8 stands for "fixed")
+    else if(!strcmp(fmt, "avif")) { fmt_name = "avif"; bpp_ok = bpp == 8 || bpp == 10 || bpp == 12; has_quality = TRUE; }
+    else if(!strcmp(fmt, "jxl")) { fmt_name = "jxl"; bpp_ok = bpp == 8 || bpp == 10 || bpp == 12 || bpp == 16 || bpp == 32; has_quality = TRUE; }
+    else if(!strcmp(fmt, "exr")) { fmt_name = "exr"; bpp_ok = bpp == 16 || bpp == 32; }
+    else if(!strcmp(fmt, "j2k")) { fmt_name = "j2k"; bpp_ok = bpp == 8; has_quality = TRUE; }
     else err = dtb__err(DTB_E_ARG, "unknown export format '%s'", fmt);
   }
   if(!err && !bpp_ok) err = dtb__err(DTB_E_ARG, "%s cannot be written with %d bits", fmt, bpp);
@@ -417,6 +431,30 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
     _conf_set_int(&saved, "plugins/imageio/format/tiff/compresslevel", tiff_level != -1 ? tiff_level : 6);
     _conf_set_bool(&saved, "plugins/imageio/format/tiff/shortfile", tiff_gray == 1);
   }
+  else if(!strcmp(fmt_name, "avif"))
+  {
+    _conf_set_int(&saved, "plugins/imageio/format/avif/bpp", bpp);
+    // darktableconfig.xml.in: lossy (compression_type 1); get_params forces quality 100 when lossless
+    _conf_set_int(&saved, "plugins/imageio/format/avif/compression_type", avif_lossless == 1 ? 0 : 1);
+    _conf_set_int(&saved, "plugins/imageio/format/avif/quality", quality);
+  }
+  else if(!strcmp(fmt_name, "jxl"))
+  {
+    _conf_set_int(&saved, "plugins/imageio/format/jxl/bpp", bpp);
+    _conf_set_int(&saved, "plugins/imageio/format/jxl/quality", quality);
+    _conf_set_int(&saved, "plugins/imageio/format/jxl/effort", jxl_effort != -1 ? jxl_effort : 7);
+    // 16-bit samples as half floats (desktop shows the choice for 16 bit only; 32 bit is always float)
+    _conf_set_bool(&saved, "plugins/imageio/format/jxl/pixel_type", bpp == 16 && jxl_float == 1);
+  }
+  else if(!strcmp(fmt_name, "exr"))
+  {
+    _conf_set_int(&saved, "plugins/imageio/format/exr/bpp", bpp);
+    _conf_set_int(&saved, "plugins/imageio/format/exr/compression", exr_comp != -1 ? exr_comp : 4);  // PIZ
+  }
+  else if(!strcmp(fmt_name, "j2k"))
+    _conf_set_int(&saved, "plugins/imageio/format/j2k/quality", quality);
+  if(!strcmp(fmt_name, "tiff"))
+    _conf_set_bool(&saved, "plugins/imageio/format/tiff/pixelformat", bpp == 16 && tiff_float == 1);  // half float
   // desktop's "set size: in cm / in inch" sets the file's resolution to its dpi (libs/export.c); the
   // jpeg and tiff writers read it while writing
   if(dpi != -1) _conf_set_int(&saved, "metadata/resolution", dpi);

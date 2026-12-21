@@ -723,9 +723,9 @@ int dtb_xmp_write(const char *xmp_path);
 
 /* Export through darktable's own export path (dt_imageio_export).
  * options_json (may be NULL = all defaults):
- * { "format": "jpeg" (default) | "png" | "tiff" | "webp",
- *   "quality": 1..100 (jpeg, webp; default 95),
- *   "bit_depth": 8 (default) | 16 (png, tiff) | 32 (tiff),
+ * { "format": "jpeg" (default) | "png" | "tiff" | "webp" | "avif" | "jxl" | "exr" | "j2k",
+ *   "quality": 1..100 (jpeg, webp, avif, jxl, j2k; default 95),
+ *   "bit_depth": 8 (default) | 16 (png, tiff, jxl, exr) | 32 (tiff, jxl, exr) | 10, 12 (avif, jxl),
  *   "max_width": n, "max_height": n (0 = no limit, default),
  *   "upscale": false, "high_quality": true,
  *   "profile": "image" (default: the history's output profile) | "srgb"
@@ -747,7 +747,10 @@ int dtb_xmp_write(const char *xmp_path);
  *   "png_compression": 0..9 (default 5),
  *   "tiff_compression": 0 none | 1 deflate | 2 deflate with predictor (default),
  *   "tiff_compression_level": 1..9 (default 6), "tiff_grayscale": false,
- *   "webp_lossless": false, "webp_hint": 0 default | 1 picture | 2 photo | 3 graphic }
+ *   "webp_lossless": false, "webp_hint": 0 default | 1 picture | 2 photo | 3 graphic,
+ *   "tiff_float": false (16 bit as half float),
+ *   "avif_lossless": false, "jxl_effort": 1..9 (default 7), "jxl_float": false (16 bit as half float),
+ *   "exr_compression": 0 none | 1 RLE | 2 ZIPS | 3 ZIP | 4 PIZ (default) | 5 PXR24 | 6 B44 | 7 B44A | 8 DWAA | 9 DWAB }
  * An unknown style: DTB_E_ARG. A value out of range: DTB_E_RANGE.
  * A format whose library is not built: DTB_E_ARG with a message. */
 int dtb_export(const char *path, const char *options_json);
