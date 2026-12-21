@@ -6,6 +6,10 @@ For every Android resource folder under app/*/src/*/res that has `values/` and a
 of `values/` must exist in the language's folder with the same format arguments, and the language's folder must not
 have a key `values/` lacks. A string marked translatable="false" is not compared.
 
+Across folders: one key with different format arguments in two modules is a problem. Android merges the modules'
+resources and the app module's text wins, so a library screen formatting its own string then gets the other module's
+and can crash (21 Dec 2026: settings › AI "download" crashed on app-engine's ai_downloading with three arguments).
+
     tools/l10n/check-strings.py [app dir]
     tools/l10n/check-strings.py --self-test
 """
@@ -77,6 +81,20 @@ def check_folder(res, lang):
     return problems, len(base)
 
 
+def check_clashes(folders):
+    """[problem] for every key whose format arguments differ between [folders] (values folders of different modules)."""
+    seen = {}
+    for f in folders:
+        for k, (kind, v) in read(f).items():
+            a = args(v) if kind == "string" else args(v.get("other", ""))
+            seen.setdefault(k, []).append((f, a))
+    problems = []
+    for k, found in sorted(seen.items()):
+        if len({tuple(a) for _, a in found}) > 1:
+            problems.append(f"{k}: same key, different format arguments: " + ", ".join(f"{a} in {f}" for f, a in found))
+    return problems
+
+
 def main(argv):
     if len(argv) == 2 and argv[1] == "--self-test":
         return self_test()
@@ -95,6 +113,8 @@ def main(argv):
             p, n = check_folder(res, lang)
             problems += p
             total += n
+    for sub in ["values"] + [f"values-{lang}" for lang in LANGUAGES]:
+        problems += check_clashes([f for f in sorted(glob.glob(os.path.join(root, "*", "src", "*", "res", sub))) if os.path.isdir(f)])
     for p in problems:
         print(p)
     print(f"{total} strings checked, {len(problems)} problem(s)")
@@ -122,6 +142,10 @@ def self_test():
         text = "\n".join(bad)
         for want in ("has no b", "format arguments differ", "values has not" if False else "values does not", "no quantity other", "[one]"):
             assert want in text, (want, text)
+        other = os.path.join(d, "n", "src", "main", "res", "values")
+        w(os.path.join(other, "a.xml"), '<string name="a">%1$d %%</string><string name="b">fine</string>')
+        clash = check_clashes([os.path.join(res, "values"), other])
+        assert len(clash) == 1 and clash[0].startswith("a:"), clash
         assert args("%d%% of %s") == ["1$d", "2$s"], args("%d%% of %s")
     finally:
         shutil.rmtree(d)

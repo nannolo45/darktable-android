@@ -73,7 +73,7 @@ object AiBench {
         val notes = StringBuilder()
         for (m in MODELS.filter { it.id !in installed }) {
             val file = withContext(Dispatchers.IO) { if (network) download(ctx, m) else fromDownloads(m) }
-            status(AppText.get(R.string.ai_installing, m.id))
+            status(AppText.get(R.string.aibench_installing, m.id))
             val r = Json.parseToJsonElement(engine.aiModelInstall(file.absolutePath)).jsonObject
             notes.append("installed ${m.id} (${mb(m.bytes)}) in ${r["install_ms"]?.jsonPrimitive?.content} ms\n")
             if (network) file.delete()
@@ -116,7 +116,7 @@ object AiBench {
                         o.write(buf, 0, k)
                         md.update(buf, 0, k)
                         n += k
-                        if (n - last > 4_000_000) { last = n; status(AppText.get(R.string.ai_downloading, m.id, mb(n), mb(m.bytes))) }
+                        if (n - last > 4_000_000) { last = n; status(AppText.get(R.string.aibench_downloading, m.id, mb(n), mb(m.bytes))) }
                     }
                 }
             }

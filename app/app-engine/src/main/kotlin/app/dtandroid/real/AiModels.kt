@@ -66,6 +66,7 @@ object AiModels {
         "rawdenoise-nind" to Known(57_700_134, "GPL-3.0"),
         "denoise-nind" to Known(55_008_210, "GPL-3.0"),
         "upscale-realplksr" to Known(54_935_127, "MIT"),
+        "mask-object-segnext-b2hq" to Known(422_711_159, "MIT"),
     )
 
     /** one model of darktable's list (dtb_ai_info) */

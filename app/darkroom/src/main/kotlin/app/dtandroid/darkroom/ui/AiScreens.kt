@@ -151,7 +151,7 @@ internal fun AiSettingsGroup(ui: AiUi, a: AiActions, choose: (SettingsList) -> U
     ui.message?.let { DtText(it, DtTheme.type.small, c.textStrong, pad.padding(vertical = DtTheme.space.hair).semantics { contentDescription = "AI message" }, maxLines = 3) }
     ui.question?.let { q -> QuestionCard(q, a) }
     DtSubHeading(stringResource(R.string.ai_models), pad)
-    for (m in ui.models) ModelLine(m, a)
+    ui.models.forEachIndexed { i, m -> ModelLine(m, a, first = i == 0) }
     DtSettingRow(stringResource(R.string.ait_download_default), onClick = a.onDownloadDefault,
         description = "AI download default")
     DtSettingRow(stringResource(R.string.ait_check), if (ui.checking) stringResource(R.string.ait_checking) else null, a.onCheckUpdates,
@@ -190,27 +190,37 @@ private fun QuestionCard(q: AiQuestion, a: AiActions) {
 /** desktop's update question says "later"; its other questions "cancel" */
 private fun noLabel(key: String) = if (key == "update") R.string.ait_later else R.string.ait_cancel
 
+/**
+ * One model (owner, 21 Dec 2026: tidier list): the name on its own line (two lines before an ellipsis), one line of
+ * task, size, status and version, one muted line of default and licence, the action at the top right, "enabled"
+ * under it; a divider between models so each block reads as one.
+ */
 @Composable
-private fun ModelLine(m: AiModelLine, a: AiActions) {
+private fun ModelLine(m: AiModelLine, a: AiActions, first: Boolean = true) {
     val c = DtTheme.colors
+    if (!first) Divider(Modifier.padding(horizontal = DtTheme.space.page))
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1)
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)
             .semantics { contentDescription = "model ${m.id}" },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            Column(Modifier.weight(1f)) {
-                DtText("${m.name} · ${m.task}", DtTheme.type.label, c.textStrong)
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+                DtText(m.name, DtTheme.type.label, c.textStrong, maxLines = 2)
                 val state = when {
                     m.installing -> stringResource(R.string.ai_installing)
                     m.progress != null -> stringResource(R.string.ai_downloading, (m.progress * 100f).toInt())
                     else -> statusText(m.state)
                 }
-                val parts = listOfNotNull(if (m.bytes > 0) size(m.bytes) else null, state,
+                val parts = listOfNotNull(m.task.takeIf { it.isNotEmpty() }, if (m.bytes > 0) size(m.bytes) else null, state,
                     m.version?.takeIf { m.state != AiModelStatus.NOT_DOWNLOADED }?.let { stringResource(R.string.ait_version, it) })
-                DtText(parts.joinToString(" · "), DtTheme.type.small, c.text)
+                DtText(parts.joinToString(" · "), DtTheme.type.small, c.text, maxLines = 2)
                 m.source?.let { DtText(stringResource(R.string.ait_source, it), DtTheme.type.small, c.accent, maxLines = 2) }
-                if (m.isDefault) DtText(stringResource(R.string.ait_default), DtTheme.type.small, c.textMuted)
-                if (m.licence.isNotEmpty()) DtText(stringResource(R.string.ai_licence, m.licence), DtTheme.type.small, c.textMuted, maxLines = 2)
+                val extra = listOfNotNull(if (m.isDefault) stringResource(R.string.ait_default) else null,
+                    m.licence.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.ai_licence, it) })
+                if (extra.isNotEmpty()) DtText(extra.joinToString(" · "), DtTheme.type.small, c.textMuted, maxLines = 3)
+                // not offered: upscale (not built on phones); a model imported from a file has no repository to download from
+                if (!m.offered && (m.taskKey.isEmpty() || m.taskKey == "upscale")) DtText(stringResource(R.string.ai_upscale_note), DtTheme.type.small, c.textMuted, maxLines = 3)
+                else m.note?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 3) }
             }
             when {
                 m.installing -> {}
@@ -221,7 +231,7 @@ private fun ModelLine(m: AiModelLine, a: AiActions) {
                 m.offered -> DtTextButton(stringResource(R.string.ai_download), { a.onDownload(m.id) }, compact = true)
             }
         }
-        m.progress?.let { ProgressLine(it, Modifier.padding(top = DtTheme.space.hair)) }
+        m.progress?.let { ProgressLine(it, Modifier.padding(top = DtTheme.space.s1)) }
         if (m.offered && m.state != AiModelStatus.NOT_DOWNLOADED && m.progress == null && !m.installing &&
             (m.state == AiModelStatus.UPDATE_AVAILABLE || m.state == AiModelStatus.UPDATE_REQUIRED))
             Row(Modifier.padding(top = DtTheme.space.hair)) { DtTextButton(stringResource(R.string.ai_delete), { a.onDelete(m.id) }, compact = true) }
@@ -229,9 +239,6 @@ private fun ModelLine(m: AiModelLine, a: AiActions) {
             Box(Modifier.semantics { contentDescription = "enabled ${m.id}" }) {
                 ToggleControl(stringResource(R.string.ait_enabled), m.enabled, m.usable) { a.onModelEnabled(m.id, !m.enabled) }
             }
-        // not offered: upscale (not built on phones); a model imported from a file has no repository to download from
-        if (!m.offered && (m.taskKey.isEmpty() || m.taskKey == "upscale")) DtText(stringResource(R.string.ai_upscale_note), DtTheme.type.small, c.textMuted, maxLines = 3)
-        else m.note?.let { DtText(it, DtTheme.type.small, c.textMuted, maxLines = 3) }
     }
 }
 
