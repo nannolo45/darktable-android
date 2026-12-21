@@ -340,6 +340,7 @@ int dtb_open(const char *raw_path, const char *xmp_path)
   _rows_free(pre);
   dtb_S.merge_module = NULL;
   dtb__times_reset();
+  dtb__overlay_import_refs(); // composite: its overlay photo in the library
   dtb_S.open = TRUE;
   if(read_only) dtb__err(DTB_OK, "opened read-only: XMP failed the version guard");
   return DTB_OK;

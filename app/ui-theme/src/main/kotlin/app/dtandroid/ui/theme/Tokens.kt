@@ -236,6 +236,8 @@ class DtSizes(t: TokenSource) {
     val cropSideHandleWidth = t.dp("size.cropSideHandleWidth")
     /** brief P3e, graph editors: the tallest a graph grows (it is square, as wide as the panel), its curve and grid lines, a node's drawn size */
     val curveMaxHeight = t.dp("size.curveMaxHeight")
+    /** brief DT58-composite: the overlay photo area (desktop: 150 x 150) */
+    val compositeArea = t.dp("size.compositeArea")
     val curveLine = t.dp("size.curveLine")
     val curveGridLine = t.dp("size.curveGridLine")
     val curveNode = t.dp("size.curveNode")
