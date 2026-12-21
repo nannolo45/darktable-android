@@ -353,7 +353,7 @@ private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions
             SettingsGroup.TUTORIAL -> TutorialGroup(ui, actions)
             SettingsGroup.STORAGE -> StorageGroup(ui, actions)
             SettingsGroup.ADDONS -> AddonsGroup(ui, actions, bridge, openLpl)
-            SettingsGroup.AI -> ui.ai?.let { ai -> DtSection(null) { DtSectionBody { AiSettingsGroup(ai, actions.ai, choose, type) } } }
+            SettingsGroup.AI -> ui.ai?.let { ai -> AiSettingsGroup(ai, actions.ai, choose, type) }
             SettingsGroup.ABOUT -> AboutGroup(ui, actions)
         }
     }
