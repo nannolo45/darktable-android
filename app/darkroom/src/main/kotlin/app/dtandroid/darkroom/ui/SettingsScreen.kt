@@ -663,13 +663,17 @@ private fun AboutGroup(ui: SettingsUi, a: SettingsActions) {
 /** Owner, 20 Dec 2026: settings › about › app updates: new builds from the project's GitHub releases. */
 @Composable
 private fun UpdatesSection(u: UpdateUi, a: UpdateActions) {
+    // owner, 21 Dec 2026: "check now" first, then "download and install"; the two switches together in their own card
+    // below (switch, button, switch was confusing)
     DtSection(stringResource(R.string.update_group), stringResource(R.string.update_note)) {
-        DtSwitchRow(stringResource(R.string.update_auto), u.auto, { a.onAuto(!u.auto) })
         // owner, 20 Dec 2026: "check now" with a clear icon (refresh, in the accent) instead of the plain chevron
         DtSettingRow(stringResource(R.string.update_check), u.status, onClick = a.onCheck, enabled = !u.busy,
             description = "check for updates", icon = DtIcon.Refresh, trailing = {})
         if (u.canInstall) DtSettingRow(stringResource(R.string.update_install), onClick = a.onInstall, enabled = !u.busy,
             description = "install update", icon = DtIcon.SolidArrowDown, trailing = {})
+    }
+    DtSection(null) {
+        DtSwitchRow(stringResource(R.string.update_auto), u.auto, { a.onAuto(!u.auto) })
         // owner, 20 Dec 2026: with it, the install question shows while another app is open and the app reopens after updating
         u.overlay?.let { on ->
             DtSwitchRow(stringResource(R.string.update_overlay), on, a.onOverlay, sub = stringResource(R.string.update_overlay_note))
