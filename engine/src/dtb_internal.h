@@ -100,6 +100,8 @@ extern gboolean dtb_inited;
 int dtb__err(int code, const char *fmt, ...) G_GNUC_PRINTF(2, 3);
 /* finish a JsonBuilder into a string (g_malloc); unrefs the builder */
 char *dtb__json_finish(JsonBuilder *b);
+/* actions.c: files the open photo's composite instances name, imported into the library when missing */
+void dtb__overlay_import_refs(void);
 /* a copy of n bytes (g_free); g_memdup2 is newer than darktable's GLib floor */
 static inline void *dtb__memdup(const void *p, size_t n)
 {

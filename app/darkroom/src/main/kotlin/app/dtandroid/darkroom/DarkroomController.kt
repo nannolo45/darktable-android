@@ -3339,6 +3339,33 @@ class DarkroomController(
         engine.historySeal()
     }
 
+    /** Brief DT58-composite: composite's overlay photo, its 3 x 3 alignment and its photo chooser (Composite.kt). */
+    val composite: Composite by lazy { Composite(this) }
+
+    /**
+     * Brief DT58-composite: [item] of the series as composite's overlay (desktop drops a filmstrip photo on the module's
+     * area): one history step (bridge `overlay set_image`). A photo not on the phone yet is fetched first.
+     */
+    suspend fun chooseOverlayImage(key: InstanceKey, item: SeriesItem) {
+        val ready = if (java.io.File(item.rawPath).isFile) item else {
+            val src = source ?: run { showMessage("${item.fileName} is not on the phone"); return }
+            try { src.prepare(item) { text, _ -> showMessage(text) } } catch (e: PhotoSourceException) { showMessage(e.message ?: "cannot fetch ${item.fileName}"); return }
+        }
+        change {
+            engine.moduleAction(key.op, key.priority, "set_image", kotlinx.serialization.json.buildJsonObject {
+                put("path", JsonPrimitive(ready.rawPath))
+                put("xmp", JsonPrimitive(ready.xmpPath))
+            })
+            engine.historySeal()
+        }
+    }
+
+    /** Brief DT58-composite: composite without an overlay photo (bridge `overlay clear`): one history step. */
+    suspend fun clearOverlayImage(key: InstanceKey) = change {
+        engine.moduleAction(key.op, key.priority, "clear", kotlinx.serialization.json.JsonObject(emptyMap()))
+        engine.historySeal()
+    }
+
     /**
      * Brief P6b: darktable's LUT folder told to the engine, again after its files changed: an open photo's lut 3D
      * reads its file again and the picture is rendered again (no history step).

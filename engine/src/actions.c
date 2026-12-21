@@ -16,7 +16,9 @@
 #include "common/file_location.h"
 #include "common/image.h"
 #include "common/image_cache.h"
+#include "common/film.h"
 #include "common/noiseprofiles.h"
+#include "common/overlay.h"
 #include "common/wb_presets.h"
 #include "common/presets.h"
 #include "control/conf.h"
@@ -1473,6 +1475,160 @@ static int _act_lut3d(dt_iop_module_t *m, const char *action, JsonObject *a, cha
 }
 
 /* ================================================================== */
+/* overlay (composite), iop/overlay.c                                 */
+
+/* the library's image of path: imported when new, holding xmp's edit (or the
+ * default edit without the file), as dtb_metadata_set loads it */
+static int _ov_image(const char *path, const char *xmp, dt_imgid_t *out)
+{
+  gchar *side = (xmp && *xmp) ? g_strdup(xmp) : g_strconcat(path, ".xmp", NULL);
+  const int r = dtb__library_load(path, side, out);
+  g_free(side);
+  return r;
+}
+
+/* the 5.8 parameters: imgid and filename; a copy of params is changed and committed */
+static int _ov_write(dt_iop_module_t *m, const dt_imgid_t imgid, const char *filename, char **res)
+{
+  void *tmp = dtb__memdup(m->params, m->params_size);
+  void *orig = m->params;
+  m->params = tmp;
+  size_t n = 0;
+  char *fn = dtb__param_chars(m, "filename", &n);
+  int *id = dtb__param_int(m, "imgid");
+  m->params = orig;
+  int r = DTB_OK;
+  if(!fn || !id)
+    r = dtb__err(DTB_E_ENGINE, "composite has no 'filename' / 'imgid' (upstream changed?)");
+  else if(filename && strlen(filename) >= n)
+    r = dtb__err(DTB_E_RANGE, "path longer than %zu bytes", n - 1);
+  else
+  {
+    const dt_imgid_t old = *id;
+    if(old == imgid && !strcmp(fn, filename ? filename : ""))
+    {
+      *res = g_strdup_printf("{\"imgid\": %d, \"changed\": false}", imgid);
+      g_free(tmp);
+      return DTB_OK;
+    }
+    // _drag_and_drop_received(): the old reference removed, the new one recorded
+    if(dt_is_valid_imgid(old)) dt_overlay_remove(dtb_S.imgid, old);
+    *id = imgid;
+    memset(fn, 0, n);
+    if(filename) memcpy(fn, filename, strlen(filename));
+    if(dt_is_valid_imgid(imgid)) dt_overlay_record(dtb_S.imgid, imgid);
+    _commit(m, tmp);
+    *res = g_strdup_printf("{\"imgid\": %d, \"changed\": true}", imgid);
+  }
+  g_free(tmp);
+  return r;
+}
+
+/* desktop drops a photo from the filmstrip on the module's area
+ * (_drag_and_drop_received); here the photo is named by its file:
+ *   set_image {path, xmp?} [M]: imported into the private library with its
+ *     edit (xmp, else <path>.xmp, else the default edit); refused for the
+ *     open photo itself and for a photo whose own edit composites this one
+ *     (dt_overlay_used_by, desktop's cross-reference check);
+ *   clear [M]: no overlay (reload_defaults);
+ *   image -> {imgid, filename, found}: what the parameters name; found = the
+ *     library holds it (by id, else by file, as _setup_overlay looks it up) */
+static int _act_overlay(dt_iop_module_t *m, const char *action, JsonObject *a, char **res)
+{
+  if(!strcmp(action, "image"))
+  {
+    size_t n = 0;
+    const char *fn = dtb__param_chars(m, "filename", &n);
+    const int *id = dtb__param_int(m, "imgid");
+    if(!fn || !id) return dtb__err(DTB_E_ENGINE, "composite has no 'filename' / 'imgid' (upstream changed?)");
+    gchar *name = g_strndup(fn, n);
+    gboolean found = dt_is_valid_imgid(*id) && dt_image_exists(*id);
+    if(!found && name[0]) found = dt_is_valid_imgid(dt_image_get_id_full_path(name));
+    JsonBuilder *b = json_builder_new();
+    json_builder_begin_object(b);
+    json_builder_set_member_name(b, "imgid");
+    json_builder_add_int_value(b, *id);
+    json_builder_set_member_name(b, "filename");
+    gchar *valid = g_utf8_make_valid(name, -1);
+    json_builder_add_string_value(b, valid);
+    g_free(valid);
+    json_builder_set_member_name(b, "found");
+    json_builder_add_boolean_value(b, found);
+    json_builder_end_object(b);
+    *res = dtb__json_finish(b);
+    g_free(name);
+    return DTB_OK;
+  }
+  if(!strcmp(action, "clear"))
+  {
+    if(_need_writable()) return DTB_E_READ_ONLY;
+    return _ov_write(m, NO_IMGID, "", res);
+  }
+  if(strcmp(action, "set_image")) return dtb__err(DTB_E_NOT_FOUND, "composite has no action '%s'", action);
+  if(_need_writable()) return DTB_E_READ_ONLY;
+  const char *path = NULL, *xmp = NULL;
+  if(!_arg_str(a, "path", &path) || !path[0]) return dtb__err(DTB_E_TYPE, "set_image takes {path, xmp?}");
+  if(json_object_has_member(a, "xmp") && !_arg_str(a, "xmp", &xmp))
+    return dtb__err(DTB_E_TYPE, "xmp must be a string");
+  if(!g_file_test(path, G_FILE_TEST_IS_REGULAR)) return dtb__err(DTB_E_IO, "cannot read %s", path);
+  // the open photo itself, before loading anything (loading it would write the session's history)
+  char self_path[PATH_MAX] = { 0 };
+  dt_image_full_path(dtb_S.imgid, self_path, sizeof(self_path), NULL);
+  gchar *canon = g_canonicalize_filename(path, NULL);
+  gchar *canon_self = g_canonicalize_filename(self_path, NULL);
+  const gboolean is_self = !strcmp(canon, canon_self);
+  g_free(canon_self);
+  if(is_self)
+  {
+    g_free(canon);
+    return dtb__err(DTB_E_ARG, "the photo cannot be its own overlay");
+  }
+  dt_imgid_t ov = NO_IMGID;
+  int r = _ov_image(canon, xmp, &ov);
+  if(r)
+  {
+    g_free(canon);
+    return r;
+  }
+  if(dt_overlay_used_by(ov, dtb_S.imgid))
+  {
+    g_free(canon);
+    return dtb__err(DTB_E_ARG, "that photo uses this photo as its overlay: it cannot be this photo's overlay");
+  }
+  char full[PATH_MAX] = { 0 };
+  dt_image_full_path(ov, full, sizeof(full), NULL);
+  g_free(canon);
+  return _ov_write(m, ov, full, res);
+}
+
+/* brief DT58-composite: the files the photo's composite instances name,
+ * imported into the private library when it does not hold them (a phone's
+ * library starts empty; _setup_overlay finds the photo again by its file) */
+void dtb__overlay_import_refs(void)
+{
+  for(GList *l = dtb_S.dev.iop; l; l = g_list_next(l))
+  {
+    dt_iop_module_t *m = l->data;
+    if(!dt_iop_module_is(m, "overlay")) continue;
+    size_t n = 0;
+    const char *fn = dtb__param_chars(m, "filename", &n);
+    if(!fn || !fn[0]) continue;
+    gchar *name = g_strndup(fn, n);
+    if(g_file_test(name, G_FILE_TEST_IS_REGULAR) && !dt_is_valid_imgid(dt_image_get_id_full_path(name)))
+    {
+      gchar *dir = g_path_get_dirname(name);
+      dt_film_t film;
+      dt_film_init(&film);
+      const dt_filmid_t filmid = dt_film_new(&film, dir);
+      dt_film_cleanup(&film);
+      g_free(dir);
+      if(dt_is_valid_filmid(filmid)) dt_image_import(filmid, name, TRUE, FALSE);
+    }
+    g_free(name);
+  }
+}
+
+/* ================================================================== */
 /* denoiseprofile, iop/denoiseprofile.c                               */
 
 /* _get_iso_highlight_preservation_shift() */
@@ -1713,6 +1869,7 @@ int dtb__module_action(dt_iop_module_t *m, const char *action, JsonObject *args,
   if(dt_iop_module_is(m, "temperature")) return _act_temperature(m, action, args, result);
   if(dt_iop_module_is(m, "lens")) return _act_lens(m, action, args, result);
   if(dt_iop_module_is(m, "lut3d")) return _act_lut3d(m, action, args, result);
+  if(dt_iop_module_is(m, "overlay")) return _act_overlay(m, action, args, result);
   if(dt_iop_module_is(m, "denoiseprofile")) return _act_denoiseprofile(m, action, args, result);
   return dtb__err(DTB_E_NOT_FOUND, "%s has no actions", m->op);
 }

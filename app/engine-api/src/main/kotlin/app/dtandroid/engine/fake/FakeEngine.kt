@@ -1028,6 +1028,23 @@ class FakeEngine(
                 s.setParams(op, priority, mapOf("filepath" to JsonPrimitive(p)), merge = true)
                 JsonObject(emptyMap())
             }
+            "overlay" to "set_image" -> {
+                // brief DT58-composite: as the bridge's set_image (engine/src/actions.c): the file must exist and not be
+                // the open photo; the fake numbers images by their path and renders no overlay
+                val s = requireWritable()
+                val p = (args["path"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotEmpty() }?.content ?: fail(EngineError.TYPE, "set_image takes {path, xmp?}")
+                if (!java.io.File(p).isFile) fail(EngineError.IO, "cannot read $p")
+                val canon = java.io.File(p).canonicalPath
+                if (canon == java.io.File(s.rawPath).canonicalPath) fail(EngineError.ARG, "the photo cannot be its own overlay")
+                val id = 1 + (canon.hashCode() and 0xffff)
+                s.setParams(op, priority, mapOf("filename" to JsonPrimitive(canon), "imgid" to JsonPrimitive(id)), merge = true)
+                buildJsonObject { put("imgid", JsonPrimitive(id)); put("changed", JsonPrimitive(true)) }
+            }
+            "overlay" to "clear" -> {
+                val s = requireWritable()
+                s.setParams(op, priority, mapOf("filename" to JsonPrimitive(""), "imgid" to JsonPrimitive(0)), merge = true)
+                buildJsonObject { put("imgid", JsonPrimitive(0)); put("changed", JsonPrimitive(true)) }
+            }
             else -> fail(EngineError.NOT_FOUND, "unknown action $op/$action")
         }
     }

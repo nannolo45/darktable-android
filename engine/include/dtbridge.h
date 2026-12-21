@@ -369,7 +369,12 @@ int dtb_module_reset(const char *op, int priority);
  *                   {point, radius?, strength?} [M]; add_path {kind, points,
  *                   radius?, strength?} [M]; move {index, handle, to} [M];
  *                   warp_type, node_type {index, type?} [M]; segment {index}
- *                   [M]; add_node {index, at} [M]; delete {index, path?} [M] */
+ *                   [M]; add_node {index, at} [M]; delete {index, path?} [M]
+ *   overlay (composite; brief DT58-composite): set_image {path, xmp?} [M] -> {imgid, changed}
+ *                   (desktop's drop of a filmstrip photo: imported with its edit, xmp else <path>.xmp;
+ *                   the open photo itself and a photo that composites this one refused, DTB_E_ARG);
+ *                   clear [M] -> {imgid, changed}; image -> {imgid, filename, found}. The files a photo's
+ *                   composite instances name are imported into the library by dtb_open. */
 int dtb_module_action(const char *op, int priority, const char *action, const char *args_json,
                       char **result_json);
 

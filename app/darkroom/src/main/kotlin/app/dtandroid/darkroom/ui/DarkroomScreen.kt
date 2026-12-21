@@ -108,6 +108,7 @@ fun DarkroomScreen(
         ParametricOverlays(controller, s, tablet) // brief P3d stage 2b
         LensOverlays(controller, s, tablet) // brief P6d
         FramingWatermarkOverlays(controller, s, tablet) // brief P6e
+        CompositeOverlays(controller, s, tablet) // brief DT58-composite
         // brief P3g: the export screen over the whole darkroom
         if (s.overlay == Overlay.Export) ExportScreen(controller, s, tablet)
     }

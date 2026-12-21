@@ -166,6 +166,11 @@ private fun ControlView(c: Control, ctx: PanelContext) {
         FramingWatermarkRows(c.id, ctx)
         return
     }
+    // brief DT58-composite: composite's overlay photo area and its alignment are hand-built
+    if (app.dtandroid.darkroom.CompositeNodes.handles(ctx.module.op, c.id)) {
+        CompositeRows(c.id, ctx)
+        return
+    }
     // brief P6f: tone curve's and base curve's "scale for graph", a display zoom of the curve graph (no parameter)
     if (c is Control.Slider && app.dtandroid.darkroom.ui.graph.GraphViews.isScaleSlider(ctx.module.op, c)) {
         app.dtandroid.darkroom.ui.graph.GraphScaleSlider(c, ctx)

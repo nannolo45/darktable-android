@@ -150,7 +150,7 @@ private fun WatermarkText(ctx: PanelContext, current: String, enabled: Boolean) 
 
 /** desktop's 3 x 3 alignment toggles: the cell's place is the alignment, the chosen one is highlighted */
 @Composable
-private fun AlignmentGrid(ctx: PanelContext) {
+internal fun AlignmentGrid(ctx: PanelContext) {
     val c = DtTheme.colors
     val fw = ctx.controller.framing
     val cur = fw.alignment(ctx.instance)
