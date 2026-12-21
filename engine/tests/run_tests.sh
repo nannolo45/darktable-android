@@ -640,6 +640,8 @@ PYEOF
   if want C90; then drv C90 x10harmony "colour harmonizer vectorscope link: import sets rule and anchor (history), read back within a degree, refusals change nothing"; fi
   if want C79; then drv C79 x7curve "X7 AgX curve graph: 201 points, non-decreasing in 0..1, pivot on the curve, EV range, no history, higher contrast steeper"; fi
   if want C80; then drv C80 x7icc "X7 user ICC files: added to the profile lists without a restart, bad file refused, listed once in colorin and colorout, chosen as export profile"; fi
+  # darktable 5.8 parity: color mapping's acquire as source / target and its cluster graphs
+  if want C91; then drv C91 cmclusters "colour mapping: acquire source and target (clusters, 3x3 grids, weights), clusters writes nothing, number of clusters clears both, remembered source taken with a target, refusals"; fi
   # brief X9: geotagging's date/time (apply offset / apply date/time) through dtb_metadata_set
   if want C84; then drv C84 x9datetime "X9 capture date/time: RAW's own read, written to the sidecar, read back by metadata_get, a session and a new import; milliseconds; with geo; refusals change nothing; RAW unchanged"; fi
   # darktable 5.8: external raster masks' import into the .dtdata sidecar and vectorize

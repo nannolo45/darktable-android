@@ -1031,7 +1031,10 @@ class DarkroomController(
 
     private suspend fun writeBinding(key: InstanceKey, binding: Binding, value: Double, integer: Boolean, controlId: Int? = null) {
         when (binding) {
-            is Binding.Param -> {
+            is Binding.Param -> if (key.op == app.dtandroid.darkroom.ui.graph.COLORMAPPING_OP && binding.path == "n") {
+                // darktable 5.8 parity: color mapping's "number of clusters" with its gui_changed (a new n clears source and target)
+                engine.moduleAction(key.op, key.priority, "set_clusters", JsonObject(mapOf("n" to JsonPrimitive(Math.round(value)))))
+            } else {
                 engine.paramSet(key.op, key.priority, binding.path, if (integer) JsonPrimitive(Math.round(value)) else JsonPrimitive(value))
                 keepAspect(key, binding.path, value)
                 perspectiveOrNull?.changedLocked(engine, key, listOf(binding.path)) // brief P3n: desktop's gui_changed

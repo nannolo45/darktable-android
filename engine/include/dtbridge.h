@@ -369,7 +369,13 @@ int dtb_module_reset(const char *op, int priority);
  *                   {point, radius?, strength?} [M]; add_path {kind, points,
  *                   radius?, strength?} [M]; move {index, handle, to} [M];
  *                   warp_type, node_type {index, type?} [M]; segment {index}
- *                   [M]; add_node {index, at} [M]; delete {index, path?} [M] */
+ *                   [M]; add_node {index, at} [M]; delete {index, path?} [M]
+ *   colormapping (5.8 parity, dt58_colormapping.c): acquire {which: "source"|"target"} [M] (desktop's two
+ *                   acquire buttons: L histogram and n colour clusters of the module's input in the preview
+ *                   pipe; a source is remembered across images and sessions as desktop's flowback) -> clusters;
+ *                   clusters -> {n, flag, source|null, target|null, source_remembered}, each side {mean, var,
+ *                   weight, grid: per cluster 9 "#rrggbb" (cluster_preview_draw's 3x3 grid, row = b, col = a)};
+ *                   set_clusters {n} [M] (the slider with gui_changed: a new n clears source and target) */
 int dtb_module_action(const char *op, int priority, const char *action, const char *args_json,
                       char **result_json);
 

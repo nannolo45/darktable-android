@@ -110,6 +110,7 @@ add_library(dtbridge SHARED
   src/p6h_actions.c # color calibration's colour checker, negadoctor's pickers (P6h)
   src/p6i_liquify.c # liquify's nodes (P6i)
   src/p9c_actions.c # tone equalizer's mask histogram and auto-adjust buttons (P9c)
+  src/dt58_colormapping.c # color mapping's acquire as source / target, cluster graphs (5.8 parity)
   src/coords.c      # coordinates original <-> processed (P1b part 2, 6.5)
   src/blend.c       # blending of an instance (P1b part 2, 6.6)
   src/masks.c       # drawn masks (P1b part 2, 6.7)
