@@ -255,7 +255,7 @@ What the app itself rebuilds (lighttable, history, snapshots, export, filters) h
 | Collection filter: original image dimensions | **added now** (filters only, as desktop) | this PR |
 | Collections back / forward navigation | not done | open |
 | Recent collections single/double click | n/a (one tap on the phone) | - |
-| Lighttable: reset star rating control | already there (one star again clears, rating presets) | PR 109 |
+| Lighttable: reset star rating control | already there ("0" in the lighttable rating row; tapping the one star again clears it) | PR 109 |
 | Copy/paste includes white balance between same camera | done | PR 148 |
 | Selective copy: module order as a check box below the list | done | PR 86 |
 | Whole copy no longer carries the selective dialog's module order | follows (bridge calls upstream) | - |
