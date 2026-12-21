@@ -27,6 +27,28 @@ class P10hExportNamesTest {
     }
 
     @Test
+    fun darktablesOwnValuesForTheLibraryVariables() {
+        // 5.8 parity: $(TITLE), $(TAGS), GPS… come from the engine (dtb_variables_expand); the phone's own stay its own
+        val pattern = "\$(TITLE)_\$(GPS.LATITUDE)_\$(FILE_NAME)"
+        assertEquals(listOf("TITLE", "GPS.LATITUDE", "FILE_NAME"), ExportNames.variablesOf(pattern))
+        assertEquals("Sunset_N 43_IMG_0042.jpg", ExportNames.name(pattern, item, 1, "jpg", now,
+            engine = mapOf("TITLE" to "Sunset", "GPS.LATITUDE" to "N 43", "FILE_NAME" to "ignored")))
+        // without the engine's values they are nothing, as before
+        assertEquals("__IMG_0042.jpg", ExportNames.name(pattern, item, 1, "jpg", now))
+    }
+
+    @Test
+    fun calculatedMetadataKeptAndSent() {
+        val f = Files.createTempFile("x58", ".json").toFile()
+        val s = ExportSettings(metadataFormulas = listOf("Xmp.dc.rights" to "by \$(CREATOR)", "Iptc.Application2.Caption" to ""))
+        ExportDefaults.store(f, s)
+        assertEquals(s.metadataFormulas, ExportDefaults.load(f)!!.metadataFormulas)
+        assertEquals(s.metadataFormulas, s.options().metadataList)
+        assertEquals(s.metadataFormulas, app.dtandroid.engine.api.ExportOptions.fromJson(s.options().toJson()).metadataList)
+        f.delete()
+    }
+
+    @Test
     fun nothingLeavesTheFolder() {
         assertEquals("a/b/IMG_0042_.jpg", ExportNames.name("/../a//./b/\$(FILE_NAME)?", item, 1, "jpg", now))
         assertEquals("x_y.jpg", ExportNames.name("x:y", item, 1, "jpg", now))

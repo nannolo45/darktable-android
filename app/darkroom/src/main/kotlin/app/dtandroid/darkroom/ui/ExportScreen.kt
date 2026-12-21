@@ -225,7 +225,8 @@ fun BoxScope.ExportScreen(controller: DarkroomController, s: DarkroomState, tabl
         SheetItem(Dt10n.tr("export"), enabled = true) { askOverwrite = false; ex.dismiss(); ex.start() }
         SheetItem(stringResource(R.string.lt_cancel), enabled = true) { askOverwrite = false }
     }
-    if (meta) MetadataSheet(set.metadataFlags, maxW, { f -> ex.setKept { it.copy(metadataFlags = f) } }) { meta = false }
+    if (meta) MetadataSheet(controller, set.metadataFlags, set.metadataFormulas, maxW, { f -> ex.setKept { it.copy(metadataFlags = f) } },
+        { l -> ex.setKept { it.copy(metadataFormulas = l) } }) { meta = false }
     list?.let { l ->
         Sheet(l.title, { list = null }, maxW) {
             for ((i, e) in l.entries.withIndex()) SheetItem(e, enabled = i !in l.disabled, selected = i == l.chosen) { l.choose(i); list = null }
@@ -497,18 +498,87 @@ private fun BoxScope.StyleSheet(controller: DarkroomController, chosen: String?,
     }
 }
 
-/** X1: desktop's metadata export dialog (libs/export_metadata.c) as toggles; private tags, synonyms and omit hierarchy need tags */
+/**
+ * X1: desktop's metadata export dialog (libs/export_metadata.c) as toggles; private tags, synonyms and omit hierarchy need
+ * tags. 5.8 parity: its "calculated metadata" list below them: a tag and its formula per row (edit the formula in place,
+ * remove the row), "add tag…" picks from darktable's tag list (dtb_export_metadata_tags), as desktop's "+" dialog.
+ */
 @Composable
-private fun BoxScope.MetadataSheet(flags: Int, maxW: androidx.compose.ui.unit.Dp?, onSet: (Int) -> Unit, onClose: () -> Unit) {
+private fun BoxScope.MetadataSheet(controller: DarkroomController, flags: Int, formulas: List<Pair<String, String>>,
+                                   maxW: androidx.compose.ui.unit.Dp?, onSet: (Int) -> Unit,
+                                   onFormulas: (List<Pair<String, String>>) -> Unit, onClose: () -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    val c = DtTheme.colors
     Sheet(AppText.or(R.string.x1_metadata, "metadata"), onClose, maxW) {
         for (f in ExportChoices.METADATA) {
             val enabled = !ExportChoices.needsTags(f) || flags and ExportMetadata.TAG != 0
             ToggleControl(ExportChoices.metadataLabel(f), flags and f != 0, enabled) { onSet(flags xor f) }
         }
-        DtText(stringResource(R.string.x1_meta_note), DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 4)
+        DtText(stringResource(R.string.x1_meta_note), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 4)
+        DtText(stringResource(R.string.x58_calculated), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s1))
+        if (formulas.isEmpty()) ControlNote(stringResource(R.string.x58_calculated_none))
+        for ((i, row) in formulas.withIndex()) {
+            DtText(row.first, DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s1), maxLines = 1)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3)
+                    .semantics { contentDescription = "formula of ${row.first}" }, contentAlignment = Alignment.CenterStart) {
+                    androidx.compose.foundation.text.BasicTextField(
+                        value = row.second, singleLine = true,
+                        onValueChange = { v -> onFormulas(formulas.toMutableList().also { it[i] = row.first to v }) },
+                        textStyle = DtTheme.type.body.copy(color = c.textBright),
+                        cursorBrush = androidx.compose.ui.graphics.SolidColor(c.textBright),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                DtTextButton(stringResource(R.string.x58_remove), { onFormulas(formulas.filterIndexed { k, _ -> k != i }) }, compact = true)
+            }
+        }
+        DtTextButton(stringResource(R.string.x58_add_tag), { picking = true }, Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), compact = true)
+        DtText(stringResource(R.string.x58_calculated_note), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = DtTheme.space.s1), maxLines = 6)
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            DtTextButton(stringResource(R.string.p10h_reset_name), { onSet(ExportMetadata.DEFAULT) }, Modifier.weight(1f), compact = true)
+            DtTextButton(stringResource(R.string.p10h_reset_name), { onSet(ExportMetadata.DEFAULT); onFormulas(emptyList()) }, Modifier.weight(1f), compact = true)
             DtTextButton(stringResource(R.string.p10h_done), onClose, Modifier.weight(1f), compact = true, selected = true)
         }
     }
+    if (picking) MetadataTagPicker(controller, formulas.map { it.first }.toSet(), maxW, { tag ->
+        if (formulas.none { it.first == tag }) onFormulas(formulas + (tag to ""))
+    }) { picking = false }
 }
+
+/** 5.8 parity: desktop's "add tag" dialog of the calculated metadata (gui/metadata_tags.c): darktable's tags, a search field */
+@Composable
+private fun BoxScope.MetadataTagPicker(controller: DarkroomController, have: Set<String>, maxW: androidx.compose.ui.unit.Dp?,
+                                       onPick: (String) -> Unit, onClose: () -> Unit) {
+    val c = DtTheme.colors
+    var tags by remember { mutableStateOf<List<String>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        runCatching { controller.engineRead { it.exportMetadataTags() } }
+            .onSuccess { l -> tags = l.map { it.first } }.onFailure { failed = true }
+    }
+    Sheet(stringResource(R.string.x58_add_tag), onClose, maxW) {
+        Box(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow).background(c.sliderTrack).padding(horizontal = DtTheme.space.s3)
+            .semantics { contentDescription = "search tags" }, contentAlignment = Alignment.CenterStart) {
+            androidx.compose.foundation.text.BasicTextField(
+                value = query, onValueChange = { query = it }, singleLine = true,
+                textStyle = DtTheme.type.body.copy(color = c.textBright),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.textBright),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        val all = tags
+        when {
+            failed -> ControlNote(stringResource(R.string.x58_tags_failed))
+            all == null -> ControlNote(stringResource(R.string.x58_tags_loading))
+            else -> {
+                val q = query.trim()
+                val shown = all.filter { it !in have && (q.isEmpty() || it.contains(q, ignoreCase = true)) }
+                for (t in shown.take(MAX_TAGS_SHOWN)) SheetItem(t, enabled = true) { onPick(t); onClose() }
+                if (shown.size > MAX_TAGS_SHOWN) ControlNote(stringResource(R.string.x58_tags_more, shown.size - MAX_TAGS_SHOWN))
+            }
+        }
+    }
+}
+
+private const val MAX_TAGS_SHOWN = 60

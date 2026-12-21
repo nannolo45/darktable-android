@@ -741,10 +741,28 @@ int dtb_xmp_write(const char *xmp_path);
  *   "png_compression": 0..9 (default 5),
  *   "tiff_compression": 0 none | 1 deflate | 2 deflate with predictor (default),
  *   "tiff_compression_level": 1..9 (default 6), "tiff_grayscale": false,
- *   "webp_lossless": false, "webp_hint": 0 default | 1 picture | 2 photo | 3 graphic }
+ *   "webp_lossless": false, "webp_hint": 0 default | 1 picture | 2 photo | 3 graphic,
+ *   5.8 parity: "metadata_list": [[tag, formula], ...] desktop's calculated
+ *            metadata (libs/export_metadata.c, common/exif.cc
+ *            dt_exif_xmp_attach_export): each formula is expanded with
+ *            darktable's variables into the Xmp./Iptc./Exif. tag; "" removes
+ *            the tag, "=" keeps an Exif. tag when EXIF data is off }
  * An unknown style: DTB_E_ARG. A value out of range: DTB_E_RANGE.
  * A format whose library is not built: DTB_E_ARG with a message. */
 int dtb_export(const char *path, const char *options_json);
+
+/* 5.8 parity: darktable's variables (common/variables.c dt_variables_expand)
+ * expanded for the open image as storage "file on disk" does for a file name
+ * (jobcode "export"). options_json (may be NULL): { "sequence": 1,
+ * "max_width": 0, "max_height": 0, "metadata_flags": DT_META_* bits (the tags
+ * $(TAGS) lists; default darktable's export default), "jobcode": "export" }.
+ * *json = { "text": "..." } (dtb_free). No session: DTB_E_STATE. */
+int dtb_variables_expand(const char *pattern, const char *options_json, char **json);
+
+/* 5.8 parity: the tags desktop's calculated metadata list offers
+ * (common/exif.cc dt_exif_get_exiv2_taglist), sorted:
+ * [ { "tag": "Xmp.dc.title", "type": "LangAlt" }, ... ] (dtb_free). */
+int dtb_export_metadata_tags(char **json);
 
 /* P3g (engine-api.md 6.10): the same export with progress, and a cancel.
  * progress (may be NULL) is called on the engine thread, inside the export,

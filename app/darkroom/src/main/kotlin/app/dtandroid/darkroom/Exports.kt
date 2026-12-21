@@ -86,6 +86,11 @@ data class ExportSettings(
     val styleAppend: Boolean = false,
     /** X1: [ExportMetadata] flags, darktable's default exif, metadata, geo tags, tags, develop history */
     val metadataFlags: Int = ExportMetadata.DEFAULT,
+    /**
+     * 5.8 parity: desktop's "calculated metadata" list of the metadata dialog (libs/export_metadata.c): a tag
+     * (Xmp./Iptc./Exif.) and its formula of variables, in order; empty by default as on desktop
+     */
+    val metadataFormulas: List<Pair<String, String>> = emptyList(),
     /** X1: JPEG chroma subsampling 0 auto .. 4 4:2:0 */
     val jpegSubsample: Int = 0,
     /** X1: PNG compression 0..9, default 5 */
@@ -132,6 +137,7 @@ data class ExportSettings(
             dpi = if (print) dpi else null,
             style = style?.takeIf { it.isNotEmpty() }, styleAppend = styleAppend,
             metadataFlags = metadataFlags.takeIf { it != ExportMetadata.DEFAULT },
+            metadataList = metadataFormulas,
             jpegSubsample = jpegSubsample.takeIf { format == ExportFormat.JPEG && it != 0 },
             pngCompression = pngCompression.takeIf { format == ExportFormat.PNG && it != PNG_COMPRESSION_DEFAULT },
             tiffCompression = tiffCompression.takeIf { format == ExportFormat.TIFF && it != 2 },
@@ -415,10 +421,28 @@ class Exports internal constructor(private val c: DarkroomController) {
     }
 
     /** P10h: the file's name for [item] (the [sequence]th of the job) as delivered to [ExportSettings.target] */
-    private fun deliveredName(s: ExportSettings, item: SeriesItem, sequence: Int, info: app.dtandroid.engine.api.ImageInfo? = null): String {
+    private fun deliveredName(s: ExportSettings, item: SeriesItem, sequence: Int, info: app.dtandroid.engine.api.ImageInfo? = null,
+                              engineValues: Map<String, String> = emptyMap()): String {
         val (mw, mh) = s.maxPixels
-        val n = ExportNames.name(s.namePattern, item, sequence, s.extension, info = info, maxWidth = mw, maxHeight = mh)
+        val n = ExportNames.name(s.namePattern, item, sequence, s.extension, info = info, maxWidth = mw, maxHeight = mh, engine = engineValues)
         return if (s.target == ExportTarget.DEVICE) n else n.substringAfterLast('/')
+    }
+
+    /**
+     * 5.8 parity: the variables of the name pattern as darktable expands them for the open photo
+     * (dtb_variables_expand): [ExportNames.name] takes the ones it does not compute itself from them ($(TITLE), $(TAGS),
+     * the GPS ones…). An engine that cannot expand gives none (they become nothing, as before).
+     */
+    private suspend fun engineValues(e: app.dtandroid.engine.api.DarktableEngine, s: ExportSettings, sequence: Int): Map<String, String> {
+        val (mw, mh) = s.maxPixels
+        val out = HashMap<String, String>()
+        for (v in ExportNames.variablesOf(s.namePattern)) {
+            if (v in out) continue
+            val r = try { e.variablesExpand("\$($v)", sequence, mw, mh, s.metadataFlags) }
+                    catch (x: EngineException) { return out }
+            out[v] = r
+        }
+        return out
     }
 
     /**
@@ -500,7 +524,8 @@ class Exports internal constructor(private val c: DarkroomController) {
         val share = engineShare(s.target)
         // P10h: the name from the pattern (it may hold subfolders: only "this device" keeps them); X1: "on conflict"
         if (s.onConflict == ExportConflict.OVERWRITE_IF_CHANGED) c.saveIfOpen(item.rawPath)  // its XMP holds the last change
-        val resolved = resolveName(s, d, item, deliveredName(s, item, 1, c.state.value.info), t)
+        val values = runCatching { c.engineRead { e -> engineValues(e, s, 1) } }.getOrDefault(emptyMap())
+        val resolved = resolveName(s, d, item, deliveredName(s, item, 1, c.state.value.info, values), t)
             ?: run { _job.update { it?.copy(photoFraction = 0.0) }; return false }
         val name = resolved.name
         val tmp = File(d.scratch, name.substringAfterLast('/'))
@@ -591,8 +616,8 @@ class Exports internal constructor(private val c: DarkroomController) {
                         var stop = false
                         try {
                             val share = engineShare(s.target)
-                            val made = run.exportAs(item, s.options(), { info ->
-                                resolveName(s, d, item, deliveredName(s, item, k + 1, info), t)?.let { r ->
+                            val made = run.exportAs(item, s.options(), { info, e ->
+                                resolveName(s, d, item, deliveredName(s, item, k + 1, info, engineValues(e, s, k + 1)), t)?.let { r ->
                                     resolved = r
                                     File(File(d.scratch, "s$k"), r.name.substringAfterLast('/')).also { f -> tmp = f; f.parentFile?.mkdirs() }.path
                                 }
@@ -739,6 +764,14 @@ object ExportDefaults {
         str("style")?.takeIf { it.isNotEmpty() }?.let { s = s.copy(style = it) }
         bool("style_append")?.let { s = s.copy(styleAppend = it) }
         int("metadata_flags")?.takeIf { it >= 0 }?.let { s = s.copy(metadataFlags = it) }
+        (o["metadata_formulas"] as? kotlinx.serialization.json.JsonArray)?.let { a ->
+            s = s.copy(metadataFormulas = a.mapNotNull { e ->
+                val p = e as? kotlinx.serialization.json.JsonArray ?: return@mapNotNull null
+                if (p.size != 2) return@mapNotNull null
+                val t = (p[0] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return@mapNotNull null
+                t to ((p[1] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "")
+            })
+        }
         int("jpeg_subsample")?.takeIf { it in 0..4 }?.let { s = s.copy(jpegSubsample = it) }
         int("png_compression")?.takeIf { it in 0..9 }?.let { s = s.copy(pngCompression = it) }
         int("tiff_compression")?.takeIf { it in 0..2 }?.let { s = s.copy(tiffCompression = it) }
@@ -775,6 +808,8 @@ object ExportDefaults {
             s.style?.let { put("style", kotlinx.serialization.json.JsonPrimitive(it)) }
             put("style_append", kotlinx.serialization.json.JsonPrimitive(s.styleAppend))
             put("metadata_flags", kotlinx.serialization.json.JsonPrimitive(s.metadataFlags))
+            put("metadata_formulas", kotlinx.serialization.json.JsonArray(s.metadataFormulas.map { (t, f) ->
+                kotlinx.serialization.json.JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive(t), kotlinx.serialization.json.JsonPrimitive(f))) }))
             put("jpeg_subsample", kotlinx.serialization.json.JsonPrimitive(s.jpegSubsample))
             put("png_compression", kotlinx.serialization.json.JsonPrimitive(s.pngCompression))
             put("tiff_compression", kotlinx.serialization.json.JsonPrimitive(s.tiffCompression))
@@ -813,7 +848,13 @@ object ExportNames {
         R.string.x1_vars_exif to listOf("EXIF.YEAR", "EXIF.MONTH", "EXIF.DAY", "EXIF.HOUR", "EXIF.MINUTE", "EXIF.SECOND",
             "EXIF.ISO", "EXIF.EXPOSURE", "EXIF.APERTURE", "EXIF.FOCAL.LENGTH", "EXIF.MAKER", "EXIF.MODEL", "EXIF.LENS"),
         R.string.x1_vars_other to listOf("STARS", "LABELS", "WIDTH.MAX", "HEIGHT.MAX", "WIDTH.SENSOR", "HEIGHT.SENSOR", "JOBCODE", "DARKTABLE.NAME"),
+        // 5.8 parity: what only darktable's library knows, expanded by the engine (common/variables.c)
+        R.string.x58_vars_metadata to listOf("TITLE", "DESCRIPTION", "CREATOR", "PUBLISHER", "RIGHTS", "TAGS", "IMAGE.TAGS.HIERARCHY"),
+        R.string.x58_vars_gps to listOf("GPS.LATITUDE", "GPS.LONGITUDE", "GPS.ELEVATION", "GPS.LOCATION"),
     )
+
+    /** 5.8 parity: the variable names of [pattern] (without "$(" and ")"), in order */
+    fun variablesOf(pattern: String): List<String> = VAR.findAll(pattern.ifBlank { DEFAULT_PATTERN }).map { it.groupValues[1] }.toList()
     private val VAR = Regex("""\$\(([A-Z_.]+)\)""")
     private val BAD = Regex("""[\\:*?"<>|\u0000-\u001f]""")
     private val EXIF_DATE = Regex("""(\d{4})[:\-](\d{2})[:\-](\d{2})[ T](\d{2}):(\d{2}):(\d{2})""")
@@ -852,7 +893,9 @@ object ExportNames {
 
     fun name(pattern: String, item: SeriesItem, sequence: Int, extension: String,
              now: java.time.LocalDateTime = java.time.LocalDateTime.now(),
-             info: app.dtandroid.engine.api.ImageInfo? = null, maxWidth: Int = 0, maxHeight: Int = 0): String {
+             info: app.dtandroid.engine.api.ImageInfo? = null, maxWidth: Int = 0, maxHeight: Int = 0,
+             /** 5.8 parity: darktable's own values of the variables the phone does not compute ([variablesOf]) */
+             engine: Map<String, String> = emptyMap()): String {
         val base = item.fileName.substringBeforeLast('.')
         val exif = info?.exif
         val taken = exif?.datetime?.let { EXIF_DATE.find(it) }?.groupValues
@@ -897,7 +940,7 @@ object ExportNames {
                 "HEIGHT.SENSOR", "SENSOR_HEIGHT" -> info?.rawHeight?.toString() ?: ""
                 "JOBCODE" -> "export"
                 "DARKTABLE.NAME", "DARKTABLE_NAME" -> "darktable"
-                else -> ""
+                else -> engine[m.groupValues[1]] ?: ""
             }
         }
         // each folder part cleaned; no empty, "." or ".." parts (nothing can leave the chosen folder)

@@ -81,6 +81,17 @@ interface DarktableEngine {
     suspend fun imageDetails(rawPath: String, xmpPath: String): kotlinx.serialization.json.JsonObject =
         throw EngineException(EngineError.STATE, "this engine has no image details")
 
+    /**
+     * 5.8 parity (dtb_variables_expand): darktable's own expansion of [pattern] for the open photo, as its export names
+     * a file (jobcode "export"); [metadataFlags] decide which tags $(TAGS) lists (null: darktable's default).
+     */
+    suspend fun variablesExpand(pattern: String, sequence: Int = 1, maxWidth: Int = 0, maxHeight: Int = 0, metadataFlags: Int? = null): String =
+        throw EngineException(EngineError.STATE, "this engine cannot expand variables")
+
+    /** 5.8 parity (dtb_export_metadata_tags): the tag names desktop's calculated metadata list offers, (tag, type). */
+    suspend fun exportMetadataTags(): List<Pair<String, String>> =
+        throw EngineException(EngineError.STATE, "this engine has no metadata tag list")
+
     /** Brief X2 (dtb_metadata_fields): the metadata editor's fields with their visible / private preferences. */
     suspend fun metadataFields(): kotlinx.serialization.json.JsonArray =
         throw EngineException(EngineError.STATE, "this engine has no metadata preferences")

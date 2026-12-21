@@ -3387,7 +3387,7 @@ class DarkroomController(
          * null to leave the photo out ("on conflict"); then export there. False when the photo was left out.
          */
         suspend fun exportAs(item: SeriesItem, options: app.dtandroid.engine.api.ExportOptions,
-                             path: suspend (app.dtandroid.engine.api.ImageInfo?) -> String?,
+                             path: suspend (app.dtandroid.engine.api.ImageInfo?, DarktableEngine) -> String?,
                              onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit): Boolean
     }
 
@@ -3404,7 +3404,7 @@ class DarkroomController(
             override suspend fun export(item: SeriesItem, path: String, options: app.dtandroid.engine.api.ExportOptions, onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit) =
                 exportSessionLocked(item, { path }, options, onProgress).let { }
             override suspend fun exportAs(item: SeriesItem, options: app.dtandroid.engine.api.ExportOptions,
-                                          path: suspend (app.dtandroid.engine.api.ImageInfo?) -> String?,
+                                          path: suspend (app.dtandroid.engine.api.ImageInfo?, DarktableEngine) -> String?,
                                           onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit): Boolean =
                 exportSessionLocked(item, path, options, onProgress)
         })
@@ -3445,7 +3445,7 @@ class DarkroomController(
     }
 
     private suspend fun exportSessionLocked(
-        item: SeriesItem, path: suspend (app.dtandroid.engine.api.ImageInfo?) -> String?, options: app.dtandroid.engine.api.ExportOptions,
+        item: SeriesItem, path: suspend (app.dtandroid.engine.api.ImageInfo?, DarktableEngine) -> String?, options: app.dtandroid.engine.api.ExportOptions,
         onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit,
     ): Boolean {
         val xmp = item.xmpPath.takeIf { File(it).isFile }
@@ -3453,7 +3453,7 @@ class DarkroomController(
         openOrRemember(engine, item.rawPath, xmp, stamp)
         try {
             if (pictureOrClose(engine, item.rawPath, stamp) == null) noPicture()
-            val to = path(runCatching { engine.imageInfo() }.getOrNull()) ?: return false
+            val to = path(runCatching { engine.imageInfo() }.getOrNull(), engine) ?: return false
             engine.export(to, options, onProgress)
             return true
         } finally {

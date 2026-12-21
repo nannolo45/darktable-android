@@ -474,6 +474,8 @@ data class ExportOptions(
     val webpLossless: Boolean? = null,
     /** 0 default, 1 picture, 2 photo, 3 graphic */
     val webpHint: Int? = null,
+    /** 5.8 parity: desktop's calculated metadata, (tag, formula) pairs in order; empty = none */
+    val metadataList: List<Pair<String, String>> = emptyList(),
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("format", format.json)
@@ -496,6 +498,8 @@ data class ExportOptions(
         tiffGrayscale?.let { put("tiff_grayscale", it) }
         webpLossless?.let { put("webp_lossless", it) }
         webpHint?.let { put("webp_hint", it) }
+        if (metadataList.isNotEmpty()) put("metadata_list", kotlinx.serialization.json.JsonArray(metadataList.map { (t, f) ->
+            kotlinx.serialization.json.JsonArray(listOf(JsonPrimitive(t), JsonPrimitive(f))) }))
     }
 
     companion object {
@@ -527,6 +531,11 @@ data class ExportOptions(
                 tiffGrayscale = bool("tiff_grayscale"),
                 webpLossless = bool("webp_lossless"),
                 webpHint = o.intOrNull("webp_hint"),
+                metadataList = (o["metadata_list"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { e ->
+                    (e as? kotlinx.serialization.json.JsonArray)?.takeIf { it.size == 2 }?.let {
+                        ((it[0] as? JsonPrimitive)?.content ?: return@mapNotNull null) to ((it[1] as? JsonPrimitive)?.content ?: "")
+                    }
+                } ?: emptyList(),
             )
         }
     }

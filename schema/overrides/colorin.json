@@ -1,95 +1,6 @@
 {
   "op": "colorin",
-  "reason": "brief P2j. the working profile list is darktable's built-in profiles in work_pos order plus installed ICC files; an entry writes type_work and filename_work (_workicc_changed, src/iop/colorin.c). The phone has no ICC folder, so the list is the built-in profiles. The input profile list begins with the image's own profiles (embedded, standard and enhanced matrix), which only the engine knows: it waits for a bridge call. Brief P3c deliverable 5: the input profile list shows the profiles the engine lists for this photo (module action list_profiles, entries of kind \"input\", the current one marked) and writes the chosen entry's type and filename.",
-  "value_list": [
-    {
-      "node": 1,
-      "expect_label": "working profile",
-      "read": [
-        "type_work",
-        "filename_work"
-      ],
-      "entries": [
-        {
-          "label": "sRGB (web-safe)",
-          "set": {
-            "type_work": "DT_COLORSPACE_SRGB",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "Adobe RGB (compatible)",
-          "set": {
-            "type_work": "DT_COLORSPACE_ADOBERGB",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "linear Rec709 RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_LIN_REC709",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "Rec709 RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_REC709",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "linear Rec2020 RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_LIN_REC2020",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "PQ Rec2020 RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_PQ_REC2020",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "HLG Rec2020 RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_HLG_REC2020",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "PQ P3 RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_PQ_P3",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "HLG P3 RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_HLG_P3",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "Display P3 RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_DISPLAY_P3",
-            "filename_work": ""
-          }
-        },
-        {
-          "label": "linear ProPhoto RGB",
-          "set": {
-            "type_work": "DT_COLORSPACE_PROPHOTO_RGB",
-            "filename_work": ""
-          }
-        }
-      ]
-    }
-  ],
+  "reason": "brief P2j. the working profile list is darktable's built-in profiles in work_pos order plus installed ICC files; an entry writes type_work and filename_work (_workicc_changed, src/iop/colorin.c). The phone has no ICC folder, so the list is the built-in profiles. The input profile list begins with the image's own profiles (embedded, standard and enhanced matrix), which only the engine knows: it waits for a bridge call. Brief P3c deliverable 5: the input profile list shows the profiles the engine lists for this photo (module action list_profiles, entries of kind \"input\", the current one marked) and writes the chosen entry's type and filename. Darktable 5.8 parity (export-metadata-variables): the working profile list is the engine's too (list_profiles, entries of kind \"work\", the current one marked): darktable's built-in working profiles in work_pos order plus the matrix ICC files of the engine's color/out folder (dt_colorspaces_init, load_profile_from_dir), as on desktop; an entry writes type_work and filename_work.",
   "action_list": [
     {
       "node": 0,
@@ -101,6 +12,18 @@
       "params": {
         "type": "type",
         "filename": "filename"
+      }
+    },
+    {
+      "node": 1,
+      "expect_label": "working profile",
+      "list": "list_profiles",
+      "filter": {
+        "kind": "work"
+      },
+      "params": {
+        "type_work": "type",
+        "filename_work": "filename"
       }
     }
   ]

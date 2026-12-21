@@ -282,6 +282,8 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
                                    "scale", "dpi", "intent", "style", "style_append", "metadata_flags",
                                    "jpeg_subsample", "png_compression", "tiff_compression",
                                    "tiff_compression_level", "tiff_grayscale", "webp_lossless", "webp_hint",
+                                   // 5.8 parity: desktop's calculated metadata formulas
+                                   "metadata_list",
                                    NULL };
     GList *members = json_object_get_members(o);
     for(GList *k = members; k; k = g_list_next(k))
@@ -335,6 +337,40 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
   if(!err && style[0] && strlen(style) >= sizeof(((dt_imageio_module_data_t *)0)->style))
     err = dtb__err(DTB_E_RANGE, "style name too long");
   if(!err && style[0] && !dt_styles_exists(style)) err = dtb__err(DTB_E_ARG, "no style named '%s'", style);
+  // 5.8 parity: desktop's "calculated metadata" list (libs/export_metadata.c): [[tag, formula], ...], handed
+  // to dt_imageio_export as dt_export_metadata_t.list (tag, formula, tag, formula, ...); common/exif.cc
+  // dt_exif_xmp_attach_export expands each formula, "" removes the tag, "=" keeps an EXIF tag without EXIF data
+  GList *meta_list = NULL;
+  if(!err && o && json_object_has_member(o, "metadata_list"))
+  {
+    JsonNode *n = json_object_get_member(o, "metadata_list");
+    if(JSON_NODE_TYPE(n) != JSON_NODE_ARRAY) err = dtb__err(DTB_E_TYPE, "metadata_list must be an array");
+    else
+    {
+      JsonArray *a = json_node_get_array(n);
+      for(guint i = 0; !err && i < json_array_get_length(a); i++)
+      {
+        JsonNode *e = json_array_get_element(a, i);
+        JsonArray *pair = JSON_NODE_TYPE(e) == JSON_NODE_ARRAY ? json_node_get_array(e) : NULL;
+        JsonNode *t = pair && json_array_get_length(pair) == 2 ? json_array_get_element(pair, 0) : NULL;
+        JsonNode *f = t ? json_array_get_element(pair, 1) : NULL;
+        if(!t || JSON_NODE_TYPE(t) != JSON_NODE_VALUE || json_node_get_value_type(t) != G_TYPE_STRING
+           || JSON_NODE_TYPE(f) != JSON_NODE_VALUE || json_node_get_value_type(f) != G_TYPE_STRING)
+          err = dtb__err(DTB_E_TYPE, "metadata_list entry %u must be [tag, formula] strings", i);
+        else
+        {
+          const char *tag = json_node_get_string(t);
+          if(!g_str_has_prefix(tag, "Xmp.") && !g_str_has_prefix(tag, "Iptc.") && !g_str_has_prefix(tag, "Exif."))
+            err = dtb__err(DTB_E_ARG, "metadata_list: '%s' is not an Xmp., Iptc. or Exif. tag", tag);
+          else
+          {
+            meta_list = g_list_append(meta_list, g_strdup(tag));
+            meta_list = g_list_append(meta_list, g_strdup(json_node_get_string(f)));
+          }
+        }
+      }
+    }
+  }
   dt_iop_color_intent_t intent = DT_INTENT_LAST;  // the history's own intent (desktop's "image settings")
   if(!err)
   {
@@ -385,6 +421,7 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
     err = dtb__err(DTB_E_ARG, "the %s format is not built into this engine", fmt_name);
   if(err)
   {
+    g_list_free_full(meta_list, g_free);
     if(root) json_node_unref(root);
     return err;
   }
@@ -426,6 +463,7 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
   {
     _conf_restore(saved);
     g_free(style_copy);
+    g_list_free_full(meta_list, g_free);
     return dtb__err(DTB_E_ENGINE, "%s get_params failed", fmt_name);
   }
   fdata->max_width = max_w;
@@ -438,7 +476,7 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
   g_free(style_copy);
   dt_export_metadata_t metadata = { .flags = meta_flags != -1 ? (uint32_t)meta_flags
                                                               : dt_lib_export_metadata_default_flags(),
-                                    .list = NULL };
+                                    .list = meta_list };
   // a temporary name next to path, keeping its extension last
   gchar *dir = g_path_get_dirname(path), *base = g_path_get_basename(path);
   const char *dot = strrchr(base, '.');
@@ -464,6 +502,7 @@ int dtb_export_ex(const char *path, const char *options_json, dtb_export_progres
                                             NULL, NULL, 1, 1, &metadata);
   dtb__speed_render_end();
   format->free_params(format, fdata);
+  g_list_free_full(meta_list, g_free);
   _conf_restore(saved);  // after the export: some writers read their keys while writing
   const gboolean cancelled = g_atomic_int_get(&g_ex_cancel) != 0;
   g_ex.active = FALSE;
