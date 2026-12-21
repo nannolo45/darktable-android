@@ -1,0 +1,145 @@
+INSTRUMENTATION_STATUS: class=app.dtandroid.g0.EngineOnDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+app.dtandroid.g0.EngineOnDeviceTest:
+INSTRUMENTATION_STATUS: test=t1_engineStartsAndAllPluginsLoad
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.dtandroid.g0.EngineOnDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: engine dir: /data/user/0/app.dtandroid.g0/files/engine
+unpack: fresh, 4809 ms, 1088 files, 117.33855 MB
+libraries loaded from app storage: 63 of 63
+plugin files that dlopen() accepts: 160 of 160
+dtb_init: ok (1965 ms)
+engine: darktable f3d0530-dirty, 4 threads
+darktable loaded: 97 of 97 processing modules, 13 of 14 formats, 6 of 6 storages
+  NOT LOADED: format/heif
+
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at app.dtandroid.g0.EngineOnDeviceTest.t1_engineStartsAndAllPluginsLoad(EngineOnDeviceTest.kt:72)
+
+INSTRUMENTATION_STATUS: stream=
+Error in t1_engineStartsAndAllPluginsLoad(app.dtandroid.g0.EngineOnDeviceTest):
+java.lang.AssertionError: engine dir: /data/user/0/app.dtandroid.g0/files/engine
+unpack: fresh, 4809 ms, 1088 files, 117.33855 MB
+libraries loaded from app storage: 63 of 63
+plugin files that dlopen() accepts: 160 of 160
+dtb_init: ok (1965 ms)
+engine: darktable f3d0530-dirty, 4 threads
+darktable loaded: 97 of 97 processing modules, 13 of 14 formats, 6 of 6 storages
+  NOT LOADED: format/heif
+
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at app.dtandroid.g0.EngineOnDeviceTest.t1_engineStartsAndAllPluginsLoad(EngineOnDeviceTest.kt:72)
+
+INSTRUMENTATION_STATUS: test=t1_engineStartsAndAllPluginsLoad
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=app.dtandroid.g0.EngineOnDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=t2_openRenderExport
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.dtandroid.g0.EngineOnDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at app.dtandroid.g0.EngineOnDeviceTest.t2_openRenderExport(EngineOnDeviceTest.kt:79)
+
+INSTRUMENTATION_STATUS: stream=
+Error in t2_openRenderExport(app.dtandroid.g0.EngineOnDeviceTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at app.dtandroid.g0.EngineOnDeviceTest.t2_openRenderExport(EngineOnDeviceTest.kt:79)
+
+INSTRUMENTATION_STATUS: test=t2_openRenderExport
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=app.dtandroid.g0.EngineOnDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=t3_benchmark
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.dtandroid.g0.EngineOnDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at app.dtandroid.g0.EngineOnDeviceTest.t3_benchmark(EngineOnDeviceTest.kt:166)
+
+INSTRUMENTATION_STATUS: stream=
+Error in t3_benchmark(app.dtandroid.g0.EngineOnDeviceTest):
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at app.dtandroid.g0.EngineOnDeviceTest.t3_benchmark(EngineOnDeviceTest.kt:166)
+
+INSTRUMENTATION_STATUS: test=t3_benchmark
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=app.dtandroid.g0.EngineOnDeviceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=t4_appStartsAndShowsEngineReady
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=app.dtandroid.g0.EngineOnDeviceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=t4_appStartsAndShowsEngineReady
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 8.011
+There were 3 failures:
+1) t1_engineStartsAndAllPluginsLoad(app.dtandroid.g0.EngineOnDeviceTest)
+java.lang.AssertionError: engine dir: /data/user/0/app.dtandroid.g0/files/engine
+unpack: fresh, 4809 ms, 1088 files, 117.33855 MB
+libraries loaded from app storage: 63 of 63
+plugin files that dlopen() accepts: 160 of 160
+dtb_init: ok (1965 ms)
+engine: darktable f3d0530-dirty, 4 threads
+darktable loaded: 97 of 97 processing modules, 13 of 14 formats, 6 of 6 storages
+  NOT LOADED: format/heif
+
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at app.dtandroid.g0.EngineOnDeviceTest.t1_engineStartsAndAllPluginsLoad(EngineOnDeviceTest.kt:72)
+2) t2_openRenderExport(app.dtandroid.g0.EngineOnDeviceTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at app.dtandroid.g0.EngineOnDeviceTest.t2_openRenderExport(EngineOnDeviceTest.kt:79)
+3) t3_benchmark(app.dtandroid.g0.EngineOnDeviceTest)
+java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at app.dtandroid.g0.EngineOnDeviceTest.t3_benchmark(EngineOnDeviceTest.kt:166)
+
+FAILURES!!!
+Tests run: 4,  Failures: 3
+
+
+INSTRUMENTATION_CODE: -1
