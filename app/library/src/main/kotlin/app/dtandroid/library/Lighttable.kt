@@ -59,7 +59,15 @@ enum class CollectionKind(val key: String, val label: String, val group: Collect
     HISTORY("history", "history", CollectionGroup.DARKTABLE),
     MODULE("module", "module", CollectionGroup.DARKTABLE),
     MODULE_ORDER("module_order", "module order", CollectionGroup.DARKTABLE),
-    LPL("lpl", "LightPhotoLibrary", CollectionGroup.SOURCES);
+    LPL("lpl", "LightPhotoLibrary", CollectionGroup.SOURCES),
+    /**
+     * darktable 5.8: the original image dimensions, `<width>x<height>` (common/collection.c DT_COLLECTION_PROP_DIMENSIONS).
+     * Desktop offers it in the collection filters only, not as a collections module rule: see [inCollectionsModule].
+     */
+    DIMENSIONS("dimensions", "image dimensions", CollectionGroup.CAPTURE);
+
+    /** darktable 5.8: the properties the collections module lists (collect.c); image dimensions is a filter only */
+    val inCollectionsModule: Boolean get() = this != DIMENSIONS
 
     /** dates: the value list is a year › month › day tree; the text takes desktop's date ranges ([DateQuery]) */
     val isDate get() = this == DATE_TAKEN || this == IMPORT_DATE || this == MODIFIED || this == EXPORT_TIME || this == PRINT_TIME
@@ -130,6 +138,7 @@ enum class CollectionKind(val key: String, val label: String, val group: Collect
         MODULE -> img.modules
         MODULE_ORDER -> listOf(ModuleOrders.name(img.moduleOrder))
         LPL -> listOfNotNull((img.source as? PhotoSourceKind.Lpl)?.server)
+        DIMENSIONS -> listOfNotNull(dimensionsOf(img))
     }
 
     companion object {
@@ -146,6 +155,24 @@ enum class CollectionKind(val key: String, val label: String, val group: Collect
 
         /** brief X3: desktop's history state of a photo; a row read before X3 has none: altered when it has a history */
         fun historyOf(img: LibraryImage): String = img.historyState ?: if (img.edited) HISTORY_ALTERED else HISTORY_BASIC
+
+        /** darktable 5.8: `<width>x<height>` as the index has them (the file's size, before any crop); null when not known */
+        fun dimensionsOf(i: LibraryImage): String? {
+            val w = i.width ?: return null; val h = i.height ?: return null
+            return if (w > 0 && h > 0) "${w}x$h" else null
+        }
+
+        /**
+         * darktable 5.8's image dimensions rule (collection.c get_query_string): values separated by ",", each found anywhere
+         * in `<width>x<height>` ("6000x4000" whole, "6000x" a width, "x4000" a height), `%` any text, quotes dropped.
+         */
+        fun dimensionsMatch(pattern: String, img: LibraryImage): Boolean {
+            val d = dimensionsOf(img) ?: return false
+            return TextPattern.split(pattern).any { p ->
+                val body = p.removePrefix("\"").removeSuffix("\"").split('%').joinToString(".*") { Regex.escape(it) }
+                Regex(".*$body.*", RegexOption.IGNORE_CASE).matches(d)
+            }
+        }
 
         /** width / height as the index has them (the file's size, before any crop); null when not known */
         fun aspectOf(i: LibraryImage): Double? {
@@ -198,6 +225,7 @@ data class CollectionRule(val kind: CollectionKind, val value: String = "", val 
             "\$BASIC" -> CollectionKind.HISTORY_BASIC; "\$AUTO_APPLIED" -> CollectionKind.HISTORY_AUTO; "\$ALTERED" -> CollectionKind.HISTORY_ALTERED; else -> value
         }
         CollectionKind.MODULE_ORDER -> value.isEmpty() || ModuleOrders.parse(value).let { v -> v != null && (img.moduleOrder ?: -1) == v }
+        CollectionKind.DIMENSIONS -> value.isEmpty() || CollectionKind.dimensionsMatch(value, img)
         else -> when {
             value.isEmpty() -> kind.valuesOf(img).isNotEmpty()
             kind.isDate -> kind.stampOf(img)?.let { s -> DateQuery.parse(value)?.matches(s) } == true
@@ -332,7 +360,9 @@ enum class FilterProp(val key: String, val label: String) {
     HISTORY("history", "history"),
     GROUPING("grouping", "grouping"),
     MODULE("module", "module"),
-    MODULE_ORDER("module_order", "module order");
+    MODULE_ORDER("module_order", "module order"),
+    // darktable 5.8: the original image dimensions (filters/misc.c), after metering mode in desktop's "capture details"
+    DIMENSIONS("dimensions", "image dimensions");
 
     /** brief X3: the collection property whose rule text and values this filter shares (null: its own) */
     val kind: CollectionKind? get() = when (this) {
@@ -340,6 +370,7 @@ enum class FilterProp(val key: String, val label: String) {
         ISO -> CollectionKind.ISO; APERTURE -> CollectionKind.APERTURE; EXPOSURE -> CollectionKind.EXPOSURE
         FOCAL_LENGTH -> CollectionKind.FOCAL_LENGTH; EXPOSURE_BIAS -> CollectionKind.EXPOSURE_BIAS; HISTORY -> CollectionKind.HISTORY
         GROUPING -> CollectionKind.GROUPING; MODULE -> CollectionKind.MODULE; MODULE_ORDER -> CollectionKind.MODULE_ORDER
+        DIMENSIONS -> CollectionKind.DIMENSIONS
         else -> null
     }
 

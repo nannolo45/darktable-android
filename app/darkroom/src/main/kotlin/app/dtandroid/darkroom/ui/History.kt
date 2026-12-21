@@ -26,16 +26,22 @@ import androidx.compose.ui.semantics.stateDescription
 import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.ui.icons.DtIcon
+import app.dtandroid.ui.icons.DtIconImage
 import app.dtandroid.ui.theme.DtTheme
 
 /**
  * History rows: newest on top, "original" at the bottom, the current step
  * selected and the steps above it dimmed; tap goes to a step (ui-spec.md 4).
+ * darktable 5.8 (libs/history.c _lib_history_create_button): no on/off icon on each step; small marks for an always-on,
+ * a deprecated or a turned-off module, and a compare icon that shows the photo as it was at that step beside the live
+ * edit (lit while shown; a second tap ends it).
  */
 @Composable
 fun HistoryRows(controller: DarkroomController, s: DarkroomState) {
     val c = DtTheme.colors
     val names = s.modules.associate { (it.op to it.priority) to it.name }
+    val byOp = s.modules.groupBy { it.op }
+    val compared = s.snapshots.comparedEnd
     val items = s.history.items
     for (n in items.size downTo 0) {
         val item = items.getOrNull(n - 1)
@@ -56,7 +62,17 @@ fun HistoryRows(controller: DarkroomController, s: DarkroomState) {
             val col = if (sel) c.textBright else c.text
             DtText("$n", DtTheme.type.number, col, Modifier.width(DtTheme.sizes.historyNumber))
             DtText(name, DtTheme.type.body, col, Modifier.weight(1f).padding(start = DtTheme.space.s3))
-            if (item != null && !item.enabled) DtText("off", DtTheme.type.small, col)
+            if (item != null) {
+                val m = byOp[item.op]?.let { l -> l.firstOrNull { it.priority == item.priority } ?: l.firstOrNull() }
+                val mark = DtTheme.sizes.icon
+                if (m != null && !m.canSwitch) DtIconImage(DtIcon.Power, Dt10n.tr("always-on module"), col, mark)
+                if (m != null && m.deprecated) DtIconImage(DtIcon.Warning, Dt10n.tr("deprecated module"), col, mark)
+                if (!item.enabled) DtIconImage(DtIcon.Power, Dt10n.tr("module turned off"), c.textMuted, mark, Modifier.alpha(DtTheme.alpha.dimmed))
+            }
+            val lit = compared == n
+            DtIconButton(DtIcon.Compare, Dt10n.tr("compare the live edit with the image as it was at this step"),
+                if (lit) c.textBright else c.textMuted, { controller.launch { compareHistory(n) } },
+                modifier = Modifier.semantics { selected = lit })
         }
     }
 }

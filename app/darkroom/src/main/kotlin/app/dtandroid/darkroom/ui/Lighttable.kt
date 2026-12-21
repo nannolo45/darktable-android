@@ -2011,6 +2011,7 @@ internal fun kindIcon(k: CollectionKind): DtIcon = when (k) {
     CollectionKind.IMAGE_ID -> DtIcon.Info
     CollectionKind.MODULE -> DtIcon.Modules
     CollectionKind.MODULE_ORDER -> DtIcon.Sort
+    CollectionKind.DIMENSIONS -> DtIcon.AspectFlip
 }
 
 /** owner (9 Dec): the recently used collections as listed: one entry per way it reads (newest kept) */
@@ -2529,7 +2530,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
             val cur = ui.collection.rules.getOrNull(s.index)
             for (g in CollectionGroup.entries) {
                 SheetSection(Dt10n.tr(g.label))
-                for (k in CollectionKind.entries.filter { it.group == g && (ui.lplIncluded || it != CollectionKind.LPL) }) SheetItem(Dt10n.tr(k.label), true, selected = cur?.kind == k, icon = kindIcon(k)) {
+                for (k in CollectionKind.entries.filter { it.group == g && it.inCollectionsModule && (ui.lplIncluded || it != CollectionKind.LPL) }) SheetItem(Dt10n.tr(k.label), true, selected = cur?.kind == k, icon = kindIcon(k)) {
                     val r = CollectionRule(k, if (k == CollectionKind.LPL) CollectionRule.LPL_ANY else "", cur?.mode ?: RuleMode.AND)
                     a.onCollection(setRule(ui.collection, s.index, r)); open(LtSheet.RuleValue(s.index))
                 }
