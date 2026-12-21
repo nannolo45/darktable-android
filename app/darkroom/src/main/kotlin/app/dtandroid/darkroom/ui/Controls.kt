@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -112,6 +114,10 @@ fun ModulePanel(ctx: PanelContext, modifier: Modifier = Modifier) {
             // the schema's row (control 0: button and file list) is left out, the other controls stay generated
             Lut3dFileRow(ctx)
             Controls(ctx.module.controls.filter { it.id != 0 }, ctx)
+        } else if (ctx.module.op == app.dtandroid.darkroom.RASTERFILE_OP) {
+            // darktable 5.8: external raster masks' file row (import into the .dtdata sidecar, vectorize) under the mode
+            Controls(ctx.module.controls, ctx)
+            RasterFileRow(ctx)
         } else if (ctx.controller.icc.handles(ctx.module.op) && ctx.module.editableCount > 0) {
             // brief X7: the user's ICC files under the generated controls
             Controls(ctx.module.controls, ctx)
@@ -222,6 +228,8 @@ private fun ControlBody(c: Control, ctx: PanelContext) {
             // P12d: a module's own "display mask" button (tone equalizer, saturation curve, filmic, color zones)
             ModuleViews.button(ctx.module.op, c.id) != null -> ModuleViews.Toggle(c, ctx)
             c.id in ctx.module.pickerMarks -> PickerButtonRow(c, ctx)
+            // 5.8 parity: colour harmonizer's "vectorscope two-way sync" and "import" (set from vectorscope)
+            ctx.module.actionButtons[c.id]?.choices?.firstOrNull()?.action == app.dtandroid.darkroom.HARMONIZER_FROM_SCOPE -> HarmonizerVectorscope(c, ctx)
             // brief P6a: a desktop button the engine does (rgb levels' "auto", AgX's buttons)
             c.id in ctx.module.actionButtons -> ActionButtonRow(c, ctx)
             // brief P3e-b: the band editor stands in for desktop's graph of contrast equalizer, colour zones and colour equalizer
@@ -231,6 +239,10 @@ private fun ControlBody(c: Control, ctx: PanelContext) {
             c.kind == "graph" && app.dtandroid.darkroom.ColorPads.handles(ctx.module.op) -> ColorPad(ctx)
             // brief X7: AgX's read-only curve
             c.kind == "graph" && ctx.module.op == app.dtandroid.darkroom.ui.graph.AGX_OP -> app.dtandroid.darkroom.ui.graph.AgxGraph(ctx)
+            // darktable 5.8 parity: color mapping's source and target cluster strips
+            c.kind == "graph" && ctx.module.op == app.dtandroid.darkroom.ui.graph.COLORMAPPING_OP -> app.dtandroid.darkroom.ui.graph.ColorMappingGraph(ctx, c.id)
+            // 5.8 parity: filmic rgb's read-only curve ("look only" view)
+            c.kind == "graph" && ctx.module.op == app.dtandroid.darkroom.ui.graph.FILMIC_OP -> app.dtandroid.darkroom.ui.graph.FilmicGraph(ctx)
             c.kind == "graph" -> CurveEditorHost(c, ctx)
             else -> {}
         }
@@ -708,6 +720,34 @@ private fun ActionButtonRow(c: Control.Unsupported, ctx: PanelContext) {
                 modifier = if (b.choices.size == 1) Modifier.weight(1f) else Modifier, enabled = !ctx.readOnly, compact = b.choices.size > 1,
                 icon = if (b.choices.size == 1) icon else null)
         }
+    }
+}
+
+/**
+ * 5.8 parity: colour harmonizer's vectorscope link (colorharmonizer.c _sync_to_vectorscope_toggled,
+ * _on_vectorscope_harmony_changed, _push_to_vectorscope). Desktop's toggle "vectorscope two-way sync" (off by default):
+ * on, the module's rule and anchor hue are drawn as the RYB vectorscope's harmony guide whenever they change, and a
+ * standard guide chosen on the vectorscope becomes the module's rule and anchor (only while the module is on, as
+ * desktop); "import" (set from vectorscope) does the second once and is greyed out while syncing, as desktop.
+ */
+@Composable
+private fun HarmonizerVectorscope(c: Control.Unsupported, ctx: PanelContext) {
+    val va by ctx.controller.viewAids.prefs.collectAsState()
+    val sync = va.harmonizerSync
+    ToggleControl(AppText.t("vectorscope two-way sync"), sync, !ctx.readOnly) {
+        val on = !sync
+        ctx.controller.updateViewAids { it.copy(harmonizerSync = on) }
+        if (on) ctx.controller.launch { ctx.controller.pushHarmonizerToScope(ctx.key) }
+    }
+    if (!sync) ActionButtonRow(c, ctx)
+    // module to vectorscope, on every change of the parameters
+    LaunchedEffect(ctx.key, ctx.instance.params, sync) {
+        if (sync) try { ctx.controller.pushHarmonizerToScope(ctx.key) } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (_: Exception) {}
+    }
+    // vectorscope to module, when the guide changes there (only a module that is on follows)
+    LaunchedEffect(ctx.key, va.harmony, va.harmonyRotation, sync) {
+        if (sync && ctx.instance.enabled && !ctx.readOnly)
+            try { ctx.controller.pullScopeToHarmonizer(ctx.key) } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (_: Exception) {}
     }
 }
 

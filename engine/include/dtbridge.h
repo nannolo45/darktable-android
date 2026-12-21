@@ -374,7 +374,13 @@ int dtb_module_reset(const char *op, int priority);
  *                   (desktop's drop of a filmstrip photo: imported with its edit, xmp else <path>.xmp;
  *                   the open photo itself and a photo that composites this one refused, DTB_E_ARG);
  *                   clear [M] -> {imgid, changed}; image -> {imgid, filename, found}. The files a photo's
- *                   composite instances name are imported into the library by dtb_open. */
+ *                   composite instances name are imported into the library by dtb_open.
+ *   colormapping (5.8 parity, dt58_colormapping.c): acquire {which: "source"|"target"} [M] (desktop's two
+ *                   acquire buttons: L histogram and n colour clusters of the module's input in the preview
+ *                   pipe; a source is remembered across images and sessions as desktop's flowback) -> clusters;
+ *                   clusters -> {n, flag, source|null, target|null, source_remembered}, each side {mean, var,
+ *                   weight, grid: per cluster 9 "#rrggbb" (cluster_preview_draw's 3x3 grid, row = b, col = a)};
+ *                   set_clusters {n} [M] (the slider with gui_changed: a new n clears source and target) */
 int dtb_module_action(const char *op, int priority, const char *action, const char *args_json,
                       char **result_json);
 
@@ -722,9 +728,9 @@ int dtb_xmp_write(const char *xmp_path);
 
 /* Export through darktable's own export path (dt_imageio_export).
  * options_json (may be NULL = all defaults):
- * { "format": "jpeg" (default) | "png" | "tiff" | "webp",
- *   "quality": 1..100 (jpeg, webp; default 95),
- *   "bit_depth": 8 (default) | 16 (png, tiff) | 32 (tiff),
+ * { "format": "jpeg" (default) | "png" | "tiff" | "webp" | "avif" | "jxl" | "exr" | "j2k",
+ *   "quality": 1..100 (jpeg, webp, avif, jxl, j2k; default 95),
+ *   "bit_depth": 8 (default) | 16 (png, tiff, jxl, exr) | 32 (tiff, jxl, exr) | 10, 12 (avif, jxl),
  *   "max_width": n, "max_height": n (0 = no limit, default),
  *   "upscale": false, "high_quality": true,
  *   "profile": "image" (default: the history's output profile) | "srgb"
@@ -746,7 +752,10 @@ int dtb_xmp_write(const char *xmp_path);
  *   "png_compression": 0..9 (default 5),
  *   "tiff_compression": 0 none | 1 deflate | 2 deflate with predictor (default),
  *   "tiff_compression_level": 1..9 (default 6), "tiff_grayscale": false,
- *   "webp_lossless": false, "webp_hint": 0 default | 1 picture | 2 photo | 3 graphic }
+ *   "webp_lossless": false, "webp_hint": 0 default | 1 picture | 2 photo | 3 graphic,
+ *   "tiff_float": false (16 bit as half float),
+ *   "avif_lossless": false, "jxl_effort": 1..9 (default 7), "jxl_float": false (16 bit as half float),
+ *   "exr_compression": 0 none | 1 RLE | 2 ZIPS | 3 ZIP | 4 PIZ (default) | 5 PXR24 | 6 B44 | 7 B44A | 8 DWAA | 9 DWAB }
  * An unknown style: DTB_E_ARG. A value out of range: DTB_E_RANGE.
  * A format whose library is not built: DTB_E_ARG with a message. */
 int dtb_export(const char *path, const char *options_json);

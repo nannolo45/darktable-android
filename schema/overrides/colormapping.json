@@ -1,0 +1,18 @@
+{
+  "op": "colormapping",
+  "reason": "darktable 5.8 parity. \"acquire as source\" and \"acquire as target\" (acquire_source_button_pressed, acquire_target_button_pressed, then process_clusters on the preview pipe's input of the module) are the engine's module action acquire {which}: the L histogram and the n colour clusters written into the parameters, one history item; a source is remembered for the next photo as desktop's flowback (reload_defaults). The two drawing areas (cluster_preview_draw) are drawn by the app from the action clusters; \"number of clusters\" goes through the action set_clusters, which clears source and target as gui_changed does.",
+  "action_button": [
+    {
+      "node": 5,
+      "expect_label": "acquire as source",
+      "label": "acquire as source",
+      "action": { "name": "acquire", "args": { "which": "source" } }
+    },
+    {
+      "node": 6,
+      "expect_label": "acquire as target",
+      "label": "acquire as target",
+      "action": { "name": "acquire", "args": { "which": "target" } }
+    }
+  ]
+}

@@ -1841,9 +1841,15 @@ int dtb__module_action(dt_iop_module_t *m, const char *action, JsonObject *args,
   // NOT_FOUND for any other borders action)
   const int r7 = dtb__module_action_p6e(m, action, args, result);
   if(r7 != 1) return r7;
+  // darktable 5.8: external raster masks' import and vectorize (x58_rasterfile.c)
+  const int r_x58 = dtb__module_action_x58(m, action, args, result);
+  if(r_x58 != 1) return r_x58;
   // P12d: retouch's auto levels (moduleview.c)
   const int r13 = dtb__module_action_p12d(m, action, args, result);
   if(r13 != 1) return r13;
+  // darktable 5.8 parity: color mapping's acquire as source / target and its cluster graphs
+  const int r_cm = dtb__module_action_dt58(m, action, args, result);
+  if(r_cm != 1) return r_cm;
   // brief P9c: tone equalizer's mask histogram and auto-adjust buttons
   const int r12 = dtb__module_action_p9c(m, action, args, result);
   if(r12 != 1) return r12;
@@ -1853,6 +1859,9 @@ int dtb__module_action(dt_iop_module_t *m, const char *action, JsonObject *args,
   // brief P6h: color calibration's colour checker, negadoctor's pickers
   const int r10 = dtb__module_action_p6h(m, action, args, result);
   if(r10 != 1) return r10;
+  // 5.8 parity: filmic rgb's curve graph
+  const int r_x10 = dtb__module_action_x10(m, action, args, result);
+  if(r_x10 != 1) return r_x10;
   // brief P6i: liquify's nodes
   const int r11 = dtb__module_action_p6i(m, action, args, result);
   if(r11 != 1) return r11;

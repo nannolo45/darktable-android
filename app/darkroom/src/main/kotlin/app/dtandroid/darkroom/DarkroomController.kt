@@ -1031,7 +1031,10 @@ class DarkroomController(
 
     private suspend fun writeBinding(key: InstanceKey, binding: Binding, value: Double, integer: Boolean, controlId: Int? = null) {
         when (binding) {
-            is Binding.Param -> {
+            is Binding.Param -> if (key.op == app.dtandroid.darkroom.ui.graph.COLORMAPPING_OP && binding.path == "n") {
+                // darktable 5.8 parity: color mapping's "number of clusters" with its gui_changed (a new n clears source and target)
+                engine.moduleAction(key.op, key.priority, "set_clusters", JsonObject(mapOf("n" to JsonPrimitive(Math.round(value)))))
+            } else {
                 engine.paramSet(key.op, key.priority, binding.path, if (integer) JsonPrimitive(Math.round(value)) else JsonPrimitive(value))
                 keepAspect(key, binding.path, value)
                 perspectiveOrNull?.changedLocked(engine, key, listOf(binding.path)) // brief P3n: desktop's gui_changed
@@ -1884,8 +1887,50 @@ class DarkroomController(
         val b = schema.modules[key.op]?.actionButtons?.get(controlId) ?: throw EngineException(EngineError.STATE, "no such button")
         val choice = b.choices.getOrNull(index) ?: throw EngineException(EngineError.STATE, "no such choice")
         val s = _state.value
-        engine.moduleAction(key.op, key.priority, choice.action, b.args(choice) { t -> pickerTab(s, key, t) })
+        // 5.8 parity: colour harmonizer's "import" takes the guide the phone's vectorscope shows (kept in the view aids)
+        val args = if (choice.action == HARMONIZER_FROM_SCOPE) harmonizerGuideArgs() else b.args(choice) { t -> pickerTab(s, key, t) }
+        engine.moduleAction(key.op, key.priority, choice.action, args)
         engine.historySeal()
+        // desktop's "import" also switches the scopes to the vectorscope
+        if (choice.action == HARMONIZER_FROM_SCOPE) showHarmonyScope()
+    }
+
+    /** the vectorscope's harmony guide as colour harmonizer's from_vectorscope wants it (dt_color_harmony_type_t, RYB degrees) */
+    fun harmonizerGuideArgs(): JsonObject = viewAids.prefs.value.let { p ->
+        kotlinx.serialization.json.buildJsonObject {
+            put("harmony", JsonPrimitive(p.harmony.ordinal)); put("rotation", JsonPrimitive(p.harmonyRotation))
+        }
+    }
+
+    /** desktop's _push_to_vectorscope: the scope on, in the vectorscope (RYB) view */
+    fun showHarmonyScope() = updateViewAids { it.copy(scopeOn = true, scopeMode = ScopeMode.VECTORSCOPE, vectorType = VectorType.RYB) }
+
+    /**
+     * 5.8 parity: colour harmonizer's "vectorscope two-way sync", module to vectorscope: the guide the module shows
+     * (module action to_vectorscope) drawn on the RYB vectorscope; custom rules show no standard guide, as desktop.
+     */
+    suspend fun pushHarmonizerToScope(key: InstanceKey) {
+        val r = engineRead { it.moduleAction(key.op, key.priority, "to_vectorscope") } as? JsonObject ?: return
+        val type = (r["harmony"] as? JsonPrimitive)?.content?.toIntOrNull() ?: return
+        val rot = (r["rotation"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+        val h = Harmony.entries.getOrNull(type) ?: return
+        val p = viewAids.prefs.value
+        if (p.harmony != h || p.harmonyRotation != rot || !p.scopeOn || p.scopeMode != ScopeMode.VECTORSCOPE || p.vectorType != VectorType.RYB)
+            updateViewAids { it.copy(harmony = h, harmonyRotation = rot, scopeOn = true, scopeMode = ScopeMode.VECTORSCOPE, vectorType = VectorType.RYB) }
+    }
+
+    /** two-way sync, vectorscope to module: a standard guide set on the vectorscope becomes the module's rule and anchor */
+    suspend fun pullScopeToHarmonizer(key: InstanceKey) {
+        val p = viewAids.prefs.value
+        if (p.harmony == Harmony.NONE) return
+        val r = engineRead { it.moduleAction(key.op, key.priority, "to_vectorscope") } as? JsonObject
+        val type = (r?.get("harmony") as? JsonPrimitive)?.content?.toIntOrNull()
+        val rot = (r?.get("rotation") as? JsonPrimitive)?.content?.toIntOrNull()
+        if (type == p.harmony.ordinal && rot == p.harmonyRotation) return
+        change {
+            engine.moduleAction(key.op, key.priority, HARMONIZER_FROM_SCOPE, harmonizerGuideArgs())
+            engine.historySeal()
+        }
     }
 
     /** Brief P6a: [c] with the limits and default the engine's answer gives (bind_action `range_from`), else as it is. */
@@ -3380,6 +3425,9 @@ class DarkroomController(
     /** Brief X7: the user's ICC files (IccProfiles.kt); the app attaches Android's picker. */
     val icc: IccProfiles by lazy { IccProfiles(this) }
 
+    /** darktable 5.8: external raster masks' import and vectorize (RasterFile.kt); the app attaches Android's picker. */
+    val rasterFile: RasterFile by lazy { RasterFile(this) }
+
     /**
      * Brief X7: [block] changes the engine's profile lists (a new ICC file): colorin's and colorout's lists are read
      * again with the state (no history step).
@@ -3852,3 +3900,6 @@ class DarkroomController(
         fun isNoPicture(e: EngineException) = e.error == EngineError.IO && e.message == "${EngineError.IO.name}: $NO_PICTURE"
     }
 }
+
+/** colour harmonizer's "import" (set from vectorscope) module action */
+const val HARMONIZER_FROM_SCOPE = "from_vectorscope"

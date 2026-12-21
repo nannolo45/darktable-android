@@ -806,8 +806,8 @@ private fun ExtrasStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Unit
         DtSettingRow(formatTitle, ExportSettings.formatLabel(set.format), {
             choose(SetupList(formatTitle, formats.map { ExportSettings.formatLabel(it) }, formats.indexOf(set.format)) { i -> a.exportFormat(formats[i]) })
         }, sub = stringResource(R.string.p13b_format_note))
-        // owner, 13 Dec 2026: JPEG quality beside the file format (as the export screen: JPEG and WebP have it)
-        if (set.format == ExportFormat.JPEG || set.format == ExportFormat.WEBP) {
+        // owner, 13 Dec 2026: JPEG quality beside the file format (as the export screen: the formats with a quality slider)
+        if (set.lossy) {
             Column(Modifier.fillMaxWidth().background(DtTheme.colors.panel).padding(horizontal = DtTheme.space.s3, vertical = DtTheme.space.s1)
                 .semantics { contentDescription = "export quality" }) {
                 QualitySlider(set.quality, true) { q -> a.exportQuality(q) }
