@@ -41,6 +41,8 @@ class Dt58CompositeTest {
         val items0 = items(c)
         val series = c.state.value.series.items
         assertTrue("the test series has more than one photo", series.size > 1)
+        // the stand-in series names files it does not make; the overlay must be on the phone
+        for (i in 0..1) File(series[i].rawPath).apply { parentFile?.mkdirs(); if (!isFile) writeText("raw") }
         // the open photo is refused, nothing written
         c.chooseOverlayImage(key, series[0])
         assertEquals(items0, items(c))
