@@ -212,8 +212,10 @@ class SchemaTest {
         assertTrue(l.quickAccessShown)
         val quick = l.quickAccess.map { app.dtandroid.schema.layout.QuickAccess.resolve(schema, it) }
         assertEquals("sigmoid · contrast", quick.first().let { "${it.module!!.name} · ${it.label}" })
-        assertTrue("no white balance control", quick.none { it.op == "temperature" })
-        assertTrue("color calibration temperature", quick.any { it.id == "channelmixerrgb/temperature" && it.mapped })
+        // darktable 5.8 put white balance's temperature and tint in the default quick panel, in place of
+        // color calibration's widgets
+        assertTrue("white balance temperature", quick.any { it.id == "temperature/temperature" && it.mapped })
+        assertTrue("no color calibration control", quick.none { it.op == "channelmixerrgb" })
     }
 
     @Test

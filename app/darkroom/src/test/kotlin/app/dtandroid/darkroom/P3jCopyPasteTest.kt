@@ -43,7 +43,7 @@ class P3jCopyPasteTest {
         val byOp = sheet!!.lines.associateBy { it.item.op }
         assertTrue("exposure is ticked", byOp["exposure"]!!.checked)
         for (op in listOf("temperature", "rawprepare", "flip")) byOp[op]?.let { assertFalse("$op is not ticked", it.checked) }
-        assertTrue(sheet.lines.all { it.checked == it.item.safe })
+        assertTrue(sheet.lines.all { it.checked == (it.item.safe && !it.item.inputSpecific) })
         c.copyPaste.selectAll(false)
         // nothing ticked but the module order (on, as desktop's box): the module order alone; with it off, nothing
         assertEquals(HistorySelection(emptyList(), emptyList(), true), c.copyPaste.selectionOf(c.copyPaste.state.value.sheet!!))

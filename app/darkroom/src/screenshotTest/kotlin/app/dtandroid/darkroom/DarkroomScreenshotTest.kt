@@ -192,20 +192,20 @@ class PhoneScreenshots : ScreenshotBase() {
 
     @Test
     fun quickPanel() {
-        // P2a showed an invented quick panel here (with white balance temperature); now darktable's
-        // default layout's quick access panel: sigmoid first, color calibration, no white balance
+        // P2a showed an invented quick panel here; now darktable's default layout's quick access panel:
+        // sigmoid first; since 5.8 white balance (temperature, tint) in place of color calibration
         show { selectGroup(GroupTab.Quick) }
         compose.onNodeWithContentDescription("go to the full version of the sigmoid module").assertExists()
-        assertEquals(0, compose.onAllNodesWithText("white balance").fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("color calibration").fetchSemanticsNodes().size)
         capture("phone-07-quick")
     }
 
     @Test
     fun quickPanelFurtherDown() {
         show { selectGroup(GroupTab.Quick) }
-        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("go to the full version of the color calibration module"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("go to the full version of the white balance module"))
         compose.waitForIdle()
-        capture("phone-14-quick-color-calibration")
+        capture("phone-14-quick-white-balance")
     }
 
     @Test

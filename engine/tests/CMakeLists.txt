@@ -33,6 +33,9 @@ add_custom_command(
 # brief P6h (C53): color calibration's colour checker against darktable's own process() (pickref_checker_p6h.c
 # compiles iop/channelmixerrgb.c itself, as the bridge's p6h_actions.c does)
 list(APPEND PICKREF_SRC pickref_checker_p6h.c)
+# darktable 5.8 builds iop/channelmixerrgb.c with -fno-fast-math -ffp-contract=off (src/iop/CMakeLists.txt): the
+# reference is that build, as the bridge's p6h_actions.c is (engine/CMakeLists.txt)
+set_source_files_properties(pickref_checker_p6h.c PROPERTIES COMPILE_OPTIONS "-fno-fast-math;-ffp-contract=off")
 list(APPEND PICKREF_UPSTREAM "${DT_SOURCE_DIR}/src/iop/channelmixerrgb.c")
 # brief P6i (C56): liquify's mouse callbacks (pickref_liquify_p6i.c compiles iop/liquify.c itself, with a stand-in view)
 list(APPEND PICKREF_SRC pickref_liquify_p6i.c)

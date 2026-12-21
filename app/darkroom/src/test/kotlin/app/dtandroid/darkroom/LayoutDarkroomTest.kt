@@ -36,7 +36,7 @@ class LayoutDarkroomTest {
         assertEquals(desktop, s.layout)
         // darktable's default selected group (plugins/darkroom/groups = 2): the second group
         assertEquals(GroupTab.Group(1), s.group)
-        val report = StringBuilder("## Default layout: darkroom on the fake engine vs desktop darktable 04477d3, workflow \"${b.defaultWorkflow}\"\n\n")
+        val report = StringBuilder("## Default layout: darkroom on the fake engine vs desktop darktable 5.8.0, workflow \"${b.defaultWorkflow}\"\n\n")
         report.append("Tabs: active, quick access, ${desktop.groups.joinToString { "${it.name} (${it.icon})" }}; search line ${if (desktop.showSearch) "on" else "off"}.\n\n")
         report.append("| group | desktop's modules (stored order) | modules the app lists (top to bottom) | same set |\n|---|---|---|---|\n")
         for ((i, g) in desktop.groups.withIndex()) {
@@ -54,15 +54,16 @@ class LayoutDarkroomTest {
         }
         val out = File(System.getProperty("dta.reportDir") ?: "build/reports/p2d").apply { mkdirs() }
         File(out, "default-layout-comparison.md").writeText(report.toString())
-        // every entry of desktop's list is somewhere in the panel, nothing dropped, no white balance
+        // every entry of desktop's list is somewhere in the panel, nothing dropped; since 5.8 white balance
+        // (temperature, tint) is there and color calibration is not
         assertEquals(desktop.quickAccess.toSet(), blocks.flatMap { listOfNotNull(it.onOff) + it.entries }.map { it.id }.toSet())
-        assertTrue(blocks.none { it.instance?.op == "temperature" })
-        // ordered as the module list: last in the pipe first; sigmoid (tone mapper) above color calibration
+        assertTrue(blocks.none { it.instance?.op == "channelmixerrgb" })
+        // ordered as the module list: last in the pipe first; sigmoid (tone mapper) above white balance
         val ops = blocks.mapNotNull { it.instance?.op }
-        assertTrue(ops.indexOf("sigmoid") < ops.indexOf("channelmixerrgb"))
-        // within a module, in the order of its panel: illuminant before temperature in color calibration
-        val cc = blocks.first { it.instance?.op == "channelmixerrgb" }.entries.map { it.id }
-        assertTrue(cc.indexOf("channelmixerrgb/illuminant") < cc.indexOf("channelmixerrgb/temperature"))
+        assertTrue(ops.indexOf("sigmoid") < ops.indexOf("temperature"))
+        // within a module, in the order of its panel: temperature before tint in white balance
+        val wb = blocks.first { it.instance?.op == "temperature" }.entries.map { it.id }
+        assertTrue(wb.indexOf("temperature/temperature") < wb.indexOf("temperature/tint"))
     }
 
     @Test
@@ -98,11 +99,12 @@ class LayoutDarkroomTest {
         assertTrue(c.quickPanel(c.state.value).first { it.instance?.op == "colorbalancergb" }.severalInstances)
         // F source is shown only for a fluorescent illuminant, as in the module
         val cc = c.state.value.modules.first { it.op == "channelmixerrgb" }
-        val fSource = c.state.value.quick.first { it.id == "channelmixerrgb/F source" }
+        // (no longer in darktable's built-in panel at 5.8; a user can still add them)
+        val fSource = QuickAccess.resolve(TestSetup.schema, "channelmixerrgb/F source")
         assertFalse(c.quickVisible(cc, fSource))
-        assertTrue(c.quickVisible(cc, c.state.value.quick.first { it.id == "channelmixerrgb/illuminant" }))
+        assertTrue(c.quickVisible(cc, QuickAccess.resolve(TestSetup.schema, "channelmixerrgb/illuminant")))
         // a deprecated module is left out of the panel as on desktop (`_basics_show`); its entry is kept,
-        // disabled, at the end with the reason (no module is deprecated at 04477d3, so one is marked here)
+        // disabled, at the end with the reason (no module is deprecated at 5.8.0, so one is marked here)
         val s0 = c.state.value
         val dep = c.quickPanel(s0.copy(modules = s0.modules.map { if (it.op == "lens") it.copy(deprecated = true) else it }))
         assertTrue(dep.none { it.instance?.op == "lens" })

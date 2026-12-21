@@ -51,14 +51,14 @@ int pickref_checker_p6h(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, co
   dev.gui_attached = TRUE;
   copy.dev = &dev;
   copy.gui_data = &g;
-  // desktop runs both on its preview pipe (process(): dt_pipe_is_preview); the bridge's pipes are typed full: a copy
-  // of the pipe and the piece typed preview, for this call only
-  dt_dev_pixelpipe_t pipe = *piece->pipe;
-  pipe.type = DT_DEV_PIXELPIPE_PREVIEW;
-  dt_dev_pixelpipe_iop_t pc = *piece;
-  pc.pipe = &pipe;
+  // desktop runs both on its preview pipe (process(): dt_pipe_is_preview); the bridge's pipes are typed full: the
+  // pipe typed preview for this call only. The piece itself, not a copy: since 5.8 the normalization values walk
+  // the pipe's nodes up to this piece (_upstream_exposure compares node == piece)
+  const dt_dev_pixelpipe_type_t type = piece->pipe->type;
+  piece->pipe->type = DT_DEV_PIXELPIPE_PREVIEW;
   float *out = dt_alloc_align_float((size_t)4 * roi->width * roi->height);
-  process(&copy, &pc, in, out, roi, roi);
+  process(&copy, piece, in, out, roi, roi);
+  piece->pipe->type = type;
   dt_free_align(out);
   const int ran = validate ? !g.run_validation : !g.run_profile;
   for(int i = 0; i < 9; i++) mix[i] = g.mix[i / 3][i % 3];
