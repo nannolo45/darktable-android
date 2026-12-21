@@ -97,9 +97,9 @@ private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: andro
         if (sheet.lines.isEmpty()) DtText(stringResource(R.string.cp_empty), DtTheme.type.label, c.textMuted)
         val any = sheet.canRun
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            DtTextButton("cancel", { p.closeSheet() })
+            DtTextButton(stringResource(R.string.common_cancel), { p.closeSheet() })
             if (sheet.paste) {
-                DtTextButton("overwrite", { p.closeSheetAndPaste(PasteMode.OVERWRITE) }, enabled = any)
+                DtTextButton(stringResource(R.string.common_overwrite), { p.closeSheetAndPaste(PasteMode.OVERWRITE) }, enabled = any)
                 DtTextButton("append", { p.closeSheetAndPaste(PasteMode.APPEND) }, enabled = any)
             } else {
                 DtTextButton("copy", { p.copySelectedLater() }, enabled = any)
@@ -118,7 +118,7 @@ private fun BoxScope.ChoosePhotos(p: CopyPaste, s: DarkroomState, chosen: Set<In
             ToggleControl(if (open) stringResource(R.string.cp_open_use, item.fileName) else item.fileName, i in chosen, enabled = !open) { p.togglePhoto(i) }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            DtTextButton("cancel", { p.closeChoice() })
+            DtTextButton(stringResource(R.string.common_cancel), { p.closeChoice() })
             DtTextButton(stringResource(R.string.cp_paste_onto_n, chosen.size), { p.pasteOntoChosen() }, enabled = chosen.isNotEmpty())
         }
     }

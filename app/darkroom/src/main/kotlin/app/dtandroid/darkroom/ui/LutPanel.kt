@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -167,7 +169,7 @@ private fun PatchMenu(ctx: PanelContext, lut: Lut, i: Int, picked: Boolean, ro: 
     }
     Row(Modifier.fillMaxWidth().padding(vertical = sp.hair), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
         DtTextButton("reset", { ctx.controller.launch { lut.reset(i) } }, Modifier.weight(1f), enabled = !ro, compact = true)
-        DtTextButton("delete", { ctx.controller.launch { lut.delete(i) } }, Modifier.weight(1f), enabled = !ro, compact = true)
-        DtTextButton("close", { lut.openMenu(null) }, Modifier.weight(1f), compact = true)
+        DtTextButton(stringResource(R.string.common_delete), { ctx.controller.launch { lut.delete(i) } }, Modifier.weight(1f), enabled = !ro, compact = true)
+        DtTextButton(stringResource(R.string.common_close), { lut.openMenu(null) }, Modifier.weight(1f), compact = true)
     }
 }

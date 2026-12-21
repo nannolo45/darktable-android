@@ -49,7 +49,7 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
             Column(Modifier.fillMaxWidth().background(c.header).padding(DtTheme.space.page).semantics { contentDescription = "clear question" }) {
                 DtText(stringResource(R.string.crash_delete_q, entries.size), DtTheme.type.label, c.textStrong, maxLines = 3)
                 Row(Modifier.padding(top = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-                    DtTextButton("delete", { asking = false; onClear() })
+                    DtTextButton(stringResource(R.string.common_delete), { asking = false; onClear() })
                     DtTextButton("keep", { asking = false })
                 }
             }

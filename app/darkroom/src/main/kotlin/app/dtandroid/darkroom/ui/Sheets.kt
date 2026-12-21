@@ -119,7 +119,7 @@ fun SheetHeader(title: String, onClose: (() -> Unit)?, modifier: Modifier = Modi
         if (onClose != null) Box(
             Modifier.height(DtTheme.sizes.button).clickable(role = Role.Button, onClick = onClose).padding(start = DtTheme.space.s3),
             contentAlignment = Alignment.CenterEnd,
-        ) { DtText("close", DtTheme.type.label, c.accent) }
+        ) { DtText(stringResource(R.string.common_close), DtTheme.type.label, c.accent) }
     }
 }
 
@@ -509,7 +509,7 @@ internal fun BoxScope.TextEntrySheet(title: String, hint: String, initial: Strin
             }
         }
         extra?.invoke()
-        SheetItem("set", enabled = true) { error = onSet(text) }
+        SheetItem(stringResource(R.string.common_set), enabled = true) { error = onSet(text) }
     }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 }

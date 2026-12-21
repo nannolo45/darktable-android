@@ -565,8 +565,8 @@ fun DrawPanel(controller: DarkroomController, s: DarkroomState, d: DrawTool, mod
             DtText(AppText.t("two fingers move and zoom the photo"), DtTheme.type.small, c.textMuted, Modifier.padding(vertical = sp.hair))
         }
         Row(Modifier.fillMaxWidth().padding(top = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
-            DtTextButton("cancel", { masks.cancelDraw() }, Modifier.weight(1f))
-            DtTextButton("done", { controller.launch { masks.finishDraw() } }, Modifier.weight(1f), selected = d.canFinish, enabled = d.canFinish)
+            DtTextButton(stringResource(R.string.common_cancel), { masks.cancelDraw() }, Modifier.weight(1f))
+            DtTextButton(stringResource(R.string.common_done), { controller.launch { masks.finishDraw() } }, Modifier.weight(1f), selected = d.canFinish, enabled = d.canFinish)
         }
     }
 }
@@ -643,9 +643,9 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
             Sheet(Masks.shapeLabel(f), close, maxW) {
                 SheetSection(if (f.users.isEmpty()) AppText.t("used by no module") else AppText.pluralOr(R.plurals.msk_used_by, f.users.size, "used by %d module", "used by %d modules"))
                 if (masks.editable(f)) SheetItem(AppText.t("edit"), !ro) { controller.launch { masks.startEdit(f.id) } }
-                SheetItem("rename", !ro) { masks.openSheet(MaskSheet.Rename(f.id)) }
+                SheetItem(stringResource(R.string.common_rename), !ro) { masks.openSheet(MaskSheet.Rename(f.id)) }
                 SheetItem(AppText.t("use in another module…"), !ro) { masks.openSheet(MaskSheet.UseIn(f.id)) }
-                if (!f.isGroup) SheetItem("duplicate", !ro) { controller.launch { masks.duplicate(f.id, sheet.from) } }
+                if (!f.isGroup) SheetItem(stringResource(R.string.common_duplicate), !ro) { controller.launch { masks.duplicate(f.id, sheet.from) } }
                 // P3d 2a: tree rows know their group: wrap, group together, remove from any group
                 val g = sheet.group
                 if (g != null) {
@@ -678,8 +678,8 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
         is MaskSheet.Delete -> {
             val f = form(sheet.id) ?: return
             Sheet(stringResource(R.string.msk_delete_everywhere, Masks.shapeLabel(f)), close, maxW) {
-                SheetItem("delete", !ro) { controller.launch { masks.delete(f.id) } }
-                SheetItem("cancel", true, onClick = close)
+                SheetItem(stringResource(R.string.common_delete), !ro) { controller.launch { masks.delete(f.id) } }
+                SheetItem(stringResource(R.string.common_cancel), true, onClick = close)
             }
         }
     }

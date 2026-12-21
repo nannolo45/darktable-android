@@ -92,9 +92,9 @@ fun LayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?, modi
                     LayHeading("preset")
                     ListControl("layout", s.name, enabled = true) { ed.ask(Dialog.ChooseLayout) }
                     Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
-                        DtTextButton("remove", { ed.ask(Dialog.ConfirmDelete) }, Modifier.weight(1f), enabled = !ro)
-                        DtTextButton("duplicate", { ed.ask(Dialog.LayoutName(NameAction.DUPLICATE, ed.defaultName(NameAction.DUPLICATE))) }, Modifier.weight(1f))
-                        DtTextButton("rename", { ed.ask(Dialog.LayoutName(NameAction.RENAME, ed.defaultName(NameAction.RENAME))) }, Modifier.weight(1f), enabled = !ro)
+                        DtTextButton(stringResource(R.string.common_remove), { ed.ask(Dialog.ConfirmDelete) }, Modifier.weight(1f), enabled = !ro)
+                        DtTextButton(stringResource(R.string.common_duplicate), { ed.ask(Dialog.LayoutName(NameAction.DUPLICATE, ed.defaultName(NameAction.DUPLICATE))) }, Modifier.weight(1f))
+                        DtTextButton(stringResource(R.string.common_rename), { ed.ask(Dialog.LayoutName(NameAction.RENAME, ed.defaultName(NameAction.RENAME))) }, Modifier.weight(1f), enabled = !ro)
                         DtTextButton("new", { ed.ask(Dialog.LayoutName(NameAction.NEW, ed.defaultName(NameAction.NEW))) }, Modifier.weight(1f))
                     }
                     if (files != null) Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
@@ -218,8 +218,8 @@ private fun BoxScope.EditorDialogs(controller: DarkroomController, ed: LayoutEdi
         Dialog.ConfirmDelete -> Sheet(stringResource(R.string.lay_delete_q), close, maxW) {
             DtText(stringResource(R.string.lay_delete_really, s.name), DtTheme.type.body, DtTheme.colors.text,
                 Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3)
-            SheetItem("delete", enabled = true) { controller.launch { ed.delete() } }
-            SheetItem("cancel", enabled = true, onClick = close)
+            SheetItem(stringResource(R.string.common_delete), enabled = true) { controller.launch { ed.delete() } }
+            SheetItem(stringResource(R.string.common_cancel), enabled = true, onClick = close)
         }
         is Dialog.LayoutName -> TextEntrySheet(
             when (d.action) { NameAction.NEW -> stringResource(R.string.lay_new); NameAction.DUPLICATE -> stringResource(R.string.lay_duplicate); NameAction.RENAME -> stringResource(R.string.lay_rename) },
