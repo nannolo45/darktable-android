@@ -64,6 +64,8 @@ data class SettingsUi(
     val prefs: AppPrefs = AppPrefs(),
     /** brief P9b: false in the build without the LightPhotoLibrary add-on (no LightPhotoLibrary group, one line in add-ons) */
     val lplIncluded: Boolean = true,
+    /** owner, 21 Dec 2026: PFM (the owner's file manager) is installed; without it the "choose folders with PFM" switch is hidden */
+    val pfmInstalled: Boolean = true,
     val processing: ProcessingUi = ProcessingUi(),
     val export: ExportSettings = ExportSettings(),
     val folders: List<FolderLine> = emptyList(),
@@ -590,7 +592,7 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
             a.onRescan?.let { DtSettingRow(stringResource(R.string.settings_rescan), onClick = it, enabled = ui.folders.isNotEmpty()) }
             if (!ui.allFilesAccess) a.onAllFilesAccess?.let { DtSettingRow(stringResource(R.string.settings_allow_all_files), onClick = it) }
             // owner, 21 Dec 2026: rows of one kind together; the switch after the buttons, not between them
-            DtSwitchRow(stringResource(R.string.pfm_pick_folders), p.pickWithPfm, { a.onPrefs { it.copy(pickWithPfm = !it.pickWithPfm) } }, sub = stringResource(R.string.pfm_pick_folders_note))
+            if (ui.pfmInstalled) DtSwitchRow(stringResource(R.string.pfm_pick_folders), p.pickWithPfm, { a.onPrefs { it.copy(pickWithPfm = !it.pickWithPfm) } }, sub = stringResource(R.string.pfm_pick_folders_note))
         }
     }
     DtSection(stringResource(R.string.group_library)) {
@@ -912,7 +914,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
         val f = s(R.string.settings_folders)
         add(f, f, lib); add(s(R.string.settings_add_folder), f, lib); add(s(R.string.settings_rescan), f, lib)
         add(s(R.string.settings_allow_all_files), f, lib)
-        add(s(R.string.pfm_pick_folders), f, lib, keywords = "PFM lite files file manager picker")
+        if (ui.pfmInstalled) add(s(R.string.pfm_pick_folders), f, lib, keywords = "PFM lite files file manager picker")
     }
     val l = s(R.string.group_library)
     add(s(R.string.settings_check_folders), l, lib)
