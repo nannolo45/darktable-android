@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,7 +28,7 @@ fun BatteryHint(exempt: Boolean, onOpenSettings: () -> Unit) {
             Modifier.fillMaxWidth().semantics { contentDescription = if (exempt) "battery exempt" else "battery not exempt" },
             maxLines = 4,
         )
-        DtTextButton("battery settings…", onOpenSettings, Modifier.padding(vertical = DtTheme.space.s2))
+        DtTextButton(stringResource(R.string.btn_battery_settings), onOpenSettings, Modifier.padding(vertical = DtTheme.space.s2))
         DtText(
             "Some phones also need \"allow background activity\" or \"auto-launch\" turned on for this app in their own settings.",
             DtTheme.type.label, c.textMuted, Modifier.fillMaxWidth(), maxLines = 6,

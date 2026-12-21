@@ -88,7 +88,7 @@ fun LutFilesScreen(
             horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtText(stringResource(R.string.lut_title), DtTheme.type.body, c.textStrong, Modifier.weight(1f))
             if (ui.synced) DtTextButton(if (ui.busy) stringResource(R.string.lut_syncing) else stringResource(R.string.lut_sync_now), onSync, enabled = !ui.busy, compact = true)
-            DtTextButton("back", onBack, compact = true)
+            DtTextButton(stringResource(R.string.btn_back), onBack, compact = true)
         }
         Divider()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = sp.page, vertical = sp.s2),
@@ -121,9 +121,9 @@ fun LutFilesScreen(
                 DtText("changed on this phone and${cf.serverDevice?.let { " on $it" } ?: " in LightPhotoLibrary"}: which one to keep?",
                     DtTheme.type.label, c.textBright, maxLines = 3)
                 Row(horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
-                    DtTextButton("mine", { onResolve(cf.path, "mine") }, compact = true, enabled = !ui.busy)
-                    DtTextButton("theirs", { onResolve(cf.path, "theirs") }, compact = true, enabled = !ui.busy)
-                    DtTextButton("keep both", { onResolve(cf.path, "both") }, compact = true, enabled = !ui.busy)
+                    DtTextButton(stringResource(R.string.btn_mine), { onResolve(cf.path, "mine") }, compact = true, enabled = !ui.busy)
+                    DtTextButton(stringResource(R.string.btn_theirs), { onResolve(cf.path, "theirs") }, compact = true, enabled = !ui.busy)
+                    DtTextButton(stringResource(R.string.btn_keep_both), { onResolve(cf.path, "both") }, compact = true, enabled = !ui.busy)
                 }
             }
             if (ui.missing.isNotEmpty()) {

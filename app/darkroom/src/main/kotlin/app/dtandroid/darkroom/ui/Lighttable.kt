@@ -2840,7 +2840,7 @@ private fun FilterRules(f: Filters, a: LighttableActions, open: (LtSheet) -> Uni
     if (f.rules.isEmpty()) DtNote(stringResource(R.string.lt_no_rules))
     for ((i, r) in f.rules.withIndex()) FilterRuleBlock(i, r, f, a, open, ui)
     Row(Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
-        DtTextButton("+ add rule", { open(LtSheet.FilterAdd) }, Modifier.semantics { contentDescription = "add filter rule" },
+        DtTextButton(stringResource(R.string.btn_add_rule), { open(LtSheet.FilterAdd) }, Modifier.semantics { contentDescription = "add filter rule" },
             compact = true, enabled = f.rules.size < Filters.MAX_RULES)
         if (withReset) DtTextButton(Dt10n.tr("reset"), { a.onFilters(Filters()) }, compact = true, enabled = f != Filters())
     }
@@ -2993,7 +2993,7 @@ private fun BoxScope.QuickSheet(photo: LibraryImage, ui: LighttableUi, a: Lightt
             // brief P8i item 3: "select more" (the photo is already the one acted on; this starts multi-select)
             DtTextButton(stringResource(R.string.lt_select_more), { ui.sel.enterMulti(photo.key).let { a.onSelect(it.keys, it.multi) }; close() },
                 Modifier.weight(1f).semantics { contentDescription = "select ${photo.fileName}" })
-            DtTextButton("info", { open(LtSheet.Info(photo.key)) }, Modifier.weight(1f).semantics { contentDescription = "image information of ${photo.fileName}" })
+            DtTextButton(stringResource(R.string.btn_info), { open(LtSheet.Info(photo.key)) }, Modifier.weight(1f).semantics { contentDescription = "image information of ${photo.fileName}" })
             DtTextButton(stringResource(R.string.lt_open), { close(); ui.sel.doubleTap(photo.key).first.let { a.onSelect(it.keys, it.multi) }; a.onOpen(photo) },
                 Modifier.weight(1f), enabled = !ui.sel.multiActive)
         }

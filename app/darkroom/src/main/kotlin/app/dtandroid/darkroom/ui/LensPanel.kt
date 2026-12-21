@@ -290,7 +290,7 @@ fun <T> LensPickerView(
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = searchLabel },
                 )
             }
-            if (query.isNotEmpty()) DtTextButton("clear", { onQuery("") }, compact = true)
+            if (query.isNotEmpty()) DtTextButton(stringResource(R.string.btn_clear), { onQuery("") }, compact = true)
             if (found) DtTextButton(showAllLabel, onShowAll, compact = true)
         }
     }
