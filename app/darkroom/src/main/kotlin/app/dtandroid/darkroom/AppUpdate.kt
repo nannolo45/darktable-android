@@ -23,8 +23,12 @@ object AppUpdate {
     /** An APK of a release: where to download it and its size in bytes. */
     data class Apk(val url: String, val bytes: Long)
 
-    /** What to offer: the commit, its APK and how many of main's commits are newer than this build (null: not known). */
-    data class Offer(val sha12: String, val title: String, val date: String, val apk: Apk, val behind: Int?)
+    /**
+     * What to offer: the commit, its APK and how many of main's commits are newer than this build (null: not known);
+     * [news] the "what's new" lines (owner, 21 Dec 2026) and [moreNews] how many changes they leave out.
+     */
+    data class Offer(val sha12: String, val title: String, val date: String, val apk: Apk, val behind: Int?,
+                     val news: List<String> = emptyList(), val moreNews: Int = 0)
 
     private val VERSION = Regex("""^dt-android-([0-9a-f]{12})(-noai)?(-plain)?$""")
 
@@ -58,4 +62,52 @@ object AppUpdate {
 
     /** "2026-12-19T16:25:46Z" → "2026-12-19" (the date part of an ISO time; the text unchanged when it is not one). */
     fun day(iso: String): String = if (iso.length >= 10 && iso[4] == '-' && iso[7] == '-') iso.take(10) else iso
+
+    // ---- what's new (owner, 21 Dec 2026) ----
+
+    /** The "what's new" file, read at the offered commit: one plain line per merged pull request, English and Italian. */
+    const val NEWS_PATH = "docs/whats-new.json"
+
+    /** A pull request's line: [en] and [it]; both null: an internal change (CI, docs) that is not listed. */
+    data class Note(val en: String?, val it: String?)
+
+    private val PR_NUMBER = Regex("""\(#(\d+)\)\s*$""")
+    private val BRIEF_CODE = Regex("""^[A-Z]{1,3}\d+[A-Za-z0-9]*(?:-\d+)?:\s*""")
+    private val INTERNAL = Regex("""^(CI|docs|apk-only|engine\.yml|p2a|p2b)\b[^:]{0,20}:""", RegexOption.IGNORE_CASE)
+
+    /** The pull request number at the end of a squash-merge title ("… (#133)"), or null. */
+    fun pr(title: String): Int? = PR_NUMBER.find(title)?.groupValues?.get(1)?.toIntOrNull()
+
+    /**
+     * The commits the update brings: from the offered one ([offerSha12], included) down to [current] (left out), newest
+     * first. A build not among [commits] (a branch or local build) gets the [unknownCount] newest from the offer.
+     */
+    fun since(current: Build?, commits: List<Commit>, offerSha12: String, unknownCount: Int = 10): List<Commit> {
+        val from = commits.indexOfFirst { it.sha.startsWith(offerSha12) }.takeIf { it >= 0 } ?: return emptyList()
+        val at = current?.let { b -> commits.indexOfFirst { it.sha.startsWith(b.sha12) } } ?: -1
+        return if (at > from) commits.subList(from, at) else commits.drop(from).take(unknownCount)
+    }
+
+    /** A commit title as a short line when the file has none: no "(#123)", no brief code ("P13d: "), at most [max] chars. */
+    fun plainTitle(title: String, max: Int = 90): String {
+        val t = title.replace(PR_NUMBER, "").replace(BRIEF_CODE, "").trim()
+        return if (t.length <= max) t else t.take(max - 1).trimEnd() + "…"
+    }
+
+    /**
+     * The "what's new" lines of [commits] (newest first): each pull request's line from [notes] in Italian when [italian]
+     * (English when it has no Italian), else the plain commit title; internal changes (a note with no text, or a CI / docs
+     * title) are left out. At most [max] lines; the second value is how many more there are.
+     */
+    fun news(commits: List<Commit>, notes: Map<Int, Note>, italian: Boolean, max: Int = 5): Pair<List<String>, Int> {
+        val lines = commits.mapNotNull { c ->
+            val note = pr(c.title)?.let { notes[it] }
+            when {
+                note != null -> (if (italian) note.it ?: note.en else note.en ?: note.it)?.trim()?.takeIf { it.isNotEmpty() }
+                INTERNAL.containsMatchIn(c.title) -> null
+                else -> plainTitle(c.title).takeIf { it.isNotEmpty() }
+            }
+        }.distinct()
+        return lines.take(max) to (lines.size - max).coerceAtLeast(0)
+    }
 }

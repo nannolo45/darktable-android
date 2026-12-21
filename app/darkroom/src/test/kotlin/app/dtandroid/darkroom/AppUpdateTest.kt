@@ -75,4 +75,58 @@ class AppUpdateTest {
         assertEquals("soon", AppUpdate.day("soon"))
         assertFalse(AppUpdate.day("2026-12-19T16:25:46Z").contains("T"))
     }
+
+    // ---- what's new (owner, 21 Dec 2026) ----
+
+    private val merged = listOf(
+        AppUpdate.Commit("a".repeat(40), "Settings: app updates at the top, refresh icon on check now (#133)", ""),
+        AppUpdate.Commit("b".repeat(40), "CI: screenshots as one zip, APK publish waits for the API allowance (#145)", ""),
+        AppUpdate.Commit("c".repeat(40), "P13d: tutorial and intro follow today's app (#159)", ""),
+        AppUpdate.Commit("d".repeat(40), "docs: darktable 5.8.0 final checked (#146)", ""),
+        AppUpdate.Commit("e".repeat(40), "Move the engine to darktable 5.8.0 (#148)", ""),
+        AppUpdate.Commit("f".repeat(40), "older, already installed (#120)", ""),
+    )
+
+    @Test
+    fun prNumbersAndPlainTitles() {
+        assertEquals(133, AppUpdate.pr("Settings: x (#133)"))
+        assertNull(AppUpdate.pr("no number"))
+        assertEquals("tutorial and intro follow today's app", AppUpdate.plainTitle("P13d: tutorial and intro follow today's app (#159)"))
+        assertEquals("Settings: x", AppUpdate.plainTitle("Settings: x (#133)"))
+        assertEquals(10, AppUpdate.plainTitle("a".repeat(50), max = 10).length)
+    }
+
+    @Test
+    fun sinceTheInstalledBuild() {
+        val current = AppUpdate.build("dt-android-" + "f".repeat(12))
+        assertEquals(5, AppUpdate.since(current, merged, "a".repeat(12)).size)
+        // offered a newer commit than the newest: from the offer down
+        assertEquals(listOf("c", "d", "e").map { it.repeat(40) }, AppUpdate.since(current, merged, "c".repeat(12)).map { it.sha })
+        // unknown build: the newest few from the offer
+        assertEquals(2, AppUpdate.since(null, merged, "a".repeat(12), unknownCount = 2).size)
+        assertTrue(AppUpdate.since(current, merged, "9".repeat(12)).isEmpty())
+    }
+
+    @Test
+    fun newsLinesFromNotesOrTitles() {
+        val notes = mapOf(
+            133 to AppUpdate.Note("App updates are now at the top of settings", "Gli aggiornamenti ora sono in cima alle impostazioni"),
+            148 to AppUpdate.Note("darktable 5.8 inside", null),
+            159 to AppUpdate.Note(null, null),
+        )
+        val five = merged.take(5)
+        val (en, moreEn) = AppUpdate.news(five, notes, italian = false)
+        assertEquals(listOf("App updates are now at the top of settings", "darktable 5.8 inside"), en)
+        assertEquals(0, moreEn)
+        val (it, _) = AppUpdate.news(five, notes, italian = true)
+        // no Italian line: the English one
+        assertEquals(listOf("Gli aggiornamenti ora sono in cima alle impostazioni", "darktable 5.8 inside"), it)
+        // without the file: plain titles, CI and docs left out
+        val (plain, _) = AppUpdate.news(five, emptyMap(), italian = false)
+        assertEquals(listOf("Settings: app updates at the top, refresh icon on check now", "tutorial and intro follow today's app",
+            "Move the engine to darktable 5.8.0"), plain)
+        val (two, more) = AppUpdate.news(five, emptyMap(), italian = false, max = 2)
+        assertEquals(2, two.size)
+        assertEquals(1, more)
+    }
 }

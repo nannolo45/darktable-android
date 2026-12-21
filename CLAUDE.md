@@ -19,6 +19,7 @@ An unofficial Android port of darktable: upstream darktable's engine, unmodified
 - One work package = one branch = one pull request. Branch from `main`, name it after the brief (for example `s3-bridge-prototype`). Do not push to `main` and do not merge your own pull request.
 - If the `gh` command cannot open a pull request (it is not signed in on the build workspace), push the branch and put the pull request description in `docs/experiments/<brief name>-REPORT.md` on that branch. The reviewer merges.
 - Commit in small steps with messages that say what changed and why.
+- **What's new**: a pull request that changes what the owner sees adds one short plain line, English and Italian, under its PR number in `docs/whats-new.json` (internal changes: `null`). The app shows these lines when it offers the update.
 - Every claim in a pull request must be backed by something a reviewer can run: a test, a script, or a log committed under `docs/experiments/`.
 - **Report failures plainly.** Do not weaken, skip or delete a test to make it pass, and do not describe a partial result as done. If an acceptance test cannot be met, say so first in the pull request description, with numbers.
 - New bridge test ids (C41, ...) are taken from `engine/tests/TEST-IDS.md`: add the row in the same commit; `run_tests.sh` fails on an unregistered or doubled id.
