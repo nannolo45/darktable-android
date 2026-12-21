@@ -31,6 +31,7 @@
 
 #include "common/colorspaces.h"
 #include "common/file_location.h"
+#include "common/imagebuf.h"
 #include "common/points.h"
 
 #include <lcms2.h>
