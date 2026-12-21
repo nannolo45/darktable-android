@@ -323,6 +323,8 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
     LaunchedEffect(Unit) { AiModels.refresh() }
     val context = LocalContext.current
     val ai = remember(aiModels, prefs.aiEnabled, prefs.aiMobileData) { AiModels.ui(prefs.aiEnabled, prefs.aiMobileData) }
+    // P13d: the updater's "check when the app opens" (its own small store, read once here, written by the switch)
+    var updatesAuto by remember { mutableStateOf(AppUpdates.auto(context)) }
     val actions = remember(vm, context) {
         app.dtandroid.darkroom.ui.setupActionsOn(AppHost.settings, vm.controller.l1, FirstRun.store(AppHost.app), app.dtandroid.darkroom.ui.SetupActions(
             onStep = { vm.setupStep(it) },
@@ -348,6 +350,7 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
             // the export's folder picker is the activity's (MainActivity sets it while the engine is ready)
             onExportFolder = { pick -> if (pick) vm.controller.exports.pickFolder?.invoke() else vm.controller.exports.setFolder(null) },
             onAi = { on -> runCatching { AiModels.setEnabled(on) } },
+            onUpdatesAuto = { on -> AppUpdates.setAuto(context, on); updatesAuto = on },
             // brief P13c-1: the "your phone" step: darktable resources (next start) and the GPU test, as settings run them
             onMemory = { Processing.setMemory(it) },
             onGpuTest = { Processing.testGpu(vm.controller, AppHost.appVersion()) },
@@ -384,6 +387,7 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
             phone = phone,
             processing = processing,
             canPickExportFolder = vm.controller.exports.pickFolder != null,
+            updatesAuto = updatesAuto,
             copyFolder = vm.work.dir.path,
         ),
         actions,

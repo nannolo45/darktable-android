@@ -162,6 +162,26 @@ class P8a2FirstRunScreenshotTest {
         compose.onNodeWithText("GPU processing").assertDoesNotExist()
     }
 
+    /** P13d (owner, 21 Dec 2026): the updater's "check when the app opens" on the extras page, and its line on the ready page */
+    @Test fun extrasWithAppUpdates() {
+        var auto: Boolean? = null
+        shot(DtTokens.load(), "phone-darktable-p13d-setup-10-extras-updates", setupSample().copy(step = SetupStep.EXTRAS, updatesAuto = true),
+            SetupActions(onUpdatesAuto = { auto = it }))
+        compose.onNodeWithText("check when the app opens").performScrollTo().performClick()
+        assertEquals(false, auto)
+    }
+
+    @Test fun readyShowsTheUpdatesChoice() {
+        shot(DtTokens.load(), "phone-darktable-p13d-setup-ready-updates", setupSample().copy(step = SetupStep.READY, updatesAuto = false))
+        compose.onNodeWithContentDescription("summary updates").performScrollTo().assertExists()
+        compose.onNodeWithText("only when you check").assertExists()
+    }
+
+    @Test fun noUpdatesSectionWithoutAnUpdater() {
+        shot(DtTokens.load(), "phone-darktable-p13d-setup-10-extras-no-updater", setupSample().copy(step = SetupStep.EXTRAS))
+        compose.onNodeWithText("check when the app opens").assertDoesNotExist()
+    }
+
     /** next through every step, back to the first, forward again, "show me around": only that writes the store */
     @Test fun walkNextAndBackThroughEveryStepThenFinish() {
         val tutorial = TutorialStore(null)

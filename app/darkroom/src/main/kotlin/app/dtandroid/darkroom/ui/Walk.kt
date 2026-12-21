@@ -71,6 +71,9 @@ fun BoxScope.WalkClosing(onDone: () -> Unit) {
             DtText(stringResource(R.string.walk_done_1, stringResource(R.string.setup_settings_path, SettingsCategory.ABOUT.text())),
                 DtTheme.type.label, c.text, maxLines = Int.MAX_VALUE)
             DtText(stringResource(R.string.walk_done_2), DtTheme.type.label, c.text, maxLines = Int.MAX_VALUE)
+            // P13d: new builds arrive in the app
+            DtText(stringResource(R.string.walk_done_3, stringResource(R.string.setup_settings_path, SettingsCategory.ABOUT.text())),
+                DtTheme.type.label, c.text, maxLines = Int.MAX_VALUE)
             Row(Modifier.fillMaxWidth()) {
                 Spacer(Modifier.weight(1f))
                 DtTextButton(stringResource(R.string.tour_finish), onDone, selected = true)
