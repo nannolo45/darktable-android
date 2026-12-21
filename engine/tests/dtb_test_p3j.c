@@ -141,8 +141,11 @@ static int cmd_copypaste(const char *raw, const char *xmp, const char *outdir)
       inst_num = (int)json_object_get_int_member(o, "num");
       inst_mask = json_object_get_boolean_member(o, "mask");
     }
-    if(!strcmp(op, "temperature") || !strcmp(op, "rawprepare"))
+    if(!strcmp(op, "rawprepare"))
       CHECK(!json_object_get_boolean_member(o, "safe"), "%s is listed as safe to copy", op);
+    // darktable 5.8: white balance is copied between photos of one camera model (IOP_FLAGS_INPUT_SPECIFIC_COPY)
+    if(!strcmp(op, "temperature"))
+      CHECK(json_object_get_boolean_member(o, "input_specific"), "%s is not listed as same-camera only", op);
   }
   fprintf(stdout, "RESULT items %u, unsafe %d, new instance num %d priority %d\n", json_array_get_length(ia), unsafe, inst_num, inst_prio);
   CHECK(inst_num >= 0, "the new exposure instance is not listed");

@@ -81,12 +81,19 @@ data class RetouchState(
     val fillColor: List<Double>,
     val fillBrightness: Double,
     val shapes: List<RetouchShape>,
+    /**
+     * darktable 5.8: the fill colour is stored in the pipe's RGB at retouch's place (camera RGB for raws); this is the
+     * 3x3 matrix (row major) from that RGB to linear sRGB, for showing and choosing it as desktop does (null: none,
+     * values are shown as they are, as desktop does without usable profiles).
+     */
+    val fillToSrgb: List<Double>? = null,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("group", group?.let { JsonPrimitive(it) } ?: JsonNull); put("count", count); put("max", max); put("algorithm", algorithm)
         put("num_scales", numScales); put("curr_scale", currScale); put("merge_from_scale", mergeFromScale)
         put("blur_type", blurType); put("blur_radius", blurRadius); put("fill_mode", fillMode); put("fill_color", rgbJson(fillColor))
         put("fill_brightness", fillBrightness); put("shapes", JsonArray(shapes.map { it.toJson() }))
+        fillToSrgb?.let { m -> put("fill_to_srgb", JsonArray(m.map { JsonPrimitive(it) })) }
     }
 
     companion object {
@@ -98,6 +105,7 @@ data class RetouchState(
                 (o["group"] as? JsonPrimitive)?.intOrNull, o.i("count"), o.i("max"), o.s("algorithm"), o.i("num_scales"), o.i("curr_scale"),
                 o.i("merge_from_scale"), o.s("blur_type"), o.d("blur_radius"), o.s("fill_mode"), o.rgb("fill_color"), o.d("fill_brightness"),
                 (o["shapes"] as? JsonArray ?: bad("\"shapes\"")).map { RetouchShape.fromJson(it as? JsonObject ?: bad("shape")) },
+                (o["fill_to_srgb"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }?.takeIf { it.size == 9 },
             )
         }
     }

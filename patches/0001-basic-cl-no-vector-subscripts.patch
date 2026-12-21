@@ -6,7 +6,8 @@ The Adreno OpenCL compiler (Adreno 650, compiler E031.37.12.07) refuses it with
 and darktable drops the GPU at the first kernel file that fails.
 
 tools/check-vector-subscripts.py finds exactly three such places in all of
-data/kernels/*.cl at darktable 04477d32, all in colorin_rgb (basic.cl:1643, 1649).
+data/kernels/*.cl at darktable 04477d32 and again at release-5.8.0 (f3d0530),
+all in colorin_rgb (basic.cl:1753, 1759 at 5.8.0).
 Fix: write the matrix product with .x/.y/.z (constant index) and copy the clamped
 vector into a private float[3] for the loop index. Each component is summed in the
 same order (i = 0, 1, 2) as before, so the result is the same; .w stays 0.
@@ -19,7 +20,7 @@ diff --git a/data/kernels/basic.cl b/data/kernels/basic.cl
 index 5653ec2..24be601 100644
 --- a/data/kernels/basic.cl
 +++ b/data/kernels/basic.cl
-@@ -1638,15 +1638,25 @@ colorin_rgb (read_only image2d_t in, write_only image2d_t out, const int width,
+@@ -1750,15 +1750,25 @@ colorin_rgb (read_only image2d_t in, write_only image2d_t out, const int width,
    }
  
    // the first matrix maps directly to working RGB, or to the clipping gamut
@@ -35,8 +36,8 @@ index 5653ec2..24be601 100644
 +  }
    if(clipping)
    {
--    float4 clipped = clamp(linear, 0.0f, 1.0f);
-+    const float4 c4 = clamp(linear, 0.0f, 1.0f);
+-    float4 clipped = clip4(linear);
++    const float4 c4 = clip4(linear);
 +    const float clipped[3] = { c4.x, c4.y, c4.z };
      linear = (float4)(0.0f);
 -    for(int j = 0; j < 3; j++)

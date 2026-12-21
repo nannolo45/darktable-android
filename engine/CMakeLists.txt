@@ -135,7 +135,8 @@ add_library(dtbridge SHARED
 set_source_files_properties(src/perspective.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
 # brief P6h: p6h_actions.c compiles iop/channelmixerrgb.c (and chart/common.c) itself in the same way, to call its
 # colour checker functions; nothing of it leaves the library
-set_source_files_properties(src/p6h_actions.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
+# darktable 5.8: channelmixerrgb is built with plain IEEE math (src/iop/CMakeLists.txt), so its copy here is too
+set_source_files_properties(src/p6h_actions.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden;-fno-fast-math;-ffp-contract=off")
 # brief P6i: p6i_liquify.c compiles iop/liquify.c in the same way, to call its node functions
 set_source_files_properties(src/p6i_liquify.c PROPERTIES COMPILE_OPTIONS "-fvisibility=hidden")
 pkg_check_modules(DTB_GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
