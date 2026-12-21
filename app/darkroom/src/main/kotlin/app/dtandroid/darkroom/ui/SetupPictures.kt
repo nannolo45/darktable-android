@@ -222,11 +222,18 @@ internal fun cuePath(cue: TourCue, target: Rect, area: Size, finger: Float, dist
  * A tap that would rest under the card rests beside the element ([target], in [area]) instead, right of it or, when
  * there is no room, left of it. Anything outside the card is left as it is.
  */
-internal fun clearOfCard(path: Pair<Offset, Offset>, card: Rect?, target: Rect? = null, area: Size = Size.Zero, finger: Float = 0f): Pair<Offset, Offset> {
+internal fun clearOfCard(path: Pair<Offset, Offset>, card: Rect?, target: Rect? = null, area: Size = Size.Zero, finger: Float = 0f,
+                         onTarget: Boolean = false): Pair<Offset, Offset> {
     val (from, to) = path
     if (card == null || !card.contains(to)) return path
     if (from != to) return from to (from - (to - from))
     if (target == null) return path
+    // P13d: a tap resting on its element's lower corner (cuePath's onTarget) tries the upper corner first, still on the
+    // element, before it goes beside it (where it sat on the next button: the layouts' ▾ beside the search field)
+    if (onTarget) {
+        val upper = Offset(to.x, (target.center.y - finger * ON_TARGET).coerceAtLeast(finger / 2f))
+        if (!card.contains(upper)) return upper to upper
+    }
     val right = target.right + finger * BESIDE
     val x = if (right + finger / 2f <= area.width) right else target.left - finger * BESIDE
     val rest = Offset(x, target.center.y)
