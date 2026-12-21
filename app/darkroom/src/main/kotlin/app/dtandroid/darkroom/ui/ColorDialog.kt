@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -171,7 +173,7 @@ fun BoxScope.ColorDialogSheet(
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = sp.s2), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
-            DtTextButton("cancel", onCancel, Modifier.weight(1f).semantics { contentDescription = "cancel colour" })
+            DtTextButton(stringResource(R.string.common_cancel), onCancel, Modifier.weight(1f).semantics { contentDescription = "cancel colour" })
             DtTextButton("OK", { onOk(rgb) }, Modifier.weight(1f).semantics { contentDescription = "OK colour" }, enabled = enabled)
         }
     }

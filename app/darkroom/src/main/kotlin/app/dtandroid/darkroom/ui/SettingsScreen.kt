@@ -210,8 +210,14 @@ enum class SettingsCategory(val key: String, val icon: DtIcon, val groups: List<
 class SettingsNav(initial: SettingsCategory? = null) {
     var page by mutableStateOf(initial)
 
-    /** brief P11d: the open tab of settings › gestures (0 lighttable, 1 darkroom, 2 closing & reset) */
-    var gestureTab by mutableStateOf(0)
+    /**
+     * Owner, 21 Dec 2026: settings › touch is one list like every other settings page (no tabs): its blocks lighttable
+     * (0), darkroom (1) and closing & reset (2) fold open and shut one by one; these are the open ones.
+     */
+    var gestureOpen by mutableStateOf(setOf(0))
+
+    /** owner, 21 Dec 2026: what the picture at the top of settings › touch shows (null: the lighttable's first gesture) */
+    var gesturePreview by mutableStateOf<GesturePreview?>(null)
 
     /** brief P11e: the section a search result jumped to (its title): shown and outlined until the page is left */
     var highlight by mutableStateOf<String?>(null)
@@ -224,13 +230,23 @@ class SettingsNav(initial: SettingsCategory? = null) {
 
     /** brief P11e: open [cat] at the section titled [section] (gestures: on [tab]) */
     fun jump(cat: SettingsCategory, section: String?, tab: Int? = null) {
-        tab?.let { gestureTab = it }
+        tab?.let { gestureOpen = gestureOpen + it }
         highlight = section
         page = cat
     }
 }
 
-/** brief P11e: the settings' navigation, for the sections (outline after a search) and the gestures' tabs */
+/** Owner, 21 Dec 2026: the setting of settings › touch the preview picture shows. */
+sealed interface GesturePreview {
+    data class Swipe(val view: app.dtandroid.darkroom.NavView, val gesture: app.dtandroid.darkroom.NavGesture) : GesturePreview
+    data object LongPress : GesturePreview
+    data object Close : GesturePreview
+}
+
+/** owner, 21 Dec 2026: the pictures' stand-in darkroom and thumbnails, for the pages that show the real app drawn small */
+internal val LocalSettingsPics = androidx.compose.runtime.compositionLocalOf<Pics?> { null }
+
+/** brief P11e: the settings' navigation, for the sections (outline after a search) and the gestures' blocks */
 internal val LocalSettingsNav = androidx.compose.runtime.staticCompositionLocalOf<SettingsNav?> { null }
 
 /**
@@ -239,7 +255,9 @@ internal val LocalSettingsNav = androidx.compose.runtime.staticCompositionLocalO
  */
 @Composable
 fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier = Modifier, initiallyOpen: Set<SettingsGroup>? = null,
-                   nav: SettingsNav = remember { SettingsNav() }) {
+                   nav: SettingsNav = remember { SettingsNav() },
+                   /** owner, 21 Dec 2026: the stand-in darkroom of the pictures (as the setup's), asked for only on the pages that show them */
+                   pictures: @Composable () -> app.dtandroid.darkroom.DarkroomController? = { null }) {
     ProvideAppText()
     val c = DtTheme.colors
     var list by remember { mutableStateOf<SettingsList?>(null) }
@@ -250,7 +268,10 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
     fun shown(g: SettingsGroup) = !(g == SettingsGroup.LPL && !bridge) && !(g == SettingsGroup.AI && ui.ai == null) &&
         !(g == SettingsGroup.TUTORIAL && !actions.hasTutorial) && !(g == SettingsGroup.UPDATES && ui.update == null)
     val page = if (initiallyOpen == null) nav.page?.takeIf { p -> p.groups.any { shown(it) } } else null
-    androidx.compose.runtime.CompositionLocalProvider(LocalSettingsNav provides nav) {
+    // owner, 21 Dec 2026: touch and editing show the real app drawn small, as the setup does
+    val darkroom = if (page == SettingsCategory.TOUCH || page == SettingsCategory.EDITING) pictures() else null
+    val pics = Pics(darkroom, rememberSampleThumbnails(darkroom), null)
+    androidx.compose.runtime.CompositionLocalProvider(LocalSettingsNav provides nav, LocalSettingsPics provides pics) {
     Box(modifier.fillMaxSize().background(c.bg)) {
         Column(Modifier.fillMaxSize()) {
             DtTopBar {
@@ -261,6 +282,8 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
             ui.message?.let { Line(it, Modifier.padding(vertical = DtTheme.space.s1).semantics { contentDescription = "settings message" }) }
             // brief P11e: a search over every setting, on the home page
             if (initiallyOpen == null && page == null) SettingsSearchLine(nav)
+            // owner, 21 Dec 2026: a picture of the gesture last tapped and what it does, kept in sight above the list
+            if (page == SettingsCategory.TOUCH) GesturePreviewCard(nav, ui.prefs, pics, ui.l1)
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).widthIn(max = DtTheme.sizes.formMaxWidth)) {
                 when {
                     initiallyOpen != null -> {
@@ -441,40 +464,38 @@ private fun shortText(g: app.dtandroid.darkroom.NavGesture): String = stringReso
  */
 @Composable
 private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
-    val g = ui.prefs.gestures
-    // brief P11d (owner: "split these into tabs"): lighttable, darkroom, and closing & reset, one at a time
+    // owner, 21 Dec 2026: one list like every other settings page (brief P11d's tabs were the only ones in settings);
+    // lighttable, darkroom, and closing & reset each fold open and shut on their own, with the app's section header
     val nav = LocalSettingsNav.current ?: remember { SettingsNav() }
-    val tab = nav.gestureTab
     val views = app.dtandroid.darkroom.NavView.entries
-    val tabs = views.map { it.text() } + stringResource(R.string.gtab_closing)
+    val names = views.map { it.text() } + stringResource(R.string.gtab_closing)
     val keys = views.map { it.key } + "closing"
-    DtTabRow(tabs.indices.toList(), tab, { nav.gestureTab = it }, DtTheme.sizes.button,
-        Modifier.padding(horizontal = DtTheme.space.page)) { i, sel ->
-        DtText(tabs[i], DtTheme.type.label, activeTabText(sel, DtTheme.colors.text),
-            Modifier.semantics { contentDescription = "gestures tab ${keys[i]}" }, maxLines = 2)
-    }
-    val view = views.getOrNull(tab)
-    if (view == null) {
-        // brief P11b: which swipe closes a panel a swipe opened
-        DtSection(stringResource(R.string.gsec_closing), stringResource(R.string.gestures_close_note)) {
-            val modes = app.dtandroid.darkroom.PanelClose.entries
-            ChoiceRow(stringResource(R.string.gestures_close), g.close.text(), modes.map { it.text() }, modes.indexOf(g.close), choose) { i ->
-                a.onPrefs { it.copy(gestures = it.gestures.copy(close = modes[i])) }
-            }
+    for (i in names.indices) {
+        val open = i in nav.gestureOpen
+        DtSectionHeader(names[i], open, "gestures ${keys[i]} ${if (open) "open" else "closed"}") {
+            nav.gestureOpen = if (open) nav.gestureOpen - i else nav.gestureOpen + i
         }
-        DtSection(null, stringResource(R.string.gestures_note)) {
-            DtSettingRow(stringResource(R.string.gestures_reset), onClick = { a.onPrefs { it.copy(gestures = app.dtandroid.darkroom.Gestures()) } },
-                enabled = g != app.dtandroid.darkroom.Gestures())
+        if (!open) continue
+        Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s1, bottom = DtTheme.space.s2)) {
+            val view = views.getOrNull(i)
+            if (view == null) ClosingSections(ui, a, choose, nav) else ViewGestures(view, ui, a, choose, nav)
         }
-        return
     }
+}
+
+/** settings › touch, one view's gestures: one section per place (the photo, the edges, a bar, two fingers) */
+@Composable
+private fun ViewGestures(view: app.dtandroid.darkroom.NavView, ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit, nav: SettingsNav) {
+    val g = ui.prefs.gestures
     // brief P11b: the lighttable's long press moved here from interface (brief P8i item 2)
     if (view == app.dtandroid.darkroom.NavView.LIGHTTABLE) {
         DtSection(stringResource(R.string.gsec_touch_photo), stringResource(R.string.settings_long_press_note)) {
             val lp = app.dtandroid.darkroom.LongPressAction.entries
-            ChoiceRow(stringResource(R.string.settings_long_press), ui.prefs.longPress.text(), lp.map { it.text() }, lp.indexOf(ui.prefs.longPress), choose, inline = true) { i ->
-                a.onPrefs { it.copy(longPress = lp[i]) }
-            }
+            val title = stringResource(R.string.settings_long_press)
+            DtSettingRow(title, ui.prefs.longPress.text(), {
+                nav.gesturePreview = GesturePreview.LongPress
+                choose(SettingsList(title, lp.map { it.text() }, lp.indexOf(ui.prefs.longPress)) { i -> a.onPrefs { it.copy(longPress = lp[i]) } })
+            }, inline = true)
         }
     }
     val actions = app.dtandroid.darkroom.NavAction.of(view)
@@ -486,6 +507,7 @@ private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsL
                 val now = g.action(view, gesture)
                 val title = gesture.text()
                 DtSettingRow(shortText(gesture), now.text(view), {
+                    nav.gesturePreview = GesturePreview.Swipe(view, gesture)
                     choose(SettingsList("${view.text()} · $title", actions.map { it.text(view) }, actions.indexOf(now)) { i ->
                         a.onPrefs { it.copy(gestures = it.gestures.set(view, gesture, actions[i])) }
                     })
@@ -493,6 +515,79 @@ private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsL
             }
         }
     }
+}
+
+/** settings › touch, closing & reset: which swipe closes a panel a swipe opened (brief P11b), and back to the defaults */
+@Composable
+private fun ClosingSections(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit, nav: SettingsNav) {
+    val g = ui.prefs.gestures
+    DtSection(stringResource(R.string.gsec_closing), stringResource(R.string.gestures_close_note)) {
+        val modes = app.dtandroid.darkroom.PanelClose.entries
+        val title = stringResource(R.string.gestures_close)
+        DtSettingRow(title, g.close.text(), {
+            nav.gesturePreview = GesturePreview.Close
+            choose(SettingsList(title, modes.map { it.text() }, modes.indexOf(g.close)) { i -> a.onPrefs { it.copy(gestures = it.gestures.copy(close = modes[i])) } })
+        })
+    }
+    DtSection(null, stringResource(R.string.gestures_note)) {
+        DtSettingRow(stringResource(R.string.gestures_reset), onClick = { a.onPrefs { it.copy(gestures = app.dtandroid.darkroom.Gestures()) } },
+            enabled = g != app.dtandroid.darkroom.Gestures())
+    }
+}
+
+/**
+ * Owner, 21 Dec 2026 ("a barebone mockup up top that, when tapping an option, shows you the result with a little
+ * animation"): the setting of settings › touch last tapped, as the setup's pictures show it (the real lighttable or
+ * darkroom drawn small, a finger making the gesture and the screen answering), with where it is made and what it does
+ * now beside it. It starts again whenever the setting or its value changes.
+ */
+@Composable
+private fun GesturePreviewCard(nav: SettingsNav, prefs: app.dtandroid.darkroom.AppPrefs, p: Pics, l1: app.dtandroid.darkroom.L1Prefs?) {
+    val c = DtTheme.colors
+    val g = prefs.gestures
+    val lt = app.dtandroid.darkroom.NavView.LIGHTTABLE
+    val shown = nav.gesturePreview ?: GesturePreview.Swipe(lt,
+        app.dtandroid.darkroom.NavGesture.of(lt).firstOrNull { g.action(lt, it) != app.dtandroid.darkroom.NavAction.NONE } ?: app.dtandroid.darkroom.NavGesture.of(lt).first())
+    val w = DtTheme.sizes.pictureCard
+    val where: String
+    val what: String
+    when (shown) {
+        is GesturePreview.Swipe -> {
+            where = "${shown.view.text()} · ${areaText(areaOf(shown.gesture))} · ${shortText(shown.gesture)}"
+            what = g.action(shown.view, shown.gesture).text(shown.view)
+        }
+        GesturePreview.LongPress -> {
+            where = "${lt.text()} · ${stringResource(R.string.settings_long_press)}"
+            what = prefs.longPress.text()
+        }
+        GesturePreview.Close -> {
+            where = "${lt.text()} · ${stringResource(R.string.gestures_close)}"
+            what = g.close.text()
+        }
+    }
+    val description = stringResource(R.string.gpreview_description)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(DtTheme.sizes.radiusControl)).background(c.panel)
+            .semantics { contentDescription = "$description: $where, $what" }
+            .padding(DtTheme.space.s2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
+    ) {
+        androidx.compose.runtime.key(shown, what) {
+            when (shown) {
+                is GesturePreview.Swipe -> GestureActionPicture(shown.view, shown.gesture, g.action(shown.view, shown.gesture), p, l1, w)
+                GesturePreview.LongPress -> HoldPicture(prefs.longPress, p, w)
+                GesturePreview.Close -> ClosePicture(g, p, w)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DtTheme.space.hair)) {
+            DtText(where, DtTheme.type.small, c.textMuted, maxLines = 4)
+            DtText(what, DtTheme.type.label, c.accent, maxLines = 4)
+            DtText(stringResource(R.string.gpreview_hint), DtTheme.type.small, c.textMuted, Modifier.padding(top = DtTheme.space.s1), maxLines = 4)
+        }
+    }
+    Divider()
 }
 
 @Composable
@@ -507,9 +602,10 @@ private fun LibraryGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsLi
                 DtSettingRow(f.label ?: f.path, "${f.photos}", icon = DtIcon.Folder, trailing = remove)
             }
             a.onAddFolder?.let { DtSettingRow(stringResource(R.string.settings_add_folder), onClick = it) }
-            DtSwitchRow(stringResource(R.string.pfm_pick_folders), p.pickWithPfm, { a.onPrefs { it.copy(pickWithPfm = !it.pickWithPfm) } }, sub = stringResource(R.string.pfm_pick_folders_note))
             a.onRescan?.let { DtSettingRow(stringResource(R.string.settings_rescan), onClick = it, enabled = ui.folders.isNotEmpty()) }
             if (!ui.allFilesAccess) a.onAllFilesAccess?.let { DtSettingRow(stringResource(R.string.settings_allow_all_files), onClick = it) }
+            // owner, 21 Dec 2026: rows of one kind together; the switch after the buttons, not between them
+            DtSwitchRow(stringResource(R.string.pfm_pick_folders), p.pickWithPfm, { a.onPrefs { it.copy(pickWithPfm = !it.pickWithPfm) } }, sub = stringResource(R.string.pfm_pick_folders_note))
         }
     }
     DtSection(stringResource(R.string.group_library)) {
@@ -575,7 +671,6 @@ private fun ExportGroup(set: ExportSettings, a: SettingsActions, choose: (Settin
         ChoiceRow(stringResource(R.string.settings_set_size), set.size?.text() ?: set.sizeLabel, sizes.map { it.text() }, set.size?.let { sizes.indexOf(it) } ?: -1, choose) { i ->
             a.onExport { it.withSize(sizes[i]) }
         }
-        DtSwitchRow(stringResource(R.string.x1_allow_upscaling), set.upscale, { a.onExport { it.copy(upscale = !it.upscale) } })
         val profiles = ExportChoices.PROFILES
         ChoiceRow(stringResource(R.string.settings_profile), profileText(set.profile), profiles.map { profileText(it) }, profiles.indexOf(set.profile), choose) { i ->
             a.onExport { it.copy(profile = profiles[i]) }
@@ -588,6 +683,8 @@ private fun ExportGroup(set: ExportSettings, a: SettingsActions, choose: (Settin
         ChoiceRow(stringResource(R.string.x1_on_conflict), set.onConflict.label, conflicts.map { it.label }, conflicts.indexOf(set.onConflict), choose) { i ->
             a.onExport { it.copy(onConflict = conflicts[i]) }
         }
+        // owner, 21 Dec 2026: rows of one kind together; the switch after the lists, not between them
+        DtSwitchRow(stringResource(R.string.x1_allow_upscaling), set.upscale, { a.onExport { it.copy(upscale = !it.upscale) } })
     }
 }
 

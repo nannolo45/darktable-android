@@ -178,7 +178,7 @@ fun BoxScope.StylesOverlays(controller: DarkroomController, s: DarkroomState, ta
                 }
                 Divider()
             }
-            SheetItem("done", enabled = true, onClick = back)
+            SheetItem(stringResource(R.string.common_done), enabled = true, onClick = back)
         }
         SpPage.PresetStore -> (o as? Overlay.Presets)?.let { pr ->
             FormSheet("store new preset", listOf("name" to "", "description" to ""), "store", sp.note, back, maxW) { v ->
@@ -320,12 +320,13 @@ private fun PresetRow(p: Preset, r: TreeRow.Leaf, enabled: Boolean, onApply: () 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(DtTheme.sizes.iconLarge)) {
-                if (p.active == true) DtIconImage(DtIcon.Check, null, c.textBright, DtTheme.sizes.icon)
+                // owner, 21 Dec 2026: the current one as in every list: accent and a check
+                if (p.active == true) DtIconImage(DtIcon.Check, null, c.accent, DtTheme.sizes.icon)
             }
             Column(Modifier.weight(1f).padding(start = DtTheme.space.s1)) {
                 DtText(r.label, DtTheme.type.body, when {
                     !p.usable -> c.textDisabled
-                    p.active == true -> c.textBright
+                    p.active == true -> c.accent
                     !enabled -> c.textDim
                     else -> c.textStrong
                 })
@@ -523,7 +524,7 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
     SheetItem(stringResource(R.string.x5_edit_dots), enabled = st.usable) { controller.stylesPresets.setPage(SpPage.StyleEdit(name)) }
     SheetItem(stringResource(R.string.x5_duplicate_dots), enabled = st.usable) { controller.stylesPresets.setPage(SpPage.StyleEdit(name, duplicate = true)) }
     SheetItem(stringResource(R.string.x5_export_dots), enabled = true) { controller.launch { stylesPresets.exportStyles(listOf(name)) } }
-    if (!DtNames.shipped(name)) SheetItem("remove", enabled = true) { controller.stylesPresets.setPage(SpPage.StyleDelete(name)) }
+    if (!DtNames.shipped(name)) SheetItem(stringResource(R.string.common_remove), enabled = true) { controller.stylesPresets.setPage(SpPage.StyleDelete(name)) }
     else Note(stringResource(R.string.sty_shipped))
 }
 
@@ -557,7 +558,7 @@ private fun BoxScope.StyleCreateSheet(controller: DarkroomController, s: Darkroo
             ToggleControl(label, it.num in chosen, enabled = true) { chosen = if (it.num in chosen) chosen - it.num else chosen + it.num }
         }
         sp.note?.let { Note(it) }
-        SheetItem("save", enabled = items.isNotEmpty() && chosen.isNotEmpty()) {
+        SheetItem(stringResource(R.string.common_save), enabled = items.isNotEmpty() && chosen.isNotEmpty()) {
             val all = chosen.size == items.size
             controller.launch { stylesPresets.createStyle(name, desc, if (all) null else chosen.sorted(), moduleOrder = withOrder) }
         }
@@ -574,9 +575,9 @@ private fun BoxScope.ImportAskSheet(controller: DarkroomController, p: SpPage.Im
             Modifier.padding(vertical = DtTheme.space.s2), maxLines = 6)
         DtText(q.file, DtTheme.type.small, DtTheme.colors.textMuted)
         if (q.more > 0) ToggleControl(stringResource(R.string.sty_apply_all, what, q.more), forAll, enabled = true) { forAll = !forAll }
-        SheetItem("overwrite", enabled = true) { controller.stylesPresets.answer(ImportAnswer.OVERWRITE, forAll) }
-        SheetItem("skip", enabled = true) { controller.stylesPresets.answer(ImportAnswer.SKIP, forAll) }
-        SheetItem("cancel", enabled = true) { controller.stylesPresets.answer(ImportAnswer.CANCEL, true) }
+        SheetItem(stringResource(R.string.common_overwrite), enabled = true) { controller.stylesPresets.answer(ImportAnswer.OVERWRITE, forAll) }
+        SheetItem(stringResource(R.string.common_skip), enabled = true) { controller.stylesPresets.answer(ImportAnswer.SKIP, forAll) }
+        SheetItem(stringResource(R.string.common_cancel), enabled = true) { controller.stylesPresets.answer(ImportAnswer.CANCEL, true) }
     }
 }
 
@@ -630,7 +631,7 @@ private fun BoxScope.Confirm(title: String, text: String, action: String, note: 
         DtText(text, DtTheme.type.body, DtTheme.colors.text, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 6)
         note?.let { Note(it) }
         SheetItem(action, enabled = true, onClick = onYes)
-        SheetItem("cancel", enabled = true, onClick = onClose)
+        SheetItem(stringResource(R.string.common_cancel), enabled = true, onClick = onClose)
     }
 }
 

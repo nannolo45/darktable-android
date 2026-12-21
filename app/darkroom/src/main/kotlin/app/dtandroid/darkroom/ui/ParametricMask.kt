@@ -2,6 +2,8 @@
 package app.dtandroid.darkroom.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -169,8 +171,8 @@ fun BoxScope.ParametricOverlays(controller: DarkroomController, s: DarkroomState
             }
         }
         is ParamSheet.ConfirmSpace -> Sheet("change the colour space? the parametric elements are removed", close, maxW) {
-            SheetItem("change", !ro) { controller.launch { pm.confirmSpace() } }
-            SheetItem("cancel", true, onClick = close)
+            SheetItem(stringResource(R.string.common_change), !ro) { controller.launch { pm.confirmSpace() } }
+            SheetItem(stringResource(R.string.common_cancel), true, onClick = close)
         }
         ParamSheet.Guide -> Sheet("feathering guide", close, maxW) {
             for ((k, label) in ParametricMasks.GUIDES) SheetItem(label, !ro, selected = k == p.guide) { controller.launch { pm.setGuide(k) } }

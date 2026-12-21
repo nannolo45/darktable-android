@@ -179,7 +179,7 @@ fun RetouchPanel(ctx: PanelContext) {
     val sel = u.selectedShape
     Row(Modifier.fillMaxWidth().height(DtTheme.sizes.sliderRow), verticalAlignment = Alignment.CenterVertically) {
         DtText(sel?.let { stringResource(R.string.ret_shape_selected, it.name, it.type, it.algorithm) } ?: stringResource(R.string.ret_no_shape), DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 2)
-        if (sel != null) DtTextButton("remove", { scope.launch { rt.removeSelected() } }, enabled = !ro, compact = true)
+        if (sel != null) DtTextButton(stringResource(R.string.common_remove), { scope.launch { rt.removeSelected() } }, enabled = !ro, compact = true)
     }
     if (st != null) {
         // desktop shows the blur or fill controls of the algorithm the module has (rt_show_hide_controls); the
@@ -286,8 +286,8 @@ private fun ToolSection(rt: Retouch, u: RetouchUi, t: RetouchTool, ro: Boolean) 
         }
         RetouchTool.PATH -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
             DtText("${u.pathPoints.size} points", DtTheme.type.label, c.text, Modifier.weight(1f).padding(top = sp.s2))
-            DtTextButton("cancel", { rt.cancelPath() }, enabled = u.pathPoints.isNotEmpty(), compact = true)
-            DtTextButton("done", { rtLaunch(rt) }, enabled = u.pathPoints.size >= 3 && !ro, compact = true)
+            DtTextButton(stringResource(R.string.common_cancel), { rt.cancelPath() }, enabled = u.pathPoints.isNotEmpty(), compact = true)
+            DtTextButton(stringResource(R.string.common_done), { rtLaunch(rt) }, enabled = u.pathPoints.size >= 3 && !ro, compact = true)
         }
     }
 }

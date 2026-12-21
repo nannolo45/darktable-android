@@ -92,7 +92,7 @@ fun BoxScope.VersionsOverlays(controller: DarkroomController, s: DarkroomState, 
                     else stringResource(R.string.ver_delete_note),
                     DtTheme.type.small, DtTheme.colors.textMuted, Modifier.padding(vertical = DtTheme.space.s2), maxLines = 3,
                 )
-                SheetItem("delete", enabled = true) { controller.launch { deleteVersion(o.n); setOverlay(Overlay.Versions) } }
+                SheetItem(stringResource(R.string.common_delete), enabled = true) { controller.launch { deleteVersion(o.n); setOverlay(Overlay.Versions) } }
                 SheetItem(stringResource(R.string.ver_keep), enabled = true) { controller.setOverlay(Overlay.Versions) }
             }
         }

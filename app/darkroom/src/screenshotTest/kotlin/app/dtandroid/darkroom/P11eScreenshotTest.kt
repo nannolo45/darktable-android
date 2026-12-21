@@ -17,6 +17,7 @@ import app.dtandroid.ui.theme.DtTheme
 import app.dtandroid.ui.theme.DtTokens
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,7 +65,7 @@ class P11eScreenshotTest {
         compose.onNodeWithText("darkroom · two-finger tap").performClick()
         compose.waitForIdle()
         assertEquals(SettingsCategory.TOUCH, nav.page)
-        assertEquals(1, nav.gestureTab) // the darkroom's tab
+        assertTrue(1 in nav.gestureOpen) // the darkroom's block is open
         compose.onNodeWithText("on the photo").performScrollTo()
         capture("phone-p11e-03-settings-search-gesture")
     }

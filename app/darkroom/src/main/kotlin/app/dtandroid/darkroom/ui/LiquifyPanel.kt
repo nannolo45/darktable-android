@@ -102,7 +102,7 @@ fun LiquifyPanel(ctx: PanelContext) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1), verticalAlignment = Alignment.CenterVertically) {
             DtText(stringResource(R.string.lq_nodes_placed, u.path.size), DtTheme.type.label, c.text, Modifier.weight(1f))
             DtTextButton("finish", { scope.launch { lq.finishPath() } }, enabled = !ro && !u.busy && u.path.size >= 2)
-            DtTextButton("cancel", { lq.cancelPath() }, enabled = u.path.isNotEmpty())
+            DtTextButton(stringResource(R.string.common_cancel), { lq.cancelPath() }, enabled = u.path.isNotEmpty())
         }
     }
     val sel = u.selected?.let { u.nodes.getOrNull(it) }

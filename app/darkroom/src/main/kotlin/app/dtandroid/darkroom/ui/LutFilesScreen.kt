@@ -167,8 +167,8 @@ fun LutFilesScreen(
                 DtText(stringResource(R.string.lut_remove_q, p),
                     DtTheme.type.label, c.textStrong, maxLines = 4)
                 Row(horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
-                    DtTextButton("remove", { ask = null; onRemove(p) }, compact = true)
-                    DtTextButton("cancel", { ask = null }, compact = true)
+                    DtTextButton(stringResource(R.string.common_remove), { ask = null; onRemove(p) }, compact = true)
+                    DtTextButton(stringResource(R.string.common_cancel), { ask = null }, compact = true)
                 }
             }
         }

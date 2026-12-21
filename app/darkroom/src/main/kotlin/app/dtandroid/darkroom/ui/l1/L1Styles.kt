@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui.l1
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import app.dtandroid.darkroom.AppText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -167,7 +169,7 @@ internal fun L1StyleBar(controller: DarkroomController, name: String, busy: Bool
         verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
         DtText("style · ${name.split('|').last().trim().removePrefix("_l10n_")}", DtTheme.type.label, c.textStrong)
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-            DtTextButton("cancel", { controller.launch { l1Styles.cancel() } }, Modifier.weight(1f), enabled = !busy)
+            DtTextButton(stringResource(R.string.common_cancel), { controller.launch { l1Styles.cancel() } }, Modifier.weight(1f), enabled = !busy)
             DtTextButton("append", { controller.launch { l1Styles.append() } }, Modifier.weight(1f), enabled = !busy)
             DtTextButton("apply", { controller.launch { l1Styles.apply() } }, Modifier.weight(1f), enabled = !busy, selected = true)
         }

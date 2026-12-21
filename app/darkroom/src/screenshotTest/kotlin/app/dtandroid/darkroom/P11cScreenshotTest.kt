@@ -98,15 +98,18 @@ class P11cScreenshotTest : P8a2LighttableBase() {
 
     @Test fun gesturesGroupedByPlace() {
         page(SettingsCategory.TOUCH, "phone-p11c-04-settings-gestures")
-        // brief P11d: one tab per view, and one for closing panels and reset
+        // owner, 21 Dec 2026: one list, no tabs: lighttable open, darkroom and closing & reset folded, each opens on its own
         compose.onNodeWithText("top bar").performScrollTo().assertExists()
         compose.onNodeWithText("over the photos").performScrollTo().assertExists()
         compose.onNodeWithText("on the photo").assertDoesNotExist()
-        compose.onNodeWithContentDescription("gestures tab darkroom").performClick()
-        compose.onNodeWithText("on the photo").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("gestures tab darkroom").assertDoesNotExist()
+        compose.onNodeWithContentDescription("gesture preview", substring = true).assertExists()
+        compose.onNodeWithContentDescription("gestures lighttable open").performClick()
         compose.onNodeWithText("over the photos").assertDoesNotExist()
+        compose.onNodeWithContentDescription("gestures darkroom closed").performClick()
+        compose.onNodeWithText("on the photo").performScrollTo().assertExists()
         capture("phone-p11d-01-settings-gestures-darkroom")
-        compose.onNodeWithContentDescription("gestures tab closing").performClick()
+        compose.onNodeWithContentDescription("gestures closing closed").performScrollTo().performClick()
         compose.onNodeWithText("closing panels").performScrollTo().assertExists()
         compose.onNodeWithText("reset gestures to defaults").performScrollTo().assertExists()
         capture("phone-p11d-02-settings-gestures-closing")

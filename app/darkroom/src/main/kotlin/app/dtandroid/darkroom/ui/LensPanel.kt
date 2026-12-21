@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -347,7 +349,7 @@ fun LensTypedValue(kind: LensValueKind, readOnly: Boolean, onSet: (Double) -> Un
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = "type a value" },
             )
         }
-        DtTextButton("set", { submit() }, enabled = !readOnly && text.isNotBlank(), compact = true)
+        DtTextButton(stringResource(R.string.common_set), { submit() }, enabled = !readOnly && text.isNotBlank(), compact = true)
     }
     if (error) DtText("Enter a number above 0, for example 17.5.", DtTheme.type.small, c.textStrong, Modifier.padding(bottom = DtTheme.space.s1))
 }

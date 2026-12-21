@@ -2631,7 +2631,7 @@ private fun BoxScope.Sheets(s: LtSheet, ui: LighttableUi, a: LighttableActions, 
         LtSheet.Confirm -> Sheet(stringResource(R.string.lt_delete_n_q, pendingDelete.size), close, maxW) {
             // brief P8i item 4: the folders' files are deleted (File.delete: no MediaStore entry, so no Android trash), no undo
             Note(stringResource(R.string.lt_confirm_note))
-            SheetItem("delete", true, destructive = true) { a.onDelete(pendingDelete); close() }
+            SheetItem(stringResource(R.string.common_delete), true, destructive = true) { a.onDelete(pendingDelete); close() }
             SheetItem(stringResource(R.string.lt_cancel), true) { close() }
         }
         LtSheet.Discard -> Sheet(stringResource(R.string.lt_discard_n_q, ui.actOn.size), close, maxW) {
