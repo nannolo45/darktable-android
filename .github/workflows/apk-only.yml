@@ -92,7 +92,7 @@ jobs:
           cd app
           for attempt in 1 2 3; do
             "$GRADLE" --no-daemon -Dorg.gradle.workers.max=4 -Pdta.engineDir=/home/runner/engines -Pdta.abis=arm64-v8a -Pdta.versionName="$APP_TAG" $DTA_KEYSTORE_ARG $DTA_SF_ARG \
-              :app-engine:assembleArm64LplDebug :app-engine:assembleArm64PlainDebug 2>&1 | tee /tmp/gradle.log
+              :app-engine:assembleArm64LplDebug 2>&1 | tee /tmp/gradle.log
             rc=${PIPESTATUS[0]}
             [ "$rc" = 0 ] && break
             grep -qE "Could not (find|resolve|GET) |status code 429" /tmp/gradle.log || exit "$rc"
@@ -100,9 +100,10 @@ jobs:
           done
           [ "$rc" = 0 ] || exit "$rc"
           mkdir -p /home/runner/apk
-          # brief P9b: the lpl build keeps the old file name; the plain build is darktable-arm64-v8a.apk
+          # owner, 21 Dec 2026: one build for everyone (the LightPhotoLibrary add-on stays off until it is turned on).
+          # darktable-arm64-v8a.apk is the same file, for plain installs from before whose updater still asks for that name.
           cp app-engine/build/outputs/apk/arm64Lpl/debug/app-engine-arm64-lpl-debug.apk /home/runner/apk/dt-android-arm64-v8a.apk
-          cp app-engine/build/outputs/apk/arm64Plain/debug/app-engine-arm64-plain-debug.apk /home/runner/apk/darktable-arm64-v8a.apk
+          cp /home/runner/apk/dt-android-arm64-v8a.apk /home/runner/apk/darktable-arm64-v8a.apk
           # brief P10a: APK sizes (with and without the AI engine), and the engine's ONNX Runtime inside
           ls -l /home/runner/apk/*.apk
           unzip -l /home/runner/apk/darktable-arm64-v8a.apk | grep -i -E "onnx|engine" | head -5 || true
@@ -117,7 +118,7 @@ jobs:
             if ! gh release view -R "$GITHUB_REPOSITORY" "$APP_TAG" >/dev/null 2>&1; then
               gh release create -R "$GITHUB_REPOSITORY" "$APP_TAG" --prerelease --target "$GITHUB_SHA" \
                 --title "dt-android $APP_TAG (untested build)" \
-                --notes "Untested build from commit $GITHUB_SHA with engine $ENGINE_TAG (apk-only workflow: no tests ran). Unofficial port of darktable, debug build. Phone: dt-android-arm64-v8a.apk (darktable + LightPhotoLibrary) or darktable-arm64-v8a.apk (darktable only). Source: this repository at that commit (GPL-3.0-or-later)." || true
+                --notes "Untested build from commit $GITHUB_SHA with engine $ENGINE_TAG (apk-only workflow: no tests ran). Unofficial port of darktable, debug build. Phone: dt-android-arm64-v8a.apk (one build for everyone; the LightPhotoLibrary add-on is off until turned on in settings; darktable-arm64-v8a.apk is the same file, kept for older installs). Source: this repository at that commit (GPL-3.0-or-later)." || true
             fi
             gh release upload -R "$GITHUB_REPOSITORY" "$APP_TAG" dt-android-arm64-v8a.apk darktable-arm64-v8a.apk --clobber && break
             [ "$i" = 6 ] && exit 1

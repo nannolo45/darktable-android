@@ -201,7 +201,9 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         canPaste = cp.clipboard != null && cp.job?.running != true, pasteMode = cp.mode.json,
         listView = st.listView, lpl = lplLine, selectHint = !st.hintSeen,
         darkroomKey = vm.darkroomKey(), revealDarkroom = reveal,
-        multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw, lplIncluded = Lpl.included,
+        multiSelect = st.multi, ignoreNonRaw = prefs.ignoreNonRaw,
+        // owner, 21 Dec 2026 (one build to share): LightPhotoLibrary's collection only while its bridge is on
+        lplIncluded = Lpl.included && bridge,
         rawOnlyFolders = lib.rawOnlyFolders, scanning = lib.scanning,
         includeSubfolders = prefs.includeSubfolders, flatFolders = lib.flatFolders, importParams = prefs.import,
         lplStrip = if (bridge) LplArrivals.strip(prefs.lplProgressInLighttable, lpl) else null,

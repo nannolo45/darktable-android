@@ -96,8 +96,13 @@ object AppUpdates {
     private fun versionName(ctx: Context): String? =
         runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull()
 
-    /** the plain build (darktable only) takes darktable-arm64-v8a.apk, the lpl build dt-android-arm64-v8a.apk */
-    private fun plain(ctx: Context): Boolean = AppUpdate.build(versionName(ctx))?.plain ?: !Lpl.included
+    /**
+     * Owner, 21 Dec 2026: one build for everyone (darktable + the LightPhotoLibrary add-on, off until it is turned on), so
+     * every install takes dt-android-arm64-v8a.apk; a plain build (darktable only) moves to it with its photos and edits
+     * (same application id and key).
+     */
+    @Suppress("UNUSED_PARAMETER")
+    private fun plain(ctx: Context): Boolean = false
 
     /** The settings section's values. */
     fun ui(ctx: Context, st: State): UpdateUi {

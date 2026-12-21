@@ -165,6 +165,8 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     app.dtandroid.darkroom.ui.SettingsScreen(
         app.dtandroid.darkroom.ui.SettingsUi(
             lplIncluded = Lpl.included,
+            // owner, 21 Dec 2026: the PFM switch only on a phone with PFM (the app is shared with people who do not have it)
+            pfmInstalled = remember { PickFolder.pfmInstalled(context) },
             prefs = prefs.copy(language = AppLanguages.chosen(context)), processing = processing, export = export, servers = servers, autoSync = autoSync,
             folders = library.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n, NetFolders.label(p)) }, allFilesAccess = allFiles,
             cacheBytes = storage?.first, copiedBytes = storage?.second,
@@ -392,7 +394,9 @@ fun FirstRunPage(vm: AppViewModel, onAddFolder: () -> Unit, onAllFilesAccess: ()
             folders = lib.folders.map { (p, n) -> app.dtandroid.darkroom.ui.FolderLine(p, n, NetFolders.label(p)) },
             allFilesAccess = allFiles,
             hasServer = Lpl.host.hasServer(),
-            lplIncluded = Lpl.included,
+            // owner, 21 Dec 2026 (one build to share): the setup does not offer LightPhotoLibrary; it is turned on in
+            // settings › add-ons (a phone that already has a server keeps the row)
+            lplIncluded = Lpl.included && Lpl.host.hasServer(),
             aiOffered = ai.built,
             // brief P13c-1: "not available" when the phone has no OpenCL library
             gpu = app.dtandroid.darkroom.ui.SetupGpu.of(phone, processing),
