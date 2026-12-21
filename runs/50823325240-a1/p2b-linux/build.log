@@ -1,0 +1,100 @@
+cache hit: 
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ /etc/needrestart/restart.d/systemd-manager
+ systemctl restart packagekit.service php8.3-fpm.service polkit.service rsyslog.service systemd-journald.service systemd-networkd.service systemd-resolved.service systemd-udevd.service udisks2.service
+
+Service restarts being deferred:
+ systemctl restart ModemManager.service
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart getty@tty1.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1029]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart getty@tty1.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1029]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Merging translations into /home/runner/dta-work/engine-build-linux-ai/share/darktable/org.darktable.darktable.desktop.
+[930/931] Generating ../metainfo/org.darktable.darktable.appdata.xml
+Merging translations into /home/runner/dta-work/engine-build-linux-ai/bin/../share/metainfo/org.darktable.darktable.appdata.xml.
+CREATED /home/runner/dta-work/engine-build-linux-ai/bin/../share/metainfo/org.darktable.darktable.appdata.xml
+darktable f3d0530-dirty
+Copyright (C) 2012-2026 Johannes Hanika and other contributors.
+
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- darktable definitions: DT_HAVE_SIGNAL_TRACE;GDK_DISABLE_DEPRECATED;GDK_VERSION_MIN_REQUIRED=GDK_VERSION_3_24;GLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_MIN_REQUIRED;GLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_56;GTK_DISABLE_DEPRECATED;GTK_DISABLE_SINGLE_INCLUDES;HAVE_AI;HAVE_AI_DOWNLOAD;HAVE_BUILTIN_CPU_SUPPORTS;HAVE_CONFIG_H;HAVE_ISO_CODES;HAVE_LIBRAW=1;HAVE_OPENCL;LIBRAW_NODLL;_XOPEN_SOURCE=700;NDEBUG;_DARKTABLE_RELEASE
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Checking for modules 'glib-2.0;gobject-2.0;json-glib-1.0;libxml-2.0;lcms2;lensfun;sqlite3'
+--   Found glib-2.0, version 2.80.0
+--   Found gobject-2.0, version 2.80.0
+--   Found json-glib-1.0, version 1.8.0
+--   Found libxml-2.0, version 2.9.14
+--   Found lcms2, version 2.14
+--   Found lensfun, version 0.3.4.0
+--   Found sqlite3, version 3.45.1
+-- Found OpenMP_C: -fopenmp (found version "4.5")
+-- Found OpenMP: TRUE (found version "4.5") found components: C
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Checking for module 'gtk+-3.0'
+--   Found gtk+-3.0, version 3.24.41
+-- Checking for modules 'fontconfig;pangocairo'
+--   Found fontconfig, version 2.15.0
+--   Found pangocairo, version 1.52.1
+-- ONNX Runtime headers: /home/runner/dta-work/onnxruntime-linux-x86_64/include
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3")
+-- Found PNG: /usr/lib/x86_64-linux-gnu/libpng.so (found version "1.6.43")
+-- Found Python3: /usr/bin/python3.12 (found version "3.12.3") found components: Interpreter
+-- Checking for module 'gtk+-3.0'
+--   Found gtk+-3.0, version 3.24.41
+-- Configuring done (1.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/runner/dt-linux/bridge-build
+[1/82] Building C object CMakeFiles/dtbridge.dir/src/guard.c.o
+[2/82] Building C object CMakeFiles/dtbridge.dir/src/session.c.o
+[3/82] Building C object CMakeFiles/dtbridge.dir/src/params.c.o
+[4/82] Building C object CMakeFiles/dtbridge.dir/src/core.c.o
+[5/82] Building C object CMakeFiles/dtbridge.dir/src/actions.c.o
+FAILED: [code=1] CMakeFiles/dtbridge.dir/src/actions.c.o 
+/usr/bin/cc -DDTB_HAVE_ORT_HEADERS -DDTB_HAVE_TIFF -DDT_HAVE_SIGNAL_TRACE -DGDK_DISABLE_DEPRECATED -DGDK_VERSION_MIN_REQUIRED=GDK_VERSION_3_24 -DGLIB_VERSION_MAX_ALLOWED=GLIB_VERSION_MIN_REQUIRED -DGLIB_VERSION_MIN_REQUIRED=GLIB_VERSION_2_56 -DGTK_DISABLE_DEPRECATED -DGTK_DISABLE_SINGLE_INCLUDES -DHAVE_AI -DHAVE_AI_DOWNLOAD -DHAVE_BUILTIN_CPU_SUPPORTS -DHAVE_CONFIG_H -DHAVE_ISO_CODES -DHAVE_LIBRAW=1 -DHAVE_OPENCL -DLIBRAW_NODLL -DNDEBUG -D_DARKTABLE_RELEASE -D_XOPEN_SOURCE=700 -Ddtbridge_EXPORTS -I/home/runner/work/darktable-android/darktable-android/engine/include -I/home/runner/work/darktable-android/darktable-android/engine/src -I/home/runner/dta-work/engine-build-linux-ai/bin -I/home/runner/darktable/src -I/home/runner/darktable/data/kernels -I/home/runner/darktable/src/external/whereami/src -I/home/runner/darktable/src/ai -I/home/runner/darktable/src/ai/.. -I/home/runner/darktable/src/external/LibRaw -isystem /home/runner/dta-work/onnxruntime-linux-x86_64/include -isystem /home/runner/darktable/src/external -isystem /home/runner/darktable/src/external/OpenCL -isystem /usr/include/glib-2.0 -isystem /usr/lib/x86_64-linux-gnu/glib-2.0/include -isystem /usr/include/gtk-3.0 -isystem /usr/include/pango-1.0 -isystem /usr/include/harfbuzz -isystem /usr/include/freetype2 -isystem /usr/include/libpng16 -isystem /usr/include/libmount -isystem /usr/include/blkid -isystem /usr/include/fribidi -isystem /usr/include/cairo -isystem /usr/include/pixman-1 -isystem /usr/include/gdk-pixbuf-2.0 -isystem /usr/include/webp -isystem /usr/include/gio-unix-2.0 -isystem /usr/include/atk-1.0 -isystem /usr/include/at-spi2-atk/2.0 -isystem /usr/include/at-spi-2.0 -isystem /usr/include/dbus-1.0 -isystem /usr/lib/x86_64-linux-gnu/dbus-1.0/include -isystem /usr/include/libxml2 -isystem /usr/include/lensfun -isystem /usr/include/librsvg-2.0 -isystem /usr/include/json-glib-1.0 -O3 -DNDEBUG -fPIC -fopenmp -ffast-math -fno-finite-math-only -std=c99 -Wall -Wno-unknown-pragmas -pthread -fopenmp -MD -MT CMakeFiles/dtbridge.dir/src/actions.c.o -MF CMakeFiles/dtbridge.dir/src/actions.c.o.d -o CMakeFiles/dtbridge.dir/src/actions.c.o -c /home/runner/work/darktable-android/darktable-android/engine/src/actions.c
+/home/runner/work/darktable-android/darktable-android/engine/src/actions.c: In function ‘dtb__module_action’:
+/home/runner/work/darktable-android/darktable-android/engine/src/actions.c:1704:13: error: redefinition of ‘r14’
+ 1704 |   const int r14 = dtb__module_action_x10(m, action, args, result);
+      |             ^~~
+/home/runner/work/darktable-android/darktable-android/engine/src/actions.c:1689:13: note: previous definition of ‘r14’ with type ‘int’
+ 1689 |   const int r14 = dtb__module_action_x58(m, action, args, result);
+      |             ^~~
+[6/82] Building C object CMakeFiles/dtbridge.dir/src/instances.c.o
+[7/82] Building C object CMakeFiles/dtbridge.dir/src/actions2.c.o
+[8/82] Building C object CMakeFiles/dtbridge.dir/src/history.c.o
+ninja: build stopped: subcommand failed.
