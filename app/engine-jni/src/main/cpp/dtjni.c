@@ -732,6 +732,25 @@ Java_app_dtandroid_engine_NativeBridge_metadataFieldSet(JNIEnv *env, jclass cls,
   return res;
 }
 
+/* 5.8 parity: darktable's variables for the open image, the calculated metadata tag list */
+JNIEXPORT jstring JNICALL
+Java_app_dtandroid_engine_NativeBridge_variablesExpand(JNIEnv *env, jclass cls, jstring pattern, jstring options, jintArray status)
+{
+  jstr_t p = _str(env, pattern), o = _str(env, options);
+  char *s = NULL;
+  const int res = dtb_variables_expand(p.s, o.s, &s);
+  _str_free(&p); _str_free(&o);
+  return _json_status(env, res, s, status);
+}
+
+JNIEXPORT jstring JNICALL
+Java_app_dtandroid_engine_NativeBridge_exportMetadataTags(JNIEnv *env, jclass cls, jintArray status)
+{
+  char *s = NULL;
+  const int res = dtb_export_metadata_tags(&s);
+  return _json_status(env, res, s, status);
+}
+
 /* brief X4: the tag dictionary's properties */
 JNIEXPORT jint JNICALL
 Java_app_dtandroid_engine_NativeBridge_tagPropertiesSet(JNIEnv *env, jclass cls, jstring json)

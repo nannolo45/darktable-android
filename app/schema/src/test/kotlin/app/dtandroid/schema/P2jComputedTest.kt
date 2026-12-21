@@ -189,8 +189,12 @@ class P2jComputedTest {
         assertEquals("list_profiles", out.list)
         assertEquals(mapOf("kind" to "output"), out.filter)
         assertEquals(mapOf("type" to "type", "filename" to "filename"), out.params)
-        val work = list("colorin", 1)
-        assertEquals("linear Rec2020 RGB", work.entries(JsonObject(emptyMap()))[work.current(params("type_work" to "DT_COLORSPACE_LIN_REC2020", "filename_work" to ""))!!].label)
+        // 5.8 parity: the working profile list is the engine's too (list_profiles, kind work), so matrix ICC files of
+        // the color/out folder are working profiles as on desktop; it was a fixed list of the built-in profiles before
+        val work = m("colorin").actionLists.getValue(1)
+        assertEquals("list_profiles", work.list)
+        assertEquals(mapOf("kind" to "work"), work.filter)
+        assertEquals(mapOf("type_work" to "type", "filename_work" to "filename"), work.params)
         val intent = m("colorout").control(0) as Control.ComboBox
         assertEquals(Binding.Param("intent"), intent.binding)
         assertEquals("enum", intent.paramType)

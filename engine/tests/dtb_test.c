@@ -57,6 +57,7 @@
  *   p8ameta                     C59: P8a, see dtb_test_p8a.c
  *   x2lighttable                C70: X2, see dtb_test_x2.c
  *   x4tags                      C72: X4, see dtb_test_x4.c
+ *   x58export                   C94: 5.8 parity export leftovers, see dtb_test_x58export.c
  *   x5styles, x5presets         C74, C75: X5, see dtb_test_x5.c
  *   x6display                   C76: X6, see dtb_test_x6.c
  *   x9datetime                  C84: X9, see dtb_test_x9.c
@@ -3445,6 +3446,7 @@ static int cmd_cpus(const char *workdir)
 #include "dtb_test_p8a.c"
 #include "dtb_test_x2.c"
 #include "dtb_test_x4.c"
+#include "dtb_test_x58export.c"
 #include "dtb_test_x5.c"
 #include "dtb_test_x6.c"
 #include "dtb_test_x7.c"
@@ -3510,7 +3512,7 @@ int main(int argc, char **argv)
       { "cost", cmd_cost }, { "drag", cmd_drag },
       { "e1", cmd_e1 }, { "presets", cmd_presets }, { "persist", cmd_persist },
       { "styles", cmd_styles }, { "actions2", cmd_actions2 }, { "defedit", cmd_defedit }, { "times", cmd_times },
-      { "bypass", cmd_bypass }, { "undohash", cmd_undohash }, { "pickers", cmd_pickers }, { "coords", cmd_coords }, { "blend", cmd_blend }, { "masks", cmd_masks }, { "maskshow", cmd_maskshow }, { "moduleview", cmd_moduleview }, { "masks_desktop", cmd_masks_desktop }, { "masktree", cmd_masktree }, { "exportprog", cmd_exportprog }, { "snaphist", cmd_snaphist }, { "undomask", cmd_undomask }, { "copypaste", cmd_copypaste }, { "shared", cmd_shared }, { "retouch", cmd_retouch }, { "perspective", cmd_perspective }, { "memory", cmd_memory }, { "resources", cmd_resources }, { "resources1", cmd_resources1 }, { "opencl", cmd_opencl }, { "rtfocus", cmd_rtfocus }, { "pickwork", cmd_pickwork }, { "diffpreset", cmd_diffpreset }, { "opencl_lib", cmd_opencl_lib }, { "modaudit", cmd_modaudit }, { "wbsettings", cmd_wbsettings }, { "gradoffset", cmd_gradoffset }, { "lut3dfiles", cmd_lut3dfiles }, { "lensbyhand", cmd_lensbyhand }, { "colordialog", cmd_colordialog }, { "graphs", cmd_graphs }, { "p6gactions", cmd_p6gactions }, { "p6hhistory", cmd_p6hhistory }, { "p6hchecker", cmd_p6hchecker }, { "p6hnega", cmd_p6hnega }, { "p6hdiffuse", cmd_p6hdiffuse }, { "p6iliquify", cmd_p6iliquify }, { "p6ihand", cmd_p6ihand }, { "p8corient", cmd_p8corient }, { "p8ameta", cmd_p8ameta }, { "x2lighttable", cmd_x2lighttable }, { "x4tags", cmd_x4tags }, { "stylecancel", cmd_stylecancel }, { "p9cgraphs", cmd_p9cgraphs }, { "p10aai", cmd_p10aai }, { "p10bjobs", cmd_p10bjobs }, { "p10bobject", cmd_p10bobject }, { "p10bdenoise", cmd_p10bdenoise }, { "p11eworkflow", cmd_p11eworkflow },
+      { "bypass", cmd_bypass }, { "undohash", cmd_undohash }, { "pickers", cmd_pickers }, { "coords", cmd_coords }, { "blend", cmd_blend }, { "masks", cmd_masks }, { "maskshow", cmd_maskshow }, { "moduleview", cmd_moduleview }, { "masks_desktop", cmd_masks_desktop }, { "masktree", cmd_masktree }, { "exportprog", cmd_exportprog }, { "snaphist", cmd_snaphist }, { "undomask", cmd_undomask }, { "copypaste", cmd_copypaste }, { "shared", cmd_shared }, { "retouch", cmd_retouch }, { "perspective", cmd_perspective }, { "memory", cmd_memory }, { "resources", cmd_resources }, { "resources1", cmd_resources1 }, { "opencl", cmd_opencl }, { "rtfocus", cmd_rtfocus }, { "pickwork", cmd_pickwork }, { "diffpreset", cmd_diffpreset }, { "opencl_lib", cmd_opencl_lib }, { "modaudit", cmd_modaudit }, { "wbsettings", cmd_wbsettings }, { "gradoffset", cmd_gradoffset }, { "lut3dfiles", cmd_lut3dfiles }, { "lensbyhand", cmd_lensbyhand }, { "colordialog", cmd_colordialog }, { "graphs", cmd_graphs }, { "p6gactions", cmd_p6gactions }, { "p6hhistory", cmd_p6hhistory }, { "p6hchecker", cmd_p6hchecker }, { "p6hnega", cmd_p6hnega }, { "p6hdiffuse", cmd_p6hdiffuse }, { "p6iliquify", cmd_p6iliquify }, { "p6ihand", cmd_p6ihand }, { "p8corient", cmd_p8corient }, { "p8ameta", cmd_p8ameta }, { "x2lighttable", cmd_x2lighttable }, { "x4tags", cmd_x4tags }, { "x58export", cmd_x58export }, { "stylecancel", cmd_stylecancel }, { "p9cgraphs", cmd_p9cgraphs }, { "p10aai", cmd_p10aai }, { "p10bjobs", cmd_p10bjobs }, { "p10bobject", cmd_p10bobject }, { "p10bdenoise", cmd_p10bdenoise }, { "p11eworkflow", cmd_p11eworkflow },
       { "x5styles", cmd_x5styles }, { "x5presets", cmd_x5presets }, { "x6display", cmd_x6display },
       { "x7raster", cmd_x7raster },
       { "x7curve", cmd_x7curve },
