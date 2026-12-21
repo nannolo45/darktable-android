@@ -206,3 +206,29 @@ patch -p1 --dry-run < ../darktable-android/patches/0001-basic-cl-no-vector-subsc
 python3 -I ../darktable-android/tools/check-vector-subscripts.py data/kernels   # after applying the patch
 ```
 The verbatim-block and prototype checks are `tools/upstream-verbatim-check.py` and `tools/upstream-prototype-check.py` (header of each says how to call it).
+
+## 9. Update 21 Dec 2026: darktable 5.8.0 is out
+
+`release-5.8.0` is tag `f3d0530` (20 Dec), on branch `darktable-5.8.x`. Compared with our pin (`04477d32`, still the pin on
+main) and with the master this assessment used (`f100cb14`):
+
+- **Edits stay compatible:** no module changed its parameter version, no module was added or removed, blend parameters
+  are still version 15. No new preference keys since `f100cb14`.
+- **New since `f100cb14`, and it matters: our kernel patch no longer applies.** `basic.cl` was reworked again; in
+  `colorin_rgb` the only change around our hunk is `clamp(linear, 0.0f, 1.0f)` → `clip4(linear)`, and the three vector
+  subscripts the Adreno compiler refuses are still there (`basic.cl:1755`, `1761`). `patches/0001` needs that one
+  context line refreshed; `tools/bump-upstream` stops until it is.
+- **New since `f100cb14`, bridge copies:** ashift now decides "portrait" from the pipe's final size
+  (`_is_portrait`, upstream `4a72794`) instead of mapping two points through the preview pipe. `engine/src/perspective.c`
+  still carries the old computation (lines 300-311): replace it, or the guide labels can disagree with desktop.
+- **New since `f100cb14`, behaviour that follows by itself:** flip mirrors points and masks about the nearest whole pixel
+  at reduced scale (`cab8420`, `abe716a`, `dad43d1`), overlay follows flipped pictures (`a710bcf`), presets are not
+  re-applied when history end was set to 0 by the user (`5a25b45`), export scale strings are canonicalised in
+  stored presets (`44b649d`, desktop's export module only), opposed highlight reconstruction sums on the GPU.
+- **Retouch fill colour** (`c5f43d8`): the value is stored in the pipe's colour at retouch's place (camera RGB on raws).
+  Desktop now converts it for display; the app's fill colour swatch should do the same, or a white looks tinted.
+- Prototype and verbatim checks give the same answer as for `f100cb14` (sections 1 and 3.2): no public function changed;
+  satcurvergb, colorharmonizer and toneequal blocks need their small refresh.
+
+The must-fix list of section 8 is unchanged and still open on main (the pin has not moved): items 1, 2, 2b, 2c, 3, 4, 5,
+6, 7, plus the patch refresh and the perspective.c change above.
