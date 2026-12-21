@@ -781,6 +781,33 @@ class FakeEngine(
                 s.setParams(op, priority, mapOf("rule" to JsonPrimitive("DT_COLORHARMONIZER_COMPLEMENTARY"), "anchor_hue" to JsonPrimitive(0.25)), merge = false)
                 buildJsonObject { put("values", buildJsonObject { put("anchor_hue", 0.25) }); put("rule", 3); put("anchor_hue", 0.25); put("changed", true) }
             }
+            // 5.8 parity: the vectorscope link; the stand-in takes RYB degrees as anchor_hue × 360 (the engine uses the
+            // module's own tables: C90)
+            "colorharmonizer" to "to_vectorscope" -> {
+                val p = s.live()[op to priority]!!.params
+                val names = listOf("DT_COLORHARMONIZER_MONOCHROMATIC", "DT_COLORHARMONIZER_ANALOGOUS", "DT_COLORHARMONIZER_ANALOGOUS_COMPLEMENTARY",
+                    "DT_COLORHARMONIZER_COMPLEMENTARY", "DT_COLORHARMONIZER_SPLIT_COMPLEMENTARY", "DT_COLORHARMONIZER_DYAD",
+                    "DT_COLORHARMONIZER_TRIAD", "DT_COLORHARMONIZER_TETRAD", "DT_COLORHARMONIZER_SQUARE")
+                val rule = names.indexOf((p["rule"] as? JsonPrimitive)?.content)
+                val anchor = (p["anchor_hue"] as? JsonPrimitive)?.doubleOrNull ?: 0.0
+                buildJsonObject {
+                    put("harmony", if (rule < 0) 0 else rule + 1)
+                    put("rotation", if (rule < 0) 0 else Math.round(anchor * 360.0).toInt() % 360)
+                    put("custom_angles", JsonArray(emptyList()))
+                }
+            }
+            "colorharmonizer" to "from_vectorscope" -> {
+                requireWritable()
+                val type = (args["harmony"] as? JsonPrimitive)?.intOrNull ?: fail(EngineError.ARG, "from_vectorscope needs harmony and rotation")
+                val rot = (args["rotation"] as? JsonPrimitive)?.intOrNull ?: fail(EngineError.ARG, "from_vectorscope needs harmony and rotation")
+                if (type !in 1..9) fail(EngineError.RANGE, "harmony $type: the vectorscope shows no harmony rule (1..9)")
+                if (rot !in 0..359) fail(EngineError.RANGE, "rotation $rot outside 0..359")
+                val names = listOf("DT_COLORHARMONIZER_MONOCHROMATIC", "DT_COLORHARMONIZER_ANALOGOUS", "DT_COLORHARMONIZER_ANALOGOUS_COMPLEMENTARY",
+                    "DT_COLORHARMONIZER_COMPLEMENTARY", "DT_COLORHARMONIZER_SPLIT_COMPLEMENTARY", "DT_COLORHARMONIZER_DYAD",
+                    "DT_COLORHARMONIZER_TRIAD", "DT_COLORHARMONIZER_TETRAD", "DT_COLORHARMONIZER_SQUARE")
+                s.setParams(op, priority, mapOf("rule" to JsonPrimitive(names[type - 1]), "anchor_hue" to JsonPrimitive(rot / 360.0)), merge = false)
+                buildJsonObject { put("values", buildJsonObject { put("anchor_hue", rot / 360.0) }); put("rule", type - 1); put("changed", true) }
+            }
             // brief P9c: the graph actions, from the stand-in's picture (FakeGraphHistograms); a module that is off
             // has no histogram (the engine runs it on the module's input), "auto" on it only switches it on
             "toneequal" to "mask_histogram", "satcurvergb" to "histogram", "colorzones" to "histogram" -> {
