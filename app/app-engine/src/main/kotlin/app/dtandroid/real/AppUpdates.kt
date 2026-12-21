@@ -359,7 +359,8 @@ object AppUpdates {
                 file.inputStream().use { it.copyTo(out) }
                 session.fsync(out)
             }
-            prefs(ctx).edit().putBoolean("updating", true).apply()
+            // written at once (commit, not apply): Android ends this process as soon as the update is installed
+            prefs(ctx).edit().putBoolean("updating", true).commit()
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
             val status = PendingIntent.getBroadcast(ctx, id, Intent(ctx, UpdateReceiver::class.java).setAction(ACTION_STATUS), flags)
             session.commit(status.intentSender)
@@ -379,12 +380,14 @@ object AppUpdates {
     /**
      * Android installed the update and ended the app (the old process). Owner, 20 Dec 2026: the app reopens by itself
      * when Android allows it a window from the background ("show over other apps"); else a notification opens it. Only
-     * after an update this app started (not after one installed by hand).
+     * after an update this app started (not after one installed by hand). Owner, 21 Dec 2026: it did not reopen: the
+     * installer's "success" (delivered to the new process, sometimes before "package replaced") cleared the mark this
+     * needs. Now either answer reopens the app, whichever comes first.
      */
     internal fun replaced(ctx: Context) {
         val p = prefs(ctx)
         if (!p.getBoolean("updating", false)) return
-        p.edit().putBoolean("updating", false).remove("dismissed").apply()
+        p.edit().putBoolean("updating", false).remove("dismissed").commit()
         apkFile(ctx).delete()
         val open = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (overlay(ctx) && runCatching { ctx.startActivity(open) }.isSuccess) return
@@ -405,7 +408,8 @@ class UpdateReceiver : BroadcastReceiver() {
                 if (confirm == null) { AppUpdates.ended(ctx, "status $status"); return }
                 AppUpdates.confirm(ctx, confirm)
             }
-            PackageInstaller.STATUS_SUCCESS -> AppUpdates.ended(ctx, null)
+            // the update is installed (this is the new app): reopen it, as "package replaced" does
+            PackageInstaller.STATUS_SUCCESS -> AppUpdates.replaced(ctx)
             PackageInstaller.STATUS_FAILURE_ABORTED -> AppUpdates.ended(ctx, null)
             else -> AppUpdates.ended(ctx, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $status")
         }
