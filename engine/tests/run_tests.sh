@@ -646,6 +646,7 @@ PYEOF
   if want C91; then drv C91 cmclusters "colour mapping: acquire source and target (clusters, 3x3 grids, weights), clusters writes nothing, number of clusters clears both, remembered source taken with a target, refusals"; fi
   # brief X9: geotagging's date/time (apply offset / apply date/time) through dtb_metadata_set
   if want C84; then drv C84 x9datetime "X9 capture date/time: RAW's own read, written to the sidecar, read back by metadata_get, a session and a new import; milliseconds; with geo; refusals change nothing; RAW unchanged"; fi
+  if want C92; then drv C92 dt58composite "DT58 composite: another photo as overlay through set_image, image read back, brighter render, self refused, opacity 0, corner placement, XMP round trip, clear and undo"; fi
   # darktable 5.8: external raster masks' import into the .dtdata sidecar and vectorize
   if want C93; then drv C93 x58raster "5.8 raster file: info none, bad file refused, PFM imported into the .dtdata sidecar (one history item), info present, vectorize adds paths (one history item), undo"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi

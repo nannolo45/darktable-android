@@ -370,6 +370,11 @@ int dtb_module_reset(const char *op, int priority);
  *                   radius?, strength?} [M]; move {index, handle, to} [M];
  *                   warp_type, node_type {index, type?} [M]; segment {index}
  *                   [M]; add_node {index, at} [M]; delete {index, path?} [M]
+ *   overlay (composite; brief DT58-composite): set_image {path, xmp?} [M] -> {imgid, changed}
+ *                   (desktop's drop of a filmstrip photo: imported with its edit, xmp else <path>.xmp;
+ *                   the open photo itself and a photo that composites this one refused, DTB_E_ARG);
+ *                   clear [M] -> {imgid, changed}; image -> {imgid, filename, found}. The files a photo's
+ *                   composite instances name are imported into the library by dtb_open.
  *   colormapping (5.8 parity, dt58_colormapping.c): acquire {which: "source"|"target"} [M] (desktop's two
  *                   acquire buttons: L histogram and n colour clusters of the module's input in the preview
  *                   pipe; a source is remembered across images and sessions as desktop's flowback) -> clusters;

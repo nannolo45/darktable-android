@@ -189,6 +189,8 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
         is Overlay.LensPicker, is Overlay.LensValue -> Unit
         // brief P6e: the colour dialog and watermark's lists are FramingWatermarkOverlays' (FramingWatermarkPanel.kt)
         is Overlay.ColorDialog, is Overlay.WatermarkFiles, is Overlay.WatermarkFonts -> Unit
+        // brief DT58-composite: the overlay photo chooser is CompositeOverlays' (CompositePanel.kt)
+        is Overlay.CompositeImages -> Unit
         is Overlay.ListEntries -> {
             val m = s.modules.firstOrNull { it.op == o.key.op && it.priority == o.key.priority } ?: return
             val ms = controller.schema.modules[m.op] ?: return

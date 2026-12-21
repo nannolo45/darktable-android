@@ -109,6 +109,8 @@ sealed interface Overlay {
     data class WatermarkFiles(val key: InstanceKey) : Overlay
     /** brief P6e: watermark's font list */
     data class WatermarkFonts(val key: InstanceKey) : Overlay
+    /** brief DT58-composite: composite's overlay photo chooser (the filmstrip's photos) */
+    data class CompositeImages(val key: InstanceKey) : Overlay
     /** brief X6: the view sheet (scopes, indicators, guides, focus peaking, colour assessment, zoom) */
     data object ViewAids : Overlay
     /** brief X6: the global colour picker (live sample, mode, statistic, saved samples) */
