@@ -103,6 +103,10 @@ cp -a "$STAGE$ENGINE_PREFIX/bin/darktable-cli" "$E/bin/"
 cp "$BRIDGE_BUILD/libdtbridge.so" "$E/lib/"
 [ "${DTA_AI:-1}" = 1 ] && cp "$BRIDGE_BUILD/dtb_ai_bench" "$E/bin/"   # brief P10a
 cp -a "$STAGE$ENGINE_PREFIX/lib/darktable" "$E/lib/"
+# 21 Dec 2026: our libheif decodes only (no HEVC encoder, x265, is built), and darktable 5.8's HEIF export plugin then
+# declines to load (imageio/format/heif.c init): left in the tree it counts as a plugin that failed to load and the app
+# refused to start ("darktable did not load these plugins: format/heif"). HEIF reading (common/imageio_heif.c) stays.
+rm -f "$E/lib/darktable/plugins/imageio/format/libheif.so"
 cp -a "$STAGE$ENGINE_PREFIX/share/darktable" "$E/share/"
 # brief P4b: the OpenCL kernels (share/darktable/kernels) stay: darktable builds them on the device
 # runtime libraries from the sysroot (shared objects only)

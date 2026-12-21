@@ -509,7 +509,10 @@ class MainActivity : ComponentActivity() {
                 TourLayer(vm, screen, ready != null) {
                 when {
                     screen == Screen.CRASH_LOG -> CrashLogPage(onCopy = { copyText(it) }, onBack = { if (ready == null) vm.show(Screen.GRID) else vm.show(Screen.SETTINGS) })
-                    ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) })
+                    ready == null -> StartScreen(status, onRetry = { AppEngine.retry(this@MainActivity) }, onCrashLog = { vm.show(Screen.CRASH_LOG) },
+                        // owner, 21 Dec 2026: "check now" and "download and install" when the engine did not start
+                        update = AppUpdates.ui(this@MainActivity, updates),
+                        onCheckUpdate = { AppUpdates.check(this@MainActivity) }, onInstallUpdate = { AppUpdates.install(this@MainActivity) })
                     // brief P8a-2: the lighttable (direction B)
                     screen == Screen.GRID -> LighttablePage(vm, onAddFolder = { addFolder() }, onCopyIn = { openPhotos.launch(arrayOf("*/*")) }, onUpdateFolderPath = { updateFolderPath(it) },
                         onImportStyles = { importStyles.launch(arrayOf("*/*")) }, onOpenInLpl = { address -> openInLpl(address) },

@@ -85,7 +85,8 @@ internal fun Paragraph(text: String, muted: Boolean = false, centred: Boolean = 
 
 /** First start: unpacking darktable's data (once), then starting the engine. */
 @Composable
-fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: () -> Unit = {}) = Page {
+fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: () -> Unit = {},
+                update: app.dtandroid.darkroom.ui.UpdateUi? = null, onCheckUpdate: () -> Unit = {}, onInstallUpdate: () -> Unit = {}) = Page {
     // owner, 21 Dec 2026: the start's words in the middle of the screen (a scrolling column cannot centre itself: the box
     // centres it while it is shorter than the screen, and it still scrolls when it is not)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -110,6 +111,17 @@ fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: 
                     DtTextButton(AppText.t("crash log"), onCrashLog, Modifier.padding(start = DtTheme.space.s2))
                 }
                 Paragraph(AppText.t("if it fails again, please send a screenshot of this page"), muted = true, centred = true)
+                // owner, 21 Dec 2026: a build whose engine does not start can still be replaced by a newer one from here
+                if (update != null) {
+                    PanelHeading(androidx.compose.ui.res.stringResource(app.dtandroid.darkroom.R.string.update_group))
+                    Paragraph(update.build, muted = true, centred = true)
+                    update.status?.let { Paragraph(it, centred = true) }
+                    Row(Modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
+                        DtTextButton(androidx.compose.ui.res.stringResource(app.dtandroid.darkroom.R.string.update_check), onCheckUpdate, enabled = !update.busy)
+                        if (update.canInstall) DtTextButton(androidx.compose.ui.res.stringResource(app.dtandroid.darkroom.R.string.update_install),
+                            onInstallUpdate, Modifier.padding(start = DtTheme.space.s2), enabled = !update.busy)
+                    }
+                }
             }
             is AppEngine.Status.Ready -> Paragraph("ready", centred = true)
         }
