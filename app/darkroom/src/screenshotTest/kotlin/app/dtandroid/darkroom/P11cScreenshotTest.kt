@@ -98,22 +98,33 @@ class P11cScreenshotTest : P8a2LighttableBase() {
 
     @Test fun gesturesGroupedByPlace() {
         page(SettingsCategory.TOUCH, "phone-p11c-04-settings-gestures")
-        // owner, 21 Dec 2026: one list, no tabs: lighttable open, darkroom and closing & reset folded, each opens on its own
-        compose.onNodeWithText("top bar").performScrollTo().assertExists()
-        compose.onNodeWithText("over the photos").performScrollTo().assertExists()
-        compose.onNodeWithText("on the photo").assertDoesNotExist()
+        // owner, 21 Dec 2026: one list, no tabs: each section named by its view and place, every one folds
+        compose.onNodeWithText("lighttable · top bar").performScrollTo().assertExists()
+        compose.onNodeWithText("lighttable · over the photos").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("gestures tab darkroom").assertDoesNotExist()
         compose.onNodeWithContentDescription("gesture preview", substring = true).assertExists()
-        compose.onNodeWithContentDescription("gestures lighttable open").performClick()
-        compose.onNodeWithText("over the photos").assertDoesNotExist()
-        compose.onNodeWithContentDescription("gestures darkroom closed").performClick()
-        compose.onNodeWithText("on the photo").performScrollTo().assertExists()
+        compose.onNodeWithText("darkroom · on the photo").performScrollTo().assertExists()
         capture("phone-p11d-01-settings-gestures-darkroom")
-        compose.onNodeWithContentDescription("gestures closing closed").performScrollTo().performClick()
+        // a tap on a section's title folds it
+        compose.onNodeWithContentDescription("lighttable · top bar, open").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("lighttable · top bar, closed").assertExists()
         compose.onNodeWithText("closing panels").performScrollTo().assertExists()
         compose.onNodeWithText("reset gestures to defaults").performScrollTo().assertExists()
         capture("phone-p11d-02-settings-gestures-closing")
         compose.assertNoCutOff(outDir, "phone-p11d-02-settings-gestures-closing")
+    }
+
+    /** owner, 21 Dec 2026: in the app a page opens with its first section open and the others folded; a tap opens one */
+    @Test fun sectionsFoldInTheApp() {
+        val nav = SettingsNav(SettingsCategory.LIBRARY, collapseSections = true)
+        compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(ui, SettingsActions(onAddFolder = {}, onRescan = {}, onRemoveFolder = {}), nav = nav) } }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("security, closed").performScrollTo().assertExists()
+        compose.onNodeWithText("create XMP files").assertDoesNotExist()
+        capture("phone-fold-01-settings-library-folded")
+        compose.onNodeWithContentDescription("XMP sidecar files, closed").performScrollTo().performClick()
+        compose.onNodeWithText("create XMP files").performScrollTo().assertExists()
+        compose.assertNoCutOff(outDir, "phone-fold-01-settings-library-folded")
     }
 
     @Test fun lookPage() = page(SettingsCategory.LOOK, "phone-p11c-06-settings-look")

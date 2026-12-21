@@ -43,11 +43,20 @@ import app.dtandroid.ui.theme.DtTheme
  * Rows are separated by a hairline (the card's rows are spaced by the border's width over the border colour).
  * Owner, 20 Dec 2026: too much text in the settings. Inside the settings (where [LocalSettingsNav] is given) a section's
  * note is tucked behind an "i" by its title ([DtInfoNote] where it has none): a tap on the title or the "i" shows it.
- * Owner, 21 Dec 2026, one rule for every page: a page is a list (never tabs); a long page folds its parts with the app's
- * section header ([DtSectionHeader]), each on its own. Inside a card, rows of one kind stay together (buttons with
+ * Owner, 21 Dec 2026, one rule for every page: a page is a list (never tabs); every titled section folds by a tap on
+ * its title, each on its own. Inside a card, rows of one kind stay together (buttons with
  * buttons, lists with lists, switches with switches); a switch that greys out a row sits right above it. A choice of a
  * look or a gesture shows its picture (the real app drawn small, as the setup does) where words alone would not do.
  */
+
+/**
+ * Owner, 21 Dec 2026: the order of the titled sections on one settings page, so each folds by its place on the page
+ * (titles repeat across a page: "top bar" in the lighttable and in the darkroom).
+ */
+internal class SectionOrder(val page: String) { private var n = 0; fun next(): Int = n++ }
+
+/** owner, 21 Dec 2026: given only on a settings page; there every titled section folds */
+internal val LocalSectionOrder = androidx.compose.runtime.compositionLocalOf<SectionOrder?> { null }
 
 /** A section: [title] (accent, small; null: none), the card of [content] rows, then [footer] (muted, small). */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -61,8 +70,31 @@ fun DtSection(title: String?, footer: String? = null, modifier: Modifier = Modif
     if (marked) androidx.compose.runtime.LaunchedEffect(title) { kotlinx.coroutines.delay(SECTION_JUMP_MS); bring.bringIntoView() }
     val tuck = nav != null && footer != null
     var noteOpen by androidx.compose.runtime.saveable.rememberSaveable(footer) { androidx.compose.runtime.mutableStateOf(false) }
+    // owner, 21 Dec 2026 ("all these sections should be collapsible"): on a settings page every titled section folds
+    // with a tap on its title (chevron at the right, as the app's section headers); the first is open, the others
+    // folded (where the app asks for it), a section a search jumped to opens; the choice holds while the app runs
+    val order = LocalSectionOrder.current
+    val foldable = nav != null && title != null && order != null
+    val place = if (foldable) androidx.compose.runtime.remember(order) { order!!.next() } else -1
+    val key = "${order?.page}#$place"
+    val open = !foldable || marked || (nav!!.sectionOpen[key] ?: (!nav.collapseSections || place == 0))
     Column(modifier.fillMaxWidth().bringIntoViewRequester(bring).padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
-        if (title != null && tuck) Row(
+        if (title != null && foldable) Row(
+            Modifier.fillMaxWidth().heightIn(min = DtTheme.sizes.button)
+                .clickable(role = Role.Button) { nav!!.sectionOpen[key] = !open }
+                .semantics { contentDescription = "$title, ${if (open) "open" else "closed"}" }
+                .padding(start = DtTheme.space.s1),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+        ) {
+            DtText(title, DtTheme.type.small, c.accent, Modifier.weight(1f, fill = false).semantics { heading() }, maxLines = 2)
+            if (tuck && open) Box(Modifier.clickable(role = Role.Button) { noteOpen = !noteOpen }
+                .semantics { contentDescription = "$title, ${if (noteOpen) "hide" else "show"} note" }.padding(DtTheme.space.hair)) {
+                DtIconImage(DtIcon.Info, null, if (noteOpen) c.accent else c.textMuted, DtTheme.sizes.icon)
+            }
+            Box(Modifier.weight(1f))
+            DtIconImage(DtIcon.ChevronDown, null, if (open) c.accent else c.textMuted, DtTheme.sizes.icon, if (open) Modifier else Modifier.rotate(-90f))
+        } else if (title != null && tuck) Row(
             Modifier.fillMaxWidth().clickable(role = Role.Button) { noteOpen = !noteOpen }
                 .semantics { contentDescription = "$title, ${if (noteOpen) "hide" else "show"} note" }
                 .padding(start = DtTheme.space.s1, bottom = DtTheme.space.s1),
@@ -74,6 +106,7 @@ fun DtSection(title: String?, footer: String? = null, modifier: Modifier = Modif
         } else title?.let {
             DtText(it, DtTheme.type.small, c.accent, Modifier.padding(start = DtTheme.space.s1, bottom = DtTheme.space.s1).semantics { heading() }, maxLines = 2)
         }
+        if (!open) return@Column
         Column(
             Modifier.fillMaxWidth()
                 .then(if (marked) Modifier.border(DtTheme.sizes.tabIndicator, c.accent, RoundedCornerShape(DtTheme.sizes.radiusControl)) else Modifier)
