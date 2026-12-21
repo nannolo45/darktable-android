@@ -1697,6 +1697,9 @@ int dtb__module_action(dt_iop_module_t *m, const char *action, JsonObject *args,
   // brief P6h: color calibration's colour checker, negadoctor's pickers
   const int r10 = dtb__module_action_p6h(m, action, args, result);
   if(r10 != 1) return r10;
+  // 5.8 parity: filmic rgb's curve graph
+  const int r14 = dtb__module_action_x10(m, action, args, result);
+  if(r14 != 1) return r14;
   // brief P6i: liquify's nodes
   const int r11 = dtb__module_action_p6i(m, action, args, result);
   if(r11 != 1) return r11;

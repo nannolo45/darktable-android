@@ -634,6 +634,8 @@ PYEOF
   # brief X6: the darkroom's viewing aids (clipping and raw overexposed indicators, focus peaking) for one render
   if want C76; then drv C76 x6display "X6 display option: refusals, clipping indicator, raw overexposed indicator (preview and region), focus peaking; plain renders and the session unchanged after each"; fi
   if want C78; then drv C78 x7raster "X7 raster masks: sources offered, raster element added and read back, render follows the source mask, inverted, refusals, undo, XMP round trip; blend fulcrum shown and reset as desktop"; fi
+  # 5.8 parity: filmic rgb's curve graph
+  if want C89; then drv C89 x10filmic "filmic rgb curve graph: 256 points, non-decreasing in 0..1, nodes on the curve, latitude inside, no history, higher contrast steeper"; fi
   if want C79; then drv C79 x7curve "X7 AgX curve graph: 201 points, non-decreasing in 0..1, pivot on the curve, EV range, no history, higher contrast steeper"; fi
   if want C80; then drv C80 x7icc "X7 user ICC files: added to the profile lists without a restart, bad file refused, listed once in colorin and colorout, chosen as export profile"; fi
   # brief X9: geotagging's date/time (apply offset / apply date/time) through dtb_metadata_set
