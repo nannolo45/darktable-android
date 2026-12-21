@@ -112,6 +112,10 @@ fun ModulePanel(ctx: PanelContext, modifier: Modifier = Modifier) {
             // the schema's row (control 0: button and file list) is left out, the other controls stay generated
             Lut3dFileRow(ctx)
             Controls(ctx.module.controls.filter { it.id != 0 }, ctx)
+        } else if (ctx.module.op == app.dtandroid.darkroom.RASTERFILE_OP) {
+            // darktable 5.8: external raster masks' file row (import into the .dtdata sidecar, vectorize) under the mode
+            Controls(ctx.module.controls, ctx)
+            RasterFileRow(ctx)
         } else if (ctx.controller.icc.handles(ctx.module.op) && ctx.module.editableCount > 0) {
             // brief X7: the user's ICC files under the generated controls
             Controls(ctx.module.controls, ctx)

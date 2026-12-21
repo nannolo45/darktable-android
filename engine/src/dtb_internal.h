@@ -270,6 +270,8 @@ int dtb__module_view_find(const char *op, const char *view);
 int dtb__module_view_begin(dtb_pipe_t *p, dt_iop_module_t *m, int view, dtb_mask_display_t *md);
 void dtb__module_view_end(dtb_mask_display_t *md);
 int dtb__module_action_p12d(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
+/* x58_rasterfile.c: rasterfile import / vectorize / info; 1 when m is another module */
+int dtb__module_action_x58(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
 /* times.c: TRUE when it ran (or stood in for) the module's process_plain */
 gboolean dtb__module_view_process(dt_iop_module_t *self, dt_dev_pixelpipe_iop_t *piece, dtb__plain_f f,
                                   const void *const i, void *const o, const dt_iop_roi_t *const roi_in,
