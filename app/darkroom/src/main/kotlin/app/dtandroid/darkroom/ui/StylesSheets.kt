@@ -50,6 +50,7 @@ import app.dtandroid.darkroom.Overlay
 import app.dtandroid.darkroom.SpPage
 import app.dtandroid.darkroom.StylesPresetsState
 import app.dtandroid.darkroom.TreeRow
+import app.dtandroid.darkroom.AppText
 import app.dtandroid.engine.api.Preset
 import app.dtandroid.engine.api.Style
 import app.dtandroid.engine.api.StyleMode
@@ -226,6 +227,21 @@ fun BoxScope.StylesOverlays(controller: DarkroomController, s: DarkroomState, ta
 
 // ----------------------------------------------------------------------- presets
 
+/** "built-in presets: first | last | hidden": desktop's two preferences on the presets list, as one choice. */
+@Composable
+private fun BuiltinPresetsOrder(controller: DarkroomController) {
+    val dp = controller.desktopPrefs
+    val now = when { dp.hideBuiltinPresets -> 2; dp.builtinPresetsFirst -> 0; else -> 1 }
+    Row(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page), verticalAlignment = Alignment.CenterVertically) {
+        DtText(stringResource(R.string.x8_builtin_presets), DtTheme.type.small, DtTheme.colors.textMuted, Modifier.weight(1f), maxLines = 1)
+        for ((i, word) in listOf(AppText.t("first"), AppText.t("last"), AppText.t("hidden")).withIndex()) {
+            DtTab(word, now == i, {
+                controller.updateDesktopPrefs { it.copy(hideBuiltinPresets = i == 2, builtinPresetsFirst = if (i == 2) it.builtinPresetsFirst else i == 0) }
+            }, style = DtTheme.type.small)
+        }
+    }
+}
+
 /**
  * Desktop's presets menu of a module (gui/presets.c `dt_gui_presets_popup_menu_show_internal`): built-in presets,
  * then the user's; `|` makes folders; presets whose filter does not match the image are left out (desktop's query);
@@ -239,8 +255,10 @@ fun PresetsList(controller: DarkroomController, s: DarkroomState, sp: StylesPres
     val byName = list.associateBy { it.name }
     val active = list.firstOrNull { it.active == true }
     if (s.readOnly) Note(stringResource(R.string.sty_read_only_presets))
-    // brief X8: desktop's "sort built-in presets first" and "hide built-in presets for processing modules"
+    // brief X8: desktop's "sort built-in presets first" and "hide built-in presets for processing modules"; owner, 20 Dec
+    // 2026: chosen here, in the menu they change (first, last or hidden), not in settings
     val dp = controller.desktopPrefs
+    if (list.any { it.builtin }) BuiltinPresetsOrder(controller)
     for (builtin in if (dp.builtinPresetsFirst) listOf(true, false) else listOf(false, true)) {
         if (builtin && dp.hideBuiltinPresets) continue
         val names = list.filter { it.builtin == builtin }.map { it.name }

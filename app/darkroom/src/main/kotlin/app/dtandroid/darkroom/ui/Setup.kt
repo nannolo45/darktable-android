@@ -879,7 +879,7 @@ private fun Text(text: String) = DtText(text, DtTheme.type.label, DtTheme.colors
 
 /** One choice of several without a picture, as a settings row: its name, a line on it, and the check on the chosen one. */
 @Composable
-private fun Option(label: String, sub: String?, chosen: Boolean, description: String, onClick: () -> Unit) {
+internal fun Option(label: String, sub: String?, chosen: Boolean, description: String, onClick: () -> Unit) {
     val c = DtTheme.colors
     DtSettingRow(label, onClick = onClick, modifier = Modifier.semantics { selected = chosen }, sub = sub, description = description, trailing = {
         if (chosen) DtIconImage(DtIcon.Check, null, c.accent, DtTheme.sizes.icon) else Box(Modifier.size(DtTheme.sizes.icon))

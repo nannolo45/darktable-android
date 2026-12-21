@@ -20,15 +20,18 @@ import kotlin.math.pow
  * item that desktop darktable reads. The plan, with the formulas: https://claude.ai/artifact/FPKt6JN23bTTWr9mf3AYHS
  */
 enum class SimpleGroup(val key: String, val label: String, val short: String, val icon: String, val modules: String) {
+    /**
+     * Owner, 20 Dec 2026 (was the film group): the tone mapper, first as it is essential: which of sigmoid, AgX, filmic
+     * rgb or spektrafilm makes the picture's tone, and that one's own controls.
+     */
+    TONE_MAPPER("tone", "tone mapper", "tone", "groupToneMapper", "sigmoid · AgX · filmic rgb · spektrafilm"),
     WHITE_BALANCE("wb", "white balance", "WB", "groupWhiteBalance", "white balance · color calibration"),
-    LIGHT("light", "light", "light", "groupTone", "exposure · sigmoid, AgX, filmic rgb or spektrafilm · tone equalizer"),
+    LIGHT("light", "light", "light", "groupTone", "exposure · the tone mapper's contrast · tone equalizer"),
     PRESENCE("presence", "presence", "presence", "groupPresence", "local contrast · haze removal · color balance rgb"),
     MIXER("mixer", "color mixer", "mixer", "groupColor", "color equalizer"),
     GRADING("grading", "color grading", "grading", "groupGrading", "color balance rgb"),
     DETAIL("detail", "detail", "detail", "groupDetail", "sharpen · denoise (profiled)"),
     EFFECTS("effects", "effects", "effects", "groupEffect", "vignetting · grain"),
-    /** owner, 13 Dec 2026: spektrafilm's controls; 20 Dec 2026: always shown, with spektrafilm's switch on top */
-    FILM("film", "film", "film", "groupFilm", "spektrafilm"),
 }
 
 /**
@@ -123,6 +126,8 @@ class SimpleSlider(
     val reset: ((SimpleInput) -> List<SimpleWrite>)? = null,
     /** the neutral value inside a mask, when it differs (exposure: 0 EV on top of the whole photo's) */
     val scopeNeutral: Double? = null,
+    /** whether the slider is shown for [SimpleInput] (the tone mapper's sliders: only those of the one that is on) */
+    val shownIf: (SimpleInput) -> Boolean = { true },
 ) {
     /** The value a double tap goes back to, for [inp]'s scope. */
     fun neutralIn(inp: SimpleInput): Double = if (inp.scope != null) scopeNeutral ?: neutral else neutral
@@ -586,7 +591,7 @@ object SimpleSliders {
      * default 1): 0 switches the effect off, 50 is the default strength, 100 twice it.
      */
     private fun filmAmount(key: String, label: String, onPath: String, amountPath: String): (Int) -> SimpleSlider =
-        custom(key, SimpleGroup.FILM, label, 0.0, 100.0, 50.0,
+        custom(key, SimpleGroup.TONE_MAPPER, label, 0.0, 100.0, 50.0,
             read = read@{ inp ->
                 val m = inp.first(SPEKTRAFILM.op) ?: return@read locked(NOTE_MISSING)
                 if (inp.masked(m)) return@read locked(NOTE_MASKED)
@@ -604,8 +609,93 @@ object SimpleSliders {
 
     private val filmGrain = filmAmount("film_grain", "film grain", "grain_on", "grain_amount")
 
-    /** Whether the film group is shown: spektrafilm is on. */
-    fun filmShown(inp: SimpleInput): Boolean = spektrafilmOn(inp) != null
+    // ------------------------------------------------------------------ the tone mapper (owner, 20 Dec 2026)
+
+    /** The tone mappers simplified mode chooses between, in the order it offers them (darktable's module names). */
+    val TONE_MAPPERS = listOf("sigmoid", "agx", "filmicrgb", "spektrafilm")
+
+    /** The tone mappers that are on (the first instance of each). */
+    fun toneMappersOn(inp: SimpleInput): List<String> = TONE_MAPPERS.filter { inp.first(it)?.enabled == true }
+
+    /**
+     * The tone mapper that makes the picture's tone: spektrafilm when it is on (it comes last and makes its own print),
+     * else the one of the others that is on; null when none is on or two are.
+     */
+    fun toneMapper(inp: SimpleInput): String? = mapperOn(inp)?.first?.op
+
+    /** What choosing [op] (null: none) writes: that one on, the other tone mappers off. One history step. */
+    fun chooseToneMapper(inp: SimpleInput, op: String?): List<SimpleWrite> = TONE_MAPPERS.mapNotNull { t ->
+        val m = inp.first(t) ?: return@mapNotNull null
+        if (m.enabled == (t == op)) null else SimpleWrite.Enable(t, m.priority, t == op)
+    }
+
+    private fun onlyWith(vararg ops: String): (SimpleInput) -> Boolean = { inp -> toneMapper(inp) in ops }
+
+    /** A slider of the tone mapper group shown only while one of [ops] is the tone mapper. */
+    private fun withMapper(b: (Int) -> SimpleSlider, vararg ops: String): (Int) -> SimpleSlider = { id ->
+        val sl = b(id)
+        SimpleSlider(id, sl.key, sl.group, sl.label, sl.softMin, sl.softMax, sl.neutral, sl.digits, sl.unit, sl.read, sl.write, sl.reset,
+            sl.scopeNeutral, shownIf = onlyWith(*ops))
+    }
+
+    /** One tone mapper's field behind a slider shared by several (white and black relative exposure, balance). */
+    private class MapperField(val path: String, val default: Double, val hard: ClosedFloatingPointRange<Double>,
+                              val toSlider: (Double) -> Double, val fromSlider: (Double) -> Double)
+
+    /**
+     * A slider on the field of whichever tone mapper is on ([fields] by module name): the white and black points of AgX
+     * and filmic rgb (EV from middle grey, so they follow the exposure slider), sigmoid's skew and filmic's balance.
+     * A double tap writes the field's darktable default for that tone mapper.
+     */
+    private fun mapperSlider(key: String, label: String, softMin: Double, softMax: Double, neutral: Double, digits: Int, unit: String,
+                             fields: Map<String, MapperField>): (Int) -> SimpleSlider = { id ->
+        SimpleSlider(id, key, SimpleGroup.TONE_MAPPER, label, softMin, softMax, neutral, digits, unit,
+            read = read@{ inp ->
+                val op = toneMapper(inp) ?: return@read locked(NOTE_MISSING)
+                val f = fields[op] ?: return@read locked(NOTE_MISSING)
+                val m = inp.first(op) ?: return@read locked(NOTE_MISSING)
+                if (inp.masked(m)) return@read locked(NOTE_MASKED)
+                rangeChecked(f.toSlider(num(m, f.path) ?: f.default), softMin, softMax)
+            },
+            write = write@{ inp, value ->
+                val op = toneMapper(inp) ?: return@write emptyList()
+                val f = fields[op] ?: return@write emptyList()
+                val m = inp.first(op) ?: return@write emptyList()
+                if (inp.masked(m)) return@write emptyList()
+                listOf(SimpleWrite.Params(op, m.priority, mapOf(f.path to p(f.fromSlider(value).coerceIn(f.hard)))))
+            },
+            reset = reset@{ inp ->
+                val op = toneMapper(inp) ?: return@reset emptyList()
+                val f = fields[op] ?: return@reset emptyList()
+                val m = inp.first(op) ?: return@reset emptyList()
+                if (inp.masked(m)) emptyList() else listOf(SimpleWrite.Params(op, m.priority, mapOf(f.path to p(f.default))))
+            },
+            shownIf = onlyWith(*fields.keys.toTypedArray()))
+    }
+
+    private val same: (Double) -> Double = { it }
+
+    private val toneWhite = mapperSlider("tone_white", "white point", 1.0, 12.0, 6.5, 2, " EV", mapOf(
+        "agx" to MapperField("range_white_relative_ev", 6.5, 0.1..20.0, same, same),
+        "filmicrgb" to MapperField("white_point_source", 4.0, 0.1..16.0, same, same),
+    ))
+
+    private val toneBlack = mapperSlider("tone_black", "black point", -16.0, -2.0, -10.0, 2, " EV", mapOf(
+        "agx" to MapperField("range_black_relative_ev", -10.0, -20.0..-0.1, same, same),
+        "filmicrgb" to MapperField("black_point_source", -8.0, -16.0..-0.1, same, same),
+    ))
+
+    private val toneBalance = mapperSlider("tone_balance", "shadows ↔ highlights", -100.0, 100.0, 0.0, 0, "", mapOf(
+        "sigmoid" to MapperField("contrast_skewness", 0.0, -1.0..1.0, { it * 100.0 }, { it / 100.0 }),
+        "filmicrgb" to MapperField("balance", 0.0, -50.0..50.0, { it * 2.0 }, { it / 2.0 }),
+    ))
+
+    /** The light group's contrast, also in the tone mapper group (it is the tone mapper's contrast while one is on). */
+    private val toneContrast: (Int) -> SimpleSlider = { id ->
+        val c = contrast(id)
+        SimpleSlider(id, "tone_contrast", SimpleGroup.TONE_MAPPER, c.label, c.softMin, c.softMax, c.neutral, c.digits, c.unit, c.read, c.write,
+            c.reset, shownIf = { inp -> toneMapper(inp) != null })
+    }
 
     /**
      * Owner, 13 Dec 2026: while spektrafilm is on, the effects group's grain is spektrafilm's film grain (two grains
@@ -617,12 +707,15 @@ object SimpleSliders {
         SimpleSlider(id, b.key, b.group, b.label, b.softMin, b.softMax, b.neutral, b.digits, b.unit,
             read = { inp -> if (spektrafilmOn(inp) == null) b.read(inp) else f?.read(inp) ?: locked(NOTE_FILM_GRAIN) },
             write = { inp, v -> if (spektrafilmOn(inp) == null) b.write(inp, v) else f?.write(inp, v) ?: emptyList() },
-            reset = b.reset, scopeNeutral = b.scopeNeutral)
+            reset = b.reset, scopeNeutral = b.scopeNeutral, shownIf = b.shownIf)
     }
 
     // ------------------------------------------------------------------ the sliders, group by group
 
     private val builders: List<(Int) -> SimpleSlider> = listOf(
+        // the tone mapper (owner, 20 Dec 2026): first; the choice and spektrafilm's film stock are above the sliders
+        // (SimplePanel); each slider shows only with the tone mappers it works on
+        toneContrast, toneWhite, toneBlack, toneBalance,
         temperature,
         tint,
         // neutral = darktable's default for a raw in the scene-referred workflow (exposure.c reload_defaults: +0.7 EV),
@@ -678,12 +771,12 @@ object SimpleSliders {
             { it }, { it }, amount = true), filmGrain),
         onFilm(field("grain_size", SimpleGroup.EFFECTS, "grain size", "grain", "scale", 0.0, 100.0, grainSize(1600.0 / GRAIN_SCALE_FACTOR),
             GRAIN_MIN..GRAIN_MAX, { grainSize(it) }, { grainScale(it) }), null),
-        // film (owner, 13 Dec 2026): spektrafilm's print exposure, halation and grain; the film stock is a list
-        // above them (SimplePanel), spektrafilm's own computed list
-        field("film_print_exposure", SimpleGroup.FILM, "print exposure", "spektrafilm", "print_exposure_ev", -3.0, 3.0, 0.0, -3.0..3.0,
-            { it }, { it }, digits = 2, unit = " EV"),
-        filmAmount("film_halation", "halation", "halation_on", "halation_amount"),
-        filmGrain,
+        // spektrafilm (owner, 13 Dec 2026): print exposure, halation and grain while it is the tone mapper; the film
+        // stock is a list above them (SimplePanel), spektrafilm's own computed list
+        withMapper(field("film_print_exposure", SimpleGroup.TONE_MAPPER, "print exposure", "spektrafilm", "print_exposure_ev", -3.0, 3.0, 0.0, -3.0..3.0,
+            { it }, { it }, digits = 2, unit = " EV"), "spektrafilm"),
+        withMapper(filmAmount("film_halation", "halation", "halation_on", "halation_amount"), "spektrafilm"),
+        withMapper(filmGrain, "spektrafilm"),
     )
 
     val all: List<SimpleSlider> = builders.mapIndexed { i, b -> inMask(b(i)) }
@@ -693,7 +786,7 @@ object SimpleSliders {
         sl.digits, sl.unit, read = { inp ->
             val v = sl.read(inp)
             if (inp.scope != null && v.state == SimpleState.LOCKED && v.note == NOTE_MISSING) v.copy(note = NOTE_NOT_IN_MASK) else v
-        }, write = sl.write, reset = sl.reset, scopeNeutral = sl.scopeNeutral)
+        }, write = sl.write, reset = sl.reset, scopeNeutral = sl.scopeNeutral, shownIf = sl.shownIf)
 
     fun of(group: SimpleGroup): List<SimpleSlider> = all.filter { it.group == group }
 

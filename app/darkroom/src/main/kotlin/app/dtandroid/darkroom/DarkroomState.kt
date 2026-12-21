@@ -85,7 +85,6 @@ sealed interface Overlay {
     /** owner, 14 Dec 2026: a simplified slider's typed value (long press), by its id */
     data class SimpleNumberEntry(val sliderId: Int) : Overlay
     /** owner, 20 Dec 2026: what modules and sliders are and how they work together (the (i) beside the switch) */
-    data object EditModeInfo : Overlay
     /** the layouts menu next to the group tabs: choose a layout, "manage module layouts…" */
     data object Layouts : Overlay
     /** the app's own photo menu ("more" in the top bar): export, save XMP, timings (brief P2b) */

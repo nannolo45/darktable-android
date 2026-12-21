@@ -315,6 +315,8 @@ private fun GroupBody(g: SettingsGroup, ui: SettingsUi, actions: SettingsActions
             }
             SettingsGroup.LPL -> LplGroup(ui, actions)
             SettingsGroup.PROCESSING -> {
+                // owner, 20 Dec 2026: modules or sliders first, where it is seen
+                if (ui.l1 != null) EditModeSection(ui.l1, actions.onL1)
                 WorkflowSection(ui, actions, choose)
                 ProcessingSettings(ui.processing, actions.onGpu, actions.onMemory, actions.onCopyGpu, actions.onGpuForce)
                 DesktopOpenclSection(ui, actions, choose) // brief X8b
@@ -374,15 +376,8 @@ private fun InterfaceGroup(ui: SettingsUi, a: SettingsActions, choose: (Settings
     }
     SelectionBarSections(ui, a)
     DtSection(stringResource(R.string.settings_module_layout), stringResource(R.string.settings_layouts_note)) {
-        // owner, 13 Dec 2026: darktable's modules or the simplified sliders; the layout name ▾ in the darkroom then lists
-        // only the layouts of that kind
-        if (ui.l1 != null) {
-            val modes = listOf(stringResource(R.string.setup_edit_modules), stringResource(R.string.setup_edit_simplified))
-            val chosen = if (ui.l1.simplified) 1 else 0
-            ChoiceRow(stringResource(R.string.setup_how_edit), modes[chosen], modes, chosen, choose) { i ->
-                a.onL1 { it.copy(simplified = i == 1) }
-            }
-        }
+        // owner, 13 Dec 2026: the layout name ▾ in the darkroom lists only the layouts of the way you edit, chosen in
+        // settings › darkroom & processing (owner, 20 Dec 2026: moved there from here)
         DtSettingRow(stringResource(R.string.settings_manage_layouts), onClick = a.onLayouts)
         // owner, 10 Dec 2026: the darktable and sumi themes' module groups as tabs or a strip (modern and soft: "modules as"
         // in the darkroom bottom bar's settings)
@@ -838,6 +833,7 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     desktopLibraryIndex(::add)
 
     val ed = SettingsCategory.EDITING
+    if (ui.l1 != null) add(s(R.string.setup_how_edit), s(R.string.setup_how_edit), ed, keywords = s(R.string.edit_mode_keywords))
     add(s(R.string.lay_workflow_title), s(R.string.settings_new_edits), ed, keywords = s(R.string.settings_workflow_keywords))
     add(s(R.string.settings_picker_values), s(R.string.settings_picker), ed, keywords = "rgb lab")
     desktopEditingIndex(::add)

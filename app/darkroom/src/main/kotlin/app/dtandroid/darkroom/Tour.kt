@@ -151,7 +151,7 @@ object TourAnchor {
     /** the module layout's name ▾ (or "simplified ▾") */
     const val DR_LAYOUTS = "dr.layouts"
     /** owner, 20 Dec 2026: the modules | sliders switch and its (i) */
-    const val DR_EDIT_MODE = "dr.edit.mode"
+    const val DR_SETTINGS = "dr.settings"
     const val DR_SEARCH = "dr.search"
     /** the first module shown: its header, tile or row */
     const val DR_MODULE = "dr.module"
@@ -273,9 +273,12 @@ private fun photoStop(ctx: TourContext) = stop("dr.photo", TourAnchor.DR_PHOTO, 
     TourText(line(R.string.tour_dr_photo_1), line(R.string.tour_dr_photo_2, next, undo))
 }
 
-/** Owner, 20 Dec 2026: the modules | sliders switch, in either mode: what the two are and that they are one edit. */
-private fun editModeStop() = stop("dr.edit.mode", TourAnchor.DR_EDIT_MODE, R.string.tour_dr_edit_mode_title, cue = tap) {
-    TourText(line(R.string.tour_dr_edit_mode_1), line(R.string.tour_dr_edit_mode_2))
+/**
+ * Owner, 20 Dec 2026: settings from the darkroom, where modules or sliders is chosen (darkroom & processing) with what
+ * the difference is. The phone's panels layout and the tablet have the cog; the modern layout's bar has none.
+ */
+private fun settingsStop() = stop("dr.settings", TourAnchor.DR_SETTINGS, R.string.tour_dr_edit_mode_title, cue = tap) {
+    TourText(line(R.string.tour_dr_edit_mode_1, settings(SettingsCategory.EDITING)), line(R.string.tour_dr_edit_mode_2))
 }
 
 /** Simplified mode's stops (either layout): the slider groups, "simplified ▾", the sliders, reset, and where styles are made (the ⋮ menu or styles tab, as in the full modules). */
@@ -310,7 +313,7 @@ private fun panelsDarkroomStops(ctx: TourContext): List<TourStop> = buildList {
         )
     })
     add(stop("dr.tabs", TourAnchor.DR_TABS, R.string.tour_dr_tabs_title, cue = tap) { TourText(line(R.string.tour_dr_tabs_1), line(R.string.tour_dr_tabs_2)) })
-    add(editModeStop())
+    add(settingsStop())
     if (ctx.simplified) addAll(simplifiedStops())
     else {
         add(stop("dr.groups", TourAnchor.DR_GROUPS, R.string.tour_dr_groups_title, cue = tap) { c ->
@@ -348,7 +351,6 @@ private fun l1DarkroomStops(ctx: TourContext): List<TourStop> = buildList {
         TourText(line(R.string.tour_dr_bar_1, TourArg.Tabs(c.bar.filter { it != L1Tab.MORE })), line(R.string.tour_dr_bar_2, settings(SettingsCategory.LOOK)))
     })
     add(stop("dr.handle", TourAnchor.DR_SPLIT, R.string.tour_dr_handle_title, cue = dragUpDown) { TourText(line(R.string.tour_dr_handle_1), line(R.string.tour_dr_handle_2)) })
-    add(editModeStop())
     if (ctx.simplified) addAll(simplifiedStops())
     else {
         add(stop("dr.sections", when (ctx.modulesView) {
@@ -386,7 +388,7 @@ private fun tabletDarkroomStops(ctx: TourContext): List<TourStop> = buildList {
     add(stop("dr.tablet.left", TourAnchor.DR_TABLET_LEFT, R.string.tour_dr_tablet_left_title, cue = tap) {
         TourText(line(R.string.tour_dr_tablet_left_1), line(R.string.tour_dr_tablet_left_2))
     })
-    add(editModeStop())
+    add(settingsStop())
     if (ctx.simplified) addAll(simplifiedStops())
     else {
         add(stop("dr.groups", TourAnchor.DR_GROUPS, R.string.tour_dr_groups_title, cue = tap) {
