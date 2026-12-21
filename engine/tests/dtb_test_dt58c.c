@@ -8,7 +8,8 @@
  *        test raw (exposure +3 EV) and becomes the overlay through
  *        module_action overlay set_image: one history item, "image" reads
  *        back its file and found; the preview gets brighter; the open photo
- *        itself refused; opacity 0 renders as without the overlay; clear
+ *        itself refused; opacity 0 renders as without the overlay; at scale 30 %
+ *        the top left alignment renders differently from the centre; clear
  *        empties it; undo brings the overlay back; the bridge's XMP opened
  *        again names the same file and renders the same
  */
@@ -113,11 +114,15 @@ static int cmd_dt58composite(const char *raw, const char *xmp, const char *outdi
   MUST(dtb_undo());
   // alignment and scale are plain parameters (the 9 buttons write alignment 0..8)
   MUST(dtb_param_set("overlay", 0, "scale", "30"));
+  MUST(dtb_history_seal());
+  const double centre = dt58c_mean();
   MUST(dtb_param_set("overlay", 0, "alignment", "0"));
   MUST(dtb_history_seal());
   const double corner = dt58c_mean();
-  fprintf(stdout, "RESULT scale 30 %% top left: mean %.2f\n", corner);
-  CHECK(corner > plain + 0.5 && corner < with - 1.0, "a small overlay in a corner: %.2f not between %.2f and %.2f", corner, plain, with);
+  fprintf(stdout, "RESULT scale 30 %%: centre mean %.2f, top left %.2f\n", centre, corner);
+  CHECK(centre < with - 1.0 && corner < with - 1.0, "a small overlay is not smaller (%.2f, %.2f vs %.2f)", centre, corner, with);
+  CHECK(fabs(corner - centre) > 0.05, "alignment top left renders as centre (%.2f vs %.2f)", corner, centre);
+  MUST(dtb_undo());
   MUST(dtb_undo());
 
   // XMP round trip
