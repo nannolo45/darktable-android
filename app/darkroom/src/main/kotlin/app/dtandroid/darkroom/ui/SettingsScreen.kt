@@ -207,13 +207,8 @@ enum class SettingsCategory(val key: String, val icon: DtIcon, val groups: List<
  * Brief P11b: which settings page shows: [page] null is the home page. The app keeps one, so that its system back goes
  * from a page to the home page first ([back]) and "settings…" of the LightPhotoLibrary module opens on its page.
  */
-class SettingsNav(initial: SettingsCategory? = null,
-                  /** owner, 21 Dec 2026: a page's sections after the first start folded (the app: yes; the screenshot tests: all open) */
-                  val collapseSections: Boolean = false) {
+class SettingsNav(initial: SettingsCategory? = null) {
     var page by mutableStateOf(initial)
-
-    /** owner, 21 Dec 2026: the sections opened or folded by hand ("page#place"), kept while the app runs */
-    val sectionOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
 
     /** owner, 21 Dec 2026: what the picture at the top of settings › touch shows (null: the lighttable's first gesture) */
     var gesturePreview by mutableStateOf<GesturePreview?>(null)
@@ -302,11 +297,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                     }
                     else -> {
                         // brief P11c: each group is one or more titled sections, so a page needs no band of its own
-                        // owner, 21 Dec 2026: every titled section of the page folds (SettingsRows.kt)
-                        val order = remember(page) { SectionOrder(page.key) }
-                        androidx.compose.runtime.CompositionLocalProvider(LocalSectionOrder provides order) {
-                            for (g in page.groups.filter { shown(it) }) GroupBody(g, ui, actions, bridge, { list = it }, { typed = it }) { nav.page = SettingsCategory.CONNECT }
-                        }
+                        for (g in page.groups.filter { shown(it) }) GroupBody(g, ui, actions, bridge, { list = it }, { typed = it }) { nav.page = SettingsCategory.CONNECT }
                     }
                 }
             }
@@ -467,7 +458,7 @@ private fun shortText(g: app.dtandroid.darkroom.NavGesture): String = stringReso
 @Composable
 private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
     // owner, 21 Dec 2026: one list like every other settings page (brief P11d's tabs were the only ones in settings);
-    // each section is named by its view and place ("lighttable · top bar") and folds like every other section
+    // each section is named by its view and place ("lighttable · top bar")
     val nav = LocalSettingsNav.current ?: remember { SettingsNav() }
     for (view in app.dtandroid.darkroom.NavView.entries) ViewGestures(view, ui, a, choose, nav)
     ClosingSections(ui, a, choose, nav)
