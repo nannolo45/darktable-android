@@ -27,6 +27,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.long
 import java.io.File
 import java.net.HttpURLConnection
@@ -65,6 +66,8 @@ object AppUpdates {
     }
 
     private const val API = "https://api.github.com/repos/${AppUpdate.REPOSITORY}"
+    /** files of the repository at a commit (no API call, no rate limit) */
+    private const val RAW = "https://raw.githubusercontent.com/${AppUpdate.REPOSITORY}"
     private const val INTERVAL_MS = 6 * 60 * 60 * 1000L
     private const val COMMITS = 30
     /** at most this many of main's newest commits are asked for a release (each is a request) */
@@ -118,7 +121,8 @@ object AppUpdates {
             st.upToDate -> AppText.get(R.string.update_up_to_date)
             else -> null
         }
-        return UpdateUi(auto(ctx), buildLine, status, st.busy, canInstall = st.offer != null, overlay = overlay(ctx))
+        return UpdateUi(auto(ctx), buildLine, status, st.busy, canInstall = st.offer != null, overlay = overlay(ctx),
+            news = st.offer?.let { newsLines(it) } ?: emptyList())
     }
 
     /**
@@ -138,6 +142,10 @@ object AppUpdates {
     }
 
     fun offerText(o: AppUpdate.Offer): String = AppText.get(R.string.update_available, AppUpdate.day(o.date), o.title)
+
+    /** the offer's "what's new" lines, and "and N more" when some are left out */
+    fun newsLines(o: AppUpdate.Offer): List<String> =
+        o.news + (if (o.moreNews > 0) listOf(AppText.get(R.string.update_news_more, o.moreNews)) else emptyList())
 
     fun bannerText(o: AppUpdate.Offer): String = AppText.get(R.string.update_banner, AppUpdate.day(o.date))
 
@@ -197,13 +205,32 @@ object AppUpdates {
         }
         val name = AppUpdate.apkName(plain(ctx))
         var asked = 0
-        return AppUpdate.pick(AppUpdate.build(versionName(ctx)), commits) { c ->
+        val current = AppUpdate.build(versionName(ctx))
+        val offer = AppUpdate.pick(current, commits) { c ->
             if (++asked > TRIES) return@pick null
             val release = try { get("$API/releases/tags/${AppUpdate.tag(c.sha)}") } catch (_: NoSuchElementException) { return@pick null }
             json.parseToJsonElement(release).jsonObject["assets"]?.jsonArray?.map { it.jsonObject }
                 ?.firstOrNull { it["name"]?.jsonPrimitive?.content == name && it["state"]?.jsonPrimitive?.content == "uploaded" }
                 ?.let { AppUpdate.Apk(it["browser_download_url"]!!.jsonPrimitive.content, it["size"]?.jsonPrimitive?.long ?: 0L) }
-        }
+        } ?: return null
+        // owner, 21 Dec 2026: a short "what's new": the changes since this build, in plain words from the offered commit's
+        // docs/whats-new.json (the commit titles when it cannot be read), in the app's language
+        val notes = runCatching { notes(get("$RAW/${commits.first { it.sha.startsWith(offer.sha12) }.sha}/${AppUpdate.NEWS_PATH}")) }
+            .getOrDefault(emptyMap())
+        val italian = AppText.get(R.string.update_lang) == "it"
+        val (news, more) = AppUpdate.news(AppUpdate.since(current, commits, offer.sha12), notes, italian)
+        return offer.copy(news = news, moreNews = more)
+    }
+
+    /** docs/whats-new.json: {"notes": {"133": {"en": "…", "it": "…"}, "145": null}} (null: internal, not listed) */
+    private fun notes(text: String): Map<Int, AppUpdate.Note> {
+        val root = json.parseToJsonElement(text).jsonObject["notes"]?.jsonObject ?: return emptyMap()
+        return root.mapNotNull { (k, v) ->
+            val pr = k.toIntOrNull() ?: return@mapNotNull null
+            val o = v as? JsonObject
+            pr to AppUpdate.Note((o?.get("en") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull,
+                (o?.get("it") as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull)
+        }.toMap()
     }
 
     private fun apkFile(ctx: Context) = File(ctx.cacheDir, "update/dt-android-update.apk")

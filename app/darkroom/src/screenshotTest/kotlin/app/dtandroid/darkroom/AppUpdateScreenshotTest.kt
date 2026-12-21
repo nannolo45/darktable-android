@@ -42,7 +42,8 @@ class AppUpdateScreenshotTest {
     @Test fun updateSectionOffersTheNewBuild() {
         val ui = SettingsUi(appVersion = "dt-android-a0bf132e5ea5", engineVersion = "5.7.0", allFilesAccess = true,
             update = UpdateUi(auto = true, build = "this build: a0bf132e5ea5",
-                status = "new build of 2026-12-20: In-app updates from GitHub (57 MB)", canInstall = true, overlay = false))
+                status = "new build of 2026-12-20: In-app updates from GitHub (57 MB)", canInstall = true, overlay = false,
+                news = listOf("Now on darktable 5.8", "Export to AVIF, JPEG XL and OpenEXR", "and 3 more")))
         compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(ui, actions, nav = SettingsNav(SettingsCategory.ABOUT)) } }
         compose.waitForIdle()
         compose.onNodeWithText("show over other apps").performScrollTo()
@@ -69,11 +70,13 @@ class AppUpdateScreenshotTest {
     @Test fun banner() {
         compose.setContent {
             DtTheme(DtTokens.load()) {
-                Column { UpdateBanner("a new dt-android build is ready (2026-12-20)", { calls += "install" }, { calls += "later" }) }
+                Column { UpdateBanner("a new dt-android build is ready (2026-12-20)", { calls += "install" }, { calls += "later" },
+                    news = listOf("Now on darktable 5.8", "The app reopens after an update")) }
             }
         }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-update-03-banner.png").path)
+        compose.onNodeWithText("• Now on darktable 5.8").assertExists()
         compose.onNodeWithText("install").performClick()
         compose.onNodeWithText("later").performClick()
         assertEquals(listOf("install", "later"), calls)

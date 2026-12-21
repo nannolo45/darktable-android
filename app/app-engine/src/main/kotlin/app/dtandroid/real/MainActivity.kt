@@ -500,6 +500,7 @@ class MainActivity : ComponentActivity() {
                     androidx.compose.ui.Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars))
                 if (updateLine && updateOffer != null) app.dtandroid.darkroom.ui.UpdateBanner(AppUpdates.bannerText(updateOffer),
                     onInstall = { AppUpdates.install(this@MainActivity) }, onLater = { AppUpdates.later(this@MainActivity) },
+                    news = AppUpdates.newsLines(updateOffer),
                     modifier = if (jobsLine) androidx.compose.ui.Modifier
                         else androidx.compose.ui.Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars))
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f).fillMaxWidth()

@@ -97,7 +97,9 @@ data class SettingsUi(
 data class UpdateUi(val auto: Boolean = true, val build: String = "", val status: String? = null, val busy: Boolean = false,
                     val canInstall: Boolean = false,
                     /** owner, 20 Dec 2026: Android's "display over other apps" for dt-android (null: the row is not shown) */
-                    val overlay: Boolean? = null)
+                    val overlay: Boolean? = null,
+                    /** owner, 21 Dec 2026: what the offered build brings, one short line each */
+                    val news: List<String> = emptyList())
 
 /** Owner, 20 Dec 2026: what the app updates section's rows do. */
 class UpdateActions(val onAuto: (Boolean) -> Unit = {}, val onCheck: () -> Unit = {}, val onInstall: () -> Unit = {},
@@ -754,6 +756,8 @@ private fun UpdatesSection(u: UpdateUi, a: UpdateActions) {
         // owner, 20 Dec 2026: "check now" with a clear icon (refresh, in the accent) instead of the plain chevron
         DtSettingRow(stringResource(R.string.update_check), u.status, onClick = a.onCheck, enabled = !u.busy,
             description = "check for updates", icon = DtIcon.Refresh, trailing = {})
+        // owner, 21 Dec 2026: a short "what's new" of the offered build
+        if (u.canInstall && u.news.isNotEmpty()) DtSectionBody { UpdateNews(u.news, Modifier.padding(horizontal = DtTheme.space.s3)) }
         if (u.canInstall) DtSettingRow(stringResource(R.string.update_install), onClick = a.onInstall, enabled = !u.busy,
             description = "install update", icon = DtIcon.SolidArrowDown, trailing = {})
     }
