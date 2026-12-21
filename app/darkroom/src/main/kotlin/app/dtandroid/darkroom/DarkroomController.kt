@@ -3402,7 +3402,7 @@ class DarkroomController(
     suspend fun <T> withExportSessions(block: suspend (ExportSession) -> T): T = withPhotoClosed("exporting the series…") {
         block(object : ExportSession {
             override suspend fun export(item: SeriesItem, path: String, options: app.dtandroid.engine.api.ExportOptions, onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit) =
-                exportSessionLocked(item, { path }, options, onProgress).let { }
+                exportSessionLocked(item, { _, _ -> path }, options, onProgress).let { }
             override suspend fun exportAs(item: SeriesItem, options: app.dtandroid.engine.api.ExportOptions,
                                           path: suspend (app.dtandroid.engine.api.ImageInfo?, DarktableEngine) -> String?,
                                           onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit): Boolean =
