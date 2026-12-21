@@ -458,29 +458,44 @@ class Exports internal constructor(private val c: DarkroomController) {
         return true
     }
 
-    /** P10h: the file's name for [item] (the [sequence]th of the job) as delivered to [ExportSettings.target] */
-    private fun deliveredName(s: ExportSettings, item: SeriesItem, sequence: Int, info: app.dtandroid.engine.api.ImageInfo? = null,
-                              engineValues: Map<String, String> = emptyMap()): String {
+    /**
+     * P10h: the file's names for [item] (the [sequence]th of the job) as delivered to [ExportSettings.target]; one, except
+     * for darktable 5.8's list variables ($(CATEGORY_EACH[n,category]): one file per value, [EngineNames.multi]).
+     */
+    private fun deliveredNames(s: ExportSettings, item: SeriesItem, sequence: Int, info: app.dtandroid.engine.api.ImageInfo? = null,
+                               engine: EngineNames = EngineNames()): List<String> {
         val (mw, mh) = s.maxPixels
-        val n = ExportNames.name(s.namePattern, item, sequence, s.extension, info = info, maxWidth = mw, maxHeight = mh, engine = engineValues)
-        return if (s.target == ExportTarget.DEVICE) n else n.substringAfterLast('/')
+        val names = engine.multi?.takeIf { it.isNotEmpty() }?.map { ExportNames.finish(it, item, s.extension) }?.distinct()
+            ?: listOf(ExportNames.name(s.namePattern, item, sequence, s.extension, info = info, maxWidth = mw, maxHeight = mh, engine = engine.values))
+        return if (s.target == ExportTarget.DEVICE) names else names.map { it.substringAfterLast('/') }.distinct()
     }
+
+    /** 5.8 parity: what darktable expands for the name pattern: single variables, or the whole names of a list pattern */
+    private class EngineNames(val values: Map<String, String> = emptyMap(), val multi: List<String>? = null)
+
+    /** "on conflict" for every name of the photo: the ones to write (the first gets the engine's file), none = skipped */
+    private suspend fun resolveNames(s: ExportSettings, d: ExportDelivery, item: SeriesItem, names: List<String>, t: Tally): List<ConflictDecision.Write> =
+        names.mapNotNull { resolveName(s, d, item, it, t) }
 
     /**
      * 5.8 parity: the variables of the name pattern as darktable expands them for the open photo
      * (dtb_variables_expand): [ExportNames.name] takes the ones it does not compute itself from them ($(TITLE), $(TAGS),
      * the GPS ones…). An engine that cannot expand gives none (they become nothing, as before).
      */
-    private suspend fun engineValues(e: app.dtandroid.engine.api.DarktableEngine, s: ExportSettings, sequence: Int): Map<String, String> {
+    private suspend fun engineValues(e: app.dtandroid.engine.api.DarktableEngine, s: ExportSettings, sequence: Int): EngineNames {
         val (mw, mh) = s.maxPixels
+        if (ExportNames.isList(s.namePattern)) {
+            val all = try { e.fileNamesExpand(s.namePattern, sequence, mw, mh, s.metadataFlags, s.extension) } catch (x: EngineException) { null }
+            if (!all.isNullOrEmpty()) return EngineNames(multi = all)
+        }
         val out = HashMap<String, String>()
         for (v in ExportNames.variablesOf(s.namePattern)) {
             if (v in out) continue
-            val r = try { e.variablesExpand("\$($v)", sequence, mw, mh, s.metadataFlags) }
-                    catch (x: EngineException) { return out }
+            val r = try { e.variablesExpand("\$($v)", sequence, mw, mh, s.metadataFlags, s.extension) }
+                    catch (x: EngineException) { return EngineNames(out) }
             out[v] = r
         }
-        return out
+        return EngineNames(out)
     }
 
     /**
@@ -562,9 +577,9 @@ class Exports internal constructor(private val c: DarkroomController) {
         val share = engineShare(s.target)
         // P10h: the name from the pattern (it may hold subfolders: only "this device" keeps them); X1: "on conflict"
         if (s.onConflict == ExportConflict.OVERWRITE_IF_CHANGED) c.saveIfOpen(item.rawPath)  // its XMP holds the last change
-        val values = runCatching { c.engineRead { e -> engineValues(e, s, 1) } }.getOrDefault(emptyMap())
-        val resolved = resolveName(s, d, item, deliveredName(s, item, 1, c.state.value.info, values), t)
-            ?: run { _job.update { it?.copy(photoFraction = 0.0) }; return false }
+        val values = runCatching { c.engineRead { e -> engineValues(e, s, 1) } }.getOrDefault(EngineNames())
+        val all = resolveNames(s, d, item, deliveredNames(s, item, 1, c.state.value.info, values), t)
+        val resolved = all.firstOrNull() ?: run { _job.update { it?.copy(photoFraction = 0.0) }; return false }
         val name = resolved.name
         val tmp = File(d.scratch, name.substringAfterLast('/'))
         var stop = false
@@ -583,6 +598,7 @@ class Exports internal constructor(private val c: DarkroomController) {
                 t.delivered += r.ref
                 if (r.queued) t.queued++
                 t.finished++
+                deliverCopies(s, d, item, tmp, all.drop(1), t)
             }
         } catch (e: EngineException) {
             if (e.error == EngineError.CANCELLED || cancelled) stop = true
@@ -650,12 +666,15 @@ class Exports internal constructor(private val c: DarkroomController) {
                         _job.update { it?.copy(number = k + 1, fileName = item.fileName, step = ExportJob.STEP_PREPARING, photoFraction = 0.0) }
                         // X1: the name once the photo is open (its EXIF for the variables), then "on conflict"
                         var resolved: ConflictDecision.Write? = null
+                        var copies: List<ConflictDecision.Write> = emptyList()
                         var tmp: File? = null
                         var stop = false
                         try {
                             val share = engineShare(s.target)
                             val made = run.exportAs(item, s.options(), { info, e ->
-                                resolveName(s, d, item, deliveredName(s, item, k + 1, info, engineValues(e, s, k + 1)), t)?.let { r ->
+                                val all = resolveNames(s, d, item, deliveredNames(s, item, k + 1, info, engineValues(e, s, k + 1)), t)
+                                copies = all.drop(1)
+                                all.firstOrNull()?.let { r ->
                                     resolved = r
                                     File(File(d.scratch, "s$k"), r.name.substringAfterLast('/')).also { f -> tmp = f; f.parentFile?.mkdirs() }.path
                                 }
@@ -668,7 +687,7 @@ class Exports internal constructor(private val c: DarkroomController) {
                             else if (cancelled) { f.delete(); stop = true } else {
                                 // provisional: counted as done now so the bar never goes back; [deliverPending] corrects a failed hand-over
                                 t.finished++
-                                pending += Pending(item, r.name, f, r.replace)
+                                pending += Pending(item, r.name, f, r.replace, copies)
                             }
                         } catch (e: EngineException) {
                             tmp?.delete()
@@ -689,7 +708,26 @@ class Exports internal constructor(private val c: DarkroomController) {
         end(s, d, t, stopped)
     }
 
-    private class Pending(val item: SeriesItem, val name: String, val tmp: File, val replace: Boolean)
+    private class Pending(val item: SeriesItem, val name: String, val tmp: File, val replace: Boolean,
+                          val copies: List<ConflictDecision.Write> = emptyList())
+
+    /**
+     * 5.8 parity: the other names of a list pattern ($(CATEGORY_EACH…)) get the same file, as disk.c writes one file per
+     * name. A failed copy is reported; the photo stays counted.
+     */
+    private suspend fun deliverCopies(s: ExportSettings, d: ExportDelivery, item: SeriesItem, file: File, copies: List<ConflictDecision.Write>, t: Tally) {
+        for (w in copies) {
+            try {
+                val r = d.deliver(file, w.name, s.mime, s.target, item, w.replace) { }
+                t.delivered += r.ref
+                if (r.queued) t.queued++
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                t.lastError = "${item.fileName} (${w.name}): ${deliveryProblem(s.target, e)}"
+            }
+        }
+    }
 
     /** Hand the series' files to the destination, after the engine's lock is released. A failure or a cancel un-counts the photo. */
     private suspend fun deliverPending(s: ExportSettings, d: ExportDelivery, t: Tally, pending: List<Pending>) {
@@ -706,6 +744,7 @@ class Exports internal constructor(private val c: DarkroomController) {
                     }
                     t.delivered += r.ref
                     if (r.queued) t.queued++
+                    deliverCopies(s, d, p.item, p.tmp, p.copies, t)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -891,19 +930,23 @@ object ExportNames {
     val VARIABLES = listOf("FILE_NAME", "FILE_FOLDER", "SEQUENCE", "VERSION", "YEAR", "MONTH", "DAY", "FILE_EXTENSION", "HOUR", "MINUTE", "SECOND")
     /** X1: the variable groups of the sheet: the photo's file, the date of the export, the photo's EXIF, the rest */
     val GROUPS: List<Pair<Int, List<String>>> = listOf(
-        R.string.x1_vars_file to listOf("FILE_NAME", "FILE_EXTENSION", "FILE_FOLDER", "ROLL.NAME", "VERSION", "SEQUENCE"),
+        R.string.x1_vars_file to listOf("FILE_NAME", "FILE.BASE_NAME", "FILE_EXTENSION", "EXPORT.EXTENSION", "FILE_FOLDER", "ROLL.NAME", "VERSION", "SEQUENCE"),
         R.string.x1_vars_date to listOf("YEAR", "YEAR.SHORT", "MONTH", "MONTH.SHORT", "MONTH.LONG", "DAY", "HOUR", "MINUTE", "SECOND", "MSEC"),
         R.string.x1_vars_exif to listOf("EXIF.YEAR", "EXIF.MONTH", "EXIF.DAY", "EXIF.HOUR", "EXIF.MINUTE", "EXIF.SECOND",
             "EXIF.ISO", "EXIF.EXPOSURE", "EXIF.APERTURE", "EXIF.FOCAL.LENGTH", "EXIF.MAKER", "EXIF.MODEL", "EXIF.LENS"),
         R.string.x1_vars_other to listOf("STARS", "LABELS", "WIDTH.MAX", "HEIGHT.MAX", "WIDTH.SENSOR", "HEIGHT.SENSOR", "JOBCODE", "DARKTABLE.NAME"),
         // 5.8 parity: what only darktable's library knows, expanded by the engine (common/variables.c)
-        R.string.x58_vars_metadata to listOf("TITLE", "DESCRIPTION", "CREATOR", "PUBLISHER", "RIGHTS", "TAGS", "IMAGE.TAGS.HIERARCHY"),
+        R.string.x58_vars_metadata to listOf("TITLE", "DESCRIPTION", "CREATOR", "PUBLISHER", "RIGHTS", "TAGS", "IMAGE.TAGS.HIERARCHY", "CATEGORY_EACH[0,category]"),
         R.string.x58_vars_gps to listOf("GPS.LATITUDE", "GPS.LONGITUDE", "GPS.ELEVATION", "GPS.LOCATION"),
     )
 
     /** 5.8 parity: the variable names of [pattern] (without "$(" and ")"), in order */
     fun variablesOf(pattern: String): List<String> = VAR.findAll(pattern.ifBlank { DEFAULT_PATTERN }).map { it.groupValues[1] }.toList()
-    private val VAR = Regex("""\$\(([A-Z_.]+)\)""")
+
+    /** 5.8: a pattern with a list variable gives one file per value (variables.c dt_variables_expand_path_multi) */
+    fun isList(pattern: String): Boolean = pattern.contains("\$(CATEGORY_EACH")
+    /** a variable with darktable's modifiers ($(EXPORT.EXTENSION^^), $(TITLE/a/b), $(CATEGORY_EACH[0,c])…), not nested */
+    private val VAR = Regex("""\$\(([^()$]+)\)""")
     private val BAD = Regex("""[\\:*?"<>|\u0000-\u001f]""")
     private val EXIF_DATE = Regex("""(\d{4})[:\-](\d{2})[:\-](\d{2})[ T](\d{2}):(\d{2}):(\d{2})""")
     private val LABEL_NAMES = listOf("red", "yellow", "green", "blue", "purple")
@@ -951,7 +994,8 @@ object ExportNames {
         fun one(v: Double?) = v?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: ""
         val raw = VAR.replace(pattern.ifBlank { DEFAULT_PATTERN }) { m ->
             when (m.groupValues[1]) {
-                "FILE_NAME", "FILE.NAME", "IMAGE.BASENAME" -> base
+                "FILE_NAME", "FILE.NAME", "FILE.BASE_NAME", "IMAGE.BASENAME" -> base
+                "EXPORT.EXTENSION" -> extension
                 "FILE_EXTENSION", "FILE.EXTENSION" -> item.fileName.substringAfterLast('.', "")
                 "FILE_FOLDER", "FILE.FOLDER", "ROLL.NAME", "ROLL_NAME" -> item.rawPath.substringBeforeLast('/', "").substringAfterLast('/')
                 "VERSION" -> item.version.toString()
@@ -991,10 +1035,20 @@ object ExportNames {
                 else -> engine[m.groupValues[1]] ?: ""
             }
         }
-        // each folder part cleaned; no empty, "." or ".." parts (nothing can leave the chosen folder)
+        return finish(raw, item, extension)
+    }
+
+    /**
+     * A pattern's expansion made a file name: each folder part cleaned; no empty, "." or ".." parts (nothing can leave the
+     * chosen folder); a name ending in a folder gets the photo's own name; the export's extension added unless the name
+     * already ends with it, case ignored (darktable 5.8 disk.c dt_util_strcase_ends_with_extension).
+     */
+    fun finish(raw: String, item: SeriesItem, extension: String): String {
+        val base = item.fileName.substringBeforeLast('.')
         val parts = raw.split('/').map { BAD.replace(it, "_").trim() }.filter { it.isNotEmpty() && it != "." && it != ".." }
-        // a pattern that ends in a folder ("out/") or is empty: the photo's own name is the file
         val all = if (parts.isEmpty() || raw.trimEnd().endsWith('/')) parts + base else parts
-        return (all.dropLast(1) + "${all.last()}.$extension").joinToString("/")
+        val last = all.last()
+        val file = if (last.endsWith(".$extension", ignoreCase = true) && last.length > extension.length + 1) last else "$last.$extension"
+        return (all.dropLast(1) + file).joinToString("/")
     }
 }

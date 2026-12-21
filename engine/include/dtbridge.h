@@ -758,8 +758,13 @@ int dtb_export(const char *path, const char *options_json);
  * expanded for the open image as storage "file on disk" does for a file name
  * (jobcode "export"). options_json (may be NULL): { "sequence": 1,
  * "max_width": 0, "max_height": 0, "metadata_flags": DT_META_* bits (the tags
- * $(TAGS) lists; default darktable's export default), "jobcode": "export" }.
- * *json = { "text": "..." } (dtb_free). No session: DTB_E_STATE. */
+ * $(TAGS) lists; default darktable's export default), "jobcode": "export",
+ * "export_extension": the format's extension ($(EXPORT.EXTENSION)),
+ * "multi": false | true (a file name pattern as storage "file on disk"
+ * expands it, dt_variables_expand_path_multi: $(CATEGORY_EACH[n,c]) gives
+ * one name per value) }.
+ * *json = { "text": "...", "texts": [ ... ] (with multi) } (dtb_free). No
+ * session: DTB_E_STATE. */
 int dtb_variables_expand(const char *pattern, const char *options_json, char **json);
 
 /* 5.8 parity: the tags desktop's calculated metadata list offers

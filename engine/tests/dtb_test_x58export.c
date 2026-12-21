@@ -8,7 +8,8 @@
  *        tag list, sorted, Xmp.dc.title in it); dtb_variables_expand without a
  *        session refused; with the photo's title, tags and geo location set:
  *        $(TITLE), $(TAGS), $(GPS.LATITUDE), $(GPS.LONGITUDE), $(GPS.ELEVATION),
- *        $(SEQUENCE) as darktable expands them, bad options refused; dtb_export
+ *        $(SEQUENCE), $(EXPORT.EXTENSION^^) as darktable expands them,
+ *        $(CATEGORY_EACH[0,x58]) one name per tag ("multi"), bad options refused; dtb_export
  *        "metadata_list" (calculated metadata) writes the expanded formulas
  *        into the exported file, bad entries refused and write nothing; RAW
  *        unchanged
@@ -60,7 +61,7 @@ static int cmd_x58export(const char *raw, const char *xmp, const char *outdir)
     char *s = NULL;
     EXPECT(dtb_variables_expand("$(TITLE)", NULL, &s), DTB_E_STATE);
   }
-  MUST(dtb_metadata_set(raw, side, "{\"title\": \"x58 title words\", \"tags\": [\"x58|keyword\"],"
+  MUST(dtb_metadata_set(raw, side, "{\"title\": \"x58 title words\", \"tags\": [\"x58|keyword\", \"x58|second\"],"
                                    " \"geo\": {\"latitude\": 43.5, \"longitude\": 11.25, \"elevation\": 120}}"));
   MUST(dtb_open(raw, side));
   {
@@ -78,7 +79,29 @@ static int cmd_x58export(const char *raw, const char *xmp, const char *outdir)
     v = x58_expand("$(SEQUENCE)_$(JOBCODE)", "{\"sequence\": 7}");
     CHECK(!strcmp(v, "0007_export"), "$(SEQUENCE)_$(JOBCODE) is \"%s\"", v);
     g_free(v);
+    v = x58_expand("$(EXPORT.EXTENSION^^)", "{\"export_extension\": \"jpg\"}");
+    CHECK(!strcmp(v, "JPG"), "$(EXPORT.EXTENSION^^) is \"%s\"", v);
+    g_free(v);
+    {
+      // 5.8 list variable: one file name per matching tag (dt_variables_expand_path_multi)
+      char *m = NULL;
+      MUST(dtb_variables_expand("$(CATEGORY_EACH[0,x58])/$(FILE.BASE_NAME)", "{\"multi\": true}", &m));
+      JsonNode *n = jparse_owned(m);
+      JsonArray *a = json_object_get_array_member(json_node_get_object(n), "texts");
+      const guint len = a ? json_array_get_length(a) : 0;
+      gboolean k1 = FALSE, k2 = FALSE;
+      for(guint i = 0; i < len; i++)
+      {
+        const char *t = json_array_get_string_element(a, i);
+        fprintf(stdout, "RESULT CATEGORY_EACH name %u: %s\n", i, t);
+        k1 |= g_str_has_prefix(t, "keyword/");
+        k2 |= g_str_has_prefix(t, "second/");
+      }
+      CHECK(len == 2 && k1 && k2, "CATEGORY_EACH gave %u names (keyword %d, second %d)", len, k1, k2);
+      json_node_unref(n);
+    }
     char *s = NULL;
+    EXPECT(dtb_variables_expand("$(TITLE)", "{\"multi\": 1}", &s), DTB_E_TYPE);
     EXPECT(dtb_variables_expand("$(TITLE)", "{\"nope\": 1}", &s), DTB_E_ARG);
     EXPECT(dtb_variables_expand("$(TITLE)", "{\"sequence\": \"1\"}", &s), DTB_E_TYPE);
     EXPECT(dtb_variables_expand("$(TITLE)", "{\"sequence\": -1}", &s), DTB_E_RANGE);

@@ -321,17 +321,32 @@ class JniEngine private constructor() : DarktableEngine {
         json(synchronized(cancelGuard) { NativeBridge.imageDetails(rawPath, xmpPath, st) }, st) as kotlinx.serialization.json.JsonObject
     }
 
-    override suspend fun variablesExpand(pattern: String, sequence: Int, maxWidth: Int, maxHeight: Int, metadataFlags: Int?): String = onEngine {
-        requireInit()
-        val st = IntArray(1)
-        val opts = kotlinx.serialization.json.buildJsonObject {
+    private fun expandOptions(sequence: Int, maxWidth: Int, maxHeight: Int, metadataFlags: Int?, ext: String?, multi: Boolean) =
+        kotlinx.serialization.json.buildJsonObject {
             put("sequence", kotlinx.serialization.json.JsonPrimitive(sequence))
             put("max_width", kotlinx.serialization.json.JsonPrimitive(maxWidth))
             put("max_height", kotlinx.serialization.json.JsonPrimitive(maxHeight))
             metadataFlags?.let { put("metadata_flags", kotlinx.serialization.json.JsonPrimitive(it)) }
+            ext?.let { put("export_extension", kotlinx.serialization.json.JsonPrimitive(it)) }
+            if (multi) put("multi", kotlinx.serialization.json.JsonPrimitive(true))
         }.toString()
+
+    override suspend fun variablesExpand(pattern: String, sequence: Int, maxWidth: Int, maxHeight: Int, metadataFlags: Int?,
+                                         exportExtension: String?): String = onEngine {
+        requireInit()
+        val st = IntArray(1)
+        val opts = expandOptions(sequence, maxWidth, maxHeight, metadataFlags, exportExtension, false)
         val o = json(NativeBridge.variablesExpand(pattern, opts, st), st) as kotlinx.serialization.json.JsonObject
         (o["text"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: ""
+    }
+
+    override suspend fun fileNamesExpand(pattern: String, sequence: Int, maxWidth: Int, maxHeight: Int, metadataFlags: Int?,
+                                         exportExtension: String?): List<String> = onEngine {
+        requireInit()
+        val st = IntArray(1)
+        val opts = expandOptions(sequence, maxWidth, maxHeight, metadataFlags, exportExtension, true)
+        val o = json(NativeBridge.variablesExpand(pattern, opts, st), st) as kotlinx.serialization.json.JsonObject
+        (o["texts"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content } ?: emptyList()
     }
 
     override suspend fun exportMetadataTags(): List<Pair<String, String>> = onEngine {

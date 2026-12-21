@@ -85,7 +85,16 @@ interface DarktableEngine {
      * 5.8 parity (dtb_variables_expand): darktable's own expansion of [pattern] for the open photo, as its export names
      * a file (jobcode "export"); [metadataFlags] decide which tags $(TAGS) lists (null: darktable's default).
      */
-    suspend fun variablesExpand(pattern: String, sequence: Int = 1, maxWidth: Int = 0, maxHeight: Int = 0, metadataFlags: Int? = null): String =
+    suspend fun variablesExpand(pattern: String, sequence: Int = 1, maxWidth: Int = 0, maxHeight: Int = 0, metadataFlags: Int? = null,
+                                exportExtension: String? = null): String =
+        throw EngineException(EngineError.STATE, "this engine cannot expand variables")
+
+    /**
+     * 5.8 parity (dtb_variables_expand "multi"): a file name pattern as darktable's storage "file on disk" expands it:
+     * a list variable such as $(CATEGORY_EACH[n,category]) gives one name per value.
+     */
+    suspend fun fileNamesExpand(pattern: String, sequence: Int = 1, maxWidth: Int = 0, maxHeight: Int = 0, metadataFlags: Int? = null,
+                                exportExtension: String? = null): List<String> =
         throw EngineException(EngineError.STATE, "this engine cannot expand variables")
 
     /** 5.8 parity (dtb_export_metadata_tags): the tag names desktop's calculated metadata list offers, (tag, type). */

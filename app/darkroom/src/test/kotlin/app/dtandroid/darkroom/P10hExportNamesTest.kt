@@ -2,6 +2,7 @@
 package app.dtandroid.darkroom
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.file.Files
 import java.time.LocalDateTime
@@ -35,6 +36,11 @@ class P10hExportNamesTest {
             engine = mapOf("TITLE" to "Sunset", "GPS.LATITUDE" to "N 43", "FILE_NAME" to "ignored")))
         // without the engine's values they are nothing, as before
         assertEquals("__IMG_0042.jpg", ExportNames.name(pattern, item, 1, "jpg", now))
+        // darktable 5.8: $(FILE.BASE_NAME), $(EXPORT.EXTENSION); no second extension when the name ends with it (any case)
+        assertEquals("IMG_0042.jpg", ExportNames.name("\$(FILE.BASE_NAME).\$(EXPORT.EXTENSION)", item, 1, "jpg", now))
+        assertEquals("IMG_0042.JPG", ExportNames.name("\$(FILE_NAME).\$(EXPORT.EXTENSION^^)", item, 1, "jpg", now, engine = mapOf("EXPORT.EXTENSION^^" to "JPG")))
+        assertEquals("a/x.jpg", ExportNames.finish("a/x", item, "jpg"))
+        assertTrue(ExportNames.isList("\$(CATEGORY_EACH[0,places])/\$(FILE_NAME)"))
     }
 
     @Test
