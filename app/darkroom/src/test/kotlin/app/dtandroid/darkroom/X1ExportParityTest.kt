@@ -135,12 +135,33 @@ class X1ExportParityTest {
         assertTrue(!d.withFormat(ExportFormat.WEBP).copy(webpLossless = true).lossy)
     }
 
+    @Test fun formatsOfDarktable58() {
+        val d = ExportSettings()
+        // EXR starts at darktable's 32-bit float; J2K has no bit depth choice; extensions as the format modules
+        assertEquals(32, d.withFormat(ExportFormat.EXR).bitDepth)
+        assertEquals(listOf(8), ExportSettings.bitDepths(ExportFormat.J2K))
+        assertEquals("jp2", d.withFormat(ExportFormat.J2K).extension)
+        assertEquals("16 bit (float)", ExportSettings.bitDepthLabel(ExportFormat.EXR, 16))
+        val tf = d.withFormat(ExportFormat.TIFF).copy(bitDepth = 16, tiffFloat = true)
+        assertTrue(tf.floatChoice); assertEquals(true, tf.options().tiffFloat)
+        assertNull(tf.copy(bitDepth = 8).options().tiffFloat)
+        val a = d.withFormat(ExportFormat.AVIF).copy(bitDepth = 12, avifLossless = true)
+        assertTrue(!a.lossy); assertEquals(true, a.options().avifLossless); assertEquals(12, a.options().bitDepth)
+        val j = d.withFormat(ExportFormat.JXL).copy(bitDepth = 16, jxlFloat = true, jxlEffort = 3).options()
+        assertEquals(true, j.jxlFloat); assertEquals(3, j.jxlEffort)
+        assertNull(d.withFormat(ExportFormat.JXL).options().jxlEffort) // darktable's default not sent
+        val e = d.withFormat(ExportFormat.EXR).copy(exrCompression = 9).options()
+        assertEquals(9, e.exrCompression); assertNull(e.webpHint)
+        for (o in listOf(tf.options(), a.options(), j, e)) assertEquals(o, ExportOptions.fromJson(o.toJson()))
+    }
+
     @Test fun defaultsFileKeepsTheNewChoices() {
         val f = File(tmp.root, "export-defaults.json")
         val s = ExportSettings().withFormat(ExportFormat.TIFF).copy(sizeMode = ExportSizeMode.CM, printWidth = 20.5, printHeight = 30.0, dpi = 360,
             upscale = true, intent = ExportIntent.ABSOLUTE, style = "folder|mine", styleAppend = true, metadataFlags = ExportMetadata.EXIF or ExportMetadata.TAG,
             tiffCompression = 0, tiffCompressionLevel = 3, tiffGrayscale = true, webpLossless = true, webpHint = 3, jpegSubsample = 4, pngCompression = 1,
-            onConflict = ExportConflict.OVERWRITE_IF_CHANGED, percent = 35, width = 10, height = 20, profile = ExportProfile.PQ_P3)
+            onConflict = ExportConflict.OVERWRITE_IF_CHANGED, percent = 35, width = 10, height = 20, profile = ExportProfile.PQ_P3,
+            tiffFloat = true, jxlFloat = true, avifLossless = true, jxlEffort = 2, exrCompression = 8)
         ExportDefaults.store(f, s)
         assertEquals(s, ExportDefaults.load(f))
         // a file from before X1: the quick size is read, the rest is darktable's
