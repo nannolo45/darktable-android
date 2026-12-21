@@ -2628,6 +2628,18 @@ class DarkroomController(
         if (_state.value.snapshots.selected != null) requestRender()
     }
 
+    /** darktable 5.8: the history row's compare icon, the photo at step [end] beside the live edit (a second tap ends it) */
+    suspend fun compareHistory(end: Int) {
+        cancelRenders()
+        fg {
+            if (_state.value.info == null) return@fg
+            val h = _state.value.history
+            _state.update { it.copy(snapshots = SnapshotRules.compareStep(it.snapshots, h, it.modules, end), before = false) }
+            snapshotRegionKey = null
+        }
+        if (_state.value.snapshots.selected != null) requestRender()
+    }
+
     fun deleteSnapshot(id: Int) {
         _state.update { it.copy(snapshots = SnapshotRules.delete(it.snapshots, id)) }
     }

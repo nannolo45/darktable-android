@@ -28,13 +28,20 @@ data class SnapshotsState(
     val selected: Int? = null,
     val split: SplitState = SplitState(),
     val nextId: Int = 1,
+    /**
+     * darktable 5.8: the history step being compared (history module's compare icon, libs/history.c): shown in the split
+     * view as a snapshot is, but it takes no snapshot slot; [selected] is [SnapshotRules.COMPARE_ID] while it is shown
+     */
+    val compare: Snapshot? = null,
     /** the selected snapshot's pictures: its preview and, zoomed in, its sharp region (as the live edit's) */
     val preview: PhotoLayer? = null,
     val region: PhotoLayer? = null,
     /** what [preview] was rendered for: snapshot id and preview size */
     val previewKey: Pair<Int, Int>? = null,
 ) {
-    val selectedSnapshot: Snapshot? get() = selected?.let { id -> list.firstOrNull { it.id == id } }
+    val selectedSnapshot: Snapshot? get() = selected?.let { id -> list.firstOrNull { it.id == id } ?: compare?.takeIf { it.id == id } }
+    /** darktable 5.8: the history end being compared, or null (the history row whose compare icon is lit) */
+    val comparedEnd: Int? get() = compare?.takeIf { it.id == selected }?.historyEnd
     val full: Boolean get() = list.size >= SnapshotRules.MAX
 }
 
@@ -43,6 +50,8 @@ object SnapshotRules {
     const val MAX = 10
     const val MIN_POSITION = 0.04f
     const val MAX_POSITION = 0.96f
+    /** the id of the compared history step; snapshots count from 1 */
+    const val COMPARE_ID = 0
 
     /** desktop's name: the module of the item at [end] (its instance name after it), "original" at 0 */
     fun name(history: History, end: Int, modules: List<ModuleInstance>): String {
@@ -64,7 +73,19 @@ object SnapshotRules {
     fun select(s: SnapshotsState, id: Int): SnapshotsState {
         if (s.list.none { it.id == id }) return s
         val sel = if (s.selected == id) null else id
-        return s.copy(selected = sel, preview = null, region = null, previewKey = null)
+        return s.copy(selected = sel, compare = null, preview = null, region = null, previewKey = null)
+    }
+
+    /**
+     * darktable 5.8, the history module's compare icon (libs/history.c _lib_history_compare_clicked_callback, snapshots.c
+     * compare_history): the photo as it was at history step [end] beside the live edit, in the snapshots' split view and
+     * with its layout; the live edit stays editable. A tap on the lit icon ends it. It takes no snapshot slot.
+     */
+    fun compareStep(s: SnapshotsState, history: History, modules: List<ModuleInstance>, end: Int): SnapshotsState {
+        if (s.comparedEnd == end) return s.copy(selected = null, compare = null, preview = null, region = null, previewKey = null)
+        val e = end.coerceIn(0, history.items.size)
+        val snap = Snapshot(COMPARE_ID, e, "$e · ${name(history, e, modules)}", history.items.take(e))
+        return s.copy(compare = snap, selected = COMPARE_ID, preview = null, region = null, previewKey = null)
     }
 
     fun delete(s: SnapshotsState, id: Int): SnapshotsState {
@@ -76,8 +97,8 @@ object SnapshotRules {
     /** l1's compare button: the split with the newest snapshot, or off again */
     fun toggleLast(s: SnapshotsState): SnapshotsState {
         val last = s.list.lastOrNull() ?: return s
-        return if (s.selected != null) s.copy(selected = null, preview = null, region = null, previewKey = null)
-        else s.copy(selected = last.id, preview = null, region = null, previewKey = null)
+        return if (s.selected != null) s.copy(selected = null, compare = null, preview = null, region = null, previewKey = null)
+        else s.copy(selected = last.id, compare = null, preview = null, region = null, previewKey = null)
     }
 
     fun moveDivider(s: SnapshotsState, position: Float): SnapshotsState =
@@ -99,10 +120,14 @@ object SnapshotRules {
         val keep = if (compressed) emptyList() else s.list.filter { sn ->
             sn.historyEnd <= after.items.size && after.items.take(sn.historyEnd) == sn.prefix && (cut == null || sn.historyEnd <= cut)
         }
-        if (keep.size == s.list.size) return s
-        val sel = s.selected?.takeIf { id -> keep.any { it.id == id } }
-        return if (sel == s.selected) s.copy(list = keep)
-        else s.copy(list = keep, selected = null, preview = null, region = null, previewKey = null)
+        // darktable 5.8: the comparison ends when an edit discards the compared step (libs/history.c compare_keys)
+        val cmp = s.compare?.takeIf { sn ->
+            !compressed && sn.historyEnd <= after.items.size && after.items.take(sn.historyEnd) == sn.prefix && (cut == null || sn.historyEnd <= cut)
+        }
+        if (keep.size == s.list.size && cmp == s.compare) return s
+        val sel = s.selected?.takeIf { id -> keep.any { it.id == id } || (cmp != null && id == cmp.id) }
+        return if (sel == s.selected) s.copy(list = keep, compare = cmp)
+        else s.copy(list = keep, compare = cmp, selected = null, preview = null, region = null, previewKey = null)
     }
 
     /** which side of the divider a point of the photo view lies on: true for the snapshot's side */

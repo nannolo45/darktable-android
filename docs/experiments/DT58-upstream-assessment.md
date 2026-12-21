@@ -232,3 +232,52 @@ main) and with the master this assessment used (`f100cb14`):
 
 The must-fix list of section 8 is unchanged and still open on main (the pin has not moved): items 1, 2, 2b, 2c, 3, 4, 5,
 6, 7, plus the patch refresh and the perspective.c change above.
+
+## 10. The 5.8.0 release notes, item by item (21 Dec 2026, after PRs 148-154)
+
+Source: `RELEASE_NOTES.md` of `release-5.8.0` (1593 lines), every item of "The Big Ones", "UI/UX Improvements", "Other
+Changes" and "Bug Fixes" read against the phone app. Most of 5.8 reaches the phone by itself, because the bridge runs
+upstream's pipeline, modules, history, copy/paste and XMP code: every pixel-pipe fix, every module fix, the new modules
+(spektrafilm, saturation curve, contrast and texture), the DNG work, LibRaw for lossy RAF and HE NEF, white balance
+copy rules, highlights auto-off, Canon HTP, the aspect-ratio crop of Canon and Olympus raws. The module panels follow
+too: the old pin (`04477d32`) already had almost all 5.8 GUI changes, and between it and `release-5.8.0` only five
+modules changed their widgets (spektrafilm film formats, satcurvergb curve action, colour calibration and white balance
+temperature in mired steps, which on the phone has no effect: its sliders are dragged, not stepped).
+
+What the app itself rebuilds (lighttable, history, snapshots, export, filters) had to be checked one by one:
+
+| Release note | Phone app | Where |
+| --- | --- | --- |
+| History: compare icon on each step | **added now** (split view, no snapshot slot, ends when the step is discarded) | this PR |
+| History: no on/off icon; marks for always-on, deprecated, off | **added now** | this PR |
+| History: "commit to history" | not needed: the phone already starts a new item at every change | - |
+| Snapshots leave the image editable; layout kept and shared | already so (split view over the live edit) | P3h |
+| Collection filter: original image dimensions | **added now** (filters only, as desktop) | this PR |
+| Collections back / forward navigation | not done | open |
+| Recent collections single/double click | n/a (one tap on the phone) | - |
+| Lighttable: reset star rating control | already there (one star again clears, rating presets) | PR 109 |
+| Copy/paste includes white balance between same camera | done | PR 148 |
+| Selective copy: module order as a check box below the list | done | PR 86 |
+| Whole copy no longer carries the selective dialog's module order | follows (bridge calls upstream) | - |
+| Colour calibration "from the white balance module", WB "prepare data" | follows (schema has the toggle; engine decides) | - |
+| Colour checker frame saved with the edit | follows (stored in the parameters) | - |
+| Colour equalizer interactive mode and slider section | sliders follow; on-image wheel editing not on the phone | - |
+| Masks panel (groups, operators, nesting) | follows for rendering; the phone's mask editor is per shape | earlier answer |
+| AI object masks as pixels in `.dtdata` | bridge runs sidecars "never", so masks stay as paths (desktop does the same then) | PR 150 notes |
+| External raster masks from `.dtdata` | done | PR 150 |
+| AI: extra repositories, auto update check off switch | done | PR 121 |
+| Neural restore: TIFF compression, output path | not done | open |
+| Export: AVIF, JPEG XL, EXR, 16-bit float TIFF | done | PR 152 |
+| Export: HEIF | not done (needs an HEVC encoder, x265) | open |
+| Export: "copy to clipboard" storage | not done (the phone has share) | open |
+| Export: PQ peak, HDR metadata | follows in the engine; no PQ peak control in the app yet | open |
+| Export names: `$(FILE.BASE_NAME)`, `$(EXPORT.EXTENSION)`, no doubled extension, `$(CATEGORY_EACH[n,cat])` | in the export variables thread | other thread |
+| Import names: `$(CONFLICT[n])` | done | P9l |
+| Display profile from the system, soft proof intent / BPC | n/a (phone shows sRGB); soft proof not on the phone | - |
+| OpenCL device list in preferences | n/a while OpenCL stays off | - |
+| Lens correction warning for RW2/ORF shading | not shown on the phone | open |
+| Workspaces, Windows printing, darktable-mcp, Wayland/macOS HDR, Lua | n/a | - |
+
+Bug fixes: all those in modules, pipe, history, styles, XMP writing, white balance and copy/paste are upstream code
+the bridge calls, so the phone has them since PR 148. Those in desktop-only widgets (filmstrip, tooltips, popovers,
+tethering, splash, macOS/Windows) do not apply.
