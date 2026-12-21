@@ -1199,6 +1199,90 @@ static int _act_colorharmonizer_analyze(dt_iop_module_t *m, JsonObject *a, char 
   return DTB_OK;
 }
 
+/* 5.8 parity: the vectorscope link (_push_to_vectorscope, _apply_harmony_guide). The phone's vectorscope keeps its
+ * harmony guide in the app; these two actions convert between it (dt_color_harmony_type_t = rule + 1, rotation in
+ * whole RYB degrees) and the module's rule and anchor hue (darktable UCS), with the module's own tables.
+ * to_vectorscope: the guide the module shows (custom: type 0 and the nodes' RYB angles, as desktop); writes nothing.
+ * from_vectorscope {"harmony": 1..9, "rotation": 0..359}: rule and anchor hue from the guide; one history item. */
+static void _harmonizer_luts(void)
+{
+  static gsize luts = 0;
+  if(g_once_init_enter(&luts))
+  {
+    _build_hue_luts();
+    g_once_init_leave(&luts, 1);
+  }
+}
+
+static int _act_colorharmonizer_to_vectorscope(dt_iop_module_t *m, char **res)
+{
+  _harmonizer_luts();
+  dtb_field_ref_t rule, ncustom;
+  float *anchor = _ffield(m, m->params, "anchor_hue");
+  if(!anchor || dtb__field_resolve(m, m->params, "rule", &rule) || rule.f->header.size != sizeof(int)
+     || dtb__field_resolve(m, m->params, "num_custom_nodes", &ncustom) || ncustom.f->header.size != sizeof(int))
+    return dtb__err(DTB_E_ENGINE, "colorharmonizer has no rule, anchor_hue or num_custom_nodes (upstream changed?)");
+  const int r = *(int *)rule.p;
+  JsonBuilder *b = json_builder_new();
+  json_builder_begin_object(b);
+  json_builder_set_member_name(b, "harmony");
+  json_builder_add_int_value(b, r == DT_COLORHARMONIZER_CUSTOM ? 0 : r + 1);
+  json_builder_set_member_name(b, "rotation");
+  json_builder_add_int_value(b, r == DT_COLORHARMONIZER_CUSTOM ? 0 : (int)roundf(_ucs_to_ryb_fast(*anchor) * 360.f) % 360);
+  json_builder_set_member_name(b, "custom_angles");
+  json_builder_begin_array(b);
+  if(r == DT_COLORHARMONIZER_CUSTOM)
+  {
+    const int n = CLAMP(*(int *)ncustom.p, 0, COLORHARMONIZER_MAX_NODES);
+    for(int i = 0; i < n; i++)
+    {
+      gchar *path = g_strdup_printf("custom_hue[%d]", i);
+      float *h = _ffield(m, m->params, path);
+      g_free(path);
+      json_builder_add_double_value(b, h ? _ucs_to_ryb_fast(*h) : 0.0);
+    }
+  }
+  json_builder_end_array(b);
+  json_builder_end_object(b);
+  *res = dtb__json_finish(b);
+  return DTB_OK;
+}
+
+static int _act_colorharmonizer_from_vectorscope(dt_iop_module_t *m, JsonObject *a, char **res)
+{
+  if(dtb_S.read_only) return dtb__err(DTB_E_READ_ONLY, "session is read-only: its XMP failed the version guard");
+  _harmonizer_luts();
+  if(!a || !json_object_has_member(a, "harmony") || !json_object_has_member(a, "rotation"))
+    return dtb__err(DTB_E_ARG, "from_vectorscope needs harmony and rotation");
+  const gint64 type = json_object_get_int_member(a, "harmony");
+  const gint64 rot = json_object_get_int_member(a, "rotation");
+  // _apply_harmony_guide's precondition: a standard rule (DT_COLOR_HARMONY_NONE has nothing to import)
+  if(type < 1 || type > DT_COLORHARMONIZER_SQUARE + 1)
+    return dtb__err(DTB_E_RANGE, "harmony %d: the vectorscope shows no harmony rule (1..%d)", (int)type, DT_COLORHARMONIZER_SQUARE + 1);
+  if(rot < 0 || rot > 359) return dtb__err(DTB_E_RANGE, "rotation %d outside 0..359", (int)rot);
+  dtb_field_ref_t rule;
+  if(!_ffield(m, m->params, "anchor_hue") || dtb__field_resolve(m, m->params, "rule", &rule) || rule.f->header.size != sizeof(int))
+    return dtb__err(DTB_E_ENGINE, "colorharmonizer has no rule or anchor_hue (upstream changed?)");
+  void *params = dtb__memdup(m->params, m->params_size);
+  dtb__field_resolve(m, params, "rule", &rule);
+  *(int *)rule.p = (int)type - 1;
+  *_ffield(m, params, "anchor_hue") = _ryb_to_ucs_fast(rot / 360.0f);
+  const gboolean changed = memcmp(params, m->params, m->params_size) != 0;
+  _commit(m, params);
+  JsonBuilder *b = json_builder_new();
+  json_builder_begin_object(b);
+  static const char *const paths[1] = { "anchor_hue" };
+  _values(b, m, params, paths, 1);
+  json_builder_set_member_name(b, "rule");
+  json_builder_add_int_value(b, (int)type - 1);
+  json_builder_set_member_name(b, "changed");
+  json_builder_add_boolean_value(b, changed);
+  json_builder_end_object(b);
+  *res = dtb__json_finish(b);
+  g_free(params);
+  return DTB_OK;
+}
+
 /* ================================================================== */
 /* color balance: the seven pickers, "optimize luma", "neutralize      */
 /* colors"                                                             */
@@ -2401,6 +2485,8 @@ int dtb__module_action_p6g(dt_iop_module_t *m, const char *action, JsonObject *a
   if(dt_iop_module_is(m, "levels") && !strcmp(action, "auto")) return _act_levels_auto(m, args, result);
   if(dt_iop_module_is(m, "basicadj") && !strcmp(action, "auto")) return _act_basicadj_auto(m, args, result);
   if(dt_iop_module_is(m, "colorharmonizer") && !strcmp(action, "analyze")) return _act_colorharmonizer_analyze(m, args, result);
+  if(dt_iop_module_is(m, "colorharmonizer") && !strcmp(action, "to_vectorscope")) return _act_colorharmonizer_to_vectorscope(m, result);
+  if(dt_iop_module_is(m, "colorharmonizer") && !strcmp(action, "from_vectorscope")) return _act_colorharmonizer_from_vectorscope(m, args, result);
   if(dt_iop_module_is(m, "colorbalance") && !strcmp(action, "pick")) return _act_colorbalance_pick(m, args, result);
   if(dt_iop_module_is(m, "spektrafilm") && !strcmp(action, "pick")) return _act_spektrafilm_pick(m, args, result);
   if(dt_iop_module_is(m, "graduatednd") && !strcmp(action, "get_line")) return _act_grad_get_line(m, args, result);
