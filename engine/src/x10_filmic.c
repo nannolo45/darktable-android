@@ -7,6 +7,7 @@
  */
 #include "dtb_internal.h"
 
+#include "develop/noise_generator.h"
 #include "iop/gaussian_elimination.h"
 
 #include <math.h>
