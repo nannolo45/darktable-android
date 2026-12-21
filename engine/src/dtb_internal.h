@@ -320,6 +320,8 @@ void dtb__area_to_input(const float area[4], float box[4]);
 /* brief P6a: module actions added by P6a (p6a_actions.c, p6a_agx.c); 1 = no such action here */
 int dtb__module_action_p6a(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
 int dtb__module_action_agx(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
+/* x10_filmic.c: filmic rgb's curve graph (5.8 parity) */
+int dtb__module_action_x10(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
 /* brief P6e (p6e_actions.c): borders and watermark pickers, watermark list_files and list_fonts; 1 = no such action */
 int dtb__module_action_p6e(dt_iop_module_t *m, const char *action, JsonObject *args, char **result);
 /* brief P6f (p6f_actions.c): saturation curve's picker (the picked saturation for the graph); 1 = no such action */

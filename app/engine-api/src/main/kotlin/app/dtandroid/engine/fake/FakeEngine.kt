@@ -716,6 +716,18 @@ class FakeEngine(
                 put("pivot", JsonArray(listOf(JsonPrimitive(0.606), JsonPrimitive(0.459))))
                 put("toe_warning_end", JsonNull); put("shoulder_warning_start", JsonNull)
             }
+            // 5.8 parity: filmic rgb's curve for the graph; the stand-in answers a fixed S-curve, white end out of range
+            "filmicrgb" to "curve" -> buildJsonObject {
+                put("points", JsonArray((0..255).map { k ->
+                    val x = Math.pow(k / 255.0, 2.4)
+                    val y = 1.0 / (1.0 + kotlin.math.exp(-9.0 * (x - 0.55)))
+                    JsonArray(listOf(JsonPrimitive(x), JsonPrimitive(y.coerceIn(0.0, 1.0)), JsonPrimitive(x > 0.97)))
+                }))
+                put("nodes", JsonArray(listOf(0.0 to 0.0, 0.4 to 0.25, 0.55 to 0.5, 0.7 to 0.75, 1.0 to 1.0).map { (x, y) ->
+                    JsonArray(listOf(JsonPrimitive(x), JsonPrimitive(y))) }))
+                put("latitude", JsonArray(listOf(JsonPrimitive(0.4), JsonPrimitive(0.7))))
+                put("contrast_clamped", false)
+            }
             "channelmixerrgb" to "checker_list" -> buildJsonObject {
                 put("charts", JsonArray(listOf("Xrite ColorChecker 24 before 2014", "Xrite ColorChecker 24 after 2014",
                     "Datacolor SpyderCheckr 24", "Datacolor SpyderCheckr 48", "Datacolor SpyderCheckr Photo").map { n ->

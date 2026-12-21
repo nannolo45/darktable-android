@@ -68,6 +68,7 @@
  *   p11eworkflow                C67: P11e, see dtb_test_p11e.c
  *   x8conf                      C82: X8, see dtb_test_x8.c
  *   x8bopencl                   C86: X8b, see dtb_test_x8b.c
+ *   x10filmic                   C89: 5.8 parity, see dtb_test_x10.c
  *   aitab                       C88: ai-tab-parity, see dtb_test_aitab.c
  *   memory                         C34: P4a, see dtb_test_p4a.c
  *   exportprog                     C27: P3g export progress and cancel, see dtb_test_p3g.c
@@ -3457,6 +3458,7 @@ static int cmd_cpus(const char *workdir)
 #include "dtb_test_x8.c"
 #include "dtb_test_x8b.c"
 #include "dtb_test_aitab.c"
+#include "dtb_test_x10.c"
 
 int main(int argc, char **argv)
 {
@@ -3500,7 +3502,7 @@ int main(int argc, char **argv)
   else if(argc == 6)
   {
     static const struct { const char *name; int (*f)(const char *, const char *, const char *); } cmds[] = {
-      { "x8conf", cmd_x8conf }, { "x8bopencl", cmd_x8bopencl }, { "aitab", cmd_aitab },
+      { "x8conf", cmd_x8conf }, { "x8bopencl", cmd_x8bopencl }, { "aitab", cmd_aitab }, { "x10filmic", cmd_x10filmic },
       { "param", cmd_param }, { "instances", cmd_instances }, { "history", cmd_history },
       { "region", cmd_region }, { "guard", cmd_guard }, { "timing", cmd_timing },
       { "cancel", cmd_cancel }, { "mask", cmd_mask }, { "extras", cmd_extras },

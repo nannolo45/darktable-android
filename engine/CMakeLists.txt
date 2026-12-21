@@ -127,6 +127,7 @@ add_library(dtbridge SHARED
   src/p10b_ai.c     # AI jobs on a thread of their own, raw denoise, denoise, object mask (P10b)
   src/p10b_thread.c # the AI thread's start, outside darktable's headers (P10b)
   src/p10f_restore.c # neural restore of a whole photo, as desktop writes it (P10f)
+  src/x10_filmic.c  # filmic rgb's curve graph (5.8 parity)
 )
 # P3n: perspective.c compiles darktable's own iop/ashift.c (unmodified) to call
 # its structure, fit and mouse functions; every symbol of it stays inside the
