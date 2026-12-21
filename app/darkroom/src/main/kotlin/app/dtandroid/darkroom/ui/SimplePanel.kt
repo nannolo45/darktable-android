@@ -290,7 +290,7 @@ private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, g
         var ranges = false
         val all = SimpleLayouts.sliders(g)
         // owner, 20 Dec 2026: the choice of tone mapper above the group's sliders, even when none of them shows yet
-        if (all.any { it.group == SimpleGroup.TONE_MAPPER }) { tone = true; ToneMapperChoice(controller, s, inp) }
+        if (all.any { it.group == SimpleGroup.TONE_MAPPER }) ToneMapperChoice(controller, s, inp)
         for (sl in all.filter { it.shownIf(inp) }) {
             // the colour mixer's colours and colour grading's ranges, above the first slider that needs them
             if (sl.group == SimpleGroup.MIXER && !colours) { colours = true; ColourChoice(controller, s) }
