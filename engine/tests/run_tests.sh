@@ -638,6 +638,8 @@ PYEOF
   if want C80; then drv C80 x7icc "X7 user ICC files: added to the profile lists without a restart, bad file refused, listed once in colorin and colorout, chosen as export profile"; fi
   # brief X9: geotagging's date/time (apply offset / apply date/time) through dtb_metadata_set
   if want C84; then drv C84 x9datetime "X9 capture date/time: RAW's own read, written to the sidecar, read back by metadata_get, a session and a new import; milliseconds; with geo; refusals change nothing; RAW unchanged"; fi
+  # darktable 5.8: external raster masks' import into the .dtdata sidecar and vectorize
+  if want C93; then drv C93 x58raster "5.8 raster file: info none, bad file refused, PFM imported into the .dtdata sidecar (one history item), info present, vectorize adds paths (one history item), undo"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi
   # brief P5a: every module of the pipe switched on with its defaults, one at a time, bridge vs darktable-cli
   # (one Bayer and one X-Trans image). p5a_hook.sh renders and compares after each module. If the bridge stops

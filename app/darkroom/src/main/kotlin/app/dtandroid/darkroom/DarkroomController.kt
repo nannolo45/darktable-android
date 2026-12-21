@@ -3353,6 +3353,9 @@ class DarkroomController(
     /** Brief X7: the user's ICC files (IccProfiles.kt); the app attaches Android's picker. */
     val icc: IccProfiles by lazy { IccProfiles(this) }
 
+    /** darktable 5.8: external raster masks' import and vectorize (RasterFile.kt); the app attaches Android's picker. */
+    val rasterFile: RasterFile by lazy { RasterFile(this) }
+
     /**
      * Brief X7: [block] changes the engine's profile lists (a new ICC file): colorin's and colorout's lists are read
      * again with the state (no history step).

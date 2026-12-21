@@ -1685,6 +1685,9 @@ int dtb__module_action(dt_iop_module_t *m, const char *action, JsonObject *args,
   // NOT_FOUND for any other borders action)
   const int r7 = dtb__module_action_p6e(m, action, args, result);
   if(r7 != 1) return r7;
+  // darktable 5.8: external raster masks' import and vectorize (x58_rasterfile.c)
+  const int r14 = dtb__module_action_x58(m, action, args, result);
+  if(r14 != 1) return r14;
   // P12d: retouch's auto levels (moduleview.c)
   const int r13 = dtb__module_action_p12d(m, action, args, result);
   if(r13 != 1) return r13;

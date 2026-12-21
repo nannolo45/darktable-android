@@ -256,6 +256,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** darktable 5.8: external raster masks' PNG / PFM file through Android's picker, into the photo's .dtdata sidecar */
+    private var rasterKey: app.dtandroid.darkroom.InstanceKey? = null
+    private val importRaster = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val key = rasterKey
+        if (uri == null || key == null) return@registerForActivityResult
+        AppEngine.scope.launch {
+            // a 16-bit PNG or a float PFM of a big photo is large: up to 256 MB
+            val file = withContext(Dispatchers.IO) { readPicked(uri, 256 * 1024 * 1024) } ?: return@launch
+            vm.controller.rasterFile.import(key, file.first, file.second)
+        }
+    }
+
     /** brief X8b: .dtpreset files for settings › presets' "import…" */
     private val importPresets = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@registerForActivityResult
@@ -369,6 +381,7 @@ class MainActivity : ComponentActivity() {
         AppHost.pickLutFolder = null
         AppHost.askAllFiles = null
         vm.controller.icc.picker = null
+        vm.controller.rasterFile.picker = null
         if (vm.controller.stylesPresets.saver === exportSaver) vm.controller.stylesPresets.saver = null
         super.onDestroy()
     }
@@ -408,6 +421,9 @@ class MainActivity : ComponentActivity() {
         AppHost.askAllFiles = { runOnUiThread { askAllFilesAccess() } }
         // brief X7: "add ICC profile…" in input and output colour profile
         vm.controller.icc.picker = { kind -> runOnUiThread { iccKind = kind; importIcc.launch(arrayOf("*/*")) } }
+        // darktable 5.8: "import PNG or PFM…" in external raster masks
+        vm.controller.rasterFile.workDir = cacheDir
+        vm.controller.rasterFile.picker = { key -> runOnUiThread { rasterKey = key; importRaster.launch(arrayOf("*/*")) } }
         // brief X5: exported styles and presets go through Android's save dialog / folder picker
         vm.controller.stylesPresets.workDir = cacheDir
         vm.controller.stylesPresets.saver = exportSaver
