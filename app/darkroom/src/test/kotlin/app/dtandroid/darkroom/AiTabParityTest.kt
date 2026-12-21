@@ -87,6 +87,11 @@ class AiTabParityTest {
         assertNull(AiRepository.releaseTag(index, "5.9.0"))
         assertNull(AiRepository.releaseTag("not json", "5.7.0"))
         assertNull(AiRepository.releaseTag(index, "nightly"))
+        // the phone's engine reports the bare pinned commit (shallow submodule, no tags): the pinned line's release
+        assertEquals(AiRepository.PINNED_LINE, AiRepository.versionPrefix("04477d3"))
+        assertEquals("nightly-5.7.0", AiRepository.releaseTag(index, "04477d3"))
+        assertEquals("nightly-5.7.0", AiRepository.releaseTag(index, "04477d3-dirty"))
+        assertNull(AiRepository.versionPrefix("unknown"))
         assertEquals("https://raw.githubusercontent.com/o/r/HEAD/releases-index.json", AiRepository.indexUrl("o/r"))
         assertEquals("https://github.com/o/r/releases/download/t/versions.json", AiRepository.versionsUrl("o/r", "t"))
         assertEquals("https://github.com/o/r/releases/download/t/m.dtmodel", AiRepository.assetUrl("o/r", "t", "m"))
