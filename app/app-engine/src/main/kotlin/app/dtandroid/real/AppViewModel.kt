@@ -382,7 +382,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var settingsFromDarkroom = false
 
     /** brief P11b: which settings page shows (system back goes from a page to the home page first) */
-    val settingsNav = SettingsNav()
+    // owner, 21 Dec 2026: a settings page opens with its first section open and the others folded
+    val settingsNav = SettingsNav(collapseSections = true)
 
     /** Back from settings: to the darkroom when they were opened from it (and its photo is still open), else the lighttable. */
     fun closeSettings() {

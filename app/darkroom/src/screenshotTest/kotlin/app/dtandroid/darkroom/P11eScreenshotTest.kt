@@ -65,8 +65,8 @@ class P11eScreenshotTest {
         compose.onNodeWithText("darkroom · two-finger tap").performClick()
         compose.waitForIdle()
         assertEquals(SettingsCategory.TOUCH, nav.page)
-        assertTrue(1 in nav.gestureOpen) // the darkroom's block is open
-        compose.onNodeWithText("on the photo").performScrollTo()
+        assertEquals("darkroom · two fingers", nav.highlight) // the darkroom's two-finger section, opened and outlined
+        compose.onNodeWithText("darkroom · two fingers").performScrollTo()
         capture("phone-p11e-03-settings-search-gesture")
     }
 

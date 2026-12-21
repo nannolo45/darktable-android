@@ -82,8 +82,7 @@ class P11bScreenshotTest : P8a2LighttableBase() {
         assertEquals(SettingsCategory.TOUCH, nav.page)
         compose.onNodeWithText("long press on a photo", substring = true).performScrollTo().assertExists()
         capture("phone-p11b-03-settings-gestures")
-        // owner, 21 Dec 2026: closing panels is its own block of the one list, folded until opened
-        compose.onNodeWithContentDescription("gestures closing closed").performScrollTo().performClick()
+        // owner, 21 Dec 2026: closing panels is a section of the one list
         compose.onAllNodesWithText("close a panel with").onFirst().performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Back").performClick()
         compose.waitForIdle()

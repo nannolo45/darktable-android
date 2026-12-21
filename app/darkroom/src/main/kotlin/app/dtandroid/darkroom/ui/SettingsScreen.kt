@@ -207,14 +207,13 @@ enum class SettingsCategory(val key: String, val icon: DtIcon, val groups: List<
  * Brief P11b: which settings page shows: [page] null is the home page. The app keeps one, so that its system back goes
  * from a page to the home page first ([back]) and "settings…" of the LightPhotoLibrary module opens on its page.
  */
-class SettingsNav(initial: SettingsCategory? = null) {
+class SettingsNav(initial: SettingsCategory? = null,
+                  /** owner, 21 Dec 2026: a page's sections after the first start folded (the app: yes; the screenshot tests: all open) */
+                  val collapseSections: Boolean = false) {
     var page by mutableStateOf(initial)
 
-    /**
-     * Owner, 21 Dec 2026: settings › touch is one list like every other settings page (no tabs): its blocks lighttable
-     * (0), darkroom (1) and closing & reset (2) fold open and shut one by one; these are the open ones.
-     */
-    var gestureOpen by mutableStateOf(setOf(0))
+    /** owner, 21 Dec 2026: the sections opened or folded by hand ("page#place"), kept while the app runs */
+    val sectionOpen = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
 
     /** owner, 21 Dec 2026: what the picture at the top of settings › touch shows (null: the lighttable's first gesture) */
     var gesturePreview by mutableStateOf<GesturePreview?>(null)
@@ -230,7 +229,6 @@ class SettingsNav(initial: SettingsCategory? = null) {
 
     /** brief P11e: open [cat] at the section titled [section] (gestures: on [tab]) */
     fun jump(cat: SettingsCategory, section: String?, tab: Int? = null) {
-        tab?.let { gestureOpen = gestureOpen + it }
         highlight = section
         page = cat
     }
@@ -304,7 +302,11 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, modifier: Modifier 
                     }
                     else -> {
                         // brief P11c: each group is one or more titled sections, so a page needs no band of its own
-                        for (g in page.groups.filter { shown(it) }) GroupBody(g, ui, actions, bridge, { list = it }, { typed = it }) { nav.page = SettingsCategory.CONNECT }
+                        // owner, 21 Dec 2026: every titled section of the page folds (SettingsRows.kt)
+                        val order = remember(page) { SectionOrder(page.key) }
+                        androidx.compose.runtime.CompositionLocalProvider(LocalSectionOrder provides order) {
+                            for (g in page.groups.filter { shown(it) }) GroupBody(g, ui, actions, bridge, { list = it }, { typed = it }) { nav.page = SettingsCategory.CONNECT }
+                        }
                     }
                 }
             }
@@ -465,23 +467,15 @@ private fun shortText(g: app.dtandroid.darkroom.NavGesture): String = stringReso
 @Composable
 private fun GesturesGroup(ui: SettingsUi, a: SettingsActions, choose: (SettingsList) -> Unit) {
     // owner, 21 Dec 2026: one list like every other settings page (brief P11d's tabs were the only ones in settings);
-    // lighttable, darkroom, and closing & reset each fold open and shut on their own, with the app's section header
+    // each section is named by its view and place ("lighttable · top bar") and folds like every other section
     val nav = LocalSettingsNav.current ?: remember { SettingsNav() }
-    val views = app.dtandroid.darkroom.NavView.entries
-    val names = views.map { it.text() } + stringResource(R.string.gtab_closing)
-    val keys = views.map { it.key } + "closing"
-    for (i in names.indices) {
-        val open = i in nav.gestureOpen
-        DtSectionHeader(names[i], open, "gestures ${keys[i]} ${if (open) "open" else "closed"}") {
-            nav.gestureOpen = if (open) nav.gestureOpen - i else nav.gestureOpen + i
-        }
-        if (!open) continue
-        Column(Modifier.fillMaxWidth().padding(top = DtTheme.space.s1, bottom = DtTheme.space.s2)) {
-            val view = views.getOrNull(i)
-            if (view == null) ClosingSections(ui, a, choose, nav) else ViewGestures(view, ui, a, choose, nav)
-        }
-    }
+    for (view in app.dtandroid.darkroom.NavView.entries) ViewGestures(view, ui, a, choose, nav)
+    ClosingSections(ui, a, choose, nav)
 }
+
+/** a section of settings › touch: its view and its place, "lighttable · top bar" */
+@Composable
+private fun gestureSection(view: app.dtandroid.darkroom.NavView, place: String): String = "${view.text()} · $place"
 
 /** settings › touch, one view's gestures: one section per place (the photo, the edges, a bar, two fingers) */
 @Composable
@@ -489,7 +483,7 @@ private fun ViewGestures(view: app.dtandroid.darkroom.NavView, ui: SettingsUi, a
     val g = ui.prefs.gestures
     // brief P11b: the lighttable's long press moved here from interface (brief P8i item 2)
     if (view == app.dtandroid.darkroom.NavView.LIGHTTABLE) {
-        DtSection(stringResource(R.string.gsec_touch_photo), stringResource(R.string.settings_long_press_note)) {
+        DtSection(gestureSection(view, stringResource(R.string.gsec_touch_photo)), stringResource(R.string.settings_long_press_note)) {
             val lp = app.dtandroid.darkroom.LongPressAction.entries
             val title = stringResource(R.string.settings_long_press)
             DtSettingRow(title, ui.prefs.longPress.text(), {
@@ -502,7 +496,7 @@ private fun ViewGestures(view: app.dtandroid.darkroom.NavView, ui: SettingsUi, a
     val byArea = app.dtandroid.darkroom.NavGesture.of(view).groupBy { areaOf(it) }
     for (area in GestureArea.entries) {
         val gestures = byArea[area] ?: continue
-        DtSection(areaText(area)) {
+        DtSection(gestureSection(view, areaText(area))) {
             for (gesture in gestures) {
                 val now = g.action(view, gesture)
                 val title = gesture.text()
@@ -915,9 +909,9 @@ internal fun settingsIndex(ui: SettingsUi, shown: (SettingsGroup) -> Boolean): L
     desktopLookIndex(::add)
 
     val touch = SettingsCategory.TOUCH
-    add(s(R.string.settings_long_press), s(R.string.gsec_touch_photo), touch, 0)
+    add(s(R.string.settings_long_press), gestureSection(app.dtandroid.darkroom.NavView.LIGHTTABLE, s(R.string.gsec_touch_photo)), touch, 0)
     for ((t, view) in app.dtandroid.darkroom.NavView.entries.withIndex())
-        for (g in app.dtandroid.darkroom.NavGesture.of(view)) add("${view.text()} · ${g.text()}", areaText(areaOf(g)), touch, t)
+        for (g in app.dtandroid.darkroom.NavGesture.of(view)) add("${view.text()} · ${g.text()}", gestureSection(view, areaText(areaOf(g))), touch, t)
     add(s(R.string.gestures_close), s(R.string.gsec_closing), touch, 2)
     add(s(R.string.gestures_reset), s(R.string.gsec_closing), touch, 2)
 
