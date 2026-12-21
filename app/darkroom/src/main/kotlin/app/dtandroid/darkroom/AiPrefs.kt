@@ -92,8 +92,20 @@ object AiRepository {
     fun versionsUrl(repo: String, tag: String) = "https://github.com/$repo/releases/download/$tag/versions.json"
     fun assetUrl(repo: String, tag: String, id: String) = "https://github.com/$repo/releases/download/$tag/$id.dtmodel"
 
-    /** "5.7.0+156~gabc" -> "5.7.0" (desktop's _get_darktable_version_prefix); null when not X.Y.Z */
+    /**
+     * The darktable line of the pinned upstream commit. The engine is built from a shallow submodule without tags, so
+     * darktable reports its version as the bare commit ("04477d3", "04477d3-dirty") and desktop's X.Y.Z prefix is
+     * missing; that commit is on the 5.7 development line (git describe: 5.7.0+1093~g04477d32a0). Update it with the
+     * upstream pin (owner, 21 Dec 2026: model download answered "no compatible release ... for darktable 04477d3").
+     */
+    const val PINNED_LINE = "5.7.0"
+
+    /**
+     * "5.7.0+156~gabc" -> "5.7.0" (desktop's _get_darktable_version_prefix); a bare commit id -> [PINNED_LINE];
+     * null otherwise
+     */
     fun versionPrefix(darktable: String): String? = Regex("^(\\d+)\\.(\\d+)\\.(\\d+)").find(darktable)?.value
+        ?: PINNED_LINE.takeIf { Regex("^g?[0-9a-f]{7,40}(-dirty)?$").matches(darktable.trim()) }
 
     /** the release tag compatible with [darktableVersion], or null */
     fun releaseTag(indexJson: String, darktableVersion: String): String? = runCatching {
