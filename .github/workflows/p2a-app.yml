@@ -213,14 +213,21 @@ jobs:
 
       - name: Publish the APK and the screenshots as release files
         if: steps.tests.outputs.rc == '0'
+        # 21 Dec 2026: the preview release is a convenience; a refused upload (API limit) must not mark the tests red
+        continue-on-error: true
         run: |
           cd /home/runner/out
           cp /tmp/test-summary.txt test-summary.txt
+          # 21 Dec 2026: one zip instead of one release file per screenshot. Hundreds of uploads per run used up
+          # the repository's hourly API allowance and the phone APK release (apk-only) was refused.
+          # The single .png files stay in the p2a-preview artifact and on the ci-logs branch.
+          (cd screenshots && zip -q -r ../screenshots.zip . -i '*.png') || true
+          [ -f screenshots.zip ] || : > screenshots.zip
           gh release view -R "$GITHUB_REPOSITORY" "$PREVIEW_TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$PREVIEW_TAG" --prerelease --target "$GITHUB_SHA" \
               --title "Interface preview $PREVIEW_TAG" \
-              --notes "Interface preview (briefs P2a and P2d: darkroom and darktable module layouts), built from commit $GITHUB_SHA: the darkroom interface on a stand-in engine with a generated picture. Speed and image quality mean nothing yet. Unofficial port of darktable, debug build, not a darktable release. Phone: dt-android-preview-arm64-v8a.apk. Screenshots: the .png files. Source: this repository at that commit (GPL-3.0-or-later)." || true
-          gh release upload -R "$GITHUB_REPOSITORY" "$PREVIEW_TAG" dt-android-preview-arm64-v8a.apk apk-report.txt test-summary.txt screenshots/*.png --clobber
+              --notes "Interface preview (briefs P2a and P2d: darkroom and darktable module layouts), built from commit $GITHUB_SHA: the darkroom interface on a stand-in engine with a generated picture. Speed and image quality mean nothing yet. Unofficial port of darktable, debug build, not a darktable release. Phone: dt-android-preview-arm64-v8a.apk. Screenshots: screenshots.zip. Source: this repository at that commit (GPL-3.0-or-later)." || true
+          gh release upload -R "$GITHUB_REPOSITORY" "$PREVIEW_TAG" dt-android-preview-arm64-v8a.apk apk-report.txt test-summary.txt screenshots.zip --clobber
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

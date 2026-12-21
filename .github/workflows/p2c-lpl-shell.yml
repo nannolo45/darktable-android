@@ -285,7 +285,11 @@ jobs:
           cp /home/runner/emu/results.txt emulator-test-results.txt 2>/dev/null || true
           # brief P9a-2b: a run with skip_emulator has no emulator results; the release says so
           [ -f emulator-test-results.txt ] || echo "emulator test skipped for this build (workflow_dispatch skip_emulator)" > emulator-test-results.txt
-          shots=$(ls /home/runner/emu/shots/*.png 2>/dev/null || true)
+          # 21 Dec 2026: screenshots as one zip, not one release file each (API allowance, see tools/ci/wait-api.sh)
+          shots=""
+          if ls /home/runner/emu/shots/*.png >/dev/null 2>&1; then
+            (cd /home/runner/emu/shots && zip -q /home/runner/apk/emulator-screenshots.zip *.png) && shots=emulator-screenshots.zip
+          fi
           gh release view -R "$GITHUB_REPOSITORY" "$SHELL_TAG" >/dev/null 2>&1 || \
             gh release create -R "$GITHUB_REPOSITORY" "$SHELL_TAG" --prerelease --target "$GITHUB_SHA" \
               --title "LightPhotoLibrary shell $SHELL_TAG" \
