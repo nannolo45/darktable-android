@@ -781,6 +781,34 @@ class FakeEngine(
                 s.setParams(op, priority, mapOf("rule" to JsonPrimitive("DT_COLORHARMONIZER_COMPLEMENTARY"), "anchor_hue" to JsonPrimitive(0.25)), merge = false)
                 buildJsonObject { put("values", buildJsonObject { put("anchor_hue", 0.25) }); put("rule", 3); put("anchor_hue", 0.25); put("changed", true) }
             }
+            // darktable 5.8 parity: color mapping's acquire buttons and cluster strips (engine test C91 checks the real ones):
+            // fixed grids, flag as the engine writes it, one history item per acquire
+            "colormapping" to "acquire", "colormapping" to "clusters", "colormapping" to "set_clusters" -> {
+                val flags = listOf("NEUTRAL", "HAS_SOURCE", "HAS_TARGET", "HAS_SOURCE_TARGET")
+                fun flag() = (s.live()[op to priority]!!.params["flag"] as? JsonPrimitive)?.content.let { f -> flags.indexOf(f).takeIf { it >= 0 } ?: f?.toIntOrNull() ?: 0 }
+                fun num() = (s.live()[op to priority]!!.params["n"] as? JsonPrimitive)?.content?.toDoubleOrNull()?.toInt() ?: 3
+                if (action == "acquire") {
+                    requireWritable()
+                    val which = (args["which"] as? JsonPrimitive)?.content
+                    if (which != "source" && which != "target") fail(EngineError.ARG, "which: source or target")
+                    s.setParams(op, priority, mapOf("flag" to JsonPrimitive(flags[flag() or (if (which == "source") 1 else 2)])), merge = false)
+                } else if (action == "set_clusters") {
+                    requireWritable()
+                    val n = (args["n"] as? JsonPrimitive)?.doubleOrNull?.toInt() ?: fail(EngineError.ARG, "n is missing")
+                    if (n !in 1..5) fail(EngineError.RANGE, "number of clusters $n outside 1..5")
+                    if (n != num()) s.setParams(op, priority, mapOf("n" to JsonPrimitive(n), "flag" to JsonPrimitive("NEUTRAL")), merge = false)
+                }
+                val f = flag(); val n = num()
+                fun side(hues: List<String>) = buildJsonObject {
+                    put("grid", JsonArray((0 until n).map { k -> JsonArray((0 until 9).map { JsonPrimitive(hues[(k + it) % hues.size]) }) }))
+                }
+                buildJsonObject {
+                    put("n", n); put("flag", f)
+                    put("source", if ((f and 1) != 0) side(listOf("#b06040", "#c07850", "#d09060", "#806040")) else JsonNull)
+                    put("target", if ((f and 2) != 0) side(listOf("#4060b0", "#5078c0", "#6090d0", "#406080")) else JsonNull)
+                    put("source_remembered", false)
+                }
+            }
             // brief P9c: the graph actions, from the stand-in's picture (FakeGraphHistograms); a module that is off
             // has no histogram (the engine runs it on the module's input), "auto" on it only switches it on
             "toneequal" to "mask_histogram", "satcurvergb" to "histogram", "colorzones" to "histogram" -> {

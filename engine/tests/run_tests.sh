@@ -636,6 +636,8 @@ PYEOF
   if want C78; then drv C78 x7raster "X7 raster masks: sources offered, raster element added and read back, render follows the source mask, inverted, refusals, undo, XMP round trip; blend fulcrum shown and reset as desktop"; fi
   if want C79; then drv C79 x7curve "X7 AgX curve graph: 201 points, non-decreasing in 0..1, pivot on the curve, EV range, no history, higher contrast steeper"; fi
   if want C80; then drv C80 x7icc "X7 user ICC files: added to the profile lists without a restart, bad file refused, listed once in colorin and colorout, chosen as export profile"; fi
+  # darktable 5.8 parity: color mapping's acquire as source / target and its cluster graphs
+  if want C91; then drv C91 cmclusters "colour mapping: acquire source and target (clusters, 3x3 grids, weights), clusters writes nothing, number of clusters clears both, remembered source taken with a target, refusals"; fi
   # brief X9: geotagging's date/time (apply offset / apply date/time) through dtb_metadata_set
   if want C84; then drv C84 x9datetime "X9 capture date/time: RAW's own read, written to the sidecar, read back by metadata_get, a session and a new import; milliseconds; with geo; refusals change nothing; RAW unchanged"; fi
   if want C39; then drv C39 diffpreset "diffuse built-in presets listed as stored (_builtin_ prefix), lens deblur | medium applied by that name"; fi

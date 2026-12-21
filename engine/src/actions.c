@@ -1688,6 +1688,9 @@ int dtb__module_action(dt_iop_module_t *m, const char *action, JsonObject *args,
   // P12d: retouch's auto levels (moduleview.c)
   const int r13 = dtb__module_action_p12d(m, action, args, result);
   if(r13 != 1) return r13;
+  // darktable 5.8 parity: color mapping's acquire as source / target and its cluster graphs
+  const int r14 = dtb__module_action_dt58(m, action, args, result);
+  if(r14 != 1) return r14;
   // brief P9c: tone equalizer's mask histogram and auto-adjust buttons
   const int r12 = dtb__module_action_p9c(m, action, args, result);
   if(r12 != 1) return r12;

@@ -226,6 +226,8 @@ private fun ControlBody(c: Control, ctx: PanelContext) {
             c.kind == "graph" && app.dtandroid.darkroom.ColorPads.handles(ctx.module.op) -> ColorPad(ctx)
             // brief X7: AgX's read-only curve
             c.kind == "graph" && ctx.module.op == app.dtandroid.darkroom.ui.graph.AGX_OP -> app.dtandroid.darkroom.ui.graph.AgxGraph(ctx)
+            // darktable 5.8 parity: color mapping's source and target cluster strips
+            c.kind == "graph" && ctx.module.op == app.dtandroid.darkroom.ui.graph.COLORMAPPING_OP -> app.dtandroid.darkroom.ui.graph.ColorMappingGraph(ctx, c.id)
             c.kind == "graph" -> CurveEditorHost(c, ctx)
             else -> {}
         }

@@ -3428,6 +3428,7 @@ static int cmd_cpus(const char *workdir)
 #include "dtb_test_x5.c"
 #include "dtb_test_x6.c"
 #include "dtb_test_x7.c"
+#include "dtb_test_colormapping.c"
 #include "dtb_test_x9.c"
 #include "dtb_test_p9c.c"
 #include "dtb_test_p10a.c"
@@ -3494,6 +3495,7 @@ int main(int argc, char **argv)
       { "x7raster", cmd_x7raster },
       { "x7curve", cmd_x7curve },
       { "x7icc", cmd_x7icc },
+      { "cmclusters", cmd_cmclusters },
       { "x9datetime", cmd_x9datetime },
     };
     for(size_t i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++)
