@@ -1114,7 +1114,8 @@ abstract class DarktableEngineContract {
         // name, then none) has two entries
         val exp = items.filter { it.op == "exposure" && it.priority == 0 }.maxBy { it.num }
         assertTrue("exposure is safe to copy", exp.safe)
-        items.firstOrNull { it.op == "temperature" }?.let { assertFalse("white balance is not safe to copy", it.safe) }
+        // darktable 5.8: white balance is copied only between photos of one camera model (or between non-raws)
+        items.firstOrNull { it.op == "temperature" }?.let { assertTrue("white balance is same-camera only", it.inputSpecific) }
         expect(EngineError.ARG) { engine.historyCopy(HistorySelection(listOf(99999))) }
         engine.historyCopy(HistorySelection(listOf(exp.num)))
         expect(EngineError.ARG) { engine.historyPaste() } // as desktop: not onto the photo it was copied from

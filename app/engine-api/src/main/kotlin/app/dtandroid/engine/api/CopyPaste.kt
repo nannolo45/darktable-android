@@ -30,15 +30,19 @@ enum class PasteMode(val json: String) { APPEND("append"), OVERWRITE("overwrite"
  * One line of desktop's "selective copy" / "selective paste" dialog: one module instance of the history.
  * [safe]: a plain copy takes it (darktable leaves out the modules flagged unsafe to copy, such as white balance and
  * the raw black/white point). [selected]: only in the clipboard: whether a paste takes it.
+ * [inputSpecific]: darktable 5.8's IOP_FLAGS_INPUT_SPECIFIC_COPY (white balance): a plain copy takes it only between
+ * raws of one camera model, or between non-raws.
  */
 data class CopyItem(
     val num: Int, val op: String, val priority: Int, val name: String, val instanceName: String,
     val enabled: Boolean, val mask: Boolean, val safe: Boolean, val selected: Boolean? = null,
+    val inputSpecific: Boolean = false,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("num", num); put("op", op); put("priority", priority); put("name", name); put("instance_name", instanceName)
         put("enabled", enabled); put("mask", mask); put("safe", safe)
         if (selected != null) put("selected", selected)
+        if (inputSpecific) put("input_specific", true)
     }
 
     companion object {
@@ -47,6 +51,7 @@ data class CopyItem(
             return CopyItem(
                 o.i("num"), o.s("op"), o.i("priority"), o.s("name"), o.s("instance_name"), o.b("enabled"), o.b("mask"), o.b("safe"),
                 (o["selected"] as? JsonPrimitive)?.booleanOrNull,
+                (o["input_specific"] as? JsonPrimitive)?.booleanOrNull ?: false,
             )
         }
 

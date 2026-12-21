@@ -41,6 +41,7 @@
  */
 #include "dtb_internal.h"
 
+#include "common/iop_profile.h"
 #include "develop/blend.h"
 #include "develop/masks.h"
 
@@ -224,6 +225,34 @@ static dt_masks_point_group_t *_point(dt_masks_form_t *grp, const dt_mask_id_t i
   return NULL;
 }
 
+/* darktable 5.8 (retouch.c _fill_color_profiles / _fill_color_to_gui, upstream c5f43d8): the fill colour is stored in
+ * the pipe's RGB at retouch's place (camera RGB for raws) and desktop converts it for its colour button. The phone
+ * draws in sRGB: the matrix from pipe RGB to linear sRGB (row major), so the app can show and set the colour as
+ * desktop does; null when a profile is missing or not a plain matrix (desktop then passes values through too). */
+static void _fill_to_srgb(JsonBuilder *b, dt_iop_module_t *m)
+{
+  json_builder_set_member_name(b, "fill_to_srgb");
+  dt_dev_pixelpipe_t *pipe = dtb_S.preview.ready ? &dtb_S.preview.pipe : dtb_S.full.ready ? &dtb_S.full.pipe : NULL;
+  const dt_iop_order_iccprofile_info_t *pp = pipe ? dt_ioppr_get_pipe_current_profile_info(m, pipe) : NULL;
+  const dt_iop_order_iccprofile_info_t *srgb
+      = dt_ioppr_add_profile_info_to_list(&dtb_S.dev, DT_COLORSPACE_SRGB, "", DT_INTENT_PERCEPTUAL);
+  if(!pp || !srgb || pp->nonlinearlut || !dt_is_valid_colormatrix(pp->matrix_in[0][0])
+     || !dt_is_valid_colormatrix(srgb->matrix_out[0][0]))
+  {
+    json_builder_add_null_value(b);
+    return;
+  }
+  json_builder_begin_array(b);
+  for(int i = 0; i < 3; i++)
+    for(int j = 0; j < 3; j++)
+    {
+      double v = 0.0;
+      for(int k = 0; k < 3; k++) v += (double)srgb->matrix_out[i][k] * pp->matrix_in[k][j];
+      json_builder_add_double_value(b, v);
+    }
+  json_builder_end_array(b);
+}
+
 int dtb_retouch(const char *op, int priority, char **json)
 {
   if(json) *json = NULL;
@@ -254,6 +283,7 @@ int dtb_retouch(const char *op, int priority, char **json)
   json_builder_begin_array(b);
   for(int c = 0; c < 3; c++) json_builder_add_double_value(b, PF_(p, l.p_fill_color)[c]);
   json_builder_end_array(b);
+  _fill_to_srgb(b, m);
   _f(b, "fill_brightness", *PF_(p, l.p_fill_brightness));
   json_builder_set_member_name(b, "shapes");
   json_builder_begin_array(b);

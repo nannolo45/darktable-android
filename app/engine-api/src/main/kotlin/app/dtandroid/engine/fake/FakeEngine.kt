@@ -166,7 +166,10 @@ class FakeEngine(
         private const val RT_GROUP = 999
 
         /** P3j: darktable's modules flagged IOP_FLAGS_UNSAFE_COPY (the iop sources at the pinned commit) */
-        val FAKE_UNSAFE_COPY = setOf("flip", "gamma", "mask_manager", "rotatepixels", "scalepixels", "temperature", "rawprepare")
+        val FAKE_UNSAFE_COPY = setOf("flip", "gamma", "mask_manager", "rotatepixels", "scalepixels", "rawprepare")
+        /** darktable 5.8: IOP_FLAGS_INPUT_SPECIFIC_COPY (copied only between raws of one camera model, or non-raws); the
+         *  fake knows no cameras, so a plain copy leaves these out as before */
+        val FAKE_INPUT_SPECIFIC_COPY = setOf("temperature")
 
         /** the blend parameter version the fake claims (darktable's at the pinned commit) */
         const val FAKE_BLEND_VERSION = 15
@@ -1900,7 +1903,7 @@ class FakeEngine(
 
     private fun copyItemOf(num: Int, it: Item, selected: Boolean? = null) = CopyItem(
         num, it.op, it.priority, if (it.instanceName.isEmpty()) it.op else "${it.op} ${it.instanceName}", it.instanceName,
-        it.enabled, it.blend != null, it.op !in FAKE_UNSAFE_COPY, selected,
+        it.enabled, it.blend != null, it.op !in FAKE_UNSAFE_COPY, selected, it.op in FAKE_INPUT_SPECIFIC_COPY,
     )
 
     private fun checkSelection(sel: HistorySelection, listed: Set<Int>) {
@@ -1938,7 +1941,7 @@ class FakeEngine(
             s.insts = s.insts.toMutableList().also { l -> slots.forEachIndexed { k, at -> l[at] = moved[k] } }
             return
         }
-        val chosen = c.items.filter { (n, it) -> c.selected?.contains(n) ?: (c.parts || it.op !in FAKE_UNSAFE_COPY) }
+        val chosen = c.items.filter { (n, it) -> c.selected?.contains(n) ?: (c.parts || (it.op !in FAKE_UNSAFE_COPY && it.op !in FAKE_INPUT_SPECIFIC_COPY)) }
         s.beginChange()
         if (mode == PasteMode.OVERWRITE) {
             s.items = emptyList(); s.end = 0

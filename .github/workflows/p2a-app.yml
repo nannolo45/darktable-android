@@ -125,7 +125,9 @@ jobs:
         timeout-minutes: 15
         run: |
           set -o pipefail
-          PIN=$(git ls-tree HEAD upstream/darktable | awk '{print $3}')
+          # the translations come from the commit in tools/l10n/PO-PIN (see that file): darktable 5.8.0 dropped 19 languages,
+          # Italian among them, so the app keeps their last translations
+          PIN=$(grep -v '^#' tools/l10n/PO-PIN)
           mkdir -p /tmp/lang-po
           get() {
             curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 --connect-timeout 20 --max-time 120 \

@@ -234,6 +234,10 @@ static void _item_json(JsonBuilder *b, const dt_imgid_t imgid, const dt_history_
   json_builder_add_boolean_value(b, it->mask_mode > 0);
   json_builder_set_member_name(b, "safe");
   json_builder_add_boolean_value(b, !dt_history_module_skip_copy(flags));
+  // darktable 5.8: white balance is copied only between raws of one camera model, or between non-raws
+  // (common/history.c _skip_copy); a plain copy takes it only then
+  json_builder_set_member_name(b, "input_specific");
+  json_builder_add_boolean_value(b, (flags & IOP_FLAGS_INPUT_SPECIFIC_COPY) != 0);
   if(selected >= 0)
   {
     json_builder_set_member_name(b, "selected");

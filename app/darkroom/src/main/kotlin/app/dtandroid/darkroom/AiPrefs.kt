@@ -95,10 +95,10 @@ object AiRepository {
     /**
      * The darktable line of the pinned upstream commit. The engine is built from a shallow submodule without tags, so
      * darktable reports its version as the bare commit ("04477d3", "04477d3-dirty") and desktop's X.Y.Z prefix is
-     * missing; that commit is on the 5.7 development line (git describe: 5.7.0+1093~g04477d32a0). Update it with the
+     * missing; the pin is release-5.8.0 (f3d0530, 21 Dec 2026). Update it with the
      * upstream pin (owner, 21 Dec 2026: model download answered "no compatible release ... for darktable 04477d3").
      */
-    const val PINNED_LINE = "5.7.0"
+    const val PINNED_LINE = "5.8.0"
 
     /**
      * "5.7.0+156~gabc" -> "5.7.0" (desktop's _get_darktable_version_prefix); a bare commit id -> [PINNED_LINE];

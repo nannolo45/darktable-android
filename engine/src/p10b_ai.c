@@ -727,7 +727,7 @@ static int _run_mask_encode(_job_t *j)
   dt_seg_warmup_decoder(g_obj.seg);
   if(_cancelled(j)) { _obj_release(); return DTB_E_CANCELLED; }
   g_mutex_lock(&g_lock);
-  g_obj.grid = (dt_masks_pixel_grid_t){ width, height, out_w, out_h, (float)scale };
+  g_obj.grid = (dt_masks_pixel_grid_t){ width, height, out_w, out_h, (float)scale, j->history_end };
   g_obj.imgid = j->imgid;
   g_obj.ready = TRUE;
   g_mutex_unlock(&g_lock);

@@ -31,7 +31,7 @@ class LayoutTest {
             n++
         }
         assertEquals(30, n)
-        assertEquals("04477d32a00cc5abaea36d5bee084eb40c6eabb2", builtins.darktableCommit)
+        assertEquals("f3d053079ad7634bb614d9fa5f51ea6f181600a2", builtins.darktableCommit)
     }
 
     @Test
@@ -114,7 +114,8 @@ class LayoutTest {
             }
             append("\n${rows.count { it.mapped }} of ${rows.size} mapped\n")
         })
-        fun r(id: String) = rows.first { it.id == id }
+        // color calibration's widgets left darktable's built-in lists at 5.8 but can still be added by a user
+        fun r(id: String) = rows.firstOrNull { it.id == id } ?: QuickAccess.resolve(schema, id)
         assertEquals(QuickAccess.Kind.CONTROL, r("exposure/exposure").kind)
         assertEquals(Binding.Param("exposure"), (r("exposure/exposure").control as Control.Slider).binding)
         assertEquals(Binding.Param("curve_contrast_around_pivot"), (r("agx/curve/contrast").control as Control.Slider).binding)

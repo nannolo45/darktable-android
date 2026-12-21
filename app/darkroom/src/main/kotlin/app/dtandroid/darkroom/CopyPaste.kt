@@ -96,7 +96,7 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
     suspend fun openCopySheet() {
         try {
             val items = c.engineRead { it.historyCopyItems() }
-            _state.update { it.copy(sheet = Sheet(false, items.items.map { i -> Line(i, i.safe) }, items.moduleOrder)) }
+            _state.update { it.copy(sheet = Sheet(false, items.items.map { i -> Line(i, i.safe && !i.inputSpecific) }, items.moduleOrder)) }
         } catch (e: EngineException) {
             c.showMessage(problem(e))
         }
@@ -106,7 +106,7 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
     suspend fun openCopySheetFor(item: SeriesItem) {
         try {
             val items = c.withPhotoSession(item.rawPath, item.xmpPath) { it.historyCopyItems() } ?: return
-            _state.update { it.copy(sheet = Sheet(false, items.items.map { i -> Line(i, i.safe) }, items.moduleOrder, from = item)) }
+            _state.update { it.copy(sheet = Sheet(false, items.items.map { i -> Line(i, i.safe && !i.inputSpecific) }, items.moduleOrder, from = item)) }
         } catch (e: EngineException) {
             c.showMessage(problem(e))
         }

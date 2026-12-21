@@ -4,6 +4,7 @@ package app.dtandroid.darkroom.ui
 import androidx.compose.ui.res.stringResource
 import app.dtandroid.darkroom.R
 import app.dtandroid.darkroom.AppText
+import app.dtandroid.darkroom.FillColorSpace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -191,7 +192,7 @@ fun RetouchPanel(ctx: PanelContext) {
             }
             "fill" -> {
                 Choice("fill mode", listOf("erase", "color"), st.fillMode, !ro) { v -> scope.launch { rt.setSetting("fill_mode", JsonPrimitive(v)) } }
-                if (st.fillMode == "color") FillColor(rt, st.fillColor, u.picking, ro)
+                if (st.fillMode == "color") FillColor(rt, st.fillColor, st.fillToSrgb, u.picking, ro)
                 MaskSlider(brightSlider, st.fillBrightness, !ro, live = false) { v -> scope.launch { rt.setSetting("fill_brightness", JsonPrimitive(v)) } }
             }
         }
@@ -339,7 +340,9 @@ private fun Choice(label: String, values: List<String>, current: String, enabled
 
 /** Fill colour: the swatch (a tap opens red, green, blue as desktop's colour chooser), the picker from the image. */
 @Composable
-private fun FillColor(rt: Retouch, rgb: List<Double>, picking: Boolean, ro: Boolean) {
+private fun FillColor(rt: Retouch, pipeRgb: List<Double>, toSrgb: List<Double>?, picking: Boolean, ro: Boolean) {
+    // darktable 5.8: shown and chosen in display colours (sRGB), stored in the pipe's RGB (FillColorSpace)
+    val rgb = FillColorSpace.toDisplay(pipeRgb, toSrgb)
     val c = DtTheme.colors
     val sp = DtTheme.space
     var open by remember { mutableStateOf(false) }
@@ -359,7 +362,7 @@ private fun FillColor(rt: Retouch, rgb: List<Double>, picking: Boolean, ro: Bool
         val sliders = listOf(redSlider, greenSlider, blueSlider)
         for (i in 0..2) MaskSlider(sliders[i], rgb[i], !ro, live = false) { v ->
             val n = rgb.toMutableList().also { it[i] = v.coerceIn(0.0, 1.0) }
-            scope.setFillColorLater(n)
+            scope.setFillColorLater(FillColorSpace.fromDisplay(n, toSrgb))
         }
     }
 }
