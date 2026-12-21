@@ -486,6 +486,8 @@ data class ExportOptions(
     val jxlFloat: Boolean? = null,
     /** EXR compression 0 none .. 9 DWAB (darktable's default 4, PIZ) */
     val exrCompression: Int? = null,
+    /** 5.8 parity: desktop's calculated metadata, (tag, formula) pairs in order; empty = none */
+    val metadataList: List<Pair<String, String>> = emptyList(),
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("format", format.json)
@@ -513,6 +515,8 @@ data class ExportOptions(
         jxlEffort?.let { put("jxl_effort", it) }
         jxlFloat?.let { put("jxl_float", it) }
         exrCompression?.let { put("exr_compression", it) }
+        if (metadataList.isNotEmpty()) put("metadata_list", kotlinx.serialization.json.JsonArray(metadataList.map { (t, f) ->
+            kotlinx.serialization.json.JsonArray(listOf(JsonPrimitive(t), JsonPrimitive(f))) }))
     }
 
     companion object {
@@ -549,6 +553,11 @@ data class ExportOptions(
                 jxlEffort = o.intOrNull("jxl_effort"),
                 jxlFloat = bool("jxl_float"),
                 exrCompression = o.intOrNull("exr_compression"),
+                metadataList = (o["metadata_list"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { e ->
+                    (e as? kotlinx.serialization.json.JsonArray)?.takeIf { it.size == 2 }?.let {
+                        ((it[0] as? JsonPrimitive)?.content ?: return@mapNotNull null) to ((it[1] as? JsonPrimitive)?.content ?: "")
+                    }
+                } ?: emptyList(),
             )
         }
     }

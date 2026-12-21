@@ -627,6 +627,8 @@ PYEOF
   # brief X2: the lighttable's actions on closed photos (rotation, load sidecar, monochrome, geo, details, metadata preferences)
   if want C70; then drv C70 x2lighttable "X2 lighttable actions: flip items and size, load sidecar, monochrome through the XMP tag, geo, version name, details, metadata preferences, RAW unchanged"; fi
   # brief X4: the tag dictionary's category, private and synonyms in data.tags, honoured by darktable's export
+  # 5.8 parity: variables expanded by darktable ($(TITLE), $(TAGS), GPS) and calculated metadata at export
+  if want C94; then drv C94 x58export "5.8 export leftovers: metadata tag list, TITLE / TAGS / GPS / SEQUENCE expanded by darktable, refusals, calculated metadata in the exported file, RAW unchanged"; fi
   if want C72; then drv C72 x4tags "X4 tag properties: refusals, set and read back, export honours category / private / synonyms with the metadata flags, cleared, RAW unchanged"; fi
   # brief X5: styles and presets as desktop's dialogs change them
   if want C74; then drv C74 x5styles "X5 styles: export to .dtstyle (desktop's file, refusals, overwrite, import round trip), edit (rename keeps the module order, description, items, order off/on), duplicate, refusals change nothing"; fi

@@ -122,6 +122,7 @@ add_library(dtbridge SHARED
   src/x5_styles.c   # style export and edit, preset edit (X5)
   src/x8_conf.c     # whitelisted darktablerc keys of desktop's preferences (X8)
   src/x58_rasterfile.c # external raster masks: import into the .dtdata sidecar, vectorize (darktable 5.8)
+  src/x58_export.c  # variables expanded by darktable, calculated metadata tag list (5.8 parity)
   src/lighttable.c  # rotation, load sidecar, monochrome, image details, metadata preferences (X2)
   src/tags.c        # the tag dictionary's category, private and synonyms in data.tags (X4)
   src/p10a_ai.c     # darktable's AI features (USE_AI), feasibility (P10a)
