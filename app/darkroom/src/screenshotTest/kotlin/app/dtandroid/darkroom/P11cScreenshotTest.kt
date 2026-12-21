@@ -105,26 +105,17 @@ class P11cScreenshotTest : P8a2LighttableBase() {
         compose.onNodeWithContentDescription("gesture preview", substring = true).assertExists()
         compose.onNodeWithText("darkroom · on the photo").performScrollTo().assertExists()
         capture("phone-p11d-01-settings-gestures-darkroom")
-        // a tap on a section's title folds it
-        compose.onNodeWithContentDescription("lighttable · top bar, open").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("lighttable · top bar, closed").assertExists()
         compose.onNodeWithText("closing panels").performScrollTo().assertExists()
         compose.onNodeWithText("reset gestures to defaults").performScrollTo().assertExists()
         capture("phone-p11d-02-settings-gestures-closing")
         compose.assertNoCutOff(outDir, "phone-p11d-02-settings-gestures-closing")
     }
 
-    /** owner, 21 Dec 2026: in the app a page opens with its first section open and the others folded; a tap opens one */
-    @Test fun sectionsFoldInTheApp() {
-        val nav = SettingsNav(SettingsCategory.LIBRARY, collapseSections = true)
-        compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(ui, SettingsActions(onAddFolder = {}, onRescan = {}, onRemoveFolder = {}), nav = nav) } }
-        compose.waitForIdle()
-        compose.onNodeWithContentDescription("security, closed").performScrollTo().assertExists()
-        compose.onNodeWithText("create XMP files").assertDoesNotExist()
-        capture("phone-fold-01-settings-library-folded")
-        compose.onNodeWithContentDescription("XMP sidecar files, closed").performScrollTo().performClick()
+    /** owner, 21 Dec 2026: sections do not fold; every section's rows show, spaced apart */
+    @Test fun sectionsDoNotFold() {
+        page(SettingsCategory.LIBRARY, "phone-sections-01-settings-library")
         compose.onNodeWithText("create XMP files").performScrollTo().assertExists()
-        compose.assertNoCutOff(outDir, "phone-fold-01-settings-library-folded")
+        compose.onNodeWithContentDescription("XMP sidecar files, closed").assertDoesNotExist()
     }
 
     @Test fun lookPage() = page(SettingsCategory.LOOK, "phone-p11c-06-settings-look")
