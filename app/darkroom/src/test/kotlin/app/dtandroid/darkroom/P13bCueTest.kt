@@ -106,7 +106,7 @@ class P13bCueTest {
         }
     }
 
-    /** P13d: a tour's tap whose lower corner is under the card (the card below the search field) rests on the upper corner */
+    /** P13d: a tour's tap whose lower corner is under the card (the card below the search field) rests on the field's own row */
     @Test fun aTourTapUnderTheCardMovesToTheUpperCorner() {
         val area = Size(1000f, 2000f)
         val field = Rect(400f, 900f, 900f, 980f)
@@ -115,7 +115,7 @@ class P13bCueTest {
         assertTrue(card.contains(tap.second))
         val (_, rest) = clearOfCard(tap, card, field, area, 88f, onTarget = true)
         assertFalse(card.contains(rest))
-        assertTrue("on the field's upper half: $rest", rest.y < field.center.y && rest.x > field.center.x && rest.x < field.right + 44f)
+        assertTrue("on the field's row, right of its centre: $rest", rest.y in field.top..field.bottom && rest.x > field.center.x && rest.x < field.right + 44f)
     }
 
     @Test fun aCueNeverHidesTheCentreOfItsElement() {

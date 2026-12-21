@@ -228,11 +228,14 @@ internal fun clearOfCard(path: Pair<Offset, Offset>, card: Rect?, target: Rect? 
     if (card == null || !card.contains(to)) return path
     if (from != to) return from to (from - (to - from))
     if (target == null) return path
-    // P13d: a tap resting on its element's lower corner (cuePath's onTarget) tries the upper corner first, still on the
-    // element, before it goes beside it (where it sat on the next button: the layouts' ▾ beside the search field)
+    // P13d: a tap resting on its element's lower corner (cuePath's onTarget) moves up onto the element's own row, then to
+    // its upper corner, before it goes beside it (where it sat on the next button: the layouts' ▾ beside the search field;
+    // the upper corner of a thin field is already the row above it)
     if (onTarget) {
-        val upper = Offset(to.x, (target.center.y - finger * ON_TARGET).coerceAtLeast(finger / 2f))
-        if (!card.contains(upper)) return upper to upper
+        for (y in listOf(target.center.y, (target.center.y - finger * ON_TARGET).coerceAtLeast(finger / 2f))) {
+            val up = Offset(to.x, y)
+            if (!card.contains(up)) return up to up
+        }
     }
     val right = target.right + finger * BESIDE
     val x = if (right + finger / 2f <= area.width) right else target.left - finger * BESIDE
