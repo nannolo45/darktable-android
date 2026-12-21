@@ -91,11 +91,10 @@ class X8bPreferencesRecheckScreenshotTest {
         text("only collapse modules in current group").scrollAndClick()
         assertFalse(prefs.desktop.singleModuleGroupOnly)
         text("expand a single processing module at a time").scrollAndClick()
-        text("expand the module when it is activated, and collapse it when disabled").scrollAndClick()
-        text("scroll processing modules to the top when expanded").scrollAndClick()
-        text("show loading screen between images").scrollAndClick()
-        val d = prefs.desktop
-        assertTrue(!d.singleModule && d.activateExpand && !d.scrollToModule && !d.loadingScreen)
+        // owner, 20 Dec 2026: these three are the app's behaviour now, no longer listed
+        for (gone in listOf("expand the module when it is activated, and collapse it when disabled",
+            "scroll processing modules to the top when expanded", "show loading screen between images")) assertTrue(gone, none(gone))
+        assertTrue(!prefs.desktop.singleModule)
         // OpenCL: desktop's three profiles, then fast mode; both go to darktable
         text("OpenCL scheduling profile").scrollAndClick()
         for (p in listOf("default", "multiple GPUs", "very fast GPU")) assertFalse(p, none(p))

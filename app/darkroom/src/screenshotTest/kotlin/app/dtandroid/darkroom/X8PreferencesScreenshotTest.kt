@@ -89,10 +89,12 @@ class X8PreferencesScreenshotTest : P8a2LighttableBase() {
         assertEquals("bilinear", prefs.desktop.pixelInterpolatorScaling)
         text("always use LittleCMS 2 to apply output color profile").scrollAndClick()
         text("detect monochrome previews").scrollAndClick()
-        text("show mask indicator in module headers").scrollAndClick()
-        text("sort built-in presets first").scrollAndClick()
+        // owner, 20 Dec 2026: the mask indicator is no longer a setting, and the built-in presets' order is chosen in the
+        // presets menu
+        for (gone in listOf("show mask indicator in module headers", "sort built-in presets first", "hide built-in presets for processing modules"))
+            assertTrue(gone, compose.onAllNodesWithText(gone).fetchSemanticsNodes().isEmpty())
         val d = prefs.desktop
-        assertTrue(d.forceLcms2 && d.detectMonochrome && !d.maskIndicator && !d.builtinPresetsFirst)
+        assertTrue(d.forceLcms2 && d.detectMonochrome)
         // what darktable gets
         val conf = d.engineConf().toMap()
         assertEquals("lanczos2", conf[DesktopPrefs.WARP])

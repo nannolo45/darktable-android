@@ -240,7 +240,7 @@ data class DarkroomState(
     val stripExpanded: Int? = null,
     /** simplified mode (owner, 13 Dec 2026): the group shown, the colour mixer's colour and colour grading's range */
     /** the shown group of the simplified layout, by its place (light in the built-in layout) */
-    val simpleGroup: Int = 1,
+    val simpleGroup: Int = app.dtandroid.darkroom.simple.SimpleGroup.LIGHT.ordinal,
     /** owner, 13 Dec 2026: "manage simplified layouts" is open */
     val simpleLayoutEditor: Boolean = false,
     /** owner, 13 Dec 2026 (mockup M2): the mask the sliders work in (its name), null = the whole photo */

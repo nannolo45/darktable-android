@@ -515,7 +515,8 @@ class SimpleSlidersTest {
         assertEquals(8, ed.state.value.layout.groups.size)
         assertEquals(null, ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine"))
         assertTrue(ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine") != null) // taken
-        ed.removeGroup(0)
+        ed.removeGroup(0) // the tone mapper
+        ed.removeGroup(0) // white balance: light is first
         ed.moveSlider(0, "contrast", up = true)
         ed.addSlider(0, "vibrance")
         ed.save()
