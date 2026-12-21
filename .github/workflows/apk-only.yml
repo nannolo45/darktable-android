@@ -27,7 +27,7 @@ env:
 jobs:
   apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     permissions:
       contents: write   # release files
     env:
@@ -45,15 +45,15 @@ jobs:
       - name: Fetch the arm64 engine archive
         run: |
           mkdir -p /home/runner/engines
-          # 21 Dec 2026: on pushes to main this answered "release not found" now and then although the release was
-          # there (a re-run passed); no APK release means the app offers no update, so try a few times
-          for i in 1 2 3 4 5; do
+          # 21 Dec 2026: on pushes to main the API answered "release not found", which was really "API rate limit
+          # exceeded for installation" (p2a, p2b and this share the token's hourly limit). The public download link
+          # is not an API call, so it is tried first; the API (with waits) only when it fails.
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$ENGINE_TAG/engine-arm64-v8a.tar.gz"
+          for i in 1 2 3 4 5 6; do
+            curl -fsSL --retry 3 -o /home/runner/engines/engine-arm64-v8a.tar.gz "$url" && break
             gh release download -R "$GITHUB_REPOSITORY" "$ENGINE_TAG" --pattern "engine-arm64-v8a.tar.gz" --dir /home/runner/engines --clobber && break
-            # the same file found through the list of releases instead of the lookup by tag
-            id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$ENGINE_TAG\") | .assets[] | select(.name == \"engine-arm64-v8a.tar.gz\") | .id" | head -n 1 || true)
-            if [ -n "$id" ] && gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > /home/runner/engines/engine-arm64-v8a.tar.gz; then break; fi
-            [ "$i" = 5 ] && exit 1
-            echo "engine release not reachable (try $i), waiting"; sleep $((i * 20))
+            [ "$i" = 6 ] && exit 1
+            echo "engine archive not reachable (try $i), waiting"; sleep $((i * 60))
           done
           tar -xzf /home/runner/engines/engine-arm64-v8a.tar.gz -C /home/runner/engines
 
@@ -110,8 +110,15 @@ jobs:
       - name: Publish the phone APK as a release file
         run: |
           cd /home/runner/apk
-          gh release view -R "$GITHUB_REPOSITORY" "$APP_TAG" >/dev/null 2>&1 || \
-            gh release create -R "$GITHUB_REPOSITORY" "$APP_TAG" --prerelease --target "$GITHUB_SHA" \
-              --title "dt-android $APP_TAG (untested build)" \
-              --notes "Untested build from commit $GITHUB_SHA with engine $ENGINE_TAG (apk-only workflow: no tests ran). Unofficial port of darktable, debug build. Phone: dt-android-arm64-v8a.apk (darktable + LightPhotoLibrary) or darktable-arm64-v8a.apk (darktable only). Source: this repository at that commit (GPL-3.0-or-later)." || true
-          gh release upload -R "$GITHUB_REPOSITORY" "$APP_TAG" dt-android-arm64-v8a.apk darktable-arm64-v8a.apk --clobber
+          # 21 Dec 2026: publishing needs the API; when the token's hourly limit is used up, wait and try again
+          # (no release = the app offers no update)
+          for i in 1 2 3 4 5 6; do
+            if ! gh release view -R "$GITHUB_REPOSITORY" "$APP_TAG" >/dev/null 2>&1; then
+              gh release create -R "$GITHUB_REPOSITORY" "$APP_TAG" --prerelease --target "$GITHUB_SHA" \
+                --title "dt-android $APP_TAG (untested build)" \
+                --notes "Untested build from commit $GITHUB_SHA with engine $ENGINE_TAG (apk-only workflow: no tests ran). Unofficial port of darktable, debug build. Phone: dt-android-arm64-v8a.apk (darktable + LightPhotoLibrary) or darktable-arm64-v8a.apk (darktable only). Source: this repository at that commit (GPL-3.0-or-later)." || true
+            fi
+            gh release upload -R "$GITHUB_REPOSITORY" "$APP_TAG" dt-android-arm64-v8a.apk darktable-arm64-v8a.apk --clobber && break
+            [ "$i" = 6 ] && exit 1
+            echo "release not published (try $i), waiting"; sleep $((i * 120))
+          done
