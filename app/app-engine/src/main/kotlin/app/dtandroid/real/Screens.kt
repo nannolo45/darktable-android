@@ -77,38 +77,43 @@ internal fun TopBar(title: String, buttons: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun Paragraph(text: String, muted: Boolean = false) {
-    DtText(text, DtTheme.type.label, if (muted) DtTheme.colors.textMuted else DtTheme.colors.text,
+internal fun Paragraph(text: String, muted: Boolean = false, centred: Boolean = false) {
+    val style = if (centred) DtTheme.type.label.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center) else DtTheme.type.label
+    DtText(text, style, if (muted) DtTheme.colors.textMuted else DtTheme.colors.text,
         Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1), maxLines = 40)
 }
 
 /** First start: unpacking darktable's data (once), then starting the engine. */
 @Composable
 fun StartScreen(status: AppEngine.Status, onRetry: () -> Unit = {}, onCrashLog: () -> Unit = {}) = Page {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+    // owner, 21 Dec 2026: the start's words in the middle of the screen (a scrolling column cannot centre itself: the box
+    // centres it while it is shorter than the screen, and it still scrolls when it is not)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         when (status) {
             is AppEngine.Status.Unpacking -> {
-                Paragraph(AppText.t("preparing darktable's engine (only after installing or updating the app)"))
-                Paragraph(String.format(Locale.ROOT, "unpacking… %d %%", (status.progress * 100).toInt()), muted = true)
+                Paragraph(AppText.t("preparing darktable's engine (only after installing or updating the app)"), centred = true)
+                Paragraph(String.format(Locale.ROOT, "unpacking… %d %%", (status.progress * 100).toInt()), muted = true, centred = true)
                 Box(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)
                     .height(DtTheme.sizes.sliderTrack).background(DtTheme.colors.sliderTrack)) {
                     Box(Modifier.fillMaxWidth(status.progress.coerceIn(0f, 1f)).height(DtTheme.sizes.sliderTrack).background(DtTheme.colors.sliderFill))
                 }
             }
-            AppEngine.Status.Starting -> Paragraph(AppText.t("starting darktable's engine…"))
+            AppEngine.Status.Starting -> Paragraph(AppText.t("starting darktable's engine…"), centred = true)
             is AppEngine.Status.Failed -> {
                 PanelHeading(AppText.t("the engine did not start"))
-                Paragraph(status.text)
+                Paragraph(status.text, centred = true)
                 // brief P2g: a failed start does not need the app to be killed
                 Row(Modifier.padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2)) {
                     DtTextButton(AppText.t("try again"), onRetry)
                     // brief P4a: the crash log is reachable without a working engine
                     DtTextButton(AppText.t("crash log"), onCrashLog, Modifier.padding(start = DtTheme.space.s2))
                 }
-                Paragraph(AppText.t("if it fails again, please send a screenshot of this page"), muted = true)
+                Paragraph(AppText.t("if it fails again, please send a screenshot of this page"), muted = true, centred = true)
             }
-            is AppEngine.Status.Ready -> Paragraph("ready")
+            is AppEngine.Status.Ready -> Paragraph("ready", centred = true)
         }
+    }
     }
 }
 
@@ -144,6 +149,7 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     fun tryStore(what: () -> Unit) { message = runCatching(what).exceptionOrNull()?.let { AppText.t("the change could not be saved on this phone") } }
+    androidx.compose.runtime.CompositionLocalProvider(app.dtandroid.darkroom.ui.LocalTutorialMotion provides app.dtandroid.darkroom.ui.rememberSystemMotion()) {
     app.dtandroid.darkroom.ui.SettingsScreen(
         app.dtandroid.darkroom.ui.SettingsUi(
             lplIncluded = Lpl.included,
@@ -243,7 +249,27 @@ fun SettingsPage(vm: AppViewModel, ready: AppEngine.Status.Ready, appVersion: St
         ),
         // brief P11b: the home page of categories (or the page "settings…" asked for); the app keeps which page shows
         nav = vm.settingsNav,
+        // owner, 21 Dec 2026: settings › touch and editing show the real app drawn small, on the setup's stand-in darkroom
+        pictures = { settingsPictures(vm) },
     )
+    }
+}
+
+/**
+ * Owner, 21 Dec 2026: the darkroom of settings' pictures, on the stand-in engine (never the real one), as the setup's: made
+ * in the background once a page with pictures opens and closed with it; its pictures show an empty phone until it is ready.
+ */
+@Composable
+private fun settingsPictures(vm: AppViewModel): app.dtandroid.darkroom.DarkroomController? {
+    val context = LocalContext.current
+    val pictureScope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { pictureScope.cancel() } }
+    val pictures by androidx.compose.runtime.produceState<app.dtandroid.darkroom.DarkroomController?>(null) {
+        value = runCatching {
+            app.dtandroid.darkroom.SetupDarkroom.create(java.io.File(context.cacheDir, "settings-pictures"), pictureScope, vm.controller.schema, vm.controller.builtins)
+        }.getOrNull()
+    }
+    return pictures
 }
 
 /**

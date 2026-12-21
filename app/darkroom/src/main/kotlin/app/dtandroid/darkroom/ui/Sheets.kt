@@ -51,6 +51,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -131,23 +132,25 @@ fun SheetItem(label: String, enabled: Boolean, selected: Boolean = false, destru
     val c = DtTheme.colors
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(DtTheme.sizes.border).background(c.header))
-        Box(
+        Row(
             Modifier.fillMaxWidth().height(DtTheme.sizes.row).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .semantics { this.selected = selected }
                 .padding(horizontal = DtTheme.space.hair),
-            contentAlignment = Alignment.CenterStart,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2),
         ) {
+            // owner, 21 Dec 2026: the current choice of a list must show: in the accent with a check at the right, as
+            // every chosen option in settings and the setup (a brighter white alone could not be told apart)
             val tint = when {
                 !enabled -> c.textDisabled
                 destructive -> c.destructive
-                selected -> c.textBright
+                selected -> c.accent
                 else -> c.textStrong
             }
             // owner (9 Dec): an optional icon before the label (the collection properties)
-            if (icon == null) DtText(label, DtTheme.type.body, tint)
-            else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
-                DtIconImage(icon, null, if (selected || !enabled) tint else c.textMuted, DtTheme.sizes.icon)
-                DtText(label, DtTheme.type.body, tint)
-            }
+            icon?.let { DtIconImage(it, null, if (selected || !enabled) tint else c.textMuted, DtTheme.sizes.icon) }
+            DtText(label, DtTheme.type.body, tint, Modifier.weight(1f))
+            if (selected) DtIconImage(DtIcon.Check, null, c.accent, DtTheme.sizes.icon)
         }
     }
 }

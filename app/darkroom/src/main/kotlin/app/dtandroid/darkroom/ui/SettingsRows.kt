@@ -43,6 +43,10 @@ import app.dtandroid.ui.theme.DtTheme
  * Rows are separated by a hairline (the card's rows are spaced by the border's width over the border colour).
  * Owner, 20 Dec 2026: too much text in the settings. Inside the settings (where [LocalSettingsNav] is given) a section's
  * note is tucked behind an "i" by its title ([DtInfoNote] where it has none): a tap on the title or the "i" shows it.
+ * Owner, 21 Dec 2026, one rule for every page: a page is a list (never tabs); a long page folds its parts with the app's
+ * section header ([DtSectionHeader]), each on its own. Inside a card, rows of one kind stay together (buttons with
+ * buttons, lists with lists, switches with switches); a switch that greys out a row sits right above it. A choice of a
+ * look or a gesture shows its picture (the real app drawn small, as the setup does) where words alone would not do.
  */
 
 /** A section: [title] (accent, small; null: none), the card of [content] rows, then [footer] (muted, small). */

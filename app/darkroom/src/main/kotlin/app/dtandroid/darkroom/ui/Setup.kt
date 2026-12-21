@@ -649,7 +649,7 @@ internal fun holdStage(lp: LongPressAction, progress: Float): Int = when (lp) {
 
 /** A finger held on the first photo, and the lighttable's answer for [lp]. */
 @Composable
-private fun HoldPicture(lp: LongPressAction, p: Pics, width: Dp) {
+internal fun HoldPicture(lp: LongPressAction, p: Pics, width: Dp) {
     val cue = if (lp == LongPressAction.SELECT) TourCue(CueKind.HOLD_DRAG, SwipeDir.RIGHT) else TourCue(CueKind.HOLD)
     GesturePicture(width, "picture long press ${lp.key}", cue, TourAnchor.LT_PHOTO, p.fixed) { progress ->
         val stage by remember(lp) { derivedStateOf { holdStage(lp, progress.value) } }
@@ -715,6 +715,21 @@ private fun SwipesStep(ui: SetupUi, a: SetupActions, p: Pics) {
     }
 }
 
+/**
+ * Owner, 21 Dec 2026 (settings › touch's preview): the left panel, opened by the lighttable's swipe for it, closed by the
+ * swipe [g]'s closing mode takes (the opposite one for "either").
+ */
+@Composable
+internal fun ClosePicture(g: Gestures, p: Pics, width: Dp) {
+    val open = NavGesture.of(NavView.LIGHTTABLE).firstOrNull { g.action(NavView.LIGHTTABLE, it) == NavAction.LEFT_PANEL }
+    val openDir = open?.dir?.takeIf { it == SwipeDir.LEFT || it == SwipeDir.RIGHT } ?: SwipeDir.RIGHT
+    val dir = if (g.close == PanelClose.SAME) openDir else openDir.opposite
+    GesturePicture(width, "picture close ${g.close.key}", TourCue(CueKind.SWIPE, dir), null, p.fixed) { progress ->
+        val closed by remember { derivedStateOf { progress.value >= ANSWER_AT } }
+        MiniLighttable(SetupSamples.ui.copy(leftOpen = !closed), p.thumbs)
+    }
+}
+
 /** where the finger opens the left panel: the button when no gesture does, the top bar for a swipe across it, else the screen */
 private fun openAnchor(g: NavGesture?): String? = when (g) {
     null -> TourAnchor.LT_LEFT
@@ -726,36 +741,53 @@ private fun openAnchor(g: NavGesture?): String? = when (g) {
 @Composable
 private fun GestureCard(line: GestureLine, p: Pics, l1: L1Prefs) {
     val first = line.gestures.first()
-    val lighttable = line.view == NavView.LIGHTTABLE
-    val anchor = when (first) {
-        NavGesture.TOP_LEFT, NavGesture.TOP_RIGHT -> if (lighttable) TourAnchor.LT_SWITCH else TourAnchor.DR_LEAVE
-        NavGesture.SWIPE_LEFT, NavGesture.SWIPE_RIGHT -> TourAnchor.DR_PHOTO
-        NavGesture.TWO_LEFT, NavGesture.TWO_RIGHT, NavGesture.TWO_UP, NavGesture.TWO_DOWN, NavGesture.TWO_TAP -> if (lighttable) null else TourAnchor.DR_PHOTO
-        else -> null
-    }
     val also = line.gestures.drop(1)
     val caption = buildString {
         append(line.action.text(line.view)); append("\n"); append(first.text())
         if (also.isNotEmpty()) { append("\n"); append(stringResource(R.string.p13b_also, also.joinToString(", ") { it.text() })) }
     }
     val w = DtTheme.sizes.pictureCard
-    Captioned(w, caption) {
-        GesturePicture(w, "picture gesture ${line.view.key} ${line.action.key}", first.cue(), anchor, p.fixed) { progress ->
-            val done by remember { derivedStateOf { progress.value >= ANSWER_AT } }
-            // the answer where it shows on the screen: a panel opens, the other view comes up, the photo fills the screen
-            val switched = done && line.action == NavAction.SWITCH_VIEW
-            if (lighttable != switched) {
-                val ui = SetupSamples.ui
-                MiniLighttable(when {
-                    !done || !lighttable -> ui
-                    line.action == NavAction.LEFT_PANEL -> ui.copy(leftOpen = true)
-                    line.action == NavAction.RIGHT_PANEL -> ui.copy(rightOpen = true)
-                    line.action == NavAction.FULL_PREVIEW -> ui.copy(preview = LtPreview(ui.rows.map { it.key }, 0))
-                    else -> ui
-                }, p.thumbs)
-            } else MiniDarkroom(p.darkroom, l1)
-        }
+    Captioned(w, caption) { GestureActionPicture(line.view, first, line.action, p, l1, w) }
+}
+
+/**
+ * [gesture] made on [view]'s screen, and the screen's answer for [action]: a panel opens, the other view comes up, the
+ * photo fills the screen, the photos are selected or the list shows. Shared by the setup's swipes and settings › touch
+ * (owner, 21 Dec 2026: "a little animation of what the change you just made will look like").
+ */
+@Composable
+internal fun GestureActionPicture(view: NavView, gesture: NavGesture, action: NavAction, p: Pics, l1: L1Prefs?, width: Dp,
+                                  modifier: Modifier = Modifier) {
+    val lighttable = view == NavView.LIGHTTABLE
+    GesturePicture(width, "picture gesture ${view.key} ${action.key}", gesture.cue(), gestureAnchor(view, gesture), p.fixed, modifier) { progress ->
+        val done by remember { derivedStateOf { progress.value >= ANSWER_AT } }
+        val switched = done && action == NavAction.SWITCH_VIEW
+        if (lighttable != switched) {
+            val ui = SetupSamples.ui
+            val keys = ui.rows.map { it.key }
+            MiniLighttable(when {
+                !lighttable -> ui
+                // "select none" needs photos selected first
+                action == NavAction.SELECT_NONE -> if (done) ui else ui.copy(selection = keys.take(3).toSet(), multiSelect = true)
+                !done -> ui
+                action == NavAction.LEFT_PANEL -> ui.copy(leftOpen = true)
+                action == NavAction.RIGHT_PANEL -> ui.copy(rightOpen = true)
+                action == NavAction.FULL_PREVIEW -> ui.copy(preview = LtPreview(keys, 0))
+                action == NavAction.SELECT_ALL -> ui.copy(selection = keys.toSet(), multiSelect = true)
+                action == NavAction.GRID_LIST -> ui.copy(listView = true)
+                else -> ui
+            }, p.thumbs)
+        } else MiniDarkroom(p.darkroom, l1 ?: L1Prefs())
     }
+}
+
+/** where on its view's screen a gesture's finger goes (null: the whole screen, as edge and two-finger swipes are made) */
+internal fun gestureAnchor(view: NavView, g: NavGesture): String? = when (g) {
+    NavGesture.TOP_LEFT, NavGesture.TOP_RIGHT -> if (view == NavView.LIGHTTABLE) TourAnchor.LT_SWITCH else TourAnchor.DR_LEAVE
+    NavGesture.SWIPE_LEFT, NavGesture.SWIPE_RIGHT -> TourAnchor.DR_PHOTO
+    NavGesture.TWO_LEFT, NavGesture.TWO_RIGHT, NavGesture.TWO_UP, NavGesture.TWO_DOWN, NavGesture.TWO_TAP ->
+        if (view == NavView.LIGHTTABLE) null else TourAnchor.DR_PHOTO
+    else -> null
 }
 
 
@@ -891,7 +923,7 @@ internal fun Option(label: String, sub: String?, chosen: Boolean, description: S
  * name and what it does beside it, and the check on the chosen one. A tap anywhere on it chooses.
  */
 @Composable
-private fun PictureOption(label: String, sub: String?, chosen: Boolean, description: String, onClick: () -> Unit, picture: @Composable () -> Unit) {
+internal fun PictureOption(label: String, sub: String?, chosen: Boolean, description: String, onClick: () -> Unit, picture: @Composable () -> Unit) {
     val c = DtTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.panel).clickable(role = Role.Button, onClick = onClick)
