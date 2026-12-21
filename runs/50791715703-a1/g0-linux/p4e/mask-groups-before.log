@@ -1,0 +1,783 @@
+darktable f3d0530-dirty [linux x64 sse2 release]
+Copyright (C) 2012-2026 Johannes Hanika and other contributors.
+
+Compile options:
+  Exiv2                  -> 0.27.6
+  Lensfun                -> 0.3.4
+  OpenMP                 -> ENABLED
+  OpenCL                 -> ENABLED
+  OpenCV                 -> DISABLED - HDR bracket auto-alignment is NOT available
+  Lua                    -> DISABLED
+  Colord                 -> DISABLED
+  Wayland color mgmt     -> DISABLED
+  gPhoto2                -> DISABLED - Camera tethering is NOT available
+  OSMGpsMap              -> DISABLED - Map view is NOT available
+  GMIC                   -> DISABLED - Compressed LUTs are NOT supported
+  GraphicsMagick         -> DISABLED
+  ImageMagick            -> DISABLED
+  libavif                -> DISABLED
+  libheif                -> DISABLED
+  libjxl                 -> DISABLED
+  LibRaw                 -> ENABLED  - Version 0.23.0-Snapshot202611
+  OpenJPEG               -> DISABLED
+  OpenEXR                -> DISABLED
+  WebP                   -> DISABLED
+  AI                     -> ENABLED
+
+See https://www.darktable.org/resources/ for detailed documentation.
+See https://github.com/darktable-org/darktable/issues/new/choose to report bugs.
+
+[dt_get_sysresource_level] switched to `default'
+  total mem:       15701MB
+  available mem:   7850MB
+  singlebuff:      122MB
+[opencl_init] opencl disabled by --disable-opencl
+[opencl_init] FINALLY: opencl PREFERENCE=YES is NOT AVAILABLE and NOT ENABLED
+RESULT engine f3d0530-dirty
+[dt_dlopencl_init] found specified opencl runtime library 'libOpenCL.so.1'
+[opencl_init] opencl library 'libOpenCL.so.1' found on your system and loaded, preference 'libOpenCL.so.1'
+[opencl_init] found 1 platform
+[opencl_init] found 1 device
+[opencl_write_device_config] writing data 'events:on asyncmode:off device:on unifraction: 0.250' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc'
+[opencl_write_device_config] writing data '' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_nocl'
+[opencl_write_device_config] writing data 'headroom: 600' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_id0'
+
+   DEVICE:                   0: 'cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C', NEW
+   CONF KEY:                 cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc
+   PLATFORM, VENDOR & ID:    Portable Computing Language, The pocl project, ID=32902
+   CANONICAL NAME:           portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc
+   DRIVER VERSION:           5.0+debian
+   DEVICE VERSION:           OpenCL 3.0 PoCL HSTR: cpu-x86_64-pc-linux-gnu-skylake-avx512 API=300
+   DEVICE_TYPE:              CPU, unified mem
+   GLOBAL MEM SIZE:          13653 MB
+   MAX IMAGE ALLOC:          4096 MB
+   MAX IMAGE SIZE:           16384 x 16384
+   MAX CONSTANT BUFFER:      2048 KB
+   LOCAL MEM SIZE:           2048 KB
+   COMPUTE UNITS:            4
+   MAX WORK GROUP SIZE:      4096 (8)
+   MAX WORK ITEM DIMENSIONS: 3 [ 4096 4096 4096 ]
+   ASYNC PIXELPIPE:          NO
+   SUPPORTED ATOMICS:        INT32 INT64 FLOAT32 
+   SUPPORTED DOUBLE:         YES
+   FLOAT32 FMA:              YES
+   EXACT FLOAT32 DIV&SQRT:   YES
+   ROUNDUP WIDTH & HEIGHT    32x32
+   EVENTS HANDLED:           YES
+   OPENCL FAST MODE:         NO
+   DEFAULT DEVICE:           NO
+   AVOIDED MODULES:          none
+   KERNEL BUILD DIRECTORY:   /home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels
+   KERNEL DIRECTORY:         /home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian
+   CL COMPILER COMMAND:      -w  -DINTEL=1 -DDT_OPENCL_FAST=0 -I"/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels"
+[opencl_write_device_config] writing data 'events:on asyncmode:off device:on unifraction: 0.250' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc'
+[opencl_write_device_config] writing data '' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_nocl'
+[opencl_write_device_config] writing data 'headroom: 600' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_id0'
+[dt_opencl_device_init] testing program `demosaic_ppg.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_ppg.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/demosaic_ppg.cl' MD5: '4eadca83fa35c8910c44c0543399f7af'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `atrous.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/atrous.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/atrous.cl' MD5: 'c3ba3e75fc7585f03a5858af09aeb18f'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `basic.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/basic.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/basic.cl' MD5: 'c06e51c235e1c3f1eb6fb5a309e8807e'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `blendop.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/blendop.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/blendop.cl' MD5: 'f8b77361967c3165a77caed36835b90e'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `highpass.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/highpass.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/highpass.cl' MD5: '7c4260e522c10f6eb06f3b88d2e0aa45'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `nlmeans.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/nlmeans.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/nlmeans.cl' MD5: 'ea33df98b3d603d12804a7f2241e50e0'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `gaussian.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/gaussian.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/gaussian.cl' MD5: '5283f857a47fa3eed3074d81478c8022'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `sharpen.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/sharpen.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/sharpen.cl' MD5: '4eac9d34cefb3ed9eb8519dbc3fd7e1f'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `extended.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/extended.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/extended.cl' MD5: '164ae94834829dac90a552d59775c289'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `soften.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/soften.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/soften.cl' MD5: '99d86261b5ccc94680e0c9a77ae68833'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `bilateral.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/bilateral.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/bilateral.cl' MD5: '6c661dc508cadd2c6db21afd113c0a7b'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `denoiseprofile.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/denoiseprofile.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/denoiseprofile.cl' MD5: 'f406ae768077eccf22f28557a38d2f07'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `bloom.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/bloom.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/bloom.cl' MD5: 'a87ce4c5feddac40681557412cbf46ab'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `colorreconstruction.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/colorreconstruction.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/colorreconstruction.cl' MD5: 'b74a9b37363ba92b50978c705857b7a0'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_other.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_other.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/demosaic_other.cl' MD5: '3f73b1ce34ba6b82a27e7d78f170b66d'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_vng.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_vng.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/demosaic_vng.cl' MD5: '8e45f4718e1d5ce4593b02b5120598d4'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_markesteijn.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_markesteijn.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/demosaic_markesteijn.cl' MD5: '5f977955d661a5ad67ae58171811e89f'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `liquify.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/liquify.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/liquify.cl' MD5: '5656ad23a3099a9b9abcbc8b2016546e'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `basecurve.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/basecurve.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/basecurve.cl' MD5: 'caa47dd8c3e6e42ebbbd38824ec99523'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `locallaplacian.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/locallaplacian.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/locallaplacian.cl' MD5: '96eccaafe6d0f025d0d16b17a2762cbd'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `dwt.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/dwt.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/dwt.cl' MD5: 'eaec16146fd2ff9eee13dc9c2fbdc95e'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `retouch.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/retouch.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/retouch.cl' MD5: '0db2ad7134357363f37c202f9e4286bb'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `filmic.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/filmic.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/filmic.cl' MD5: '787edbec570d2b9a0265cf39e745fcf3'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `colorspaces.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/colorspaces.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/colorspaces.cl' MD5: '3a4d56483c8916bdd2fedd53f1b6be7f'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `basicadj.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/basicadj.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/basicadj.cl' MD5: '4714b80035362bcbb73d290c4800454c'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `rgbcurve.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/rgbcurve.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/rgbcurve.cl' MD5: '75d3337811ee49505b768657f95d51d3'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `guided_filter.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/guided_filter.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/guided_filter.cl' MD5: '4701d0cb5599bae857f67539cb021850'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `hazeremoval.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/hazeremoval.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/hazeremoval.cl' MD5: 'df3d2742e89140848e4b8810c26b0ad3'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `lut3d.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/lut3d.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/lut3d.cl' MD5: '7982536812ae1cf808705dd05191d1a3'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `rgblevels.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/rgblevels.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/rgblevels.cl' MD5: '0990a5d45f4e7f2827c7752e5e64bba6'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `negadoctor.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/negadoctor.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/negadoctor.cl' MD5: 'dc810f33f3ea6f8ea7196cdd50c100bb'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_rcd.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_rcd.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/demosaic_rcd.cl' MD5: '36c6145ae2eb81512262170251d4e90e'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `channelmixer.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/channelmixer.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/channelmixer.cl' MD5: '35e7b246e250c88826d8f99e79039673'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `diffuse.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/diffuse.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/diffuse.cl' MD5: '6f5727546a695cacc53838c5907173d2'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `blurs.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/blurs.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/blurs.cl' MD5: 'fbc0c4bee33a993e155268ea52121019'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `bspline.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/bspline.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/bspline.cl' MD5: '19c97e6a65559faa4005d06b109da1f4'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `sigmoid.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/sigmoid.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/sigmoid.cl' MD5: '46843eeafe10691d2e70eb056ceec4de'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `colorequal.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/colorequal.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/colorequal.cl' MD5: '766ccaac6f85118b0bc31a8d33159e56'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `capture.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/capture.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/capture.cl' MD5: 'eaa4313bc53fd1faf000c03dd8525d89'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `agx.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/agx.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/agx.cl' MD5: '7a83fd6ab3e3687c6972981fddf507c9'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `colorharmonizer.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/colorharmonizer.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/colorharmonizer.cl' MD5: '3208f6353deff4106ab50382544d7279'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `overlay.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/overlay.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/overlay.cl' MD5: 'dccae8efc060980c5472c38ccbc8cbce'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `bilinear.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/bilinear.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/bilinear.cl' MD5: '91d2b75e86a384e3abe6d9f7fac58629'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `spektrafilm.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/spektrafilm.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/spektrafilm.cl' MD5: 'e4dbebb85e0252632d822383d5fceea9'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `satcurve.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/satcurve.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/satcurve.cl' MD5: '29646fe0ee4b2b9480b3d223ac82f01e'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `toneequal.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/toneequal.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/toneequal.cl' MD5: '849758e750ccc02f89ea7481552c7a4c'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `contrastntexture.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/contrastntexture.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/contrastntexture.cl' MD5: '70e434ed8acbf4f130e7fa4c802697a7'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `cacorrectrgb.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/cacorrectrgb.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/cacorrectrgb.cl' MD5: '61cac3ffd1913cbbca1fadf3111f25fd'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `grain.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/grain.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/grain.cl' MD5: '0846d80f3cbe31537e15fc838c021dff'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `cacorrect.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/cacorrect.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/cacorrect.cl' MD5: '5c22c28a5b45ab69e717d28384e3eac3'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `permutohedral.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/permutohedral.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/permutohedral.cl' MD5: 'b459adcbfd12a0a2d3a901373da6915d'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_amaze.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_amaze.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/demosaic_amaze.cl' MD5: '45962d89190edfa5286567105aa306fc'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `demosaic_lmmse.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/demosaic_lmmse.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/demosaic_lmmse.cl' MD5: 'bfb954f73ee6103c625b0eaa9a0447ee'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+[dt_opencl_device_init] testing program `dng_opcode.cl'
+[opencl_fopen_stat] could not open file `/home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian/dng_opcode.cl.bin'
+[opencl_load_program] could not load cached binary program, trying to compile source
+[opencl_load_program] successfully loaded program from '/home/runner/p4e/prefix-upstream-kernels/share/darktable/kernels/dng_opcode.cl' MD5: 'd028767203cdb138bec308be6966cb19'
+[opencl_build_program] successfully built program
+[opencl_build_program] BUILD STATUS: 0
+[opencl_build_program] saving binary
+   KERNEL LOADING TIME:      1.4453 sec
+[opencl_write_device_config] writing data 'events:on asyncmode:off device:on unifraction: 0.250' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc'
+[opencl_write_device_config] writing data '' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_nocl'
+[opencl_write_device_config] writing data 'headroom: 600' for 'cldevice_v7_portablecomputinglanguagecpuskylakeavx512intelrxeonr6975pc_id0'
+[opencl_init] OpenCL successfully initialized. internal numbers and names of available devices:
+[opencl_init]		0	'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C'
+[opencl_init] FINALLY: opencl PREFERENCE=YES is AVAILABLE and ENABLED
+[opencl_init] opencl_scheduling_profile: 'default'
+[opencl_init] opencl_device_priority: '*/!0,*/*/*/!0,*'
+[opencl_init] opencl_mandatory_timeout: 1000
+[opencl_init] set scheduling profile to default, setup has changed
+[opencl_update_priorities] these are your device priorities:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		0	-1	0	0	-1
+[opencl_update_priorities] show if opencl use is mandatory for a given pixelpipe:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		NO	NO	NO	NO	NO
+[opencl_synchronization_timeout] synchronization timeout set to 200
+[opencl_update_priorities] these are your device priorities:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		0	-1	0	0	-1
+[opencl_update_priorities] show if opencl use is mandatory for a given pixelpipe:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		NO	NO	NO	NO	NO
+[opencl_synchronization_timeout] synchronization timeout set to 200
+     2.3075 [opencl_update_settings] scheduling profile set to default
+   AVAILABLE MEM SIZE:       3925 MB
+   UNIFIED MEM SIZE:         3925 MB
+[opencl_update_priorities] these are your device priorities:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		0	-1	0	0	-1
+[opencl_update_priorities] show if opencl use is mandatory for a given pixelpipe:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		NO	NO	NO	NO	NO
+[opencl_synchronization_timeout] synchronization timeout set to 200
+   AVAILABLE MEM SIZE:       3925 MB
+   UNIFIED MEM SIZE:         3925 MB
+P4B opencl after switching on: {"built":true,"allowed":true,"started":true,"library":"libOpenCL.so.1","inited":true,"enabled":true,"stopped":false,"error_count":0,"scheduling_profile":"default","fast_mode":false,"running":true,"devices":[{"name":"Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C","platform":"Portable Computing Language","version":"OpenCL 3.0 PoCL HSTR: cpu-x86_64-pc-linux-gnu-skylake-avx512","memory":14316793856,"unified":true,"disabled":false}],"renders":1,"renders_gpu":0,"renders_fallback":0,"last_render":"cpu","kernel_dir":"/home/runner/p4e/mask-groups/before/work/kernels"}
+RESULT opencl running 1 devices 1 start_s 1.5
+     2.4767 [memory] before pixelpipe process
+             max address space (vmpeak):     1297168 kB
+             cur address space (vmsize):      959304 kB
+             max used memory   (vmhwm ):      325980 kB
+             cur used memory   (vmrss ):      247528 kB
+
+     2.4773 [dev_pixelpipe] took 0.000 secs (0.000 CPU) initing base buffer [export]
+     2.4783 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 2 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4783 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 6 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4783 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 6 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4783 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 6 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4783 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 6 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4800 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 6 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4800 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 6 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4800 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 6 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4865 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     2.4865 [opencl_events_flush] invalid profiling data for 'rawprepare_1f' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     2.4865 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 4 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4866 [dev_pixelpipe] took 0.009 secs (0.024 CPU) [export] processed `rawprepare' on GPU
+     2.4867 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 9 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4867 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 9 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.4867 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 9 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.6053 [opencl_events_flush] invalid profiling data for 'whitebalance_1f' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     2.6053 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 4 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.6056 [dev_pixelpipe] took 0.119 secs (0.118 CPU) [export] processed `temperature' on GPU
+     2.6057 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 9 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.6057 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 9 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.6057 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 9 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7364 [opencl_events_flush] invalid profiling data for 'highlights_1f_clip' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     2.7364 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 4 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7367 [dev_pixelpipe] took 0.131 secs (0.128 CPU) [export] processed `highlights' on GPU
+     2.7367 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 15 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7368 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7368 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 51 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7368 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [resample_cl] plan 0.000 secs (0.000 CPU) resample 0.000 secs (0.000 CPU)
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7370 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     2.7371 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 15 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0321 [opencl_events_flush] invalid profiling data for 'border_interpolate' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.0322 [opencl_events_flush] invalid profiling data for 'ppg_demosaic_green' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.0322 [opencl_events_flush] invalid profiling data for 'ppg_demosaic_redblue' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.0322 [opencl_events_flush] invalid profiling data for 'interpolation_resample' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.0322 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 10 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0325 [dev_pixelpipe] took 0.296 secs (0.694 CPU) [export] processed `demosaic' on GPU
+     3.0325 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0326 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0326 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 23 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0326 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 26 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0334 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 26 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0386 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 28 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0485 [opencl_events_flush] invalid profiling data for 'exposure' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.0485 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.0485 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.0510 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 25 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0510 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 36 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0512 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 36 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0512 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0512 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0512 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.0512 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4424 [opencl_events_flush] invalid profiling data for 'blendop_mask_rgb_jzczhz' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.4424 [opencl_events_flush] invalid profiling data for '[Copy Image (on device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.4424 [opencl_events_flush] invalid profiling data for 'blendop_rgb_jzczhz' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.4424 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 10 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4430 [dev_pixelpipe] took 0.410 secs (0.464 CPU) [export] processed `exposure' on GPU, blended on GPU
+     3.4430 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4431 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4431 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 23 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4431 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 26 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4436 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 26 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4480 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 28 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl_events_flush] invalid profiling data for 'exposure' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.4579 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.4579 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 30 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 36 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 38 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 41 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 44 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 46 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 49 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 52 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 54 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 57 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 60 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 62 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 65 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4579 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 68 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4580 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 70 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4580 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 73 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4580 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 75 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4580 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 78 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 75 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 73 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 70 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 68 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 65 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 62 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 60 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 57 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 54 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 52 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 49 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 46 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 44 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 41 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 38 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 36 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 30 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 28 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4581 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 30 MB in use, 3925 MB available GPU mem of 13653 MB
+     3.4582 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9766 [opencl_events_flush] invalid profiling data for 'blendop_mask_rgb_jzczhz' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_split_rgb_image' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_covariances' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_variances' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_update_covariance' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_solve' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_x' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_box_mean_y' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'guided_filter_generate_result' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for '[Copy Image to Buffer (on device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'gaussian_column_1c' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'gaussian_transpose_1c' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'gaussian_column_1c' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for 'gaussian_transpose_1c' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl_events_flush] invalid profiling data for '[Copy Buffer to Image (on device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     4.9767 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 30 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9769 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 28 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9772 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 25 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9772 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 36 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9775 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 36 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9775 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 33 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9775 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9775 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     4.9775 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1241 [opencl_events_flush] invalid profiling data for 'blendop_mask_tone_curve' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.1241 [opencl_events_flush] invalid profiling data for '[Copy Image (on device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.1241 [opencl_events_flush] invalid profiling data for 'blendop_rgb_jzczhz' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.1242 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 10 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1246 [dev_pixelpipe] took 1.682 secs (2.694 CPU) [export] processed `exposure.1' on GPU, blended on GPU
+     5.1247 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1247 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1247 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1247 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1249 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1250 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1252 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1252 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1252 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1253 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1253 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1253 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1253 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1253 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1253 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1253 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1253 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1729 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.1729 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.1729 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.1729 [opencl_events_flush] invalid profiling data for 'colorin_unbound' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.1729 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 10 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1735 [dev_pixelpipe] took 0.049 secs (0.184 CPU) [export] processed `colorin' on GPU
+     5.1736 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1736 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1737 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1738 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1739 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1739 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1740 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 22 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1740 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1740 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1740 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.1740 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 21 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.2016 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.2016 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.2016 [opencl_events_flush] invalid profiling data for '[Write Image (from host to device)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.2016 [opencl_events_flush] invalid profiling data for 'colorout' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.2016 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 10 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.2023 [dev_pixelpipe] took 0.029 secs (0.091 CPU) [export] processed `colorout' on GPU
+     5.2061 [opencl memory] device 'Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C' id=0: 0 MB in use, 3925 MB available GPU mem of 13653 MB
+     5.2068 [opencl_events_flush] invalid profiling data for '[Read Image (from device to host)]' on device 0 (start=0, end=0, errs=CL_PROFILING_INFO_NOT_AVAILABLE, erre=CL_PROFILING_INFO_NOT_AVAILABLE)
+     5.2068 [opencl_profiling] profiling device 0 ('Portable Computing Language cpu-skylake-avx512-Intel(R) Xeon(R) 6975P-C'):
+     5.2068 [opencl_profiling] spent  0.0000 seconds in [Write Image (from host to device)]
+     5.2068 [opencl_profiling] spent  0.0000 seconds in rawprepare_1f
+     5.2068 [opencl_profiling] spent  0.0000 seconds in whitebalance_1f
+     5.2068 [opencl_profiling] spent  0.0000 seconds in highlights_1f_clip
+     5.2068 [opencl_profiling] spent  0.0000 seconds in border_interpolate
+     5.2068 [opencl_profiling] spent  0.0000 seconds in ppg_demosaic_green
+     5.2068 [opencl_profiling] spent  0.0000 seconds in ppg_demosaic_redblue
+     5.2068 [opencl_profiling] spent  0.0000 seconds in interpolation_resample
+     5.2068 [opencl_profiling] spent  0.0000 seconds in exposure
+     5.2068 [opencl_profiling] spent  0.0000 seconds in blendop_mask_rgb_jzczhz
+     5.2068 [opencl_profiling] spent  0.0000 seconds in [Copy Image (on device)]
+     5.2068 [opencl_profiling] spent  0.0000 seconds in blendop_rgb_jzczhz
+     5.2068 [opencl_profiling] spent  0.0000 seconds in guided_filter_split_rgb_image
+     5.2068 [opencl_profiling] spent  0.0000 seconds in guided_filter_box_mean_x
+     5.2068 [opencl_profiling] spent  0.0000 seconds in guided_filter_box_mean_y
+     5.2068 [opencl_profiling] spent  0.0000 seconds in guided_filter_covariances
+     5.2068 [opencl_profiling] spent  0.0000 seconds in guided_filter_variances
+     5.2068 [opencl_profiling] spent  0.0000 seconds in guided_filter_update_covariance
+     5.2068 [opencl_profiling] spent  0.0000 seconds in guided_filter_solve
+     5.2068 [opencl_profiling] spent  0.0000 seconds in guided_filter_generate_result
+     5.2068 [opencl_profiling] spent  0.0000 seconds in [Copy Image to Buffer (on device)]
+     5.2068 [opencl_profiling] spent  0.0000 seconds in gaussian_column_1c
+     5.2068 [opencl_profiling] spent  0.0000 seconds in gaussian_transpose_1c
+     5.2068 [opencl_profiling] spent  0.0000 seconds in [Copy Buffer to Image (on device)]
+     5.2068 [opencl_profiling] spent  0.0000 seconds in blendop_mask_tone_curve
+     5.2068 [opencl_profiling] spent  0.0000 seconds in colorin_unbound
+     5.2068 [opencl_profiling] spent  0.0000 seconds in colorout
+     5.2068 [opencl_profiling] spent  0.0000 seconds in [Read Image (from device to host)]
+     5.2068 [opencl_profiling] spent  0.0000 seconds totally in command queue (with 84 events missing)
+     5.2069 cache report                  [export]                                      Lines=64 important=0 used=2 invalid=0. Now=12MB limit=735MB max=0MB. Hits/run=0.00. Hits/test=0.000
+     5.2070 [memory] after pixelpipe process
+             max address space (vmpeak):     1297168 kB
+             cur address space (vmsize):      973076 kB
+             max used memory   (vmhwm ):      358708 kB
+             cur used memory   (vmrss ):      288120 kB
+
+RESULT render_trace modules 8 on_gpu 8 bytes 43792
+RESULT opencl last gpu psnr 98.33 maxdiff 1 cpu_s 0.173 gpu_s 2.783
+RESULT kernels /home/runner/p4e/mask-groups/before/work/kernels/cached_v8_stdkernels_for_PortableComputingLanguagecpuskylakeavx512IntelRXeonR6975PC_50debian
+RESULT export_ran gpu
+[opencl_update_priorities] these are your device priorities:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		0	-1	0	0	-1
+[opencl_update_priorities] show if opencl use is mandatory for a given pixelpipe:
+[opencl_update_priorities] 		image	preview	export	thumbs	preview2
+[opencl_update_priorities]		NO	NO	NO	NO	NO
+[opencl_synchronization_timeout] synchronization timeout set to 200
+   AVAILABLE MEM SIZE:       3925 MB
+   UNIFIED MEM SIZE:         3925 MB
+RESULT exit 0

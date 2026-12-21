@@ -1,0 +1,31 @@
+RESULT engine f3d0530-dirty
+RESULT rectangle: first corner 0.2000 0.2000 (desktop: 0.2 0.2)
+RESULT corner drag: 0.2000 0.2000 -> 0.2500 0.2200, items 15 -> 16
+RESULT rectangle fit both: rotation 1.5745 v 0.1512 h 0.0621 shear 0.0428
+RESULT rectangle fit render: 5492x3672 -> 5875x3761, max diff 255
+RESULT focus: picture 5030x3518, focused 5875x3761 (whole picture, as desktop with the focus)
+RESULT pause: 5030x3518 (edit 5030x3518), resumed 5875x3761, items 17 -> 17
+RESULT rectangle both no_shear: rotation 2.9883 lensshift_v 0.2500 lensshift_h -0.0001 shear 0.0000 (expected 3.0000 0.2500 0.0000), items 21 -> 22
+RESULT rectangle vertical rotation: rotation 2.0000 lensshift_v 0.0000 lensshift_h 0.0000 shear 0.0000 (expected 2.0000 0.0000 0.0000), items 28 -> 29
+RESULT rectangle vertical shift: rotation 0.0000 lensshift_v 0.2000 lensshift_h 0.0000 shear 0.0000 (expected 0.0000 0.2000 0.0000), items 35 -> 36
+RESULT rectangle horizontal: rotation 1.4997 lensshift_v 0.0000 lensshift_h 0.1503 shear 0.0000 (expected 1.5000 0.0000 0.1500), items 42 -> 43
+RESULT rectangle horizontal shift: rotation 0.0000 lensshift_v 0.0000 lensshift_h -0.2005 shear 0.0000 (expected 0.0000 0.0000 -0.2000), items 49 -> 50
+RESULT drawn both no_shear: rotation -2.5136 lensshift_v 0.3000 lensshift_h 0.0999 shear 0.0000 (expected -2.5000 0.3000 0.1000), items 60 -> 61
+RESULT drawn both rotation: rotation 4.0000 lensshift_v 0.0000 lensshift_h 0.0000 shear 0.0000 (expected 4.0000 0.0000 0.0000), items 70 -> 71
+RESULT drawn line deleted (the last of 4): lines 3, saved 3, items 71 -> 72
+RESULT lines found (none): 1613 lines, vertical used 162 outliers 103, horizontal used 711 outliers 442, other 195; counts 162 711
+RESULT lines found (edges): 2953 lines, vertical used 268 outliers 189, horizontal used 1325 outliers 909, other 262; counts 268 1325
+RESULT lines found (detail): 3587 lines, vertical used 263 outliers 169, horizontal used 1552 outliers 1266, other 337; counts 263 1552
+RESULT lines found (both): 4644 lines, vertical used 275 outliers 229, horizontal used 2256 outliers 1522, other 362; counts 275 2256
+RESULT revision 91: unchanged lines omitted 1, an older revision gets them 1
+RESULT deselect line 2: vertical 275 -> 274, now vertical_outlier
+RESULT select line 2: vertical 274 -> 275
+RESULT area deselect: vertical 0 horizontal 0
+RESULT fit without lines: not enough structure for automatic correction
+minimum 2 lines in each relevant direction
+RESULT area select: vertical 504 horizontal 3778
+RESULT found lines fit both: rotation -0.2572 v -0.0385 h -0.8340 shear -0.0098 crop 0.1199 0.9839 0.2547 0.7556
+RESULT original format: crop 0.2181 0.9831 0.2254 0.7828, clip shown
+RESULT crop drag: left 0.2181 -> 0.5151, top 0.2254 -> 0.4007, items 76 -> 77
+RESULT round trip: rotation -0.2572/-0.2572 lensshift_v -0.0385/-0.0385 drawn lines 3/3
+RESULT exit 0
