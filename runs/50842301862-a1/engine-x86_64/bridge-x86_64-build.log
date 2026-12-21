@@ -1,0 +1,195 @@
+[1/51] Building C object CMakeFiles/dtbridge.dir/src/guard.c.o
+[2/51] Building C object CMakeFiles/dtbridge.dir/src/params.c.o
+[3/51] Building C object CMakeFiles/dtbridge.dir/src/session.c.o
+[4/51] Building C object CMakeFiles/dtbridge.dir/src/core.c.o
+[5/51] Building C object CMakeFiles/dtbridge.dir/src/instances.c.o
+[6/51] Building C object CMakeFiles/dtbridge.dir/src/actions2.c.o
+[7/51] Building C object CMakeFiles/dtbridge.dir/src/history.c.o
+[8/51] Building C object CMakeFiles/dtbridge.dir/src/actions.c.o
+/home/runner/work/darktable-android/darktable-android/engine/src/actions.c:1577:18: warning: 'g_canonicalize_filename' is deprecated: Not available before 2.58 [-Wdeprecated-declarations]
+ 1577 |   gchar *canon = g_canonicalize_filename(path, NULL);
+      |                  ^
+/opt/dta/sysroot-x86_64/include/glib-2.0/glib/gfileutils.h:217:1: note: 'g_canonicalize_filename' has been explicitly marked deprecated here
+  217 | GLIB_AVAILABLE_IN_2_58
+      | ^
+/opt/dta/sysroot-x86_64/include/glib-2.0/glib/glib-visibility.h:601:32: note: expanded from macro 'GLIB_AVAILABLE_IN_2_58'
+  601 | #define GLIB_AVAILABLE_IN_2_58 GLIB_UNAVAILABLE (2, 58)
+      |                                ^
+/opt/dta/sysroot-x86_64/include/glib-2.0/glib/glib-visibility.h:32:35: note: expanded from macro 'GLIB_UNAVAILABLE'
+   32 | #define GLIB_UNAVAILABLE(maj,min) G_UNAVAILABLE(maj,min) _GLIB_EXTERN
+      |                                   ^
+/opt/dta/sysroot-x86_64/include/glib-2.0/glib/gmacros.h:1321:47: note: expanded from macro 'G_UNAVAILABLE'
+ 1321 | #define G_UNAVAILABLE(maj,min) __attribute__((deprecated("Not available before " #maj "." #min)))
+      |                                               ^
+/home/runner/work/darktable-android/darktable-android/engine/src/actions.c:1578:23: warning: 'g_canonicalize_filename' is deprecated: Not available before 2.58 [-Wdeprecated-declarations]
+ 1578 |   gchar *canon_self = g_canonicalize_filename(self_path, NULL);
+      |                       ^
+/opt/dta/sysroot-x86_64/include/glib-2.0/glib/gfileutils.h:217:1: note: 'g_canonicalize_filename' has been explicitly marked deprecated here
+  217 | GLIB_AVAILABLE_IN_2_58
+      | ^
+/opt/dta/sysroot-x86_64/include/glib-2.0/glib/glib-visibility.h:601:32: note: expanded from macro 'GLIB_AVAILABLE_IN_2_58'
+  601 | #define GLIB_AVAILABLE_IN_2_58 GLIB_UNAVAILABLE (2, 58)
+      |                                ^
+/opt/dta/sysroot-x86_64/include/glib-2.0/glib/glib-visibility.h:32:35: note: expanded from macro 'GLIB_UNAVAILABLE'
+   32 | #define GLIB_UNAVAILABLE(maj,min) G_UNAVAILABLE(maj,min) _GLIB_EXTERN
+      |                                   ^
+/opt/dta/sysroot-x86_64/include/glib-2.0/glib/gmacros.h:1321:47: note: expanded from macro 'G_UNAVAILABLE'
+ 1321 | #define G_UNAVAILABLE(maj,min) __attribute__((deprecated("Not available before " #maj "." #min)))
+      |                                               ^
+2 warnings generated.
+[9/51] Building C object CMakeFiles/dtbridge.dir/src/render.c.o
+[10/51] Building C object CMakeFiles/dtbridge.dir/src/output.c.o
+[11/51] Building C object CMakeFiles/dtbridge.dir/src/presets.c.o
+[12/51] Building C object CMakeFiles/dtbridge.dir/src/styles.c.o
+[13/51] Building C object CMakeFiles/dtbridge.dir/src/times.c.o
+[14/51] Building C object CMakeFiles/dtbridge.dir/src/copypaste.c.o
+[15/51] Building C object CMakeFiles/dtbridge.dir/src/shared.c.o
+[16/51] Building C object CMakeFiles/dtbridge.dir/src/maskdisplay.c.o
+[17/51] Building C object CMakeFiles/dtbridge.dir/src/moduleview.c.o
+[18/51] Building C object CMakeFiles/dtbridge.dir/src/pickers.c.o
+[19/51] Building C object CMakeFiles/dtbridge.dir/src/actions3.c.o
+[20/51] Building C object CMakeFiles/dtbridge.dir/src/p6a_actions.c.o
+[21/51] Building C object CMakeFiles/dtbridge.dir/src/p6a_agx.c.o
+[22/51] Building C object CMakeFiles/dtbridge.dir/src/p6e_actions.c.o
+[23/51] Building C object CMakeFiles/dtbridge.dir/src/x6_display.c.o
+[24/51] Building C object CMakeFiles/dtbridge.dir/src/p6f_actions.c.o
+[25/51] Building C object CMakeFiles/dtbridge.dir/src/p6g_actions.c.o
+/home/runner/work/darktable-android/darktable-android/engine/src/p6g_actions.c:414:21: warning: unused function 'hlcurve' [-Wunused-function]
+  414 | static inline float hlcurve(const float level, const float hlcomp, const float hlrange)
+      |                     ^~~~~~~
+/home/runner/work/darktable-android/darktable-android/engine/src/p6g_actions.c:899:21: warning: unused function 'wrap_hue' [-Wunused-function]
+  899 | static inline float wrap_hue(float h)
+      |                     ^~~~~~~~
+/home/runner/work/darktable-android/darktable-android/engine/src/p6g_actions.c:1384:28: warning: unused function '_cb_one' [-Wunused-function]
+ 1384 | static inline const float *_cb_one(void) { return one; }
+      |                            ^~~~~~~
+3 warnings generated.
+[26/51] Building C object CMakeFiles/dtbridge.dir/src/p6i_liquify.c.o
+In file included from /home/runner/work/darktable-android/darktable-android/engine/src/p6i_liquify.c:81:
+In file included from /home/runner/darktable/src/iop/liquify.c:31:
+/home/runner/darktable/src/gui/accelerators.h:200:3: warning: redefinition of typedef 'dt_action_def_t' is a C11 feature [-Wtypedef-redefinition]
+  200 | } dt_action_def_t;
+      |   ^
+/home/runner/darktable/src/dtgtk/button.h:26:32: note: previous definition is here
+   26 | typedef struct dt_action_def_t dt_action_def_t;
+      |                                ^
+1 warning generated.
+[27/51] Building C object CMakeFiles/dtbridge.dir/src/dt58_colormapping.c.o
+[28/51] Building C object CMakeFiles/dtbridge.dir/src/coords.c.o
+[29/51] Building C object CMakeFiles/dtbridge.dir/src/p6h_actions.c.o
+In file included from /home/runner/work/darktable-android/darktable-android/engine/src/p6h_actions.c:85:
+In file included from /home/runner/darktable/src/iop/channelmixerrgb.c:57:
+/home/runner/darktable/src/gui/accelerators.h:200:3: warning: redefinition of typedef 'dt_action_def_t' is a C11 feature [-Wtypedef-redefinition]
+  200 | } dt_action_def_t;
+      |   ^
+/home/runner/darktable/src/dtgtk/button.h:26:32: note: previous definition is here
+   26 | typedef struct dt_action_def_t dt_action_def_t;
+      |                                ^
+1 warning generated.
+[30/51] Building C object CMakeFiles/dtbridge.dir/src/blend.c.o
+[31/51] Building C object CMakeFiles/dtbridge.dir/src/p9c_actions.c.o
+/home/runner/work/darktable-android/darktable-android/engine/src/p9c_actions.c:32:9: warning: 'MIN_FLOAT' macro redefined [-Wmacro-redefined]
+   32 | #define MIN_FLOAT exp2f(-16.0f)
+      |         ^
+/home/runner/darktable/src/common/fast_guided_filter.h:38:9: note: previous definition is here
+   38 | #define MIN_FLOAT 0x1p-16f     // exp2f(-16.0f)
+      |         ^
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+warning: loop not vectorized: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+71 warnings generated.
+[32/51] Building C object CMakeFiles/dtbridge.dir/src/retouch.c.o
+[33/51] Building C object CMakeFiles/dtbridge.dir/src/masks.c.o
+[34/51] Building C object CMakeFiles/dtbridge.dir/src/memory.c.o
+[35/51] Building C object CMakeFiles/dtbridge.dir/src/speed.c.o
+[36/51] Building C object CMakeFiles/dtbridge.dir/src/library.c.o
+[37/51] Building C object CMakeFiles/dtbridge.dir/src/x5_styles.c.o
+[38/51] Building C object CMakeFiles/dtbridge.dir/src/x8_conf.c.o
+[39/51] Building C object CMakeFiles/dtbridge.dir/src/x58_rasterfile.c.o
+[40/51] Building C object CMakeFiles/dtbridge.dir/src/x58_export.c.o
+[41/51] Building C object CMakeFiles/dtbridge.dir/src/lighttable.c.o
+[42/51] Building C object CMakeFiles/dtbridge.dir/src/perspective.c.o
+In file included from /home/runner/work/darktable-android/darktable-android/engine/src/perspective.c:74:
+/home/runner/darktable/src/gui/accelerators.h:200:3: warning: redefinition of typedef 'dt_action_def_t' is a C11 feature [-Wtypedef-redefinition]
+  200 | } dt_action_def_t;
+      |   ^
+/home/runner/darktable/src/dtgtk/button.h:26:32: note: previous definition is here
+   26 | typedef struct dt_action_def_t dt_action_def_t;
+      |                                ^
+1 warning generated.
+[43/51] Building C object CMakeFiles/dtbridge.dir/src/p10b_thread.c.o
+[44/51] Building C object CMakeFiles/dtbridge.dir/src/tags.c.o
+[45/51] Building C object CMakeFiles/dtbridge.dir/src/p10a_ai.c.o
+[46/51] Building C object CMakeFiles/dtb_ai_bench.dir/tests/dtb_ai_bench.c.o
+[47/51] Building C object CMakeFiles/dtbridge.dir/src/p10f_restore.c.o
+[48/51] Building C object CMakeFiles/dtbridge.dir/src/x10_filmic.c.o
+[49/51] Building C object CMakeFiles/dtbridge.dir/src/p10b_ai.c.o
+[50/51] Linking C shared library libdtbridge.so
+[51/51] Linking C executable dtb_ai_bench
