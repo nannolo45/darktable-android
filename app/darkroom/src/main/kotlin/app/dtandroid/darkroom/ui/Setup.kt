@@ -147,6 +147,8 @@ data class SetupUi(
     val gpu: SetupGpu = SetupGpu.OFF,
     /** the app offers Android's folder picker for the export folder */
     val canPickExportFolder: Boolean = true,
+    /** P13d (owner, 21 Dec 2026): the app updates' "check when the app opens"; null: this build has no updater (not offered) */
+    val updatesAuto: Boolean? = null,
     /** where photos copied into the app are kept (shown, not chosen) */
     val copyFolder: String? = null,
     /** brief P13c-1: what the app read from the phone (null while it is being read) */
@@ -196,6 +198,8 @@ class SetupActions(
     val onMemory: (ProcessingResources.Choice) -> Unit = {},
     /** brief P13c-1: switch the GPU on through its check, as settings' switch does (test photo fetch included) */
     val onGpuTest: () -> Unit = {},
+    /** P13d: settings › storage & about › app updates › "check when the app opens" */
+    val onUpdatesAuto: (Boolean) -> Unit = {},
 ) {
     fun includeSubfolders(on: Boolean) = onPrefs { it.copy(includeSubfolders = on) }
     fun rawOnly(on: Boolean) = onPrefs { it.copy(ignoreNonRaw = on) }
@@ -247,6 +251,7 @@ fun setupActionsOn(settings: AppSettings, l1: L1Store, tutorial: TutorialStore, 
     onAi = host.onAi,
     onMemory = host.onMemory,
     onGpuTest = host.onGpuTest,
+    onUpdatesAuto = host.onUpdatesAuto,
 )
 
 /** One line of the swipes step's "swipes that already work": the gestures that do [action] in [view] as they are set (none: a button does it). */
@@ -828,6 +833,12 @@ private fun ExtrasStep(ui: SetupUi, a: SetupActions, choose: (SetupList) -> Unit
             choose(SetupList(title, profiles.map { ExportChoices.profileLabel(it) }, profiles.indexOf(ui.export.profile)) { i -> a.exportProfile(profiles[i]) })
         }, description = "export colour profile")
     }
+    // P13d (owner, 21 Dec 2026): new builds come to the app itself; whether it looks for them when it opens
+    ui.updatesAuto?.let { auto ->
+        DtSection(stringResource(R.string.update_group), stringResource(R.string.setup_updates_note, SettingsCategory.ABOUT.text())) {
+            DtSwitchRow(stringResource(R.string.update_auto), auto, { a.onUpdatesAuto(!auto) })
+        }
+    }
     // brief P13c-1: the GPU moved to the "your phone" step
 }
 
@@ -861,6 +872,10 @@ private fun ReadyStep(ui: SetupUi, a: SetupActions, p: Pics) {
         Summary("touch", stringResource(R.string.p13b_sum_touch), prefs.longPress.text() + " · " + prefs.gestures.close.text(), SetupStep.HOLD, ui, a)
         // brief P13c-1: memory choice · GPU state · thumbnail cache size
         Summary("phone", stringResource(R.string.phone_sum), phoneSummary(ui), SetupStep.PHONE, ui, a)
+        ui.updatesAuto?.let { auto ->
+            Summary("updates", stringResource(R.string.update_group),
+                stringResource(if (auto) R.string.update_auto else R.string.setup_updates_manual), SetupStep.EXTRAS, ui, a)
+        }
     }
 }
 
