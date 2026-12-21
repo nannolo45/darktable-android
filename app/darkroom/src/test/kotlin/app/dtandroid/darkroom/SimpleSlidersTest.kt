@@ -127,11 +127,17 @@ class SimpleSlidersTest {
         val on = SimpleInput(listOf(sf, gr))
         val off = SimpleInput(listOf(sf.copy(enabled = false), gr))
         val layout = app.dtandroid.darkroom.simple.SimpleLayouts.builtin
-        val film = layout.groups.indexOfFirst { it.name == "film" }
+        // owner, 20 Dec 2026: the tone mapper group (was film) comes first
+        val film = layout.groups.indexOfFirst { it.name == "tone mapper" }
+        assertEquals(0, film)
         assertTrue(film in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, on))
-        // owner, 20 Dec 2026: shown while spektrafilm is off too (its switch is there); not inside a mask
+        // shown while no tone mapper is on too (the choice is there); not inside a mask
         assertTrue(film in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, off))
         assertTrue(film !in app.dtandroid.darkroom.simple.SimpleLayouts.shown(layout, SimpleInput(listOf(sf, gr), scope = "mask 1")))
+        // spektrafilm's sliders show while it is the tone mapper, the white point only with AgX or filmic rgb
+        assertTrue(SimpleSliders.byKey("film_print_exposure").shownIf(on))
+        assertTrue(!SimpleSliders.byKey("film_print_exposure").shownIf(off))
+        assertTrue(!SimpleSliders.byKey("tone_white").shownIf(on))
         near(0.5, SimpleSliders.byKey("film_print_exposure").read(on).value)
         near(50.0, SimpleSliders.byKey("film_halation").read(on).value)
         near(100.0, SimpleSliders.byKey("film_grain").read(on).value)
@@ -302,26 +308,37 @@ class SimpleSlidersTest {
         near(1.25, ex.read(c.simpleInput(c.state.value)).value, 1e-6)
     }
 
-    @Test fun spektrafilmIsSwitchedOnFromTheSliders() = runBlocking<Unit> {
+    @Test fun theToneMapperIsChosenFromTheSliders() = runBlocking<Unit> {
         val c = controller()
-        val m = c.state.value.modules.first { it.op == "spektrafilm" }
-        val n0 = c.state.value.history.items.size
-        c.simpleSwitchModule(m.key, true)
-        assertTrue(SimpleSliders.filmShown(c.simpleInput(c.state.value)))
-        assertEquals(n0 + 1, c.state.value.history.items.size)
+        val before = SimpleSliders.toneMappersOn(c.simpleInput(c.state.value))
+        c.simpleToneMapper("spektrafilm")
+        assertEquals(listOf("spektrafilm"), SimpleSliders.toneMappersOn(c.simpleInput(c.state.value)))
+        // one undo step, however many tone mappers were switched off
         c.undo()
-        assertTrue(!SimpleSliders.filmShown(c.simpleInput(c.state.value)))
-        // the darktable modules | sliders switch is the settings' choice
-        c.setSimplified(true); assertTrue(c.l1.prefs.value.simplified)
-        c.setSimplified(false); assertTrue(!c.l1.prefs.value.simplified)
+        assertEquals(before, SimpleSliders.toneMappersOn(c.simpleInput(c.state.value)))
+        c.simpleToneMapper("agx")
+        var inp = c.simpleInput(c.state.value)
+        assertEquals("agx", SimpleSliders.toneMapper(inp))
+        val white = SimpleSliders.byKey("tone_white")
+        assertTrue(white.shownIf(inp))
+        assertTrue(!SimpleSliders.byKey("tone_balance").shownIf(inp))
+        c.simpleSet(white, 8.0)
+        inp = c.simpleInput(c.state.value)
+        near(8.0, white.read(inp).value, 1e-4)
+        near(8.0, (inp.first("agx")!!.params.paramAt("range_white_relative_ev") as JsonPrimitive).content.toDouble(), 1e-4)
+        // the contrast of the light group and of the tone mapper group is AgX's
+        c.simpleSet(SimpleSliders.byKey("tone_contrast"), 100.0)
+        near(100.0, SimpleSliders.byKey("contrast").read(c.simpleInput(c.state.value)).value, 1e-3)
+        c.simpleToneMapper(null)
+        assertEquals(emptyList<String>(), SimpleSliders.toneMappersOn(c.simpleInput(c.state.value)))
     }
 
     @Test fun filmStockAndPrintExposureWriteSpektrafilm() = runBlocking<Unit> {
         val c = controller()
-        assertTrue(!SimpleSliders.filmShown(c.simpleInput(c.state.value)))
+        assertTrue(SimpleSliders.toneMapper(c.simpleInput(c.state.value)) != "spektrafilm")
         c.simpleSet(SimpleSliders.byKey("film_print_exposure"), 1.0)
         val inp = c.simpleInput(c.state.value)
-        assertTrue(SimpleSliders.filmShown(inp))
+        assertEquals("spektrafilm", SimpleSliders.toneMapper(inp))
         near(1.0, SimpleSliders.byKey("film_print_exposure").read(inp).value, 1e-6)
         // the film stock list simplified mode shows is spektrafilm's own computed list
         val m = inp.first("spektrafilm")!!
@@ -498,7 +515,8 @@ class SimpleSlidersTest {
         assertEquals(8, ed.state.value.layout.groups.size)
         assertEquals(null, ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine"))
         assertTrue(ed.applyName(app.dtandroid.darkroom.simple.SimpleLayoutEditor.NameAction.NEW, "mine") != null) // taken
-        ed.removeGroup(0)
+        ed.removeGroup(0) // the tone mapper
+        ed.removeGroup(0) // white balance: light is first
         ed.moveSlider(0, "contrast", up = true)
         ed.addSlider(0, "vibrance")
         ed.save()

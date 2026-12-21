@@ -144,7 +144,7 @@ class PhoneP13bRailSideScreenshots : ScreenshotBase() {
         val c = show(tokens = DtTokens.load(Skin.MODERN), group = null)
         compose.runOnIdle { c.chooseSimplified(); c.l1.update { it.copy(modulesView = L1ModulesView.RAIL, groupsSide = GroupsSide.RIGHT) } }
         settle(c)
-        assertSide("simplified mode's strip", compose.onNodeWithContentDescription("group color mixer", substring = true).fetchSemanticsNode().boundsInRoot, root(), right = true)
+        assertSide("simplified mode's strip", compose.onNodeWithContentDescription("group white balance", substring = true).fetchSemanticsNode().boundsInRoot, root(), right = true)
         capture("phone-modern-p13b-simplified-strip-right")
     }
 }

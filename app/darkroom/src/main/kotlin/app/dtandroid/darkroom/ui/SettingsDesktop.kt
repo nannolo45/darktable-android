@@ -98,18 +98,15 @@ internal fun DesktopEditingSections(ui: SettingsUi, a: SettingsActions, choose: 
         DtSwitchRow(stringResource(R.string.x8_basecurve), d.basecurvePerCamera, { a.desktop { it.copy(basecurvePerCamera = !it.basecurvePerCamera) } })
         DtSwitchRow(stringResource(R.string.x8_mono), d.detectMonochrome, { a.desktop { it.copy(detectMonochrome = !it.detectMonochrome) } })
     }
+    // owner, 20 Dec 2026: fewer switches here. The mask indicator, "expand when activated", "scroll to the top when
+    // expanded" and the loading screen keep the values they have (they are the app's behaviour now); the built-in
+    // presets' order and hiding are chosen in the presets menu itself
     DtSection(stringResource(R.string.x8_sec_modules), stringResource(R.string.x8_modules_note)) {
-        DtSwitchRow(stringResource(R.string.x8_mask_indicator), d.maskIndicator, { a.desktop { it.copy(maskIndicator = !it.maskIndicator) } })
-        DtSwitchRow(stringResource(R.string.x8_hide_builtin), d.hideBuiltinPresets, { a.desktop { it.copy(hideBuiltinPresets = !it.hideBuiltinPresets) } })
-        DtSwitchRow(stringResource(R.string.x8_builtin_first), d.builtinPresetsFirst, { a.desktop { it.copy(builtinPresetsFirst = !it.builtinPresetsFirst) } })
         DtSwitchRow(stringResource(R.string.x8_module_name), d.autoModuleName, { a.desktop { it.copy(autoModuleName = !it.autoModuleName) } })
         // brief X8b
         DtSwitchRow(stringResource(R.string.x8b_single), d.singleModule, { a.desktop { it.copy(singleModule = !it.singleModule) } })
         DtSwitchRow(stringResource(R.string.x8b_single_group), d.singleModuleGroupOnly, { a.desktop { it.copy(singleModuleGroupOnly = !it.singleModuleGroupOnly) } },
             enabled = d.singleModule)
-        DtSwitchRow(stringResource(R.string.x8b_activate_expand), d.activateExpand, { a.desktop { it.copy(activateExpand = !it.activateExpand) } })
-        DtSwitchRow(stringResource(R.string.x8b_scroll), d.scrollToModule, { a.desktop { it.copy(scrollToModule = !it.scrollToModule) } })
-        DtSwitchRow(stringResource(R.string.x8b_loading), d.loadingScreen, { a.desktop { it.copy(loadingScreen = !it.loadingScreen) } })
     }
     DtSection(stringResource(R.string.x8_sec_info_line), stringResource(R.string.x8_info_note)) {
         val title = stringResource(R.string.x8_info_pattern)
@@ -182,9 +179,8 @@ internal fun desktopEditingIndex(add: (String, String?, SettingsCategory, Int?, 
     for (id in listOf(R.string.x8_warp, R.string.x8_scaling, R.string.x8_lcms2, R.string.x8_basecurve, R.string.x8_mono))
         add(stringResource(id), proc, ed, null, words)
     val mod = stringResource(R.string.x8_sec_modules)
-    for (id in listOf(R.string.x8_mask_indicator, R.string.x8_hide_builtin, R.string.x8_builtin_first, R.string.x8_module_name))
-        add(stringResource(id), mod, ed, null, "preset")
-    for (id in listOf(R.string.x8b_single, R.string.x8b_single_group, R.string.x8b_activate_expand, R.string.x8b_scroll, R.string.x8b_loading))
+    add(stringResource(R.string.x8_module_name), mod, ed, null, "preset")
+    for (id in listOf(R.string.x8b_single, R.string.x8b_single_group))
         add(stringResource(id), mod, ed, null, "module")
     val cl = stringResource(R.string.x8b_sec_opencl)
     for (id in listOf(R.string.x8b_cl_profile, R.string.x8b_cl_fast)) add(stringResource(id), cl, ed, null, "gpu opencl")

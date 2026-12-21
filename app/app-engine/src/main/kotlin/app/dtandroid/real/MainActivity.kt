@@ -454,7 +454,9 @@ class MainActivity : ComponentActivity() {
             // brief P12a: or mid grey
             val variant = prefs.theme.variant(systemDark = androidx.compose.foundation.isSystemInDarkTheme())
             // brief P11a: the darkroom's photo reads settings › gestures from its controller
-            androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures; vm.controller.showPickedValues = prefs.pickerValues; vm.controller.desktopPrefs = prefs.desktop }
+            androidx.compose.runtime.SideEffect { vm.controller.gestures = prefs.gestures; vm.controller.showPickedValues = prefs.pickerValues; vm.controller.desktopPrefs = prefs.desktop
+                // owner, 20 Dec 2026: the presets menu's built-in presets order is kept as the settings' one
+                vm.controller.onDesktopPrefs = { d -> runCatching { AppHost.settings.update { it.copy(desktop = d) } } } }
             // owner, 13 Dec 2026: the "original darktable" skin's variant is desktop's theme
             val desktopTheme = prefs.desktopTheme
             val tokens = remember(skin, variant, desktopTheme) { DtTokens.load(skin, variant, desktopTheme) }

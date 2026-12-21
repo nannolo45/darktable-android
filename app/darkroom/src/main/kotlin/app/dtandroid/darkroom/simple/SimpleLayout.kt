@@ -22,7 +22,7 @@ data class SimpleLayoutGroup(val name: String, val icon: String, val sliders: Li
 data class SimpleLayout(val name: String, val groups: List<SimpleLayoutGroup>)
 
 object SimpleLayouts {
-    /** The built-in layout: the seven groups as simplified mode first had them. It cannot be changed or removed. */
+    /** The built-in layout: simplified mode's groups, the tone mapper first. It cannot be changed or removed. */
     const val BUILTIN_NAME = "simplified: default"
 
     val builtin: SimpleLayout = SimpleLayout(BUILTIN_NAME, SimpleGroup.entries.map { g ->
@@ -32,7 +32,7 @@ object SimpleLayouts {
     /** The icons a group can have: simplified mode's and the module groups' ones (ui-icons keys). */
     val icons = listOf(
         "groupBasic", "groupWhiteBalance", "groupTone", "groupPresence", "groupColor", "groupGrading", "groupDetail",
-        "groupEffect", "groupFilm", "groupCorrect", "groupFavorites", "groupTechnical", "groupActive",
+        "groupEffect", "groupToneMapper", "groupFilm", "groupCorrect", "groupFavorites", "groupTechnical", "groupActive",
     )
 
     /** A layout file's mark and the extension it is saved with (the app's own format: darktable has no such layouts). */
@@ -47,13 +47,13 @@ object SimpleLayouts {
     fun tabLabel(g: SimpleLayoutGroup): String = SimpleGroup.entries.firstOrNull { it.label == g.name }?.short ?: g.name
 
     /**
-     * The groups shown, by index. Owner, 20 Dec 2026: the film group is always there on the whole photo (with
-     * spektrafilm's switch, so it can be turned on from the sliders); inside a mask a group of only film sliders goes,
-     * as spektrafilm works on the whole photo.
+     * The groups shown, by index. Owner, 20 Dec 2026: the tone mapper group is always there on the whole photo (with the
+     * choice of tone mapper, so one can be turned on from the sliders); inside a mask a group of only tone mapper sliders
+     * goes, as the tone mapper works on the whole photo.
      */
     fun shown(l: SimpleLayout, inp: SimpleInput): List<Int> = l.groups.indices.filter { i ->
         val sl = sliders(l.groups[i])
-        sl.isEmpty() || sl.any { it.group != SimpleGroup.FILM } || inp.scope == null
+        sl.isEmpty() || sl.any { it.group != SimpleGroup.TONE_MAPPER } || inp.scope == null
     }
 
     /** The sliders of [g] that exist (a file from a later version may name others). */

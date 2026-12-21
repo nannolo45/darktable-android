@@ -216,7 +216,8 @@ private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack
             // lighttable's header (left panel icon | switch | settings, right panel icons)
             Spacer(Modifier.width(DtTheme.sizes.button))
             ViewSwitch(onDone, Modifier.weight(1f).tourAnchor(TourAnchor.DR_LEAVE))
-            Spacer(Modifier.width(DtTheme.sizes.button))
+            // owner, 20 Dec 2026: the settings cog at the very place of the lighttable's
+            SettingsButton(controller)
             if (menu) MoreButton(controller) else Spacer(Modifier.width(DtTheme.sizes.button))
         }
         DtTopBar {
@@ -248,6 +249,11 @@ private fun PhoneTopBar(controller: DarkroomController, s: DarkroomState, onBack
 @Composable
 private fun ViewSwitch(onLighttable: () -> Unit, modifier: Modifier = Modifier) =
     DtViewSwitch(darkroom = true, onLighttable = onLighttable, onDarkroom = {}, modifier)
+
+/** Settings, as the lighttable's header has it (same icon, same colour, same place after the view switch). */
+@Composable
+private fun SettingsButton(controller: DarkroomController) =
+    DtIconButton(DtIcon.Settings, "settings", DtTheme.colors.text, { controller.openSettings() }, Modifier.tourAnchor(TourAnchor.DR_SETTINGS))
 
 /** Brief P2f: the photo menu behind an icon, so the title keeps its room. */
 @Composable
@@ -384,7 +390,6 @@ private fun TabletLayout(controller: DarkroomController, s: DarkroomState, live:
                         SimpleWorkspace(controller, s, live, strip = l1Prefs.groupsPlacement == app.dtandroid.darkroom.GroupsPlacement.STRIP,
                             split = Modifier, modifier = Modifier.weight(1f), side = l1Prefs.groupsSide)
                     } else {
-                        EditModeRow(controller, simplified = false)
                         GroupTabs(controller, s)
                         ModuleList(controller, s, live, tablet = true, modifier = Modifier.weight(1f))
                     }
@@ -403,6 +408,7 @@ private fun TabletTopBar(controller: DarkroomController, s: DarkroomState, onBac
         horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s3),
     ) {
         ViewSwitch(onDone, Modifier.tourAnchor(TourAnchor.DR_LEAVE)) // owner, 9 Dec 2026: the view switch replaces the back arrow and "done"
+        SettingsButton(controller) // owner, 20 Dec 2026: beside the switch, as in the lighttable's header
         Row(
             Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,

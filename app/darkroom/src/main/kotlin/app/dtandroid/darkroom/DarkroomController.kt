@@ -2953,18 +2953,20 @@ class DarkroomController(
         pickerOutOfSight()
     }
 
-    /** Owner, 20 Dec 2026: the modules | sliders switch of the darkroom (the same choice as settings › how you edit). */
-    fun setSimplified(on: Boolean) {
-        if (on) { chooseSimplified(); return }
-        l1.update { it.copy(simplified = false) }
-        _state.update { it.copy(overlay = null) }
-        pickerOutOfSight()
-    }
+    /** Owner, 20 Dec 2026: the settings cog of the darkroom's top bar, at the place of the lighttable's (the app opens settings). */
+    fun openSettings() { onNavAction?.invoke(NavAction.SETTINGS) }
 
-    /** A module switched on or off from simplified mode (spektrafilm's switch in the film group): one history step. */
-    suspend fun simpleSwitchModule(key: InstanceKey, on: Boolean) = change {
-        engine.setEnabled(key.op, key.priority, on)
-        engine.historySeal()
+    /**
+     * Owner, 20 Dec 2026: the tone mapper chosen in simplified mode ([op], null: none): that one on, the other tone
+     * mappers off; one undo step.
+     */
+    suspend fun simpleToneMapper(op: String?) {
+        val writes = app.dtandroid.darkroom.simple.SimpleSliders.chooseToneMapper(simpleInput(_state.value), op)
+        if (writes.isEmpty()) return
+        change {
+            applySimpleGrouped(writes, end = true)
+            engine.historySeal()
+        }
     }
 
     fun selectSimpleGroup(index: Int) = _state.update { it.copy(simpleGroup = index, overlay = null) }
@@ -3258,6 +3260,15 @@ class DarkroomController(
     var desktopPrefs: DesktopPrefs
         get() = desktopPrefsState.value
         set(v) { desktopPrefsState.value = v }
+
+    /** The app stores desktop preferences changed in the darkroom (the presets menu's built-in presets order); null: not kept. */
+    @Volatile var onDesktopPrefs: ((DesktopPrefs) -> Unit)? = null
+
+    /** A desktop preference changed in the darkroom: shown at once, and kept by the app. */
+    fun updateDesktopPrefs(change: (DesktopPrefs) -> DesktopPrefs) {
+        desktopPrefs = change(desktopPrefs)
+        onDesktopPrefs?.invoke(desktopPrefs)
+    }
 
     /** What the navigation gestures do on the photo (the app keeps it in step with settings › gestures). */
     @Volatile var gestures: Gestures = Gestures()

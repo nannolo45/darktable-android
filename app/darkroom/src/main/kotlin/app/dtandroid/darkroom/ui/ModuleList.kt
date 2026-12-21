@@ -114,7 +114,6 @@ fun PhoneWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<P
                    split: Modifier, modifier: Modifier = Modifier, side: GroupsSide = GroupsSide.LEFT) {
     Column(modifier) {
         val name: @Composable (Modifier) -> Unit = { m -> WorkspaceName(controller, s, split.then(m)) }
-        EditModeRow(controller, simplified = false)
         if (!strip) GroupTabRow(controller, s, split.fillMaxWidth().tourAnchor(TourAnchor.DR_GROUPS))
         if (s.layout.showSearch) SearchLine(controller, s, leading = name)
         else Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch).background(DtTheme.colors.bg), verticalAlignment = Alignment.CenterVertically) { name(Modifier) }

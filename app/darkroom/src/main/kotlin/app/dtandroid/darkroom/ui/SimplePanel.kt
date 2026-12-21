@@ -28,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import app.dtandroid.ui.theme.DataDraw
 import androidx.compose.ui.semantics.Role
@@ -55,6 +56,7 @@ import app.dtandroid.darkroom.simple.SimpleSlider
 import app.dtandroid.darkroom.simple.SimpleSliders
 import app.dtandroid.darkroom.simple.SimpleState
 import app.dtandroid.schema.Binding
+import app.dtandroid.schema.Dt10n
 import app.dtandroid.schema.Control
 import app.dtandroid.schema.SpektrafilmStocks
 import app.dtandroid.ui.icons.DtIcon
@@ -78,7 +80,6 @@ fun SimpleWorkspace(controller: DarkroomController, s: DarkroomState, live: Map<
     val shown = SimpleLayouts.shown(layout, inp)
     val sel = s.simpleGroup.takeIf { it in shown } ?: shown.firstOrNull() ?: 0
     Column(modifier) {
-        EditModeRow(controller, simplified = true)
         SimpleMaskRow(controller, s, inp, split)
         if (!strip) SimpleTabRow(controller, layout, shown, sel, inp, split.fillMaxWidth().tourAnchor(TourAnchor.DR_SIMPLE_GROUPS))
         SimpleNameRow(controller, s, layout, split)
@@ -142,17 +143,20 @@ private fun SimpleMaskRow(controller: DarkroomController, s: DarkroomState, inp:
     // the pinned masks (the masks tab lists them all and pins them)
     val names = controller.simpleMaskChips(s)
     Column(split.fillMaxWidth().background(c.header)) {
+        // owner, 20 Dec 2026: one chip style for the whole photo, each mask and "+ mask", each with its icon so they read
+        // as masks and as buttons, evenly spaced, the same space above and below
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = DtTheme.space.s2),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                .padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s2),
+            horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DtTab(AppText.t("whole photo"), inp.scope == null, { controller.selectSimpleScope(null) })
-            // owner, 14 Dec 2026: each mask framed by a thin border, so the masks are told apart at a glance
-            for (n in names) DtTab(n, inp.scope == n, { controller.selectSimpleScope(n) },
-                Modifier.padding(horizontal = DtTheme.space.s1 / 2).border(DtTheme.sizes.border, DtTheme.colors.border, RoundedCornerShape(DtTheme.sizes.radiusControl)))
-            DtTab("+ " + AppText.t("mask"), s.simpleNewMask, { controller.toggleSimpleNewMask() }, enabled = !s.readOnly)
+            SimpleChip(AppText.t("whole photo"), DtIcon.MaskModeUniform, inp.scope == null, onClick = { controller.selectSimpleScope(null) })
+            for (n in names) SimpleChip(n, DtIcon.Mask, inp.scope == n, onClick = { controller.selectSimpleScope(n) })
+            SimpleChip(AppText.t("mask"), DtIcon.Add, s.simpleNewMask, enabled = !s.readOnly, description = "new mask",
+                onClick = { controller.toggleSimpleNewMask() })
         }
-        if (s.simpleNewMask) NewSimpleMaskKinds(controller, Modifier.padding(horizontal = DtTheme.space.s2, vertical = DtTheme.space.s1))
+        if (s.simpleNewMask) NewSimpleMaskKinds(controller, Modifier.padding(start = DtTheme.space.page, end = DtTheme.space.page, bottom = DtTheme.space.s2))
         val scope = inp.scope
         if (scope != null) Row(
             Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.page, vertical = DtTheme.space.s1),
@@ -162,6 +166,29 @@ private fun SimpleMaskRow(controller: DarkroomController, s: DarkroomState, inp:
             DtTextButton(AppText.t("edit mask"), { controller.launch { simpleEditMask() } }, compact = true)
             DtTextButton(AppText.t("delete"), { controller.launch { simpleDeleteMask() } }, compact = true, enabled = !s.readOnly, destructive = true)
         }
+    }
+}
+
+/**
+ * A chip of simplified mode (the mask chips, the tone mapper choice): a framed rounded button with an optional icon; the
+ * chosen one framed and written in the accent colour on the selected background.
+ */
+@Composable
+private fun SimpleChip(label: String, icon: DtIcon?, selected: Boolean, enabled: Boolean = true, description: String? = null, onClick: () -> Unit) {
+    val c = DtTheme.colors
+    val shape = RoundedCornerShape(DtTheme.sizes.radiusControl)
+    val ink = when { !enabled -> c.textDisabled; selected -> c.accent; else -> c.text }
+    Row(
+        Modifier.height(DtTheme.sizes.buttonCompact).clip(shape).background(if (selected) c.selected else c.bg)
+            .border(DtTheme.sizes.border, if (selected) c.accent else c.border, shape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description ?: label; this.selected = selected }
+            .padding(horizontal = DtTheme.space.s2),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) DtIconImage(icon, null, ink, DtTheme.sizes.icon)
+        DtText(label, DtTheme.type.label, ink, maxLines = 1)
     }
 }
 
@@ -261,10 +288,10 @@ private fun SimpleSliderList(controller: DarkroomController, s: DarkroomState, g
         DtText(AppText.t(g.name), DtTheme.type.body, c.textStrong, Modifier.padding(top = DtTheme.space.s2, bottom = DtTheme.space.s1))
         var colours = false
         var ranges = false
-        var film = false
-        for (sl in SimpleLayouts.sliders(g)) {
-            // spektrafilm's film stock list above the first film slider
-            if (sl.group == SimpleGroup.FILM && !film) { film = true; FilmStockChoice(controller, s, inp) }
+        val all = SimpleLayouts.sliders(g)
+        // owner, 20 Dec 2026: the choice of tone mapper above the group's sliders, even when none of them shows yet
+        if (all.any { it.group == SimpleGroup.TONE_MAPPER }) ToneMapperChoice(controller, s, inp)
+        for (sl in all.filter { it.shownIf(inp) }) {
             // the colour mixer's colours and colour grading's ranges, above the first slider that needs them
             if (sl.group == SimpleGroup.MIXER && !colours) { colours = true; ColourChoice(controller, s) }
             if (sl.group == SimpleGroup.GRADING && sl.key != "grading_balance" && sl.key != "grading_blending" && !ranges) { ranges = true; RangeChoice(controller, s) }
@@ -321,16 +348,40 @@ internal fun controlOf(sl: SimpleSlider, neutral: Double = sl.neutral): Control.
 )
 
 /**
+ * Owner, 20 Dec 2026: which tone mapper makes the picture's tone: none, sigmoid, AgX, filmic rgb or spektrafilm, as
+ * chips; choosing one switches it on and the others off (one history step). Below, spektrafilm's film stock while it is
+ * the one.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun ToneMapperChoice(controller: DarkroomController, s: DarkroomState, inp: SimpleInput) {
+    val c = DtTheme.colors
+    val on = SimpleSliders.toneMappersOn(inp)
+    val current = SimpleSliders.toneMapper(inp)
+    val ro = s.readOnly || inp.scope != null
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().padding(vertical = DtTheme.space.s1),
+        horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+        verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
+    ) {
+        SimpleChip(AppText.t("none"), null, selected = on.isEmpty(), enabled = !ro, onClick = { controller.launch { simpleToneMapper(null) } })
+        for (op in SimpleSliders.TONE_MAPPERS) {
+            if (inp.first(op) == null) continue
+            SimpleChip(controller.schema.modules[op]?.name?.let { Dt10n.module(it) } ?: op, null, selected = current == op, enabled = !ro, onClick = { controller.launch { simpleToneMapper(op) } })
+        }
+    }
+    if (current == null && on.size > 1) DtText(AppText.t("two tone mappers are on: choose one"), DtTheme.type.small, c.textMuted,
+        Modifier.padding(bottom = DtTheme.space.s1), maxLines = 2)
+    if (current == "spektrafilm") FilmStockChoice(controller, s, inp)
+}
+
+/**
  * Owner, 13 Dec 2026: spektrafilm's film stock, as its module shows it (the list computed from the parameters and the
  * data pack the app carries); choosing one writes what desktop's _film_changed writes, one history step.
  */
 @Composable
 private fun FilmStockChoice(controller: DarkroomController, s: DarkroomState, inp: SimpleInput) {
     val m = inp.first("spektrafilm") ?: return
-    // owner, 20 Dec 2026: spektrafilm switched on and off from the sliders (one history step), as its module's power button
-    ToggleControl(AppText.t("spektrafilm (film simulation)"), m.enabled, enabled = !s.readOnly && !inp.masked(m)) {
-        controller.launch { simpleSwitchModule(m.key, !m.enabled) }
-    }
     val film = controller.schema.modules[m.op]?.computed?.values?.filterIsInstance<SpektrafilmStocks.Film>()?.firstOrNull() ?: return
     val p = m.params
     val text = film.current(p)?.let { film.entries(p).getOrNull(it)?.label } ?: ""

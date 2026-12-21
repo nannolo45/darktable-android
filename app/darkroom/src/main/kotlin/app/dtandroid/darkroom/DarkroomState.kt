@@ -85,7 +85,6 @@ sealed interface Overlay {
     /** owner, 14 Dec 2026: a simplified slider's typed value (long press), by its id */
     data class SimpleNumberEntry(val sliderId: Int) : Overlay
     /** owner, 20 Dec 2026: what modules and sliders are and how they work together (the (i) beside the switch) */
-    data object EditModeInfo : Overlay
     /** the layouts menu next to the group tabs: choose a layout, "manage module layouts…" */
     data object Layouts : Overlay
     /** the app's own photo menu ("more" in the top bar): export, save XMP, timings (brief P2b) */
@@ -241,7 +240,7 @@ data class DarkroomState(
     val stripExpanded: Int? = null,
     /** simplified mode (owner, 13 Dec 2026): the group shown, the colour mixer's colour and colour grading's range */
     /** the shown group of the simplified layout, by its place (light in the built-in layout) */
-    val simpleGroup: Int = 1,
+    val simpleGroup: Int = app.dtandroid.darkroom.simple.SimpleGroup.LIGHT.ordinal,
     /** owner, 13 Dec 2026: "manage simplified layouts" is open */
     val simpleLayoutEditor: Boolean = false,
     /** owner, 13 Dec 2026 (mockup M2): the mask the sliders work in (its name), null = the whole photo */
