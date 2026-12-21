@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # HEIF/HEIC import (darktable USE_HEIF, find_package(libheif CONFIG)).
-# Decoders only: libde265 (HEVC) and aom (AV1). darktable does not export HEIF.
+# Decoders only: libde265 (HEVC) and aom (AV1). darktable 5.8 exports HEIF only through an HEVC
+# encoder (imageio/format/heif.c needs x265), which is not built: its export format reports itself unusable.
 NAME=libheif
 VERSION=1.20.2
 LICENSE=LGPL-3.0-or-later

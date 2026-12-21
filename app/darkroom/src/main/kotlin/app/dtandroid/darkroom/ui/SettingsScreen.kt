@@ -645,7 +645,8 @@ private fun ExportGroup(set: ExportSettings, a: SettingsActions, choose: (Settin
         ChoiceRow(stringResource(R.string.settings_file_format), ExportSettings.formatLabel(set.format), formats.map { ExportSettings.formatLabel(it) },
             formats.indexOf(set.format), choose) { i -> a.onExport { it.withFormat(formats[i]) } }
         val depths = ExportSettings.bitDepths(set.format)
-        if (depths.size > 1) ChoiceRow(stringResource(R.string.settings_bit_depth), "${set.bitDepth} bit", depths.map { "$it bit" }, depths.indexOf(set.bitDepth), choose) { i ->
+        if (depths.size > 1) ChoiceRow(stringResource(R.string.settings_bit_depth), ExportSettings.bitDepthLabel(set.format, set.bitDepth),
+            depths.map { ExportSettings.bitDepthLabel(set.format, it) }, depths.indexOf(set.bitDepth), choose) { i ->
             a.onExport { it.copy(bitDepth = depths[i]) }
         }
         if (set.lossy) DtSectionBody {
