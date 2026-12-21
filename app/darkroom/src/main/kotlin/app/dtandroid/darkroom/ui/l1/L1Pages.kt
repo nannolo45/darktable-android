@@ -90,7 +90,7 @@ internal fun L1HistoryTab(controller: DarkroomController, s: DarkroomState, modi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s1),
         ) {
-            DtTextButton("steps", { byModule = false }, selected = !byModule, compact = true)
+            DtTextButton(stringResource(R.string.btn_steps), { byModule = false }, selected = !byModule, compact = true)
             DtTextButton(AppText.t("by module"), { byModule = true }, selected = byModule, compact = true)
             Spacer(Modifier.weight(1f))
             val c = DtTheme.colors

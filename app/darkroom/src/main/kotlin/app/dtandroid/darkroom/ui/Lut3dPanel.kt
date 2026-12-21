@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,21 +80,21 @@ fun Lut3dFileRowView(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
             DtText("LUT file", DtTheme.type.label, c.text)
             DtText(path.ifEmpty { "none" }, DtTheme.type.body, if (exists) c.textStrong else c.textMuted, Modifier.weight(1f), middle = true)
-            if (!readOnly) DtTextButton(if (open) "close" else "choose…", { if (open) onClose() else onOpen() }, compact = true,
+            if (!readOnly) DtTextButton(if (open) stringResource(R.string.common_close) else stringResource(R.string.btn_choose), { if (open) onClose() else onOpen() }, compact = true,
                 icon = if (open) null else DtIcon.Folder) // P12b: desktop's dtgtk_cairo_paint_directory
         }
         if (!exists) {
             // desktop's list shows "INVALID >> <path>" and the module passes the picture through unchanged
             DtText("LUT file not on this phone: $path", DtTheme.type.label, c.textBright, maxLines = 3)
             DtText("The module leaves the picture unchanged until the file is here, as darktable does.", DtTheme.type.label, c.textMuted, maxLines = 3)
-            if (onServer && !readOnly) DtTextButton(if (ui.busy) "getting…" else "Get from LightPhotoLibrary", onFetch, enabled = !ui.busy)
+            if (onServer && !readOnly) DtTextButton(if (ui.busy) stringResource(R.string.btn_getting) else stringResource(R.string.btn_get_from_lightphotolibrary), onFetch, enabled = !ui.busy)
         }
         ui.message?.let { DtText(it, DtTheme.type.label, c.textMuted, maxLines = 4) }
         ui.askReplace.firstOrNull()?.let { (name, sub) ->
             DtText("${if (sub.isEmpty()) "" else "$sub/"}$name is already in the LUT folder. Replace it?", DtTheme.type.label, c.textStrong, maxLines = 3)
             Row(horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
-                DtTextButton("replace", { onReplace(true) }, compact = true)
-                DtTextButton("keep the one here", { onReplace(false) }, compact = true)
+                DtTextButton(stringResource(R.string.btn_replace), { onReplace(true) }, compact = true)
+                DtTextButton(stringResource(R.string.btn_keep_the_one_here), { onReplace(false) }, compact = true)
             }
         }
         if (open) Lut3dChooser(ui, onEnter, onUp, onChoose, onAdd)
@@ -113,7 +115,7 @@ private fun Lut3dChooser(ui: Lut3dUi, onEnter: (String) -> Unit, onUp: () -> Uni
         if (lv.folders.isEmpty() && lv.files.isEmpty())
             DtText("No LUT files here yet. Add .cube, .3dl or .png (Hald CLUT) files from the phone, or from your PCs through LightPhotoLibrary.",
                 DtTheme.type.label, c.textMuted, maxLines = 4)
-        DtTextButton("Add from phone…", onAdd, Modifier.fillMaxWidth())
+        DtTextButton(stringResource(R.string.btn_add_from_phone), onAdd, Modifier.fillMaxWidth())
         Divider()
     }
 }

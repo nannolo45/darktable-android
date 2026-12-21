@@ -101,7 +101,7 @@ fun LiquifyPanel(ctx: PanelContext) {
     if (u.tool == LiquifyTool.LINE || u.tool == LiquifyTool.CURVE) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(sp.s1), verticalAlignment = Alignment.CenterVertically) {
             DtText(stringResource(R.string.lq_nodes_placed, u.path.size), DtTheme.type.label, c.text, Modifier.weight(1f))
-            DtTextButton("finish", { scope.launch { lq.finishPath() } }, enabled = !ro && !u.busy && u.path.size >= 2)
+            DtTextButton(stringResource(R.string.btn_finish), { scope.launch { lq.finishPath() } }, enabled = !ro && !u.busy && u.path.size >= 2)
             DtTextButton(stringResource(R.string.common_cancel), { lq.cancelPath() }, enabled = u.path.isNotEmpty())
         }
     }
@@ -133,7 +133,7 @@ private fun SelectedNode(lq: Liquify, u: LiquifyUi, n: LiqNode, ro: Boolean) {
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(sp.s1), modifier = Modifier.padding(top = sp.s1)) {
             if (n.prev >= 0) {
-                DtTextButton(if (n.kind == "curve") "make line" else "make curve", { scope.launch { lq.toggleSegment(n.index) } }, enabled = en, compact = true)
+                DtTextButton(if (n.kind == "curve") stringResource(R.string.btn_make_line) else stringResource(R.string.btn_make_curve), { scope.launch { lq.toggleSegment(n.index) } }, enabled = en, compact = true)
                 DtTextButton(AppText.t("add node"), { scope.launch { lq.addNodeBefore(n.index) } }, enabled = en && u.count < u.max, compact = true)
             }
             DtTextButton(AppText.t("delete node"), { scope.launch { lq.delete(n.index, path = false) } }, enabled = en, compact = true)

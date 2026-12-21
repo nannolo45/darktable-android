@@ -352,7 +352,7 @@ private fun FillColor(rt: Retouch, rgb: List<Double>, picking: Boolean, ro: Bool
                 .semantics { role = Role.Button; contentDescription = "fill color"; stateDescription = if (open) "open" else "closed" },
         )
         Spacer(Modifier.size(sp.s2))
-        DtTextButton(if (picking) "picking…" else "pick", { scope.togglePicking() }, Modifier.semantics { contentDescription = "pick fill color from image" },
+        DtTextButton(if (picking) stringResource(R.string.btn_picking) else stringResource(R.string.btn_pick), { scope.togglePicking() }, Modifier.semantics { contentDescription = "pick fill color from image" },
             selected = picking, enabled = !ro, compact = true)
     }
     if (open) {

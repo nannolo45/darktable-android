@@ -112,7 +112,7 @@ internal fun ChannelRow(controller: DarkroomController, s: DarkroomState, el: Pa
                     DtIconImage(DtIcon.Warning, null, c.textMuted, DtTheme.sizes.icon)
                 }
             }
-            DtTextButton("output range", { controller.launch { pm.setShowOutput(el.id, !el.showOutput) } }, selected = el.showOutput, enabled = !ro, compact = true)
+            DtTextButton(stringResource(R.string.btn_output_range), { controller.launch { pm.setShowOutput(el.id, !el.showOutput) } }, selected = el.showOutput, enabled = !ro, compact = true)
             DtIconButton(DtIcon.Invert, "invert channel $label", if (el.inverse) c.textBright else c.textMuted, enabled = !ro,
                 onClick = { controller.launch { pm.setInvert(el.id, !el.inverse) } })
             DtIconButton(DtIcon.Remove, "remove channel $label", c.text, enabled = !ro,
@@ -165,7 +165,7 @@ fun BoxScope.ParametricOverlays(controller: DarkroomController, s: DarkroomState
     when (sheet) {
         ParamSheet.Space -> Sheet("blend colour space", close, maxW) {
             for (cs in listOf("default", "lab", "rgb_display", "rgb_scene")) {
-                SheetItem(if (cs == "default") "module's default" else ParamChannels.spaceLabel(cs), !ro, selected = cs == p.blend?.colorspace) {
+                SheetItem(if (cs == "default") stringResource(R.string.btn_module_s_default) else ParamChannels.spaceLabel(cs), !ro, selected = cs == p.blend?.colorspace) {
                     pm.askSpace(cs)
                 }
             }

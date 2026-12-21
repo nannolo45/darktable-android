@@ -170,8 +170,8 @@ internal fun L1StyleBar(controller: DarkroomController, name: String, busy: Bool
         DtText("style · ${name.split('|').last().trim().removePrefix("_l10n_")}", DtTheme.type.label, c.textStrong)
         Row(Modifier.fillMaxWidth().height(DtTheme.sizes.touch), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
             DtTextButton(stringResource(R.string.common_cancel), { controller.launch { l1Styles.cancel() } }, Modifier.weight(1f), enabled = !busy)
-            DtTextButton("append", { controller.launch { l1Styles.append() } }, Modifier.weight(1f), enabled = !busy)
-            DtTextButton("apply", { controller.launch { l1Styles.apply() } }, Modifier.weight(1f), enabled = !busy, selected = true)
+            DtTextButton(stringResource(R.string.btn_append), { controller.launch { l1Styles.append() } }, Modifier.weight(1f), enabled = !busy)
+            DtTextButton(stringResource(R.string.btn_apply), { controller.launch { l1Styles.apply() } }, Modifier.weight(1f), enabled = !busy, selected = true)
         }
     }
 }

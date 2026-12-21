@@ -40,9 +40,9 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
     Column(Modifier.fillMaxSize().background(c.bg)) {
         DtTopBar(Modifier.padding(start = DtTheme.space.s3)) {
             DtTopBarTitle(AppText.t("crash log"))
-            DtTextButton("copy", onCopy, enabled = entries.isNotEmpty(), compact = true)
-            DtTextButton("clear", { asking = true }, enabled = entries.isNotEmpty(), compact = true)
-            DtTextButton("back", onBack, compact = true)
+            DtTextButton(stringResource(R.string.btn_copy), onCopy, enabled = entries.isNotEmpty(), compact = true)
+            DtTextButton(stringResource(R.string.btn_clear), { asking = true }, enabled = entries.isNotEmpty(), compact = true)
+            DtTextButton(stringResource(R.string.btn_back), onBack, compact = true)
         }
         Divider()
         if (asking) {
@@ -50,7 +50,7 @@ fun CrashLogScreen(entries: List<CrashEntry>, onCopy: () -> Unit, onClear: () ->
                 DtText(stringResource(R.string.crash_delete_q, entries.size), DtTheme.type.label, c.textStrong, maxLines = 3)
                 Row(Modifier.padding(top = DtTheme.space.s2), horizontalArrangement = Arrangement.spacedBy(DtTheme.space.s2)) {
                     DtTextButton(stringResource(R.string.common_delete), { asking = false; onClear() })
-                    DtTextButton("keep", { asking = false })
+                    DtTextButton(stringResource(R.string.btn_keep), { asking = false })
                 }
             }
             Divider()

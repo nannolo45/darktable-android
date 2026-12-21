@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import app.dtandroid.ui.icons.DtIconImage
@@ -1247,7 +1249,7 @@ fun CropRotationRow(controller: DarkroomController, s: DarkroomState, modifier: 
                 onExact = { controller.setOverlay(app.dtandroid.darkroom.Overlay.NumberEntry(key, sl.id)) },
             )
         }
-        DtTextButton("straighten", { controller.cropStraighten(!t.straighten) }, selected = t.straighten, compact = true,
+        DtTextButton(stringResource(R.string.btn_straighten), { controller.cropStraighten(!t.straighten) }, selected = t.straighten, compact = true,
             modifier = Modifier.padding(start = DtTheme.space.s2)
                 .semantics { contentDescription = "straighten: draw a line along a horizon or a wall" })
     }

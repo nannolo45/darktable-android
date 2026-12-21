@@ -71,7 +71,7 @@ fun SimpleLayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?
                         DtTextButton(stringResource(R.string.common_remove), { ed.ask(Dialog.ConfirmDelete) }, Modifier.weight(1f), enabled = !ro)
                         DtTextButton(stringResource(R.string.common_duplicate), { ed.ask(Dialog.LayoutName(NameAction.DUPLICATE, ed.defaultName(NameAction.DUPLICATE))) }, Modifier.weight(1f))
                         DtTextButton(stringResource(R.string.common_rename), { ed.ask(Dialog.LayoutName(NameAction.RENAME, ed.defaultName(NameAction.RENAME))) }, Modifier.weight(1f), enabled = !ro)
-                        DtTextButton("new", { ed.ask(Dialog.LayoutName(NameAction.NEW, ed.defaultName(NameAction.NEW))) }, Modifier.weight(1f))
+                        DtTextButton(stringResource(R.string.btn_new), { ed.ask(Dialog.LayoutName(NameAction.NEW, ed.defaultName(NameAction.NEW))) }, Modifier.weight(1f))
                     }
                     if (files != null) Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s2)) {
                         DtTextButton(stringResource(R.string.lay_import), { files.pickImport() }, Modifier.weight(1f))
@@ -122,7 +122,7 @@ fun SimpleLayoutEditorScreen(controller: DarkroomController, files: LayoutFiles?
                         }
                     }
                     if (!ro) Row(Modifier.fillMaxWidth().padding(top = sp.s4), horizontalArrangement = Arrangement.End) {
-                        DtTextButton("reset", { ed.reset() }, enabled = s.changed)
+                        DtTextButton(stringResource(R.string.btn_reset), { ed.reset() }, enabled = s.changed)
                     }
                     Spacer(Modifier.height(DtTheme.space.s5))
                 }

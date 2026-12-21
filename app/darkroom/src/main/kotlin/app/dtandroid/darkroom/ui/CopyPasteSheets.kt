@@ -100,9 +100,9 @@ private fun BoxScope.CopySheet(p: CopyPaste, sheet: CopyPaste.Sheet, maxW: andro
             DtTextButton(stringResource(R.string.common_cancel), { p.closeSheet() })
             if (sheet.paste) {
                 DtTextButton(stringResource(R.string.common_overwrite), { p.closeSheetAndPaste(PasteMode.OVERWRITE) }, enabled = any)
-                DtTextButton("append", { p.closeSheetAndPaste(PasteMode.APPEND) }, enabled = any)
+                DtTextButton(stringResource(R.string.btn_append), { p.closeSheetAndPaste(PasteMode.APPEND) }, enabled = any)
             } else {
-                DtTextButton("copy", { p.copySelectedLater() }, enabled = any)
+                DtTextButton(stringResource(R.string.btn_copy), { p.copySelectedLater() }, enabled = any)
             }
         }
     }

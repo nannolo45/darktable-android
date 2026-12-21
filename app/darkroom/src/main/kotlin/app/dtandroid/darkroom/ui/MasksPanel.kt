@@ -594,7 +594,7 @@ fun BoxScope.MasksOverlays(controller: DarkroomController, s: DarkroomState, ms:
             for (t in ShapeType.entries) SheetItem(t.key, enabled = true) { controller.launch { masks.newMask(sheet.key, t) } }
             // brief P10b: the object shape (AI)
             if (masks.objectAvailable()) SheetItem(stringResource(R.string.obj_add_object), enabled = true) { controller.launch { masks.newObjectMask(sheet.key) } }
-            SheetItem("parametric", enabled = true) { controller.launch { masks.newMask(sheet.key, null) } }
+            SheetItem(stringResource(R.string.btn_parametric), enabled = true) { controller.launch { masks.newMask(sheet.key, null) } }
         }
         MaskSheet.Modules -> Sheet(AppText.t("module whose mask to edit"), close, maxW) {
             for (m in masks.blendingModules()) {

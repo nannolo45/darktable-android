@@ -300,7 +300,7 @@ fun PresetsList(controller: DarkroomController, s: DarkroomState, sp: StylesPres
             controller.stylesPresets.setPage(SpPage.PresetUpdate(last.name))
         }
     }
-    if (files != null) SheetItem("import styles and presets…", enabled = true) { files.pickImport() }
+    if (files != null) SheetItem(stringResource(R.string.btn_import_styles_and_presets), enabled = true) { files.pickImport() }
     sp.note?.let { Note(it) }
 }
 
@@ -511,7 +511,7 @@ fun StyleDetail(controller: DarkroomController, s: DarkroomState, sp: StylesPres
         s.readOnly -> Note(stringResource(R.string.sty_read_only_styles))
         !st.usable -> Note(stringResource(R.string.sty_cannot_apply))
     }
-    DtTextButton("apply", {
+    DtTextButton(stringResource(R.string.btn_apply), {
         controller.launch {
             // phone: the sheet closes so the photo is seen; tablet: the list stays beside the photo
             if (stylesPresets.applyStyle(name, mode) && !tablet) setOverlay(null)

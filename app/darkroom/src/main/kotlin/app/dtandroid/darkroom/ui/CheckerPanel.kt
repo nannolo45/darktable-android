@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -70,9 +72,9 @@ fun CheckerRows(id: Int, ctx: PanelContext) {
         MaskSlider(safetySlider, u.safety, !u.busy, live = false) { v -> scope.launch { ck.setSafety(v) } }
         DtText("move the frame's four corners onto the chart's corner marks", DtTheme.type.small, c.textMuted, maxLines = 2)
         Row(Modifier.fillMaxWidth().padding(vertical = sp.s1), horizontalArrangement = Arrangement.spacedBy(sp.s1)) {
-            DtTextButton("recompute", { scope.launch { ck.calibrate() } }, enabled = !u.busy && u.box != null, icon = DtIcon.Refresh)
-            DtTextButton("validate", { scope.launch { ck.validate() } }, enabled = !u.busy && u.box != null, icon = DtIcon.Softproof)
-            DtTextButton("accept", { scope.launch { ck.accept() } }, enabled = !u.busy && u.profile != null, icon = DtIcon.Check)
+            DtTextButton(stringResource(R.string.btn_recompute), { scope.launch { ck.calibrate() } }, enabled = !u.busy && u.box != null, icon = DtIcon.Refresh)
+            DtTextButton(stringResource(R.string.btn_validate), { scope.launch { ck.validate() } }, enabled = !u.busy && u.box != null, icon = DtIcon.Softproof)
+            DtTextButton(stringResource(R.string.btn_accept), { scope.launch { ck.accept() } }, enabled = !u.busy && u.profile != null, icon = DtIcon.Check)
         }
         u.report?.let {
             DtText(ColorChecker.plain(it), DtTheme.type.small, c.text, Modifier.semantics { contentDescription = "checker report" }, maxLines = 20)

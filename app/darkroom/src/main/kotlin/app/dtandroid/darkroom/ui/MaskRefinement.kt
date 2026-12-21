@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.dtandroid.darkroom.ui
 
+import androidx.compose.ui.res.stringResource
+import app.dtandroid.darkroom.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,7 +60,7 @@ fun RefinementSection(controller: DarkroomController, s: DarkroomState, ro: Bool
             RefineSlider(slider(13, "blurring radius", 0.0, 100.0, 1.0, 1, " px"), b.blurRadius ?: 0.0, !ro) { controller.launch { pm.setRefine("blur_radius", it) } }
             RefineSlider(slider(14, "mask brightness", -1.0, 1.0, 100.0, 0, " %"), b.brightness ?: 0.0, !ro) { controller.launch { pm.setRefine("brightness", it) } }
             RefineSlider(slider(15, "mask contrast", -1.0, 1.0, 100.0, 0, " %"), b.contrast ?: 0.0, !ro) { controller.launch { pm.setRefine("contrast", it) } }
-            DtTextButton("reset refinement", { controller.launch { pm.resetRefine() } }, Modifier.fillMaxWidth(), enabled = !ro)
+            DtTextButton(stringResource(R.string.btn_reset_refinement), { controller.launch { pm.resetRefine() } }, Modifier.fillMaxWidth(), enabled = !ro)
         }
     }
 }
