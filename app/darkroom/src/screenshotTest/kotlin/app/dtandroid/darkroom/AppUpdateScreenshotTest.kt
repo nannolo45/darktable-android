@@ -4,6 +4,7 @@ package app.dtandroid.darkroom
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -40,19 +41,35 @@ class AppUpdateScreenshotTest {
         onInstall = { calls += "install" }, onOverlay = { calls += "overlay" }))
 
     @Test fun updateSectionOffersTheNewBuild() {
+        // owner, 25 Dec 2026: one button ("download and install" while a build is offered), details under its ⓘ
         val ui = SettingsUi(appVersion = "dt-android-a0bf132e5ea5", engineVersion = "5.7.0", allFilesAccess = true,
-            update = UpdateUi(auto = true, build = "this build: a0bf132e5ea5",
-                status = "new build of 2026-12-20: In-app updates from GitHub (57 MB)", canInstall = true, overlay = false,
+            update = UpdateUi(auto = true, build = "this build: a0bf132e5ea5", status = "new build of 2026-12-25 (64 MB)",
+                canInstall = true, overlay = false, detail = "Shared banner: a cross to hide it",
                 news = listOf("Now on darktable 5.8", "Export to AVIF, JPEG XL and OpenEXR", "and 3 more")))
         compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(ui, actions, nav = SettingsNav(SettingsCategory.ABOUT)) } }
         compose.waitForIdle()
+        assertEquals(0, compose.onAllNodesWithText("check now").fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("• Now on darktable 5.8").fetchSemanticsNodes().size)
+        compose.onNodeWithContentDescription("show update details").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("• Now on darktable 5.8").assertExists()
+        compose.onNodeWithText("Shared banner: a cross to hide it").assertExists()
         compose.onNodeWithText("show over other apps").performScrollTo()
         compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-update-01-settings-offer.png").path)
         compose.onNodeWithText("check when the app opens").performClick()
-        compose.onNodeWithText("check now").performClick()
         compose.onNodeWithText("download and install").performClick()
         compose.onNodeWithText("show over other apps").performClick()
-        assertEquals(listOf("auto false", "check", "install", "overlay"), calls)
+        assertEquals(listOf("auto false", "install", "overlay"), calls)
+    }
+
+    @Test fun busyButtonSaysWhatItDoes() {
+        val ui = SettingsUi(appVersion = "dt-android-a0bf132e5ea5", engineVersion = "5.7.0", allFilesAccess = true,
+            update = UpdateUi(build = "this build: a0bf132e5ea5", busy = true, canInstall = true, busyLabel = "downloading… 40%"))
+        compose.setContent { DtTheme(DtTokens.load()) { SettingsScreen(ui, actions, nav = SettingsNav(SettingsCategory.ABOUT)) } }
+        compose.waitForIdle()
+        compose.onNodeWithText("downloading… 40%").assertExists()
+        assertEquals(0, compose.onAllNodesWithText("download and install").fetchSemanticsNodes().size)
+        compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-update-04-settings-downloading.png").path)
     }
 
     @Test fun upToDateHasNoInstallRow() {
@@ -63,6 +80,8 @@ class AppUpdateScreenshotTest {
         compose.onNodeWithText("up to date").performScrollTo()
         compose.onRoot().captureRoboImage(File(outDir, "phone-darktable-update-02-settings-up-to-date.png").path)
         assertEquals(0, compose.onAllNodesWithText("download and install").fetchSemanticsNodes().size)
+        compose.onNodeWithText("check now").performClick()
+        assertEquals(listOf("check"), calls)
         // no overlay value: the row is not shown
         assertEquals(0, compose.onAllNodesWithText("show over other apps").fetchSemanticsNodes().size)
     }
