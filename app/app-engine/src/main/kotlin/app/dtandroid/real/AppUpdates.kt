@@ -28,7 +28,6 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.long
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -68,7 +67,10 @@ object AppUpdates {
     private const val API = "https://api.github.com/repos/${AppUpdate.REPOSITORY}"
     /** files of the repository at a commit (no API call, no rate limit) */
     private const val RAW = "https://raw.githubusercontent.com/${AppUpdate.REPOSITORY}"
-    private const val INTERVAL_MS = 6 * 60 * 60 * 1000L
+    // owner, 25 Dec 2026: "it should tell you when an update is available": several builds a day came out while the check
+    // ran at most every 6 hours (and right after an update it waited 6 hours again); now at most hourly, with one API
+    // request per check (the releases are looked up on github.com, which has no hourly limit)
+    private const val INTERVAL_MS = 60 * 60 * 1000L
     private const val COMMITS = 30
     /** at most this many of main's newest commits are asked for a release (each is a request) */
     private const val TRIES = 8
@@ -163,7 +165,10 @@ object AppUpdates {
         check(ctx, fromStart = true)
     }
 
-    /** "check now" (or the check when the app opens: [fromStart] shows the banner instead of nothing). */
+    /**
+     * "check now" (or the check when the app opens: [fromStart] keeps a failure quiet). A newer build shows the banner
+     * over the lighttable either way (owner, 25 Dec 2026), until "later" or the install.
+     */
     fun check(ctx: Context, fromStart: Boolean = false) {
         if (s.value.busy) return
         val app = ctx.applicationContext
@@ -174,7 +179,7 @@ object AppUpdates {
             result.onSuccess { o ->
                 val dismissed = prefs(app).getString("dismissed", null)
                 s.update { it.copy(checking = false, offer = o, upToDate = o == null,
-                    banner = fromStart && o != null && o.sha12 != dismissed) }
+                    banner = o != null && o.sha12 != dismissed) }
             }.onFailure { e ->
                 s.update { it.copy(checking = false, error = if (fromStart) null else AppText.get(R.string.update_failed, e.message ?: e.toString())) }
             }
@@ -201,6 +206,27 @@ object AppUpdates {
         } finally { conn.disconnect() }
     }
 
+    /**
+     * The release file at [url] (github.com's download link: no API call, no hourly limit) and its size, or null when
+     * there is none (404). Asks for its first byte only; the size is the total in Content-Range.
+     */
+    private fun releasedApk(url: String): AppUpdate.Apk? {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 10_000
+        conn.readTimeout = 20_000
+        conn.instanceFollowRedirects = true
+        conn.setRequestProperty("User-Agent", "dt-android-updater")
+        conn.setRequestProperty("Range", "bytes=0-0")
+        try {
+            return when (val code = conn.responseCode) {
+                404 -> null
+                206 -> AppUpdate.Apk(url, conn.getHeaderField("Content-Range")?.substringAfterLast('/')?.toLongOrNull() ?: 0L)
+                200 -> AppUpdate.Apk(url, conn.contentLengthLong.coerceAtLeast(0L))
+                else -> throw java.io.IOException("GitHub answered HTTP $code")
+            }
+        } finally { conn.disconnect() }
+    }
+
     private fun find(ctx: Context): AppUpdate.Offer? {
         val commits = json.parseToJsonElement(get("$API/commits?sha=main&per_page=$COMMITS")).jsonArray.map { e ->
             val o = e.jsonObject
@@ -214,10 +240,7 @@ object AppUpdates {
         val current = AppUpdate.build(versionName(ctx))
         val offer = AppUpdate.pick(current, commits) { c ->
             if (++asked > TRIES) return@pick null
-            val release = try { get("$API/releases/tags/${AppUpdate.tag(c.sha)}") } catch (_: NoSuchElementException) { return@pick null }
-            json.parseToJsonElement(release).jsonObject["assets"]?.jsonArray?.map { it.jsonObject }
-                ?.firstOrNull { it["name"]?.jsonPrimitive?.content == name && it["state"]?.jsonPrimitive?.content == "uploaded" }
-                ?.let { AppUpdate.Apk(it["browser_download_url"]!!.jsonPrimitive.content, it["size"]?.jsonPrimitive?.long ?: 0L) }
+            releasedApk("https://github.com/${AppUpdate.REPOSITORY}/releases/download/${AppUpdate.tag(c.sha)}/$name")
         } ?: return null
         // owner, 21 Dec 2026: a short "what's new": the changes since this build, in plain words from the offered commit's
         // docs/whats-new.json (the commit titles when it cannot be read), in the app's language
