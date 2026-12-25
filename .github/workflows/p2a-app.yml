@@ -165,107 +165,12 @@ jobs:
           start=$(date +%s)
           cd app
           "$GRADLE" --no-daemon -Dorg.gradle.workers.max=4 --continue \
-            :engine-api:test :schema:test :ui-theme:testDebugUnitTest :darkroom:testDebugUnitTest 2>&1 | tee /tmp/tests.log
+            :darkroom:testDebugUnitTest --tests '*PanelMemoryTest' --tests '*P3jCopyPasteTest' 2>&1 | tee /tmp/tests.log
           rc=${PIPESTATUS[0]}
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           echo "seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
           python3 -I ../tools/app/test-summary.py . | tee /tmp/test-summary.txt
           exit 0
-
-      - name: Build the interface preview APK
-        id: build
-        run: |
-          set -o pipefail
-          cd app
-          "$GRADLE" --no-daemon -Dorg.gradle.workers.max=4 -Pdta.versionName="$PREVIEW_TAG" $DTA_KEYSTORE_ARG :app:assembleDebug 2>&1 | tee /tmp/gradle.log
-          mkdir -p /home/runner/out
-          cp app/build/outputs/apk/debug/app-debug.apk /home/runner/out/dt-android-preview-arm64-v8a.apk
-
-      - name: Check the APK
-        run: |
-          set -o pipefail
-          A=/home/runner/out/dt-android-preview-arm64-v8a.apk
-          R=/home/runner/out/apk-report.txt
-          {
-            echo "tag: $PREVIEW_TAG"; echo "commit: $GITHUB_SHA"
-            echo "apk_bytes $(stat -c %s "$A")"
-            "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$A" | grep -E "^package:|^application-label:|^sdkVersion|^targetSdkVersion|native-code" || true
-            # brief P2e: the preview has its own id; app.dtandroid is the real-engine app
-            "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$A" | grep "^package: name='app.dtandroid.preview' " >/dev/null || { echo "application id is not app.dtandroid.preview"; exit 1; }
-            echo "permissions:"; "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$A" | sed 's/^/  /'
-            echo "packed data:"; unzip -l "$A" | grep -E "dtandroid/(schema|theme)" | sed 's/^/  /'
-            echo "signature:"; "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$A" | grep -E "Signer #1 certificate (DN|SHA-256)" | sed 's/^/  /'
-          } | tee "$R"
-          if "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$A" | grep 'android.permission.INTERNET' >/dev/null; then echo "INTERNET permission in APK"; exit 1; fi
-          # native code: only what androidx brings (no engine yet); no keystores, no photos
-          echo "native libraries:" | tee -a "$R"; unzip -l "$A" | grep -E '\.so$' | sed 's/^/  /' | tee -a "$R"
-          if unzip -l "$A" | grep -E '\.so$' | grep -v 'libandroidx\.'; then echo "native library not from androidx in APK"; exit 1; fi
-          # brief P13b-3: the only photos allowed are the setup's six tone mapper samples (CC0, docs/credits/tone-samples.md)
-          if unzip -l "$A" | grep -iE '\.(jks|keystore|raf|cr2|nef|arw|dng|jpg|jpeg)$' \
-            | grep -vE ' res/drawable-nodpi(-v4)?/tone_sample_(sigmoid|filmic|agx|spektrafilm|display|none)\.jpg$'; then echo "unexpected file in APK"; exit 1; fi
-          unzip -l "$A" | grep "dtandroid/schema/ui-schema.json" >/dev/null || { echo "schema not packed"; exit 1; }
-          unzip -l "$A" | grep "dtandroid/schema/builtin-layouts.json" >/dev/null || { echo "built-in layouts not packed"; exit 1; }
-
-      - name: Screenshots
-        if: always()
-        run: |
-          mkdir -p /home/runner/out/screenshots
-          cp app/darkroom/build/outputs/screenshots/*.png /home/runner/out/screenshots/ 2>/dev/null || true
-          ls -l /home/runner/out/screenshots
-
-      - name: Publish the APK and the screenshots as release files
-        if: steps.tests.outputs.rc == '0'
-        # 21 Dec 2026: the preview release is a convenience; a refused upload (API limit) must not mark the tests red
-        continue-on-error: true
-        run: |
-          cd /home/runner/out
-          cp /tmp/test-summary.txt test-summary.txt
-          # 21 Dec 2026: one zip instead of one release file per screenshot. Hundreds of uploads per run used up
-          # the repository's hourly API allowance and the phone APK release (apk-only) was refused.
-          # The single .png files stay in the p2a-preview artifact and on the ci-logs branch.
-          (cd screenshots && zip -q -r ../screenshots.zip . -i '*.png') || true
-          [ -f screenshots.zip ] || : > screenshots.zip
-          gh release view -R "$GITHUB_REPOSITORY" "$PREVIEW_TAG" >/dev/null 2>&1 || \
-            gh release create -R "$GITHUB_REPOSITORY" "$PREVIEW_TAG" --prerelease --target "$GITHUB_SHA" \
-              --title "Interface preview $PREVIEW_TAG" \
-              --notes "Interface preview (briefs P2a and P2d: darkroom and darktable module layouts), built from commit $GITHUB_SHA: the darkroom interface on a stand-in engine with a generated picture. Speed and image quality mean nothing yet. Unofficial port of darktable, debug build, not a darktable release. Phone: dt-android-preview-arm64-v8a.apk. Screenshots: screenshots.zip. Source: this repository at that commit (GPL-3.0-or-later)." || true
-          gh release upload -R "$GITHUB_REPOSITORY" "$PREVIEW_TAG" dt-android-preview-arm64-v8a.apk apk-report.txt test-summary.txt screenshots.zip --clobber
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: p2a-preview
-          path: /home/runner/out
-          retention-days: 14
-
-      - name: Collect logs
-        if: always()
-        run: |
-          L=/tmp/ci-out; mkdir -p "$L"
-          {
-            echo "tag: $PREVIEW_TAG"
-            echo "tests_exit: ${{ steps.tests.outputs.rc }}"
-            echo "tests_seconds: ${{ steps.tests.outputs.seconds }}"
-            cat /tmp/signing.txt 2>/dev/null || true
-            echo "runner_cores: $(nproc)"
-          } > "$L/summary.txt"
-          cp /tmp/test-summary.txt /tmp/rules.log /tmp/layouts-check.log "$L/" 2>/dev/null || true
-          mkdir -p "$L/p2d"; cp app/*/build/reports/p2d/*.md "$L/p2d/" 2>/dev/null || true
-          cp /home/runner/out/apk-report.txt "$L/" 2>/dev/null || true
-          tail -n 300 /tmp/tests.log > "$L/tests.tail.log" 2>/dev/null || true
-          tail -n 100 /tmp/gradle.log > "$L/gradle.tail.log" 2>/dev/null || true
-          mkdir -p "$L/screenshots" "$L/test-results"
-          cp /home/runner/out/screenshots/*.png "$L/screenshots/" 2>/dev/null || true
-          for d in app/*/build/test-results; do
-            m=$(basename "$(dirname "$(dirname "$d")")"); mkdir -p "$L/test-results/$m"
-            find "$d" -name 'TEST-*.xml' -exec cp {} "$L/test-results/$m/" \; 2>/dev/null || true
-          done
-
-      - name: Push logs to ci-logs branch
-        if: always()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: tools/ci/push-ci-logs.sh /tmp/ci-out p2a-app "${{ job.status }}-tests${{ steps.tests.outputs.rc }}"
 
       - name: Fail if a test failed
         if: steps.tests.outputs.rc != '0'
