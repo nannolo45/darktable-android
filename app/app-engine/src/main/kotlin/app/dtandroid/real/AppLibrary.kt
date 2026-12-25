@@ -540,9 +540,8 @@ object AppLibrary {
     /** "copy" of the history stack, from one photo (no darkroom needed: a session of its own). */
     suspend fun copyHistory(r: LibraryImage): String? {
         if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
-        val ok = runCatching { AppHost.controller.withPhotoSession(r.path, r.xmpPath) { e -> e.historyCopy(null) } }.isSuccess
-        AppHost.controller.copyPaste.refresh()
-        return if (ok) AppText.get(R.string.lib_history_copied, r.fileName) else AppText.get(R.string.lib_history_not_copied)
+        val problem = AppHost.controller.copyPaste.copyFrom(item(r)) ?: return AppText.get(R.string.lib_history_copied, r.fileName)
+        return AppText.get(R.string.lib_history_not_copied) + ": " + problem
     }
 
     /** After a paste onto lighttable photos: their folders are read again once the job has ended. */
@@ -574,7 +573,9 @@ object AppLibrary {
     suspend fun createStyle(r: LibraryImage, name: String, moduleOrder: Boolean = true): String? {
         if (AppHost.engineReady() == null) return AppText.get(R.string.lib_engine_not_started)
         return try {
-            AppHost.controller.withPhotoSession(r.path, r.xmpPath) { e -> e.styleCreate(name, moduleOrder = moduleOrder) }
+            // null: not run, another photo is open in the engine
+            AppHost.controller.withPhotoSession(r.path, r.xmpPath, asked = true) { e -> e.styleCreate(name, moduleOrder = moduleOrder); true }
+                ?: return AppText.get(R.string.lib_style_not_created)
             AppHost.controller.stylesPresets.loadStyles(force = true)
             AppText.get(R.string.lib_style_created, name, r.fileName)
         } catch (e: EngineException) {

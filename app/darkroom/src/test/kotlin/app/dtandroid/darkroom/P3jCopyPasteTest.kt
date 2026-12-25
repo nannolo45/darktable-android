@@ -6,7 +6,13 @@ import app.dtandroid.engine.api.ParamValue
 import app.dtandroid.engine.api.PasteMode
 import app.dtandroid.engine.api.HistorySelection
 import app.dtandroid.engine.fake.FakeEngine
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.JsonPrimitive
@@ -84,6 +90,42 @@ class P3jCopyPasteTest {
         assertEquals("the history is left alone", h0.items, c.state.value.history.items)
         c.undo()
         assertEquals(before, order())
+    }
+
+    /**
+     * Owner (25 Dec 2026): copy in the lighttable said "the history could not be copied" and selective copy opened
+     * nothing: a tile that scrolled away while its picture was made left its photo open in the engine.
+     */
+    @Test fun copyInTheLighttableAfterACancelledThumbnail() = runBlocking<Unit> {
+        val (c, engine) = TestSetup.controller(tmp.root)
+        c.engineChange { it.paramSet("exposure", 0, "exposure", ParamValue.of(0.8)) }
+        val (first, second) = c.state.value.series.items
+        c.closePhoto()
+        val inside = CompletableDeferred<Unit>()
+        val tile = CoroutineScope(Dispatchers.Default).launch {
+            c.withPhotoSession(second.rawPath, second.xmpPath) { inside.complete(Unit); awaitCancellation() }
+        }
+        withTimeout(20_000) { inside.await() }
+        tile.cancelAndJoin()
+        assertTrue("the cancelled session is closed", runCatching { engine.imageInfo() }.isFailure)
+
+        assertEquals("copied", null, c.copyPaste.copyFrom(first))
+        assertNotNull(c.copyPaste.state.value.clipboard)
+        assertEquals("the sheet opened", null, c.copyPaste.openCopySheetFor(first))
+        assertNotNull(c.copyPaste.state.value.sheet)
+        c.copyPaste.copySelected()
+        assertEquals(null, c.copyPaste.state.value.sheet)
+        assertTrue("the lighttable is told", c.copyPaste.state.value.note!!.endsWith("copied"))
+    }
+
+    /** With another photo open nothing is copied, and that is said (it said "copied"). */
+    @Test fun copyWhileAnotherPhotoIsOpenSaysSo() = runBlocking<Unit> {
+        val (c, _) = TestSetup.controller(tmp.root)
+        val other = c.state.value.series.items[1]
+        assertNotNull(c.copyPaste.copyFrom(other))
+        assertEquals(null, c.copyPaste.state.value.clipboard)
+        assertNotNull(c.copyPaste.openCopySheetFor(other))
+        assertEquals(null, c.copyPaste.state.value.sheet)
     }
 
     @Test fun pasteModeIsRemembered() = runBlocking<Unit> {

@@ -178,6 +178,8 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
     fun run(what: String, block: suspend () -> String?) {
         scope.launch { message = what + "…"; message = block() }
     }
+    // what the selective copy sheet did
+    LaunchedEffect(cp.note) { cp.note?.let { snack = it; vm.controller.copyPaste.noteShown() } }
     val ui = LighttableUi(
         rows = rows, inCollection = inCollection, collection = st.collection, filters = st.filters, sort = st.sort,
         columns = st.columns, selection = selection, leftOpen = st.leftOpen, rightOpen = st.rightOpen,
@@ -350,11 +352,12 @@ fun LighttablePage(vm: AppViewModel, onAddFolder: () -> Unit, onCopyIn: () -> Un
         onDenoise = { list -> message = AiJobs.add(AiJobs.Kind.DENOISE, list) },
         onAiCancel = { AiJobs.cancel(it) },
         onAiClear = { AiJobs.clear() },
-        onCopyHistory = { r -> run("copy") { AppLibrary.copyHistory(r) } },
+        // in the snackbar, which is over the open drawer (the line at the bottom is behind it)
+        onCopyHistory = { r -> run("copy") { snack = AppLibrary.copyHistory(r); null } },
         onPaste = { list -> vm.controller.copyPaste.pasteOnto(list.map { AppLibrary.item(it) }); AppLibrary.afterPaste(list) },
         onPasteMode = { vm.controller.copyPaste.setMode(if (cp.mode == PasteMode.APPEND) PasteMode.OVERWRITE else PasteMode.APPEND) },
         onExport = { list -> vm.exportFromLighttable(list) },
-        onSelectiveCopy = { r -> scope.launch { vm.controller.copyPaste.openCopySheetFor(AppLibrary.item(r)) } },
+        onSelectiveCopy = { r -> run("copy") { vm.controller.copyPaste.openCopySheetFor(AppLibrary.item(r))?.let { snack = it }; null } },
         onSelectivePaste = { list -> scope.launch { vm.controller.copyPaste.openPasteSheetFor(list.map { AppLibrary.item(it) }) } },
         onDiscardHistory = { list -> vm.controller.lighttableBatch.discard(list.map { AppLibrary.item(it) }) { AppLibrary.afterBatch(list) } },
         onCompressHistory = { list -> vm.controller.lighttableBatch.compress(list.map { AppLibrary.item(it) }) { AppLibrary.afterBatch(list) } },
