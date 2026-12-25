@@ -48,6 +48,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -208,12 +209,99 @@ class DarkroomController(
         /** brief P3e-b: a band graph's drag writes these fields (all that changed since the finger came down) instead of one binding */
         val writes: List<Pair<String, JsonPrimitive>>? = null,
         /** simplified mode: a slider's engine calls (its modules, computed from the state when the finger came down) */
-        val run: (suspend () -> Unit)? = null)
+        val run: (suspend () -> Unit)? = null,
+        /** the [session] it was made in: a step that comes after its photo was left is dropped, never written to the next photo */
+        val session: Int = 0)
 
-    private val drags = Channel<Drag>(Channel.CONFLATED)
+    /**
+     * The steps of drags not written yet. While a step renders only the newest value of a drag is kept (brief P2b), but the
+     * end of a drag is never dropped: a second slider touched at once must not take the first one's last value away.
+     */
+    private val dragQueue = ArrayDeque<Drag>()
+    private val dragSignal = Channel<Unit>(Channel.CONFLATED)
+    /** steps waiting or being written; 0: the engine has every value the screen shows */
+    private val dragsPending = MutableStateFlow(0)
+
+    /** Counts the photos opened and left (under the lock); see [Drag.session]. */
+    @Volatile private var session = 0
+
+    private fun sendDrag(drag: Drag) {
+        val d = drag.copy(session = session)
+        synchronized(dragQueue) {
+            val last = dragQueue.lastOrNull()
+            if (last != null && !last.end && last.key == d.key && last.controlId == d.controlId && last.session == d.session) dragQueue.removeLast()
+            else dragsPending.update { it + 1 }
+            dragQueue.addLast(d)
+        }
+        dragSignal.trySend(Unit)
+    }
 
     init {
-        scope.launch { for (d in drags) applyDrag(d) }
+        scope.launch {
+            for (x in dragSignal) while (true) {
+                val d = synchronized(dragQueue) { dragQueue.removeFirstOrNull() } ?: break
+                try { applyDrag(d) } finally { dragsPending.update { it - 1 } }
+            }
+        }
+    }
+
+    /**
+     * Before the edit is written or its photo is left: renders are stopped and the values the finger has just set reach the
+     * engine first (they used to be written after the photo was left: lost, or put on the next photo).
+     */
+    private suspend fun settle() {
+        cancelRenders()
+        if (dragsPending.value == 0) return
+        kotlinx.coroutines.withTimeoutOrNull(SETTLE_MS) { dragsPending.first { it == 0 } }
+        cancelRenders()
+    }
+
+    /** Under the lock, when the photo is left: nothing of its drags stays for the next one. */
+    private fun dropDrags() {
+        session++
+        _live.value = emptyMap()
+        dragSize = null
+        dragBefore = null
+        curveLast.clear()
+        remembered.clear()
+        livePatched.clear()
+        simpleBase = null
+        simpleGroupOpen = false
+        simpleMade.clear()
+    }
+
+    // ------------------------------------------------------------------ owner, 25 Dec 2026: what the panels remember
+
+    /** What the modules' panels keep from photo to photo and between starts, as desktop does in darktablerc. */
+    val panelMemory = PanelMemory()
+
+    /** The panel as the photo is left (darkroom.c keeps the open module and the group in its configuration). */
+    private fun rememberPanel() {
+        val s = _state.value
+        // simplified mode shows no module list: what was open in the list stays remembered
+        if (s.info != null && !l1.prefs.value.simplified) {
+            panelMemory.set(PanelMemory.GROUP, PanelMemory.groupKey(s.group))
+            panelMemory.set(PanelMemory.ACTIVE, s.expanded?.op ?: "")
+            panelMemory.set(PanelMemory.ALSO_OPEN, s.alsoOpen.map { it.op }.distinct().sorted().joinToString(","))
+            panelMemory.set(PanelMemory.ALONE, s.forceShow != null && s.forceShow == s.expanded)
+        }
+        panelMemory.flush()
+    }
+
+    /**
+     * The modules open on the last photo open on this one (darkroom.c _dev_change_image). The instance is chosen as
+     * desktop's _find_focus_instance does: one that is on, then the lowest priority.
+     */
+    private fun restorePanel() {
+        if (l1.prefs.value.simplified) return
+        _state.update { s ->
+            fun pick(op: String) = s.modules.filter { it.op == op && !it.hidden }
+                .minWithOrNull(compareBy<ModuleInstance>({ !it.enabled }, { it.priority }))?.key
+            val open = panelMemory.text(PanelMemory.ACTIVE)?.takeIf { it.isNotEmpty() }?.let { pick(it) }
+            val also = panelMemory.text(PanelMemory.ALSO_OPEN).orEmpty().split(',').filter { it.isNotEmpty() }.mapNotNull { pick(it) }.toSet()
+            s.copy(expanded = open, alsoOpen = if (open == null) also else also - open,
+                forceShow = if (panelMemory.flag(PanelMemory.ALONE) == true) open else s.forceShow?.takeIf { k -> s.modules.any { it.key == k } })
+        }
     }
 
     /** Run a suspending action of this controller from the interface. */
@@ -223,7 +311,14 @@ class DarkroomController(
 
     /** Open [series] at [index]; renders a thumbnail of every photo first (the filmstrip). */
     suspend fun start(series: Series, index: Int, filmstrip: Boolean, thumbnails: Boolean = true) {
-        _state.update { it.copy(series = series, index = index, filmstrip = filmstrip, loading = true) }
+        _state.update { s ->
+            s.copy(series = series, index = index, filmstrip = filmstrip, loading = true,
+                // simplified mode: the group, the mixer's colour and the grading range shown last
+                simpleGroup = panelMemory.int(PanelMemory.SIMPLE_GROUP) ?: s.simpleGroup,
+                simpleColour = app.dtandroid.darkroom.simple.MixerColour.entries.firstOrNull { it.key == panelMemory.text(PanelMemory.SIMPLE_COLOUR) } ?: s.simpleColour,
+                simpleRange = app.dtandroid.darkroom.simple.GradingRange.entries.firstOrNull { it.key == panelMemory.text(PanelMemory.SIMPLE_RANGE) } ?: s.simpleRange)
+        }
+        panelMemory.text(PanelMemory.AUTOCROP)?.let { v -> fg { runCatching { engine.confSet(PanelMemory.AUTOCROP, v) } } }
         loadLayout(initial = true)
         if (thumbnails) {
             // brief P2f: the stored thumbnails only. Rendering the missing ones needs the engine's one session,
@@ -298,7 +393,7 @@ class DarkroomController(
         val wanted = item
         val g = ++generation
         Timeline.mark("darkroom: open ${item.fileName} asked")
-        cancelRenders()
+        settle()
         val src = source
         val fetch = src != null && !File(item.rawPath).isFile
         // brief P2f: never a black frame: the best picture already there, and what is happening
@@ -448,6 +543,8 @@ class DarkroomController(
         // brief P3a: another photo leaves the crop tool: its frame is written before the edit is saved
         leaveCropLocked()
         if (saveCurrent) saveLocked()
+        rememberPanel()
+        dropDrags()
         runCatching { engine.close() }
         fetching = fetch
         _state.update {
@@ -467,6 +564,7 @@ class DarkroomController(
 
     private suspend fun openLocked(item: SeriesItem) {
         fetching = false
+        var opened = false
         try {
             val xmp = item.xmpPath.takeIf { File(it).isFile }
             val check = xmp?.let { engine.xmpCheck(it) }
@@ -482,6 +580,8 @@ class DarkroomController(
             Timeline.mark("darkroom: engine open end")
             _state.update { it.copy(info = info, readOnlyReason = if (info.readOnly) readOnlyText(check) else null) }
             refreshLocked()
+            restorePanel()
+            opened = true
         } catch (e: EngineException) {
             // brief P2h: no photo shows as open, so no session stays open either (background work needs its own)
             runCatching { engine.close() }
@@ -492,6 +592,8 @@ class DarkroomController(
             onEngineErrorShown?.invoke("cannot open ${item.fileName}: ${e.message}")
         }
         _state.update { it.copy(loading = false, working = if (it.info != null && it.preview == null) RENDERING else it.working) }
+        // the crop tool of a crop panel still open, once the lock is free
+        if (opened && _state.value.expanded?.op == CROP_OP) launch { syncCropTool() }
     }
 
     /** brief P2e: a photo of the series got its name or its final paths (from LightPhotoLibrary). */
@@ -507,13 +609,15 @@ class DarkroomController(
     suspend fun closePhoto() {
         generation++
         fetching = false
-        cancelRenders()
+        settle()
         fg {
             val left = _state.value.current.takeIf { _state.value.info != null }
             keepPicture()
             // brief P3a: "done" and "back" leave the crop tool: its frame is written before the edit is saved
             leaveCropLocked()
             saveLocked()
+            rememberPanel()
+            dropDrags()
             runCatching { engine.close() }
             _state.update {
                 it.copy(info = null, preview = null, region = null, beforePreview = null, before = false, snapshots = SnapshotsState(), modules = emptyList(),
@@ -532,8 +636,8 @@ class DarkroomController(
 
     /** Write the current edit (not for read-only photos). Called when leaving the darkroom. */
     suspend fun save() {
-        cancelRenders()
-        fg { keepPicture(); saveLocked() }
+        settle()
+        fg { keepPicture(); saveLocked(); rememberPanel() }
     }
 
     // ------------------------------------------------------------------ brief P3f: versions
@@ -611,7 +715,7 @@ class DarkroomController(
      */
     suspend fun openVersions() {
         if (versionHost == null || _state.value.info == null) return
-        cancelRenders()
+        settle()
         fg { keepPicture(); saveLocked() }
         _state.update { it.copy(overlay = Overlay.Versions, versionNote = null) }
         refreshVersionRows()
@@ -633,7 +737,7 @@ class DarkroomController(
         if (st0.info == null) return null
         if (st0.readOnly) { versionLine("this version opens for viewing only (a newer darktable edited it): it is not duplicated"); return null }
         if (!host.canMake(item)) { versionLine("LightPhotoLibrary here does not know versions yet: no duplicate while it is connected"); return null }
-        cancelRenders()
+        settle()
         var made: Int? = null
         var why: String? = null
         fg {
@@ -683,7 +787,7 @@ class DarkroomController(
         if (!File(target.xmpPath).isFile) { versionLine("version $n has no file"); return }
         val index = s.index
         val g = ++generation
-        cancelRenders()
+        settle()
         showPlaceholder(index, target, "opening version $n…")
         fg {
             leaveLocked(index, save, false)
@@ -898,6 +1002,8 @@ class DarkroomController(
         _state.update { s -> s.copy(panelState = s.panelState.filterKeys { it.first != key }) }
         // brief P6g: and rgb curve's zoom (rgbcurve.c gui_reset: zoom 1, no offsets)
         app.dtandroid.darkroom.ui.graph.GraphViews.zoom.remove(key)
+        // crop.c gui_reset: the remembered aspect goes back to freehand
+        if (schema.modules[key.op]?.aspect != null) panelMemory.setAspect(key.op, 0, 0)
     }
 
     /** A list entry, a switch, or an override button: one history step. */
@@ -905,6 +1011,9 @@ class DarkroomController(
         engine.paramSet(key.op, key.priority, path, value)
         perspectiveOrNull?.changedLocked(engine, key, listOf(path)) // brief P3n: desktop's gui_changed
         engine.historySeal()
+        // ashift.c cropmode_callback: the choice is the next photo's default (the engine keeps it for this run only)
+        if (key.op == ASHIFT_OP && path == "cropmode")
+            schema.modules[key.op]?.params?.get(path)?.enumValues?.get(value.content)?.let { panelMemory.set(PanelMemory.AUTOCROP, "$it") }
     }
 
     /**
@@ -1089,6 +1198,17 @@ class DarkroomController(
     private fun frameOf(spec: AspectSpec, p: JsonObject) =
         CropAspect.Frame(num(p, spec.left) ?: 0.0, num(p, spec.top) ?: 0.0, num(p, spec.right) ?: 1.0, num(p, spec.bottom) ?: 1.0)
 
+    /**
+     * The aspect crop works with: the photo's own, else the last one chosen on any photo (crop.c gui_update). A photo this
+     * app cropped freehand before it kept the aspect has a frame but no aspect: it stays freehand.
+     */
+    private fun shownRatio(m: ModuleInstance, spec: AspectSpec): Pair<Int, Int> {
+        val (d, n) = ratioOf(spec, m.params)
+        val f = frameOf(spec, m.params)
+        val cropped = m.enabled && CropTool.changed(f, CropAspect.Frame(0.0, 0.0, 1.0, 1.0))
+        return if (cropped) CropAspect.effective(d, n) else panelMemory.aspect(m.op, d, n)
+    }
+
     private fun ratioOf(spec: AspectSpec, p: JsonObject) = (num(p, spec.ratioD)?.toInt() ?: -1) to (num(p, spec.ratioN)?.toInt() ?: -1)
 
     private suspend fun writeAspect(key: InstanceKey, spec: AspectSpec, c: CropAspect.Change) {
@@ -1101,6 +1221,8 @@ class DarkroomController(
 
     /** An entry of the aspect list chosen: the ratio and the frame as desktop sets them, one history step. */
     suspend fun chooseAspect(key: InstanceKey, entry: Int) {
+        // crop.c _event_aspect_presets_changed: kept for the next photo
+        schema.modules[key.op]?.aspect?.entries?.getOrNull(entry)?.let { panelMemory.setAspect(key.op, it.d, it.n) }
         // brief P3a: with the crop tool open, the frame on the photo takes the ratio (written when the tool is left)
         if (cropToolEdit(key) { t, spec ->
                 val e = spec.entries[entry]
@@ -1113,7 +1235,7 @@ class DarkroomController(
 
     private suspend fun chooseAspectNow(key: InstanceKey, entry: Int) = change {
         val (spec, m, size) = aspectState(key) ?: throw EngineException(EngineError.STATE, "no aspect list here")
-        val (d, _) = ratioOf(spec, m.params)
+        val (d, _) = shownRatio(m, spec)
         writeAspect(key, spec, CropAspect.choose(spec, entry, d, frameOf(spec, m.params), size.first, size.second))
         engine.historySeal()
     }
@@ -1134,7 +1256,7 @@ class DarkroomController(
 
     private suspend fun flipAspectNow(key: InstanceKey) = change {
         val (spec, m, size) = aspectState(key) ?: throw EngineException(EngineError.STATE, "no aspect list here")
-        val (d, n) = ratioOf(spec, m.params)
+        val (d, n) = shownRatio(m, spec)
         writeAspect(key, spec, CropAspect.flip(spec, d, n, frameOf(spec, m.params), size.first, size.second))
         engine.historySeal()
     }
@@ -1143,8 +1265,12 @@ class DarkroomController(
     private suspend fun keepAspect(key: InstanceKey, path: String, value: Double) {
         val (spec, m, size) = aspectState(key) ?: return
         if (path !in listOf(spec.left, spec.top, spec.right, spec.bottom)) return
-        val (d, n) = ratioOf(spec, m.params)
+        val (d, n) = shownRatio(m, spec)
         if (CropAspect.aspect(spec, d, n, size.first, size.second) <= 0.0) return
+        if (ratioOf(spec, m.params) != d to n) { // a remembered aspect becomes the photo's own with its first crop
+            engine.paramSet(key.op, key.priority, spec.ratioD, JsonPrimitive(d))
+            engine.paramSet(key.op, key.priority, spec.ratioN, JsonPrimitive(n))
+        }
         val p = JsonObject(m.params + (path to JsonPrimitive(value)))
         val before = frameOf(spec, p)
         val f = CropAspect.keep(spec, path, d, n, before, size.first, size.second)
@@ -1162,7 +1288,7 @@ class DarkroomController(
             return
         }
         _live.update { it + ((key to controlId) to value) }
-        drags.trySend(Drag(key, controlId, binding, value, integer, end = false))
+        sendDrag(Drag(key, controlId, binding, value, integer, end = false))
     }
 
     /** The finger lifts: the last value is written and the history item sealed. */
@@ -1176,7 +1302,7 @@ class DarkroomController(
             }
             return
         }
-        drags.trySend(Drag(key, controlId, binding, v, integer, end = true))
+        sendDrag(Drag(key, controlId, binding, v, integer, end = true))
     }
 
     /**
@@ -1216,13 +1342,13 @@ class DarkroomController(
      */
     fun bandDrag(key: InstanceKey, writes: List<Pair<String, JsonPrimitive>>) {
         if (writes.isEmpty()) return
-        drags.trySend(Drag(key, BAND_DRAG, Binding.None, 0.0, false, end = false, writes = writes))
+        sendDrag(Drag(key, BAND_DRAG, Binding.None, 0.0, false, end = false, writes = writes))
     }
 
     /** The finger lifts: the last values are written and the history item sealed. */
     fun bandEnd(key: InstanceKey, writes: List<Pair<String, JsonPrimitive>>) {
         if (writes.isEmpty()) return
-        drags.trySend(Drag(key, BAND_DRAG, Binding.None, 0.0, false, end = true, writes = writes))
+        sendDrag(Drag(key, BAND_DRAG, Binding.None, 0.0, false, end = true, writes = writes))
     }
 
     /** A band graph's change that is not a drag (a double tap's reset, a node taken away, "select by"): one history item. */
@@ -1245,10 +1371,12 @@ class DarkroomController(
      * once, when the finger lifts. Then the full preview and the sharp region follow, cancellable.
      */
     private suspend fun applyDrag(d: Drag) {
+        if (d.session != session) return // its photo was left
         cancelRenders()
         if (!d.end) {
             val size = dragSize ?: dragPicture.size().also { dragSize = it }
             val layer = fg {
+                if (d.session != session) return@fg null
                 try {
                     // brief P3a: another module's slider (quick access panel) leaves the crop tool first
                     if (_state.value.cropTool != null) { dragBefore = _state.value.modules; leaveCropLocked(); refreshLocked() }
@@ -1271,7 +1399,8 @@ class DarkroomController(
             if (layer != null) _state.update { it.copy(preview = layer, region = null) }
             return
         }
-        fg {
+        fg<Unit> {
+            if (d.session != session) return@fg
             dragSize = null
             try {
                 writeDrag(d)
@@ -1299,13 +1428,13 @@ class DarkroomController(
      */
     fun curveDrag(key: InstanceKey, writes: Map<String, JsonPrimitive>) {
         curveLast[key] = writes
-        drags.trySend(Drag(key, CURVE_CONTROL, Binding.None, 0.0, false, end = false, writes = writes.toList()))
+        sendDrag(Drag(key, CURVE_CONTROL, Binding.None, 0.0, false, end = false, writes = writes.toList()))
     }
 
     /** The finger lifts: the last fields are written and the history item sealed (nothing when no drag step came). */
     fun curveEnd(key: InstanceKey) {
         val w = curveLast.remove(key) ?: return
-        drags.trySend(Drag(key, CURVE_CONTROL, Binding.None, 0.0, false, end = true, writes = w.toList()))
+        sendDrag(Drag(key, CURVE_CONTROL, Binding.None, 0.0, false, end = true, writes = w.toList()))
     }
 
     /** A tap, a long press or a double tap: [writes] as one step, in order with the drag steps before it (one channel). */
@@ -1531,6 +1660,16 @@ class DarkroomController(
     }
 
     /**
+     * Crop was switched on while its frame shows the remembered aspect and nothing was moved: desktop's gui_focus writes
+     * the frame of a crop that is on when its panel is left, also then.
+     */
+    private fun rememberedAspectWaits(t: CropToolState): Boolean {
+        val m = _state.value.modules.firstOrNull { it.key == t.key && it.enabled } ?: return false
+        val spec = schema.modules[t.key.op]?.aspect ?: return false
+        return ratioOf(spec, m.params) == (-1 to -1) && (t.ratioD to t.ratioN) != (0 to 0)
+    }
+
+    /**
      * Brief P3a deliverable 2: the frame written as desktop's `_commit_box` writes it when crop loses the focus:
      * rounded to the ratio, one params_set and a seal (one history item), only when the frame changed by more
      * than 1e-6 or the ratio changed. [close] closes the tool; otherwise it stays open on the written frame.
@@ -1538,7 +1677,7 @@ class DarkroomController(
     private suspend fun commitCropLocked(close: Boolean) {
         val t = _state.value.cropTool ?: return
         if (close) cropDrag = null
-        if (t.touched) {
+        if (t.touched || rememberedAspectWaits(t)) {
             val m = _state.value.modules.firstOrNull { it.key == t.key }
             val spec = schema.modules[t.key.op]?.aspect
             if (m != null && spec != null) {
@@ -1591,7 +1730,7 @@ class DarkroomController(
     }
 
     private fun toolFromParams(m: ModuleInstance, spec: app.dtandroid.schema.AspectSpec, inW: Int, inH: Int, picture: PhotoLayer?): CropToolState {
-        val (rd, rn) = ratioOf(spec, m.params)
+        val (rd, rn) = shownRatio(m, spec)
         val f = frameOf(spec, m.params)
         // gui_focus: the frame from the parameters, or the whole picture when crop is off; gui_post_expose then
         // keeps the ratio (_aspect_apply with all sides)
@@ -1694,7 +1833,8 @@ class DarkroomController(
 
     /** The ratio crop's aspect list shows: the tool's while it is open on [key], else the parameters'. */
     fun cropRatioShown(s: DarkroomState, key: InstanceKey, ratioD: Int, ratioN: Int): Pair<Int, Int> =
-        s.cropTool?.takeIf { it.key == key }?.let { it.ratioD to it.ratioN } ?: (ratioD to ratioN)
+        s.cropTool?.takeIf { it.key == key }?.let { it.ratioD to it.ratioN }
+            ?: schema.modules[key.op]?.aspect?.let { spec -> s.modules.firstOrNull { it.key == key }?.let { shownRatio(it, spec) } } ?: (ratioD to ratioN)
 
     /** A finger went down on the photo at [px], [py] (fractions of the uncropped picture): which part it takes. */
     fun cropHit(px: Float, py: Float, touchX: Float, touchY: Float): Int =
@@ -2037,12 +2177,15 @@ class DarkroomController(
 
     /** A setting's value: the app's, else the default of the override. */
     fun settingValue(s: DarkroomState, op: String, key: String): JsonPrimitive? =
-        s.pickerSettings[key] ?: schema.modules[op]?.pickerSettings?.values?.firstOrNull { it.key == key }?.default
+        s.pickerSettings[key] ?: panelMemory.get(PanelMemory.setting(key)) ?: schema.modules[op]?.pickerSettings?.values?.firstOrNull { it.key == key }?.default
 
     /** The page chosen in tabs control [tabsId] of [key]'s module (0 when none was chosen). */
-    fun tabPage(s: DarkroomState, key: InstanceKey, tabsId: Int): Int = s.tabs[key to tabsId] ?: 0
+    fun tabPage(s: DarkroomState, key: InstanceKey, tabsId: Int): Int = s.tabs[key to tabsId] ?: panelMemory.int(PanelMemory.tab(key.op, tabsId)) ?: 0
 
-    fun chooseTab(key: InstanceKey, tabsId: Int, page: Int) = _state.update { it.copy(tabs = it.tabs + ((key to tabsId) to page)) }
+    fun chooseTab(key: InstanceKey, tabsId: Int, page: Int) {
+        panelMemory.set(PanelMemory.tab(key.op, tabsId), page)
+        _state.update { it.copy(tabs = it.tabs + ((key to tabsId) to page)) }
+    }
 
     /**
      * The picker's tab argument: the chosen page while the tabs are shown, else 0 (desktop goes back to the first
@@ -2093,7 +2236,7 @@ class DarkroomController(
                     changed = true
                     // desktop shows some results in the settings (exposure's measured lightness)
                     for ((field, settingKey) in action.results) {
-                        (r?.get(field) as? JsonPrimitive)?.let { v -> _state.update { it.copy(pickerSettings = it.pickerSettings + (settingKey to v)) } }
+                        (r?.get(field) as? JsonPrimitive)?.let { v -> panelMemory.set(PanelMemory.setting(settingKey), v); _state.update { it.copy(pickerSettings = it.pickerSettings + (settingKey to v)) } }
                     }
                     action.panelState?.let { ps ->
                         r?.get(ps)?.let { v -> _state.update { it.copy(panelState = it.panelState + ((key to ps) to v)) } }
@@ -2253,6 +2396,7 @@ class DarkroomController(
     /** A picker setting set (a slider, a list entry, a switch); desktop picks again when its condition holds. */
     suspend fun setSetting(key: InstanceKey, controlId: Int, value: JsonPrimitive) {
         val setting = schema.modules[key.op]?.pickerSettings?.get(controlId) ?: return
+        panelMemory.set(PanelMemory.setting(setting.key), value)
         _state.update { it.copy(pickerSettings = it.pickerSettings + (setting.key to value)) }
         reapplyAfterSetting(key, setting)
     }
@@ -2744,7 +2888,7 @@ class DarkroomController(
         /** brief P3g: progress of the export, on the engine thread (engine-api.md section 7) */
         onProgress: (app.dtandroid.engine.api.ExportProgress) -> Unit = {},
     ) {
-        cancelRenders()
+        settle()
         try {
             fg {
                 if (_state.value.info == null) throw EngineException(EngineError.STATE, "no photo open")
@@ -2760,7 +2904,7 @@ class DarkroomController(
 
     /** Write the open photo's edit as an XMP to [path]; refused for read-only photos (READ_ONLY). */
     suspend fun writeXmp(path: String) {
-        cancelRenders()
+        settle()
         try {
             fg {
                 if (_state.value.info == null) throw EngineException(EngineError.STATE, "no photo open")
@@ -2782,7 +2926,7 @@ class DarkroomController(
     /** If [rawPath] is open (and editable): write its edit to its sidecar now. */
     suspend fun saveIfOpen(rawPath: String) {
         if (openRawPath() != rawPath) return
-        cancelRenders()
+        settle()
         fg { if (openRawPath() == rawPath) saveLocked() }
         requestRender()
     }
@@ -3038,7 +3182,10 @@ class DarkroomController(
         }
     }
 
-    fun selectSimpleGroup(index: Int) = _state.update { it.copy(simpleGroup = index, overlay = null) }
+    fun selectSimpleGroup(index: Int) {
+        panelMemory.set(PanelMemory.SIMPLE_GROUP, index)
+        _state.update { it.copy(simpleGroup = index, overlay = null) }
+    }
 
     /** Simplified layouts (owner, 13 Dec 2026): kept with the l1 choices, edited as module layouts are. */
     val simpleLayouts: app.dtandroid.darkroom.simple.SimpleLayoutEditor by lazy { app.dtandroid.darkroom.simple.SimpleLayoutEditor(l1) }
@@ -3046,7 +3193,7 @@ class DarkroomController(
     /** A simplified layout chosen in the layouts menu: simplified mode with that layout, its first group shown. */
     fun chooseSimpleLayout(name: String) {
         simpleLayouts.setCurrent(name)
-        _state.update { it.copy(simpleGroup = 0) }
+        selectSimpleGroup(0)
         chooseSimplified()
     }
 
@@ -3060,26 +3207,43 @@ class DarkroomController(
         _state.update { it.copy(simpleLayoutEditor = false) }
     }
 
-    fun selectSimpleColour(c: app.dtandroid.darkroom.simple.MixerColour) = _state.update { it.copy(simpleColour = c) }
+    fun selectSimpleColour(c: app.dtandroid.darkroom.simple.MixerColour) {
+        panelMemory.set(PanelMemory.SIMPLE_COLOUR, c.key)
+        _state.update { it.copy(simpleColour = c) }
+    }
 
-    fun selectSimpleRange(r: app.dtandroid.darkroom.simple.GradingRange) = _state.update { it.copy(simpleRange = r) }
+    fun selectSimpleRange(r: app.dtandroid.darkroom.simple.GradingRange) {
+        panelMemory.set(PanelMemory.SIMPLE_RANGE, r.key)
+        _state.update { it.copy(simpleRange = r) }
+    }
 
-    /** What a drag's writes are computed from: the state when the finger came down (cleared when it lifts). */
-    private var simpleBase: app.dtandroid.darkroom.simple.SimpleInput? = null
+    /**
+     * What a drag's writes are computed from: the edit before its first step (cleared at its end), with the slider it is
+     * for. Taken when the first step is written, after every earlier drag has ended: two sliders of one module moved
+     * quickly one after the other must not undo each other.
+     */
+    private var simpleBase: Pair<Int, app.dtandroid.darkroom.simple.SimpleInput>? = null
+
+    /** One step of [slider]'s drag; [at] is the screen when the finger moved (the mixer's colour, the range, the mask). */
+    private suspend fun simpleStep(slider: app.dtandroid.darkroom.simple.SimpleSlider, value: Double, at: DarkroomState, end: Boolean) {
+        val base = simpleBase?.takeIf { it.first == slider.id }?.second
+            ?: simpleInput(_state.value.copy(simpleColour = at.simpleColour, simpleRange = at.simpleRange, simpleScope = at.simpleScope))
+        simpleBase = if (end) null else slider.id to base
+        applySimpleGrouped(slider.write(base, value), end)
+    }
 
     /** A finger moves a simplified slider: the value shows at once, its modules follow with the latest value. */
     fun simpleDrag(slider: app.dtandroid.darkroom.simple.SimpleSlider, value: Double) {
-        val base = simpleBase ?: simpleInput(_state.value).also { simpleBase = it }
+        val at = _state.value
         _live.update { it + ((SIMPLE_KEY to slider.id) to value) }
-        drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, value, false, end = false, run = { applySimpleGrouped(slider.write(base, value), end = false) }))
+        sendDrag(Drag(SIMPLE_KEY, slider.id, Binding.None, value, false, end = false, run = { simpleStep(slider, value, at, end = false) }))
     }
 
     /** The finger lifts: the last value is written and the history item sealed. */
     fun simpleEndDrag(slider: app.dtandroid.darkroom.simple.SimpleSlider) {
         val v = _live.value[SIMPLE_KEY to slider.id] ?: return
-        val base = simpleBase ?: simpleInput(_state.value)
-        simpleBase = null
-        drags.trySend(Drag(SIMPLE_KEY, slider.id, Binding.None, v, false, end = true, run = { applySimpleGrouped(slider.write(base, v), end = true) }))
+        val at = _state.value
+        sendDrag(Drag(SIMPLE_KEY, slider.id, Binding.None, v, false, end = true, run = { simpleStep(slider, v, at, end = true) }))
     }
 
     /** A double tap: the slider's own reset (white balance: as shot), else its neutral value; one undo step. */
@@ -3190,7 +3354,8 @@ class DarkroomController(
         val l = LayoutCodec.parse(text)
         val quick = l.quickAccess.map { QuickAccess.resolve(schema, it) }
         _state.update { s ->
-            val want = if (initial) when {
+            // the group shown last (darkroom.c: plugins/darkroom/groups), else darktable's default
+            val want = if (initial) PanelMemory.group(panelMemory.text(PanelMemory.GROUP)) ?: when {
                 builtins.defaultGroup <= 0 -> GroupTab.Active
                 else -> GroupTab.Group(builtins.defaultGroup - 1)
             } else s.group
@@ -3515,7 +3680,7 @@ class DarkroomController(
      * other photos or work on their XMP files. With no photo open there is nothing to close or reopen.
      */
     internal suspend fun <T> withPhotoClosed(working: String, block: suspend (DarktableEngine) -> T): T {
-        cancelRenders()
+        settle()
         try {
             return fg {
                 val st = _state.value
@@ -3865,6 +4030,9 @@ class DarkroomController(
 
         /** background work starts only after the darkroom was quiet this long */
         const val QUIET_MS = 300L
+
+        /** the longest a photo waits, before it is written or left, for the last slider values to reach the engine */
+        const val SETTLE_MS = 5000L
 
         /**
          * Brief P2i: the largest preview asked for the view at fit. On the owner's phone, with a heavy edit, the

@@ -96,9 +96,9 @@ class ColorChecker internal constructor(private val c: DarkroomController) {
             val names = (l?.get("charts") as? JsonArray)?.mapNotNull { ((it as? JsonObject)?.get("name") as? JsonPrimitive)?.content } ?: emptyList()
             _state.update { u ->
                 u.copy(key = key, started = true, charts = names,
-                    chart = if (u.charts.isEmpty()) (l?.get("chart") as? JsonPrimitive)?.intOrNull ?: u.chart else u.chart,
-                    optimization = if (u.charts.isEmpty()) (l?.get("optimization") as? JsonPrimitive)?.intOrNull ?: u.optimization else u.optimization,
-                    safety = if (u.charts.isEmpty()) (l?.get("safety") as? JsonPrimitive)?.doubleOrNull ?: u.safety else u.safety, note = null)
+                    chart = if (u.charts.isEmpty()) c.panelMemory.int(CHART)?.takeIf { it in names.indices } ?: (l?.get("chart") as? JsonPrimitive)?.intOrNull ?: u.chart else u.chart,
+                    optimization = if (u.charts.isEmpty()) c.panelMemory.int(OPTIMIZATION)?.takeIf { it in CheckerNodes.OPTIMIZATIONS.indices } ?: (l?.get("optimization") as? JsonPrimitive)?.intOrNull ?: u.optimization else u.optimization,
+                    safety = if (u.charts.isEmpty()) c.panelMemory.number(SAFETY)?.takeIf { it in 0.0..1.0 } ?: (l?.get("safety") as? JsonPrimitive)?.doubleOrNull ?: u.safety else u.safety, note = null)
             }
             refreshBox(null)
         } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) {
@@ -125,9 +125,9 @@ class ColorChecker internal constructor(private val c: DarkroomController) {
         }
     }
 
-    suspend fun setChart(i: Int) { _state.update { it.copy(chart = i, profile = null, report = null) }; refreshBox(_state.value.box) }
-    fun setOptimization(i: Int) = _state.update { it.copy(optimization = i.coerceIn(0, CheckerNodes.OPTIMIZATIONS.size - 1)) }
-    suspend fun setSafety(v: Double) { _state.update { it.copy(safety = v.coerceIn(0.0, 1.0)) }; refreshBox(_state.value.box) }
+    suspend fun setChart(i: Int) { c.panelMemory.set(CHART, i); _state.update { it.copy(chart = i, profile = null, report = null) }; refreshBox(_state.value.box) }
+    fun setOptimization(i: Int) { c.panelMemory.set(OPTIMIZATION, i); _state.update { it.copy(optimization = i.coerceIn(0, CheckerNodes.OPTIMIZATIONS.size - 1)) } }
+    suspend fun setSafety(v: Double) { c.panelMemory.set(SAFETY, v); _state.update { it.copy(safety = v.coerceIn(0.0, 1.0)) }; refreshBox(_state.value.box) }
 
     // ------------------------------------------------------------------ the corners on the photo
 
@@ -198,6 +198,11 @@ class ColorChecker internal constructor(private val c: DarkroomController) {
     }
 
     companion object {
+        // desktop's darkroom/modules/channelmixerrgb/colorchecker, optimization, safety
+        private const val CHART = "channelmixerrgb/colorchecker"
+        private const val OPTIMIZATION = "channelmixerrgb/optimization"
+        private const val SAFETY = "channelmixerrgb/safety"
+
         private fun str(e: JsonElement?) = (e as? JsonPrimitive)?.content
         private fun nums(e: JsonElement?): List<Double>? = (e as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.doubleOrNull }
 

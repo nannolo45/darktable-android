@@ -838,13 +838,18 @@ class Masks internal constructor(private val c: DarkroomController) {
         // the crop tool shows the uncropped picture: shapes are drawn on the picture as it is
         c.state.value.cropTool?.let { c.state.value.expanded?.let { k -> c.toggleExpanded(k) } }
         c.setShowMask(null)
-        _state.update { it.copy(draw = DrawTool.start(type, m.key).copy(group = target(it)), sheet = null, note = null, selected = null, outline = null) }
+        _state.update { it.copy(draw = c.panelMemory.shape(DrawTool.start(type, m.key)).copy(group = target(it)), sheet = null, note = null, selected = null, outline = null) }
     }
 
     fun cancelDraw() = _state.update { it.copy(draw = null) }
 
     /** A slider of the tool panel: "size", "feather", "hardness", "opacity", "rotation", "flatness", "compression". */
-    fun setDrawValue(name: String, v: Double) = updateDraw {
+    fun setDrawValue(name: String, v: Double) {
+        _state.value.draw?.let { c.panelMemory.setShape(it.type, name, v) } // the next new shape of this kind starts with it
+        updateDraw { drawValue(it, name, v) }
+    }
+
+    private fun drawValue(it: DrawTool, name: String, v: Double): DrawTool =
         when (name) {
             "size" -> it.copy(size = v)
             "feather" -> it.copy(feather = v)
@@ -855,7 +860,6 @@ class Masks internal constructor(private val c: DarkroomController) {
             "compression" -> it.copy(compression = v)
             else -> it
         }
-    }
 
     fun toggleDrawShow() = updateDraw { it.copy(showMask = !it.showMask) }
     fun undoStroke() = updateDraw { it.copy(strokes = it.strokes.dropLast(1)) }
