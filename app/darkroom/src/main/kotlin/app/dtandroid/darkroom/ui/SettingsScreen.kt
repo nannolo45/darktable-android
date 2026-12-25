@@ -99,7 +99,14 @@ data class UpdateUi(val auto: Boolean = true, val build: String = "", val status
                     /** owner, 20 Dec 2026: Android's "display over other apps" for dt-android (null: the row is not shown) */
                     val overlay: Boolean? = null,
                     /** owner, 21 Dec 2026: what the offered build brings, one short line each */
-                    val news: List<String> = emptyList())
+                    val news: List<String> = emptyList(),
+                    /**
+                     * owner, 25 Dec 2026: the one update button's label while it works ("checking…", "downloading… 40%",
+                     * "installing…"); null: "check now", or "download and install" when a build is offered
+                     */
+                    val busyLabel: String? = null,
+                    /** owner, 25 Dec 2026: the offered build's own title, shown under the button's ⓘ with [build] and [news] */
+                    val detail: String? = null)
 
 /** Owner, 20 Dec 2026: what the app updates section's rows do. */
 class UpdateActions(val onAuto: (Boolean) -> Unit = {}, val onCheck: () -> Unit = {}, val onInstall: () -> Unit = {},
@@ -753,13 +760,30 @@ private fun UpdatesSection(u: UpdateUi, a: UpdateActions) {
     // owner, 21 Dec 2026: "check now" first, then "download and install"; the two switches together in their own card
     // below (switch, button, switch was confusing)
     DtSection(stringResource(R.string.update_group), stringResource(R.string.update_note)) {
-        // owner, 20 Dec 2026: "check now" with a clear icon (refresh, in the accent) instead of the plain chevron
-        DtSettingRow(stringResource(R.string.update_check), u.status, onClick = a.onCheck, enabled = !u.busy,
-            description = "check for updates", icon = DtIcon.Refresh, trailing = {})
-        // owner, 21 Dec 2026: a short "what's new" of the offered build
-        if (u.canInstall && u.news.isNotEmpty()) DtSectionBody { UpdateNews(u.news, Modifier.padding(horizontal = DtTheme.space.s3)) }
-        if (u.canInstall) DtSettingRow(stringResource(R.string.update_install), onClick = a.onInstall, enabled = !u.busy,
-            description = "install update", icon = DtIcon.SolidArrowDown, trailing = {})
+        // owner, 25 Dec 2026: one button whose words follow the state ("check now", "checking…", "download and install",
+        // "downloading… 40%", "installing…"); the details (this build, the offered build, what's new) under the ⓘ at its
+        // right, which opens them just below the button (the section title's ⓘ keeps the section's note)
+        var details by remember { mutableStateOf(false) }
+        val offered = u.canInstall
+        val label = u.busyLabel ?: stringResource(if (offered) R.string.update_install else R.string.update_check)
+        DtSettingRow(label, u.status, onClick = if (offered) a.onInstall else a.onCheck, enabled = !u.busy,
+            description = if (offered) "install update" else "check for updates",
+            icon = if (offered) DtIcon.SolidArrowDown else DtIcon.Refresh,
+            trailing = {
+                Box(Modifier.clickable(role = Role.Button) { details = !details }
+                    .semantics { contentDescription = if (details) "hide update details" else "show update details" }
+                    .padding(DtTheme.space.s1)) {
+                    DtIconImage(DtIcon.Info, null, if (details) DtTheme.colors.accent else DtTheme.colors.textMuted, DtTheme.sizes.icon)
+                }
+            })
+        if (details) DtSectionBody {
+            Column(Modifier.fillMaxWidth().padding(horizontal = DtTheme.space.s3), verticalArrangement = Arrangement.spacedBy(DtTheme.space.s1)) {
+                if (u.build.isNotEmpty()) DtText(u.build, DtTheme.type.small, DtTheme.colors.textMuted, maxLines = 2)
+                u.detail?.let { DtText(it, DtTheme.type.small, DtTheme.colors.text, maxLines = 3) }
+                // owner, 21 Dec 2026: a short "what's new" of the offered build
+                if (offered && u.news.isNotEmpty()) UpdateNews(u.news)
+            }
+        }
     }
     DtSection(null) {
         DtSwitchRow(stringResource(R.string.update_auto), u.auto, { a.onAuto(!u.auto) })

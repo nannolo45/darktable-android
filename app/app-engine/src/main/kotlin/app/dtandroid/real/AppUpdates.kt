@@ -111,18 +111,24 @@ object AppUpdates {
     fun ui(ctx: Context, st: State): UpdateUi {
         val build = AppUpdate.build(versionName(ctx))
         val buildLine = if (build != null) AppText.get(R.string.update_this_build, build.sha12) else AppText.get(R.string.update_local_build)
-        val status = when {
+        // owner, 25 Dec 2026: one button; while it works its label says what it does, the line under it stays short
+        val busyLabel = when {
             st.installing -> AppText.get(R.string.update_installing)
-            st.waitingForPermission -> AppText.get(R.string.update_allow)
             st.percent != null -> AppText.get(R.string.update_downloading, st.percent)
             st.checking -> AppText.get(R.string.update_checking)
+            else -> null
+        }
+        val status = when {
+            busyLabel != null -> null
+            st.waitingForPermission -> AppText.get(R.string.update_allow)
             st.error != null -> st.error
-            st.offer != null -> offerText(st.offer) + " (${(st.offer.apk.bytes + 999_999) / 1_000_000} MB)"
+            st.offer != null -> AppText.get(R.string.update_offered, AppUpdate.day(st.offer.date), (st.offer.apk.bytes + 999_999) / 1_000_000)
             st.upToDate -> AppText.get(R.string.update_up_to_date)
             else -> null
         }
         return UpdateUi(auto(ctx), buildLine, status, st.busy, canInstall = st.offer != null, overlay = overlay(ctx),
-            news = st.offer?.let { newsLines(it) } ?: emptyList())
+            news = st.offer?.let { newsLines(it) } ?: emptyList(), busyLabel = busyLabel,
+            detail = st.offer?.let { AppUpdate.plainTitle(it.title) })
     }
 
     /**
