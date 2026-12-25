@@ -47,6 +47,7 @@ import app.dtandroid.darkroom.DarkroomController
 import app.dtandroid.darkroom.DarkroomState
 import app.dtandroid.darkroom.InstanceKey
 import app.dtandroid.darkroom.Overlay
+import app.dtandroid.darkroom.PanelMemory
 import app.dtandroid.darkroom.ui.graph.BandEditor
 import app.dtandroid.darkroom.ui.graph.BandHost
 import app.dtandroid.engine.api.ModuleInstance
@@ -624,9 +625,14 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun Collapsible(c: Control.Collapsible, ctx: PanelContext) {
-    var open by rememberSaveable(ctx.instance.op, ctx.instance.priority, c.id) { mutableStateOf(c.expanded) }
+    // kept for the next photo as desktop's sections are (dt_gui_new_collapsible_section's configuration key); the colour
+    // checker's always starts closed there (channelmixerrgb.c gui_update), as opening it starts the profiling
+    val memory = ctx.controller.panelMemory
+    val section = PanelMemory.section(ctx.instance.op, c.id)
+        .takeIf { ctx.instance.op != app.dtandroid.darkroom.CHANNELMIXERRGB_OP || c.children.none { it.id == app.dtandroid.darkroom.CheckerNodes.CHART } }
+    var open by rememberSaveable(ctx.instance.op, ctx.instance.priority, c.id) { mutableStateOf(section?.let { memory.flag(it) } ?: c.expanded) }
     Row(
-        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).clickable(role = Role.Button) { open = !open },
+        Modifier.fillMaxWidth().height(DtTheme.sizes.touch).clickable(role = Role.Button) { open = !open; section?.let { memory.set(it, open) } },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DtText(c.label ?: "", DtTheme.type.label, DtTheme.colors.textStrong, Modifier.weight(1f))

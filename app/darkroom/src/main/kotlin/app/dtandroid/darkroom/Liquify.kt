@@ -106,11 +106,11 @@ class Liquify internal constructor(private val c: DarkroomController) {
      * strength as fractions of the picture's shorter side, the strength's angle in radians on the screen. Desktop's
      * first stamp at the "fit" view: 0.09 of the shorter side, strength 1.5 times that, angle 0.
      */
-    var stampRadius = 0.09
+    var stampRadius = c.panelMemory.number(RADIUS)?.takeIf { it > 0.0 } ?: 0.09
         private set
-    var stampStrength = 0.135
+    var stampStrength = c.panelMemory.number(STRENGTH)?.takeIf { it > 0.0 } ?: 0.135
         private set
-    var stampAngle = 0.0
+    var stampAngle = c.panelMemory.number(ANGLE) ?: 0.0
         private set
 
     /** the picture's size in pixels of the processed picture (for lengths and angles); set by the photo */
@@ -364,9 +364,14 @@ class Liquify internal constructor(private val c: DarkroomController) {
             val l = hypot((radius.first - centre.first) * pw, (radius.second - centre.second) * ph)
             if (l > 0) stampRadius = l / m
         }
+        c.panelMemory.set(RADIUS, stampRadius); c.panelMemory.set(STRENGTH, stampStrength); c.panelMemory.set(ANGLE, stampAngle)
     }
 
     companion object {
+        private const val RADIUS = "liquify/radius"
+        private const val STRENGTH = "liquify/strength"
+        private const val ANGLE = "liquify/angle"
+
         const val MIN_PINCH = 0.05
         const val MAX_PINCH = 20.0
 

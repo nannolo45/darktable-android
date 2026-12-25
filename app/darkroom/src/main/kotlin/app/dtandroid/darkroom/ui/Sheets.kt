@@ -198,7 +198,9 @@ fun BoxScope.Overlays(controller: DarkroomController, s: DarkroomState, tablet: 
             // brief P2f: crop's aspect list: darktable's entries in its order; an entry sets ratio and frame
             ms.aspect?.takeIf { c.binding == Binding.Aspect && it.controlId == c.id }?.let { spec ->
                 fun int(n: String) = (m.params[n] as? JsonPrimitive)?.content?.toDoubleOrNull()?.toInt() ?: -1
-                val cur = app.dtandroid.schema.CropAspect.entryOf(spec, int(spec.ratioD), int(spec.ratioN))
+                // the aspect the row shows: the crop tool's while it is open, else the photo's own or the last one chosen
+                val (rd, rn) = controller.cropRatioShown(s, o.key, int(spec.ratioD), int(spec.ratioN))
+                val cur = app.dtandroid.schema.CropAspect.entryOf(spec, rd, rn)
                 Sheet("${fullName(m)} · ${c.label ?: ""}", close, maxW) {
                     for ((i, e) in spec.entries.withIndex()) {
                         SheetItem(e.label, !s.readOnly, selected = i == cur) {

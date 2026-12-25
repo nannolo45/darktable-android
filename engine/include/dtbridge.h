@@ -432,6 +432,8 @@ int dtb_workflow_set(const char *workflow);
  *                                    a model id, or "" for none (desktop's
  *                                    per-model "enabled": one model per task)
  *   plugins/ai/provider                                 auto | CPU
+ *   plugins/darkroom/ashift/autocrop_value              0 | 1 | 2 (off, largest area, original format: the
+ *                                    default of the next photo opened)
  * (brief ai-tab-parity: the AI keys; a model id with "/", "\\", ",", a
  * control character, "." or ".." is refused.)
  * (brief X8b: the profile is applied at once while OpenCL runs, and again by

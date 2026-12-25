@@ -67,6 +67,9 @@ static const char *const x8_compress[] = { "never", "always", "only large entrie
 static const char *const x8_cl_profile[] = { "default", "multiple GPUs", "very fast GPU", NULL };
 static const char *const x8_ai_provider[] = { "auto", "CPU", NULL };
 
+/* rotate and perspective's "automatic cropping" (dt_iop_ashift_crop_t: off, largest area, original format) */
+static const char *const x8_autocrop[] = { "0", "1", "2", NULL };
+
 static const x8_key_t x8_keys[] = {
   { "plugins/lighttable/export/pixel_interpolator_warp", X8_ENUM, x8_warp, 1 },
   { "plugins/lighttable/export/pixel_interpolator", X8_ENUM, x8_scaling, 1 },
@@ -83,6 +86,8 @@ static const x8_key_t x8_keys[] = {
   { "plugins/ai/models/active/rawdenoise", X8_MODEL, NULL, 0 },
   { "plugins/ai/models/active/upscale", X8_MODEL, NULL, 0 },
   { "plugins/ai/provider", X8_ENUM, x8_ai_provider, 0 },
+  /* the default of the next photo's module (iop/ashift.c reload_defaults); desktop's cropmode_callback keeps it */
+  { "plugins/darkroom/ashift/autocrop_value", X8_ENUM, x8_autocrop, 0 },
 };
 
 /* a model id as common/ai_models.c _valid_model_id takes it (it names a folder and a conf key); "" = none */

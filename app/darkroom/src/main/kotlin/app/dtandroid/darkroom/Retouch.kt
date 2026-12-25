@@ -123,7 +123,7 @@ data class RetouchUi(
 }
 
 class Retouch internal constructor(private val c: DarkroomController) {
-    private val _state = MutableStateFlow(RetouchUi())
+    private val _state = MutableStateFlow(fresh(null))
     val state: StateFlow<RetouchUi> = _state.asStateFlow()
 
     private val readOnly get() = c.state.value.readOnly
@@ -138,7 +138,7 @@ class Retouch internal constructor(private val c: DarkroomController) {
     }
 
     /** Another photo: nothing open, drawn or chosen; the module's switches back to desktop's defaults. */
-    fun reset() { val was = _state.value.suppress; _state.value = RetouchUi(); if (was) c.requestRender() }
+    fun reset() { val was = _state.value.suppress; _state.value = fresh(null); if (was) c.requestRender() }
 
     /**
      * The panel of [key] opened (or the photo changed under it): the module takes the engine's focus (brief P4c: the
@@ -147,7 +147,7 @@ class Retouch internal constructor(private val c: DarkroomController) {
     suspend fun open(key: InstanceKey) {
         if (_state.value.key != key) {
             val was = _state.value.suppress
-            _state.value = RetouchUi(key = key)
+            _state.value = fresh(key)
             if (was) c.requestRender()
         }
         // in the controller's scope: the screen's effect that called this restarts when the picture's size changes
@@ -221,7 +221,7 @@ class Retouch internal constructor(private val c: DarkroomController) {
     /** After every change of the edit (under the engine lock), while the panel is open. */
     internal suspend fun afterChangeLocked(e: DarktableEngine) {
         val k = _state.value.key ?: return
-        if (c.state.value.modules.none { it.key == k }) { _state.update { RetouchUi() }; return }
+        if (c.state.value.modules.none { it.key == k }) { _state.update { fresh(null) }; return }
         try { reloadLocked(e) } catch (x: kotlinx.coroutines.CancellationException) { throw x } catch (x: Exception) { note(x) }
     }
 
@@ -348,7 +348,18 @@ class Retouch internal constructor(private val c: DarkroomController) {
     fun suppressed(): InstanceKey? = _state.value.takeIf { it.suppress }?.key?.takeIf { it == wanted(c.state.value) }
 
     /** A new shape's size and look (the tool's sliders). */
-    fun setNewValue(name: String, v: Double) = _state.update {
+    fun setNewValue(name: String, v: Double) {
+        c.panelMemory.set("retouch/new/$name", v)
+        _state.update { newValue(it, name, v) }
+    }
+
+    /** The panel as it opens: the next new shape has the sizes last set, on any photo (desktop's plugins/darkroom/spots/...). */
+    private fun fresh(key: InstanceKey?): RetouchUi =
+        listOf("size", "feather", "flatness", "rotation", "hardness").fold(RetouchUi(key = key)) { u, name ->
+            c.panelMemory.number("retouch/new/$name")?.let { newValue(u, name, it) } ?: u
+        }
+
+    private fun newValue(it: RetouchUi, name: String, v: Double): RetouchUi =
         when (name) {
             "size" -> it.copy(size = v)
             "feather" -> it.copy(feather = v)
@@ -357,7 +368,6 @@ class Retouch internal constructor(private val c: DarkroomController) {
             "hardness" -> it.copy(hardness = v)
             else -> it
         }
-    }
 
     private fun key(): InstanceKey? = _state.value.key?.takeIf { !readOnly }
 
