@@ -39,10 +39,17 @@ class P3lSharedTest {
         var applied = 0
         var engine: String? = "4.9.0 a"
         var newest = 50
+        /** items the engine refuses to store */
+        var broken = emptySet<String>()
+        var tried = 0
+        var beforeApply: suspend () -> Unit = {}
         override suspend fun engineVersion() = engine
         override suspend fun snapshot() = items.map { (k, b) -> SharedLocal(k, SharedHash.hash(b)!!, b) }
         override suspend fun apply(body: JsonObject): Boolean {
             val k = SharedKey.of(body)!!
+            tried++
+            beforeApply()
+            if (k.name in broken) throw Exception("cannot write '${k.name}'")
             if (k.opVersion > newest) return false
             items[k] = body; applied++
             return true
@@ -157,6 +164,71 @@ class P3lSharedTest {
         a.pass()
         assertTrue("a deletion is not applied by itself", a.port.items.keys.any { it.name == "gone" })
         assertEquals(SharedRow.Change.DELETED, a.row("gone")!!.change)
+    }
+
+    @Test fun oneItemThatCannotBeStoredDoesNotStopTheOthersNorStartAgainEveryMinute() = runBlocking<Unit> {
+        // owner, 25 Dec 2026: the banner said "1 of 4" for hours
+        stub.shared.auto = true
+        val a = Device("Phone A")
+        a.start()
+        for (n in listOf("a", "b", "c", "d")) pcPut(preset(n), 0)
+        a.port.broken = setOf("a")
+        a.pass()
+        assertEquals(setOf("b", "c", "d"), a.port.items.keys.map { it.name }.toSet())
+        assertEquals("3 taken in · 1 could not be taken in · 1 still waiting", a.view.lastUpdate)
+        assertEquals("cannot write 'a'", a.row("a")!!.problem)
+        assertNull(a.view.progress)
+        val tried = a.port.tried
+        a.pass(); a.pass()
+        assertEquals("the same revision is not tried again by itself", tried, a.port.tried)
+        // the user can, and a newer revision comes in by itself
+        a.agent.shared.update(o, SharedChoices(take = setOf(a.row("a")!!.meta.id)))
+        assertEquals(tried + 1, a.port.tried)
+        a.port.broken = emptySet()
+        pcPut(preset("a", exposure = "00000040"), 1)
+        a.pass()
+        assertTrue(a.port.items.keys.any { it.name == "a" })
+        assertTrue(a.view.waiting.isEmpty())
+    }
+
+    @Test fun aHiddenBannerStaysHiddenUntilSomethingNewWaits() = runBlocking<Unit> {
+        val a = Device("Phone A")
+        a.start()
+        pcPut(preset("warm"), 0)
+        a.pass()
+        assertFalse(a.view.hidden)
+        a.agent.shared.hide(o)
+        assertTrue(a.view.hidden)
+        a.pass()
+        assertTrue("still hidden after the next check", a.view.hidden)
+        assertEquals("still in the review sheet", 1, a.view.waiting.size)
+        // after a restart too
+        val again = SharedSync(a.servers, File(tmp.root, "Phone A/lpl/shared"), { LplClient(it, { null }) }, { setOf("shared") }, { true })
+        again.showStored()
+        assertTrue(again.views.value[o]!!.hidden)
+        pcPut(preset("cold"), 0)
+        a.pass()
+        assertFalse("something new", a.view.hidden)
+    }
+
+    @Test fun hidingDuringAnUpdateAlsoHidesItsSummary() = runBlocking<Unit> {
+        stub.shared.auto = true
+        val a = Device("Phone A")
+        a.start()
+        for (n in listOf("a", "b")) pcPut(preset(n), 0)
+        var hiding: kotlinx.coroutines.Job? = null
+        val seen = ArrayList<Boolean>()
+        a.port.beforeApply = {
+            if (hiding == null) hiding = launch(kotlinx.coroutines.Dispatchers.IO) { a.agent.shared.hide(o) }
+            kotlinx.coroutines.delay(200)
+            seen += a.view.hidden
+        }
+        a.pass()
+        hiding!!.join()
+        assertEquals("hidden at once and for the rest of the update", listOf(true, true), seen)
+        assertEquals(2, a.port.items.size)
+        assertNull(a.view.lastUpdate)
+        assertNull(a.view.progress)
     }
 
     @Test fun withoutAutoNothingIsTakenInUntilUpdate() = runBlocking<Unit> {

@@ -278,6 +278,7 @@ fun lplSharedBanner(vm: AppViewModel): (@Composable () -> Unit)? {
         SharedBanner(text,
             onReview = if (waiting || progress != null) ({ vm.lpl.openSharedReview(o) }) else null,
             onDismiss = if (waiting || progress != null) null else ({ vm.lpl.dismissSharedSummary(o) }),
+            onHide = if (waiting || progress != null) ({ vm.lpl.hideSharedBanner(o) }) else null,
             progress = progress)
     }
 }

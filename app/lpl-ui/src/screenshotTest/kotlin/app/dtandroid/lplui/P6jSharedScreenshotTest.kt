@@ -150,10 +150,13 @@ class P6jSharedScreenshotTest {
                 app.dtandroid.darkroom.ui.LighttableScreen(
                     app.dtandroid.darkroom.ui.LighttableUi(lpl = app.dtandroid.darkroom.ui.LplLine("this phone is \"Phone\" · connected", null)),
                     app.dtandroid.darkroom.ui.LighttableActions(),
-                    banner = { SharedBanner(SharedUi.banner(view)!!, {}, progress = running) },
+                    banner = { SharedBanner(SharedUi.banner(view)!!, {}, progress = running, onHide = { hidden++ }) },
                 )
             }
             compose.onNodeWithContentDescription("shared update progress 36 of 216").assertExists()
+            compose.onNodeWithContentDescription("Hide").performClick()
+            assertEquals(2, hidden)
+            assertEquals(null, SharedUi.banner(view.copy(hidden = true)))
             compose.onRoot().captureRoboImage(File(outDir, "phone-p6j-05-progress-banner-${skin.key}.png").path)
         }
         val w = SharedView(rows, t, active = true, progress = waiting)

@@ -128,10 +128,14 @@ data class SharedRow(
     val change: Change,
     /** for [Change.CONFLICT]: this device's side */
     val conflict: SharedConflict? = null,
+    /** why this revision could not be taken in when it was last tried, null = it was not tried or nothing went wrong */
+    val problem: String? = null,
 ) {
     enum class Change { NEW, CHANGED, DELETED, CONFLICT, UNUSABLE }
 
     val waits: Boolean get() = change != Change.UNUSABLE
+    /** this revision of the item, for [SharedSync.hide] */
+    val tag: String get() = "${meta.id}:${meta.rev}"
 }
 
 /** A line of "Sent from this phone". */
@@ -150,6 +154,8 @@ data class SharedView(
     val error: String? = null,
     /** brief P6j: the update under way (or waiting for the server), null when none */
     val progress: SharedProgress? = null,
+    /** the user hid the lighttable's banner, and nothing new came since */
+    val hidden: Boolean = false,
 ) {
     val waiting: List<SharedRow> get() = rows.filter { it.waits }
     /** the devices the waiting changes come from, in the order first seen */
@@ -210,6 +216,13 @@ class SharedSync(
         var engineVersion: String? = null,
         /** brief P6j: the update chosen in the review sheet and not finished yet (kept on disk with the book) */
         var job: UpdateJob? = null,
+        /** the items ([SharedRow.tag]) that waited when the user hid the banner: it stays hidden until another one waits */
+        @Volatile var hidden: Set<String> = emptySet(),
+        /**
+         * Items that could not be taken in, by id: the revision and why. Following LPL does not try that revision again
+         * (Review can). Not kept on disk: the next start of the app tries once more.
+         */
+        val failed: MutableMap<Long, Pair<Int, String>> = HashMap(),
     ) {
         fun entryOf(k: SharedKey) = entries.values.firstOrNull { it.key == k }
         fun metaOf(k: SharedKey) = meta.values.firstOrNull { it.key == k }
@@ -231,6 +244,9 @@ class SharedSync(
         var unusable: Int = 0,
         var deleted: Int = 0,
         var kept: Int = 0,
+        var failed: Int = 0,
+        /** the user hid the banner: no progress and no summary in it */
+        @Volatile var quiet: Boolean = false,
         /** it stopped once (the process ended, or the server did not answer) */
         var interrupted: Boolean = false,
         var waiting: Boolean = false,
@@ -250,7 +266,7 @@ class SharedSync(
             put("take", buildJsonArray { for (id in take) add(JsonPrimitive(id)) })
             put("deletions", buildJsonObject { for ((id, d) in deletions) put("$id", d) })
             put("fix", buildJsonArray { for (id in fix) add(JsonPrimitive(id)) })
-            put("total", total); put("done", done); put("taken", taken); put("unusable", unusable); put("deleted", deleted); put("kept", kept)
+            put("total", total); put("done", done); put("taken", taken); put("unusable", unusable); put("deleted", deleted); put("kept", kept); put("failed", failed); put("quiet", quiet)
             put("waiting", waiting)
         }
 
@@ -260,6 +276,7 @@ class SharedSync(
                 val j = UpdateJob(total = o["total"].num()?.toInt() ?: 0, done = o["done"].num()?.toInt() ?: 0,
                     taken = o["taken"].num()?.toInt() ?: 0, unusable = o["unusable"].num()?.toInt() ?: 0,
                     deleted = o["deleted"].num()?.toInt() ?: 0, kept = o["kept"].num()?.toInt() ?: 0,
+                    failed = o["failed"].num()?.toInt() ?: 0, quiet = o["quiet"].bool() ?: false,
                     // read from disk: the process that ran it ended
                     interrupted = true, waiting = o["waiting"].bool() ?: false)
                 (o["conflicts"] as? JsonObject)?.forEach { (k, v) -> val id = k.toLongOrNull(); val ch = v.str(); if (id != null && ch != null) j.conflicts[id] = ch }
@@ -297,7 +314,8 @@ class SharedSync(
         val f = file(o) ?: return Book()
         val obj = readWhole(f)?.let { runCatching { Json.parseToJsonElement(it.decodeToString()) as JsonObject }.getOrNull() } ?: return Book()
         val b = Book(since = obj["since"].long() ?: 0, checkedAt = obj["checked_at"].num() ?: 0.0, lastUpdate = obj["last_update"].str(),
-            engineVersion = obj["engine_version"].str(), job = UpdateJob.fromJson(obj["job"] as? JsonObject))
+            engineVersion = obj["engine_version"].str(), job = UpdateJob.fromJson(obj["job"] as? JsonObject),
+            hidden = obj["hidden"].arr()?.mapNotNull { it.str() }?.toSet() ?: emptySet())
         for (e in obj["entries"].arr().orEmpty()) {
             val x = e as? JsonObject ?: continue
             val kind = SharedKind.of(x["kind"].str()) ?: continue
@@ -331,6 +349,7 @@ class SharedSync(
             put("conflicts", JsonArray(b.conflicts.values.map { it.toJson() }))
             put("sent", buildJsonArray { for (s in b.sent) add(buildJsonObject { put("name", s.name); put("kind", s.kind.json); put("what", s.what); put("at", s.at) }) })
             b.job?.let { put("job", it.toJson()) }
+            put("hidden", buildJsonArray { for (t in b.hidden) add(JsonPrimitive(t)) })
         }
         runCatching { f.parentFile?.mkdirs(); atomicWrite(f, obj.toString().toByteArray()) }
             .onFailure { trace("shared: state of ${o.url} not written: ${it.message}") }
@@ -362,19 +381,23 @@ class SharedSync(
             if (!shared(m.key)) continue
             val e = b.entries[m.id]
             val cf = b.conflicts[m.id]
+            val problem = b.failed[m.id]?.takeIf { it.first == m.rev }?.second
             when {
                 cf != null -> out += SharedRow(m, SharedRow.Change.CONFLICT, cf)
                 e != null && e.rev >= m.rev -> if (e.state == SharedState.UNUSABLE && !m.deleted) out += SharedRow(m, SharedRow.Change.UNUSABLE)
                 m.deleted -> if (e != null && e.localHash != null) out += SharedRow(m, SharedRow.Change.DELETED)
-                e == null || e.localHash == null -> out += SharedRow(m, SharedRow.Change.NEW)
-                else -> out += SharedRow(m, SharedRow.Change.CHANGED)
+                e == null || e.localHash == null -> out += SharedRow(m, SharedRow.Change.NEW, problem = problem)
+                else -> out += SharedRow(m, SharedRow.Change.CHANGED, problem = problem)
             }
         }
         return out.sortedWith(compareBy({ it.meta.key.kind.ordinal }, { it.meta.key.name }))
     }
 
     private fun publish(o: ServerOrigin, b: Book, error: String? = null) {
-        val v = SharedView(rows(b), b.checkedAt, b.lastUpdate, b.sent.toList(), active(o), error, b.job?.progress)
+        val rows = rows(b)
+        val waiting = rows.filter { it.waits }
+        val hidden = b.job?.quiet ?: (waiting.isNotEmpty() && waiting.all { it.tag in b.hidden })
+        val v = SharedView(rows, b.checkedAt, b.lastUpdate, b.sent.toList(), active(o), error, b.job?.progress, hidden)
         _views.update { it + (o to v) }
     }
 
@@ -520,10 +543,12 @@ class SharedSync(
                 // LPL's copy is followed (Tom, 19 Dec 2026): new and changed items come in by themselves, as if Update
                 // had been pressed for them; deletions, conflicts and unusable items stay in the review sheet
                 if (list.auto && autoSync() && b.job == null) {
-                    val take = rows(b).filter { it.change == SharedRow.Change.NEW || it.change == SharedRow.Change.CHANGED }.map { it.meta.id }
+                    // an item that could not be taken in is not tried again every minute: it waits in the review sheet
+                    val rows = rows(b).filter { (it.change == SharedRow.Change.NEW || it.change == SharedRow.Change.CHANGED) && it.problem == null }
+                    val take = rows.map { it.meta.id }
                     if (take.isNotEmpty()) {
                         trace("shared: following LPL, taking in ${take.size} new or changed")
-                        b.job = UpdateJob().also { it.add(SharedChoices(take = take.toSet())) }
+                        b.job = UpdateJob(quiet = rows.all { it.tag in b.hidden }).also { it.add(SharedChoices(take = take.toSet())) }
                         save(o, b)
                         publish(o, b)
                         runJob(o, b, port)
@@ -577,7 +602,7 @@ class SharedSync(
         val port = port ?: throw IllegalStateException("no engine for shared items")
         lock(o).withLock {
             val b = book(o)
-            b.job = (b.job ?: UpdateJob()).also { it.add(choices) }
+            b.job = (b.job ?: UpdateJob()).also { it.add(choices); it.quiet = false }
             save(o, b)
             publish(o, b)
             runCatching(onStored)
@@ -607,6 +632,15 @@ class SharedSync(
         job.waiting = false
         publish(o, b)
         fun step() { job.done++; save(o, b); publish(o, b) }
+        // one item that cannot be fetched or stored is left out and the others go on (it used to end the whole update,
+        // which then began again with the same item a minute later: "1 of 4" for hours, owner, 25 Dec 2026)
+        fun failed(id: Long, rev: Int, e: Throwable) {
+            trace("shared: '${b.meta[id]?.key?.name}' not taken in: ${e.message}")
+            b.failed[id] = rev to ((e as? LplException)?.userText ?: e.message ?: e.javaClass.simpleName)
+            job.failed++
+            job.take.remove(id)
+            step()
+        }
         try {
             val present = port.snapshot().associateBy { it.key }
             while (job.conflicts.isNotEmpty()) {
@@ -656,11 +690,25 @@ class SharedSync(
                 val chunk = job.take.take(parallel.coerceAtLeast(1))
                 val got = fetch(c, chunk)
                 for ((i, id) in chunk.withIndex()) {
-                    val (m, body) = got[i].getOrThrow()
+                    val (m, body) = got[i].getOrElse { e ->
+                        if (e !is Exception || e is kotlinx.coroutines.CancellationException || waits(e)) throw e
+                        job.current = b.meta[id]?.key?.name
+                        failed(id, b.meta[id]?.rev ?: 0, e)
+                        null
+                    } ?: continue
                     job.current = m.key.name
                     b.meta[m.id] = m
                     if (!m.deleted && shared(m.key)) {
-                        if (port.apply(body)) {
+                        val stored = try {
+                            port.apply(body)
+                        } catch (e: IllegalStateException) {
+                            throw e // cancelled, or no engine: nothing to do with this item
+                        } catch (e: Exception) {
+                            failed(id, m.rev, e)
+                            continue
+                        }
+                        b.failed.remove(m.id)
+                        if (stored) {
                             b.entries[m.id] = SharedEntry(m.id, m.key, m.rev, m.hash, SharedState.OK)
                             job.fix += m.id
                             job.taken++
@@ -704,15 +752,18 @@ class SharedSync(
             b.job = null
             val still = rows(b).count { it.waits }
             b.lastUpdate = listOfNotNull(
-                "${job.taken} taken in".takeIf { job.taken > 0 || (job.deleted == 0 && job.kept == 0) },
+                "${job.taken} taken in".takeIf { job.taken > 0 || (job.deleted == 0 && job.kept == 0 && job.failed == 0) },
                 "${job.deleted} deleted here".takeIf { job.deleted > 0 },
                 "${job.kept} kept on this phone".takeIf { job.kept > 0 },
                 "${job.unusable} need a newer darktable".takeIf { job.unusable > 0 },
+                "${job.failed} could not be taken in".takeIf { job.failed > 0 },
                 "$still still waiting".takeIf { still > 0 },
             ).joinToString(" · ")
+            val summary = b.lastUpdate!!
+            if (job.quiet) b.lastUpdate = null
             save(o, b)
             publish(o, b)
-            return b.lastUpdate!!
+            return summary
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) { save(o, b); throw e }
             if (waits(e)) {
@@ -730,6 +781,20 @@ class SharedSync(
     }
 
     private fun errorText(e: Exception) = (e as? LplException)?.userText ?: UiWords.tf("styles, presets or layouts could not be read or written here: %s", e.message)
+
+    /**
+     * The user hid the lighttable's banner: it stays away, also while these items are taken in, until another item or a
+     * newer revision waits. The items stay in the review sheet and in the settings. Shown at once; written when the
+     * update under way (if any) lets go of the book, which itself writes it with every item.
+     */
+    suspend fun hide(o: ServerOrigin) {
+        val b = books[o] ?: return
+        // from the published view: the book itself may be changing under an update
+        b.hidden = _views.value[o]?.waiting?.map { it.tag }?.toSet().orEmpty()
+        b.job?.quiet = true
+        _views.update { m -> m[o]?.let { m + (o to it.copy(hidden = true)) } ?: m }
+        withContext(Dispatchers.IO) { lock(o).withLock { save(o, b); publish(o, b, _views.value[o]?.error) } }
+    }
 
     /** Forget the "after an update" line. */
     fun dismissSummary(o: ServerOrigin) {

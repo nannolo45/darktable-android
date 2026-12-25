@@ -153,6 +153,9 @@ class LplVm(private val vm: AppViewModel) {
         }
     }
 
+    /** The cross on the lighttable's banner: away until something new waits. */
+    fun hideSharedBanner(o: ServerOrigin) { AppEngine.scope.launch { agent.shared.hide(o) } }
+
     fun dismissSharedSummary(o: ServerOrigin) = agent.shared.dismissSummary(o)
 
     /** Settings › LightPhotoLibrary: sharing on or off, the kinds, the policy. A change is told to the server at the next pass, started now. */
