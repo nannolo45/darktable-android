@@ -270,15 +270,14 @@ class DarkroomController(
                     // brief P2h: a file known to hold no picture is not opened again until it changes
                     if (knownUnreadable(item.rawPath)) return@bg null
                     val stamp = stampOf(item.rawPath)
-                    openOrRemember(e, item.rawPath, item.xmpPath.takeIf { File(it).isFile }, stamp)
-                    var open = true
                     try {
+                        openOrRemember(e, item.rawPath, item.xmpPath.takeIf { File(it).isFile }, stamp)
                         // no picture: pictureOrClose closed the session already
-                        if (pictureOrClose(e, item.rawPath, stamp) == null) { open = false; return@bg null }
+                        if (pictureOrClose(e, item.rawPath, stamp) == null) return@bg null
                         // brief P2i: a timeline line for thumbnail renders and stores (P2h's l4 failure)
                         Timeline.mark("thumbnail pass: ${thumbName(item)} render start")
                         e.renderPreview(thumbnailSize).also { Timeline.mark("thumbnail pass: ${thumbName(item)} rendered") }
-                    } finally { if (open) runCatching { e.close() } }
+                    } finally { closeSession(e) }
                 }
             } catch (e: EngineException) { null } ?: continue
             Timeline.mark("thumbnail pass: ${thumbName(item)} store")
@@ -386,6 +385,16 @@ class DarkroomController(
         Timeline.mark("darkroom: ${File(rawPath).name} has no picture ($why), session closed, not rendered")
         return null
     }
+
+    /**
+     * End a session of its own (no photo is open in the darkroom), also when the caller was cancelled: a cancelled
+     * coroutine skips engine calls, and the engine may have finished the `open` it was waiting for. Without this a
+     * lighttable tile that scrolled away while its picture was made left the photo open in the engine, and every later
+     * session failed with "an image is already open" until the darkroom was entered (owner, 25 Dec 2026: "the history
+     * could not be copied"). Closing when nothing is open is refused by the engine and does no harm.
+     */
+    private suspend fun closeSession(e: DarktableEngine) =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { runCatching { e.close() }; Unit }
 
     private fun noPicture(): Nothing = throw EngineException(EngineError.IO, NO_PICTURE)
 
@@ -2800,11 +2809,14 @@ class DarkroomController(
      * open, or a session of its own (opened with [xmpPath] and closed again) when no photo is open.
      * Returns null without running [block] while another photo is open or being fetched: the engine
      * holds one photo at a time (engine-api.md 1), and the darkroom's photo is never closed for this.
+     *
+     * [asked]: the user tapped for this and waits for it (copy in the lighttable): it goes before background work such
+     * as thumbnails, and a photo remembered as having no picture is tried again, as when the user opens it.
      */
-    suspend fun <T> withPhotoSession(rawPath: String, xmpPath: String, block: suspend (DarktableEngine) -> T): T? {
+    suspend fun <T> withPhotoSession(rawPath: String, xmpPath: String, asked: Boolean = false, block: suspend (DarktableEngine) -> T): T? {
         // brief P2f: background work: it waits while the user works, and a cancelled render is run again later
         var usedOpen = false
-        val r = bg("session on ${File(rawPath).name}") { e ->
+        val session: suspend (DarktableEngine) -> Result<T>? = { e ->
             val s = _state.value
             when {
                 // brief P3f: the open session is the open version's; another version of the open photo waits until it closes
@@ -2817,21 +2829,21 @@ class DarkroomController(
                 s.info == null && !fetching -> {
                     // brief P2h: a file without a picture is not opened again until it changes, and a session
                     // that turns out to have none is closed before [block] could render it
-                    if (knownUnreadable(rawPath)) {
+                    if (!asked && knownUnreadable(rawPath)) {
                         Timeline.mark("darkroom: ${File(rawPath).name} known to have no picture, no session opened")
                         noPicture()
                     }
                     val stamp = stampOf(rawPath)
-                    openOrRemember(e, rawPath, xmpPath.takeIf { File(it).isFile }, stamp)
-                    var open = true
                     try {
-                        if (pictureOrClose(e, rawPath, stamp) == null) { open = false; noPicture() }
+                        openOrRemember(e, rawPath, xmpPath.takeIf { File(it).isFile }, stamp)
+                        if (pictureOrClose(e, rawPath, stamp) == null) noPicture()
                         Result.success(block(e))
-                    } finally { if (open) runCatching { e.close() } }
+                    } finally { closeSession(e) }
                 }
                 else -> null
             }
         }
+        val r = if (asked) fg { session(engine) } else bg("session on ${File(rawPath).name}", session)
         // a region render on the darkroom's own session replaced its pipe's last region: show it again
         if (usedOpen) requestRender()
         return r?.getOrThrow()
