@@ -81,7 +81,13 @@ object DarktableEditor {
     /** A style or preset body (R11) into the engine; [style]: the styles list is read again. */
     suspend fun applyEngine(body: JsonObject, style: Boolean): Boolean {
         ready()
-        val usable = AppHost.controller.bg("shared apply") { e -> e.sharedApply(body) }
+        val usable = try {
+            AppHost.controller.bg("shared apply") { e -> e.sharedApply(body) }
+        } catch (e: EngineException) {
+            // not this item's fault: the whole update stops and is tried again
+            if (e.error == EngineError.STATE) throw IllegalStateException(e.message, e)
+            throw e
+        }
         if (usable && style) runCatching { AppHost.controller.stylesPresets.loadStyles(force = true) }
         return usable
     }

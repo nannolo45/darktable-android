@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import app.dtandroid.darkroom.ui.DtText
 import app.dtandroid.darkroom.ui.SheetItem
 import app.dtandroid.darkroom.ui.SheetSection
+import app.dtandroid.darkroom.ui.DtIconButton
 import app.dtandroid.darkroom.ui.DtTextButton
 import app.dtandroid.darkroom.ui.ToggleControl
 import app.dtandroid.darkroom.ui.Sheet
@@ -85,6 +86,7 @@ object SharedUi {
     fun time(t: Double): String = if (t <= 0) "" else SimpleDateFormat("d MMM HH:mm", Locale.ENGLISH).format(Date((t * 1000).toLong()))
 
     fun banner(v: SharedView): String? {
+        if (v.hidden) return null
         // brief P6j: while an update runs or waits, the banner says how far it is
         v.progress?.let { p ->
             return if (p.waiting) AppText.or(R.string.shr_waiting, "Styles, presets and layouts: waiting for LightPhotoLibrary · %1\$s of %2\$s done", p.done, p.total)
@@ -157,14 +159,16 @@ object SharedUi {
         val device = m.deviceName.ifEmpty { AppText.t("another device") }
         val day = day(m.changedAt)
         return when (r.change) {
-            SharedRow.Change.NEW -> AppText.or(R.string.shr_new, "new · %1\$s · %2\$s", device, day) to null
-            SharedRow.Change.CHANGED -> AppText.or(R.string.shr_changed, "changed · %1\$s · %2\$s", device, day) to null
+            SharedRow.Change.NEW -> AppText.or(R.string.shr_new, "new · %1\$s · %2\$s", device, day) + problem(r) to null
+            SharedRow.Change.CHANGED -> AppText.or(R.string.shr_changed, "changed · %1\$s · %2\$s", device, day) + problem(r) to null
             SharedRow.Change.CONFLICT -> AppText.or(R.string.shr_conflict, "changed on %1\$s · %2\$s", device, day) + (conflictChoice(review.conflicts[m.id])?.let { " · $it" } ?: "") to AppText.t("changed here too ›")
             SharedRow.Change.DELETED -> AppText.or(R.string.shr_deleted, "deleted on %1\$s · %2\$s", device, day) +
                 (review.deletions[m.id]?.let { if (it) " · " + AppText.t("delete here too") else " · " + AppText.t("keep on this phone") } ?: "") to AppText.t("Decide ›")
             SharedRow.Change.UNUSABLE -> AppText.t("needs a newer darktable") to null
         }
     }
+
+    private fun problem(r: SharedRow) = r.problem?.let { " · " + AppText.or(R.string.shr_problem, "could not be taken in: %1\$s", it) } ?: ""
 
     fun conflictChoice(c: String?) = when (c) {
         "mine" -> AppText.t("keep this phone's")
@@ -176,10 +180,10 @@ object SharedUi {
 
 /**
  * The photo list's line about waiting updates, with Review; after an update, what was taken in and what kept waiting.
- * Brief P6j: with [progress], a bar under the line while an update runs.
+ * Brief P6j: with [progress], a bar under the line while an update runs. [onHide]: a cross that puts the line away.
  */
 @Composable
-fun SharedBanner(text: String, onReview: (() -> Unit)?, progress: SharedProgress? = null, onDismiss: (() -> Unit)? = null) {
+fun SharedBanner(text: String, onReview: (() -> Unit)?, progress: SharedProgress? = null, onHide: (() -> Unit)? = null, onDismiss: (() -> Unit)? = null) {
     val c = DtTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.header).padding(start = DtTheme.space.panel, end = DtTheme.space.xs, top = DtTheme.space.xs, bottom = DtTheme.space.xs)
@@ -191,6 +195,7 @@ fun SharedBanner(text: String, onReview: (() -> Unit)?, progress: SharedProgress
         DtText(text, DtTheme.type.label, c.text, Modifier.weight(1f), maxLines = 3)
         onReview?.let { DtTextButton(AppText.t("Review"), it) }
         onDismiss?.let { DtTextButton("OK", it) }
+        onHide?.let { DtIconButton(DtIcon.Close, AppText.t("Hide"), c.textMuted, it) }
     }
     progress?.let { ProgressLine(it.fraction, Modifier.semantics { contentDescription = "shared update progress ${it.done} of ${it.total}" }) }
     Divider()
