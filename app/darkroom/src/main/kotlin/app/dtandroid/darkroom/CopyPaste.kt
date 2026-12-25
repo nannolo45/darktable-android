@@ -55,6 +55,8 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
         /** the "paste onto photos…" sheet: the series' photos to choose from, by index */
         val choosing: Set<Int>? = null,
         val job: Job? = null,
+        /** what a copy from the lighttable's sheet did, for the lighttable to show ([noteShown]) */
+        val note: String? = null,
     )
 
     private val _state = MutableStateFlow(State())
@@ -102,15 +104,38 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
         }
     }
 
-    /** Brief P8a-2: the lighttable's "selective copy…" of one photo that is not open (a session of its own). */
-    suspend fun openCopySheetFor(item: SeriesItem) {
-        try {
-            val items = c.withPhotoSession(item.rawPath, item.xmpPath) { it.historyCopyItems() } ?: return
-            _state.update { it.copy(sheet = Sheet(false, items.items.map { i -> Line(i, i.safe && !i.inputSpecific) }, items.moduleOrder, from = item)) }
+    /** The lighttable's "copy" of one photo that is not open. Null when the history was copied, else why it was not. */
+    suspend fun copyFrom(item: SeriesItem): String? {
+        val why = try {
+            // null: not run, another photo is open in the engine
+            if (c.withPhotoSession(item.rawPath, item.xmpPath, asked = true) { it.historyCopy(null); true } == true) null else busy()
         } catch (e: EngineException) {
-            c.showMessage(problem(e))
+            problem(e)
+        }
+        refresh()
+        return why
+    }
+
+    /**
+     * Brief P8a-2: the lighttable's "selective copy…" of one photo that is not open (a session of its own). Null when the
+     * sheet opened, else why it did not.
+     */
+    suspend fun openCopySheetFor(item: SeriesItem): String? {
+        try {
+            val items = c.withPhotoSession(item.rawPath, item.xmpPath, asked = true) { it.historyCopyItems() } ?: return busy()
+            _state.update { it.copy(sheet = Sheet(false, items.items.map { i -> Line(i, i.safe && !i.inputSpecific) }, items.moduleOrder, from = item)) }
+            return null
+        } catch (e: EngineException) {
+            return problem(e)
         }
     }
+
+    private fun busy() = AppText.or(R.string.cp_photo_busy, "another photo is still open in the darkroom")
+
+    /** A message of the copy sheet where it is seen: the lighttable's own note, or the darkroom's message. */
+    private fun say(sheet: Sheet, text: String) { if (sheet.from != null) _state.update { it.copy(note = text) } else c.showMessage(text) }
+
+    fun noteShown() = _state.update { it.copy(note = null) }
 
     /** Brief P8a-2: the lighttable's "selective paste…" onto [items] (a batch job, as [pasteOnto]). */
     suspend fun openPasteSheetFor(items: List<SeriesItem>) {
@@ -150,16 +175,17 @@ class CopyPaste internal constructor(private val c: DarkroomController) {
     /** "copy" in the selective copy sheet. */
     suspend fun copySelected() {
         val sh = _state.value.sheet ?: return
-        val sel = selectionOf(sh) ?: run { c.showMessage("nothing chosen to copy"); return }
+        val sel = selectionOf(sh) ?: run { say(sh, "nothing chosen to copy"); return }
         try {
             val from = sh.from
-            if (from != null) c.withPhotoSession(from.rawPath, from.xmpPath) { it.historyCopy(sel) } else c.engineRead { it.historyCopy(sel) }
+            if (from == null) c.engineRead { it.historyCopy(sel) }
+            else if (c.withPhotoSession(from.rawPath, from.xmpPath, asked = true) { it.historyCopy(sel); true } != true) { say(sh, busy()); return }
             closeSheet()
             refresh()
-            c.showMessage(if (sel.items.isEmpty()) AppText.or(R.string.cp_order_copied, "module order copied")
+            say(sh, if (sel.items.isEmpty()) AppText.or(R.string.cp_order_copied, "module order copied")
                 else "${Words.count(sel.items.size, "module")} copied")
         } catch (e: EngineException) {
-            c.showMessage(problem(e))
+            say(sh, problem(e))
         }
     }
 

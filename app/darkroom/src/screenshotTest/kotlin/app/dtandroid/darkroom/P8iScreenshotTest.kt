@@ -166,6 +166,10 @@ class P8iScreenshotTest : P8a2LighttableBase() {
         show("phone-p8i-12-snackbar", base.copy(snackbar = "Deleted 5 photos"), LighttableActions(onSnackbarDone = { gone++ }))
         compose.onNodeWithText("Deleted 5 photos").assertExists()
         compose.onNodeWithText("undo").assertDoesNotExist()
+        // owner (25 Dec 2026): what "copy" did is seen with the right drawer open
+        show("phone-p8i-14-copied-over-drawer", base.copy(snackbar = "history of IMG_0002.JPG copied", rightOpen = true,
+            selection = setOf(rows[1].key), rightModules = setOf(RightModule.HISTORY)))
+        compose.onNodeWithText("history of IMG_0002.JPG copied").assertExists()
     }
 
     @Test fun longPressSetting() {
